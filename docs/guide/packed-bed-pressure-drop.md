@@ -6,8 +6,8 @@ Compute packed-bed pressure gradient in Pa/m with Ergun, KTA 3102.3, or Kozeny-C
 
 ```rust
 use ricemath_fluid_particles::{
-    Error, ergun_pressure_gradient, ergun_superficial_velocity, kozeny_carman_pressure_gradient,
-    kta_pressure_gradient,
+    Error, ergun_pressure_gradient, ergun_superficial_velocity,
+    kozeny_carman_pressure_gradient, kta_pressure_gradient,
 };
 use std::io::Write;
 let diameter = 0.002_f64; // particle diameter, m
@@ -25,7 +25,10 @@ writeln!(
 )
 .unwrap();
 assert!((recovered - velocity).abs() <= 16.0 * f64::EPSILON * velocity);
-assert_eq!(ergun_superficial_velocity(diameter, voidage, 0.0, density, mu), Ok(0.0));
+assert_eq!(
+    ergun_superficial_velocity(diameter, voidage, 0.0, density, mu),
+    Ok(0.0)
+);
 assert!(matches!(
     kta_pressure_gradient(diameter, voidage, 0.0, density, mu),
     Err(Error::OutOfRange { .. })
