@@ -1,7 +1,5 @@
 # Generator: tools/oracle/gen_fluidization_more.py version 1
-# mpmath 1.3.0; numpy 2.5.5; date 2026-12-01
-# O: stable root at 70 digits; S: sqrt(c1^2+c2*ar)-c1 at 100 digits
-# Inputs rounded to target type; coefficients exact decimal in O and S
+# mpmath 1.3.0; numpy 2.5.5; date 2026-12-01; O70/S100 digits
 # Bound: |y-o| <= k eps |o|; zero requires exactly zero
 # k: least power of 2 >= 4 times mirror error in eps units, minimum 16
 # X: numpy float64 textbook root; omitted if farther than 1e-6 |o|
