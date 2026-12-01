@@ -102,9 +102,10 @@ def value_row(name: str, raw: float, dtype: type) -> str:
 
 def generate(date: str, dtype: type, suffix: str) -> None:
     """Write the data file of one float type."""
+    versions = (f"# mpmath {mp.__version__}; numpy {np.__version__};"
+                f" fluids {fluids.__version__}; date {date}; O70 digits (checked at 100)")
     header = ["# Generator: tools/oracle/gen_drag_more_curve.py version 1",
-              f"# mpmath {mp.__version__}; numpy {np.__version__}; fluids {fluids.__version__};"
-              f" date {date}; O70 digits (checked at 100)",
+              versions,
               "# Bound: |y-o| <= k eps |o|",
               "# k: least power of 2 >= 4 times mirror error in eps units, minimum 16",
               "# X: fluids drag_sphere in float64; '-' on overflow",
