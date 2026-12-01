@@ -100,17 +100,26 @@ fn gradients_rise_with_velocity() {
 fn stated_ranges() {
     assert!(matches!(
         kta_pressure_gradient(1e-3_f64, 0.5, 0.01, 1000.0, 1e-3),
-        Err(Error::OutOfRange { name: "voidage", .. })
+        Err(Error::OutOfRange {
+            name: "voidage",
+            ..
+        })
     ));
     // Re' = 1000 * 1e-6 * 1e-3 / (1e-3 * 0.6) < 1, and voidage 0.4 is inside the KTA band.
     assert!(matches!(
         kta_pressure_gradient(1e-3_f64, 0.4, 1e-6, 1000.0, 1e-3),
-        Err(Error::OutOfRange { name: "velocity", .. })
+        Err(Error::OutOfRange {
+            name: "velocity",
+            ..
+        })
     ));
     // Re' = 1000 * 0.1 * 1e-3 / (1e-3 * 0.6) > 10.
     assert!(matches!(
         kozeny_carman_pressure_gradient(1e-3_f64, 0.4, 0.1, 1000.0, 1e-3),
-        Err(Error::OutOfRange { name: "velocity", .. })
+        Err(Error::OutOfRange {
+            name: "velocity",
+            ..
+        })
     ));
 }
 
@@ -129,7 +138,10 @@ fn zero_gradient_and_voidage_one() {
     ] {
         assert!(matches!(
             bad,
-            Err(Error::InvalidInput { name: "voidage", .. })
+            Err(Error::InvalidInput {
+                name: "voidage",
+                ..
+            })
         ));
     }
 }

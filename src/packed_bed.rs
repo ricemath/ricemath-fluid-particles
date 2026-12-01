@@ -20,8 +20,8 @@
 //!                 v = 2 * (G / b) / (1 + sqrt(1 + q))
 //! ```
 //!
-//! `Re'` is [`crate::numbers::packed_bed_reynolds_number`]. KTA states `voidage` in
-//! [`KTA_VOIDAGE_MIN`, `KTA_VOIDAGE_MAX`] and `Re'` in [`KTA_RE_MIN`, `KTA_RE_MAX`].
+//! `Re'` is [`crate::numbers::packed_bed_reynolds_number`]. KTA states `voidage` from
+//! [`KTA_VOIDAGE_MIN`] to [`KTA_VOIDAGE_MAX`] and `Re'` from [`KTA_RE_MIN`] to [`KTA_RE_MAX`].
 //! Kozeny-Carman states `Re'` at most [`KOZENY_CARMAN_RE_MAX`]. Ergun has no range. The inverse
 //! is the positive root of `a v^2 + b v = G` with `b` taken out: a small gradient does not
 //! cancel, and `b` is never squared (design point C7 of `PLAN.md`). Coefficients go through
@@ -148,9 +148,9 @@ pub fn ergun_pressure_gradient<T: Float>(
 /// The KTA pressure gradient of a pebble bed,
 /// `(160 / Re' + 3 Re'^-0.1) * (m / e3) * rho * v * (v / d)`.
 ///
-/// Inputs as in [`ergun_pressure_gradient`]. `voidage` must lie in
-/// [`KTA_VOIDAGE_MIN`, `KTA_VOIDAGE_MAX`] and the packed-bed Reynolds number `Re'` in
-/// [`KTA_RE_MIN`, `KTA_RE_MAX`]. The range is checked after the input checks, `voidage`
+/// Inputs as in [`ergun_pressure_gradient`]. `voidage` must lie from [`KTA_VOIDAGE_MIN`] to
+/// [`KTA_VOIDAGE_MAX`], and the packed-bed Reynolds number `Re'` from [`KTA_RE_MIN`] to
+/// [`KTA_RE_MAX`]. The range is checked after the input checks, `voidage`
 /// first, then `Re'` from [`packed_bed_reynolds_number`]. Computed as in the module doc.
 ///
 /// # Errors
@@ -274,7 +274,7 @@ pub fn ergun_superficial_velocity<T: Float>(
     let m = T::ONE - voidage;
     let e3 = voidage * voidage * voidage;
     let b = T::from_f64(150.0) * mu * m * m / (e3 * diameter * diameter);
-    let q = (T::from_f64(7.0) * rho_fluid * diameter / (T::from_f64(150.0) * mu * m))
-        * (gradient / b);
+    let q =
+        (T::from_f64(7.0) * rho_fluid * diameter / (T::from_f64(150.0) * mu * m)) * (gradient / b);
     value(T::TWO * (gradient / b) / (T::ONE + (T::ONE + q).sqrt()))
 }
