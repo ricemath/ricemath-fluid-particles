@@ -158,8 +158,6 @@ fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] named `"ar"`, or [`Error::NoValue`] for a nonfinite result.
 ///
-/// # Example
-///
 /// ```
 /// use ricemath_fluid_particles::fluidization::richardson_minimum_fluidization_reynolds;
 /// let re = richardson_minimum_fluidization_reynolds(1.0_f64).unwrap();
@@ -176,8 +174,6 @@ pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Er
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `"ar"`, or [`Error::NoValue`] for a nonfinite result.
-///
-/// # Example
 ///
 /// ```
 /// use ricemath_fluid_particles::fluidization::saxena_vogel_minimum_fluidization_reynolds;
@@ -196,8 +192,6 @@ pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, 
 ///
 /// Returns [`Error::InvalidInput`] named `"ar"`, or [`Error::NoValue`] for a nonfinite result.
 ///
-/// # Example
-///
 /// ```
 /// use ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds;
 /// let re = babu_minimum_fluidization_reynolds(1.0_f64).unwrap();
@@ -214,8 +208,6 @@ pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `"ar"`, or [`Error::NoValue`] for a nonfinite result.
-///
-/// # Example
 ///
 /// ```
 /// use ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds;
