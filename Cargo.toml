@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-fluid-particles"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Particles in fluids for f32 and f64: drag coefficients of spheres and of non-spherical particles, terminal velocity, transient and hindered settling, packed-bed pressure drop and minimum fluidization; no_std, no allocation, bit-identical on every platform through libm."
