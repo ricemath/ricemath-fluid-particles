@@ -8,7 +8,7 @@ fn check(source: &str) -> std::process::Output {
         .args([
             "-I",
             "-c",
-            "import pathlib, runpy, sys; ns = runpy.run_path(sys.argv[1]); faults = ns['check_source'](pathlib.Path('src/example.rs'), sys.stdin.read()); print('\n'.join(faults)); sys.exit(bool(faults))",
+            "import pathlib, runpy, sys; ns = runpy.run_path(sys.argv[1]); faults = ns['check_source'](pathlib.Path('src/example.rs'), sys.stdin.read()); print(*faults, sep=chr(10)); sys.exit(bool(faults))",
             concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py"),
         ])
         .stdin(Stdio::piped())
@@ -16,7 +16,12 @@ fn check(source: &str) -> std::process::Output {
         .stderr(Stdio::piped())
         .spawn()
         .expect("python3 starts");
-    child.stdin.take().expect("stdin exists").write_all(source.as_bytes()).expect("source written");
+    child
+        .stdin
+        .take()
+        .expect("stdin exists")
+        .write_all(source.as_bytes())
+        .expect("source written");
     child.wait_with_output().expect("checker finishes")
 }
 
@@ -33,7 +38,8 @@ fn given_missing_sections_when_checked_then_report_function_line_and_sections() 
 
 #[test]
 fn given_documented_functions_when_checked_then_only_result_needs_errors() {
-    let docs = "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
+    let docs =
+        "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
     let output = check(&format!("{docs}#[inline]\npub fn plain() -> f64 {{ 0.0 }}"));
     assert!(output.status.success(), "{output:?}");
     let signature = "pub fn fallible<T>(\n value: T,\n) -> core::result::Result<T, Error>\nwhere T: Copy { Ok(value) }";
@@ -41,30 +47,41 @@ fn given_documented_functions_when_checked_then_only_result_needs_errors() {
     assert_eq!(output.status.code(), Some(1));
     let text = String::from_utf8(output.stdout).expect("UTF-8 diagnostics");
     assert!(text.contains("missing # Errors"), "{text}");
-    let output = check(&format!("{docs}/// # Errors\n/// Invalid input.\n{signature}"));
+    let output = check(&format!(
+        "{docs}/// # Errors\n/// Invalid input.\n{signature}"
+    ));
     assert!(output.status.success(), "{output:?}");
 }
 
 #[test]
 fn given_non_items_and_detached_docs_when_checked_then_only_real_items_count() {
-    let output = check(r##"
+    let output = check(
+        r##"
 // pub fn comment() -> Result<(), Error> {}
 /* outer /* nested */ pub fn comment() {} */
 const TEXT: &str = r#"pub fn string() {}"#;
 pub(crate) fn internal() {}
 fn private() {}
-"##);
+"##,
+    );
     assert!(output.status.success(), "{output:?}");
-    let output = check("/// # Usage\n/// # Examples\n/// # See also\nconst X: u8 = 0;\npub fn detached() {}\n");
+    let output = check(
+        "/// # Usage\n/// # Examples\n/// # See also\nconst X: u8 = 0;\npub fn detached() {}\n",
+    );
     assert_eq!(output.status.code(), Some(1));
-    let output = check("/// ```rust\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn fenced() {}\n");
+    let output = check(
+        "/// ```rust\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn fenced() {}\n",
+    );
     assert_eq!(output.status.code(), Some(1));
 }
 
 #[test]
 fn given_crate_when_checked_then_all_public_functions_pass() {
     let output = Command::new("python3")
-        .args(["-I", concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py")])
+        .args([
+            "-I",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py"),
+        ])
         .output()
         .expect("checker runs");
     assert!(output.status.success(), "{output:?}");
