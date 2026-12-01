@@ -63,4 +63,3 @@ if __name__ == "__main__":
     date = str(parser.parse_args().date)
     generate(date, single=False)
     generate(date, single=True)
-
