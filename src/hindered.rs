@@ -54,17 +54,31 @@ use crate::float::Float;
 /// `(4.35 + 17.5 w) Re^-0.03` below 1, `(4.45 + 18 w) Re^-0.1` below 200,
 /// `4.45 Re^-0.1` below 500, and 2.39 thereafter.
 ///
-/// `re` must be finite and nonnegative; `wall_ratio` must be finite in `[0, 1)`.
+/// # Usage
+///
+/// Use for a hindered-settling exponent that includes vessel-wall effects; use
+/// [`rowe_exponent`] for a smooth fit without a wall ratio.
+/// `re` is the dimensionless single-particle terminal Reynolds number, finite and >= 0.
+/// `wall_ratio` is particle diameter / vessel diameter, finite in `[0, 1)`.
+/// The exponent is dimensionless. Use matching diameter units; zero wall ratio
+/// represents negligible confinement.
 ///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] for an invalid argument, in argument order, or
 /// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_particles::hindered::richardson_zaki_exponent;
+/// use ricemath_fluid_particles::richardson_zaki_exponent;
 /// assert_eq!(richardson_zaki_exponent(500.0_f64, 0.0), Ok(2.39));
 /// ```
+///
+/// # See also
+///
+/// [`rowe_exponent`] and [`garside_al_dibouni_exponent`] omit the wall ratio;
+/// [`hindered_settling_velocity`] applies the exponent to a suspension.
 pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     check_non_negative("wall_ratio", wall_ratio)?;
@@ -90,17 +104,30 @@ pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Err
 
 /// Garside-Al-Dibouni exponent `(5.1 + 2.7 a) / (1 + a)`, where `a = 0.1 Re^0.9`.
 ///
-/// `re` must be finite and nonnegative.
+/// # Usage
+///
+/// Use for a smooth hindered-settling exponent without a wall correction; use
+/// [`richardson_zaki_exponent`] when the vessel diameter matters.
+/// `re` is the dimensionless single-particle terminal Reynolds number, finite and >= 0;
+/// the returned exponent is dimensionless. Zero gives the low-Re limit.
+/// Do not substitute the packed-bed Reynolds number.
 ///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] if `re` is invalid, or [`Error::NoValue`] if the
 /// result is not finite.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_particles::hindered::garside_al_dibouni_exponent;
+/// use ricemath_fluid_particles::garside_al_dibouni_exponent;
 /// assert_eq!(garside_al_dibouni_exponent(0.0_f64), Ok(5.1));
 /// ```
+///
+/// # See also
+///
+/// [`rowe_exponent`] uses another smooth fit; [`richardson_zaki_exponent`] includes walls;
+/// [`hindered_settling_velocity`] applies the exponent.
 pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     let a = T::from_f64(0.1) * re.powf(T::from_f64(0.9));
@@ -109,17 +136,30 @@ pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
 
 /// Rowe exponent `(4.7 + 0.41 b) / (1 + 0.175 b)`, where `b = Re^0.75`.
 ///
-/// `re` must be finite and nonnegative.
+/// # Usage
+///
+/// Use for Rowe's smooth hindered-settling exponent; use
+/// [`richardson_zaki_exponent`] when a wall correction is needed.
+/// `re` is the dimensionless single-particle terminal Reynolds number, finite and >= 0;
+/// the returned exponent is dimensionless. Zero gives the low-Re limit.
+/// Do not substitute the packed-bed Reynolds number.
 ///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] if `re` is invalid, or [`Error::NoValue`] if the
 /// result is not finite.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_particles::hindered::rowe_exponent;
+/// use ricemath_fluid_particles::rowe_exponent;
 /// assert_eq!(rowe_exponent(0.0_f64), Ok(4.7));
 /// ```
+///
+/// # See also
+///
+/// [`garside_al_dibouni_exponent`] uses another smooth fit;
+/// [`richardson_zaki_exponent`] includes walls; [`hindered_settling_velocity`] applies the exponent.
 pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     let b = re.powf(T::from_f64(0.75));
@@ -128,17 +168,31 @@ pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
 
 /// Hindered settling velocity `v_terminal * voidage^n`, retaining the terminal velocity's sign.
 ///
-/// `v_terminal` must be finite, `voidage` finite in `(0, 1]`, and `n` finite and nonnegative.
+/// # Usage
+///
+/// Use to reduce an isolated particle's terminal velocity for a suspension; use
+/// [`expanded_bed_voidage`] to solve for voidage instead.
+/// `v_terminal` is finite, in velocity units (for example m/s), and retains its sign.
+/// `voidage` is a finite fluid volume fraction in `(0, 1]`; `n` is finite and >= 0,
+/// both dimensionless. The result has the same units as `v_terminal`.
+/// Use fluid fraction, not solids fraction; voidage 1 or exponent 0 gives `v_terminal`.
 ///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] for an invalid argument, in argument order, or
 /// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_particles::hindered::hindered_settling_velocity;
+/// use ricemath_fluid_particles::hindered_settling_velocity;
 /// assert_eq!(hindered_settling_velocity(-2.0_f64, 0.5, 2.0), Ok(-0.5));
 /// ```
+///
+/// # See also
+///
+/// [`expanded_bed_voidage`] inverts this relation; [`richardson_zaki_exponent`] and
+/// [`rowe_exponent`] estimate `n`; [`crate::settling_velocity`] supplies isolated-particle speed.
 pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> Result<T, Error> {
     check_finite("v_terminal", v_terminal)?;
     check_positive("voidage", voidage)?;
@@ -154,18 +208,31 @@ pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> 
 
 /// Expanded bed voidage `(velocity / v_terminal)^(1 / n)`.
 ///
-/// `velocity` must be finite and nonnegative; `v_terminal` and `n` must be finite and positive.
-/// A velocity above the terminal velocity carries the particles out of the bed.
+/// # Usage
+///
+/// Use to infer fluid volume fraction from bed-expansion velocity; use
+/// [`hindered_settling_velocity`] to compute velocity from voidage instead.
+/// `velocity` is finite and >= 0; `v_terminal` is finite and > 0, in matching units
+/// (for example m/s). The dimensionless exponent `n` is finite and > 0.
+/// The dimensionless result is 0 at zero flow and 1 at terminal velocity.
+/// A velocity above terminal velocity carries particles out; signed velocities are invalid.
 ///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] for an invalid argument, in argument order, or
 /// [`Error::NoValue`] if `velocity > v_terminal` or the result is not finite.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_particles::hindered::expanded_bed_voidage;
+/// use ricemath_fluid_particles::expanded_bed_voidage;
 /// assert_eq!(expanded_bed_voidage(0.5_f64, 2.0, 2.0), Ok(0.5));
 /// ```
+///
+/// # See also
+///
+/// [`hindered_settling_velocity`] is the forward relation;
+/// [`richardson_zaki_exponent`] and [`rowe_exponent`] estimate `n`.
 pub fn expanded_bed_voidage<T: Float>(velocity: T, v_terminal: T, n: T) -> Result<T, Error> {
     check_non_negative("velocity", velocity)?;
     check_positive("v_terminal", v_terminal)?;
