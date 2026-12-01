@@ -2,14 +2,11 @@
 
 import argparse
 import datetime as dt
-from importlib import import_module
 from pathlib import Path
 
+import fluids
+import mpmath as mp
 import numpy as np
-
-# The optional oracle dependencies are loaded only when this standalone generator runs.
-mp = import_module("mpmath")
-fluids = import_module("fluids")
 
 GRID = [1e-30, 1e-12, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 0.1, 1.0, 10.0, 1e2, 1e3, 1e4, 1e5, 1e6, 3e5]
 INVALID = ("0", "-1", "NaN", "inf")
@@ -17,7 +14,7 @@ RE_MAX = 1e6
 CEYLAN_MIN = 0.1
 
 
-def almedeij(re: object) -> object:
+def almedeij(re: mp.mpf) -> mp.mpf:
     """Return the plain published form of Almedeij in mpmath."""
     c = mp.mpf
     p1 = ((24 / re) ** 10 + (21 * re ** c("-0.67")) ** 10 + (4 * re ** c("-0.33")) ** 10
@@ -28,7 +25,7 @@ def almedeij(re: object) -> object:
     return (1 / (1 / (p1 + p2) + 1 / p3) + p4) ** c("0.1")
 
 
-def ceylan(re: object) -> object:
+def ceylan(re: mp.mpf) -> mp.mpf:
     """Return the complete correlation of Ceylan in mpmath."""
     c = mp.mpf
     return (1 - c("0.5") * mp.exp(c("0.182"))
@@ -67,21 +64,15 @@ def ceylan_mirror(re: np.floating) -> np.floating:
     return (((first + second) - third) + fourth) - fifth
 
 
-def external(method: str, re: float) -> str:
-    """Return the value of fluids in float64, or '-' when it overflows."""
-    try:
-        got = float(fluids.drag_sphere(re, Method=method))
-    except OverflowError:
-        return "-"
-    return repr(got) if np.isfinite(got) else "-"
+CURVES = {
+    "almedeij": (almedeij, almedeij_mirror, "Almedeij"),
+    "ceylan": (ceylan, ceylan_mirror, "Ceylan"),
+}
 
 
 def value_row(name: str, raw: float, dtype: type) -> str:
     """Return one value row: oracle at 70 digits, bound factor from the mirror, and X."""
-    plain, mirror, method = {
-        "almedeij": (almedeij, almedeij_mirror, "Almedeij"),
-        "ceylan": (ceylan, ceylan_mirror, "Ceylan"),
-    }[name]
+    plain, mirror, method = CURVES[name]
     re = float(dtype(raw))
     with mp.workdps(70):
         oracle = plain(mp.mpf(re))
@@ -96,40 +87,39 @@ def value_row(name: str, raw: float, dtype: type) -> str:
     factor = 16
     while factor < 4 * units:
         factor *= 2
-    return (f"{name}_drag_coefficient\t{re!r}\t-\t{float(oracle)!r}\t{factor}"
-            f"\t{external(method, re)}")
-
-
-def generate(date: str, dtype: type, suffix: str) -> None:
-    """Write the data file of one float type."""
-    versions = (f"# mpmath {mp.__version__}; numpy {np.__version__};"
-                f" fluids {fluids.__version__}; date {date}; O70 digits (checked at 100)")
-    header = ["# Generator: tools/oracle/gen_drag_more_curve.py version 1",
-              versions,
-              "# Bound: |y-o| <= k eps |o|",
-              "# k: least power of 2 >= 4 times mirror error in eps units, minimum 16",
-              "# X: fluids drag_sphere in float64; '-' on overflow",
-              "# function\ta1\terror\to\tk\tx"]
-    rows = []
-    for name in ("almedeij", "ceylan"):
-        function = f"{name}_drag_coefficient"
-        low = CEYLAN_MIN if name == "ceylan" else 0.0
-        rows.extend(value_row(name, raw, dtype) for raw in GRID if raw >= low)
-        above = float(np.nextafter(dtype(RE_MAX), dtype(np.inf)))
-        bad = [(repr(above), "OutOfRange")]
-        if name == "ceylan":
-            bad.append((repr(float(dtype(0.09))), "OutOfRange"))
-        bad.extend((raw, "InvalidInput") for raw in INVALID)
-        rows.extend(f"{function}\t{raw}\t{error}:re\t-\t-\t-" for raw, error in bad)
-    path = Path(__file__).resolve().parents[2] / "tests" / "data"
-    path.mkdir(parents=True, exist_ok=True)
-    (path / f"drag_more_curve{suffix}.tsv").write_text(
-        "\n".join(header + rows) + "\n", encoding="utf-8")
+    # X is the value of fluids in float64, or '-' when fluids overflows.
+    try:
+        x = float(fluids.drag_sphere(re, Method=method))
+    except OverflowError:
+        x = np.inf
+    external = repr(x) if np.isfinite(x) else "-"
+    return f"{name}_drag_coefficient\t{re!r}\t-\t{float(oracle)!r}\t{factor}\t{external}"
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
-    when = str(parser.parse_args().date)
-    generate(when, np.float64, "")
-    generate(when, np.float32, "_f32")
+    versions = (f"# mpmath {mp.__version__}; numpy {np.__version__};"
+                f" fluids {fluids.__version__}; date {parser.parse_args().date};"
+                " O70 digits (checked at 100)")
+    data = Path(__file__).resolve().parents[2] / "tests" / "data"
+    data.mkdir(parents=True, exist_ok=True)
+    for kind, suffix in ((np.float64, ""), (np.float32, "_f32")):
+        rows = ["# Generator: tools/oracle/gen_drag_more_curve.py version 1",
+                versions,
+                "# Bound: |y-o| <= k eps |o|",
+                "# k: least power of 2 >= 4 times mirror error in eps units, minimum 16",
+                "# X: fluids drag_sphere in float64; '-' on overflow",
+                "# function\ta1\terror\to\tk\tx"]
+        for curve in CURVES:
+            function = f"{curve}_drag_coefficient"
+            low = CEYLAN_MIN if curve == "ceylan" else 0.0
+            rows.extend(value_row(curve, point, kind) for point in GRID if point >= low)
+            above = float(np.nextafter(kind(RE_MAX), kind(np.inf)))
+            bad = [(repr(above), "OutOfRange")]
+            if curve == "ceylan":
+                bad.append((repr(float(kind(0.09))), "OutOfRange"))
+            bad.extend((text, "InvalidInput") for text in INVALID)
+            rows.extend(f"{function}\t{text}\t{error}:re\t-\t-\t-" for text, error in bad)
+        (data / f"drag_more_curve{suffix}.tsv").write_text(
+            "\n".join(rows) + "\n", encoding="utf-8")
