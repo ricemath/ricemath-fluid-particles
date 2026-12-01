@@ -1,6 +1,12 @@
 //! Writes the validation report (JSON) to the path that is the first argument: for each public
 //! function and for `f64` and `f32`, the counts and the worst route O error of the replay.
 
+#[expect(
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::print_stderr,
+    reason = "the test helper is written for tests and panics on a failed row"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
