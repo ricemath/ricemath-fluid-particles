@@ -1,7 +1,6 @@
 # Compute transient settling under Stokes drag
 
-Compute Stokes relaxation time in seconds, signed settling velocity in m/s, and displacement in metres before terminal conditions.
-The linear drag model omits added mass and Basset history force.
+Compute Stokes relaxation time in seconds, signed settling velocity in m/s, and displacement in metres before terminal conditions. The linear drag model omits added mass and Basset history force.
 
 ## Compute velocity and displacement after a time
 
@@ -41,9 +40,7 @@ All inputs must be finite. Rules come from [the transient spec](../../spec/trans
 
 ## Handle errors and check accuracy
 
-Correct `Error::InvalidInput`; `Error::NoValue` means the computation is not finite in the chosen type.
-Handle or propagate `Result`; examples unwrap known inputs. The terminal-speed call also rejects Re > 1 with `OutOfRange`.
-[Validation report](../validation-report.json): worst route O errors in `eps * scale` units:
+Correct `Error::InvalidInput`; `Error::NoValue` means the computation is not finite in the chosen type. Handle or propagate `Result`; examples unwrap known inputs. The terminal-speed call also rejects Re > 1 with `OutOfRange`. [Validation report](../validation-report.json): worst route O errors in `eps * scale` units:
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -56,9 +53,7 @@ These measure formula evaluation, not physical model accuracy ([PLAN C9](../../P
 
 ## Avoid sign and small-time mistakes
 
-Use one positive direction for both velocities. Displacement is signed, not path length. At zero time, velocity is `v0` and displacement is zero.
-The transient functions do not check Re; keep the motion within Stokes' range (Re <= 1). Use dynamic viscosity and consistent diameter units.
-The implementation avoids cancellation near time/tau = 0. f32 still has finite precision and can overflow; use f64 when needed.
+Use one positive direction for both velocities. Displacement is signed, not path length. At zero time, velocity is `v0` and displacement is zero. The transient functions do not check Re; keep the motion within Stokes' range (Re <= 1). Use dynamic viscosity and consistent diameter units. The implementation avoids cancellation near time/tau = 0. f32 still has finite precision and can overflow; use f64 when needed.
 
 ## Related
 

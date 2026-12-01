@@ -1,7 +1,6 @@
 # Compute hindered settling velocity and expanded-bed voidage
 
-Compute hindered settling velocity in m/s and dimensionless expanded-bed voidage with Richardson-Zaki, Garside-Al-Dibouni, or Rowe exponents.
-The forward relation is velocity = terminal velocity × voidage^n; its inverse gives the fluid volume fraction.
+Compute hindered settling velocity in m/s and dimensionless expanded-bed voidage with Richardson-Zaki, Garside-Al-Dibouni, or Rowe exponents. The forward relation is velocity = terminal velocity × voidage^n; its inverse gives the fluid volume fraction.
 
 ## Compute Richardson-Zaki settling and invert for voidage
 
@@ -42,9 +41,7 @@ All inputs must be finite. Rules come from [the hindered-settling spec](../../sp
 
 ## Handle errors and check accuracy
 
-Correct `Error::InvalidInput`. In the inverse, `Error::NoValue` above terminal speed means particles are carried out; it also covers nonfinite results.
-Handle or propagate `Result`; examples unwrap known inputs. `rowe_exponent` and `garside_al_dibouni_exponent` give smooth fits without wall corrections.
-[Validation report](../validation-report.json): worst route O errors in `eps * scale` units:
+Correct `Error::InvalidInput`. In the inverse, `Error::NoValue` above terminal speed means particles are carried out; it also covers nonfinite results. Handle or propagate `Result`; examples unwrap known inputs. `rowe_exponent` and `garside_al_dibouni_exponent` give smooth fits without wall corrections. [Validation report](../validation-report.json): worst route O errors in `eps * scale` units:
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -58,9 +55,7 @@ These check formula evaluation, not measured suspension accuracy. See [PLAN C8�
 
 ## Avoid voidage and edge-input mistakes
 
-Use fluid fraction, not solids fraction or percent. Use isolated-particle Re, not packed-bed Re; diameter units must match for the wall ratio.
-Forward velocity retains the terminal velocity's sign; inverse inputs require nonnegative velocity and positive terminal speed.
-The inverse accepts zero velocity and returns zero voidage, which the forward relation rejects. f32 rounding near boundaries can change acceptance; use f64 when needed.
+Use fluid fraction, not solids fraction or percent. Use isolated-particle Re, not packed-bed Re; diameter units must match for the wall ratio. Forward velocity retains the terminal velocity's sign; inverse inputs require nonnegative velocity and positive terminal speed. The inverse accepts zero velocity and returns zero voidage, which the forward relation rejects. f32 rounding near boundaries can change acceptance; use f64 when needed.
 
 ## Related
 

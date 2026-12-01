@@ -1,7 +1,6 @@
 # Compute the drag coefficient of a sphere
 
-Compute dimensionless sphere drag coefficient Cd from particle Reynolds number Re with Stokes, Oseen, or Schiller-Naumann.
-Use `particle_reynolds_number` with consistent units to obtain Re; packed-bed Re is different.
+Compute dimensionless sphere drag coefficient Cd from particle Reynolds number Re with Stokes, Oseen, or Schiller-Naumann. Use `particle_reynolds_number` with consistent units to obtain Re; packed-bed Re is different.
 
 ## Compute Cd with Schiller-Naumann
 
@@ -35,10 +34,7 @@ All inputs must be finite. These are the crate's chosen ranges, from [the spec](
 
 ## Handle errors and check accuracy
 
-Match `Error::InvalidInput` to correct the input and `Error::OutOfRange` to choose a suitable correlation.
-`Error::NoValue` means the result is not finite in the chosen type. Propagate errors rather than substituting zero.
-Examples use `unwrap()` for known inputs; application code should handle the returned `Result`.
-[Validation report](../validation-report.json): worst route O errors, in units of `eps * scale`:
+Match `Error::InvalidInput` to correct the input and `Error::OutOfRange` to choose a suitable correlation. `Error::NoValue` means the result is not finite in the chosen type. Propagate errors rather than substituting zero. Examples use `unwrap()` for known inputs; application code should handle the returned `Result`. [Validation report](../validation-report.json): worst route O errors, in units of `eps * scale`:
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -50,10 +46,8 @@ These measure numerical error against formulas, not agreement with measured drag
 
 ## Avoid unit and edge-input mistakes
 
-Use dynamic viscosity when computing Re. Zero Re is invalid; do not request Cd at rest.
-At Re = 1e-38, Stokes Cd exists in f64 but overflows f32 (`NoValue`). Use f64 for this case.
+Use dynamic viscosity when computing Re. Zero Re is invalid; do not request Cd at rest. At Re = 1e-38, Stokes Cd exists in f64 but overflows f32 (`NoValue`). Use f64 for this case.
 
 ## Related
 
-[Shape drag](drag-coefficient-of-a-non-spherical-particle.md), [terminal speed](terminal-settling-velocity.md),
-and [function index](../../README.md#function-index) (`particle_reynolds_number`, `drag_coefficient`, Clift-Gauvin and other sphere fits).
+[Shape drag](drag-coefficient-of-a-non-spherical-particle.md), [terminal speed](terminal-settling-velocity.md), and [function index](../../README.md#function-index) (`particle_reynolds_number`, `drag_coefficient`, Clift-Gauvin and other sphere fits).
