@@ -3,10 +3,10 @@ name = "ricemath-fluid-particles"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Particles in fluids for f32 and f64: drag coefficients of spheres and of non-spherical particles, terminal velocity, transient and hindered settling, packed-bed pressure drop and minimum fluidization; no_std, no allocation, bit-identical on every platform through libm."
+description = "Drag coefficient of spheres and non-spherical particles, terminal settling velocity, hindered settling, packed-bed pressure drop (Ergun) and minimum fluidization; f32 and f64, no_std."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["drag", "settling", "packed-bed", "fluidization", "no-std"]
+keywords = ["drag-coefficient", "settling-velocity", "ergun", "fluidization", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fluid-particles-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.

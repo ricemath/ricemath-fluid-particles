@@ -2,7 +2,6 @@
 
 use ricemath_fluid_particles::{
     DragLaw, Error, archimedes_number, settling_velocity, stokes_drag_coefficient,
-    terminal_velocity,
 };
 
 #[test]
@@ -34,16 +33,7 @@ fn readme_errors_out_of_range_and_invalid_input() {
 }
 
 #[test]
-fn readme_f32_and_custom_drag_law() {
-    let v = terminal_velocity(
-        1e-4_f32,
-        2650.0,
-        1000.0,
-        1e-3,
-        9.80665,
-        1.0,
-        |re| stokes_drag_coefficient(re),
-    );
-    // Stokes' law holds only for Re <= 1; this grain is near that limit or beyond it.
-    assert!(v.is_ok() || matches!(v, Err(Error::OutOfRange { .. } | Error::NoValue { .. })));
+fn readme_f32_same_call_as_f64() {
+    assert_eq!(stokes_drag_coefficient(0.25_f32), Ok(96.0_f32));
+    assert_eq!(stokes_drag_coefficient(0.25_f64), Ok(96.0_f64));
 }
