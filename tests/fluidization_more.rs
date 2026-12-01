@@ -14,7 +14,10 @@ fn evaluate<T: Float>(name: &str, ar: T) -> Result<T, Error> {
         }
         "babu_minimum_fluidization_reynolds" => babu_minimum_fluidization_reynolds(ar),
         "thonglimp_minimum_fluidization_reynolds" => thonglimp_minimum_fluidization_reynolds(ar),
-        _ => unreachable!("unknown fixture function: {name}"),
+        _ => Err(Error::InvalidInput {
+            name: "fixture",
+            reason: "unknown function",
+        }),
     }
 }
 
@@ -22,19 +25,17 @@ fn replay<T: Float>(data: &str) {
     let mut counts = [0; 4];
     let names = ["richardson", "saxena_vogel", "babu", "thonglimp"];
     for line in data.lines().filter(|line| !line.starts_with('#')) {
-        let fields: Vec<_> = line.split('\t').collect();
-        let [name, ar, error, oracle, factor, external] = fields.as_slice() else {
-            unreachable!("bad data row: {line}");
-        };
+        let fields: [&str; 6] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+        let [name, ar, error, oracle, factor, external] = fields;
         let ar = T::from_f64(ar.parse().unwrap());
         let actual = evaluate(name, ar);
         for (count, prefix) in counts.iter_mut().zip(names) {
-            if *name == format!("{prefix}_minimum_fluidization_reynolds") {
+            if name == format!("{prefix}_minimum_fluidization_reynolds") {
                 *count += 1;
             }
         }
-        if *error != "-" {
-            assert_eq!(*error, "InvalidInput:ar");
+        if error != "-" {
+            assert_eq!(error, "InvalidInput:ar");
             assert!(
                 matches!(actual, Err(Error::InvalidInput { name: "ar", .. })),
                 "{line}"
@@ -52,7 +53,7 @@ fn replay<T: Float>(data: &str) {
                 "{line}: {actual}"
             );
         }
-        if *external != "-" {
+        if external != "-" {
             let external: f64 = external.parse().unwrap();
             assert!((external - oracle).abs() <= 1e-6 * oracle.abs(), "{line}");
         }

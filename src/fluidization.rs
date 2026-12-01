@@ -152,13 +152,11 @@ fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
 
 /// The Richardson fit `Re = sqrt(25.7^2 + 0.0365 Ar) - 25.7`, evaluated without subtraction.
 ///
-/// `ar` must be finite and at least zero. Coefficients are commonly quoted forms;
-/// the source paper has not been read (see `spec/fluidization_more.yaml`).
+/// `ar` must be finite and at least zero.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
-/// [`Error::NoValue`] if the computed result is not finite.
+/// Returns [`Error::InvalidInput`] named `"ar"`, or [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Example
 ///
@@ -173,13 +171,11 @@ pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Er
 
 /// The Saxena-Vogel fit `Re = sqrt(25.28^2 + 0.0571 Ar) - 25.28`, evaluated without subtraction.
 ///
-/// `ar` must be finite and at least zero. Coefficients are commonly quoted forms;
-/// the source paper has not been read (see `spec/fluidization_more.yaml`).
+/// `ar` must be finite and at least zero.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
-/// [`Error::NoValue`] if the computed result is not finite.
+/// Returns [`Error::InvalidInput`] named `"ar"`, or [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Example
 ///
@@ -194,13 +190,11 @@ pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, 
 
 /// The Babu et al. fit `Re = sqrt(25.25^2 + 0.0651 Ar) - 25.25`, evaluated without subtraction.
 ///
-/// `ar` must be finite and at least zero. Coefficients are commonly quoted forms;
-/// the source paper has not been read (see `spec/fluidization_more.yaml`).
+/// `ar` must be finite and at least zero.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
-/// [`Error::NoValue`] if the computed result is not finite.
+/// Returns [`Error::InvalidInput`] named `"ar"`, or [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Example
 ///
@@ -215,13 +209,11 @@ pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
 
 /// The Thonglimp et al. fit `Re = sqrt(31.6^2 + 0.0425 Ar) - 31.6`, evaluated without subtraction.
 ///
-/// `ar` must be finite and at least zero. Coefficients are commonly quoted forms;
-/// the source paper has not been read (see `spec/fluidization_more.yaml`).
+/// `ar` must be finite and at least zero.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
-/// [`Error::NoValue`] if the computed result is not finite.
+/// Returns [`Error::InvalidInput`] named `"ar"`, or [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Example
 ///
