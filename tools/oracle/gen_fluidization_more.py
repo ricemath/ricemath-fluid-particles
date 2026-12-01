@@ -1,7 +1,7 @@
 """Generate independent minimum-fluidization references; never imports the Rust crate."""
 
 import argparse
-import datetime
+import datetime as dt
 from pathlib import Path
 
 import mpmath as mp
@@ -16,9 +16,7 @@ def generate(date: str, *, single: bool) -> None:
     """Write O at 70 digits, S at 100, X in float64 and a typed mirror bound."""
     dtype = np.float32 if single else np.float64
     header = ["# Generator: tools/oracle/gen_fluidization_more.py version 1",
-              f"# mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
-              "# O: stable root at 70 digits; S: sqrt(c1^2+c2*ar)-c1 at 100 digits",
-              "# Inputs rounded to target type; coefficients exact decimal in O and S",
+              f"# mpmath {mp.__version__}; numpy {np.__version__}; date {date}; O70/S100 digits",
               "# Bound: |y-o| <= k eps |o|; zero requires exactly zero",
               "# k: least power of 2 >= 4 times mirror error in eps units, minimum 16",
               "# X: numpy float64 textbook root; omitted if farther than 1e-6 |o|",
@@ -58,7 +56,7 @@ def generate(date: str, *, single: bool) -> None:
 def main() -> None:
     """Require an explicit ISO date for reproducible generation."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True, type=datetime.date.fromisoformat)
+    parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     date = str(parser.parse_args().date)
     generate(date, single=False)
     generate(date, single=True)
