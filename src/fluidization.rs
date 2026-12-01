@@ -149,3 +149,87 @@ fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
     check_non_negative("ar", ar)?;
     value(c2 * ar / ((c1 * c1 + c2 * ar).sqrt() + c1))
 }
+
+/// The Richardson fit `Re = sqrt(25.7^2 + 0.0365 Ar) - 25.7`, evaluated without subtraction.
+///
+/// `ar` must be finite and at least zero. Coefficients are commonly quoted forms;
+/// the source paper has not been read (see `spec/fluidization_more.yaml`).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
+/// [`Error::NoValue`] if the computed result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::fluidization::richardson_minimum_fluidization_reynolds;
+/// let re = richardson_minimum_fluidization_reynolds(1.0_f64).unwrap();
+/// assert!(re > 0.0 && re < 0.002);
+/// ```
+pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
+    fit(ar, T::from_f64(25.7), T::from_f64(0.0365))
+}
+
+/// The Saxena-Vogel fit `Re = sqrt(25.28^2 + 0.0571 Ar) - 25.28`, evaluated without subtraction.
+///
+/// `ar` must be finite and at least zero. Coefficients are commonly quoted forms;
+/// the source paper has not been read (see `spec/fluidization_more.yaml`).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
+/// [`Error::NoValue`] if the computed result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::fluidization::saxena_vogel_minimum_fluidization_reynolds;
+/// let re = saxena_vogel_minimum_fluidization_reynolds(1.0_f64).unwrap();
+/// assert!(re > 0.0 && re < 0.002);
+/// ```
+pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
+    fit(ar, T::from_f64(25.28), T::from_f64(0.0571))
+}
+
+/// The Babu et al. fit `Re = sqrt(25.25^2 + 0.0651 Ar) - 25.25`, evaluated without subtraction.
+///
+/// `ar` must be finite and at least zero. Coefficients are commonly quoted forms;
+/// the source paper has not been read (see `spec/fluidization_more.yaml`).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
+/// [`Error::NoValue`] if the computed result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds;
+/// let re = babu_minimum_fluidization_reynolds(1.0_f64).unwrap();
+/// assert!(re > 0.0 && re < 0.002);
+/// ```
+pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
+    fit(ar, T::from_f64(25.25), T::from_f64(0.0651))
+}
+
+/// The Thonglimp et al. fit `Re = sqrt(31.6^2 + 0.0425 Ar) - 31.6`, evaluated without subtraction.
+///
+/// `ar` must be finite and at least zero. Coefficients are commonly quoted forms;
+/// the source paper has not been read (see `spec/fluidization_more.yaml`).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
+/// [`Error::NoValue`] if the computed result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds;
+/// let re = thonglimp_minimum_fluidization_reynolds(1.0_f64).unwrap();
+/// assert!(re > 0.0 && re < 0.002);
+/// ```
+pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
+    fit(ar, T::from_f64(31.6), T::from_f64(0.0425))
+}
