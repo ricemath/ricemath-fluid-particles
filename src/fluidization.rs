@@ -49,22 +49,36 @@ use crate::float::Float;
 /// The Reynolds number solving the Ergun minimum-fluidization balance:
 /// `Ar = 150 (1-e) Re / (p^2 e^3) + 1.75 Re^2 / (p e^3)`.
 ///
-/// `ar` must be finite and at least zero, `voidage` finite in `(0, 1)`, and
-/// `sphericity` finite in `(0, 1]`. Uses the stable quadratic root in the module doc.
+/// Uses the stable quadratic root in the module doc.
+///
+/// # Usage
+///
+/// Use when you know the bed voidage and sphericity. If not, use a fit such as Wen-Yu.
+/// `ar` is the Archimedes number from [`archimedes_number`](crate::archimedes_number) (no unit), finite, `>= 0`.
+/// `voidage` is the fraction at minimum fluidization, in `(0, 1)`, not a percentage.
+/// `sphericity` is in `(0, 1]`. Arguments are checked in order.
+/// The result is `Re_mf`, not a velocity: `U_mf = Re_mf mu / (rho_fluid d)`.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] with the first invalid argument's name, or
-/// [`Error::NoValue`] if the computed result is not finite.
+/// - [`Error::InvalidInput`] `"ar"`: `ar` is not finite or is negative.
+/// - [`Error::InvalidInput`] `"voidage"`: not finite, or not in `(0, 1)`.
+/// - [`Error::InvalidInput`] `"sphericity"`: not finite, or not in `(0, 1]`.
+/// - [`Error::NoValue`]: the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::fluidization::ergun_minimum_fluidization_reynolds;
+/// use ricemath_fluid_particles::ergun_minimum_fluidization_reynolds;
 /// // At e = 0.5 and p = 1, Re = 1 balances Ar = 600 + 14.
 /// let re = ergun_minimum_fluidization_reynolds(614.0_f64, 0.5, 1.0).unwrap();
 /// assert!((re - 1.0).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`wen_yu_minimum_fluidization_reynolds`]: fit that needs only `ar`.
+/// - [`ergun_pressure_gradient`](crate::ergun_pressure_gradient): the Ergun pressure gradient of a bed.
 pub fn ergun_minimum_fluidization_reynolds<T: Float>(
     ar: T,
     voidage: T,
@@ -87,60 +101,99 @@ pub fn ergun_minimum_fluidization_reynolds<T: Float>(
 
 /// The Wen-Yu fit `Re = sqrt(33.7^2 + 0.0408 Ar) - 33.7`, evaluated without subtraction.
 ///
-/// `ar` must be finite and at least zero.
+/// # Usage
+///
+/// Use the Wen-Yu fit when voidage and sphericity are unknown; else use Ergun.
+/// `ar` is the Archimedes number from [`archimedes_number`](crate::archimedes_number) (no unit), finite, `>= 0`.
+/// Do not pass a particle diameter or a Reynolds number as `ar`.
+/// The result is `Re_mf`, not a velocity: `U_mf = Re_mf mu / (rho_fluid d)`.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
-/// [`Error::NoValue`] if the computed result is not finite.
+/// - [`Error::InvalidInput`] `"ar"`: `ar` is NaN, infinite or negative.
+/// - [`Error::NoValue`]: the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::fluidization::wen_yu_minimum_fluidization_reynolds;
-/// let re = wen_yu_minimum_fluidization_reynolds(1.0_f64).unwrap();
-/// assert!(re > 0.0006 && re < 0.00061);
+/// use ricemath_fluid_particles::wen_yu_minimum_fluidization_reynolds;
+/// let ar = 1e4_f64;
+/// let re = wen_yu_minimum_fluidization_reynolds(ar).unwrap();
+/// let textbook = (33.7_f64 * 33.7 + 0.0408 * ar).sqrt() - 33.7;
+/// assert!((re / textbook - 1.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
+/// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
+/// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
 pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(33.7), T::from_f64(0.0408))
 }
 
 /// The Chitester fit `Re = sqrt(28.7^2 + 0.0494 Ar) - 28.7`, evaluated without subtraction.
 ///
-/// `ar` must be finite and at least zero.
+/// # Usage
+///
+/// Use the Chitester fit when voidage and sphericity are unknown; else use Ergun.
+/// `ar` is the Archimedes number from [`archimedes_number`](crate::archimedes_number) (no unit), finite, `>= 0`.
+/// Do not pass a particle diameter or a Reynolds number as `ar`.
+/// The result is `Re_mf`, not a velocity: `U_mf = Re_mf mu / (rho_fluid d)`.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
-/// [`Error::NoValue`] if the computed result is not finite.
+/// - [`Error::InvalidInput`] `"ar"`: `ar` is NaN, infinite or negative.
+/// - [`Error::NoValue`]: the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::fluidization::chitester_minimum_fluidization_reynolds;
-/// let re = chitester_minimum_fluidization_reynolds(1.0_f64).unwrap();
-/// assert!(re > 0.00086 && re < 0.00087);
+/// use ricemath_fluid_particles::chitester_minimum_fluidization_reynolds;
+/// let ar = 1e4_f64;
+/// let re = chitester_minimum_fluidization_reynolds(ar).unwrap();
+/// let textbook = (28.7_f64 * 28.7 + 0.0494 * ar).sqrt() - 28.7;
+/// assert!((re / textbook - 1.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
+/// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
+/// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
 pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(28.7), T::from_f64(0.0494))
 }
 
 /// The Grace fit `Re = sqrt(27.2^2 + 0.0408 Ar) - 27.2`, evaluated without subtraction.
 ///
-/// `ar` must be finite and at least zero.
+/// # Usage
+///
+/// Use the Grace fit when voidage and sphericity are unknown; else use Ergun.
+/// `ar` is the Archimedes number from [`archimedes_number`](crate::archimedes_number) (no unit), finite, `>= 0`.
+/// Do not pass a particle diameter or a Reynolds number as `ar`.
+/// The result is `Re_mf`, not a velocity: `U_mf = Re_mf mu / (rho_fluid d)`.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
-/// [`Error::NoValue`] if the computed result is not finite.
+/// - [`Error::InvalidInput`] `"ar"`: `ar` is NaN, infinite or negative.
+/// - [`Error::NoValue`]: the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::fluidization::grace_minimum_fluidization_reynolds;
-/// let re = grace_minimum_fluidization_reynolds(1.0_f64).unwrap();
-/// assert!(re > 0.00074 && re < 0.00076);
+/// use ricemath_fluid_particles::grace_minimum_fluidization_reynolds;
+/// let ar = 1e4_f64;
+/// let re = grace_minimum_fluidization_reynolds(ar).unwrap();
+/// let textbook = (27.2_f64 * 27.2 + 0.0408 * ar).sqrt() - 27.2;
+/// assert!((re / textbook - 1.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
+/// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
+/// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
 pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(27.2), T::from_f64(0.0408))
 }
