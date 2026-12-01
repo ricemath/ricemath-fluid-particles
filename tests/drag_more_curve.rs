@@ -1,112 +1,69 @@
-//! The drag curves of Almedeij and Ceylan: replay of the generated rows (routes O and X) and
-//! properties (route P).
+//! Almedeij and Ceylan drag curves: generated rows (routes O, X) and properties (route P).
 
 use ricemath_fluid_particles::drag_curve::{
-    ALMEDEIJ_RE_MAX, CEYLAN_RE_MAX, CEYLAN_RE_MIN, almedeij_drag_coefficient,
-    ceylan_drag_coefficient,
+    ALMEDEIJ_RE_MAX, CEYLAN_RE_MAX, CEYLAN_RE_MIN, almedeij_drag_coefficient as almedeij,
+    ceylan_drag_coefficient as ceylan,
 };
 use ricemath_fluid_particles::{Error, Float};
 
-/// Checks every row of one data file and returns the row count of each function.
-fn replay<T: Float>(data: &str) -> [usize; 2] {
-    let mut counts = [0; 2];
-    for line in data.lines().filter(|line| !line.starts_with('#')) {
-        let fields: [&str; 6] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
-        let [name, re, error, oracle, factor, external] = fields;
-        let re = T::from_f64(re.parse().unwrap());
-        let (index, actual) = match name {
-            "almedeij_drag_coefficient" => (0, almedeij_drag_coefficient(re)),
-            "ceylan_drag_coefficient" => (1, ceylan_drag_coefficient(re)),
+/// Checks every row of one data file and returns the row count.
+fn replay<T: Float>(data: &str) -> usize {
+    let rows = data.lines().filter(|line| !line.starts_with('#'));
+    rows.map(|line| {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let re = T::from_f64(fields[1].parse().unwrap());
+        let actual = match fields[0] {
+            "almedeij_drag_coefficient" => almedeij(re),
+            "ceylan_drag_coefficient" => ceylan(re),
             _ => panic!("unknown function: {line}"),
         };
-        counts[index] += 1;
-        match error {
-            "-" => {}
-            "InvalidInput:re" => {
-                assert!(
-                    matches!(actual, Err(Error::InvalidInput { name: "re", .. })),
-                    "{line}"
-                );
-                continue;
-            }
-            "OutOfRange:re" => {
-                assert!(
-                    matches!(actual, Err(Error::OutOfRange { name: "re", .. })),
-                    "{line}"
-                );
-                continue;
-            }
-            _ => panic!("unknown error column: {line}"),
+        if fields[2] != "-" {
+            let named = match actual {
+                Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+                Err(Error::OutOfRange { name, .. }) => format!("OutOfRange:{name}"),
+                _ => String::new(),
+            };
+            assert_eq!(named, fields[2], "{line}");
+            return;
         }
-        let oracle: f64 = oracle.parse().unwrap();
-        let factor: f64 = factor.parse().unwrap();
-        let actual = actual.unwrap().to_f64();
-        assert!(
-            (actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(),
-            "{line}: {actual}"
-        );
-        if external != "-" {
-            let external: f64 = external.parse().unwrap();
+        let oracle: f64 = fields[3].parse().unwrap();
+        let factor: f64 = fields[4].parse().unwrap();
+        let error = (actual.unwrap().to_f64() - oracle).abs();
+        assert!(error <= factor * T::EPSILON.to_f64() * oracle.abs(), "{line}");
+        if fields[5] != "-" {
+            let external: f64 = fields[5].parse().unwrap();
             assert!((external - oracle).abs() <= 1e-6 * oracle.abs(), "{line}");
         }
-    }
-    counts
+    })
+    .count()
 }
 
-/// Given the generated rows of both types, when they are replayed, then each passes its bound
-/// or gives its named error.
+/// Given the generated rows of both types, when replayed, then each meets its bound or error.
 #[test]
 fn replay_rows() {
     // 16 values and 5 errors (Almedeij); 9 values and 6 errors (Ceylan).
-    assert_eq!(
-        replay::<f64>(include_str!("data/drag_more_curve.tsv")),
-        [21, 15]
-    );
-    assert_eq!(
-        replay::<f32>(include_str!("data/drag_more_curve_f32.tsv")),
-        [21, 15]
-    );
+    assert_eq!(replay::<f64>(include_str!("data/drag_more_curve.tsv")), 36);
+    let single = include_str!("data/drag_more_curve_f32.tsv");
+    assert_eq!(replay::<f32>(single), 36);
 }
 
-/// Given the stated ranges, when the constants are read, then they are the ends of the spec.
+/// Given the two curves, when evaluated, then the range ends, the Stokes limit, the agreement
+/// of `f32` with `f64` and the fall with `Re` hold.
 #[test]
-fn range_ends() {
-    assert_eq!(ALMEDEIJ_RE_MAX.to_bits(), 1e6_f64.to_bits());
-    assert_eq!(CEYLAN_RE_MIN.to_bits(), 0.1_f64.to_bits());
-    assert_eq!(CEYLAN_RE_MAX.to_bits(), 1e6_f64.to_bits());
-    assert!(ceylan_drag_coefficient(0.1_f32).is_ok());
-    assert!(ceylan_drag_coefficient(1e6_f32).is_ok());
-    assert!(almedeij_drag_coefficient(1e6_f32).is_ok());
-}
-
-/// Given a very small Re, when Almedeij is evaluated, then Cd is near the law of Stokes.
-#[test]
-fn almedeij_stokes_limit() {
-    let cd = almedeij_drag_coefficient(1e-6_f64).unwrap();
-    assert!((cd * 1e-6 / 24.0 - 1.0).abs() <= 1e-3);
-}
-
-/// Given Re = 1 and 100, when Almedeij runs in f32, then it is finite and agrees with f64.
-#[test]
-fn almedeij_f32_agrees_with_f64() {
+fn properties() {
+    let ends = [ALMEDEIJ_RE_MAX, CEYLAN_RE_MIN, CEYLAN_RE_MAX];
+    assert_eq!(ends.map(f64::to_bits), [1e6, 0.1, 1e6].map(f64::to_bits));
+    assert!(ceylan(0.1_f32).is_ok() && ceylan(1e6_f32).is_ok() && almedeij(1e6_f32).is_ok());
+    assert!((almedeij(1e-6_f64).unwrap() * 1e-6 / 24.0 - 1.0).abs() <= 1e-3);
     for re in [1.0_f32, 100.0] {
-        let single = almedeij_drag_coefficient(re).unwrap();
-        let double = almedeij_drag_coefficient(f64::from(re)).unwrap();
-        assert!(single.is_finite());
-        assert!((f64::from(single) - double).abs() <= 1e-5 * double);
+        let single = almedeij(re).unwrap();
+        let double = almedeij(f64::from(re)).unwrap();
+        assert!(single.is_finite() && (f64::from(single) - double).abs() <= 1e-5 * double);
     }
-}
-
-/// Given rising Re from 0.1 to 1e3, when either curve is evaluated, then Cd falls.
-#[test]
-fn both_curves_fall() {
     let mut previous = [f64::INFINITY; 2];
     for step in 0..=40 {
         let re = libm::pow(10.0, f64::from(step) / 10.0 - 1.0).max(CEYLAN_RE_MIN);
-        let now = [
-            almedeij_drag_coefficient(re).unwrap(),
-            ceylan_drag_coefficient(re).unwrap(),
-        ];
+        let now = [almedeij(re).unwrap(), ceylan(re).unwrap()];
         assert!(now[0] < previous[0] && now[1] < previous[1], "{re}");
         previous = now;
     }
