@@ -54,9 +54,10 @@ fn drag_rises_as_sphericity_falls() {
 }
 
 fn input_rules<T: Float>() {
+    let haider: fn(T, T) -> Result<T, Error> = haider_levenspiel_shape_drag_coefficient;
     for (drag, re_max, p_min) in [
         (
-            haider_levenspiel_shape_drag_coefficient::<T> as fn(T, T) -> Result<T, Error>,
+            haider,
             HAIDER_LEVENSPIEL_SHAPE_RE_MAX,
             HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN,
         ),
