@@ -9,7 +9,6 @@ use ricemath_fluid_particles::{
     expanded_bed_voidage, hindered_settling_velocity, richardson_zaki_exponent,
 };
 use std::io::Write;
-
 let re = 100.0_f64; // isolated particle's terminal Reynolds number, dimensionless
 let n = richardson_zaki_exponent(re, 0.0).unwrap(); // diameter/vessel diameter; negligible confinement
 let terminal = 0.02; // isolated-particle terminal speed, m/s

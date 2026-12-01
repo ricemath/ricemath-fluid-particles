@@ -7,7 +7,6 @@ Compute dimensionless sphere drag coefficient Cd from particle Reynolds number R
 ```rust
 use ricemath_fluid_particles::{Error, schiller_naumann_drag_coefficient};
 use std::io::Write;
-
 let re = 100.0_f64; // particle Reynolds number, dimensionless
 let cd = schiller_naumann_drag_coefficient(re).unwrap();
 writeln!(std::io::stdout(), "Cd = {cd}").unwrap();

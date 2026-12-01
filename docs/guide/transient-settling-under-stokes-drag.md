@@ -10,7 +10,6 @@ use ricemath_fluid_particles::{
     stokes_transient_velocity,
 };
 use std::io::Write;
-
 let diameter = 1e-4_f64; // m
 let tau = stokes_relaxation_time(diameter, 2650.0, 1e-3).unwrap(); // kg/m^3, Pa s; result s
 let terminal = stokes_terminal_velocity(diameter, 2650.0, 1000.0, 1e-3, 9.80665).unwrap();

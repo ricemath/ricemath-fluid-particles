@@ -82,7 +82,6 @@ fn guide_pages_have_matching_runnable_examples() {
 fn guide_drag_coefficient_of_a_sphere_block_1() {
     use ricemath_fluid_particles::{Error, schiller_naumann_drag_coefficient};
     use std::io::Write;
-
     let re = 100.0_f64; // particle Reynolds number, dimensionless
     let cd = schiller_naumann_drag_coefficient(re).unwrap();
     writeln!(std::io::stdout(), "Cd = {cd}").unwrap();
@@ -103,7 +102,6 @@ fn guide_drag_coefficient_of_a_non_spherical_particle_block_1() {
         ganser_drag_coefficient, haider_levenspiel_shape_drag_coefficient,
     };
     use std::io::Write;
-
     let re = 100.0_f64; // based on equal-volume sphere diameter; dimensionless
     let sphericity = 0.7; // equal-volume sphere surface / particle surface; dimensionless
     let haider = haider_levenspiel_shape_drag_coefficient(re, sphericity).unwrap();
@@ -121,7 +119,6 @@ fn guide_drag_coefficient_of_a_non_spherical_particle_block_1() {
 fn guide_terminal_settling_velocity_block_1() {
     use ricemath_fluid_particles::{DragLaw, settling_velocity};
     use std::io::Write;
-
     let speed = settling_velocity(
         DragLaw::SchillerNaumann,
         1e-4_f64, // diameter, m
@@ -142,7 +139,6 @@ fn guide_transient_settling_under_stokes_drag_block_1() {
         stokes_transient_velocity,
     };
     use std::io::Write;
-
     let diameter = 1e-4_f64; // m
     let tau = stokes_relaxation_time(diameter, 2650.0, 1e-3).unwrap(); // kg/m^3, Pa s; result s
     let terminal = stokes_terminal_velocity(diameter, 2650.0, 1000.0, 1e-3, 9.80665).unwrap();
@@ -165,7 +161,6 @@ fn guide_hindered_settling_and_bed_expansion_block_1() {
         expanded_bed_voidage, hindered_settling_velocity, richardson_zaki_exponent,
     };
     use std::io::Write;
-
     let re = 100.0_f64; // isolated particle's terminal Reynolds number, dimensionless
     let n = richardson_zaki_exponent(re, 0.0).unwrap(); // diameter/vessel diameter; negligible confinement
     let terminal = 0.02; // isolated-particle terminal speed, m/s

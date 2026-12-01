@@ -7,7 +7,6 @@ Compute terminal settling speed in m/s with `settling_velocity` and a selected d
 ```rust
 use ricemath_fluid_particles::{DragLaw, settling_velocity};
 use std::io::Write;
-
 let speed = settling_velocity(
     DragLaw::SchillerNaumann,
     1e-4_f64, // diameter, m
