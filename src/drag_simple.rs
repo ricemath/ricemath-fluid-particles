@@ -214,9 +214,28 @@ pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
 ///
 /// `re` must be finite, greater than zero and at most [`ENGELUND_HANSEN_RE_MAX`].
 ///
+/// # Usage
+///
+/// Use as a two-term explicit sphere fit that tends to Stokes' law at a small `re`.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`ENGELUND_HANSEN_RE_MAX`] (2e5).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or nonpositive `re`;
 /// [`Error::OutOfRange`] above the limit; [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_simple::engelund_hansen_drag_coefficient;
+/// let cd = engelund_hansen_drag_coefficient(1e-6_f64).unwrap();
+/// assert!((cd / (24.0 / 1e-6) - 1.0).abs() < 1e-3);
+/// ```
+///
+/// # See also
+///
+/// - [`graf_drag_coefficient`]: another explicit fit with the same range end.
+/// - [`rouse_drag_coefficient`]: another explicit fit with the same range end.
 pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ENGELUND_HANSEN_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(1.5))
@@ -226,9 +245,29 @@ pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// `re` must be finite, greater than zero and at most [`GRAF_RE_MAX`].
 ///
+/// # Usage
+///
+/// Use as a short explicit sphere fit that tends to Stokes' law at a small `re`.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`GRAF_RE_MAX`] (2e5).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// Pass `re` itself, not its square root.
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or nonpositive `re`;
 /// [`Error::OutOfRange`] above the limit; [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_simple::graf_drag_coefficient;
+/// let cd = graf_drag_coefficient(1e-6_f64).unwrap();
+/// assert!((cd / (24.0 / 1e-6) - 1.0).abs() < 1e-3);
+/// ```
+///
+/// # See also
+///
+/// - [`engelund_hansen_drag_coefficient`]: a two-term fit with the same range end.
+/// - [`rouse_drag_coefficient`]: another explicit fit with the same range end.
 pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, GRAF_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(7.3) / (T::ONE + re.sqrt()) + T::from_f64(0.25))
@@ -240,9 +279,30 @@ pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// `b = (77531/422, 13529/976, 1/71154)` (unchecked coefficients, C8).
 /// `re` must be finite, greater than zero and at most [`MIKHAILOV_FREIRE_RE_MAX`].
 ///
+/// # Usage
+///
+/// Use as a rational-function sphere fit, with no power or root to evaluate.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`MIKHAILOV_FREIRE_RE_MAX`] (118300).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// At a small `re`, `Cd * re` tends to about 24.26, not exactly the 24 of Stokes' law.
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonfinite or nonpositive `re`;
 /// [`Error::OutOfRange`] above the limit; [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_simple::mikhailov_freire_drag_coefficient;
+/// let slow = mikhailov_freire_drag_coefficient(1.0_f64).unwrap();
+/// let fast = mikhailov_freire_drag_coefficient(100.0_f64).unwrap();
+/// assert!(slow > fast && fast > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`graf_drag_coefficient`]: an explicit fit that tends to Stokes' law.
+/// - [`cheng_drag_coefficient`]: another explicit fit, up to `re = 2e5`.
 pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MIKHAILOV_FREIRE_RE_MAX)?;
     let a = T::from_f64(1_617_933.0 / 2030.0)
