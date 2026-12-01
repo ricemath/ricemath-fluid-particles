@@ -26,10 +26,13 @@ use crate::float::Float;
 
 /// The particle Reynolds number `rho_fluid |velocity| diameter / mu`.
 ///
-/// `velocity` is the speed of the particle relative to the fluid (finite; the sign is not
-/// used), `diameter` the particle diameter, `rho_fluid` the fluid density and `mu` the
-/// dynamic viscosity of the fluid (each finite and greater than 0). Computed as
-/// `(rho_fluid * |velocity|) * (diameter / mu)`.
+/// # Usage
+///
+/// Use for an isolated particle or a drag-law input; use
+/// [`packed_bed_reynolds_number`] for this crate's bed correlations.
+/// `velocity` is finite relative velocity (m/s); its sign is ignored, and zero gives zero.
+/// `diameter` (m), `rho_fluid` (kg/m^3), and dynamic viscosity `mu` (Pa s) are finite and > 0.
+/// Use one consistent unit set; the result is dimensionless. Do not use kinematic viscosity.
 ///
 /// # Errors
 ///
@@ -37,14 +40,19 @@ use crate::float::Float;
 /// outside its domain; [`Error::NoValue`] when the result is above the largest value of the
 /// type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::numbers::particle_reynolds_number;
+/// use ricemath_fluid_particles::particle_reynolds_number;
 /// // Water (1000 kg/m^3, 1e-3 Pa s), a 1 mm particle at 0.1 m/s.
 /// let re = particle_reynolds_number(0.1_f64, 1e-3, 1000.0, 1e-3).unwrap();
 /// assert!((re - 100.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`packed_bed_reynolds_number`] includes bed voidage; [`archimedes_number`] uses buoyancy;
+/// [`crate::drag_coefficient`] accepts the particle Reynolds number.
 pub fn particle_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -60,11 +68,14 @@ pub fn particle_reynolds_number<T: Float>(
 
 /// The Reynolds number of a packed bed, `rho_fluid |velocity| diameter / (mu (1 - voidage))`.
 ///
-/// `velocity` is the superficial velocity (the volume flow over the empty cross section) and
-/// `voidage` the void fraction of the bed (finite, greater than 0 and less than 1); the other
-/// inputs as in [`particle_reynolds_number`]. Computed as
-/// `(rho_fluid * |velocity|) * (diameter / mu) / (1 - voidage)`. This is the Reynolds number
-/// of the packed-bed correlations of this crate (`packed_bed` module).
+/// # Usage
+///
+/// Use for the Reynolds number of this crate's packed-bed correlations; use
+/// [`particle_reynolds_number`] for isolated-particle drag.
+/// `velocity` is finite superficial velocity (m/s); its sign is ignored.
+/// `diameter` (m), `rho_fluid` (kg/m^3), and dynamic viscosity `mu` (Pa s) are finite and > 0.
+/// `voidage` is the finite dimensionless fluid fraction in `(0, 1)`; the result is dimensionless.
+/// Use consistent units and superficial velocity, not interstitial velocity; voidage 1 is invalid.
 ///
 /// # Errors
 ///
@@ -72,13 +83,18 @@ pub fn particle_reynolds_number<T: Float>(
 /// for an input outside its domain; [`Error::NoValue`] when the result is above the largest
 /// value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::numbers::packed_bed_reynolds_number;
+/// use ricemath_fluid_particles::packed_bed_reynolds_number;
 /// let re = packed_bed_reynolds_number(0.01_f64, 2e-3, 1000.0, 1e-3, 0.5).unwrap();
 /// assert!((re - 40.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`particle_reynolds_number`] omits voidage; [`crate::kta_pressure_gradient`] and
+/// [`crate::kozeny_carman_pressure_gradient`] enforce limits on the bed Reynolds number.
 pub fn packed_bed_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -96,8 +112,14 @@ pub fn packed_bed_reynolds_number<T: Float>(
 
 /// The Archimedes number `g diameter^3 rho_fluid |rho_particle - rho_fluid| / mu^2`.
 ///
-/// `diameter`, `rho_particle`, `rho_fluid`, `mu` and the gravitational acceleration `g` are
-/// each finite and greater than 0. Equal densities give 0. Computed as in the module doc.
+/// # Usage
+///
+/// Use to combine particle and fluid properties for a terminal or fluidization solve;
+/// use [`particle_reynolds_number`] when velocity is already known.
+/// `diameter` (m), `rho_particle` and `rho_fluid` (kg/m^3), dynamic viscosity `mu` (Pa s),
+/// and acceleration `g` (m/s^2) are finite and > 0, in one consistent unit set.
+/// The result is dimensionless; equal densities give zero. The density difference is absolute,
+/// so the number does not encode rising versus settling. Do not use kinematic viscosity.
 ///
 /// # Errors
 ///
@@ -105,14 +127,19 @@ pub fn packed_bed_reynolds_number<T: Float>(
 /// an input outside its domain; [`Error::NoValue`] when the result is above the largest value
 /// of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::numbers::archimedes_number;
+/// use ricemath_fluid_particles::archimedes_number;
 /// // A 0.1 mm sand grain (2650 kg/m^3) in water, g = 9.80665 m/s^2.
 /// let ar = archimedes_number(1e-4_f64, 2650.0, 1000.0, 1e-3, 9.80665).unwrap();
 /// assert!((ar - 16.180_972_5).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// [`particle_reynolds_number`] uses velocity; [`crate::terminal_reynolds_number`] solves from Ar;
+/// [`crate::wen_yu_minimum_fluidization_reynolds`] estimates fluidization Re from Ar.
 pub fn archimedes_number<T: Float>(
     diameter: T,
     rho_particle: T,

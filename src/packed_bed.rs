@@ -106,21 +106,28 @@ fn check_kozeny_range<T: Float>(
 /// `(m / e3) * (v / d) * (150 mu m / d + 1.75 rho v)` with `m = 1 - voidage` and
 /// `e3 = voidage^3`.
 ///
-/// `diameter`, `rho_fluid` and `mu` are finite and greater than 0. `voidage` is finite,
-/// greater than 0 and less than 1. `velocity` (superficial) is finite and at least 0. Ergun
-/// has no stated range. Computed as in the module doc.
+/// # Usage
+///
+/// Use for viscous and inertial packed-bed pressure drop; use
+/// [`kozeny_carman_pressure_gradient`] for the viscous-only alternative.
+/// `diameter` (m), `rho_fluid` (kg/m^3), and dynamic viscosity `mu` (Pa s) are finite and > 0.
+/// `voidage` is finite in `(0, 1)`; superficial `velocity` (m/s) is finite and >= 0.
+/// Use consistent units; the result is pressure drop per bed length (SI: Pa/m).
+/// Ergun has no stated Reynolds limit here. Use superficial, not interstitial, velocity;
+/// for a non-sphere, diameter is sphericity times equal-volume sphere diameter.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"diameter"`, `"voidage"`, `"velocity"`, `"rho_fluid"` or `"mu"`
 /// for an input outside its domain; [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_fluid_particles::ergun_pressure_gradient;
 /// // diameter 1/512, voidage 1/2, velocity 1/64, density 1024, viscosity 1/1024.
 /// assert_eq!(
-///     ricemath_fluid_particles::packed_bed::ergun_pressure_gradient(
+///     ergun_pressure_gradient(
 ///         1.0 / 512.0,
 ///         0.5,
 ///         1.0 / 64.0,
@@ -130,6 +137,11 @@ fn check_kozeny_range<T: Float>(
 ///     Ok(2096.0)
 /// );
 /// ```
+///
+/// # See also
+///
+/// [`ergun_superficial_velocity`] inverts this relation; [`kta_pressure_gradient`] is a
+/// pebble-bed alternative; [`kozeny_carman_pressure_gradient`] keeps only viscous resistance.
 pub fn ergun_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -148,10 +160,15 @@ pub fn ergun_pressure_gradient<T: Float>(
 /// The KTA pressure gradient of a pebble bed,
 /// `(160 / Re' + 3 Re'^-0.1) * (m / e3) * rho * v * (v / d)`.
 ///
-/// Inputs as in [`ergun_pressure_gradient`]. `voidage` must lie from [`KTA_VOIDAGE_MIN`] to
-/// [`KTA_VOIDAGE_MAX`], and the packed-bed Reynolds number `Re'` from [`KTA_RE_MIN`] to
-/// [`KTA_RE_MAX`]. The range is checked after the input checks, `voidage`
-/// first, then `Re'` from [`packed_bed_reynolds_number`]. Computed as in the module doc.
+/// # Usage
+///
+/// Use for pebble-bed pressure drop within KTA's range; use
+/// [`ergun_pressure_gradient`] for a bed outside that stated range.
+/// `diameter` (m), `rho_fluid` (kg/m^3), and dynamic viscosity `mu` (Pa s) are finite and > 0.
+/// `voidage` is finite in `[0.36, 0.42]`; superficial `velocity` (m/s) is finite and >= 0,
+/// with packed-bed Reynolds number in `[1, 1e5]`. Zero flow is outside this range.
+/// Use consistent units; the result is pressure drop per length (SI: Pa/m).
+/// Use superficial velocity and the packed-bed Reynolds number, not the particle number.
 ///
 /// # Errors
 ///
@@ -159,17 +176,23 @@ pub fn ergun_pressure_gradient<T: Float>(
 /// for an input outside its domain; [`Error::OutOfRange`] `"voidage"` or `"velocity"` outside
 /// the stated range; [`Error::NoValue`] when `Re'` or the gradient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Re' = 1 exactly, so psi = 163 and the gradient is 20375/27.
-/// let g = ricemath_fluid_particles::packed_bed::kta_pressure_gradient(
-///     1.0_f64, 0.375, 0.625, 1.0, 1.0,
-/// )
-/// .unwrap();
-/// let exact = 20_375.0 / 27.0;
-/// assert!((g - exact).abs() <= 8.0 * f64::EPSILON * exact);
+/// use ricemath_fluid_particles::kta_pressure_gradient;
+/// // SI units: Re' = 1 for this slow superficial flow.
+/// let gradient = kta_pressure_gradient(
+///     1.0_f64 / 512.0, 0.375, 5.0 / 16_384.0, 1024.0, 1.0 / 1024.0,
+/// ).unwrap();
+/// let exact = 20_375.0 / 216.0;
+/// assert!((gradient - exact).abs() <= 16.0 * f64::EPSILON * exact);
 /// ```
+///
+/// # See also
+///
+/// [`ergun_pressure_gradient`] has no stated Reynolds limit here;
+/// [`kozeny_carman_pressure_gradient`] applies to viscous flow;
+/// [`packed_bed_reynolds_number`] checks the Reynolds-number convention.
 pub fn kta_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -188,9 +211,15 @@ pub fn kta_pressure_gradient<T: Float>(
 /// The Kozeny-Carman pressure gradient, the viscous Ergun term with 180 in place of 150:
 /// `(m / e3) * (v / d) * (180 mu m / d)`.
 ///
-/// Inputs as in [`ergun_pressure_gradient`]. The packed-bed Reynolds number must be at most
-/// [`KOZENY_CARMAN_RE_MAX`] ([`Error::OutOfRange`] `"velocity"`), checked after the input
-/// checks through [`packed_bed_reynolds_number`]. Computed as in the module doc.
+/// # Usage
+///
+/// Use for viscous packed-bed pressure drop; use [`ergun_pressure_gradient`] to include inertia.
+/// `diameter` (m), `rho_fluid` (kg/m^3), and dynamic viscosity `mu` (Pa s) are finite and > 0.
+/// `voidage` is finite in `(0, 1)`; superficial `velocity` (m/s) is finite and >= 0.
+/// The packed-bed Reynolds number must be <= 10; zero velocity gives zero gradient.
+/// Use consistent units; the result is pressure drop per length (SI: Pa/m).
+/// Use superficial, not interstitial, velocity; for a non-sphere, diameter is sphericity
+/// times equal-volume sphere diameter.
 ///
 /// # Errors
 ///
@@ -198,12 +227,13 @@ pub fn kta_pressure_gradient<T: Float>(
 /// for an input outside its domain; [`Error::OutOfRange`] `"velocity"` when `Re'` is above
 /// [`KOZENY_CARMAN_RE_MAX`]; [`Error::NoValue`] when `Re'` or the gradient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_fluid_particles::kozeny_carman_pressure_gradient;
 /// // Re' = 8, inside the stated range. The gradient is 180.
 /// assert_eq!(
-///     ricemath_fluid_particles::packed_bed::kozeny_carman_pressure_gradient(
+///     kozeny_carman_pressure_gradient(
 ///         1.0 / 512.0,
 ///         0.5,
 ///         1.0 / 512.0,
@@ -213,6 +243,11 @@ pub fn kta_pressure_gradient<T: Float>(
 ///     Ok(180.0)
 /// );
 /// ```
+///
+/// # See also
+///
+/// [`ergun_pressure_gradient`] also includes inertia; [`kta_pressure_gradient`] is a
+/// pebble-bed alternative; [`packed_bed_reynolds_number`] computes the range parameter.
 pub fn kozeny_carman_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -230,39 +265,35 @@ pub fn kozeny_carman_pressure_gradient<T: Float>(
 /// The superficial velocity from an Ergun pressure gradient: the stable positive root
 /// `2 (G / b) / (1 + sqrt(1 + q))`.
 ///
-/// `gradient` (`dP / L`) is finite and at least 0. The other inputs are as in
-/// [`ergun_pressure_gradient`]. A gradient of 0 gives a velocity of 0. Computed as in the
-/// module doc (`b` and `q` factored so a small gradient does not cancel).
+/// # Usage
+///
+/// Use to invert an Ergun pressure drop; use [`ergun_pressure_gradient`] for the forward relation.
+/// `diameter` (m), `rho_fluid` (kg/m^3), and dynamic viscosity `mu` (Pa s) are finite and > 0.
+/// `voidage` is finite in `(0, 1)`; pressure gradient `gradient` (Pa/m) is finite and >= 0.
+/// Use consistent units; the result is superficial velocity (SI: m/s), with zero at zero gradient.
+/// Supply pressure drop per length, not total drop; this is not interstitial velocity.
+/// For a non-sphere, diameter is sphericity times equal-volume sphere diameter.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"diameter"`, `"voidage"`, `"gradient"`, `"rho_fluid"` or `"mu"`
 /// for an input outside its domain; [`Error::NoValue`] when the velocity is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // 2096 is the Ergun gradient of velocity 1/64 at these inputs (relative bound 1e-12).
-/// let v = ricemath_fluid_particles::packed_bed::ergun_superficial_velocity(
-///     1.0_f64 / 512.0,
-///     0.5,
-///     2096.0,
-///     1024.0,
-///     1.0 / 1024.0,
-/// )
-/// .unwrap();
-/// assert!((v - 1.0 / 64.0).abs() <= 1e-12 * (1.0 / 64.0));
-/// assert_eq!(
-///     ricemath_fluid_particles::packed_bed::ergun_superficial_velocity(
-///         1.0 / 512.0,
-///         0.5,
-///         0.0,
-///         1024.0,
-///         1.0 / 1024.0,
-///     ),
-///     Ok(0.0)
-/// );
+/// use ricemath_fluid_particles::ergun_superficial_velocity;
+/// // SI units: pressure drop per metre for a bed of roughly 2 mm particles.
+/// let velocity = ergun_superficial_velocity(
+///     1.0_f64 / 512.0, 0.5, 2096.0, 1024.0, 1.0 / 1024.0,
+/// ).unwrap();
+/// assert!((velocity - 1.0 / 64.0).abs() <= 16.0 * f64::EPSILON / 64.0);
 /// ```
+///
+/// # See also
+///
+/// [`ergun_pressure_gradient`] is the forward relation;
+/// [`crate::expanded_bed_voidage`] instead infers the voidage of an expanded bed.
 pub fn ergun_superficial_velocity<T: Float>(
     diameter: T,
     voidage: T,

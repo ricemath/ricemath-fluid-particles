@@ -55,13 +55,25 @@ pub enum DragLaw<T> {
 impl<T: Float> DragLaw<T> {
     /// The inclusive upper Reynolds-number limit, converted from the law's constant.
     ///
-    /// This limit does not depend on sphericity; shape inputs are checked on evaluation.
+    /// # Usage
     ///
-    /// # Example
+    /// Use to set the dimensionless upper bound for [`crate::terminal_reynolds_number`]
+    /// or to check a law's range before calling [`drag_coefficient`].
+    /// The selected law supplies the inclusive bound in the chosen `f32` or `f64` type.
+    /// There are no numeric arguments. This limit does not depend on sphericity;
+    /// constructing a shape law or querying its limit does not validate that sphericity.
+    ///
+    /// # Examples
     ///
     /// ```
-    /// assert_eq!(ricemath_fluid_particles::law::DragLaw::<f32>::Oseen.re_max(), 5.0);
+    /// use ricemath_fluid_particles::DragLaw;
+    /// assert_eq!(DragLaw::<f32>::Oseen.re_max(), 5.0);
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`drag_coefficient`] evaluates the law; [`settling_velocity`] uses this bound automatically;
+    /// [`crate::terminal_reynolds_number`] accepts it for a custom solve.
     #[must_use]
     pub fn re_max(self) -> T {
         T::from_f64(match self {
@@ -83,10 +95,13 @@ impl<T: Float> DragLaw<T> {
 
 /// The selected law's drag coefficient `Cd(Re)`, with identical arithmetic and errors.
 ///
-/// `re` must be finite, positive and at most [`DragLaw::re_max`]. Shape laws also require
-/// finite sphericity at most 1 and at least
-/// [`drag_shape::HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN`] or
-/// [`drag_shape::GANSER_SPHERICITY_MIN`], respectively. Reynolds number is checked first.
+/// # Usage
+///
+/// Use to evaluate a selected [`DragLaw`]; use [`settling_velocity`] to solve for speed.
+/// `re` is dimensionless, finite, > 0 and <= [`DragLaw::re_max`]. Shape-law sphericity
+/// is dimensionless and finite in `[0.026, 1]` (Haider-Levenspiel) or `[0.1, 1]` (Ganser).
+/// Use particle Reynolds number, not packed-bed Reynolds number; zero Re is invalid.
+/// Prefer `f64` for tiny Re: at `1e-38`, Stokes' coefficient overflows in `f32`.
 ///
 /// # Errors
 ///
@@ -94,12 +109,18 @@ impl<T: Float> DragLaw<T> {
 /// [`Error::OutOfRange`] for `re` above the law's limit or sphericity below its minimum;
 /// [`Error::NoValue`] if the coefficient is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::law::DragLaw;
-/// assert_eq!(ricemath_fluid_particles::law::drag_coefficient(DragLaw::Stokes, 0.5_f64), Ok(48.0));
+/// use ricemath_fluid_particles::drag_coefficient;
+/// use ricemath_fluid_particles::DragLaw;
+/// assert_eq!(drag_coefficient(DragLaw::Stokes, 0.5_f64), Ok(48.0));
 /// ```
+///
+/// # See also
+///
+/// [`settling_velocity`] solves the force balance; [`DragLaw::re_max`] gives the range;
+/// [`crate::stokes_drag_coefficient`] evaluates one law directly.
 pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error> {
     match law {
         DragLaw::Stokes => drag_basic::stokes_drag_coefficient(re),
@@ -121,29 +142,40 @@ pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error> {
 
 /// The terminal speed for the chosen law: `v = Re mu / (rho_fluid diameter)`.
 ///
-/// The solver finds `Cd(Re) Re^2 = 4 Ar / 3` up to [`DragLaw::re_max`]. The result is a
-/// magnitude, also for a particle lighter than the fluid. `diameter`, `rho_particle`,
-/// `rho_fluid`, `mu` and `g` must each be finite and positive, checked in that order.
-/// Shape inputs follow [`drag_coefficient`]; they are checked when the solver calls the law.
-/// Equal densities give zero speed without evaluating the law.
+/// # Usage
+///
+/// Use to obtain terminal speed with a selected [`DragLaw`]; use
+/// [`crate::terminal_velocity`] for a custom drag closure.
+/// All numeric inputs are finite and > 0: `diameter` (m), `rho_particle` and `rho_fluid`
+/// (kg/m^3), dynamic viscosity `mu` (Pa s), and acceleration `g` (m/s^2), or consistent units.
+/// Shape-law sphericity is dimensionless in `[0.026, 1]` (Haider-Levenspiel) or `[0.1, 1]`
+/// (Ganser). The root must be <= [`DragLaw::re_max`]. Speed is a magnitude (SI: m/s).
+/// Equal densities give zero without evaluating the law; do not infer direction from speed.
 ///
 /// # Errors
 ///
-/// Propagates errors from [`crate::numbers::archimedes_number`], the selected drag law and
-/// [`crate::terminal::terminal_reynolds_number`]: [`Error::InvalidInput`] for invalid inputs,
-/// [`Error::OutOfRange`] for a correlation input or terminal Reynolds number outside its
-/// range, and [`Error::NoValue`] for a nonfinite result or an unrepresentable bracket.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive physical inputs;
+/// [`Error::OutOfRange`] on `"ar"` when terminal Re exceeds the law's limit;
+/// [`Error::NoValue`] for nonfinite Ar, force-balance target or speed, or an
+/// unrepresentable lower bracket or one not found within 2200 halvings.
+/// Shape laws also return [`Error::InvalidInput`] for nonfinite sphericity or values
+/// outside `(0, 1]`, and [`Error::OutOfRange`] below the chosen law's minimum;
+/// drag-law evaluation errors propagate unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::law::DragLaw;
-/// // Ar = 18, so Stokes' law gives Re = 1 and speed = 1 exactly.
-/// let v = ricemath_fluid_particles::law::settling_velocity(
-///     DragLaw::Stokes, 0.5_f64, 3.0, 1.0, 0.5, 18.0,
-/// ).unwrap();
-/// assert_eq!(v, 1.0);
+/// use ricemath_fluid_particles::settling_velocity;
+/// use ricemath_fluid_particles::DragLaw;
+/// // SI units: a particle in a viscous liquid; the resulting Re is 0.25.
+/// let speed = settling_velocity(DragLaw::Stokes, 1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0).unwrap();
+/// assert_eq!(speed, 1.0 / 128.0);
 /// ```
+///
+/// # See also
+///
+/// [`drag_coefficient`] evaluates Cd; [`crate::terminal_velocity`] accepts a custom closure;
+/// [`crate::stokes_terminal_velocity`] uses a closed form with a Reynolds limit of 1.
 pub fn settling_velocity<T: Float>(
     law: DragLaw<T>,
     diameter: T,
