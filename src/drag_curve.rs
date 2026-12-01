@@ -185,6 +185,25 @@ pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// power 10: `Cd = m (1 / (1 / s1 + 1 / s3) + p4 / m^10)^0.1`, with `s1 = (p1 + p2) / m^10`
 /// and `s3 = p3 / m^10` (`1 / inf` is 0).
 ///
+/// # Usage
+///
+/// Use for a sphere when `re` goes up to [`ALMEDEIJ_RE_MAX`] (1e6).
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`ALMEDEIJ_RE_MAX`].
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_curve::almedeij_drag_coefficient;
+/// let cd = almedeij_drag_coefficient(1e-6_f64).unwrap();
+/// assert!((cd / (24.0 / 1e-6) - 1.0).abs() < 1e-3);
+/// ```
+///
+/// # See also
+///
+/// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
+/// - [`ceylan_drag_coefficient`]: a fit from `re = 0.1` to `re = 1e6`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
@@ -220,6 +239,31 @@ pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// `re` is the particle Reynolds number: finite, at least [`CEYLAN_RE_MIN`] and at most
 /// [`CEYLAN_RE_MAX`]. The terms are added from left to right.
+///
+/// # Usage
+///
+/// Use for a sphere when `re` is not below 0.1.
+/// Input: `re`, the particle Reynolds number (no unit), [`CEYLAN_RE_MIN`] (0.1) `<= re <=`
+/// [`CEYLAN_RE_MAX`] (1e6).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// For creeping flow below the lower end, use another fit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::Error;
+/// use ricemath_fluid_particles::drag_curve::ceylan_drag_coefficient;
+/// let slow = ceylan_drag_coefficient(0.1_f64).unwrap();
+/// let fast = ceylan_drag_coefficient(1000.0_f64).unwrap();
+/// assert!(slow > fast && fast > 0.0);
+/// let below = ceylan_drag_coefficient(0.05_f64);
+/// assert!(matches!(below, Err(Error::OutOfRange { name: "re", .. })));
+/// ```
+///
+/// # See also
+///
+/// - [`almedeij_drag_coefficient`]: a fit with no lower end above zero.
+/// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
 ///
 /// # Errors
 ///
