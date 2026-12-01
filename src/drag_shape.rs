@@ -1,12 +1,9 @@
 //! The drag coefficient of a non-spherical particle from its sphericity: the correlations of
 //! Haider and Levenspiel and of Ganser (isometric particles).
 //!
-//! Status: planned. Row `DRAG-NON-SPHERICAL` writes this module and its test file
-//! `tests/drag_shape.rs`, and sets `status: implemented` in `spec/drag_shape.yaml`. Nothing
-//! else is in this file yet.
+//! Row `DRAG-NON-SPHERICAL`. Spec: `spec/drag_shape.yaml`; tests: `tests/drag_shape.rs`.
 //!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! Public items (the spec holds the formula, input rules, citations and routes):
 //!
 //! ```text
 //! pub const HAIDER_LEVENSPIEL_SHAPE_RE_MAX: f64 = 2.6e5;
@@ -47,3 +44,107 @@
 //! The Ganser factors are the isometric forms without a wall: `k1 = (1/3 + 2/3 p^-1/2)^-1`
 //! (the Stokes shape factor) and `k2` (the Newton shape factor). At `p = 1` the term
 //! `-log10(1)` is `-0.0` and `powf(-0.0, 0.5743)` is `0`, so `k2 = 1`.
+
+use crate::error::{Error, check_reynolds, value};
+use crate::float::Float;
+
+/// Upper Reynolds number of the Haider-Levenspiel shape range, a crate choice.
+pub const HAIDER_LEVENSPIEL_SHAPE_RE_MAX: f64 = 2.6e5;
+/// Lower sphericity of the Haider-Levenspiel shape range, a crate choice.
+pub const HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN: f64 = 0.026;
+/// Upper Reynolds number of the Ganser range, a crate choice.
+pub const GANSER_RE_MAX: f64 = 1e5;
+/// Lower sphericity of the Ganser range, a crate choice.
+pub const GANSER_SPHERICITY_MIN: f64 = 0.1;
+
+/// Checks the physical domain before the stated lower sphericity bound.
+fn check_sphericity<T: Float>(sphericity: T, minimum: f64) -> Result<(), Error> {
+    if !sphericity.is_finite() || sphericity <= T::ZERO || sphericity > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "sphericity",
+            reason: "must be finite, greater than 0 and at most 1",
+        });
+    }
+    if sphericity < T::from_f64(minimum) {
+        return Err(Error::OutOfRange {
+            name: "sphericity",
+            reason: "below the lower end of the stated range of the correlation",
+        });
+    }
+    Ok(())
+}
+
+/// Haider-Levenspiel drag coefficient: `Cd = (24/re)(1 + A re^B) + C re/(re + D)`.
+/// The coefficients `A`, `B`, `C` and `D` are the sphericity polynomials in the module doc.
+///
+/// `re` uses the equal-volume sphere diameter and must be finite, positive and at most
+/// [`HAIDER_LEVENSPIEL_SHAPE_RE_MAX`]. `sphericity` must be finite, in `(0, 1]`, and at
+/// least [`HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN`]. Inputs are checked in that order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names an input outside its physical domain;
+/// [`Error::OutOfRange`] names an input outside the stated correlation range.
+/// [`Error::NoValue`] means the result is not finite in the chosen type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::haider_levenspiel_shape_drag_coefficient;
+/// let cd = haider_levenspiel_shape_drag_coefficient(1.0_f64, 1.0).unwrap();
+/// assert!((24.0..30.0).contains(&cd));
+/// ```
+pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
+    re: T,
+    sphericity: T,
+) -> Result<T, Error> {
+    check_reynolds(re, HAIDER_LEVENSPIEL_SHAPE_RE_MAX)?;
+    check_sphericity(sphericity, HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN)?;
+    let p = sphericity;
+    let a = (T::from_f64(2.3288) + p * (T::from_f64(-6.4581) + p * T::from_f64(2.4486))).exp();
+    let b = T::from_f64(0.0964) + T::from_f64(0.5565) * p;
+    let c = (T::from_f64(4.905)
+        + p * (T::from_f64(-13.8944) + p * (T::from_f64(18.4222) + p * T::from_f64(-10.2599))))
+    .exp();
+    let d = (T::from_f64(1.4681)
+        + p * (T::from_f64(12.2584) + p * (T::from_f64(-20.7322) + p * T::from_f64(15.8855))))
+    .exp();
+    value((T::from_f64(24.0) / re) * (T::ONE + a * re.powf(b)) + c * re / (re + d))
+}
+
+/// Ganser drag coefficient for an isometric particle:
+/// `Cd = k2 [(24/r)(1 + 0.1118 r^0.6567) + 0.4305 r/(r + 3305)]`,
+/// where `r = re k1 k2`, `k1 = 3 sqrt(p)/(sqrt(p) + 2)` and
+/// `k2 = 10^(1.8148 (-log10(p))^0.5743)`, with `p = sphericity`.
+///
+/// `re` uses the equal-volume sphere diameter and must be finite, positive and at most
+/// [`GANSER_RE_MAX`]. `sphericity` must be finite, in `(0, 1]`, and at least
+/// [`GANSER_SPHERICITY_MIN`]. Inputs are checked in that order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names an input outside its physical domain;
+/// [`Error::OutOfRange`] names an input outside the stated correlation range.
+/// [`Error::NoValue`] means the result is not finite in the chosen type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::ganser_drag_coefficient;
+/// let cd = ganser_drag_coefficient(1.0_f64, 1.0).unwrap();
+/// assert!((24.0..30.0).contains(&cd));
+/// ```
+pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Error> {
+    check_reynolds(re, GANSER_RE_MAX)?;
+    check_sphericity(sphericity, GANSER_SPHERICITY_MIN)?;
+    let w = sphericity.sqrt();
+    let k1 = T::from_f64(3.0) * w / (w + T::TWO);
+    let k2 = T::from_f64(10.0)
+        .powf(T::from_f64(1.8148) * (-sphericity.log10()).powf(T::from_f64(0.5743)));
+    let r = re * k1 * k2;
+    value(
+        k2 * ((T::from_f64(24.0) / r)
+            * (T::ONE + T::from_f64(0.1118) * r.powf(T::from_f64(0.6567)))
+            + T::from_f64(0.4305) * r / (r + T::from_f64(3305.0))),
+    )
+}
