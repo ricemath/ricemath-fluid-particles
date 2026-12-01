@@ -17,11 +17,38 @@
 //! (for example SI: m, m/s, kg/m^3, Pa s, m/s^2, s, Pa/m). Reynolds numbers, the Archimedes
 //! number, drag coefficients, voidage, sphericity and exponents have no unit.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`numbers`] and [`drag_basic`] are written. Each other function module
-//! holds the description of the functions that a row writes; functions are called by their
-//! module path, for example
-//! `ricemath_fluid_particles::drag_basic::schiller_naumann_drag_coefficient`.
+//! Every public function, constant and type of the function modules is also re-exported at
+//! the crate root, for example `ricemath_fluid_particles::ganser_drag_coefficient`.
+//!
+//! ```
+//! use ricemath_fluid_particles::{
+//!     DragLaw, cheng_drag_coefficient, clift_gauvin_drag_coefficient, drag_coefficient,
+//!     ergun_minimum_fluidization_reynolds, ergun_pressure_gradient, ergun_superficial_velocity,
+//!     expanded_bed_voidage, ganser_drag_coefficient, morrison_drag_coefficient,
+//!     richardson_zaki_exponent, settling_velocity, stokes_terminal_velocity,
+//!     stokes_transient_distance, swamee_ojha_drag_coefficient, terminal_velocity,
+//!     wen_yu_minimum_fluidization_reynolds,
+//! };
+//! assert_eq!(drag_coefficient(DragLaw::Stokes, 0.5_f64), Ok(48.0));
+//! assert!(clift_gauvin_drag_coefficient(1.0_f64).is_ok());
+//! assert!(morrison_drag_coefficient(1.0_f64).is_ok());
+//! assert!(cheng_drag_coefficient(1.0_f64).is_ok());
+//! assert!(swamee_ojha_drag_coefficient(1.0_f64).is_ok());
+//! assert!(ganser_drag_coefficient(1.0_f64, 0.7).is_ok());
+//! // Ar = 18 gives Re = 1 under Stokes' law.
+//! assert_eq!(settling_velocity(DragLaw::Stokes, 0.5_f64, 3.0, 1.0, 0.5, 18.0), Ok(1.0));
+//! let law = |re| drag_coefficient(DragLaw::Stokes, re);
+//! assert_eq!(terminal_velocity(0.5_f64, 3.0, 1.0, 0.5, 18.0, 1.0, law), Ok(1.0));
+//! // The other imports are named only to prove that they exist.
+//! let _ = stokes_terminal_velocity::<f64>;
+//! let _ = stokes_transient_distance::<f64>;
+//! let _ = richardson_zaki_exponent::<f64>;
+//! let _ = expanded_bed_voidage::<f64>;
+//! let _ = ergun_pressure_gradient::<f64>;
+//! let _ = ergun_superficial_velocity::<f64>;
+//! let _ = ergun_minimum_fluidization_reynolds::<f64>;
+//! let _ = wen_yu_minimum_fluidization_reynolds::<f64>;
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -55,13 +82,41 @@ pub mod transient;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the items that the other rows wrote.
+// Root-level re-exports of the public items of the function modules (design point C5).
 pub use drag_basic::{
     OSEEN_RE_MAX, SCHILLER_NAUMANN_RE_MAX, STOKES_RE_MAX, oseen_drag_coefficient,
     schiller_naumann_drag_coefficient, stokes_drag_coefficient,
 };
+pub use drag_curve::{
+    CLIFT_GAUVIN_RE_MAX, HAIDER_LEVENSPIEL_RE_MAX, MORRISON_RE_MAX, clift_gauvin_drag_coefficient,
+    haider_levenspiel_drag_coefficient, morrison_drag_coefficient,
+};
+pub use drag_shape::{
+    GANSER_RE_MAX, GANSER_SPHERICITY_MIN, HAIDER_LEVENSPIEL_SHAPE_RE_MAX,
+    HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN, ganser_drag_coefficient,
+    haider_levenspiel_shape_drag_coefficient,
+};
+pub use drag_simple::{
+    CHENG_RE_MAX, KHAN_RICHARDSON_RE_MAX, ROUSE_RE_MAX, SWAMEE_OJHA_RE_MAX, cheng_drag_coefficient,
+    khan_richardson_drag_coefficient, rouse_drag_coefficient, swamee_ojha_drag_coefficient,
+};
+pub use fluidization::{
+    chitester_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds,
+    grace_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds,
+};
+pub use hindered::{
+    expanded_bed_voidage, garside_al_dibouni_exponent, hindered_settling_velocity,
+    richardson_zaki_exponent, rowe_exponent,
+};
+pub use law::{DragLaw, drag_coefficient, settling_velocity};
 pub use numbers::{archimedes_number, packed_bed_reynolds_number, particle_reynolds_number};
+pub use packed_bed::{
+    KOZENY_CARMAN_RE_MAX, KTA_RE_MAX, KTA_RE_MIN, KTA_VOIDAGE_MAX, KTA_VOIDAGE_MIN,
+    ergun_pressure_gradient, ergun_superficial_velocity, kozeny_carman_pressure_gradient,
+    kta_pressure_gradient,
+};
+pub use terminal::{stokes_terminal_velocity, terminal_reynolds_number, terminal_velocity};
+pub use transient::{stokes_relaxation_time, stokes_transient_distance, stokes_transient_velocity};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
