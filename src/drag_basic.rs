@@ -56,8 +56,8 @@ pub const SCHILLER_NAUMANN_RE_MAX: f64 = 1000.0;
 ///
 /// # See also
 ///
-/// - [`oseen_drag_coefficient`](crate::oseen_drag_coefficient): adds an inertia correction, up to `re = 5`.
-/// - [`schiller_naumann_drag_coefficient`](crate::schiller_naumann_drag_coefficient): correlation up to `re = 1000`.
+/// - [`oseen_drag_coefficient`]: adds an inertia correction, up to `re = 5`.
+/// - [`schiller_naumann_drag_coefficient`]: correlation up to `re = 1000`.
 /// - [`stokes_terminal_velocity`](crate::stokes_terminal_velocity): settling speed in closed form under this law.
 pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, STOKES_RE_MAX)?;
@@ -90,8 +90,8 @@ pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`stokes_drag_coefficient`](crate::stokes_drag_coefficient): no inertia term, never larger than this value.
-/// - [`schiller_naumann_drag_coefficient`](crate::schiller_naumann_drag_coefficient): correlation up to `re = 1000`.
+/// - [`stokes_drag_coefficient`]: no inertia term, never larger than this value.
+/// - [`schiller_naumann_drag_coefficient`]: correlation up to `re = 1000`.
 pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, OSEEN_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(4.5))
@@ -125,7 +125,7 @@ pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`stokes_drag_coefficient`](crate::stokes_drag_coefficient): creeping-flow limit, up to `re = 1`.
+/// - [`stokes_drag_coefficient`]: creeping-flow limit, up to `re = 1`.
 /// - [`clift_gauvin_drag_coefficient`](crate::clift_gauvin_drag_coefficient): whole-curve fit up to `re = 3e5`.
 /// - [`drag_coefficient`](crate::drag_coefficient): the same value, with the law chosen at run time.
 pub fn schiller_naumann_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {

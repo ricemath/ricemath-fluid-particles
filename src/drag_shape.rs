@@ -104,7 +104,7 @@ fn check_sphericity<T: Float>(sphericity: T, minimum: f64) -> Result<(), Error> 
 ///
 /// # See also
 ///
-/// - [`ganser_drag_coefficient`](crate::ganser_drag_coefficient): isometric particles, narrower ranges.
+/// - [`ganser_drag_coefficient`]: isometric particles, narrower ranges.
 /// - [`haider_levenspiel_drag_coefficient`](crate::haider_levenspiel_drag_coefficient): the sphere form, no sphericity.
 pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
     re: T,
@@ -156,7 +156,7 @@ pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
 ///
 /// # See also
 ///
-/// - [`haider_levenspiel_shape_drag_coefficient`](crate::haider_levenspiel_shape_drag_coefficient): wider `re` and sphericity ranges.
+/// - [`haider_levenspiel_shape_drag_coefficient`]: wider `re` and sphericity ranges.
 /// - [`clift_gauvin_drag_coefficient`](crate::clift_gauvin_drag_coefficient): a fit for a sphere.
 pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Error> {
     check_reynolds(re, GANSER_RE_MAX)?;

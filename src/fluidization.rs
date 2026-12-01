@@ -77,7 +77,7 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`wen_yu_minimum_fluidization_reynolds`](crate::wen_yu_minimum_fluidization_reynolds): fit that needs only `ar`.
+/// - [`wen_yu_minimum_fluidization_reynolds`]: fit that needs only `ar`.
 /// - [`ergun_pressure_gradient`](crate::ergun_pressure_gradient): the Ergun pressure gradient of a bed.
 pub fn ergun_minimum_fluidization_reynolds<T: Float>(
     ar: T,
@@ -125,9 +125,9 @@ pub fn ergun_minimum_fluidization_reynolds<T: Float>(
 ///
 /// # See also
 ///
-/// - [`ergun_minimum_fluidization_reynolds`](crate::ergun_minimum_fluidization_reynolds): uses voidage and sphericity.
-/// - [`chitester_minimum_fluidization_reynolds`](crate::chitester_minimum_fluidization_reynolds): the Chitester constants.
-/// - [`grace_minimum_fluidization_reynolds`](crate::grace_minimum_fluidization_reynolds): the Grace constants.
+/// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
+/// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
+/// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
 pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(33.7), T::from_f64(0.0408))
 }
@@ -158,9 +158,9 @@ pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
 ///
 /// # See also
 ///
-/// - [`ergun_minimum_fluidization_reynolds`](crate::ergun_minimum_fluidization_reynolds): uses voidage and sphericity.
-/// - [`wen_yu_minimum_fluidization_reynolds`](crate::wen_yu_minimum_fluidization_reynolds): the Wen-Yu constants.
-/// - [`grace_minimum_fluidization_reynolds`](crate::grace_minimum_fluidization_reynolds): the Grace constants.
+/// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
+/// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
+/// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
 pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(28.7), T::from_f64(0.0494))
 }
@@ -191,9 +191,9 @@ pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Err
 ///
 /// # See also
 ///
-/// - [`ergun_minimum_fluidization_reynolds`](crate::ergun_minimum_fluidization_reynolds): uses voidage and sphericity.
-/// - [`wen_yu_minimum_fluidization_reynolds`](crate::wen_yu_minimum_fluidization_reynolds): the Wen-Yu constants.
-/// - [`chitester_minimum_fluidization_reynolds`](crate::chitester_minimum_fluidization_reynolds): the Chitester constants.
+/// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
+/// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
+/// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
 pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(27.2), T::from_f64(0.0408))
 }

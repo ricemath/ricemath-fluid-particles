@@ -81,8 +81,8 @@ pub const ROUSE_RE_MAX: f64 = 2e5;
 ///
 /// # See also
 ///
-/// - [`rouse_drag_coefficient`](crate::rouse_drag_coefficient): a shorter explicit fit.
-/// - [`swamee_ojha_drag_coefficient`](crate::swamee_ojha_drag_coefficient): another explicit fit, up to `re = 1.5e5`.
+/// - [`rouse_drag_coefficient`]: a shorter explicit fit.
+/// - [`swamee_ojha_drag_coefficient`]: another explicit fit, up to `re = 1.5e5`.
 pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CHENG_RE_MAX)?;
     let stokes = T::from_f64(24.0) / re;
@@ -119,7 +119,7 @@ pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`cheng_drag_coefficient`](crate::cheng_drag_coefficient): tends to Stokes' law at a small `re`.
+/// - [`cheng_drag_coefficient`]: tends to Stokes' law at a small `re`.
 /// - [`schiller_naumann_drag_coefficient`](crate::schiller_naumann_drag_coefficient): correlation up to `re = 1000`.
 pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, KHAN_RICHARDSON_RE_MAX)?;
@@ -158,7 +158,7 @@ pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`cheng_drag_coefficient`](crate::cheng_drag_coefficient): another explicit fit, up to `re = 2e5`.
+/// - [`cheng_drag_coefficient`]: another explicit fit, up to `re = 2e5`.
 /// - [`morrison_drag_coefficient`](crate::morrison_drag_coefficient): whole-curve fit up to `re = 1e6`.
 pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, SWAMEE_OJHA_RE_MAX)?;
@@ -196,7 +196,7 @@ pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`cheng_drag_coefficient`](crate::cheng_drag_coefficient): another explicit fit with the same range end.
+/// - [`cheng_drag_coefficient`]: another explicit fit with the same range end.
 /// - [`stokes_drag_coefficient`](crate::stokes_drag_coefficient): only the first term, up to `re = 1`.
 pub fn rouse_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ROUSE_RE_MAX)?;
