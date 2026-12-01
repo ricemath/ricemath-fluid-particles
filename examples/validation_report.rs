@@ -187,14 +187,20 @@ fn main() -> std::io::Result<()> {
 #[test]
 fn report_covers_every_fixture_function_and_type() {
     let report = include_str!("../docs/validation-report.json");
-    assert_eq!(report.lines().filter(|line| line.starts_with('{')).count(), 72);
+    assert_eq!(
+        report.lines().filter(|line| line.starts_with('{')).count(),
+        72
+    );
     for (kind, table) in [
         ("f64", common::Table::read::<f64>()),
         ("f32", common::Table::read::<f32>()),
     ] {
         let column = table.col("function");
-        let functions: std::collections::BTreeSet<_> =
-            table.rows.iter().filter_map(|row| row.get(column)).collect();
+        let functions: std::collections::BTreeSet<_> = table
+            .rows
+            .iter()
+            .filter_map(|row| row.get(column))
+            .collect();
         assert_eq!(functions.len(), 36);
         for name in functions {
             let prefix = format!("{{\"function\": \"{name}\", \"type\": \"{kind}\",");
