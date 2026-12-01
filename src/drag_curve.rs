@@ -71,8 +71,8 @@ pub const MORRISON_RE_MAX: f64 = 1e6;
 ///
 /// # See also
 ///
-/// - [`haider_levenspiel_drag_coefficient`](crate::haider_levenspiel_drag_coefficient): another fit, up to `re = 2.6e5`.
-/// - [`morrison_drag_coefficient`](crate::morrison_drag_coefficient): another fit, up to `re = 1e6`.
+/// - [`haider_levenspiel_drag_coefficient`]: another fit, up to `re = 2.6e5`.
+/// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
 pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CLIFT_GAUVIN_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
@@ -112,8 +112,8 @@ pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`haider_levenspiel_shape_drag_coefficient`](crate::haider_levenspiel_shape_drag_coefficient): takes a sphericity.
-/// - [`clift_gauvin_drag_coefficient`](crate::clift_gauvin_drag_coefficient): another fit, up to `re = 3e5`.
-/// - [`morrison_drag_coefficient`](crate::morrison_drag_coefficient): another fit, up to `re = 1e6`.
+/// - [`clift_gauvin_drag_coefficient`]: another fit, up to `re = 3e5`.
+/// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
 pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, HAIDER_LEVENSPIEL_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
@@ -152,8 +152,8 @@ pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`clift_gauvin_drag_coefficient`](crate::clift_gauvin_drag_coefficient): another fit, up to `re = 3e5`.
-/// - [`haider_levenspiel_drag_coefficient`](crate::haider_levenspiel_drag_coefficient): another fit, up to `re = 2.6e5`.
+/// - [`clift_gauvin_drag_coefficient`]: another fit, up to `re = 3e5`.
+/// - [`haider_levenspiel_drag_coefficient`]: another fit, up to `re = 2.6e5`.
 pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MORRISON_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
