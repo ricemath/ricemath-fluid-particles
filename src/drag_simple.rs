@@ -1,6 +1,5 @@
 //! Explicit sphere drag fits: Cheng, Khan-Richardson, Swamee-Ojha, Rouse,
 //! Engelund-Hansen, Graf and Mikhailov-Freire.
-//! Additional fits: `spec/drag_more_simple.yaml`, `tests/drag_more_simple.rs`.
 //!
 //! Row `DRAG-SIMPLE-FITS`. Spec: `spec/drag_simple.yaml`. Tests: `tests/drag_simple.rs`.
 //!
@@ -179,9 +178,8 @@ pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
 /// `re` must be finite, greater than zero and at most [`ENGELUND_HANSEN_RE_MAX`].
 ///
 /// # Errors
-/// [`Error::InvalidInput`] `"re"` outside the input domain;
-/// [`Error::OutOfRange`] `"re"` above [`ENGELUND_HANSEN_RE_MAX`];
-/// [`Error::NoValue`] for a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `re`;
+/// [`Error::OutOfRange`] above the limit; [`Error::NoValue`] for a nonfinite result.
 pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ENGELUND_HANSEN_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(1.5))
@@ -192,25 +190,22 @@ pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// `re` must be finite, greater than zero and at most [`GRAF_RE_MAX`].
 ///
 /// # Errors
-/// [`Error::InvalidInput`] `"re"` outside the input domain;
-/// [`Error::OutOfRange`] `"re"` above [`GRAF_RE_MAX`];
-/// [`Error::NoValue`] for a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `re`;
+/// [`Error::OutOfRange`] above the limit; [`Error::NoValue`] for a nonfinite result.
 pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, GRAF_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(7.3) / (T::ONE + re.sqrt()) + T::from_f64(0.25))
 }
 
-/// Mikhailov-Freire's sphere drag coefficient, evaluated as a rational fit in Horner form.
-///
+/// Mikhailov-Freire's sphere drag coefficient in Horner form:
 /// `Cd = (3808/681) (a0 + re (a1 + a2 re)) / (b0 + re (b1 - b2 re)) / re`,
 /// with `a = (1617933/2030, 178861/1063, 1219/1084)` and
 /// `b = (77531/422, 13529/976, 1/71154)` (unchecked coefficients, C8).
 /// `re` must be finite, greater than zero and at most [`MIKHAILOV_FREIRE_RE_MAX`].
 ///
 /// # Errors
-/// [`Error::InvalidInput`] `"re"` outside the input domain;
-/// [`Error::OutOfRange`] `"re"` above [`MIKHAILOV_FREIRE_RE_MAX`];
-/// [`Error::NoValue`] for a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `re`;
+/// [`Error::OutOfRange`] above the limit; [`Error::NoValue`] for a nonfinite result.
 pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MIKHAILOV_FREIRE_RE_MAX)?;
     let a = T::from_f64(1_617_933.0 / 2030.0)
