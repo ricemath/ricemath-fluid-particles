@@ -39,7 +39,7 @@ let velocity = settling_velocity(
     2650.0, // particle density, kg/m^3
     1000.0, // fluid density, kg/m^3
     1e-3,   // dynamic viscosity, Pa s
-    9.80665,// gravity, m/s^2
+    9.80665, // gravity, m/s^2
 ).unwrap();
 assert!(velocity > 0.0);
 ```
