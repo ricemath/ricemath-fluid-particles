@@ -1,4 +1,4 @@
-//! Each test is the body of one Rust block of `README.md`, using only the crate root API.
+//! Runnable README and guide examples, using only the crate root API.
 
 use ricemath_fluid_particles::{
     DragLaw, Error, archimedes_number, settling_velocity, stokes_drag_coefficient,
@@ -36,4 +36,129 @@ fn readme_errors_out_of_range_and_invalid_input() {
 fn readme_f32_same_call_as_f64() {
     assert_eq!(stokes_drag_coefficient(0.25_f32), Ok(96.0_f32));
     assert_eq!(stokes_drag_coefficient(0.25_f64), Ok(96.0_f64));
+}
+
+#[test]
+fn guide_pages_have_matching_runnable_examples() {
+    // Given each guide, when its Rust blocks are read, then each has a matching test body.
+    let source = include_str!("doc_examples.rs");
+    for page in [
+        "drag-coefficient-of-a-sphere",
+        "drag-coefficient-of-a-non-spherical-particle",
+        "terminal-settling-velocity",
+        "transient-settling-under-stokes-drag",
+        "hindered-settling-and-bed-expansion",
+    ] {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("docs/guide")
+            .join(format!("{page}.md"));
+        let guide = std::fs::read_to_string(path).unwrap();
+        let mut blocks = 0;
+        for block in guide.split("```rust\n").skip(1) {
+            blocks += 1;
+            let body = block.split_once("```").unwrap().0.trim_end();
+            let indented = body.replace('\n', "\n    ").replace("\n    \n", "\n\n");
+            let name = format!("guide_{}_block_{blocks}", page.replace('-', "_"));
+            assert!(
+                source.contains(&format!("fn {name}() {{\n    {indented}\n}}")),
+                "{page} block {blocks} must match its test body"
+            );
+        }
+        assert!(blocks > 0, "{page} needs a Rust example");
+    }
+}
+
+#[test]
+fn guide_drag_coefficient_of_a_sphere_block_1() {
+    use ricemath_fluid_particles::{Error, schiller_naumann_drag_coefficient};
+    use std::io::Write;
+    let re = 100.0_f64; // particle Reynolds number, dimensionless
+    let cd = schiller_naumann_drag_coefficient(re).unwrap();
+    writeln!(std::io::stdout(), "Cd = {cd}").unwrap();
+    assert!(cd.is_finite() && cd > 0.0);
+    assert!(matches!(
+        schiller_naumann_drag_coefficient(0.0_f64),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        schiller_naumann_drag_coefficient(1001.0_f64),
+        Err(Error::OutOfRange { .. })
+    ));
+}
+
+#[test]
+fn guide_drag_coefficient_of_a_non_spherical_particle_block_1() {
+    use ricemath_fluid_particles::{
+        ganser_drag_coefficient, haider_levenspiel_shape_drag_coefficient,
+    };
+    use std::io::{Write, stdout};
+    let re = 100.0_f64; // based on equal-volume sphere diameter; dimensionless
+    let sphericity = 0.7; // equal-volume sphere surface / particle surface; dimensionless
+    let haider = haider_levenspiel_shape_drag_coefficient(re, sphericity).unwrap();
+    let ganser = ganser_drag_coefficient(re, sphericity).unwrap();
+    writeln!(stdout(), "Cd: Haider-Levenspiel {haider}; Ganser {ganser}").unwrap();
+    assert!(haider.is_finite() && haider > 0.0);
+    assert!(ganser.is_finite() && ganser > 0.0);
+}
+
+#[test]
+fn guide_terminal_settling_velocity_block_1() {
+    use ricemath_fluid_particles::{DragLaw, settling_velocity};
+    use std::io::Write;
+    let speed = settling_velocity(
+        DragLaw::SchillerNaumann,
+        1e-4_f64, // diameter, m
+        2650.0,   // particle density, kg/m^3
+        1000.0,   // fluid density, kg/m^3
+        1e-3,     // dynamic viscosity, Pa s
+        9.80665,  // gravity, m/s^2
+    )
+    .unwrap();
+    writeln!(std::io::stdout(), "Terminal speed = {speed} m/s").unwrap();
+    assert!(speed.is_finite() && speed > 0.0);
+}
+
+#[test]
+fn guide_transient_settling_under_stokes_drag_block_1() {
+    use ricemath_fluid_particles::{
+        stokes_relaxation_time, stokes_terminal_velocity, stokes_transient_distance,
+        stokes_transient_velocity,
+    };
+    use std::io::Write;
+    let diameter = 1e-4_f64; // m
+    let tau = stokes_relaxation_time(diameter, 2650.0, 1e-3).unwrap(); // kg/m^3, Pa s; result s
+    let terminal = stokes_terminal_velocity(diameter, 2650.0, 1000.0, 1e-3, 9.80665).unwrap();
+    let time = tau; // s; downward is positive, initially at rest
+    let velocity = stokes_transient_velocity(time, tau, 0.0, terminal).unwrap();
+    let distance = stokes_transient_distance(time, tau, 0.0, terminal).unwrap();
+    writeln!(
+        std::io::stdout(),
+        "tau = {tau} s; velocity = {velocity} m/s; displacement = {distance} m"
+    )
+    .unwrap();
+    assert!(velocity > 0.0 && velocity < terminal);
+    assert!(distance > 0.0 && distance < terminal * time);
+    assert_eq!(stokes_transient_velocity(0.0, tau, 0.0, terminal), Ok(0.0));
+}
+
+#[test]
+fn guide_hindered_settling_and_bed_expansion_block_1() {
+    use ricemath_fluid_particles::{
+        expanded_bed_voidage, hindered_settling_velocity, richardson_zaki_exponent,
+    };
+    use std::io::Write;
+    let re = 100.0_f64; // isolated particle's terminal Reynolds number, dimensionless
+    let n = richardson_zaki_exponent(re, 0.0).unwrap(); // diameter/vessel diameter; negligible confinement
+    let terminal = 0.02; // isolated-particle terminal speed, m/s
+    let voidage = 0.8; // fluid volume fraction, dimensionless
+    let velocity = hindered_settling_velocity(terminal, voidage, n).unwrap();
+    let recovered = expanded_bed_voidage(velocity, terminal, n).unwrap();
+    writeln!(
+        std::io::stdout(),
+        "n = {n}; velocity = {velocity} m/s; voidage = {recovered}"
+    )
+    .unwrap();
+    assert!(velocity > 0.0 && velocity < terminal);
+    assert!((recovered - voidage).abs() <= 16.0 * f64::EPSILON);
+    assert_eq!(expanded_bed_voidage(0.0, terminal, n), Ok(0.0));
 }
