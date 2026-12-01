@@ -1,58 +1,215 @@
-//! The terminal (settling) velocity of a particle in a fluid: the inverse solve with any drag
-//! law, and Stokes' closed form.
+//! The terminal (settling) velocity of a particle in a fluid.
 //!
-//! Status: planned. Row `TERMINAL-VELOCITY` writes this module and its test file
-//! `tests/terminal.rs`, and sets `status: implemented` in `spec/terminal.yaml`. Nothing else
-//! is in this file yet.
+//! Row: `TERMINAL-VELOCITY`. Spec: `spec/terminal.yaml`. Fixture rows:
+//! `tests/fixtures/values.tsv` (and the `_f32` twin), functions
+//! `terminal_reynolds_number`, `terminal_velocity` and `stokes_terminal_velocity`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! The force balance of a particle at its terminal velocity is `Cd(Re) Re^2 = 4 Ar / 3`
+//! ([`crate::numbers::archimedes_number`]). [`terminal_reynolds_number`] solves that balance
+//! for the Reynolds number with any drag law. The velocities are magnitudes: the particle
+//! moves down when it is heavier than the fluid and up when it is lighter.
 //!
 //! ```text
-//! pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(ar: T, re_max: T, drag: F) -> Result<T, Error>
-//! pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T, re_max: T, drag: F) -> Result<T, Error>
-//! pub fn stokes_terminal_velocity<T: Float>(diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+//! Cd(Re) Re^2 = 4 Ar / 3 , solved for Re by bracketing and bisection
+//! v = Re mu / (rho_fluid diameter)
+//! Stokes: v = g diameter^2 |rho_particle - rho_fluid| / (18 mu) , for Re <= 1
 //! ```
-//!
-//! `drag` gives the drag coefficient at a Reynolds number (for example
-//! `crate::drag_basic::schiller_naumann_drag_coefficient`), `re_max` is the upper end of its
-//! range (for example `T::from_f64(crate::drag_basic::SCHILLER_NAUMANN_RE_MAX)`). The force
-//! balance of a particle at its terminal velocity is `Cd(Re) Re^2 = 4 Ar / 3`
-//! (`crate::numbers::archimedes_number`). The results are magnitudes: the particle moves down
-//! when it is heavier than the fluid and up when it is lighter.
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`. The column `variant` names
-//! the drag law of the row: `stokes`, `oseen` or `schiller_naumann` (the seed laws of
-//! `crate::drag_basic`); `tests/common/mod.rs` has `common::seed_drag::<T>(variant)`, which
-//! gives the drag function and `re_max` of the variant. `terminal_reynolds_number` rows have
-//! the argument `ar`; `terminal_velocity` and `stokes_terminal_velocity` rows have `diameter`,
-//! `rho_particle`, `rho_fluid`, `mu`, `g`.
-//!
-//! `terminal_reynolds_number`, in this order:
-//!
-//! 1. `ar`: `crate::error::check_non_negative`; `re_max`: `crate::error::check_positive`.
-//!    `ar == 0` gives `Ok(0)`.
-//! 2. `t = ar * 4 / 3` (`(ar * T::from_f64(4.0)) / T::from_f64(3.0)`); a `t` that is not
-//!    finite is `Error::NoValue`. `h(re) = drag(re)? * re * re`; an error of `drag` passes
-//!    through unchanged.
-//! 3. `hi = min(t / 24, re_max)` (the Stokes root; every drag law of the crate has
-//!    `Cd >= 24 / Re`, so `h(hi) >= t` unless `hi` is `re_max`). If `h(hi) < t`, set
-//!    `hi = re_max`; if still `h(hi) < t`, return `Error::OutOfRange { name: "ar", .. }`
-//!    (the terminal Reynolds number is above the range of the drag law).
-//! 4. `lo = hi / 2`; while `h(lo) >= t`: `hi = lo`, `lo = lo / 2` (at most 2200 times; a `lo`
-//!    of 0 is `Error::NoValue`).
-//! 5. Bisection, at most 200 steps: `mid = lo + (hi - lo) / 2`; stop when `mid <= lo` or
-//!    `mid >= hi`; `h(mid) < t` sets `lo = mid`, else `hi = mid`. The result is the end whose
-//!    `|h - t|` is smaller (`hi` on a tie). No allocation, no other crate.
-//!
-//! `terminal_velocity`: `ar = crate::numbers::archimedes_number(diameter, rho_particle,
-//! rho_fluid, mu, g)?` (it checks those inputs in this order), then
-//! `re = terminal_reynolds_number(ar, re_max, drag)?`, then
-//! `crate::error::value((re / diameter) * (mu / rho_fluid))`.
-//!
-//! `stokes_terminal_velocity`: the inputs as `archimedes_number` checks them (write the same
-//! checks: `crate::error::check_positive` for each, in the order of the arguments); then
-//! `v = g * diameter * (diameter / mu) * |rho_particle - rho_fluid| / 18`; the particle
-//! Reynolds number `rho_fluid * v * diameter / mu` above `crate::drag_basic::STOKES_RE_MAX`
-//! is `Error::OutOfRange { name: "diameter", .. }` (Stokes' law does not hold there). The
-//! result goes through `crate::error::value`.
+
+use crate::drag_basic::STOKES_RE_MAX;
+use crate::error::{Error, check_non_negative, check_positive, value};
+use crate::float::Float;
+use crate::numbers::archimedes_number;
+
+/// The upper bound on the halvings that search for the lower end of the bracket.
+const MAX_HALVINGS: u16 = 2200;
+/// The upper bound on the bisection steps.
+const MAX_BISECTION_STEPS: u16 = 200;
+
+/// The terminal Reynolds number: the root of `Cd(Re) Re^2 = 4 Ar / 3`.
+///
+/// `ar` is the Archimedes number (finite, at least 0) and `re_max` is the upper end of the
+/// range of `drag` (finite, greater than 0). `drag` gives the drag coefficient at a Reynolds
+/// number. An Archimedes number of 0 gives a Reynolds number of 0.
+///
+/// The root is found as follows. `t = 4 Ar / 3` and `h(Re) = Cd(Re) Re^2`. The search starts
+/// at `hi = min(t / 24, re_max)` (the Stokes root; every drag law of this crate has
+/// `Cd >= 24 / Re`). If `h(hi)` is still below `t`, `hi` becomes `re_max`. `lo` is then halved
+/// from `hi / 2` until `h(lo) < t` (at most 2200 times). Bisection then runs for at most 200
+/// steps, `mid = lo + (hi - lo) / 2`, and stops when `mid` is not strictly inside the bracket.
+/// `h(mid) < t` moves `lo`, otherwise `hi`. The result is the end whose `|h - t|` is smaller,
+/// or `hi` on a tie.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"ar"` or `"re_max"` when an input is outside its domain;
+/// [`Error::OutOfRange`] `"ar"` when the root is above `re_max`; [`Error::NoValue`] when
+/// `4 Ar / 3` is not finite or the lower end of the bracket underflows to 0. An error returned
+/// by `drag` is returned unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::drag_basic::stokes_drag_coefficient;
+/// // Stokes' law: Re = Ar / 18. Ar = 9 gives Re = 0.5.
+/// let re = ricemath_fluid_particles::terminal::terminal_reynolds_number(
+///     9.0_f64,
+///     1.0,
+///     stokes_drag_coefficient::<f64>,
+/// )
+/// .unwrap();
+/// assert_eq!(re, 0.5);
+/// ```
+pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
+    ar: T,
+    re_max: T,
+    drag: F,
+) -> Result<T, Error> {
+    check_non_negative("ar", ar)?;
+    check_positive("re_max", re_max)?;
+    if ar <= T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let t = value((ar * T::from_f64(4.0)) / T::from_f64(3.0))?;
+    let h = |re: T| -> Result<T, Error> {
+        let cd = drag(re)?;
+        Ok(cd * re * re)
+    };
+    let mut hi = (t / T::from_f64(24.0)).min(re_max);
+    if h(hi)? < t {
+        hi = re_max;
+        if h(hi)? < t {
+            return Err(Error::OutOfRange {
+                name: "ar",
+                reason: "the terminal Reynolds number is above the range of the drag law",
+            });
+        }
+    }
+    let mut lo = hi / T::TWO;
+    let mut halvings: u16 = 0;
+    if lo <= T::ZERO {
+        return Err(Error::NoValue {
+            reason: "the lower end of the bracket underflowed to 0",
+        });
+    }
+    while h(lo)? >= t {
+        hi = lo;
+        lo = lo / T::TWO;
+        halvings += 1;
+        if lo <= T::ZERO {
+            return Err(Error::NoValue {
+                reason: "the lower end of the bracket underflowed to 0",
+            });
+        }
+        if halvings >= MAX_HALVINGS {
+            return Err(Error::NoValue {
+                reason: "the lower end of the bracket was not found",
+            });
+        }
+    }
+    for _ in 0..MAX_BISECTION_STEPS {
+        let mid = lo + (hi - lo) / T::TWO;
+        if mid <= lo || mid >= hi {
+            break;
+        }
+        if h(mid)? < t {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    let at_lo = (h(lo)? - t).abs();
+    let at_hi = (h(hi)? - t).abs();
+    value(if at_lo < at_hi { lo } else { hi })
+}
+
+/// The terminal velocity with any drag law, `Re mu / (rho_fluid diameter)`.
+///
+/// `diameter`, `rho_particle`, `rho_fluid`, `mu` and `g` are the inputs of
+/// [`crate::numbers::archimedes_number`] (each finite and greater than 0), checked in that
+/// order. `re_max` and `drag` are as in [`terminal_reynolds_number`]. The Reynolds number is
+/// the root of the force balance, and the velocity is `(Re / diameter) * (mu / rho_fluid)`.
+/// The result is a magnitude.
+///
+/// # Errors
+///
+/// The errors of [`crate::numbers::archimedes_number`] and of [`terminal_reynolds_number`],
+/// and [`Error::NoValue`] when the velocity is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::drag_basic::stokes_drag_coefficient;
+/// // These inputs give Ar = 18, so Stokes' law gives Re = 1 and v = 1.
+/// let v = ricemath_fluid_particles::terminal::terminal_velocity(
+///     0.5_f64,
+///     3.0,
+///     1.0,
+///     0.5,
+///     18.0,
+///     1.0,
+///     stokes_drag_coefficient::<f64>,
+/// )
+/// .unwrap();
+/// assert_eq!(v, 1.0);
+/// ```
+pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
+    diameter: T,
+    rho_particle: T,
+    rho_fluid: T,
+    mu: T,
+    g: T,
+    re_max: T,
+    drag: F,
+) -> Result<T, Error> {
+    let ar = archimedes_number(diameter, rho_particle, rho_fluid, mu, g)?;
+    let re = terminal_reynolds_number(ar, re_max, drag)?;
+    value((re / diameter) * (mu / rho_fluid))
+}
+
+/// Stokes' terminal velocity `g diameter^2 |rho_particle - rho_fluid| / (18 mu)`.
+///
+/// `diameter`, `rho_particle`, `rho_fluid`, `mu` and `g` are each finite and greater than 0,
+/// checked in that order. Computed as
+/// `g * diameter * (diameter / mu) * |rho_particle - rho_fluid| / 18`. The result is a
+/// magnitude. Stokes' law holds for a particle Reynolds number up to
+/// [`crate::drag_basic::STOKES_RE_MAX`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"diameter"`, `"rho_particle"`, `"rho_fluid"`, `"mu"` or `"g"`
+/// when an input is outside its domain; [`Error::OutOfRange`] `"diameter"` when the particle
+/// Reynolds number `rho_fluid v diameter / mu` is above [`crate::drag_basic::STOKES_RE_MAX`];
+/// [`Error::NoValue`] when the velocity is not finite.
+///
+/// # Example
+///
+/// ```
+/// // g = 18, diameter = 0.5, mu = 0.5 and |drho| = 2 give v = 1, and Re = 1.
+/// let v = ricemath_fluid_particles::terminal::stokes_terminal_velocity(
+///     0.5_f64, 3.0, 1.0, 0.5, 18.0,
+/// )
+/// .unwrap();
+/// assert_eq!(v, 1.0);
+/// ```
+pub fn stokes_terminal_velocity<T: Float>(
+    diameter: T,
+    rho_particle: T,
+    rho_fluid: T,
+    mu: T,
+    g: T,
+) -> Result<T, Error> {
+    check_positive("diameter", diameter)?;
+    check_positive("rho_particle", rho_particle)?;
+    check_positive("rho_fluid", rho_fluid)?;
+    check_positive("mu", mu)?;
+    check_positive("g", g)?;
+    let v = g * diameter * (diameter / mu) * (rho_particle - rho_fluid).abs() / T::from_f64(18.0);
+    let re = rho_fluid * v * diameter / mu;
+    if re > T::from_f64(STOKES_RE_MAX) {
+        return Err(Error::OutOfRange {
+            name: "diameter",
+            reason: "the particle Reynolds number is above the range of Stokes' law",
+        });
+    }
+    value(v)
+}
