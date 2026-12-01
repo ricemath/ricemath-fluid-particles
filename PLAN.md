@@ -1,11 +1,10 @@
 # PLAN: ricemath-fluid-particles
 
-Status 2026-12-01: repository seeded (shared API, `numbers` and `drag_basic` with tests, oracle and
-fixtures of every planned function, stubs and specs, gate with lint standard v1). The rows below are
-drafted for the SkyBuild project `fluidparticles`; a row key is written here by its tail (the service
-adds the prefix `FPART-`). Nothing is published, pushed, filed or enrolled. Plan source: the owner's
-`ricemathplan` directory (domains/fluid-fluids-aero.md row FLUID-6; 08-owner-decisions.md;
-14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
+Status 2026-12-01: all rows of release 0.1 are done; the owner publishes. Release 0.1.0 is
+ready for the owner, with validation recorded in `docs/validation-report.json`. Nothing is published;
+`publish = false` remains in place. Row keys below use their tails (the service adds `FPART-`).
+Plan source: the owner's `ricemathplan` directory (domains/fluid-fluids-aero.md row FLUID-6;
+08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
 ## Scope of release 0.1
 
