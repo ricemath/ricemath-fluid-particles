@@ -7,24 +7,19 @@ use ricemath_fluid_particles::drag_curve::{
 };
 use ricemath_fluid_particles::{Error, Float};
 
-fn evaluate<T: Float>(name: &str, re: T) -> Result<T, Error> {
-    match name {
-        "almedeij_drag_coefficient" => almedeij_drag_coefficient(re),
-        "ceylan_drag_coefficient" => ceylan_drag_coefficient(re),
-        _ => Err(Error::NoValue {
-            reason: "unknown function in the data file",
-        }),
-    }
-}
-
 /// Checks every row of one data file and returns the row count of each function.
 fn replay<T: Float>(data: &str) -> [usize; 2] {
     let mut counts = [0; 2];
     for line in data.lines().filter(|line| !line.starts_with('#')) {
         let fields: [&str; 6] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
         let [name, re, error, oracle, factor, external] = fields;
-        counts[usize::from(name == "ceylan_drag_coefficient")] += 1;
-        let actual = evaluate(name, T::from_f64(re.parse().unwrap()));
+        let re = T::from_f64(re.parse().unwrap());
+        let (index, actual) = match name {
+            "almedeij_drag_coefficient" => (0, almedeij_drag_coefficient(re)),
+            "ceylan_drag_coefficient" => (1, ceylan_drag_coefficient(re)),
+            _ => panic!("unknown function: {line}"),
+        };
+        counts[index] += 1;
         match error {
             "-" => {}
             "InvalidInput:re" => {
@@ -105,13 +100,14 @@ fn almedeij_f32_agrees_with_f64() {
 /// Given rising Re from 0.1 to 1e3, when either curve is evaluated, then Cd falls.
 #[test]
 fn both_curves_fall() {
-    for name in ["almedeij_drag_coefficient", "ceylan_drag_coefficient"] {
-        let mut previous = f64::INFINITY;
-        for step in 0..=40 {
-            let re = libm::pow(10.0, f64::from(step) / 10.0 - 1.0).max(CEYLAN_RE_MIN);
-            let now = evaluate(name, re).unwrap();
-            assert!(now < previous, "{name}: {re}");
-            previous = now;
-        }
+    let mut previous = [f64::INFINITY; 2];
+    for step in 0..=40 {
+        let re = libm::pow(10.0, f64::from(step) / 10.0 - 1.0).max(CEYLAN_RE_MIN);
+        let now = [
+            almedeij_drag_coefficient(re).unwrap(),
+            ceylan_drag_coefficient(re).unwrap(),
+        ];
+        assert!(now[0] < previous[0] && now[1] < previous[1], "{re}");
+        previous = now;
     }
 }
