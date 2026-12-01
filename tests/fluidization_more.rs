@@ -61,16 +61,13 @@ fn replay<T: Float>(data: &str) {
     assert_eq!(counts, [12; 4]);
 }
 
-/// Given generated rows, when evaluated in f64, then all bounds and named errors pass.
+/// Given generated rows and limiting Ar, when both types run, then O, X and P pass.
 #[test]
-fn replay_f64() {
+fn replay_rows() {
     replay::<f64>(include_str!("data/fluidization_more.tsv"));
-}
-
-/// Given generated rows at rounded inputs, when evaluated in f32, then all bounds pass.
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/fluidization_more_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
 }
 
 fn properties<T: Float>() {
@@ -102,11 +99,4 @@ fn properties<T: Float>() {
             Err(Error::InvalidInput { name: "ar", .. })
         ));
     }
-}
-
-/// Given increasing and limiting Ar, when each fit runs, then it rises and meets its limits.
-#[test]
-fn route_p() {
-    properties::<f64>();
-    properties::<f32>();
 }
