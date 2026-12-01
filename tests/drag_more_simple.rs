@@ -36,12 +36,12 @@ fn replay<T: Float>(data: &str, errors: usize) {
         if error != "-" {
             error_count += 1;
             assert!(
-                match (error, result) {
+                matches!(
+                    (error, result),
                     ("InvalidInput", Err(Error::InvalidInput { name: "re", .. }))
-                    | ("OutOfRange", Err(Error::OutOfRange { name: "re", .. }))
-                    | ("NoValue", Err(Error::NoValue { .. })) => true,
-                    _ => false,
-                },
+                        | ("OutOfRange", Err(Error::OutOfRange { name: "re", .. }))
+                        | ("NoValue", Err(Error::NoValue { .. }))
+                ),
                 "{line}: {result:?}"
             );
         } else {
