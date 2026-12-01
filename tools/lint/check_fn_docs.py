@@ -92,10 +92,10 @@ def headings(docs: list[str]) -> set[str]:
     """Collect level-one headings outside fenced code examples."""
     found = set()
     fence = ""
-    for line in docs:
-        if line.startswith(("    ", "\t")):
+    for doc_line in docs:
+        if doc_line.startswith(("    ", "\t")):
             continue
-        line = line.lstrip(" ")
+        line = doc_line.lstrip(" ")
         if fence:
             if re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + r",}\s*", line):
                 fence = ""
