@@ -27,16 +27,6 @@
 //! The module also has the fits of Almedeij (to `Re = 1e6`) and Ceylan (`Re` from 0.1 to
 //! 1e6; below 0.1 also [`Error::OutOfRange`] `"re"`). Spec: `spec/drag_more_curve.yaml`;
 //! reference rows: `tests/data/drag_more_curve.tsv` and the `_f32` twin.
-//!
-//! ```text
-//! Almedeij: Cd = (1 / (1 / (p1 + p2) + 1 / p3) + p4)^0.1
-//!           p1 = (24 / Re)^10 + (21 Re^-0.67)^10 + (4 Re^-0.33)^10 + 0.4^10
-//!           p2 = 1 / ((0.148 Re^0.11)^-10 + 0.5^-10),  p3 = (1.57e8 Re^-1.625)^10
-//!           p4 = 1 / ((6e-17 Re^2.63)^-10 + 0.2^-10)
-//! Ceylan:   Cd = 1 - 0.5 exp(0.182) + 10.11 Re^(-2/3) exp(0.952 Re^(-1/4))
-//!                - 0.03859 Re^(-4/3) exp(1.30 Re^(-1/2))
-//!                + 0.037e-4 Re exp(-0.125e-4 Re) - 0.116e-10 Re^2 exp(-0.444e-5 Re)
-//! ```
 
 use crate::error::{Error, check_reynolds, value};
 use crate::float::Float;
@@ -56,19 +46,11 @@ pub const HAIDER_LEVENSPIEL_RE_MAX: f64 = 2.6e5;
 /// The end of the range is a choice of this crate (design point C4 of `PLAN.md`).
 pub const MORRISON_RE_MAX: f64 = 1e6;
 
-/// The upper end of the stated range of [`almedeij_drag_coefficient`] (`Re <= 1e6`).
-///
-/// The end of the range is a choice of this crate (design point C4 of `PLAN.md`).
+/// Upper end of [`almedeij_drag_coefficient`], a choice of this crate (C4 of `PLAN.md`).
 pub const ALMEDEIJ_RE_MAX: f64 = 1e6;
-
-/// The lower end of the stated range of [`ceylan_drag_coefficient`] (`Re >= 0.1`).
-///
-/// The end of the range is a choice of this crate (design point C4 of `PLAN.md`).
+/// Lower end of [`ceylan_drag_coefficient`], a choice of this crate (C4 of `PLAN.md`).
 pub const CEYLAN_RE_MIN: f64 = 0.1;
-
-/// The upper end of the stated range of [`ceylan_drag_coefficient`] (`Re <= 1e6`).
-///
-/// The end of the range is a choice of this crate (design point C4 of `PLAN.md`).
+/// Upper end of [`ceylan_drag_coefficient`], a choice of this crate (C4 of `PLAN.md`).
 pub const CEYLAN_RE_MAX: f64 = 1e6;
 
 /// The drag coefficient of a sphere by the fit of Clift and Gauvin:
@@ -180,14 +162,6 @@ pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
 /// [`Error::OutOfRange`] `"re"` above [`ALMEDEIJ_RE_MAX`]; [`Error::NoValue`] when the
 /// result is not a finite value of the type.
-///
-/// # Example
-///
-/// ```
-/// // Re = 1000. The value is 0.435774..., within 1e-6.
-/// let cd = ricemath_fluid_particles::drag_curve::almedeij_drag_coefficient(1000.0_f64).unwrap();
-/// assert!((cd - 0.435_774_6).abs() < 1e-6);
-/// ```
 pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ALMEDEIJ_RE_MAX)?;
     let ten = T::from_f64(10.0);
@@ -227,14 +201,6 @@ pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
 /// [`Error::OutOfRange`] `"re"` below [`CEYLAN_RE_MIN`] or above [`CEYLAN_RE_MAX`];
 /// [`Error::NoValue`] when the result is not a finite value of the type.
-///
-/// # Example
-///
-/// ```
-/// // Re = 1000. The value is 0.523580..., within 1e-6.
-/// let cd = ricemath_fluid_particles::drag_curve::ceylan_drag_coefficient(1000.0_f64).unwrap();
-/// assert!((cd - 0.523_580_9).abs() < 1e-6);
-/// ```
 pub fn ceylan_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CEYLAN_RE_MAX)?;
     if re < T::from_f64(CEYLAN_RE_MIN) {
