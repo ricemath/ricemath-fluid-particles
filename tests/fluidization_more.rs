@@ -59,18 +59,6 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert_eq!(counts, [12; 4]);
-}
-
-/// Given generated rows and limiting Ar, when both types run, then O, X and P pass.
-#[test]
-fn replay_rows() {
-    replay::<f64>(include_str!("data/fluidization_more.tsv"));
-    replay::<f32>(include_str!("data/fluidization_more_f32.tsv"));
-    properties::<f64>();
-    properties::<f32>();
-}
-
-fn properties<T: Float>() {
     for (name, c1, c2) in [
         ("richardson", 25.7, 0.0365),
         ("saxena_vogel", 25.28, 0.0571),
@@ -99,4 +87,11 @@ fn properties<T: Float>() {
             Err(Error::InvalidInput { name: "ar", .. })
         ));
     }
+}
+
+/// Given generated rows and limiting Ar, when both types run, then O, X and P pass.
+#[test]
+fn replay_rows() {
+    replay::<f64>(include_str!("data/fluidization_more.tsv"));
+    replay::<f32>(include_str!("data/fluidization_more_f32.tsv"));
 }
