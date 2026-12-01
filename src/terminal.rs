@@ -93,7 +93,7 @@ pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
     }
     while h(lo)? >= t {
         hi = lo;
-        lo /= T::TWO;
+        lo = lo / T::TWO;
         halvings += 1;
         if lo <= T::ZERO {
             return Err(Error::NoValue {
