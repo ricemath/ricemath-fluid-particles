@@ -33,7 +33,17 @@ fn replay<T: Float>(data: &str, errors: usize) {
         };
         counts[index] += 1;
         let result = drag(name, T::from_f64(input.parse().unwrap()));
-        if error != "-" {
+        if error == "-" {
+            let o: f64 = oracle.parse().unwrap();
+            let k: f64 = factor.parse().unwrap();
+            let x: f64 = external.parse().unwrap();
+            let y = result.unwrap().to_f64();
+            assert!(
+                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
+                "{line}: {y}"
+            );
+            assert!((x - o).abs() <= 1e-6 * o.abs(), "{line}");
+        } else {
             error_count += 1;
             assert!(
                 matches!(
@@ -44,16 +54,6 @@ fn replay<T: Float>(data: &str, errors: usize) {
                 ),
                 "{line}: {result:?}"
             );
-        } else {
-            let o: f64 = oracle.parse().unwrap();
-            let k: f64 = factor.parse().unwrap();
-            let x: f64 = external.parse().unwrap();
-            let y = result.unwrap().to_f64();
-            assert!(
-                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
-                "{line}: {y}"
-            );
-            assert!((x - o).abs() <= 1e-6 * o.abs(), "{line}");
         }
     }
     assert_eq!(counts, [20; 3]);
