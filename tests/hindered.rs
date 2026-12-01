@@ -14,18 +14,21 @@ fn counts(r: common::Report) -> (usize, usize) {
 
 fn replay_all<T: Float>() -> [(usize, usize); 5] {
     [
-        counts(common::replay::<T, _>("richardson_zaki_exponent", |_, a| {
-            richardson_zaki_exponent(a[0], a[1])
-        })),
-        counts(common::replay::<T, _>("garside_al_dibouni_exponent", |_, a| {
-            garside_al_dibouni_exponent(a[0])
-        })),
+        counts(common::replay::<T, _>(
+            "richardson_zaki_exponent",
+            |_, a| richardson_zaki_exponent(a[0], a[1]),
+        )),
+        counts(common::replay::<T, _>(
+            "garside_al_dibouni_exponent",
+            |_, a| garside_al_dibouni_exponent(a[0]),
+        )),
         counts(common::replay::<T, _>("rowe_exponent", |_, a| {
             rowe_exponent(a[0])
         })),
-        counts(common::replay::<T, _>("hindered_settling_velocity", |_, a| {
-            hindered_settling_velocity(a[0], a[1], a[2])
-        })),
+        counts(common::replay::<T, _>(
+            "hindered_settling_velocity",
+            |_, a| hindered_settling_velocity(a[0], a[1], a[2]),
+        )),
         counts(common::replay::<T, _>("expanded_bed_voidage", |_, a| {
             expanded_bed_voidage(a[0], a[1], a[2])
         })),
@@ -34,12 +37,18 @@ fn replay_all<T: Float>() -> [(usize, usize); 5] {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay_all::<f64>(), [(57, 6), (13, 3), (13, 3), (49, 9), (39, 15)]);
+    assert_eq!(
+        replay_all::<f64>(),
+        [(57, 6), (13, 3), (13, 3), (49, 9), (39, 15)]
+    );
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay_all::<f32>(), [(57, 6), (13, 3), (13, 3), (49, 9), (39, 15)]);
+    assert_eq!(
+        replay_all::<f32>(),
+        [(57, 6), (13, 3), (13, 3), (49, 9), (39, 15)]
+    );
 }
 
 #[test]
@@ -84,11 +93,17 @@ fn velocity_sign_and_domain_errors() {
     ));
     assert!(matches!(
         richardson_zaki_exponent(1.0_f64, 1.0),
-        Err(Error::InvalidInput { name: "wall_ratio", .. })
+        Err(Error::InvalidInput {
+            name: "wall_ratio",
+            ..
+        })
     ));
     assert!(matches!(
         hindered_settling_velocity(0.01_f64, 0.0, 3.0),
-        Err(Error::InvalidInput { name: "voidage", .. })
+        Err(Error::InvalidInput {
+            name: "voidage",
+            ..
+        })
     ));
 }
 
@@ -103,11 +118,17 @@ fn endpoint_values_and_input_order() {
     ));
     assert!(matches!(
         hindered_settling_velocity(f64::NAN, 0.0, -1.0),
-        Err(Error::InvalidInput { name: "v_terminal", .. })
+        Err(Error::InvalidInput {
+            name: "v_terminal",
+            ..
+        })
     ));
     assert!(matches!(
         expanded_bed_voidage(-1.0_f64, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "velocity", .. })
+        Err(Error::InvalidInput {
+            name: "velocity",
+            ..
+        })
     ));
     assert!(matches!(
         expanded_bed_voidage(0.02_f64, 0.01, 0.0),
