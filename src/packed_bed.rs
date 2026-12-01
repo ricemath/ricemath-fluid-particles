@@ -26,7 +26,7 @@
 //! is the positive root of `a v^2 + b v = G` with `b` taken out: a small gradient does not
 //! cancel, and `b` is never squared (design point C7 of `PLAN.md`). Coefficients go through
 //! `T::from_f64`. Checks run in argument order, then the range. Each result goes through
-//! [`crate::error::value`].
+//! `crate::error::value`.
 
 use crate::error::{Error, check_non_negative, check_open_unit, check_positive, value};
 use crate::float::Float;
