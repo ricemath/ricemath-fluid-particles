@@ -3,6 +3,7 @@
 import argparse
 import pathlib
 import platform
+
 import fluids
 import mpmath as mp
 import numpy as np
