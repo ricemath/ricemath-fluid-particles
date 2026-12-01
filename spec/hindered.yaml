@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: hindered
 module: hindered
-status: planned
+status: implemented
 row: HINDERED-SETTLING
 functions: [richardson_zaki_exponent, garside_al_dibouni_exponent, rowe_exponent, hindered_settling_velocity, expanded_bed_voidage]
 signatures: |
