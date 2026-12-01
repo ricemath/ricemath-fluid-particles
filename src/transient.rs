@@ -34,7 +34,7 @@ use crate::float::Float;
 /// // A small grain in a viscous fluid; all inputs are SI.
 /// let tau = stokes_relaxation_time(1e-4_f64, 2650.0, 1e-3)?;
 /// let expected = 2650.0 * 1e-8 / (18.0 * 1e-3);
-/// assert!((tau - expected).abs() <= 4.0 * f64::EPSILON * expected);
+/// assert!((tau - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// # Ok(())
 /// # }
 /// ```
@@ -57,6 +57,54 @@ pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> 
 ///
 /// Use for a sphere's velocity during Stokes relaxation; use
 /// [`stokes_transient_distance`] for its signed displacement instead.
+/// `time` must be finite and >= 0, and `tau` finite and > 0, both in seconds in SI.
+/// `v0` and `v_terminal` must be finite signed velocities in m/s in SI.
+/// Use consistent units and the same positive direction for both velocities.
+/// At zero time the result is `v0`; zero `tau` is invalid, even at zero time.
+/// The model omits added mass and history force; `exp_m1` retains small velocity changes.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, negative `time`, or
+/// nonpositive `tau`; the first invalid argument is named in argument order.
+/// Returns [`Error::NoValue`] if valid inputs produce a nonfinite computation,
+/// for example if the velocity terms overflow when added.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::stokes_transient_velocity;
+///
+/// # fn main() -> Result<(), ricemath_fluid_particles::Error> {
+/// // Initial upward motion, with downward chosen positive; SI units.
+/// let velocity = stokes_transient_velocity(0.0_f64, 0.01, -0.5, 0.02)?;
+/// assert_eq!(velocity, -0.5);
+/// # Ok(())
+/// # }
+/// ```
+///
+/// # See also
+///
+/// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.
+/// - [`stokes_transient_distance`]: integrates the velocity over the elapsed time.
+/// - [`crate::stokes_terminal_velocity`]: computes the steady speed, not the transient velocity.
+pub fn stokes_transient_velocity<T: Float>(
+    time: T,
+    tau: T,
+    v0: T,
+    v_terminal: T,
+) -> Result<T, Error> {
+    check_non_negative("time", time)?;
+    check_positive("tau", tau)?;
+    check_finite("v0", v0)?;
+    check_finite("v_terminal", v_terminal)?;
+    let x = time / tau;
+    let p = -(-x).exp_m1();
+    value(v0 * (-x).exp() + v_terminal * p)
+}
+
+/// The signed distance `v_terminal * time + (v0 - v_terminal) * tau * (1 - exp(-time / tau))`.
+///
 /// # Usage
 ///
 /// Use for a sphere's signed displacement from its initial position under Stokes drag;

@@ -4,3 +4,4 @@ I will check inputs and errors against the existing specs and code.
 I will run doctests, cargo doc, and the project gate before finishing.
 The CodeGraph index identifies this checkout but contains no symbols; I am reading the relevant source directly.
 Added Usage, explicit Errors, root-path Examples, and See also sections; only rustdoc changed in the module. Next I will run doctests and the gate.
+Initial compilation caught an editing mistake that removed velocity code. Restored bodies from the original base (HEAD advances with launcher snapshots); verified every non-rustdoc line matches the base.
