@@ -8,16 +8,12 @@ Compute dimensionless non-spherical particle drag coefficient Cd from Reynolds n
 use ricemath_fluid_particles::{
     ganser_drag_coefficient, haider_levenspiel_shape_drag_coefficient,
 };
-use std::io::Write;
+use std::io::{Write, stdout};
 let re = 100.0_f64; // based on equal-volume sphere diameter; dimensionless
 let sphericity = 0.7; // equal-volume sphere surface / particle surface; dimensionless
 let haider = haider_levenspiel_shape_drag_coefficient(re, sphericity).unwrap();
 let ganser = ganser_drag_coefficient(re, sphericity).unwrap();
-writeln!(
-    std::io::stdout(),
-    "Haider-Levenspiel Cd = {haider}; Ganser Cd = {ganser}"
-)
-.unwrap();
+writeln!(stdout(), "Cd: Haider-Levenspiel {haider}; Ganser {ganser}").unwrap();
 assert!(haider.is_finite() && haider > 0.0);
 assert!(ganser.is_finite() && ganser > 0.0);
 ```

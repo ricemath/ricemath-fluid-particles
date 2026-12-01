@@ -57,20 +57,10 @@ fn guide_pages_have_matching_runnable_examples() {
         for block in guide.split("```rust\n").skip(1) {
             blocks += 1;
             let body = block.split_once("```").unwrap().0.trim_end();
-            let indented = body
-                .lines()
-                .map(|line| {
-                    if line.is_empty() {
-                        String::new()
-                    } else {
-                        format!("    {line}")
-                    }
-                })
-                .collect::<Vec<_>>()
-                .join("\n");
+            let indented = body.replace('\n', "\n    ").replace("\n    \n", "\n\n");
             let name = format!("guide_{}_block_{blocks}", page.replace('-', "_"));
             assert!(
-                source.contains(&format!("fn {name}() {{\n{indented}\n}}")),
+                source.contains(&format!("fn {name}() {{\n    {indented}\n}}")),
                 "{page} block {blocks} must match its test body"
             );
         }
@@ -101,16 +91,12 @@ fn guide_drag_coefficient_of_a_non_spherical_particle_block_1() {
     use ricemath_fluid_particles::{
         ganser_drag_coefficient, haider_levenspiel_shape_drag_coefficient,
     };
-    use std::io::Write;
+    use std::io::{Write, stdout};
     let re = 100.0_f64; // based on equal-volume sphere diameter; dimensionless
     let sphericity = 0.7; // equal-volume sphere surface / particle surface; dimensionless
     let haider = haider_levenspiel_shape_drag_coefficient(re, sphericity).unwrap();
     let ganser = ganser_drag_coefficient(re, sphericity).unwrap();
-    writeln!(
-        std::io::stdout(),
-        "Haider-Levenspiel Cd = {haider}; Ganser Cd = {ganser}"
-    )
-    .unwrap();
+    writeln!(stdout(), "Cd: Haider-Levenspiel {haider}; Ganser {ganser}").unwrap();
     assert!(haider.is_finite() && haider > 0.0);
     assert!(ganser.is_finite() && ganser > 0.0);
 }
