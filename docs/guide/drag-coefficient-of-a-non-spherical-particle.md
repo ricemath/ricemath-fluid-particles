@@ -1,7 +1,6 @@
 # Compute the drag coefficient of a non-spherical particle
 
-Compute dimensionless non-spherical particle drag coefficient Cd from Reynolds number and sphericity with Haider-Levenspiel or Ganser.
-Ganser here applies to isometric particles without a wall correction.
+Compute dimensionless non-spherical particle drag coefficient Cd from Reynolds number and sphericity with Haider-Levenspiel or Ganser. Ganser here applies to isometric particles without a wall correction.
 
 ## Compute Cd with Haider-Levenspiel and Ganser
 
@@ -37,9 +36,7 @@ All inputs must be finite. Bounds come from [the shape spec](../../spec/drag_sha
 
 ## Handle errors and check accuracy
 
-Correct `Error::InvalidInput`; choose a correlation with a suitable range for `Error::OutOfRange`.
-`Error::NoValue` means the result is not finite in the chosen type. Handle or propagate `Result`; examples unwrap known inputs.
-[Validation report](../validation-report.json): worst route O errors, in units of `eps * scale`:
+Correct `Error::InvalidInput`; choose a correlation with a suitable range for `Error::OutOfRange`. `Error::NoValue` means the result is not finite in the chosen type. Handle or propagate `Result`; examples unwrap known inputs. [Validation report](../validation-report.json): worst route O errors, in units of `eps * scale`:
 
 | Function | f64 | f32 |
 |---|---|---|
@@ -50,10 +47,8 @@ These test evaluation of the formulas, not measured drag. Coefficients remain un
 
 ## Avoid geometry and edge-input mistakes
 
-Use the equal-volume sphere diameter for Re. Sphericity is a surface ratio, not a percentage or its inverse.
-Sphericity 1 is a sphere fit; Ganser does not become Stokes' law at all Re. Tiny Re can overflow f32; use f64 when needed.
+Use the equal-volume sphere diameter for Re. Sphericity is a surface ratio, not a percentage or its inverse. Sphericity 1 is a sphere fit; Ganser does not become Stokes' law at all Re. Tiny Re can overflow f32; use f64 when needed.
 
 ## Related
 
-[Sphere drag](drag-coefficient-of-a-sphere.md), [terminal speed](terminal-settling-velocity.md),
-and [function index](../../README.md#function-index) (`particle_reynolds_number`, `DragLaw::Ganser`, `DragLaw::HaiderLevenspielShape`).
+[Sphere drag](drag-coefficient-of-a-sphere.md), [terminal speed](terminal-settling-velocity.md), and [function index](../../README.md#function-index) (`particle_reynolds_number`, `DragLaw::Ganser`, `DragLaw::HaiderLevenspielShape`).
