@@ -1,9 +1,8 @@
 //! The Reynolds number at minimum fluidization: from the Ergun equation with the voidage and
 //! the sphericity, and by the fits of Wen and Yu, Chitester and others, and Grace.
 //!
-//! Status: planned. Row `MINIMUM-FLUIDIZATION` writes this module and its test file
-//! `tests/fluidization.rs`, and sets `status: implemented` in `spec/fluidization.yaml`.
-//! Nothing else is in this file yet.
+//! Row `MINIMUM-FLUIDIZATION`. Spec: `spec/fluidization.yaml`.
+//! Tests: `tests/fluidization.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -43,3 +42,110 @@
 //!
 //! Both forms have no cancellation at a small `ar` (the textbook `sqrt(c1^2 + c2 Ar) - c1`
 //! cancels: the fixture rows at `ar = 1e-3` reject it).
+
+use crate::error::{Error, check_non_negative, check_open_unit, check_positive, value};
+use crate::float::Float;
+
+/// The Reynolds number solving the Ergun minimum-fluidization balance:
+/// `Ar = 150 (1-e) Re / (p^2 e^3) + 1.75 Re^2 / (p e^3)`.
+///
+/// `ar` must be finite and at least zero, `voidage` finite in `(0, 1)`, and
+/// `sphericity` finite in `(0, 1]`. Uses the stable quadratic root in the module doc.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with the first invalid argument's name, or
+/// [`Error::NoValue`] if the computed result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::fluidization::ergun_minimum_fluidization_reynolds;
+/// // At e = 0.5 and p = 1, Re = 1 balances Ar = 600 + 14.
+/// let re = ergun_minimum_fluidization_reynolds(614.0_f64, 0.5, 1.0).unwrap();
+/// assert!((re - 1.0).abs() < 1e-14);
+/// ```
+pub fn ergun_minimum_fluidization_reynolds<T: Float>(
+    ar: T,
+    voidage: T,
+    sphericity: T,
+) -> Result<T, Error> {
+    check_non_negative("ar", ar)?;
+    check_open_unit("voidage", voidage)?;
+    check_positive("sphericity", sphericity)?;
+    if sphericity > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "sphericity",
+            reason: "must be at most 1",
+        });
+    }
+    let m = T::ONE - voidage;
+    let b = T::from_f64(150.0) * m / (sphericity * sphericity * voidage * voidage * voidage);
+    let q = (T::from_f64(7.0) * sphericity / (T::from_f64(150.0) * m)) * (ar / b);
+    value(T::TWO * (ar / b) / (T::ONE + (T::ONE + q).sqrt()))
+}
+
+/// The Wen-Yu fit `Re = sqrt(33.7^2 + 0.0408 Ar) - 33.7`, evaluated without subtraction.
+///
+/// `ar` must be finite and at least zero.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
+/// [`Error::NoValue`] if the computed result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::fluidization::wen_yu_minimum_fluidization_reynolds;
+/// let re = wen_yu_minimum_fluidization_reynolds(1.0_f64).unwrap();
+/// assert!(re > 0.0006 && re < 0.00061);
+/// ```
+pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
+    fit(ar, T::from_f64(33.7), T::from_f64(0.0408))
+}
+
+/// The Chitester fit `Re = sqrt(28.7^2 + 0.0494 Ar) - 28.7`, evaluated without subtraction.
+///
+/// `ar` must be finite and at least zero.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
+/// [`Error::NoValue`] if the computed result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::fluidization::chitester_minimum_fluidization_reynolds;
+/// let re = chitester_minimum_fluidization_reynolds(1.0_f64).unwrap();
+/// assert!(re > 0.00086 && re < 0.00087);
+/// ```
+pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
+    fit(ar, T::from_f64(28.7), T::from_f64(0.0494))
+}
+
+/// The Grace fit `Re = sqrt(27.2^2 + 0.0408 Ar) - 27.2`, evaluated without subtraction.
+///
+/// `ar` must be finite and at least zero.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"ar"` for an invalid input, or
+/// [`Error::NoValue`] if the computed result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::fluidization::grace_minimum_fluidization_reynolds;
+/// let re = grace_minimum_fluidization_reynolds(1.0_f64).unwrap();
+/// assert!(re > 0.00074 && re < 0.00076);
+/// ```
+pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
+    fit(ar, T::from_f64(27.2), T::from_f64(0.0408))
+}
+
+fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
+    check_non_negative("ar", ar)?;
+    value(c2 * ar / ((c1 * c1 + c2 * ar).sqrt() + c1))
+}

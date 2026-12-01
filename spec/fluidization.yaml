@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: fluidization
 module: fluidization
-status: planned
+status: implemented
 row: MINIMUM-FLUIDIZATION
 functions: [ergun_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds, chitester_minimum_fluidization_reynolds, grace_minimum_fluidization_reynolds]
 signatures: |
