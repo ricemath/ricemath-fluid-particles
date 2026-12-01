@@ -1,4 +1,4 @@
-# gen_drag_more_simple.py v1; Python 3.14.4; mpmath 1.3.0; numpy 2.5.5; fluids 1.3.1; date 2026-12-01; precision 70 digits
+# gen_drag_more_simple.py v1; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; fluids 1.3.1; date 2026-12-01; precision 70 digits
 # |y-o| <= k eps |o|; k = least power of 2 >= 4x mirror error in eps, >= 16
 # x: fluids float64, |x-o| <= 1e-6 |o|; inputs rounded to target type
 # function	a1	error	o	k	x
