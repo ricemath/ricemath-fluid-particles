@@ -23,10 +23,6 @@
 //! Range rule (design point C4 of `PLAN.md`): an `Re` above the upper end gives
 //! [`Error::OutOfRange`] `"re"`. The ends of the ranges are the choice of this crate. The
 //! drag force on the sphere is `Cd (pi d^2 / 4) (rho_fluid v^2 / 2)`.
-//!
-//! The module also has the fits of Almedeij (to `Re = 1e6`) and Ceylan (`Re` from 0.1 to
-//! 1e6; below 0.1 also [`Error::OutOfRange`] `"re"`). Spec: `spec/drag_more_curve.yaml`;
-//! reference rows: `tests/data/drag_more_curve.tsv` and the `_f32` twin.
 
 use crate::error::{Error, check_reynolds, value};
 use crate::float::Float;
@@ -186,12 +182,9 @@ pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 }
 
 /// The drag coefficient of a sphere by the complete correlation of Ceylan:
-///
-/// ```text
-/// Cd = 1 - 0.5 exp(0.182) + 10.11 Re^(-2/3) exp(0.952 Re^(-1/4))
-///        - 0.03859 Re^(-4/3) exp(1.30 Re^(-1/2))
-///        + 0.037e-4 Re exp(-0.125e-4 Re) - 0.116e-10 Re^2 exp(-0.444e-5 Re)
-/// ```
+/// `Cd = 1 - 0.5 exp(0.182) + 10.11 Re^(-2/3) exp(0.952 Re^(-1/4)) -
+/// 0.03859 Re^(-4/3) exp(1.30 Re^(-1/2)) + 0.037e-4 Re exp(-0.125e-4 Re) -
+/// 0.116e-10 Re^2 exp(-0.444e-5 Re)`.
 ///
 /// `re` is the particle Reynolds number: finite, at least [`CEYLAN_RE_MIN`] and at most
 /// [`CEYLAN_RE_MAX`]. The terms are added from left to right.

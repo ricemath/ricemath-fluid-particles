@@ -29,10 +29,8 @@ fn replay<T: Float>(data: &str) -> usize {
         let oracle: f64 = fields[3].parse().unwrap();
         let factor: f64 = fields[4].parse().unwrap();
         let error = (actual.unwrap().to_f64() - oracle).abs();
-        assert!(
-            error <= factor * T::EPSILON.to_f64() * oracle.abs(),
-            "{line}"
-        );
+        let bound = factor * T::EPSILON.to_f64() * oracle.abs();
+        assert!(error <= bound, "{line}");
         if fields[5] != "-" {
             let external: f64 = fields[5].parse().unwrap();
             assert!((external - oracle).abs() <= 1e-6 * oracle.abs(), "{line}");
