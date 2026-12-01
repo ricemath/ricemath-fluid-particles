@@ -33,8 +33,7 @@ fn replay_f32() {
 #[test]
 fn ganser_sphere_limit() {
     for re in [0.01_f64, 1.0, 100.0, 1e4] {
-        let expected = (24.0 / re) * (1.0 + 0.1118 * re.powf(0.6567))
-            + 0.4305 * re / (re + 3305.0);
+        let expected = (24.0 / re) * (1.0 + 0.1118 * re.powf(0.6567)) + 0.4305 * re / (re + 3305.0);
         let cd = ganser_drag_coefficient(re, 1.0).unwrap();
         assert!((cd - expected).abs() <= 8.0 * f64::EPSILON * expected);
     }
@@ -61,17 +60,27 @@ fn input_rules<T: Float>() {
             HAIDER_LEVENSPIEL_SHAPE_RE_MAX,
             HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN,
         ),
-        (ganser_drag_coefficient::<T>, GANSER_RE_MAX, GANSER_SPHERICITY_MIN),
+        (
+            ganser_drag_coefficient::<T>,
+            GANSER_RE_MAX,
+            GANSER_SPHERICITY_MIN,
+        ),
     ] {
         for p in [1.5, 0.0, -0.1, f64::NAN, f64::INFINITY] {
             assert!(matches!(
                 drag(T::ONE, T::from_f64(p)),
-                Err(Error::InvalidInput { name: "sphericity", .. })
+                Err(Error::InvalidInput {
+                    name: "sphericity",
+                    ..
+                })
             ));
         }
         assert!(matches!(
             drag(T::ONE, T::from_f64(p_min * 0.5)),
-            Err(Error::OutOfRange { name: "sphericity", .. })
+            Err(Error::OutOfRange {
+                name: "sphericity",
+                ..
+            })
         ));
         assert!(drag(T::ONE, T::from_f64(p_min)).is_ok());
         assert!(drag(T::from_f64(re_max), T::ONE).is_ok());
