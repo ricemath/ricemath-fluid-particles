@@ -33,22 +33,32 @@ pub const SCHILLER_NAUMANN_RE_MAX: f64 = 1000.0;
 
 /// The drag coefficient of a sphere in creeping flow (Stokes' law): `Cd = 24 / Re`.
 ///
-/// `re` is the particle Reynolds number: finite, greater than 0 and at most
-/// [`STOKES_RE_MAX`].
+/// # Usage
+///
+/// Use for creeping flow only. For `re` above 1 use a wider law such as Schiller-Naumann.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`STOKES_RE_MAX`] (1).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// In `f32`, `24 / re` overflows near `re = 1e-40`: use `f64` for a tiny `re`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
-/// [`Error::OutOfRange`] `"re"` above [`STOKES_RE_MAX`]; [`Error::NoValue`] when `24 / re`
-/// is above the largest value of the type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`STOKES_RE_MAX`].
+/// - [`Error::NoValue`]: `24 / re` overflows at a tiny `re` (for example `1e-40` in `f32`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::drag_basic::stokes_drag_coefficient;
+/// use ricemath_fluid_particles::stokes_drag_coefficient;
 /// assert_eq!(stokes_drag_coefficient(0.5_f64), Ok(48.0));
 /// assert!(stokes_drag_coefficient(2.0_f64).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`oseen_drag_coefficient`]: adds an inertia correction, up to `re = 5`.
+/// - [`schiller_naumann_drag_coefficient`]: correlation up to `re = 1000`.
+/// - [`stokes_terminal_velocity`](crate::stokes_terminal_velocity): settling speed in closed form under this law.
 pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, STOKES_RE_MAX)?;
     value(T::from_f64(24.0) / re)
@@ -58,20 +68,30 @@ pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// `Cd = 24 / Re (1 + 3 Re / 16)`, computed as `24 / Re + 4.5` (exact algebra, one rounding
 /// less).
 ///
-/// `re` is finite, greater than 0 and at most [`OSEEN_RE_MAX`].
+/// # Usage
+///
+/// Use for Oseen's first correction to Stokes' law. For `re` above 5 use Schiller-Naumann.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`OSEEN_RE_MAX`] (5).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// The range is a crate choice; the crate gives no extrapolated value.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
-/// [`Error::OutOfRange`] `"re"` above [`OSEEN_RE_MAX`]; [`Error::NoValue`] when the result
-/// is above the largest value of the type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`OSEEN_RE_MAX`].
+/// - [`Error::NoValue`]: `24 / re` overflows at a tiny `re` (for example `1e-40` in `f32`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::drag_basic::oseen_drag_coefficient;
+/// use ricemath_fluid_particles::oseen_drag_coefficient;
 /// assert_eq!(oseen_drag_coefficient(4.0_f64), Ok(10.5));
 /// ```
+///
+/// # See also
+///
+/// - [`stokes_drag_coefficient`]: no inertia term, never larger than this value.
+/// - [`schiller_naumann_drag_coefficient`]: correlation up to `re = 1000`.
 pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, OSEEN_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(4.5))
@@ -80,23 +100,34 @@ pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// The drag coefficient of a sphere by the correlation of Schiller and Naumann:
 /// `Cd = 24 / Re (1 + 0.15 Re^0.687)`.
 ///
-/// `re` is finite, greater than 0 and at most [`SCHILLER_NAUMANN_RE_MAX`]. Computed as
-/// `(24 / re) * (1 + 0.15 * re.powf(0.687))`.
+/// Computed as `(24 / re) * (1 + 0.15 * re.powf(0.687))`.
+///
+/// # Usage
+///
+/// Use for a sphere up to moderate `re`. For a larger `re` use a fit such as Morrison.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`SCHILLER_NAUMANN_RE_MAX`] (1000).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// `f32` uses the `f32` value of the exponent `0.687`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
-/// [`Error::OutOfRange`] `"re"` above [`SCHILLER_NAUMANN_RE_MAX`]; [`Error::NoValue`] when
-/// the result is above the largest value of the type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`SCHILLER_NAUMANN_RE_MAX`].
+/// - [`Error::NoValue`]: `24 / re` overflows at a tiny `re` (for example `1e-40` in `f32`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::drag_basic::schiller_naumann_drag_coefficient;
-/// // Re = 100: 0.24 (1 + 0.15 * 100^0.687) = 1.0917...
+/// use ricemath_fluid_particles::schiller_naumann_drag_coefficient;
 /// let cd = schiller_naumann_drag_coefficient(100.0_f64).unwrap();
 /// assert!((cd - 1.091_731_1).abs() < 1e-6);
 /// ```
+///
+/// # See also
+///
+/// - [`stokes_drag_coefficient`]: creeping-flow limit, up to `re = 1`.
+/// - [`clift_gauvin_drag_coefficient`](crate::clift_gauvin_drag_coefficient): whole-curve fit up to `re = 3e5`.
+/// - [`drag_coefficient`](crate::drag_coefficient): the same value, with the law chosen at run time.
 pub fn schiller_naumann_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, SCHILLER_NAUMANN_RE_MAX)?;
     let stokes = T::from_f64(24.0) / re;

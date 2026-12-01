@@ -45,23 +45,34 @@ pub const MORRISON_RE_MAX: f64 = 1e6;
 /// The drag coefficient of a sphere by the fit of Clift and Gauvin:
 /// `Cd = (24 / Re) * (1 + 0.152 * Re^0.677) + 0.417 / (1 + 5070 * Re^-0.94)`.
 ///
-/// `re` is the particle Reynolds number: finite, greater than 0 and at most
-/// [`CLIFT_GAUVIN_RE_MAX`]. Computed as `s * (1 + 0.152 * re.powf(0.677)) + 0.417 / (1 + 5070 * re.powf(-0.94))`
+/// Computed as `s * (1 + 0.152 * re.powf(0.677)) + 0.417 / (1 + 5070 * re.powf(-0.94))`
 /// with `s = 24 / re`.
+///
+/// # Usage
+///
+/// Use for a sphere on the standard drag curve below the drag crisis.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`CLIFT_GAUVIN_RE_MAX`] (3e5).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// The fit does not model the drag crisis.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
-/// [`Error::OutOfRange`] `"re"` above [`CLIFT_GAUVIN_RE_MAX`]; [`Error::NoValue`] when the
-/// result is not a finite value of the type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`CLIFT_GAUVIN_RE_MAX`].
+/// - [`Error::NoValue`]: `24 / re` overflows at a tiny `re` (for example `1e-40` in `f32`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Re = 1000. The value is 0.463867..., within 1e-6.
-/// let cd = ricemath_fluid_particles::drag_curve::clift_gauvin_drag_coefficient(1000.0_f64).unwrap();
+/// use ricemath_fluid_particles::clift_gauvin_drag_coefficient;
+/// let cd = clift_gauvin_drag_coefficient(1000.0_f64).unwrap();
 /// assert!((cd - 0.463_867_4).abs() < 1e-6);
 /// ```
+///
+/// # See also
+///
+/// - [`haider_levenspiel_drag_coefficient`]: another fit, up to `re = 2.6e5`.
+/// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
 pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CLIFT_GAUVIN_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
@@ -73,26 +84,36 @@ pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// The drag coefficient of a sphere by the sphere form of Haider and Levenspiel:
 /// `Cd = (24 / Re) * (1 + 0.1806 * Re^0.6459) + 0.4251 * Re / (Re + 6880.95)`.
 ///
-/// `re` is the particle Reynolds number: finite, greater than 0 and at most
-/// [`HAIDER_LEVENSPIEL_RE_MAX`]. The last term is `0.4251 * re / (re + 6880.95)`, the same
+/// The last term is `0.4251 * re / (re + 6880.95)`, the same
 /// value as `0.4251 / (1 + 6880.95 / re)` and finite at a small `re` in `f32`. Computed with
 /// `s = 24 / re` once.
 ///
+/// # Usage
+///
+/// Use for a sphere. For a non-spherical particle use the shape form (see below).
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`HAIDER_LEVENSPIEL_RE_MAX`] (2.6e5).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// The last term is written so that a small `re` stays finite in `f32`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
-/// [`Error::OutOfRange`] `"re"` above [`HAIDER_LEVENSPIEL_RE_MAX`]; [`Error::NoValue`] when
-/// the result is not a finite value of the type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`HAIDER_LEVENSPIEL_RE_MAX`].
+/// - [`Error::NoValue`]: `24 / re` overflows at a tiny `re` (for example `1e-40` in `f32`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Re = 1000. The value is 0.453457..., within 1e-6.
-/// let cd =
-///     ricemath_fluid_particles::drag_curve::haider_levenspiel_drag_coefficient(1000.0_f64)
-///         .unwrap();
+/// use ricemath_fluid_particles::haider_levenspiel_drag_coefficient;
+/// let cd = haider_levenspiel_drag_coefficient(1000.0_f64).unwrap();
 /// assert!((cd - 0.453_456_7).abs() < 1e-6);
 /// ```
+///
+/// # See also
+///
+/// - [`haider_levenspiel_shape_drag_coefficient`](crate::haider_levenspiel_shape_drag_coefficient): takes a sphericity.
+/// - [`clift_gauvin_drag_coefficient`]: another fit, up to `re = 3e5`.
+/// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
 pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, HAIDER_LEVENSPIEL_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
@@ -105,23 +126,34 @@ pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// `Cd = 24 / Re + 2.6 (Re / 5) / (1 + (Re / 5)^1.52) + 0.411 x^0.06 / (1 + x^8) + Re^0.8 / 461000`,
 /// with `x = Re / 263000`.
 ///
-/// `re` is the particle Reynolds number: finite, greater than 0 and at most
-/// [`MORRISON_RE_MAX`]. The third term is the published `0.411 x^-7.94 / (1 + x^-8)` written
+/// The third term is the published `0.411 x^-7.94 / (1 + x^-8)` written
 /// so that a small `re` does not overflow in `f32`. Computed with `s = 24 / re` once.
+///
+/// # Usage
+///
+/// Use when `re` goes above the range of the other sphere fits.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`MORRISON_RE_MAX`] (1e6).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// The third term is rewritten so that a small `re` does not overflow in `f32`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
-/// [`Error::OutOfRange`] `"re"` above [`MORRISON_RE_MAX`]; [`Error::NoValue`] when the result
-/// is not a finite value of the type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`MORRISON_RE_MAX`].
+/// - [`Error::NoValue`]: `24 / re` overflows at a tiny `re` (for example `1e-40` in `f32`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Re = 1000. The value is 0.484056..., within 1e-6.
-/// let cd = ricemath_fluid_particles::drag_curve::morrison_drag_coefficient(1000.0_f64).unwrap();
+/// use ricemath_fluid_particles::morrison_drag_coefficient;
+/// let cd = morrison_drag_coefficient(1000.0_f64).unwrap();
 /// assert!((cd - 0.484_056_3).abs() < 1e-6);
 /// ```
+///
+/// # See also
+///
+/// - [`clift_gauvin_drag_coefficient`]: another fit, up to `re = 3e5`.
+/// - [`haider_levenspiel_drag_coefficient`]: another fit, up to `re = 2.6e5`.
 pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MORRISON_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
