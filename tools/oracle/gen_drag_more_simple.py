@@ -3,10 +3,13 @@
 import argparse
 import pathlib
 import platform
+from importlib import import_module
 
-import fluids
-import mpmath as mp
 import numpy as np
+
+# The optional oracle dependencies are loaded only when this standalone generator runs.
+fluids = import_module("fluids")
+mp = import_module("mpmath")
 
 METHODS = {"engelund_hansen": ("Engelund_Hansen", 2e5), "graf": ("Graf", 2e5),
            "mikhailov_freire": ("Mikhailov_Freire", 118300.0)}
