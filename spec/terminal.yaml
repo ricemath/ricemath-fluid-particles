@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: terminal
 module: terminal
-status: planned
+status: implemented
 row: TERMINAL-VELOCITY
 functions: [terminal_reynolds_number, terminal_velocity, stokes_terminal_velocity]
 signatures: |
