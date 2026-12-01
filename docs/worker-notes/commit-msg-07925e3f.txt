@@ -1,0 +1,7 @@
+FPART-DRAG-ALMEDEIJ-CEYLAN: sphere drag curves of Almedeij and Ceylan
+
+Almedeij in the scaled, overflow-free form; Ceylan as the complete
+six-term correlation (owner answer). New spec, test, generator and data.
+Bound factors: k = 16 on every value row, f64 and f32.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
