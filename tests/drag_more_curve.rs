@@ -1,7 +1,5 @@
 //! Independent data replay and properties of the Almedeij and Ceylan sphere fits.
-use ricemath_fluid_particles::drag_curve::{
-    almedeij_drag_coefficient, ceylan_drag_coefficient,
-};
+use ricemath_fluid_particles::drag_curve::{almedeij_drag_coefficient, ceylan_drag_coefficient};
 
 #[test]
 fn finite_f32_and_properties() {
