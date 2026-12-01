@@ -12,3 +12,4 @@
 
 ## Plan
 Implement `terminal_reynolds_number`, `terminal_velocity` and `stokes_terminal_velocity` in `src/terminal.rs` by the stub steps (bracket from the Stokes root, then bisect). Prove them with `tests/terminal.rs` replay of the fixture rows plus the route P checks. Set `spec/terminal.yaml` status to implemented. No other project file changes.
+- Tried the solver as specified (Stokes bracket, at most 2200 halvings, 200 bisection steps, hi on a residual tie). `cargo test --offline --test terminal` passed for f64 and f32, including route P. Clippy is clean. `tools/gate.sh` exited 0 and its last line is GATE GREEN. No fixture row failed, so no fixture or tool file was changed.
