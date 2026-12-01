@@ -11,7 +11,8 @@ import sys
 
 ITEM = re.compile(r"\bpub\s+(?:(?:async|const|unsafe|extern)\s+)*fn\s+(\w+)")
 TOKEN = re.compile(
-    r'//[^\n]*|/\*|\br(?P<hashes>\#*)"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\\n])\'', re.DOTALL
+    r'//[^\n]*|/\*|\b(?:b|c)?r(?P<hashes>\#*)"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\\n])\'',
+    re.DOTALL,
 )
 RESULT = re.compile(r"\s*->\s*(?:(?:\w+)\s*::\s*)*Result\s*<")
 
@@ -64,7 +65,7 @@ def doc_block(source: str, code: str, position: int) -> list[str]:
         stripped = line.lstrip()
         if not stripped.startswith("///") or stripped.startswith("////"):
             break
-        docs.append(stripped[3:].strip())
+        docs.append(stripped[3:].removeprefix(" ").rstrip())
     return list(reversed(docs))
 
 
@@ -92,6 +93,9 @@ def headings(docs: list[str]) -> set[str]:
     found = set()
     fence = ""
     for line in docs:
+        if line.startswith(("    ", "\t")):
+            continue
+        line = line.lstrip(" ")
         if fence:
             if re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + r",}\s*", line):
                 fence = ""
