@@ -28,12 +28,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath stable root at 70 digits checked against direct subtraction at 100 digits (S); generator computes bounds from a numpy typed mirror, minimum k=16; replay_f64 and replay_f32 check every row and named error"
+    what: "mpmath stable root at 70 digits checked against direct subtraction at 100 digits (S); generator computes bounds from a numpy typed mirror, minimum k=16; replay_rows checks every row and named error for f64 and f32"
     test: tests/fluidization_more.rs
   - route: X
-    what: "numpy float64 textbook form, x column; replay_f64 and replay_f32 require |x-o| <= 1e-6 |o|; generator omits x when cancellation exceeds this bound"
+    what: "numpy float64 textbook form, x column; replay_rows requires |x-o| <= 1e-6 |o| for both types; generator omits x when cancellation exceeds this bound"
     test: tests/fluidization_more.rs
   - route: P
-    what: "route_p: Re rises with Ar; at 1e-6 tends to c2 Ar/(2 c1) within 1e-9 relative in f64 (8 eps in f32); at 1e10 within 1e-3 relative of sqrt(c2 Ar)-c1; finite at MAX and MIN_POSITIVE; rejects negative infinity"
+    what: "replay_rows: Re rises with Ar; at 1e-6 tends to c2 Ar/(2 c1) within 1e-9 relative in f64 (8 eps in f32); at 1e10 within 1e-3 relative of sqrt(c2 Ar)-c1; finite at MAX and MIN_POSITIVE; rejects negative infinity"
     test: tests/fluidization_more.rs
 types: [f32, f64]
