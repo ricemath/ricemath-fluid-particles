@@ -244,7 +244,7 @@ pub fn kozeny_carman_pressure_gradient<T: Float>(
 /// ```
 /// // 2096 is the Ergun gradient of velocity 1/64 at these inputs (relative bound 1e-12).
 /// let v = ricemath_fluid_particles::packed_bed::ergun_superficial_velocity(
-///     1.0 / 512.0,
+///     1.0_f64 / 512.0,
 ///     0.5,
 ///     2096.0,
 ///     1024.0,
