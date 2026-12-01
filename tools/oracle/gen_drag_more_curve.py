@@ -2,11 +2,14 @@
 
 import argparse
 import datetime as dt
+from importlib import import_module
 from pathlib import Path
 
-import fluids
 import mpmath as mp
 import numpy as np
+
+# Loaded by name: fluids is only in the oracle environment (route X).
+fluids = import_module("fluids")
 
 GRID = [1e-30, 1e-12, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 0.1, 1.0, 10.0, 1e2, 1e3, 1e4, 1e5, 1e6, 3e5]
 INVALID = ("0", "-1", "NaN", "inf")
@@ -14,7 +17,7 @@ RE_MAX = 1e6
 CEYLAN_MIN = 0.1
 
 
-def almedeij(re: mp.mpf) -> mp.mpf:
+def almedeij(re: float) -> float:
     """Return the plain published form of Almedeij in mpmath."""
     c = mp.mpf
     p1 = ((24 / re) ** 10 + (21 * re ** c("-0.67")) ** 10 + (4 * re ** c("-0.33")) ** 10
@@ -25,7 +28,7 @@ def almedeij(re: mp.mpf) -> mp.mpf:
     return (1 / (1 / (p1 + p2) + 1 / p3) + p4) ** c("0.1")
 
 
-def ceylan(re: mp.mpf) -> mp.mpf:
+def ceylan(re: float) -> float:
     """Return the complete correlation of Ceylan in mpmath."""
     c = mp.mpf
     return (1 - c("0.5") * mp.exp(c("0.182"))
