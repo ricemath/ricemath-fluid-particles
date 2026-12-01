@@ -187,7 +187,11 @@ fn readme_and_guide_links_resolve_to_repository_files() {
             } else {
                 page.parent().unwrap().join(file)
             };
-            assert!(resolved.is_file(), "{}: broken link {target}", page.display());
+            assert!(
+                resolved.is_file(),
+                "{}: broken link {target}",
+                page.display()
+            );
             assert!(resolved.canonicalize().unwrap().starts_with(&root));
         }
     }
@@ -205,10 +209,85 @@ fn guide_index_covers_readme_task_groups_and_questions() {
         let target = link.split_once(')').unwrap().0;
         let page = target.strip_prefix("docs/guide/").unwrap();
         assert!(root.join(target).is_file(), "missing task guide: {target}");
-        assert!(index.contains(&format!("]({page})")), "index missing {page}");
+        assert!(
+            index.contains(&format!("]({page})")),
+            "index missing {page}"
+        );
     }
     assert!(index.contains("## Which function do I need?"));
-    for synonym in ["drag coefficient", "terminal", "relaxation", "voidage", "pressure drop", "fluidization"] {
+    for synonym in [
+        "drag coefficient",
+        "terminal",
+        "relaxation",
+        "voidage",
+        "pressure drop",
+        "fluidization",
+    ] {
         assert!(index.contains(synonym), "question map missing {synonym}");
     }
+}
+
+#[test]
+fn guide_packed_bed_pressure_drop_block_1() {
+    use ricemath_fluid_particles::{
+        Error, ergun_pressure_gradient, ergun_superficial_velocity,
+        kozeny_carman_pressure_gradient, kta_pressure_gradient,
+    };
+    use std::io::Write;
+    let diameter = 0.002_f64; // particle diameter, m
+    let voidage = 0.4; // fluid volume fraction, dimensionless
+    let velocity = 0.001; // superficial velocity, m/s
+    let density = 1000.0; // fluid density, kg/m^3
+    let mu = 1e-3; // dynamic viscosity, Pa s
+    let gradient = ergun_pressure_gradient(diameter, voidage, velocity, density, mu).unwrap();
+    let recovered = ergun_superficial_velocity(diameter, voidage, gradient, density, mu).unwrap();
+    let kta = kta_pressure_gradient(diameter, voidage, velocity, density, mu).unwrap();
+    let kozeny = kozeny_carman_pressure_gradient(diameter, voidage, velocity, density, mu).unwrap();
+    writeln!(
+        std::io::stdout(),
+        "Ergun = {gradient} Pa/m; KTA = {kta} Pa/m; Kozeny-Carman = {kozeny} Pa/m"
+    )
+    .unwrap();
+    assert!((recovered - velocity).abs() <= 16.0 * f64::EPSILON * velocity);
+    assert_eq!(
+        ergun_superficial_velocity(diameter, voidage, 0.0, density, mu),
+        Ok(0.0)
+    );
+    assert!(matches!(
+        kta_pressure_gradient(diameter, voidage, 0.0, density, mu),
+        Err(Error::OutOfRange { .. })
+    ));
+}
+
+#[test]
+fn guide_minimum_fluidization_reynolds_number_block_1() {
+    use ricemath_fluid_particles::{
+        Error, archimedes_number, chitester_minimum_fluidization_reynolds,
+        ergun_minimum_fluidization_reynolds, grace_minimum_fluidization_reynolds,
+        wen_yu_minimum_fluidization_reynolds,
+    };
+    use std::io::Write;
+    let diameter = 1e-4_f64; // particle diameter, m
+    let particle_density = 2650.0; // kg/m^3
+    let fluid_density = 1000.0; // kg/m^3
+    let mu = 1e-3; // dynamic viscosity, Pa s
+    let gravity = 9.80665; // m/s^2
+    let ar = archimedes_number(diameter, particle_density, fluid_density, mu, gravity).unwrap();
+    let re = wen_yu_minimum_fluidization_reynolds(ar).unwrap();
+    let velocity = re * mu / (fluid_density * diameter); // m/s
+    let ergun = ergun_minimum_fluidization_reynolds(ar, 0.4, 1.0).unwrap(); // voidage, sphericity
+    let chitester = chitester_minimum_fluidization_reynolds(ar).unwrap();
+    let grace = grace_minimum_fluidization_reynolds(ar).unwrap();
+    writeln!(
+        std::io::stdout(),
+        "Wen-Yu: Re_mf = {re}, U_mf = {velocity} m/s; other Re_mf: {ergun}, {chitester}, {grace}"
+    )
+    .unwrap();
+    assert!(velocity.is_finite() && velocity > 0.0);
+    assert!(ergun > 0.0 && chitester > 0.0 && grace > 0.0);
+    assert_eq!(wen_yu_minimum_fluidization_reynolds(0.0_f64), Ok(0.0));
+    assert!(matches!(
+        ergun_minimum_fluidization_reynolds(ar, 1.0, 1.0),
+        Err(Error::InvalidInput { .. })
+    ));
 }
