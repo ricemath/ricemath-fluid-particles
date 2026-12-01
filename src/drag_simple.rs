@@ -179,10 +179,9 @@ pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
 /// `re` must be finite, greater than zero and at most [`ENGELUND_HANSEN_RE_MAX`].
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
 /// [`Error::OutOfRange`] `"re"` above [`ENGELUND_HANSEN_RE_MAX`];
-/// [`Error::NoValue`] if the result is not finite in the chosen type.
+/// [`Error::NoValue`] for a nonfinite result.
 pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ENGELUND_HANSEN_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(1.5))
@@ -193,10 +192,9 @@ pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// `re` must be finite, greater than zero and at most [`GRAF_RE_MAX`].
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
 /// [`Error::OutOfRange`] `"re"` above [`GRAF_RE_MAX`];
-/// [`Error::NoValue`] if the result is not finite in the chosen type.
+/// [`Error::NoValue`] for a nonfinite result.
 pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, GRAF_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(7.3) / (T::ONE + re.sqrt()) + T::from_f64(0.25))
@@ -210,10 +208,9 @@ pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// `re` must be finite, greater than zero and at most [`MIKHAILOV_FREIRE_RE_MAX`].
 ///
 /// # Errors
-///
 /// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
 /// [`Error::OutOfRange`] `"re"` above [`MIKHAILOV_FREIRE_RE_MAX`];
-/// [`Error::NoValue`] if the result is not finite in the chosen type.
+/// [`Error::NoValue`] for a nonfinite result.
 pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MIKHAILOV_FREIRE_RE_MAX)?;
     let a = T::from_f64(1_617_933.0 / 2030.0)
