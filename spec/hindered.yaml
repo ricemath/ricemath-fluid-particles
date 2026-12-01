@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: hindered
+module: hindered
+status: planned
+row: HINDERED-SETTLING
+functions: [richardson_zaki_exponent, garside_al_dibouni_exponent, rowe_exponent, hindered_settling_velocity, expanded_bed_voidage]
+signatures: |
+  pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Error>
+  pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error>
+  pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error>
+  pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> Result<T, Error>
+  pub fn expanded_bed_voidage<T: Float>(velocity: T, v_terminal: T, n: T) -> Result<T, Error>
+summary: "hindered settling and bed expansion: the exponents of Richardson and Zaki, Garside and Al-Dibouni and Rowe; v = v_t e^n and its inverse"
+fixture: values.tsv richardson_zaki_exponent
+formula: "Richardson-Zaki: 4.65 + 19.5 d/D (Re < 0.2), (4.35 + 17.5 d/D) Re^-0.03 (< 1), (4.45 + 18 d/D) Re^-0.1 (< 200), 4.45 Re^-0.1 (< 500), 2.39; Garside-Al-Dibouni: (5.1 - n) / (n - 2.7) = 0.1 Re^0.9; Rowe: (4.7 + 0.41 Re^0.75) / (1 + 0.175 Re^0.75); v = v_t e^n; e = (v / v_t)^(1/n)"
+range_note: "re finite and >= 0; wall_ratio finite in [0, 1); voidage finite in (0, 1]; n finite and >= 0 (velocity) or > 0 (voidage); v_terminal finite (velocity) or > 0 (voidage); velocity finite and >= 0, above v_terminal NoValue"
+citations:
+  - source: "Richardson, J. F. and Zaki, W. N. (1954), Sedimentation and fluidisation (paper)"
+    locator: "missing"
+    read: none
+  - source: "Garside, J. and Al-Dibouni, M. R. (1977), the velocity-voidage relation of fluidized beds (paper)"
+    locator: "missing"
+    read: none
+  - source: "Rowe, P. N. (1987), A convenient empirical equation for estimation of the Richardson-Zaki exponent (paper)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the published form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route S: the published forms at 120 digits in exp/log form (Richardson-Zaki, Rowe, the velocity), findroot of the published implicit form (Garside-Al-Dibouni), bisection of v_t e^n = v (voidage)."
+    test: tests/hindered.rs
+  - route: X
+    what: "numpy float64 of the published forms, the x column; check as in the fixture header"
+    test: tests/hindered.rs
+  - route: P
+    what: "the exponents fall with Re (the mono column) between 2.39 and 4.65 + 19.5 d/D (Richardson-Zaki), 2.7 and 5.1 (Garside-Al-Dibouni), 2.34 and 4.7 (Rowe); round trip velocity -> voidage -> velocity; f32 agrees with f64"
+    test: tests/hindered.rs
+types: [f32, f64]

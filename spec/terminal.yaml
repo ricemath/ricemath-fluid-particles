@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: terminal
+module: terminal
+status: planned
+row: TERMINAL-VELOCITY
+functions: [terminal_reynolds_number, terminal_velocity, stokes_terminal_velocity]
+signatures: |
+  pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(ar: T, re_max: T, drag: F) -> Result<T, Error>
+  pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T, re_max: T, drag: F) -> Result<T, Error>
+  pub fn stokes_terminal_velocity<T: Float>(diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+summary: "the terminal velocity of a particle: the root of the force balance with any drag law, and Stokes' closed form"
+fixture: values.tsv terminal_velocity
+formula: "Cd(Re) Re^2 = 4 Ar / 3 solved for Re by bracketing and bisection; v = Re mu / (rho_f d); Stokes: v = g d^2 |rho_p - rho_f| / (18 mu)"
+range_note: "ar finite and >= 0 (InvalidInput ar); re_max finite and > 0 (InvalidInput re_max); a root above re_max is OutOfRange ar; Stokes: a particle Reynolds number above 1 is OutOfRange diameter; the other inputs as archimedes_number; errors of the drag function pass through"
+citations:
+  - source: "The force balance of a particle at its terminal velocity, as the fluid mechanics textbooks give it; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1"
+    locator: "route X values only (scipy.optimize.brentq in float64); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route O: mpmath findroot (illinois) of h(Re) / t - 1; route S: closed forms (Stokes, Oseen) or an own bisection at 70 digits."
+    test: tests/terminal.rs
+  - route: X
+    what: "fluids v_terminal (Stokes law, g = 9.80665) or scipy brentq on the numpy drag law, the x column; check as in the fixture header"
+    test: tests/terminal.rs
+  - route: P
+    what: "the velocity rises with the diameter (the mono column); Re = Ar / 18 for Stokes' law; the drag law gives back 4 Ar / (3 Re^2) at the result; a lighter particle gives the same speed (a magnitude); f32 agrees with f64"
+    test: tests/terminal.rs
+types: [f32, f64]
