@@ -46,7 +46,7 @@ use crate::float::Float;
 /// use ricemath_fluid_particles::particle_reynolds_number;
 /// // Water (1000 kg/m^3, 1e-3 Pa s), a 1 mm particle at 0.1 m/s.
 /// let re = particle_reynolds_number(0.1_f64, 1e-3, 1000.0, 1e-3).unwrap();
-/// assert!((re - 100.0).abs() < 1e-12);
+/// assert!((re - 100.0).abs() <= 16.0 * f64::EPSILON * 100.0);
 /// ```
 ///
 /// # See also
@@ -88,7 +88,7 @@ pub fn particle_reynolds_number<T: Float>(
 /// ```
 /// use ricemath_fluid_particles::packed_bed_reynolds_number;
 /// let re = packed_bed_reynolds_number(0.01_f64, 2e-3, 1000.0, 1e-3, 0.5).unwrap();
-/// assert!((re - 40.0).abs() < 1e-12);
+/// assert!((re - 40.0).abs() <= 16.0 * f64::EPSILON * 40.0);
 /// ```
 ///
 /// # See also
@@ -133,7 +133,7 @@ pub fn packed_bed_reynolds_number<T: Float>(
 /// use ricemath_fluid_particles::archimedes_number;
 /// // A 0.1 mm sand grain (2650 kg/m^3) in water, g = 9.80665 m/s^2.
 /// let ar = archimedes_number(1e-4_f64, 2650.0, 1000.0, 1e-3, 9.80665).unwrap();
-/// assert!((ar - 16.180_972_5).abs() < 1e-9);
+/// assert!((ar - 16.180_972_5).abs() <= 16.0 * f64::EPSILON * 16.180_972_5);
 /// ```
 ///
 /// # See also

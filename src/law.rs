@@ -105,7 +105,8 @@ impl<T: Float> DragLaw<T> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for nonfinite or nonpositive `re`, or sphericity outside `(0, 1]`;
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `re`, nonfinite sphericity,
+/// or sphericity outside `(0, 1]`;
 /// [`Error::OutOfRange`] for `re` above the law's limit or sphericity below its minimum;
 /// [`Error::NoValue`] if the coefficient is not finite in the chosen type.
 ///

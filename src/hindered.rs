@@ -60,7 +60,8 @@ use crate::float::Float;
 /// [`rowe_exponent`] for a smooth fit without a wall ratio.
 /// `re` is the dimensionless single-particle terminal Reynolds number, finite and >= 0.
 /// `wall_ratio` is particle diameter / vessel diameter, finite in `[0, 1)`.
-/// Use matching diameter units; zero wall ratio represents negligible confinement.
+/// The exponent is dimensionless. Use matching diameter units; zero wall ratio
+/// represents negligible confinement.
 ///
 /// # Errors
 ///
