@@ -16,21 +16,16 @@ fn drag<T: Float>(name: &str, re: T) -> Result<T, Error> {
 fn replay<T: Float>(data: &str, errors: usize) {
     let mut counts = [0; 3];
     let mut error_count = 0;
-    for line in data
-        .lines()
-        .filter(|s| !s.starts_with('#') && !s.is_empty())
-    {
+    for line in data.lines().filter(|s| !s.starts_with('#') && !s.is_empty()) {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 6);
         let [name, input, error, oracle, factor, external] = fields[..] else {
             panic!("invalid row {line}");
         };
-        let index = match name {
-            "engelund_hansen_drag_coefficient" => 0,
-            "graf_drag_coefficient" => 1,
-            "mikhailov_freire_drag_coefficient" => 2,
-            _ => panic!("unknown function {name}"),
-        };
+        let index = ["engelund_hansen", "graf", "mikhailov_freire"]
+            .iter()
+            .position(|prefix| name.starts_with(prefix))
+            .unwrap();
         counts[index] += 1;
         let result = drag(name, T::from_f64(input.parse().unwrap()));
         if error == "-" {
