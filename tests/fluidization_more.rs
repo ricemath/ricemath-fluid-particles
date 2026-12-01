@@ -29,11 +29,12 @@ fn replay<T: Float>(data: &str) {
         let [name, ar, error, oracle, factor, external] = fields;
         let ar = T::from_f64(ar.parse().unwrap());
         let actual = evaluate(name, ar);
-        for (count, prefix) in counts.iter_mut().zip(names) {
-            if name == format!("{prefix}_minimum_fluidization_reynolds") {
-                *count += 1;
-            }
-        }
+        let prefix = name.strip_suffix("_minimum_fluidization_reynolds").unwrap();
+        let index = names
+            .iter()
+            .position(|candidate| *candidate == prefix)
+            .unwrap();
+        counts[index] += 1;
         if error != "-" {
             assert_eq!(error, "InvalidInput:ar");
             assert!(
