@@ -2,14 +2,15 @@
 mod common;
 
 use ricemath_fluid_particles::drag_simple::{
-    CHENG_RE_MAX, KHAN_RICHARDSON_RE_MAX, ROUSE_RE_MAX, SWAMEE_OJHA_RE_MAX,
-    cheng_drag_coefficient, khan_richardson_drag_coefficient, rouse_drag_coefficient,
-    swamee_ojha_drag_coefficient,
+    CHENG_RE_MAX, KHAN_RICHARDSON_RE_MAX, ROUSE_RE_MAX, SWAMEE_OJHA_RE_MAX, cheng_drag_coefficient,
+    khan_richardson_drag_coefficient, rouse_drag_coefficient, swamee_ojha_drag_coefficient,
 };
 use ricemath_fluid_particles::{Error, Float};
 
 fn replay<T: Float>(error_rows: usize) {
-    let r = common::replay::<T, _>("cheng_drag_coefficient", |_, a| cheng_drag_coefficient(a[0]));
+    let r = common::replay::<T, _>("cheng_drag_coefficient", |_, a| {
+        cheng_drag_coefficient(a[0])
+    });
     assert_eq!((r.rows, r.error_rows), (33, error_rows));
     let r = common::replay::<T, _>("khan_richardson_drag_coefficient", |_, a| {
         khan_richardson_drag_coefficient(a[0])
@@ -19,7 +20,9 @@ fn replay<T: Float>(error_rows: usize) {
         swamee_ojha_drag_coefficient(a[0])
     });
     assert_eq!((r.rows, r.error_rows), (32, error_rows));
-    let r = common::replay::<T, _>("rouse_drag_coefficient", |_, a| rouse_drag_coefficient(a[0]));
+    let r = common::replay::<T, _>("rouse_drag_coefficient", |_, a| {
+        rouse_drag_coefficient(a[0])
+    });
     assert_eq!((r.rows, r.error_rows), (33, error_rows));
 }
 
@@ -103,7 +106,10 @@ fn f32_agrees_with_f64_at_the_same_input() {
         for re in [1e-3_f32, 0.7, 50.0, 2e4] {
             let cd32 = f64::from(drag32(re).unwrap());
             let cd64 = drag64(f64::from(re)).unwrap();
-            assert!((cd32 / cd64 - 1.0).abs() <= k * f64::from(f32::EPSILON), "re={re}");
+            assert!(
+                (cd32 / cd64 - 1.0).abs() <= k * f64::from(f32::EPSILON),
+                "re={re}"
+            );
         }
     }
 }
