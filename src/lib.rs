@@ -82,13 +82,41 @@ pub mod transient;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the items that the other rows wrote.
+// Root-level re-exports of the public items of the function modules (design point C5).
 pub use drag_basic::{
     OSEEN_RE_MAX, SCHILLER_NAUMANN_RE_MAX, STOKES_RE_MAX, oseen_drag_coefficient,
     schiller_naumann_drag_coefficient, stokes_drag_coefficient,
 };
+pub use drag_curve::{
+    CLIFT_GAUVIN_RE_MAX, HAIDER_LEVENSPIEL_RE_MAX, MORRISON_RE_MAX, clift_gauvin_drag_coefficient,
+    haider_levenspiel_drag_coefficient, morrison_drag_coefficient,
+};
+pub use drag_shape::{
+    GANSER_RE_MAX, GANSER_SPHERICITY_MIN, HAIDER_LEVENSPIEL_SHAPE_RE_MAX,
+    HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN, ganser_drag_coefficient,
+    haider_levenspiel_shape_drag_coefficient,
+};
+pub use drag_simple::{
+    CHENG_RE_MAX, KHAN_RICHARDSON_RE_MAX, ROUSE_RE_MAX, SWAMEE_OJHA_RE_MAX, cheng_drag_coefficient,
+    khan_richardson_drag_coefficient, rouse_drag_coefficient, swamee_ojha_drag_coefficient,
+};
+pub use fluidization::{
+    chitester_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds,
+    grace_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds,
+};
+pub use hindered::{
+    expanded_bed_voidage, garside_al_dibouni_exponent, hindered_settling_velocity,
+    richardson_zaki_exponent, rowe_exponent,
+};
+pub use law::{DragLaw, drag_coefficient, settling_velocity};
 pub use numbers::{archimedes_number, packed_bed_reynolds_number, particle_reynolds_number};
+pub use packed_bed::{
+    KOZENY_CARMAN_RE_MAX, KTA_RE_MAX, KTA_RE_MIN, KTA_VOIDAGE_MAX, KTA_VOIDAGE_MIN,
+    ergun_pressure_gradient, ergun_superficial_velocity, kozeny_carman_pressure_gradient,
+    kta_pressure_gradient,
+};
+pub use terminal::{stokes_terminal_velocity, terminal_reynolds_number, terminal_velocity};
+pub use transient::{stokes_relaxation_time, stokes_transient_distance, stokes_transient_velocity};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
