@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: drag_shape
 module: drag_shape
-status: planned
+status: implemented
 row: DRAG-NON-SPHERICAL
 functions: [haider_levenspiel_shape_drag_coefficient, ganser_drag_coefficient]
 signatures: |
