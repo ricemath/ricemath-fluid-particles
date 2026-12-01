@@ -1,5 +1,6 @@
-//! The drag coefficient of a sphere by four explicit fits: Cheng, Khan and Richardson,
-//! Swamee and Ojha, and Rouse.
+//! Explicit sphere drag fits: Cheng, Khan-Richardson, Swamee-Ojha, Rouse,
+//! Engelund-Hansen, Graf and Mikhailov-Freire.
+//! Additional fits: `spec/drag_more_simple.yaml`, `tests/drag_more_simple.rs`.
 //!
 //! Row `DRAG-SIMPLE-FITS`. Spec: `spec/drag_simple.yaml`. Tests: `tests/drag_simple.rs`.
 //!
@@ -182,13 +183,6 @@ pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
 /// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
 /// [`Error::OutOfRange`] `"re"` above [`ENGELUND_HANSEN_RE_MAX`];
 /// [`Error::NoValue`] if the result is not finite in the chosen type.
-///
-/// # Example
-///
-/// ```
-/// use ricemath_fluid_particles::drag_simple::engelund_hansen_drag_coefficient;
-/// assert!((engelund_hansen_drag_coefficient(1.0_f64).unwrap() - 25.5).abs() < 1e-12);
-/// ```
 pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ENGELUND_HANSEN_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(1.5))
@@ -203,13 +197,6 @@ pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
 /// [`Error::OutOfRange`] `"re"` above [`GRAF_RE_MAX`];
 /// [`Error::NoValue`] if the result is not finite in the chosen type.
-///
-/// # Example
-///
-/// ```
-/// use ricemath_fluid_particles::drag_simple::graf_drag_coefficient;
-/// assert!((graf_drag_coefficient(1.0_f64).unwrap() - 27.9).abs() < 1e-12);
-/// ```
 pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, GRAF_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(7.3) / (T::ONE + re.sqrt()) + T::from_f64(0.25))
@@ -227,13 +214,6 @@ pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
 /// [`Error::OutOfRange`] `"re"` above [`MIKHAILOV_FREIRE_RE_MAX`];
 /// [`Error::NoValue`] if the result is not finite in the chosen type.
-///
-/// # Example
-///
-/// ```
-/// use ricemath_fluid_particles::drag_simple::mikhailov_freire_drag_coefficient;
-/// assert!(mikhailov_freire_drag_coefficient(100.0_f32).unwrap() > 0.0);
-/// ```
 pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MIKHAILOV_FREIRE_RE_MAX)?;
     let a = T::from_f64(1_617_933.0 / 2030.0)
