@@ -1,9 +1,9 @@
 """Generate additional sphere-fit data with independent O, X and float mirror routes."""
 
 import argparse
-from importlib import import_module
 import pathlib
 import platform
+from importlib import import_module
 
 import numpy as np
 
@@ -15,8 +15,9 @@ METHODS = {"engelund_hansen": ("Engelund_Hansen", 2e5), "graf": ("Graf", 2e5),
            "mikhailov_freire": ("Mikhailov_Freire", 118300.0)}
 
 
-def oracle(name: str, re):
+def oracle(name: str, re: object) -> object:
     """Route O: the stated mathematical forms at 70 decimal digits."""
+    re = mp.mpf(re)
     if name == "engelund_hansen":
         return 24 / re + mp.mpf("1.5")
     if name == "graf":
@@ -35,7 +36,6 @@ def mirror(name: str, dt: type, re: np.floating) -> np.floating:
     a = dt(1617933 / 2030) + re * (dt(178861 / 1063) + dt(1219 / 1084) * re)
     b = dt(77531 / 422) + re * (dt(13529 / 976) - dt(1 / 71154) * re)
     return dt(3808 / 681) * a / b / re
-
 
 
 if __name__ == "__main__":
@@ -79,6 +79,7 @@ if __name__ == "__main__":
                             while factor < 4 * units:
                                 factor *= 2
                             o, k = mp.nstr(exact, 72), str(factor)
-                    result.append("\t".join([f"{name}_drag_coefficient", repr(float(re)), error, o, k, x]))
+                    result.append("\t".join(
+                        (f"{name}_drag_coefficient", repr(float(re)), error, o, k, x)))
             (output / f"drag_more_simple{suffix}.tsv").write_text(
                 header + "\n".join(result) + "\n", encoding="utf-8")
