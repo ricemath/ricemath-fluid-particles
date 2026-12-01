@@ -14,23 +14,35 @@ fn replay<T: Float>(data: &str) {
         let actual = match *name {
             "almedeij_drag_coefficient" => almedeij_drag_coefficient(re),
             "ceylan_drag_coefficient" => ceylan_drag_coefficient(re),
-            _ => { assert!(false, "unknown function: {name}"); return; }
+            _ => {
+                assert!(false, "unknown function: {name}");
+                return;
+            }
         };
         match *error {
-            "InvalidInput:re" => assert!(matches!(actual, Err(Error::InvalidInput { name: "re", .. }))),
+            "InvalidInput:re" => assert!(matches!(
+                actual,
+                Err(Error::InvalidInput { name: "re", .. })
+            )),
             "OutOfRange:re" => assert!(matches!(actual, Err(Error::OutOfRange { name: "re", .. }))),
             "-" => {
                 let o: f64 = oracle.parse().unwrap();
                 let k: f64 = bound.parse().unwrap();
                 let y = actual.unwrap().to_f64();
-                assert!((y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(), "{line}: {y}");
+                assert!(
+                    (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
+                    "{line}: {y}"
+                );
                 if *cross != "-" {
                     let x: f64 = cross.parse().unwrap();
                     assert!((x - o).abs() <= 1e-6 * o.abs());
                     external += 1;
                 }
             }
-            _ => { assert!(false, "unknown error: {error}"); return; }
+            _ => {
+                assert!(false, "unknown error: {error}");
+                return;
+            }
         }
         rows += 1;
     }
