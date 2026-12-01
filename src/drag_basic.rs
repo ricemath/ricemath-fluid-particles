@@ -100,8 +100,7 @@ pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// The drag coefficient of a sphere by the correlation of Schiller and Naumann:
 /// `Cd = 24 / Re (1 + 0.15 Re^0.687)`.
 ///
-/// Computed as
-/// `(24 / re) * (1 + 0.15 * re.powf(0.687))`.
+/// Computed as `(24 / re) * (1 + 0.15 * re.powf(0.687))`.
 ///
 /// # Usage
 ///
