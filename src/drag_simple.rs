@@ -1,5 +1,5 @@
-//! The drag coefficient of a sphere by four explicit fits: Cheng, Khan and Richardson,
-//! Swamee and Ojha, and Rouse.
+//! Explicit sphere drag fits: Cheng, Khan-Richardson, Swamee-Ojha, Rouse,
+//! Engelund-Hansen, Graf and Mikhailov-Freire.
 //!
 //! Row `DRAG-SIMPLE-FITS`. Spec: `spec/drag_simple.yaml`. Tests: `tests/drag_simple.rs`.
 //!
@@ -201,4 +201,53 @@ pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 pub fn rouse_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ROUSE_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(3.0) / re.sqrt() + T::from_f64(0.34))
+}
+
+/// The upper end of Engelund-Hansen's stated Reynolds range, chosen by the crate.
+pub const ENGELUND_HANSEN_RE_MAX: f64 = 2e5;
+/// The upper end of Graf's stated Reynolds range, chosen by the crate.
+pub const GRAF_RE_MAX: f64 = 2e5;
+/// The upper end of Mikhailov-Freire's stated Reynolds range, chosen by the crate.
+pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
+
+/// Engelund-Hansen's sphere drag coefficient: `Cd = 24 / re + 1.5`.
+///
+/// `re` must be finite, greater than zero and at most [`ENGELUND_HANSEN_RE_MAX`].
+///
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `re`;
+/// [`Error::OutOfRange`] above the limit; [`Error::NoValue`] for a nonfinite result.
+pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
+    check_reynolds(re, ENGELUND_HANSEN_RE_MAX)?;
+    value(T::from_f64(24.0) / re + T::from_f64(1.5))
+}
+
+/// Graf's sphere drag coefficient: `Cd = 24 / re + 7.3 / (1 + sqrt(re)) + 0.25`.
+///
+/// `re` must be finite, greater than zero and at most [`GRAF_RE_MAX`].
+///
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `re`;
+/// [`Error::OutOfRange`] above the limit; [`Error::NoValue`] for a nonfinite result.
+pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
+    check_reynolds(re, GRAF_RE_MAX)?;
+    value(T::from_f64(24.0) / re + T::from_f64(7.3) / (T::ONE + re.sqrt()) + T::from_f64(0.25))
+}
+
+/// Mikhailov-Freire's sphere drag coefficient in Horner form:
+/// `Cd = (3808/681) (a0 + re (a1 + a2 re)) / (b0 + re (b1 - b2 re)) / re`,
+/// with `a = (1617933/2030, 178861/1063, 1219/1084)` and
+/// `b = (77531/422, 13529/976, 1/71154)` (unchecked coefficients, C8).
+/// `re` must be finite, greater than zero and at most [`MIKHAILOV_FREIRE_RE_MAX`].
+///
+/// # Errors
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `re`;
+/// [`Error::OutOfRange`] above the limit; [`Error::NoValue`] for a nonfinite result.
+pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
+    check_reynolds(re, MIKHAILOV_FREIRE_RE_MAX)?;
+    let a = T::from_f64(1_617_933.0 / 2030.0)
+        + re * (T::from_f64(178_861.0 / 1063.0) + T::from_f64(1219.0 / 1084.0) * re);
+    let b = T::from_f64(77_531.0 / 422.0)
+        + re * (T::from_f64(13_529.0 / 976.0) - T::from_f64(1.0 / 71_154.0) * re);
+    value(T::from_f64(3808.0 / 681.0) * a / b / re)
 }
