@@ -56,23 +56,33 @@ pub const ROUSE_RE_MAX: f64 = 2e5;
 /// Cheng's sphere drag coefficient:
 /// `Cd = (24 / re) (1 + 0.27 re)^0.43 + 0.47 (1 - exp(-0.04 re^0.38))`.
 ///
-/// `re` must be finite, greater than zero and at most [`CHENG_RE_MAX`].
 /// The exponential difference is evaluated with `-exp_m1(-y)`.
+///
+/// # Usage
+///
+/// Use as an explicit sphere fit from creeping flow upward.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`CHENG_RE_MAX`] (2e5).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// `exp_m1` keeps accuracy at a small `re`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
-/// [`Error::OutOfRange`] `"re"` above [`CHENG_RE_MAX`]; [`Error::NoValue`] if the
-/// result is not finite in the chosen type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`CHENG_RE_MAX`].
+/// - [`Error::NoValue`]: `24 / re` overflows at a tiny `re` (for example `1e-40` in `f32`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::drag_simple::cheng_drag_coefficient;
-/// // Near the Stokes limit, the relative correction is below 0.001.
+/// use ricemath_fluid_particles::cheng_drag_coefficient;
 /// let cd = cheng_drag_coefficient(1e-6_f64).unwrap();
 /// assert!((cd / (24.0 / 1e-6) - 1.0).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// - [`rouse_drag_coefficient`](crate::rouse_drag_coefficient): a shorter explicit fit.
+/// - [`swamee_ojha_drag_coefficient`](crate::swamee_ojha_drag_coefficient): another explicit fit, up to `re = 1.5e5`.
 pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CHENG_RE_MAX)?;
     let stokes = T::from_f64(24.0) / re;
@@ -86,22 +96,31 @@ pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// Khan-Richardson's sphere drag coefficient:
 /// `Cd = (2.49 re^-0.328 + 0.34 re^0.067)^3.18`.
 ///
-/// `re` must be finite, greater than zero and at most [`KHAN_RICHARDSON_RE_MAX`].
+/// # Usage
+///
+/// Use when you need the Khan-Richardson form, a single power of a two-term sum.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`KHAN_RICHARDSON_RE_MAX`] (1e5).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// The power 3.18 amplifies rounding: prefer `f64` when precision matters.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
-/// [`Error::OutOfRange`] `"re"` above [`KHAN_RICHARDSON_RE_MAX`];
-/// [`Error::NoValue`] if the result is not finite in the chosen type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`KHAN_RICHARDSON_RE_MAX`].
+/// - [`Error::NoValue`]: the result overflows at a tiny `re`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::drag_simple::khan_richardson_drag_coefficient;
-/// // At re = 1 the coefficient is 2.83^3.18, between 27 and 28.
+/// use ricemath_fluid_particles::khan_richardson_drag_coefficient;
 /// let cd = khan_richardson_drag_coefficient(1.0_f64).unwrap();
 /// assert!(cd > 27.0 && cd < 28.0);
 /// ```
+///
+/// # See also
+///
+/// - [`cheng_drag_coefficient`](crate::cheng_drag_coefficient): tends to Stokes' law at a small `re`.
+/// - [`schiller_naumann_drag_coefficient`](crate::schiller_naumann_drag_coefficient): correlation up to `re = 1000`.
 pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, KHAN_RICHARDSON_RE_MAX)?;
     value(
@@ -114,24 +133,33 @@ pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// Swamee-Ojha's sphere drag coefficient:
 /// `Cd = 0.5 [16 ((24/re)^1.6 + (130/re)^0.72)^2.5 + ((40000/re)^2 + 1)^-0.25]^0.25`.
 ///
-/// `re` must be finite, greater than zero and at most [`SWAMEE_OJHA_RE_MAX`].
 /// The factored form documented above avoids raising `24/re` to the fourth power.
+///
+/// # Usage
+///
+/// Use as an explicit sphere fit that tends to Stokes' law at a small `re`.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`SWAMEE_OJHA_RE_MAX`] (1.5e5).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// The factored evaluation also works in `f32` at `re = 1e-12`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
-/// [`Error::OutOfRange`] `"re"` above [`SWAMEE_OJHA_RE_MAX`];
-/// [`Error::NoValue`] if the result is not finite in the chosen type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`SWAMEE_OJHA_RE_MAX`].
+/// - [`Error::NoValue`]: `24 / re` overflows at a tiny `re` (for example `1e-40` in `f32`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::drag_simple::swamee_ojha_drag_coefficient;
-/// // The factored evaluation stays finite and near Stokes' law in f32.
+/// use ricemath_fluid_particles::swamee_ojha_drag_coefficient;
 /// let cd = swamee_ojha_drag_coefficient(1e-12_f32).unwrap();
-/// assert!(cd.is_finite());
 /// assert!((cd / (24.0 / 1e-12) - 1.0).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// - [`cheng_drag_coefficient`](crate::cheng_drag_coefficient): another explicit fit, up to `re = 2e5`.
+/// - [`morrison_drag_coefficient`](crate::morrison_drag_coefficient): whole-curve fit up to `re = 1e6`.
 pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, SWAMEE_OJHA_RE_MAX)?;
     let u = T::from_f64(24.0) / re;
@@ -145,22 +173,31 @@ pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 
 /// Rouse's sphere drag coefficient: `Cd = 24 / re + 3 / sqrt(re) + 0.34`.
 ///
-/// `re` must be finite, greater than zero and at most [`ROUSE_RE_MAX`].
+/// # Usage
+///
+/// Use as a short explicit sphere fit.
+/// Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`ROUSE_RE_MAX`] (2e5).
+/// Do not pass a diameter or velocity: compute `re` with [`particle_reynolds_number`](crate::particle_reynolds_number).
+/// Pass `re` itself, not its square root.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
-/// [`Error::OutOfRange`] `"re"` above [`ROUSE_RE_MAX`]; [`Error::NoValue`] if the
-/// result is not finite in the chosen type.
+/// - [`Error::InvalidInput`] `"re"`: `re` is NaN, infinite, zero or negative.
+/// - [`Error::OutOfRange`] `"re"`: `re` is above [`ROUSE_RE_MAX`].
+/// - [`Error::NoValue`]: `24 / re` overflows at a tiny `re` (for example `1e-40` in `f32`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::drag_simple::rouse_drag_coefficient;
-/// // At re = 1, Cd = 24 + 3 + 0.34.
+/// use ricemath_fluid_particles::rouse_drag_coefficient;
 /// let cd = rouse_drag_coefficient(1.0_f64).unwrap();
 /// assert!((cd - 27.34).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`cheng_drag_coefficient`](crate::cheng_drag_coefficient): another explicit fit with the same range end.
+/// - [`stokes_drag_coefficient`](crate::stokes_drag_coefficient): only the first term, up to `re = 1`.
 pub fn rouse_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ROUSE_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(3.0) / re.sqrt() + T::from_f64(0.34))
