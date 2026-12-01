@@ -42,6 +42,10 @@ fn given_documented_functions_when_checked_then_only_result_needs_errors() {
         "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
     let output = check(&format!("{docs}#[inline]\npub fn plain() -> f64 {{ 0.0 }}"));
     assert!(output.status.success(), "{output:?}");
+    let output = check(&format!(
+        "{docs}#[cfg_attr(feature = \"std\", inline)]\n#[must_use]\npub const fn callback<F: Fn() -> Result<(), Error>>(f: F) -> bool {{ true }}"
+    ));
+    assert!(output.status.success(), "{output:?}");
     let signature = "pub fn fallible<T>(\n value: T,\n) -> core::result::Result<T, Error>\nwhere T: Copy { Ok(value) }";
     let output = check(&format!("{docs}{signature}"));
     assert_eq!(output.status.code(), Some(1));
@@ -60,6 +64,7 @@ fn given_non_items_and_detached_docs_when_checked_then_only_real_items_count() {
 // pub fn comment() -> Result<(), Error> {}
 /* outer /* nested */ pub fn comment() {} */
 const TEXT: &str = r#"pub fn string() {}"#;
+const BYTES: &[u8] = br#"quote: " pub fn raw_bytes() {}"#;
 pub(crate) fn internal() {}
 fn private() {}
 "##,
@@ -71,6 +76,10 @@ fn private() {}
     assert_eq!(output.status.code(), Some(1));
     let output = check(
         "/// ```rust\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn fenced() {}\n",
+    );
+    assert_eq!(output.status.code(), Some(1));
+    let output = check(
+        "///     # Usage\n///     # Examples\n///     # See also\npub fn indented_code() {}\n",
     );
     assert_eq!(output.status.code(), Some(1));
 }
