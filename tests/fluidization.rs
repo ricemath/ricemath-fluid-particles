@@ -53,8 +53,8 @@ fn ergun_balance() {
     for ar in [1.0, 1e3, 1e6] {
         for p in [1.0, 0.8] {
             let re = ergun_minimum_fluidization_reynolds(ar, e, p).unwrap();
-            let balance = 150.0 * (1.0 - e) / (p * p * e * e * e) * re
-                + 1.75 / (p * e * e * e) * re * re;
+            let balance =
+                150.0 * (1.0 - e) / (p * p * e * e * e) * re + 1.75 / (p * e * e * e) * re * re;
             assert!((balance - ar).abs() <= 1e-12 * ar);
         }
     }
@@ -65,9 +65,21 @@ fn ergun_balance() {
 fn small_ar_limit() {
     let ar = 1e-6_f64;
     for (actual, c1, c2) in [
-        (wen_yu_minimum_fluidization_reynolds(ar).unwrap(), 33.7, 0.0408),
-        (chitester_minimum_fluidization_reynolds(ar).unwrap(), 28.7, 0.0494),
-        (grace_minimum_fluidization_reynolds(ar).unwrap(), 27.2, 0.0408),
+        (
+            wen_yu_minimum_fluidization_reynolds(ar).unwrap(),
+            33.7,
+            0.0408,
+        ),
+        (
+            chitester_minimum_fluidization_reynolds(ar).unwrap(),
+            28.7,
+            0.0494,
+        ),
+        (
+            grace_minimum_fluidization_reynolds(ar).unwrap(),
+            27.2,
+            0.0408,
+        ),
     ] {
         let limit = c2 * ar / (2.0 * c1);
         assert!((actual - limit).abs() <= 1e-9 * limit);
@@ -99,16 +111,25 @@ fn zero_and_invalid_inputs() {
         chitester_minimum_fluidization_reynolds(-1.0),
         grace_minimum_fluidization_reynolds(-1.0),
     ] {
-        assert!(matches!(actual, Err(Error::InvalidInput { name: "ar", .. })));
+        assert!(matches!(
+            actual,
+            Err(Error::InvalidInput { name: "ar", .. })
+        ));
     }
     assert!(matches!(
         ergun_minimum_fluidization_reynolds(1.0_f64, 0.45, 1.5),
-        Err(Error::InvalidInput { name: "sphericity", .. })
+        Err(Error::InvalidInput {
+            name: "sphericity",
+            ..
+        })
     ));
     // Validation must precede computation even when Ar is zero.
     assert!(matches!(
         ergun_minimum_fluidization_reynolds(0.0_f64, 0.0, 1.5),
-        Err(Error::InvalidInput { name: "voidage", .. })
+        Err(Error::InvalidInput {
+            name: "voidage",
+            ..
+        })
     ));
     assert!(matches!(
         ergun_minimum_fluidization_reynolds(-1.0_f64, f64::NAN, 1.5),
