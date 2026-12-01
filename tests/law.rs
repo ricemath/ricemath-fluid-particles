@@ -2,9 +2,9 @@
 
 mod common;
 
-use ricemath_fluid_particles::{Error, Float, drag_basic, drag_curve, drag_shape, drag_simple};
 use ricemath_fluid_particles::law::{DragLaw, drag_coefficient, settling_velocity};
 use ricemath_fluid_particles::terminal::terminal_velocity;
+use ricemath_fluid_particles::{Error, Float, drag_basic, drag_curve, drag_shape, drag_simple};
 
 fn law<T: Float>(variant: &str) -> DragLaw<T> {
     let (name, shape) = variant.split_once('/').unwrap_or((variant, "1"));
@@ -29,23 +29,73 @@ fn law<T: Float>(variant: &str) -> DragLaw<T> {
 /// Independent function and range table; shape laws use sphericity 0.7.
 fn cases<T: Float>() -> [(&'static str, common::DragFn<T>, f64); 12] {
     [
-        ("stokes", drag_basic::stokes_drag_coefficient, drag_basic::STOKES_RE_MAX),
-        ("oseen", drag_basic::oseen_drag_coefficient, drag_basic::OSEEN_RE_MAX),
-        ("schiller_naumann", drag_basic::schiller_naumann_drag_coefficient, drag_basic::SCHILLER_NAUMANN_RE_MAX),
-        ("clift_gauvin", drag_curve::clift_gauvin_drag_coefficient, drag_curve::CLIFT_GAUVIN_RE_MAX),
-        ("haider_levenspiel", drag_curve::haider_levenspiel_drag_coefficient, drag_curve::HAIDER_LEVENSPIEL_RE_MAX),
-        ("morrison", drag_curve::morrison_drag_coefficient, drag_curve::MORRISON_RE_MAX),
-        ("cheng", drag_simple::cheng_drag_coefficient, drag_simple::CHENG_RE_MAX),
-        ("khan_richardson", drag_simple::khan_richardson_drag_coefficient, drag_simple::KHAN_RICHARDSON_RE_MAX),
-        ("swamee_ojha", drag_simple::swamee_ojha_drag_coefficient, drag_simple::SWAMEE_OJHA_RE_MAX),
-        ("rouse", drag_simple::rouse_drag_coefficient, drag_simple::ROUSE_RE_MAX),
-        ("haider_levenspiel_shape/0.7", |re| drag_shape::haider_levenspiel_shape_drag_coefficient(re, T::from_f64(0.7)), drag_shape::HAIDER_LEVENSPIEL_SHAPE_RE_MAX),
-        ("ganser/0.7", |re| drag_shape::ganser_drag_coefficient(re, T::from_f64(0.7)), drag_shape::GANSER_RE_MAX),
+        (
+            "stokes",
+            drag_basic::stokes_drag_coefficient,
+            drag_basic::STOKES_RE_MAX,
+        ),
+        (
+            "oseen",
+            drag_basic::oseen_drag_coefficient,
+            drag_basic::OSEEN_RE_MAX,
+        ),
+        (
+            "schiller_naumann",
+            drag_basic::schiller_naumann_drag_coefficient,
+            drag_basic::SCHILLER_NAUMANN_RE_MAX,
+        ),
+        (
+            "clift_gauvin",
+            drag_curve::clift_gauvin_drag_coefficient,
+            drag_curve::CLIFT_GAUVIN_RE_MAX,
+        ),
+        (
+            "haider_levenspiel",
+            drag_curve::haider_levenspiel_drag_coefficient,
+            drag_curve::HAIDER_LEVENSPIEL_RE_MAX,
+        ),
+        (
+            "morrison",
+            drag_curve::morrison_drag_coefficient,
+            drag_curve::MORRISON_RE_MAX,
+        ),
+        (
+            "cheng",
+            drag_simple::cheng_drag_coefficient,
+            drag_simple::CHENG_RE_MAX,
+        ),
+        (
+            "khan_richardson",
+            drag_simple::khan_richardson_drag_coefficient,
+            drag_simple::KHAN_RICHARDSON_RE_MAX,
+        ),
+        (
+            "swamee_ojha",
+            drag_simple::swamee_ojha_drag_coefficient,
+            drag_simple::SWAMEE_OJHA_RE_MAX,
+        ),
+        (
+            "rouse",
+            drag_simple::rouse_drag_coefficient,
+            drag_simple::ROUSE_RE_MAX,
+        ),
+        (
+            "haider_levenspiel_shape/0.7",
+            |re| drag_shape::haider_levenspiel_shape_drag_coefficient(re, T::from_f64(0.7)),
+            drag_shape::HAIDER_LEVENSPIEL_SHAPE_RE_MAX,
+        ),
+        (
+            "ganser/0.7",
+            |re| drag_shape::ganser_drag_coefficient(re, T::from_f64(0.7)),
+            drag_shape::GANSER_RE_MAX,
+        ),
     ]
 }
 
 fn replay_all<T: Float>() {
-    let r = common::replay::<T, _>("drag_coefficient", |v, a| drag_coefficient(law::<T>(v), a[0]));
+    let r = common::replay::<T, _>("drag_coefficient", |v, a| {
+        drag_coefficient(law::<T>(v), a[0])
+    });
     assert_eq!((r.rows, r.error_rows), (76, 14));
     let r = common::replay::<T, _>("settling_velocity", |v, a| {
         settling_velocity(law::<T>(v), a[0], a[1], a[2], a[3], a[4])
@@ -74,7 +124,11 @@ fn dispatch_matches_functions<T: Float>() {
         assert_eq!(bits(Ok(selected.re_max())), bits(Ok(T::from_f64(maximum))));
         for re in [0.01, 1.0, 100.0, -1.0, maximum * 2.0] {
             let re = T::from_f64(re);
-            assert_eq!(bits(drag_coefficient(selected, re)), bits(direct(re)), "{name} re={re}");
+            assert_eq!(
+                bits(drag_coefficient(selected, re)),
+                bits(direct(re)),
+                "{name} re={re}"
+            );
         }
         for diameter in [1e-5, 1e-4] {
             let d = T::from_f64(diameter);
@@ -113,7 +167,10 @@ fn fixture_variants<T: Float>() {
             seen.push(row[variant].split('/').next().unwrap());
         }
         for (name, _, _) in cases::<T>() {
-            assert!(seen.contains(&name.split('/').next().unwrap()), "{target}: missing {name}");
+            assert!(
+                seen.contains(&name.split('/').next().unwrap()),
+                "{target}: missing {name}"
+            );
         }
     }
 }
