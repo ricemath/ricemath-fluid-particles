@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: packed_bed
+module: packed_bed
+status: planned
+row: PACKED-BED-PRESSURE-DROP
+functions: [ergun_pressure_gradient, kta_pressure_gradient, kozeny_carman_pressure_gradient, ergun_superficial_velocity]
+signatures: |
+  pub fn ergun_pressure_gradient<T: Float>(diameter: T, voidage: T, velocity: T, rho_fluid: T, mu: T) -> Result<T, Error>
+  pub fn kta_pressure_gradient<T: Float>(diameter: T, voidage: T, velocity: T, rho_fluid: T, mu: T) -> Result<T, Error>
+  pub fn kozeny_carman_pressure_gradient<T: Float>(diameter: T, voidage: T, velocity: T, rho_fluid: T, mu: T) -> Result<T, Error>
+  pub fn ergun_superficial_velocity<T: Float>(diameter: T, voidage: T, gradient: T, rho_fluid: T, mu: T) -> Result<T, Error>
+summary: "the pressure gradient of a packed bed (Ergun, KTA, Kozeny-Carman) and the superficial velocity from the gradient (Ergun)"
+fixture: values.tsv ergun_pressure_gradient
+formula: "Ergun: 150 mu (1-e)^2 v / (e^3 d^2) + 1.75 rho (1-e) v^2 / (e^3 d); KTA: (160 / Re' + 3 / Re'^0.1) (1 - e) / e^3 rho v^2 / d with Re' = rho v d / (mu (1 - e)); Kozeny-Carman: 180 mu (1-e)^2 v / (e^3 d^2); inverse: the positive root of the Ergun quadratic"
+range_note: "diameter, rho_fluid, mu finite and > 0; voidage finite in (0, 1); velocity, gradient finite and >= 0; KTA: voidage outside [0.36, 0.42] OutOfRange voidage, Re' outside [1, 1e5] OutOfRange velocity; Kozeny-Carman: Re' above 10 OutOfRange velocity"
+citations:
+  - source: "Ergun, S. (1952), Fluid flow through packed columns (paper)"
+    locator: "missing"
+    read: none
+  - source: "KTA 3102.3 (1981), Reactor core design of high-temperature gas-cooled reactors, part 3: loss of pressure through friction in pebble bed cores (safety standard)"
+    locator: "missing"
+    read: none
+  - source: "Kozeny, J. (1927) and Carman, P. C. (1937), the laminar flow through beds of particles (papers)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route S: exact rational arithmetic (Ergun, Kozeny-Carman, the viscous KTA term), the KTA inertial term at 120 digits, findroot of the forward Ergun relation (inverse)."
+    test: tests/packed_bed.rs
+  - route: X
+    what: "fluids Ergun and KTA (L = 1), numpy float64 of the textbook forms (Kozeny-Carman, the textbook quadratic root of the inverse), the x column; check as in the fixture header"
+    test: tests/packed_bed.rs
+  - route: P
+    what: "the gradient rises with the velocity (the mono column); Kozeny-Carman is the viscous Ergun term with 180 for 150; round trip velocity -> gradient -> velocity; f32 agrees with f64"
+    test: tests/packed_bed.rs
+types: [f32, f64]
