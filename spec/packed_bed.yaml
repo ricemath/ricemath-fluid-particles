@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: packed_bed
 module: packed_bed
-status: planned
+status: implemented
 row: PACKED-BED-PRESSURE-DROP
 functions: [ergun_pressure_gradient, kta_pressure_gradient, kozeny_carman_pressure_gradient, ergun_superficial_velocity]
 signatures: |
