@@ -15,9 +15,9 @@ METHODS = {"engelund_hansen": ("Engelund_Hansen", 2e5), "graf": ("Graf", 2e5),
            "mikhailov_freire": ("Mikhailov_Freire", 118300.0)}
 
 
-def oracle(name: str, re: object) -> object:
+def oracle(name: str, raw: float) -> object:
     """Route O: the stated mathematical forms at 70 decimal digits."""
-    re = mp.mpf(re)
+    re = mp.mpf(raw)
     if name == "engelund_hansen":
         return 24 / re + mp.mpf("1.5")
     if name == "graf":
@@ -64,7 +64,7 @@ if __name__ == "__main__":
                     elif re > dt(end):
                         error = "OutOfRange"
                     else:
-                        exact = oracle(name, mp.mpf(float(re)))
+                        exact = mp.mpf(oracle(name, float(re)))
                         x = repr(float(fluids.drag_sphere(float(re), Method=method)))
                         assert abs(mp.mpf(x) / exact - 1) <= mp.mpf("1e-6")
                         if exact > float(np.finfo(dt).max):
