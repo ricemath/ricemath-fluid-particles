@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: transient
 module: transient
-status: planned
+status: implemented
 row: STOKES-TRANSIENT-SETTLING
 functions: [stokes_relaxation_time, stokes_transient_velocity, stokes_transient_distance]
 signatures: |

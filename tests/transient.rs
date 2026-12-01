@@ -16,12 +16,14 @@ fn replay_all<T: Float>() -> [(usize, usize); 3] {
         counts(common::replay::<T, _>("stokes_relaxation_time", |_, a| {
             stokes_relaxation_time(a[0], a[1], a[2])
         })),
-        counts(common::replay::<T, _>("stokes_transient_velocity", |_, a| {
-            stokes_transient_velocity(a[0], a[1], a[2], a[3])
-        })),
-        counts(common::replay::<T, _>("stokes_transient_distance", |_, a| {
-            stokes_transient_distance(a[0], a[1], a[2], a[3])
-        })),
+        counts(common::replay::<T, _>(
+            "stokes_transient_velocity",
+            |_, a| stokes_transient_velocity(a[0], a[1], a[2], a[3]),
+        )),
+        counts(common::replay::<T, _>(
+            "stokes_transient_distance",
+            |_, a| stokes_transient_distance(a[0], a[1], a[2], a[3]),
+        )),
     ]
 }
 
@@ -117,14 +119,26 @@ fn f32_agrees_with_f64() {
         let velocity = stokes_transient_velocity(time, tau, v0, terminal).unwrap();
         let distance = stokes_transient_distance(time, tau, v0, terminal).unwrap();
         let velocity64 = stokes_transient_velocity(
-            f64::from(time), f64::from(tau), f64::from(v0), f64::from(terminal),
-        ).unwrap();
+            f64::from(time),
+            f64::from(tau),
+            f64::from(v0),
+            f64::from(terminal),
+        )
+        .unwrap();
         let distance64 = stokes_transient_distance(
-            f64::from(time), f64::from(tau), f64::from(v0), f64::from(terminal),
-        ).unwrap();
-        assert!((f64::from(velocity) - velocity64).abs()
-            <= 16.0 * f64::from(f32::EPSILON) * velocity64.abs());
-        assert!((f64::from(distance) - distance64).abs()
-            <= 16.0 * f64::from(f32::EPSILON) * distance64.abs());
+            f64::from(time),
+            f64::from(tau),
+            f64::from(v0),
+            f64::from(terminal),
+        )
+        .unwrap();
+        assert!(
+            (f64::from(velocity) - velocity64).abs()
+                <= 16.0 * f64::from(f32::EPSILON) * velocity64.abs()
+        );
+        assert!(
+            (f64::from(distance) - distance64).abs()
+                <= 16.0 * f64::from(f32::EPSILON) * distance64.abs()
+        );
     }
 }
