@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: drag_curve
 module: drag_curve
-status: planned
+status: implemented
 row: DRAG-CURVE-FITS
 functions: [clift_gauvin_drag_coefficient, haider_levenspiel_drag_coefficient, morrison_drag_coefficient]
 signatures: |
