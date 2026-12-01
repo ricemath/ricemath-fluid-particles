@@ -156,9 +156,9 @@ fn stokes_closed_form_matches_the_force_balance() {
 fn drag_error_passes_through_and_zero_ar_is_zero() {
     let drag = |_: f64| Err::<f64, _>(Error::NoConvergence { reason: "x" });
     assert!(matches!(
-        terminal_reynolds_number(1.0, 1.0, &drag),
+        terminal_reynolds_number(1.0, 1.0, drag),
         Err(Error::NoConvergence { reason: "x" })
     ));
-    let zero = terminal_reynolds_number(0.0, 1.0, &drag).unwrap();
+    let zero = terminal_reynolds_number(0.0, 1.0, drag).unwrap();
     assert_eq!(zero.to_bits(), 0);
 }
