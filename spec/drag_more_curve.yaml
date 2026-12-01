@@ -1,0 +1,33 @@
+name: drag_more_curve
+module: drag_curve
+status: implemented
+row: DRAG-ALMEDEIJ-CEYLAN
+functions: [almedeij_drag_coefficient, ceylan_drag_coefficient]
+signatures: |
+  pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+  pub fn ceylan_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+summary: "Sphere drag by Almedeij and Ceylan, reached through the drag_curve module"
+fixture: ../data/drag_more_curve.tsv almedeij_drag_coefficient
+formula: "Almedeij: (1/(1/(p1+p2)+1/p3)+p4)^0.1; p1=(24/Re)^10+(21 Re^-0.67)^10+(4 Re^-0.33)^10+0.4^10; p2=1/((0.148 Re^0.11)^-10+0.5^-10); p3=(1.57e8 Re^-1.625)^10; p4=1/((6e-17 Re^2.63)^-10+0.2^-10). Ceylan: 1-0.5 exp(0.182)+10.11 Re^(-2/3) exp(0.952 Re^(-1/4))"
+range_note: "Finite positive re; Almedeij up to 1e6, Ceylan 0.1 through 1e6 inclusive. InvalidInput re for invalid domain; OutOfRange re outside stated range; NoValue on result overflow. Almedeij scales every tenth power by m=max(24/Re,21 Re^-0.67,4 Re^-0.33,0.4); reciprocal infinity is zero."
+citations:
+  - source: "Almedeij, sphere drag correlation"
+    locator: missing
+    read: none
+  - source: "Ceylan, sphere drag correlation"
+    locator: missing
+    read: none
+  - source: "fluids 1.3.1 (MIT), called for route X values only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "70-digit mpmath direct expressions; generated f64 and f32 data, mirror-derived power-of-two bounds and named errors; replay_f64 and replay_f32"
+    test: tests/drag_more_curve.rs
+  - route: X
+    what: "fluids drag_sphere Almedeij and Ceylan; x column within 1e-6 relative of o, omitted on overflow"
+    test: tests/drag_more_curve.rs
+  - route: P
+    what: "finite_f32_and_properties: finite Almedeij f32 at Re 1 and 100 within 1e-5 of f64; Stokes limit at 1e-6 within 1e-3; both curves fall on 0.1 through 1e3"
+    test: tests/drag_more_curve.rs
+types: [f32, f64]
