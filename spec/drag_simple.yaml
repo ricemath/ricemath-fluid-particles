@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: drag_simple
 module: drag_simple
-status: planned
+status: implemented
 row: DRAG-SIMPLE-FITS
 functions: [cheng_drag_coefficient, khan_richardson_drag_coefficient, swamee_ojha_drag_coefficient, rouse_drag_coefficient]
 signatures: |
