@@ -16,7 +16,10 @@ fn drag<T: Float>(name: &str, re: T) -> Result<T, Error> {
 fn replay<T: Float>(data: &str, errors: usize) {
     let mut counts = [0; 3];
     let mut error_count = 0;
-    for line in data.lines().filter(|s| !s.starts_with('#') && !s.is_empty()) {
+    for line in data
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.is_empty())
+    {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 6);
         let [name, input, error, oracle, factor, external] = fields[..] else {
@@ -32,18 +35,24 @@ fn replay<T: Float>(data: &str, errors: usize) {
         let result = drag(name, T::from_f64(input.parse().unwrap()));
         if error != "-" {
             error_count += 1;
-            assert!(match (error, result) {
-                ("InvalidInput", Err(Error::InvalidInput { name: "re", .. }))
-                | ("OutOfRange", Err(Error::OutOfRange { name: "re", .. }))
-                | ("NoValue", Err(Error::NoValue { .. })) => true,
-                _ => false,
-            }, "{line}: {result:?}");
+            assert!(
+                match (error, result) {
+                    ("InvalidInput", Err(Error::InvalidInput { name: "re", .. }))
+                    | ("OutOfRange", Err(Error::OutOfRange { name: "re", .. }))
+                    | ("NoValue", Err(Error::NoValue { .. })) => true,
+                    _ => false,
+                },
+                "{line}: {result:?}"
+            );
         } else {
             let o: f64 = oracle.parse().unwrap();
             let k: f64 = factor.parse().unwrap();
             let x: f64 = external.parse().unwrap();
             let y = result.unwrap().to_f64();
-            assert!((y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(), "{line}: {y}");
+            assert!(
+                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
+                "{line}: {y}"
+            );
             assert!((x - o).abs() <= 1e-6 * o.abs(), "{line}");
         }
     }
@@ -76,7 +85,9 @@ fn properties<T: Float>() {
     }
     for i in 0..=1000 {
         let re = 10.0_f64.powf(-12.0 + f64::from(i) * (118_300.0_f64.log10() + 12.0) / 1000.0);
-        assert!(mikhailov_freire_drag_coefficient(T::from_f64(re.min(118_300.0))).unwrap() > T::ZERO);
+        assert!(
+            mikhailov_freire_drag_coefficient(T::from_f64(re.min(118_300.0))).unwrap() > T::ZERO
+        );
     }
 }
 
