@@ -42,6 +42,13 @@ pub const HAIDER_LEVENSPIEL_RE_MAX: f64 = 2.6e5;
 /// The end of the range is a choice of this crate (design point C4 of `PLAN.md`).
 pub const MORRISON_RE_MAX: f64 = 1e6;
 
+/// Upper end of [`almedeij_drag_coefficient`], a choice of this crate (C4 of `PLAN.md`).
+pub const ALMEDEIJ_RE_MAX: f64 = 1e6;
+/// Lower end of [`ceylan_drag_coefficient`], a choice of this crate (C4 of `PLAN.md`).
+pub const CEYLAN_RE_MIN: f64 = 0.1;
+/// Upper end of [`ceylan_drag_coefficient`], a choice of this crate (C4 of `PLAN.md`).
+pub const CEYLAN_RE_MAX: f64 = 1e6;
+
 /// The drag coefficient of a sphere by the fit of Clift and Gauvin:
 /// `Cd = (24 / Re) * (1 + 0.152 * Re^0.677) + 0.417 / (1 + 5070 * Re^-0.94)`.
 ///
@@ -164,4 +171,77 @@ pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
         T::from_f64(0.411) * x.powf(T::from_f64(0.06)) / (T::ONE + x.powf(T::from_f64(8.0)));
     let fourth = re.powf(T::from_f64(0.8)) / T::from_f64(461_000.0);
     value(((s + second) + third) + fourth)
+}
+
+/// The drag coefficient of a sphere by the fit of Almedeij:
+/// `Cd = (1 / (1 / (p1 + p2) + 1 / p3) + p4)^0.1`, with
+/// `p1 = (24 / Re)^10 + (21 Re^-0.67)^10 + (4 Re^-0.33)^10 + 0.4^10`,
+/// `p2 = 1 / ((0.148 Re^0.11)^-10 + 0.5^-10)`, `p3 = (1.57e8 Re^-1.625)^10` and
+/// `p4 = 1 / ((6e-17 Re^2.63)^-10 + 0.2^-10)`.
+///
+/// `re` is the particle Reynolds number: finite, greater than 0 and at most
+/// [`ALMEDEIJ_RE_MAX`]. The plain form overflows in `f32` (`p3`), so with
+/// `m = max(24 / Re, 21 Re^-0.67, 4 Re^-0.33, 0.4)` each base is divided by `m` before the
+/// power 10: `Cd = m (1 / (1 / s1 + 1 / s3) + p4 / m^10)^0.1`, with `s1 = (p1 + p2) / m^10`
+/// and `s3 = p3 / m^10` (`1 / inf` is 0).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
+/// [`Error::OutOfRange`] `"re"` above [`ALMEDEIJ_RE_MAX`]; [`Error::NoValue`] when the
+/// result is not a finite value of the type.
+pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
+    check_reynolds(re, ALMEDEIJ_RE_MAX)?;
+    let ten = T::from_f64(10.0);
+    let a = T::from_f64(24.0) / re;
+    let b = T::from_f64(21.0) * re.powf(T::from_f64(-0.67));
+    let c = T::from_f64(4.0) * re.powf(T::from_f64(-0.33));
+    let d = T::from_f64(0.4);
+    let m = a.max(b).max(c).max(d);
+    let p1 = (a / m).powf(ten) + (b / m).powf(ten) + (c / m).powf(ten) + (d / m).powf(ten);
+    // `m^10` is infinite at a small `re` in `f32`: the two terms divided by it are then 0.
+    let scale = m.powf(ten);
+    let p2 = T::ONE
+        / ((T::from_f64(0.148) * re.powf(T::from_f64(0.11))).powf(-ten)
+            + T::from_f64(0.5).powf(-ten));
+    let s1 = p1 + p2 / scale;
+    let s3 = (T::from_f64(1.57e8) * re.powf(T::from_f64(-1.625)) / m).powf(ten);
+    let p4 = T::ONE
+        / ((T::from_f64(6e-17) * re.powf(T::from_f64(2.63))).powf(-ten)
+            + T::from_f64(0.2).powf(-ten));
+    let sum = T::ONE / (T::ONE / s1 + T::ONE / s3) + p4 / scale;
+    value(m * sum.powf(T::from_f64(0.1)))
+}
+
+/// The drag coefficient of a sphere by the complete correlation of Ceylan:
+/// `Cd = 1 - 0.5 exp(0.182) + 10.11 Re^(-2/3) exp(0.952 Re^(-1/4)) -
+/// 0.03859 Re^(-4/3) exp(1.30 Re^(-1/2)) + 0.037e-4 Re exp(-0.125e-4 Re) -
+/// 0.116e-10 Re^2 exp(-0.444e-5 Re)`.
+///
+/// `re` is the particle Reynolds number: finite, at least [`CEYLAN_RE_MIN`] and at most
+/// [`CEYLAN_RE_MAX`]. The terms are added from left to right.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
+/// [`Error::OutOfRange`] `"re"` below [`CEYLAN_RE_MIN`] or above [`CEYLAN_RE_MAX`];
+/// [`Error::NoValue`] when the result is not a finite value of the type.
+pub fn ceylan_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
+    check_reynolds(re, CEYLAN_RE_MAX)?;
+    if re < T::from_f64(CEYLAN_RE_MIN) {
+        return Err(Error::OutOfRange {
+            name: "re",
+            reason: "below the lower end of the stated range of the correlation",
+        });
+    }
+    let first = T::ONE - T::from_f64(0.5) * T::from_f64(0.182).exp();
+    let second = T::from_f64(10.11)
+        * re.powf(T::from_f64(-2.0 / 3.0))
+        * (T::from_f64(0.952) * re.powf(T::from_f64(-0.25))).exp();
+    let third = T::from_f64(0.03859)
+        * re.powf(T::from_f64(-4.0 / 3.0))
+        * (T::from_f64(1.30) * re.powf(T::from_f64(-0.5))).exp();
+    let fourth = T::from_f64(0.037e-4) * re * (T::from_f64(-0.125e-4) * re).exp();
+    let fifth = T::from_f64(0.116e-10) * re * re * (T::from_f64(-0.444e-5) * re).exp();
+    value((((first + second) - third) + fourth) - fifth)
 }
