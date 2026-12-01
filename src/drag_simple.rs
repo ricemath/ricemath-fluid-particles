@@ -179,7 +179,7 @@ pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
 /// `re` must be finite, greater than zero and at most [`ENGELUND_HANSEN_RE_MAX`].
 ///
 /// # Errors
-/// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
+/// [`Error::InvalidInput`] `"re"` outside the input domain;
 /// [`Error::OutOfRange`] `"re"` above [`ENGELUND_HANSEN_RE_MAX`];
 /// [`Error::NoValue`] for a nonfinite result.
 pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
@@ -192,7 +192,7 @@ pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// `re` must be finite, greater than zero and at most [`GRAF_RE_MAX`].
 ///
 /// # Errors
-/// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
+/// [`Error::InvalidInput`] `"re"` outside the input domain;
 /// [`Error::OutOfRange`] `"re"` above [`GRAF_RE_MAX`];
 /// [`Error::NoValue`] for a nonfinite result.
 pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
@@ -208,7 +208,7 @@ pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// `re` must be finite, greater than zero and at most [`MIKHAILOV_FREIRE_RE_MAX`].
 ///
 /// # Errors
-/// [`Error::InvalidInput`] `"re"` for nonfinite or nonpositive input;
+/// [`Error::InvalidInput`] `"re"` outside the input domain;
 /// [`Error::OutOfRange`] `"re"` above [`MIKHAILOV_FREIRE_RE_MAX`];
 /// [`Error::NoValue`] for a nonfinite result.
 pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
