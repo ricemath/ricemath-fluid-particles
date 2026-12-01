@@ -9,7 +9,9 @@ use ricemath_fluid_particles::{Error, Float};
 fn evaluate<T: Float>(name: &str, ar: T) -> Result<T, Error> {
     match name {
         "richardson_minimum_fluidization_reynolds" => richardson_minimum_fluidization_reynolds(ar),
-        "saxena_vogel_minimum_fluidization_reynolds" => saxena_vogel_minimum_fluidization_reynolds(ar),
+        "saxena_vogel_minimum_fluidization_reynolds" => {
+            saxena_vogel_minimum_fluidization_reynolds(ar)
+        }
         "babu_minimum_fluidization_reynolds" => babu_minimum_fluidization_reynolds(ar),
         "thonglimp_minimum_fluidization_reynolds" => thonglimp_minimum_fluidization_reynolds(ar),
         _ => unreachable!("unknown fixture function: {name}"),
@@ -33,7 +35,10 @@ fn replay<T: Float>(data: &str) {
         }
         if *error != "-" {
             assert_eq!(*error, "InvalidInput:ar");
-            assert!(matches!(actual, Err(Error::InvalidInput { name: "ar", .. })), "{line}");
+            assert!(
+                matches!(actual, Err(Error::InvalidInput { name: "ar", .. })),
+                "{line}"
+            );
             continue;
         }
         let oracle: f64 = oracle.parse().unwrap();
@@ -42,7 +47,10 @@ fn replay<T: Float>(data: &str) {
         if oracle == 0.0 {
             assert_eq!(actual, 0.0);
         } else {
-            assert!((actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(), "{line}: {actual}");
+            assert!(
+                (actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(),
+                "{line}: {actual}"
+            );
         }
         if *external != "-" {
             let external: f64 = external.parse().unwrap();
@@ -88,7 +96,10 @@ fn properties<T: Float>() {
         for ar in [T::MAX, T::MIN_POSITIVE] {
             assert!(evaluate(&name, ar).unwrap().is_finite());
         }
-        assert!(matches!(evaluate(&name, T::from_f64(f64::NEG_INFINITY)), Err(Error::InvalidInput { name: "ar", .. })));
+        assert!(matches!(
+            evaluate(&name, T::from_f64(f64::NEG_INFINITY)),
+            Err(Error::InvalidInput { name: "ar", .. })
+        ));
     }
 }
 
