@@ -1,45 +1,116 @@
-//! The transient settling of a sphere under Stokes drag: the relaxation time, and the
-//! velocity and the distance after a time.
+//! The transient settling of a sphere under Stokes drag.
 //!
-//! Status: planned. Row `STOKES-TRANSIENT-SETTLING` writes this module and its test file
-//! `tests/transient.rs`, and sets `status: implemented` in `spec/transient.yaml`. Nothing
-//! else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> Result<T, Error>
-//! pub fn stokes_transient_velocity<T: Float>(time: T, tau: T, v0: T, v_terminal: T) -> Result<T, Error>
-//! pub fn stokes_transient_distance<T: Float>(time: T, tau: T, v0: T, v_terminal: T) -> Result<T, Error>
-//! ```
-//!
-//! The model: `dv/dt = (v_terminal - v) / tau` with `v(0) = v0`, so
-//! `v(t) = v_terminal + (v0 - v_terminal) exp(-t / tau)` and the distance is the integral of
-//! `v` from 0 to `t`. It has no added mass and no history (Basset) force: say so in the docs.
-//! `tau = rho_particle d^2 / (18 mu)` is the relaxation time of Stokes drag.
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
-//! names.
-//!
-//! Inputs, in the order of the arguments: `diameter`, `rho_particle`, `mu`, `tau`: finite and
-//! greater than 0 (`crate::error::check_positive`); `time`: finite and at least 0
-//! (`check_non_negative`); `v0`, `v_terminal`: finite (`check_finite`). Each result goes
-//! through `crate::error::value`.
-//!
-//! Method (design point C7 of `PLAN.md`), `x = time / tau`, `p = -exp_m1(-x)` (that is
-//! `1 - exp(-x)`):
-//!
-//! ```text
-//! relaxation time: rho_particle * diameter * (diameter / mu) / 18
-//! velocity:        v0 * exp(-x) + v_terminal * p
-//! distance:        x < 0.5:  q = x - p by its series  x^2/2 - x^3/6 + x^4/24 - ...
-//!                            (term_2 = x * x / 2, term_k = -term_(k-1) * x / k; add terms
-//!                            until |term| <= EPSILON * |sum|, at most 40 terms);
-//!                            distance = tau * (v0 * p + v_terminal * q)
-//!                  x >= 0.5: distance = tau * v0 * p + v_terminal * (time - tau * p)
-//! ```
-//!
-//! The textbook form `v_terminal (t - tau (1 - exp(-t / tau)))` cancels for `t` small against
-//! `tau`: the fixture rows at `x = 1e-6` reject it. The series has only positive and negative
-//! terms that fall fast for `x < 0.5`.
+//! The model is `dv/dt = (v_terminal - v) / tau`, with `v(0) = v0`.
+//! It has no added mass and no history (Basset) force. Velocities and distances
+//! are signed, and all inputs must use consistent units.
+
+use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
+use crate::float::Float;
+
+/// The Stokes relaxation time of a sphere: `tau = rho_particle * diameter^2 / (18 * mu)`.
+///
+/// `diameter`, `rho_particle` and the dynamic viscosity `mu` must be finite and positive.
+/// The model has no added mass and no history (Basset) force.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument order,
+/// or [`Error::NoValue`] if the computation does not give a finite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::transient::stokes_relaxation_time;
+///
+/// assert_eq!(stokes_relaxation_time(2.0_f64, 9.0, 2.0), Ok(1.0));
+/// ```
+pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> Result<T, Error> {
+    check_positive("diameter", diameter)?;
+    check_positive("rho_particle", rho_particle)?;
+    check_positive("mu", mu)?;
+    value(rho_particle * diameter * (diameter / mu) / T::from_f64(18.0))
+}
+
+/// The signed velocity `v0 * exp(-time / tau) + v_terminal * (1 - exp(-time / tau))`.
+///
+/// `time` must be finite and nonnegative, `tau` finite and positive, and the initial
+/// velocity `v0` and terminal velocity `v_terminal` finite. The model has no added
+/// mass and no history (Basset) force. Uses `exp_m1` to retain small changes in velocity.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument order,
+/// or [`Error::NoValue`] if the computation does not give a finite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::transient::stokes_transient_velocity;
+///
+/// assert_eq!(stokes_transient_velocity(0.0_f64, 1.0, -0.5, 0.2), Ok(-0.5));
+/// ```
+pub fn stokes_transient_velocity<T: Float>(
+    time: T,
+    tau: T,
+    v0: T,
+    v_terminal: T,
+) -> Result<T, Error> {
+    check_non_negative("time", time)?;
+    check_positive("tau", tau)?;
+    check_finite("v0", v0)?;
+    check_finite("v_terminal", v_terminal)?;
+    let x = time / tau;
+    let p = -(-x).exp_m1();
+    value(v0 * (-x).exp() + v_terminal * p)
+}
+
+/// The signed distance `v_terminal * time + (v0 - v_terminal) * tau * (1 - exp(-time / tau))`.
+///
+/// `time` must be finite and nonnegative, `tau` finite and positive, and the initial
+/// velocity `v0` and terminal velocity `v_terminal` finite. The model has no added
+/// mass and no history (Basset) force.
+///
+/// With `x = time / tau` and `p = -exp_m1(-x)`, uses `tau * (v0 * p + v_terminal * q)`
+/// for `x < 0.5`. The series `q = x^2/2 - x^3/6 + ...` avoids cancellation in `x - p`;
+/// it stops when `abs(term) <= EPSILON * abs(sum)`, with at most 40 terms.
+/// For `x >= 0.5`, uses `tau * v0 * p + v_terminal * (time - tau * p)`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument order,
+/// or [`Error::NoValue`] if the computation does not give a finite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_particles::transient::stokes_transient_distance;
+///
+/// assert_eq!(stokes_transient_distance(0.0_f64, 1.0, 0.5, 0.2), Ok(0.0));
+/// ```
+pub fn stokes_transient_distance<T: Float>(
+    time: T,
+    tau: T,
+    v0: T,
+    v_terminal: T,
+) -> Result<T, Error> {
+    check_non_negative("time", time)?;
+    check_positive("tau", tau)?;
+    check_finite("v0", v0)?;
+    check_finite("v_terminal", v_terminal)?;
+    let x = time / tau;
+    let p = -(-x).exp_m1();
+    if x < T::HALF {
+        let mut term = x * x / T::TWO;
+        let mut q = term;
+        for k in 3..=41 {
+            term = -term * x / T::from_f64(f64::from(k));
+            q = q + term;
+            if term.abs() <= T::EPSILON * q.abs() {
+                break;
+            }
+        }
+        value(tau * (v0 * p + v_terminal * q))
+    } else {
+        value(tau * v0 * p + v_terminal * (time - tau * p))
+    }
+}
