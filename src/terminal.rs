@@ -27,31 +27,30 @@ const MAX_BISECTION_STEPS: u16 = 200;
 
 /// The terminal Reynolds number: the root of `Cd(Re) Re^2 = 4 Ar / 3`.
 ///
-/// `ar` is the Archimedes number (finite, at least 0) and `re_max` is the upper end of the
-/// range of `drag` (finite, greater than 0). `drag` gives the drag coefficient at a Reynolds
-/// number. An Archimedes number of 0 gives a Reynolds number of 0.
+/// # Usage
 ///
-/// The root is found as follows. `t = 4 Ar / 3` and `h(Re) = Cd(Re) Re^2`. The search starts
-/// at `hi = min(t / 24, re_max)` (the Stokes root; every drag law of this crate has
-/// `Cd >= 24 / Re`). If `h(hi)` is still below `t`, `hi` becomes `re_max`. `lo` is then halved
-/// from `hi / 2` until `h(lo) < t` (at most 2200 times). Bisection then runs for at most 200
-/// steps, `mid = lo + (hi - lo) / 2`, and stops when `mid` is not strictly inside the bracket.
-/// `h(mid) < t` moves `lo`, otherwise `hi`. The result is the end whose `|h - t|` is smaller,
-/// or `hi` on a tie.
+/// Use to solve a custom drag law from dimensionless `ar` (finite and >= 0);
+/// use [`terminal_velocity`] when physical properties and a speed are wanted.
+/// `re_max` is the finite, positive, dimensionless upper limit of `drag`.
+/// The closure maps positive particle Re to dimensionless Cd; use a law with
+/// `Cd >= 24 / Re` and increasing `Cd Re^2`, as in this crate's correlations.
+/// Zero Ar gives zero Re without evaluating `drag`; a root beyond `re_max` is rejected.
+/// Do not supply packed-bed Re or extrapolate a law by increasing its limit.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ar"` or `"re_max"` when an input is outside its domain;
-/// [`Error::OutOfRange`] `"ar"` when the root is above `re_max`; [`Error::NoValue`] when
-/// `4 Ar / 3` is not finite or the lower end of the bracket underflows to 0. An error returned
-/// by `drag` is returned unchanged.
+/// [`Error::InvalidInput`] for nonfinite or negative `ar`, or nonfinite/nonpositive `re_max`;
+/// [`Error::OutOfRange`] on `"ar"` when the root exceeds `re_max`;
+/// [`Error::NoValue`] if `4 Ar / 3` is nonfinite, the lower bracket underflows to zero,
+/// or no lower bracket is found within 2200 halvings. Errors from `drag` propagate unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::drag_basic::stokes_drag_coefficient;
+/// use ricemath_fluid_particles::terminal_reynolds_number;
+/// use ricemath_fluid_particles::stokes_drag_coefficient;
 /// // Stokes' law: Re = Ar / 18. Ar = 9 gives Re = 0.5.
-/// let re = ricemath_fluid_particles::terminal::terminal_reynolds_number(
+/// let re = terminal_reynolds_number(
 ///     9.0_f64,
 ///     1.0,
 ///     stokes_drag_coefficient::<f64>,
@@ -59,6 +58,11 @@ const MAX_BISECTION_STEPS: u16 = 200;
 /// .unwrap();
 /// assert_eq!(re, 0.5);
 /// ```
+///
+/// # See also
+///
+/// [`terminal_velocity`] converts the solution to speed; [`crate::archimedes_number`] computes Ar;
+/// [`crate::drag_coefficient`] supplies built-in laws.
 pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
     ar: T,
     re_max: T,
@@ -124,34 +128,41 @@ pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
 
 /// The terminal velocity with any drag law, `Re mu / (rho_fluid diameter)`.
 ///
-/// `diameter`, `rho_particle`, `rho_fluid`, `mu` and `g` are the inputs of
-/// [`crate::numbers::archimedes_number`] (each finite and greater than 0), checked in that
-/// order. `re_max` and `drag` are as in [`terminal_reynolds_number`]. The Reynolds number is
-/// the root of the force balance, and the velocity is `(Re / diameter) * (mu / rho_fluid)`.
-/// The result is a magnitude.
+/// # Usage
+///
+/// Use for terminal speed with a custom drag closure; use [`crate::settling_velocity`]
+/// for a built-in law or [`stokes_terminal_velocity`] for creeping flow.
+/// `diameter` (m), `rho_particle` and `rho_fluid` (kg/m^3), dynamic viscosity `mu` (Pa s),
+/// and acceleration `g` (m/s^2) are finite and > 0, in one consistent unit set.
+/// `re_max` is finite and > 0; it and `drag` follow [`terminal_reynolds_number`].
+/// The result is a magnitude (SI: m/s), zero for equal densities, even for a rising particle.
+/// Do not use kinematic viscosity or interpret the result as a signed velocity.
 ///
 /// # Errors
 ///
-/// The errors of [`crate::numbers::archimedes_number`] and of [`terminal_reynolds_number`],
-/// and [`Error::NoValue`] when the velocity is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive physical inputs or `re_max`;
+/// [`Error::OutOfRange`] on `"ar"` when terminal Re exceeds the law's limit;
+/// [`Error::NoValue`] for nonfinite Ar, force-balance target or speed, or an
+/// unrepresentable lower bracket or one not found within 2200 halvings.
+/// Errors from `drag` propagate unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::drag_basic::stokes_drag_coefficient;
-/// // These inputs give Ar = 18, so Stokes' law gives Re = 1 and v = 1.
-/// let v = ricemath_fluid_particles::terminal::terminal_velocity(
-///     0.5_f64,
-///     3.0,
-///     1.0,
-///     0.5,
-///     18.0,
-///     1.0,
-///     stokes_drag_coefficient::<f64>,
-/// )
-/// .unwrap();
-/// assert_eq!(v, 1.0);
+/// use ricemath_fluid_particles::terminal_velocity;
+/// use ricemath_fluid_particles::stokes_drag_coefficient;
+/// // SI units: a particle in a viscous liquid; the resulting Re is 0.25.
+/// let speed = terminal_velocity(
+///     1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0,
+///     1.0, stokes_drag_coefficient::<f64>,
+/// ).unwrap();
+/// assert_eq!(speed, 1.0 / 128.0);
 /// ```
+///
+/// # See also
+///
+/// [`terminal_reynolds_number`] returns dimensionless Re; [`crate::settling_velocity`] selects
+/// a built-in law; [`stokes_terminal_velocity`] uses a closed form for Re <= 1.
 pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
     diameter: T,
     rho_particle: T,
@@ -168,11 +179,14 @@ pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
 
 /// Stokes' terminal velocity `g diameter^2 |rho_particle - rho_fluid| / (18 mu)`.
 ///
-/// `diameter`, `rho_particle`, `rho_fluid`, `mu` and `g` are each finite and greater than 0,
-/// checked in that order. Computed as
-/// `g * diameter * (diameter / mu) * |rho_particle - rho_fluid| / 18`. The result is a
-/// magnitude. Stokes' law holds for a particle Reynolds number up to
-/// [`crate::drag_basic::STOKES_RE_MAX`].
+/// # Usage
+///
+/// Use for closed-form terminal speed in creeping flow; use [`crate::settling_velocity`]
+/// with another law when the resulting particle Reynolds number exceeds 1.
+/// `diameter` (m), `rho_particle` and `rho_fluid` (kg/m^3), dynamic viscosity `mu` (Pa s),
+/// and acceleration `g` (m/s^2) are finite and > 0, in one consistent unit set.
+/// The result is a magnitude (SI: m/s); equal densities give zero.
+/// Do not use kinematic viscosity or interpret the result as a signed velocity.
 ///
 /// # Errors
 ///
@@ -181,16 +195,21 @@ pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
 /// Reynolds number `rho_fluid v diameter / mu` is above [`crate::drag_basic::STOKES_RE_MAX`];
 /// [`Error::NoValue`] when the velocity is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // g = 18, diameter = 0.5, mu = 0.5 and |drho| = 2 give v = 1, and Re = 1.
-/// let v = ricemath_fluid_particles::terminal::stokes_terminal_velocity(
-///     0.5_f64, 3.0, 1.0, 0.5, 18.0,
-/// )
-/// .unwrap();
-/// assert_eq!(v, 1.0);
+/// use ricemath_fluid_particles::stokes_terminal_velocity;
+/// // SI units: a particle in a viscous liquid; the resulting Re is 0.25.
+/// let speed = stokes_terminal_velocity(
+///     1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0,
+/// ).unwrap();
+/// assert_eq!(speed, 1.0 / 128.0);
 /// ```
+///
+/// # See also
+///
+/// [`terminal_velocity`] accepts a custom law; [`crate::settling_velocity`] selects a built-in
+/// law; [`crate::stokes_transient_velocity`] gives speed before terminal conditions.
 pub fn stokes_terminal_velocity<T: Float>(
     diameter: T,
     rho_particle: T,
