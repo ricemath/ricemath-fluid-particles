@@ -57,14 +57,10 @@ def generate(date: str, *, single: bool) -> None:
         "\n".join(header + rows) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Require an explicit ISO date for reproducible generation."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     date = str(parser.parse_args().date)
     generate(date, single=False)
     generate(date, single=True)
 
-
-if __name__ == "__main__":
-    main()
