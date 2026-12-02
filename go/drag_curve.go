@@ -3,31 +3,22 @@ package fluidparticles
 // CliftGauvinDragCoefficient returns dimensionless Cd = (24/re)(1+0.152 re^0.677) + 0.417/(1+5070 re^-0.94), 0 < re <= 3e5. Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError above range, NoValueError on overflow.
 func CliftGauvinDragCoefficient[T Float](re T) (T, error) {
 	return checkedDrag(re, 3e5, func() T {
-		s := fromF64[T](24) / re
-		viscous := 1 + T(fromF64[T](0.152)*powf(re, fromF64[T](0.677)))
-		wake := fromF64[T](0.417) / (1 + T(fromF64[T](5070)*powf(re, fromF64[T](-0.94))))
-		return T(s*viscous) + wake
+		return T((fromF64[T](24)/re)*(1+T(fromF64[T](0.152)*powf(re, fromF64[T](0.677))))) + fromF64[T](0.417)/(1+T(fromF64[T](5070)*powf(re, fromF64[T](-0.94))))
 	})
 }
 
 // HaiderLevenspielDragCoefficient returns dimensionless Cd = (24/re)(1+0.1806 re^0.6459) + 0.4251 re/(re+6880.95), 0 < re <= 2.6e5. Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError above range, NoValueError on overflow.
 func HaiderLevenspielDragCoefficient[T Float](re T) (T, error) {
 	return checkedDrag(re, 2.6e5, func() T {
-		s := fromF64[T](24) / re
-		viscous := 1 + T(fromF64[T](0.1806)*powf(re, fromF64[T](0.6459)))
-		wake := fromF64[T](0.4251) * re / (re + fromF64[T](6880.95))
-		return T(s*viscous) + wake
+		return T((fromF64[T](24)/re)*(1+T(fromF64[T](0.1806)*powf(re, fromF64[T](0.6459))))) + fromF64[T](0.4251)*re/(re+fromF64[T](6880.95))
 	})
 }
 
 // MorrisonDragCoefficient returns dimensionless Cd = 24/re + 2.6a/(1+a^1.52) + 0.411x^0.06/(1+x^8) + re^0.8/461000, a=re/5, x=re/263000, 0 < re <= 1e6. Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError above range, NoValueError on overflow.
 func MorrisonDragCoefficient[T Float](re T) (T, error) {
 	return checkedDrag(re, 1e6, func() T {
-		s, a, x := fromF64[T](24)/re, re/fromF64[T](5), re/fromF64[T](263000)
-		second := fromF64[T](2.6) * a / (1 + powf(a, fromF64[T](1.52)))
-		third := fromF64[T](0.411) * powf(x, fromF64[T](0.06)) / (1 + powf(x, fromF64[T](8)))
-		fourth := powf(re, fromF64[T](0.8)) / fromF64[T](461000)
-		return ((s + second) + third) + fourth
+		a, x := re/fromF64[T](5), re/fromF64[T](263000)
+		return ((fromF64[T](24)/re + fromF64[T](2.6)*a/(1+powf(a, fromF64[T](1.52)))) + fromF64[T](0.411)*powf(x, fromF64[T](0.06))/(1+powf(x, fromF64[T](8)))) + powf(re, fromF64[T](0.8))/fromF64[T](461000)
 	})
 }
 
