@@ -121,9 +121,7 @@ func replay[T Float](t *testing.T, function string, f func(string, []T) (T, erro
 		name = "values_f32.tsv"
 	}
 	table, err := fixture.Read("../tests/fixtures/" + name)
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, !(err != nil), err)
 	s := replayState{last: make(map[string][2]float64)}
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != function {
@@ -160,9 +158,7 @@ func replayMore[T Float](t *testing.T) {
 		name = "drag_more_curve_f32.tsv"
 	}
 	data, err := os.ReadFile("../tests/data/" + name)
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, !(err != nil), err)
 	s := replayState{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {
@@ -198,9 +194,7 @@ type failureCapture struct{ message string }
 func (c *failureCapture) Errorf(f string, a ...any) { c.message = fmt.Sprintf(f, a...) }
 func TestReplayGuards(t *testing.T) {
 	table, err := fixture.Read("../tests/fixtures/values.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, !(err != nil), err)
 	s := replayState{last: make(map[string][2]float64)}
 	for _, row := range table.Rows {
 		if row[0] == "stokes_drag_coefficient" && row[table.Col("error")] == "-" {
@@ -210,12 +204,8 @@ func TestReplayGuards(t *testing.T) {
 	}
 	c := failureCapture{}
 	finish(&c, s.failures)
-	if !strings.HasPrefix(c.message, "failed rows") {
-		t.Fatal(c.message)
-	}
+	require(t, !(!strings.HasPrefix(c.message, "failed rows")), c.message)
 	f, top := seedDrag[float64]("oseen")
 	must(t, f, top)
-	if within(math.NaN(), 0) || !closeTo(1.0, 1+eps[float64](), 1) {
-		t.Fatal("helper bounds")
-	}
+	require(t, !(within(math.NaN(), 0) || !closeTo(1.0, 1+eps[float64](), 1)), "helper bounds")
 }
