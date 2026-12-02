@@ -9,10 +9,13 @@ import pytest
 import ricemath_fluid_particles as fp
 
 
-def test_invalid_law() -> None:
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize("name", ["drag_coefficient", "settling_velocity"])
+def test_invalid_law(suffix: str, name: str) -> None:
     """Given law 12, when dispatched, then the C error identifies law."""
     with pytest.raises(fp.InvalidInputError) as caught:
-        fp.drag_coefficient(12, 1.0, 0.5)
+        args = (0.5,) if name == "drag_coefficient" else (1e-4, 2650, 1000, 1e-3, 9.81)
+        getattr(fp, name + suffix)(12, 1.0, *args)
     assert (caught.value.status, caught.value.name) == (257, "law")
 
 
@@ -46,13 +49,10 @@ BITS = (
 
 
 @pytest.mark.parametrize(("name", "bits"), BITS)
-@pytest.mark.parametrize(
-    ("precision", "suffix", "fmt", "offset"), [("f64", "", "d", 0), ("f32", "_f32", "f", 2)]
-)
-def test_core_bits(
-    name: str, bits: str, precision: str, suffix: str, fmt: str, offset: int
-) -> None:
+@pytest.mark.parametrize("precision", ["f64", "f32"])
+def test_core_bits(name: str, bits: str, precision: str) -> None:
     """Given two Rust inputs per precision, when bound, then all 84 results match bits."""
+    suffix, fmt, offset = ("", "d", 0) if precision == "f64" else ("_f32", "f", 2)
     records = Path(os.environ["RICEMATH_FLUID_PARTICLES_RESULTS"]).read_text().splitlines()
     cases = [r.split("\t") for r in records if r.startswith(f"R\t{precision}\t{name}\t")]
     valid = [r for r in cases if r[5] == "0"][:2]
@@ -73,7 +73,10 @@ def test_examples() -> None:
     law = fp.DragLaw.SCHILLER_NAUMANN
     assert format(fp.settling_velocity(law, math.nan, *args), ".15g") == "0.00796963582293183"
     assert format(fp.stokes_terminal_velocity(*args), ".15g") == "0.0089925"
-    callback = lambda re: (24.0 / re) * (1.0 + 0.15 * re**0.687)
+
+    def callback(re: float) -> float:
+        return (24.0 / re) * (1.0 + 0.15 * re**0.687)
+
     assert format(fp.terminal_velocity(callback, *args, 1000.0), ".15g") == "0.00796963582293183"
     assert format(fp.ergun_pressure_gradient(0.005, 0.4, 0.1, 1000.0, 0.001), ".15g") == "10078.125"
     assert format(fp.settling_velocity_f32(law, math.nan, *args), ".6g") == "0.00796964"
