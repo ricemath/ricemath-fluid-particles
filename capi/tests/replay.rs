@@ -300,34 +300,20 @@ fn check_inputs<T: Replay>(
                 assert_eq!(names.get(index + offset), Some(&"sphericity"), "{function}");
                 assert!(code < 10, "{function}");
                 *values.get_mut(index).unwrap() = saved;
-                assert_eq!(
-                    value.bits(),
-                    reference(values, code).unwrap().bits(),
-                    "{function}"
-                );
+                let baseline = reference(values, code).unwrap();
+                assert_eq!(value.bits(), baseline.bits(), "{function}");
                 *values.get_mut(index).unwrap() = T::NAN;
             }
             Err(e) => {
                 let status = c::error_code(&e, names);
-                assert_eq!(
-                    c::rm_fluidparticles_error_kind(status),
-                    1,
-                    "{function}: {e}"
-                );
-                assert_eq!(
-                    (status >> 8) - 1,
-                    i32::try_from(index + offset).unwrap(),
-                    "{function}: {e}"
-                );
+                let kind = c::rm_fluidparticles_error_kind(status);
+                let position = i32::try_from(index + offset).unwrap();
+                assert_eq!(kind, 1, "{function}: {e}");
+                assert_eq!((status >> 8) - 1, position, "{function}: {e}");
             }
         }
-        verify(
-            values,
-            code,
-            false,
-            false,
-            expected.map_err(|e| c::fault_of(&e, names).detail()),
-        );
+        let expected = expected.map_err(|e| c::fault_of(&e, names).detail());
+        verify(values, code, false, false, expected);
         *values.get_mut(index).unwrap() = saved;
     }
     let pointer_fault = |field, position| {
@@ -342,34 +328,19 @@ fn check_inputs<T: Replay>(
         d.code = 5 + 256 * position;
         d
     };
-    verify(
-        values,
-        code,
-        false,
-        true,
-        Err(pointer_fault("out", i32::try_from(names.len()).unwrap())),
-    );
+    let null_output = pointer_fault("out", i32::try_from(names.len()).unwrap());
+    verify(values, code, false, true, Err(null_output));
     if names.first() == Some(&"drag") {
         verify(values, code, true, false, Err(pointer_fault("drag", 1)));
-        verify(
-            values,
-            code,
-            false,
-            false,
-            Ok(reference(values, code).unwrap()),
-        );
+        let baseline = reference(values, code).unwrap();
+        verify(values, code, false, false, Ok(baseline));
     }
     if names.first() == Some(&"law") {
         for invalid in [-1, 12] {
             let e = reference(values, invalid).unwrap_err();
             assert_eq!(c::error_code(&e, names), 257, "{function}");
-            verify(
-                values,
-                invalid,
-                false,
-                false,
-                Err(c::fault_of(&e, names).detail()),
-            );
+            let expected = c::fault_of(&e, names).detail();
+            verify(values, invalid, false, false, Err(expected));
         }
     }
     calls
