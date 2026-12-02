@@ -13,8 +13,8 @@ fn replay<T: Float>(data: &str) -> usize {
             let fields: Vec<&str> = line.split('\t').collect();
             let re = T::from_f64(fields[1].parse().unwrap_or(0.0));
             let kappa = T::from_f64(fields[2].parse().unwrap_or(0.0));
-            let got = if fields[3] == "x" {
-                let factor = factor(kappa).unwrap();
+            let got = if fields[3] == "X" {
+                let _factor = factor(kappa).unwrap();
                 let rho = T::from_f64(1000.0);
                 let mu = T::from_f64(1e-3);
                 let d = T::from_f64(0.01);
