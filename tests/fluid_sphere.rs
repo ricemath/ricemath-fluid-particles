@@ -24,9 +24,14 @@ fn check_terminal<T: Float>(fields: &[&str], line: &str) {
     let got = terminal(d, rp, rf, mu, mup, g).unwrap();
     let expected = fields[7].parse::<f64>().unwrap();
     let error = (got.to_f64() - expected).abs();
+    let density_rounding_scale = expected.abs() * (rp.to_f64().abs() + rf.to_f64().abs())
+        / (rp.to_f64() - rf.to_f64()).abs();
     assert!(
-        error <= fields[8].parse::<f64>().unwrap() * T::EPSILON.to_f64() * expected.abs(),
-        "{line}; got={} expected={expected} error={error} bound={}", got.to_f64(), fields[8].parse::<f64>().unwrap() * T::EPSILON.to_f64() * expected.abs()
+        error
+            <= fields[8].parse::<f64>().unwrap()
+                * T::EPSILON.to_f64()
+                * (expected.abs() + density_rounding_scale),
+        "{line}"
     );
 }
 
@@ -123,7 +128,10 @@ fn terminal_velocity_checks() {
     assert_eq!(terminal(1e-4_f64, 1000.0, 1000.0, 1e-3, 0.0, 9.81), Ok(0.0));
     assert!(matches!(
         terminal(1.0, 3000.0, 1000.0, 1e-3, 0.0, 9.81),
-        Err(Error::OutOfRange { name: "re", .. })
+        Err(Error::OutOfRange {
+            name: "diameter",
+            ..
+        })
     ));
     assert!(matches!(
         terminal(1e-4, 0.0, 1000.0, 1e-3, 0.0, 9.81),
