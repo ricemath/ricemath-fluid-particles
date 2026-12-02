@@ -12,9 +12,7 @@ import (
 func readGoDoc(t *testing.T, path string) string {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Clean(path))
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, err == nil, err)
 	return string(data)
 }
 
@@ -25,13 +23,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	source := readGoDoc(t, "example_test.go")
 	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindAllStringSubmatch(doc, -1)
 	var outputs []string
-	marked := regexp.MustCompile(`(?s)// docs:start
-(.*?)// docs:end\s*// Output:
-(.*?)
-}`).FindAllStringSubmatch(source, -1)
-	if len(marked) != 2 {
-		t.Fatalf("got %d marked examples, want 2", len(marked))
-	}
+	marked := regexp.MustCompile("(?s)// docs:start\n(.*?)// docs:end\\s*// Output:\n(.*?)\n}").FindAllStringSubmatch(source, -1)
+	require(t, len(marked) == 2, "want 2 marked examples", len(marked))
 	for i, match := range marked {
 		code := strings.TrimSpace(strings.ReplaceAll(match[1], "\n\t", "\n"))
 		output := strings.TrimPrefix(strings.ReplaceAll(strings.TrimSpace(match[2]), "\n\t// ", "\n"), "// ")
@@ -110,9 +103,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	for _, c := range append(numberFunctions[float64](), bedFunctions[float64]()...) {
 		ports[c.name] = true
 	}
-	if len(ports) != 62 {
-		t.Fatalf("got %d ports, want 62", len(ports))
-	}
+	require(t, len(ports) == 62, "want 62 ports", len(ports))
 	for rustName := range ports {
 		var goName strings.Builder
 		for _, word := range strings.Split(rustName, "_") {
