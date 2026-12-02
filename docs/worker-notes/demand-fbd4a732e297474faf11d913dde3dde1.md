@@ -8,3 +8,4 @@ Reviewing the generated wrapper surface and reducing line count to the 800-line 
 Consolidated precision replay tables and C dispatch to fit the code budget; fixed two lint findings without exceptions.
 Fixture agreement passed: equal bits f64 1414/1570 and f32 1528/1556; all errors and bounds match. Recorded the required one-iteration benchmarks and cgo build guidance.
 Full gate is running with a writable lint cache; added a C version/status contract check while the gate builds Rust targets.
+Focused golangci-lint passes with zero issues. Reviewed all callback lifetimes and explicit Go-to-C law mapping; full gate remains in the Rust test build.
