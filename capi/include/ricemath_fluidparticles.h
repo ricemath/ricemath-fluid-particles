@@ -5,9 +5,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 success; otherwise kind = code & 255, plus 256 * (position + 1)
- * for the named argument (zero-based). Kinds: 0 ok, 1 invalid_input, 2 out_of_range,
- * 3 no_value, 4 no_convergence, 5 null_pointer, 6 panic, 7 unknown_error.
+/* Status: 0 success; else kind = code & 255 plus 256 * (position + 1), zero-based.
+ * Kinds: 0 ok, 1 invalid_input, 2 out_of_range, 3 no_value, 4 no_convergence,
+ * 5 null_pointer, 6 panic, 7 unknown_error.
  * SI: m, kg/m^3, Pa s, m/s^2, m/s, s, Pa/m; other quantities dimensionless.
  * Status 0 writes *out; other statuses leave *out unchanged. Null out/drag: kind 5
  * with the pointer position. Null detail is allowed, never a null pointer error.
