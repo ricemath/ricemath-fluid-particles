@@ -1,0 +1,138 @@
+"""Generate settling-number data from independent mpmath and numpy definitions."""
+import argparse
+import pathlib
+import platform
+from importlib import import_module
+
+import numpy as np
+
+mp = import_module("mpmath")
+scipy = import_module("scipy")
+NAMES = ["dimensionless_diameter", "dimensionless_velocity", "stokes_number",
+         "ferguson_church_dimensionless_velocity"]
+PARAMS = [["diameter", "rho_particle", "rho_fluid", "mu", "g"],
+          ["velocity", "rho_particle", "rho_fluid", "mu", "g"],
+          ["velocity", "diameter", "rho_particle", "mu", "length"],
+          ["d_star", "c1", "c2"]]
+
+
+def formula(index: int, a: list, power: object, root: object) -> object:
+    """Textbook definitions; power/root come from independent numerical libraries."""
+    u, b, c, d, e = a
+    if index == 0:
+        return u * power(e * c * abs(b - c) / d**2, 1 / mp.mpf(3) if root is mp.sqrt else 1 / 3)
+    if index == 1:
+        return abs(u) * power(c**2 / (e * d * abs(b - c)),
+                              1 / mp.mpf(3) if root is mp.sqrt else 1 / 3)
+    if index == 2:
+        return c * b**2 * abs(u) / (18 * d * e)
+    return u**2 / (b + root(mp.mpf("0.75") * c * u**3 if root is mp.sqrt else 0.75 * c * u**3))
+
+
+def scaled(dt: type, numerator: list, denominator: list, degree: int) -> np.floating:
+    """Binary-scaled float mirror; no call to the Rust implementation."""
+    mantissa, exponent = dt(1), 0
+    for factors, sign in ((numerator, 1), (denominator, -1)):
+        for factor in factors:
+            if factor == 0:
+                return dt(0)
+            while factor < dt(1):
+                factor *= dt(2)
+                exponent -= sign
+            while factor >= dt(2):
+                factor *= dt(0.5)
+                exponent += sign
+            mantissa = mantissa * factor if sign == 1 else mantissa / factor
+    mantissa *= dt(2) ** dt(exponent % degree)
+    mantissa = mantissa ** (dt(1) / dt(degree))
+    return np.ldexp(mantissa, exponent // degree)
+
+
+def mirror(index: int, dt: type, a: list) -> np.floating:
+    """Target-rounded arithmetic used only to choose the per-row bound."""
+    u, b, c, d, e = a
+    if index == 0:
+        return scaled(dt, [u, u, u, e, c, abs(b - c)], [d, d], 3)
+    if index == 1:
+        return scaled(dt, [abs(u)] * 3 + [c, c], [e, d, abs(b - c)], 3)
+    if index == 2:
+        return scaled(dt, [c, b, b, abs(u)], [dt(18), d, e], 1)
+    if u == 0:
+        return dt(0)
+    viscous = scaled(dt, [u, u], [b], 1)
+    inertial = scaled(dt, [u], [dt(0.75), c], 2)
+    return min(viscous, inertial) / (dt(1) + min(viscous, inertial) / max(viscous, inertial))
+
+
+def cases(index: int) -> list:
+    """Water/air with sand/steel, signed speeds, zero and invalid inputs."""
+    rows = []
+    for rp, rf, mu in [(2650, 1000, 1e-3), (7800, 1000, 1e-3),
+                       (2650, 1.2, 1.8e-5), (7800, 1.2, 1.8e-5)]:
+        for size in [1e-7, 1e-5, 1e-3, 0.1]:
+            rows.append([size, rp, rf, mu, 9.81] if index < 2 else
+                        [-0.1, size, rp, mu, 0.01])
+    if index == 3:
+        rows = [[ds, 18, c2, 1, 1] for ds in [0, 1e-3, 1, 100, 1e4]
+                for c2 in [0.4, 1, 1.2]]
+    base = rows[-1]
+    for j in range(len(PARAMS[index])):
+        for bad in [np.nan, np.inf, -1, 0]:
+            row = base.copy()
+            row[j] = bad
+            rows.append(row)
+    if index < 2:
+        rows.append([0.1, 1000, 1000, 1e-3, 9.81])
+        rows.append([1e-20, 2650, 1000, 1e-30, 9.81])
+    return rows
+
+
+def generate(dt: type) -> str:
+    """Round inputs first; compute O/X and a power-of-two bound without Rust."""
+    rows = []
+    for index, name in enumerate(NAMES):
+        for raw in cases(index):
+            a = [dt(v) for v in raw]
+            error, o, factor, x = "-", "-", "-", "-"
+            for j, param in enumerate(PARAMS[index]):
+                v = a[j]
+                signed = index in (1, 2) and j == 0
+                zero_ok = signed or (index == 3 and j == 0)
+                if not np.isfinite(v) or (not signed and (v < 0 or (v == 0 and not zero_ok))):
+                    error = param
+                    break
+            if error == "-" and index == 1 and a[1] == a[2]:
+                error = "NoValue"
+            if error == "-":
+                exact = formula(index, [mp.mpf(float(v)) for v in a], mp.power, mp.sqrt)
+                x = repr(float(formula(index, [np.float64(v) for v in a], np.power, np.sqrt)))
+                assert abs(mp.mpf(x) - exact) <= mp.mpf("1e-6") * abs(exact)
+                if exact > float(np.finfo(dt).max):
+                    error = "NoValue"
+                else:
+                    measured = mirror(index, dt, a)
+                    assert np.isfinite(measured)
+                    units = abs(mp.mpf(float(measured)) - exact) / (
+                        mp.mpf(float(np.finfo(dt).eps)) * abs(exact)) if exact else 0
+                    k = 16
+                    while k < 4 * units:
+                        k *= 2
+                    o, factor = mp.nstr(exact, 64), str(k)
+            rows.append("\t".join([name, *(repr(float(v)) for v in a), error, o, factor, x]))
+    return "\n".join(rows) + "\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    header = (f"# gen_settling_numbers.py v1; Python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+              f"date {args.date}; precision 60 digits\n"
+              "# |y-o| <= k eps |o|; k = power of 2 >= 4x numpy mirror error in eps, >= 16\n"
+              "# X: numpy float64 definitions; |x-o| <= 1e-6 |o|; target-rounded inputs\n"
+              "# function\ta1\ta2\ta3\ta4\ta5\terror\to\tk\tx\n")
+    output = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+    with mp.workdps(60), np.errstate(over="ignore", invalid="ignore"):
+        for dt, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+            (output / f"settling_numbers{suffix}.tsv").write_text(header + generate(dt), encoding="utf-8")
