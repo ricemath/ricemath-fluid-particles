@@ -5,3 +5,4 @@ Keep fixtures and production code unchanged in the final result; record counts a
 Read the fixture reader, terminal/law variants, C signatures, and gate; designing a shared precision dispatch table with independent fixture-status checks and dirty-detail comparisons.
 - 2026-12-02T11:12:57Z launcher: no commit for 60 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-a48d9d9fa4a647a1bdfec9899b7284a1.md.
 Wrote the replay test with all 36 functions in a shared dispatch table, callback error tracking, core/detail/marker comparisons, and fixture coverage counts; running the focused test before mutation verification.
+Focused tests passed: f64 2162 rows/592 errors (0.0499 s), f32 2160 rows/604 errors (0.0378 s), both with zero callback-origin errors; checking clippy and strengthening zero-detail float-bit checks.
