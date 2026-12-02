@@ -72,12 +72,9 @@ def load() -> ct.CDLL:
     fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     override = os.environ.get("RICEMATH_FLUID_PARTICLES_LIB")
     try:
-        library = ct.CDLL(override if override is not None else str(fallback))
+        library = ct.CDLL(override or str(fallback))
     except OSError as error:
-        message = (
-            f"Cannot load RICEMATH_FLUID_PARTICLES_LIB={override!r}; "
-            f"repository release library: {fallback}: {error}"
-        )
+        message = f"RICEMATH_FLUID_PARTICLES_LIB={override!r}; fallback={fallback}: {error}"
         raise LibraryNotFoundError(message) from error
     for name, parameters in PROTOTYPES.items():
         for suffix, scalar, callback in (

@@ -21,9 +21,8 @@ def test_surface() -> None:
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
             names.add(node.name)
-            assert list(inspect.signature(getattr(fp, node.name)).parameters) == [
-                arg.arg for arg in node.args.args
-            ]
+            actual = list(inspect.signature(getattr(fp, node.name)).parameters)
+            assert actual == [arg.arg for arg in node.args.args]
         elif isinstance(node, ast.ImportFrom):
             names.update(alias.asname or alias.name for alias in node.names)
         elif isinstance(node, ast.AnnAssign):
