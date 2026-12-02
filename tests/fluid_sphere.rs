@@ -36,8 +36,8 @@ fn replay<T: Float>(data: &str) -> usize {
 /// Given each generated precision file, when replayed, then all oracle, X and error rows pass.
 #[test]
 fn replay_rows() {
-    assert_eq!(replay::<f64>(include_str!("data/fluid_sphere.tsv")), 59);
-    assert_eq!(replay::<f32>(include_str!("data/fluid_sphere_f32.tsv")), 59);
+    assert_eq!(replay::<f64>(include_str!("data/fluid_sphere.tsv")), 62);
+    assert_eq!(replay::<f32>(include_str!("data/fluid_sphere_f32.tsv")), 62);
 }
 
 /// Given valid viscosity ratios, when the factor is evaluated, then its range and limits hold.
