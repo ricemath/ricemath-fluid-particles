@@ -116,6 +116,6 @@ func TestTerminalReynoldsNumberBracketAndCallbackFailures(t *testing.T) {
 			}
 			return 24 / re, nil
 		})
-		require(t, err == sentinel && calls == failAt, failAt, calls, err)
+		require(t, errors.Is(err, sentinel) && calls == failAt, failAt, calls, err)
 	}
 }

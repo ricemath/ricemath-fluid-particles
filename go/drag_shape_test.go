@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -27,10 +28,9 @@ func shapeExtraReplay[T Float](t *testing.T, name string) {
 		suffix = "_f32"
 	}
 	path := "../tests/data/" + name + suffix + ".tsv"
-	file, err := os.Open(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	require(t, err == nil, err)
-	defer file.Close()
-	scanner := bufio.NewScanner(file)
+	scanner := bufio.NewScanner(strings.NewReader(string(data)))
 	count := 0
 	for scanner.Scan() {
 		line := scanner.Text()
