@@ -11,6 +11,9 @@ use crate::{Error, Float, drag_basic, drag_curve, drag_shape, drag_simple};
 /// area. It must be finite, at most 1 and at least the minimum of the chosen correlation.
 /// Construction does not validate inputs; [`drag_coefficient`] checks them on evaluation.
 ///
+/// Ceylan is excluded: its minimum Re is 0.1, while the settling solver bracket
+/// evaluates drag below that limit.
+///
 /// # Example
 ///
 /// ```
@@ -40,6 +43,28 @@ pub enum DragLaw<T> {
     SwameeOjha,
     /// Rouse sphere correlation.
     Rouse,
+    /// Engelund-Hansen sphere correlation.
+    EngelundHansen,
+    /// Graf sphere correlation.
+    Graf,
+    /// Mikhailov-Freire sphere correlation.
+    MikhailovFreire,
+    /// Almedeij sphere correlation.
+    Almedeij,
+    /// Holzer-Sommerfeld non-spherical correlation.
+    HolzerSommerfeld {
+        /// Equal-volume sphere surface over particle surface, in `(0, 1]`.
+        sphericity: T,
+        /// Equal-volume sphere cross section over projected area, in `(0, 1]`.
+        crosswise_sphericity: T,
+    },
+    /// Tran-Cong non-spherical correlation.
+    TranCong {
+        /// Area diameter over equal-volume diameter, finite and positive.
+        diameter_ratio: T,
+        /// Circularity, finite and in `(0, 1]`.
+        circularity: T,
+    },
     /// Haider-Levenspiel non-spherical correlation.
     HaiderLevenspielShape {
         /// Surface-area ratio of the equal-volume sphere to the particle.
@@ -77,6 +102,12 @@ impl<T: Float> DragLaw<T> {
     #[must_use]
     pub fn re_max(self) -> T {
         T::from_f64(match self {
+            Self::EngelundHansen => drag_simple::ENGELUND_HANSEN_RE_MAX,
+            Self::Graf => drag_simple::GRAF_RE_MAX,
+            Self::MikhailovFreire => drag_simple::MIKHAILOV_FREIRE_RE_MAX,
+            Self::Almedeij => drag_curve::ALMEDEIJ_RE_MAX,
+            Self::HolzerSommerfeld { .. } => drag_shape::HOLZER_SOMMERFELD_RE_MAX,
+            Self::TranCong { .. } => drag_shape::TRAN_CONG_RE_MAX,
             Self::Stokes => drag_basic::STOKES_RE_MAX,
             Self::Oseen => drag_basic::OSEEN_RE_MAX,
             Self::SchillerNaumann => drag_basic::SCHILLER_NAUMANN_RE_MAX,
@@ -124,6 +155,18 @@ impl<T: Float> DragLaw<T> {
 /// [`crate::stokes_drag_coefficient`] evaluates one law directly.
 pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error> {
     match law {
+        DragLaw::EngelundHansen => drag_simple::engelund_hansen_drag_coefficient(re),
+        DragLaw::Graf => drag_simple::graf_drag_coefficient(re),
+        DragLaw::MikhailovFreire => drag_simple::mikhailov_freire_drag_coefficient(re),
+        DragLaw::Almedeij => drag_curve::almedeij_drag_coefficient(re),
+        DragLaw::HolzerSommerfeld {
+            sphericity,
+            crosswise_sphericity,
+        } => drag_shape::holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphericity),
+        DragLaw::TranCong {
+            diameter_ratio,
+            circularity,
+        } => drag_shape::tran_cong_drag_coefficient(re, diameter_ratio, circularity),
         DragLaw::Stokes => drag_basic::stokes_drag_coefficient(re),
         DragLaw::Oseen => drag_basic::oseen_drag_coefficient(re),
         DragLaw::SchillerNaumann => drag_basic::schiller_naumann_drag_coefficient(re),
