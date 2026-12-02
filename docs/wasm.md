@@ -8,7 +8,7 @@ The `wasm/` crate exposes the 36 C library functions through numbered calls in f
 |---|---|---|
 | 1 | Crate wasm/: call exports for the 36 functions of the C library | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -172,3 +172,24 @@ console.log(m.f64.stokesDragCoefficient(0.5)); // 48
 console.log(m.f64.settlingVelocity(LAW.SCHILLER_NAUMANN, 1,
   1e-4, 2650, 1000, 1e-3, 9.81)); // m/s
 ```
+
+## Tests and proof of equal bits
+
+After the C library steps, `tools/gate.sh` builds the release module for
+`wasm32-unknown-unknown` and runs the Node checks. It prints a `SKIPPED:` line
+when Node or that Rust target is unavailable.
+
+`wasm/examples/fixture_results.rs` reads the generated fixture pair by column
+name and checks the native dispatcher against direct core calls and fixture
+error kinds and fields. `wasm/tests/check-types.mjs` compares JavaScript exports,
+value declarations, both precision objects and package metadata.
+`wasm/tests/replay.mjs` requires an import-free module and replays the native
+results through its raw exports, comparing statuses, result counts, result bits
+and error fields. It also checks named wrappers against `call` and raw exports,
+the Stokes result and error, and the root package version.
+
+Native output has tab-separated columns `R`, precision, function, file:line,
+comma-separated 16-digit f64 argument bits, status, result bits (or `-`), and
+field (or `-`). Its final line is `END 4322`: 2162 f64 rows and 2160 f32 rows.
+Successful checks print `types check: 4 exports, 6 declarations, 37 members match`
+and `wasm replay: 4322 fixture rows with equal bits (f64 2162, f32 2160), 27 wrapper checks`.
