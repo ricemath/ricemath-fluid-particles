@@ -171,7 +171,6 @@ func replay1[T Float, F replayFunc[T]](t *testing.T, name string, f F) report {
 type replayFunc[T Float] interface {
 	func(T) (T, error) | func(T, T) (T, error) | func(T, T, T) (T, error) | func(T, T, T, T) (T, error) | func(T, T, T, T, T) (T, error)
 }
-
 type failureCapture struct{ message string }
 
 func (c *failureCapture) Errorf(f string, a ...any) { c.message = fmt.Sprintf(f, a...) }
