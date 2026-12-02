@@ -1,3 +1,206 @@
+//! Plain C ABI over the particle functions. One instance is for one thread.
+//! A Rust panic is a WebAssembly trap. See docs/wasm.md for memory ownership.
+use core::ffi::{CStr, c_char, c_void};
+use core::cell::RefCell;
+use ricemath_fluid_particles::{self as core_api, Float};
+use ricemath_fluid_particles_capi::{self as c, RmFluidparticlesErrorDetail as Detail};
+
+/// A malformed numbered call.
+pub const RM_FLUIDPARTICLES_WASM_BAD_CALL: i32 = 100;
+/// Failure of argument decoding or of the C function.
+#[derive(Debug)]
+pub enum Fault {
+    /// Unknown function, wrong count, or invalid law code.
+    BadCall(&'static str),
+    /// The C library's complete error detail.
+    C(Detail),
+}
+fn detail(code: i32) -> Detail {
+    Detail { code, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+        found_value: 0.0, field: [0; 32], reason: [0; 128] }
+}
+fn law_code(value: f64) -> Result<i32, Fault> {
+    (0..=11).find(|code| f64::from(*code) == value).ok_or(Fault::BadCall("law must be a whole number from 0 to 11"))
+}
+macro_rules! trampoline {
+    ($name:ident, $ty:ty, $drag:ident) => {
+        unsafe extern "C" fn $name(re: $ty, ctx: *mut c_void) -> $ty {
+            // SAFETY: dispatch supplies a live, aligned (law, sphericity) until the C call returns.
+            let (law, shape) = unsafe { *ctx.cast::<(i32, $ty)>() };
+            let mut out = <$ty>::NAN;
+            let mut detail = detail(0);
+            // SAFETY: output and detail are separate live storage; ctx remains untouched.
+            let status = unsafe { c::$drag(law, shape, re, &raw mut out, &raw mut detail) };
+            if status == 0 { out } else { <$ty>::NAN }
+        }
+    };
+}
+trampoline!(drag64, f64, rm_fluidparticles_drag_coefficient);
+trampoline!(drag32, f32, rm_fluidparticles_drag_coefficient_f32);
+macro_rules! invoke {
+    (scalar, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
+        let [$($arg),+] = $args else { return Err(Fault::BadCall("wrong argument count")); };
+        // SAFETY: output and detail are separate live, aligned, exclusive locals.
+        unsafe { c::$c($(<$ty>::from_f64(*$arg),)+ &raw mut $out, &raw mut $detail) }
+    }};
+    (law, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
+        let [law, shape, $($arg),+] = $args else { return Err(Fault::BadCall("wrong argument count")); };
+        let law = law_code(*law)?;
+        // SAFETY: output and detail are separate live, aligned, exclusive locals.
+        unsafe { c::$c(law, <$ty>::from_f64(*shape), $(<$ty>::from_f64(*$arg),)+ &raw mut $out, &raw mut $detail) }
+    }};
+    (callback, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
+        let [law, shape, $($arg,)+ re_max] = $args else { return Err(Fault::BadCall("wrong argument count")); };
+        let mut context = (law_code(*law)?, <$ty>::from_f64(*shape));
+        // SAFETY: the callback uses only this live context; output and detail are separate locals.
+        unsafe { c::$c(Some($callback), (&raw mut context).cast(), $(<$ty>::from_f64(*$arg),)+ <$ty>::from_f64(*re_max), &raw mut $out, &raw mut $detail) }
+    }};
+}
+#[cfg(test)]
+macro_rules! expected {
+    (scalar, $core:path, $args:ident, ($($arg:ident),+)) => {{
+        let mut it = $args.iter().copied().map(T::from_f64); $(let $arg = it.next().unwrap();)+ $core($($arg),+)
+    }};
+    (law, $core:path, $args:ident, ($($arg:ident),+)) => {{
+        let mut it = $args.iter().copied(); let code = law_code(it.next().unwrap()).unwrap();
+        let law = c::law_of(code, T::from_f64(it.next().unwrap()))?;
+        $(let $arg = T::from_f64(it.next().unwrap());)+ $core(law, $($arg),+)
+    }};
+    (callback, $core:path, $args:ident, ($($arg:ident),+)) => {{
+        let mut it = $args.iter().copied(); let code = law_code(it.next().unwrap()).unwrap();
+        let law = c::law_of(code, T::from_f64(it.next().unwrap()))?;
+        $(let $arg = T::from_f64(it.next().unwrap());)+
+        $core($($arg,)+ T::from_f64(it.next().unwrap()), |re| core_api::law::drag_coefficient(law, re))
+    }};
+}
+macro_rules! dispatch {
+    ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
+        /// Function names in numbered call order, as static NUL-terminated strings.
+        pub const FUNCTION_NAMES: [&CStr; 36] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
+        dispatch!(@one dispatch64, f64, drag64; $($mode $name, $c64, ($($arg),+);)+);
+        dispatch!(@one dispatch32, f32, drag32; $($mode $name, $c32, ($($arg),+);)+);
+        #[cfg(test)]
+        fn reference<T: Float>(function: u32, args: &[f64]) -> Result<T, core_api::Error> {
+            match FUNCTION_NAMES.get(usize::try_from(function).unwrap()).unwrap().to_str().unwrap() {
+                $(stringify!($name) => expected!($mode, $core, args, ($($arg),+)),)+
+                _ => panic!("unknown function"),
+            }
+        }
+    };
+    (@one $dispatch:ident, $ty:ty, $callback:ident; $($mode:ident $name:ident, $c:ident, ($($arg:ident),+);)+) => {
+        fn $dispatch(function: u32, args: &[f64]) -> Result<f64, Fault> {
+            let name = usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).ok_or(Fault::BadCall("unknown function number"))?;
+            let mut out = <$ty>::NAN; let mut detail = detail(0);
+            let status = match name.to_bytes() {
+                $(s if s == stringify!($name).as_bytes() => invoke!($mode, $ty, $c, $callback, args, out, detail, ($($arg),+)),)+
+                _ => return Err(Fault::BadCall("unknown function number")),
+            };
+            if status == 0 { Ok(out.to_f64()) } else { Err(Fault::C(detail)) }
+        }
+    };
+}
+#[rustfmt::skip]
+dispatch! {
+    scalar particle_reynolds_number, core_api::numbers::particle_reynolds_number, rm_fluidparticles_particle_reynolds_number, rm_fluidparticles_particle_reynolds_number_f32, (velocity, diameter, rho_fluid, mu);
+    scalar packed_bed_reynolds_number, core_api::numbers::packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number_f32, (velocity, diameter, rho_fluid, mu, voidage);
+    scalar archimedes_number, core_api::numbers::archimedes_number, rm_fluidparticles_archimedes_number, rm_fluidparticles_archimedes_number_f32, (diameter, rho_particle, rho_fluid, mu, g);
+    scalar stokes_drag_coefficient, core_api::drag_basic::stokes_drag_coefficient, rm_fluidparticles_stokes_drag_coefficient, rm_fluidparticles_stokes_drag_coefficient_f32, (re);
+    scalar oseen_drag_coefficient, core_api::drag_basic::oseen_drag_coefficient, rm_fluidparticles_oseen_drag_coefficient, rm_fluidparticles_oseen_drag_coefficient_f32, (re);
+    scalar schiller_naumann_drag_coefficient, core_api::drag_basic::schiller_naumann_drag_coefficient, rm_fluidparticles_schiller_naumann_drag_coefficient, rm_fluidparticles_schiller_naumann_drag_coefficient_f32, (re);
+    scalar clift_gauvin_drag_coefficient, core_api::drag_curve::clift_gauvin_drag_coefficient, rm_fluidparticles_clift_gauvin_drag_coefficient, rm_fluidparticles_clift_gauvin_drag_coefficient_f32, (re);
+    scalar haider_levenspiel_drag_coefficient, core_api::drag_curve::haider_levenspiel_drag_coefficient, rm_fluidparticles_haider_levenspiel_drag_coefficient, rm_fluidparticles_haider_levenspiel_drag_coefficient_f32, (re);
+    scalar morrison_drag_coefficient, core_api::drag_curve::morrison_drag_coefficient, rm_fluidparticles_morrison_drag_coefficient, rm_fluidparticles_morrison_drag_coefficient_f32, (re);
+    scalar cheng_drag_coefficient, core_api::drag_simple::cheng_drag_coefficient, rm_fluidparticles_cheng_drag_coefficient, rm_fluidparticles_cheng_drag_coefficient_f32, (re);
+    scalar khan_richardson_drag_coefficient, core_api::drag_simple::khan_richardson_drag_coefficient, rm_fluidparticles_khan_richardson_drag_coefficient, rm_fluidparticles_khan_richardson_drag_coefficient_f32, (re);
+    scalar swamee_ojha_drag_coefficient, core_api::drag_simple::swamee_ojha_drag_coefficient, rm_fluidparticles_swamee_ojha_drag_coefficient, rm_fluidparticles_swamee_ojha_drag_coefficient_f32, (re);
+    scalar rouse_drag_coefficient, core_api::drag_simple::rouse_drag_coefficient, rm_fluidparticles_rouse_drag_coefficient, rm_fluidparticles_rouse_drag_coefficient_f32, (re);
+    scalar haider_levenspiel_shape_drag_coefficient, core_api::drag_shape::haider_levenspiel_shape_drag_coefficient, rm_fluidparticles_haider_levenspiel_shape_drag_coefficient, rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32, (re, sphericity);
+    scalar ganser_drag_coefficient, core_api::drag_shape::ganser_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient_f32, (re, sphericity);
+    scalar ergun_minimum_fluidization_reynolds, core_api::fluidization::ergun_minimum_fluidization_reynolds, rm_fluidparticles_ergun_minimum_fluidization_reynolds, rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32, (ar, voidage, sphericity);
+    scalar wen_yu_minimum_fluidization_reynolds, core_api::fluidization::wen_yu_minimum_fluidization_reynolds, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32, (ar);
+    scalar chitester_minimum_fluidization_reynolds, core_api::fluidization::chitester_minimum_fluidization_reynolds, rm_fluidparticles_chitester_minimum_fluidization_reynolds, rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32, (ar);
+    scalar grace_minimum_fluidization_reynolds, core_api::fluidization::grace_minimum_fluidization_reynolds, rm_fluidparticles_grace_minimum_fluidization_reynolds, rm_fluidparticles_grace_minimum_fluidization_reynolds_f32, (ar);
+    scalar richardson_zaki_exponent, core_api::hindered::richardson_zaki_exponent, rm_fluidparticles_richardson_zaki_exponent, rm_fluidparticles_richardson_zaki_exponent_f32, (re, wall_ratio);
+    scalar garside_al_dibouni_exponent, core_api::hindered::garside_al_dibouni_exponent, rm_fluidparticles_garside_al_dibouni_exponent, rm_fluidparticles_garside_al_dibouni_exponent_f32, (re);
+    scalar rowe_exponent, core_api::hindered::rowe_exponent, rm_fluidparticles_rowe_exponent, rm_fluidparticles_rowe_exponent_f32, (re);
+    scalar hindered_settling_velocity, core_api::hindered::hindered_settling_velocity, rm_fluidparticles_hindered_settling_velocity, rm_fluidparticles_hindered_settling_velocity_f32, (v_terminal, voidage, n);
+    scalar expanded_bed_voidage, core_api::hindered::expanded_bed_voidage, rm_fluidparticles_expanded_bed_voidage, rm_fluidparticles_expanded_bed_voidage_f32, (velocity, v_terminal, n);
+    scalar ergun_pressure_gradient, core_api::packed_bed::ergun_pressure_gradient, rm_fluidparticles_ergun_pressure_gradient, rm_fluidparticles_ergun_pressure_gradient_f32, (diameter, voidage, velocity, rho_fluid, mu);
+    scalar kta_pressure_gradient, core_api::packed_bed::kta_pressure_gradient, rm_fluidparticles_kta_pressure_gradient, rm_fluidparticles_kta_pressure_gradient_f32, (diameter, voidage, velocity, rho_fluid, mu);
+    scalar kozeny_carman_pressure_gradient, core_api::packed_bed::kozeny_carman_pressure_gradient, rm_fluidparticles_kozeny_carman_pressure_gradient, rm_fluidparticles_kozeny_carman_pressure_gradient_f32, (diameter, voidage, velocity, rho_fluid, mu);
+    scalar ergun_superficial_velocity, core_api::packed_bed::ergun_superficial_velocity, rm_fluidparticles_ergun_superficial_velocity, rm_fluidparticles_ergun_superficial_velocity_f32, (diameter, voidage, gradient, rho_fluid, mu);
+    scalar stokes_relaxation_time, core_api::transient::stokes_relaxation_time, rm_fluidparticles_stokes_relaxation_time, rm_fluidparticles_stokes_relaxation_time_f32, (diameter, rho_particle, mu);
+    scalar stokes_transient_velocity, core_api::transient::stokes_transient_velocity, rm_fluidparticles_stokes_transient_velocity, rm_fluidparticles_stokes_transient_velocity_f32, (time, tau, v0, v_terminal);
+    scalar stokes_transient_distance, core_api::transient::stokes_transient_distance, rm_fluidparticles_stokes_transient_distance, rm_fluidparticles_stokes_transient_distance_f32, (time, tau, v0, v_terminal);
+    scalar stokes_terminal_velocity, core_api::terminal::stokes_terminal_velocity, rm_fluidparticles_stokes_terminal_velocity, rm_fluidparticles_stokes_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
+    law drag_coefficient, core_api::law::drag_coefficient, rm_fluidparticles_drag_coefficient, rm_fluidparticles_drag_coefficient_f32, (re);
+    law settling_velocity, core_api::law::settling_velocity, rm_fluidparticles_settling_velocity, rm_fluidparticles_settling_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
+    callback terminal_reynolds_number, core_api::terminal::terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number_f32, (ar);
+    callback terminal_velocity, core_api::terminal::terminal_velocity, rm_fluidparticles_terminal_velocity, rm_fluidparticles_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
+}
+/// Calls one numbered C function, replacing results on success and clearing them on failure.
+/// # Errors
+/// Returns `BadCall` for invalid call structure, or the unchanged C error detail.
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    let value = if T::MANTISSA_DIGITS == 24 { dispatch32(function, args) } else { dispatch64(function, args) }?;
+    out.push(value); Ok(())
+}
+struct State { args: Vec<f64>, out: Vec<f64>, detail: Detail }
+std::thread_local! {
+    static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: detail(0) });
+}
+fn args_ptr(count: u32) -> *mut f64 {
+    STATE.with(|state| { let mut s = state.borrow_mut(); s.args.clear(); s.args.resize(usize::try_from(count).unwrap_or(0), 0.0); s.args.as_mut_ptr() })
+}
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with(|state| {
+        let mut s = state.borrow_mut();
+        let State { args, out, detail: d } = &mut *s;
+        *d = match call::<T>(function, args, out) {
+            Ok(()) => detail(0), Err(Fault::C(d)) => d,
+            Err(Fault::BadCall(reason)) => {
+                let mut d = detail(RM_FLUIDPARTICLES_WASM_BAD_CALL);
+                for (slot, byte) in d.reason.iter_mut().take(127).zip(reason.bytes()) { *slot = c_char::from_ne_bytes([byte]); }
+                d
+            }
+        }; d.code
+    })
+}
+fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+fn status_name(status: i32) -> *const c_char {
+    if status == RM_FLUIDPARTICLES_WASM_BAD_CALL { c"bad_call".as_ptr() } else { c::rm_fluidparticles_error_kind_name(status) }
+}
+/// Resets arguments to count zeros and returns their address.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_args(count: u32) -> u32 { address(args_ptr(count)) }
+/// Runs the numbered function in f64 precision.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_call(function: u32) -> i32 { run::<f64>(function) }
+/// Runs the numbered function in f32 precision with f64 input and result storage.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+/// Returns the result address, valid until the next call.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_result_ptr() -> u32 { STATE.with(|s| address(s.borrow().out.as_ptr())) }
+/// Returns the result count (zero or one).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_result_len() -> u32 { STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)) }
+/// Returns the address of the last call detail (208 bytes).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_detail_ptr() -> u32 { STATE.with(|s| address(&raw const s.borrow().detail)) }
+/// Returns the number of numbered functions.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_function_count() -> u32 { 36 }
+/// Returns a static function name, or zero for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_function_name(function: u32) -> u32 { usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| address(n.as_ptr())) }
+/// Returns a static NUL-terminated status name.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_status_name(status: i32) -> u32 { address(status_name(status)) }
+/// Returns the static NUL-terminated core version.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_fluidparticles_wasm_version() -> u32 { address(c::rm_fluidparticles_version()) }
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
