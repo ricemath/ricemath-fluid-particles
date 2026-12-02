@@ -123,4 +123,10 @@ The crate is `no_std` without the default feature `std`. It allocates nothing an
 
 Each spec in `spec/` records its sources. At this release every citation has `read: none` and locator `missing`: no source text was read. Sources cited: Stokes (1851); Oseen (1910); Schiller and Naumann (1933); Rouse (1938); Clift and Gauvin; Haider and Levenspiel (1989); Ganser (1993); Cheng (2009); Khan and Richardson (1987); Swamee and Ojha (1991); Morrison (2013); Richardson and Zaki (1954); Garside and Al-Dibouni (1977); Rowe (1987); Ergun (1952); Kozeny (1927) and Carman (1937); KTA 3102.3 (1981); Wen and Yu (1966); Chitester and others (1984); Grace (1982). Route X values come from `fluids` (MIT), numpy and scipy (BSD-3-Clause); see `PROVENANCE.md`.
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md).
+
 Licence: MIT OR Apache-2.0.
