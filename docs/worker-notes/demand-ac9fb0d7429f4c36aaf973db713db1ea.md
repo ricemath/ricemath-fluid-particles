@@ -4,3 +4,4 @@ Preserve public behavior, fixture replay coverage, and error checks; run focused
 The current four Go files total 607 lines. Shared fixture replay can replace the custom readers; optional property-test ports will be reduced as the task permits.
 Replaced separate extra-fixture readers with one reader and retained all ten fixture replays plus terminal input edge cases. The original focused race tests passed; now reducing the remaining 17 lines.
 The compact replay initially failed to compile because choose accepts only Float; corrected string and count selection. Focused race tests are rerunning; production formulas remain unchanged.
+Restored independent fluid-sphere force evaluation for X rows beyond the API range. The first gate reached Go lint, then failed on read-only staticcheck cache; rerunning with temporary lint caches.
