@@ -5,3 +5,4 @@ Run focused Go tests and the declared project gate; leave commits to the launche
 - 2026-12-02T18:58:03Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-a60b7979b1da48f7adb44b8bd89e614b.md.
 Wrote the table-driven replay and property tests first; the initial run must fail on missing APIs before implementation.
 Implemented the nineteen APIs from Rust, including stable roots, factored drag, named errors, and explicit rounding at multiply-add boundaries.
+Added validation precedence, domain and overflow cases; corrected test-only generic selection to respect the existing Float constraint.

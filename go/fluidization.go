@@ -100,7 +100,7 @@ func fluidizationFit[T Float](ar, c1, c2 T) (T, error) {
 	if err := checkNonNegative("ar", ar); err != nil {
 		return 0, err
 	}
-	return value(c2 * ar / (sqrt(T(c1*c1)+c2*ar) + c1))
+	return value(c2 * ar / (sqrt(T(c1*c1)+T(c2*ar)) + c1))
 }
 
 // WenYuMinimumFluidizationReynolds returns dimensionless Re = sqrt(33.7^2+0.0408ar)-33.7, using a stable root.
