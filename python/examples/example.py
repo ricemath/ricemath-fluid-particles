@@ -18,27 +18,19 @@ def main() -> None:
     """Write the same values, formats, and error fields as the C example."""
     diameter, rho_particle, rho_fluid, mu, g = 1e-4, 2650.0, 1000.0, 1e-3, 9.81
     physical = (diameter, rho_particle, rho_fluid, mu, g)
-    sys.stdout.write("Stokes Cd: %.15g\n" % fp.stokes_drag_coefficient(0.5))
-    sys.stdout.write("Archimedes number: %.15g\n" % fp.archimedes_number(*physical))
+    sys.stdout.write(f"Stokes Cd: {fp.stokes_drag_coefficient(0.5):.15g}\n")
+    sys.stdout.write(f"Archimedes number: {fp.archimedes_number(*physical):.15g}\n")
+    velocity = fp.settling_velocity(fp.DragLaw.SCHILLER_NAUMANN, 1.0, *physical)
+    sys.stdout.write(f"Settling velocity: {velocity:.15g} m/s\n")
     sys.stdout.write(
-        "Settling velocity: %.15g m/s\n"
-        % fp.settling_velocity(fp.DragLaw.SCHILLER_NAUMANN, 1.0, *physical),
+        f"Stokes terminal velocity: {fp.stokes_terminal_velocity(*physical):.15g} m/s\n"
     )
-    sys.stdout.write(
-        "Stokes terminal velocity: %.15g m/s\n" % fp.stokes_terminal_velocity(*physical)
-    )
-    sys.stdout.write(
-        "Callback terminal velocity: %.15g m/s\n"
-        % fp.terminal_velocity(schiller_naumann, *physical, re_max=1000.0),
-    )
-    sys.stdout.write(
-        "Ergun pressure gradient: %.15g Pa/m\n"
-        % fp.ergun_pressure_gradient(1e-3, 0.4, 0.01, 1000.0, 1e-3),
-    )
-    sys.stdout.write(
-        "Settling velocity f32: %.6g m/s\n"
-        % fp.settling_velocity_f32(fp.DragLaw.SCHILLER_NAUMANN, 1.0, *physical),
-    )
+    velocity = fp.terminal_velocity(schiller_naumann, *physical, re_max=1000.0)
+    sys.stdout.write(f"Callback terminal velocity: {velocity:.15g} m/s\n")
+    gradient = fp.ergun_pressure_gradient(1e-3, 0.4, 0.01, 1000.0, 1e-3)
+    sys.stdout.write(f"Ergun pressure gradient: {gradient:.15g} Pa/m\n")
+    velocity_f32 = fp.settling_velocity_f32(fp.DragLaw.SCHILLER_NAUMANN, 1.0, *physical)
+    sys.stdout.write(f"Settling velocity f32: {velocity_f32:.6g} m/s\n")
     try:
         fp.stokes_drag_coefficient(2.0)
     except fp.OutOfRangeError as error:
