@@ -31,21 +31,16 @@ def formula(index: int, a: list, power: object, root: object) -> object:
 
 def scaled(dt: type, numerator: list, denominator: list, degree: int) -> np.floating:
     """Binary-scaled float mirror; no call to the Rust implementation."""
-    mantissa, exponent = dt(1), 0
+    mantissa, exponent = 1.0, 0
     for factors, sign in ((numerator, 1), (denominator, -1)):
         for factor in factors:
             if factor == 0:
                 return dt(0)
-            while factor < dt(1):
-                factor *= dt(2)
-                exponent -= sign
-            while factor >= dt(2):
-                factor *= dt(0.5)
-                exponent += sign
-            mantissa = mantissa * factor if sign == 1 else mantissa / factor
-    mantissa *= dt(2) ** dt(exponent % degree)
-    mantissa = mantissa ** (dt(1) / dt(degree))
-    return np.ldexp(mantissa, exponent // degree)
+            part, power = np.frexp(np.float64(factor))
+            mantissa = mantissa * part if sign == 1 else mantissa / part
+            exponent += sign * int(power)
+    return dt(np.ldexp(np.ldexp(mantissa, exponent % degree) ** (1 / degree),
+                       exponent // degree))
 
 
 def mirror(index: int, dt: type, a: list) -> np.floating:
@@ -61,6 +56,8 @@ def mirror(index: int, dt: type, a: list) -> np.floating:
         return dt(0)
     viscous = scaled(dt, [u, u], [b], 1)
     inertial = scaled(dt, [u], [dt(0.75), c], 2)
+    if not np.isfinite(viscous) or not np.isfinite(inertial):
+        return dt(1) / (scaled(dt, [b], [u, u], 1) + scaled(dt, [dt(0.75), c], [u], 2))
     return min(viscous, inertial) / (dt(1) + min(viscous, inertial) / max(viscous, inertial))
 
 
@@ -69,9 +66,8 @@ def cases(index: int) -> list:
     rows = []
     for rp, rf, mu in [(2650, 1000, 1e-3), (7800, 1000, 1e-3),
                        (2650, 1.2, 1.8e-5), (7800, 1.2, 1.8e-5)]:
-        for size in [1e-7, 1e-5, 1e-3, 0.1]:
-            rows.append([size, rp, rf, mu, 9.81] if index < 2 else
-                        [-0.1, size, rp, mu, 0.01])
+        rows.extend([size, rp, rf, mu, 9.81] if index < 2 else
+                    [-0.1, size, rp, mu, 0.01] for size in [1e-7, 1e-5, 1e-3, 0.1])
     if index == 3:
         rows = [[ds, 18, c2, 1, 1] for ds in [0, 1e-3, 1, 100, 1e4]
                 for c2 in [0.4, 1, 1.2]]
@@ -135,4 +131,5 @@ if __name__ == "__main__":
     output = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     with mp.workdps(60), np.errstate(over="ignore", invalid="ignore"):
         for dt, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-            (output / f"settling_numbers{suffix}.tsv").write_text(header + generate(dt), encoding="utf-8")
+            (output / f"settling_numbers{suffix}.tsv").write_text(
+                header + generate(dt), encoding="utf-8")
