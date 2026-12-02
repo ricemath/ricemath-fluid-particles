@@ -12,23 +12,35 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         "wen_yu_voidage_viscous" => wen_yu_voidage_viscous(a[0]),
         "fluidized_bed_pressure_drop" => fluidized_bed_pressure_drop(a[0], a[1], a[2], a[3], a[4]),
         "bed_height_at_voidage" => bed_height_at_voidage(a[0], a[1], a[2]),
-        _ => unreachable!(),
+        _ => Err(Error::InvalidInput {
+            name: "fixture",
+            reason: "unknown function",
+        }),
     }
 }
 
 fn replay<T: Float>(file: &str) {
-    let text = std::fs::read_to_string(format!("{}/tests/data/{file}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let text = std::fs::read_to_string(format!("{}/tests/data/{file}", env!("CARGO_MANIFEST_DIR")))
+        .unwrap();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
-        let result = call::<T>(f[0], &f[1..=5].iter().filter_map(|v| v.parse::<f64>().ok()).map(T::from_f64).collect::<Vec<_>>());
-        if f[1] == "error" {
-            assert!(matches!(result, Err(Error::InvalidInput { name: "rho_particle", .. })), "{line}");
-        } else {
-            let expected: f64 = f[2].parse().unwrap();
-            let k: f64 = f[3].parse().unwrap();
-            let got = result.unwrap().to_f64();
-            assert!((got - expected).abs() <= k * T::EPSILON.to_f64() * expected.abs().max(1.0), "{line}: {got}");
-        }
+        let n = match f[0] {
+            "wen_yu_voidage_inertial" | "wen_yu_voidage_viscous" => 1,
+            "fluidized_bed_pressure_drop" => 5,
+            _ => 3,
+        };
+        let args = f[1..=n]
+            .iter()
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect::<Vec<_>>();
+        let result = call::<T>(f[0], &args);
+        let expected: f64 = f[n + 1].parse().unwrap();
+        let k: f64 = f[n + 2].parse().unwrap();
+        let got = result.unwrap().to_f64();
+        assert!(
+            (got - expected).abs() <= k * T::EPSILON.to_f64() * expected.abs().max(1.0),
+            "{line}: {got}"
+        );
     }
 }
 
@@ -40,8 +52,17 @@ fn replay_rows_and_properties() {
         let iv = wen_yu_voidage_inertial(p).unwrap();
         let vv = wen_yu_voidage_viscous(p).unwrap();
         assert!(iv < 1.0 && vv < 1.0);
-        assert!(iv > wen_yu_voidage_inertial((p * 0.9).min(1.0)).unwrap() || p == 1.0);
+        assert!(
+            iv < wen_yu_voidage_inertial((p * 0.9).min(1.0)).unwrap()
+                || (p - 1.0).abs() < f64::EPSILON
+        );
         assert_eq!(bed_height_at_voidage(1.0, vv, vv), Ok(1.0));
     }
-    assert!(matches!(fluidized_bed_pressure_drop(1.0, 0.5, 1000.0, 1000.0, 9.8), Err(Error::InvalidInput { name: "rho_particle", .. })));
+    assert!(matches!(
+        fluidized_bed_pressure_drop(1.0, 0.5, 1000.0, 1000.0, 9.8),
+        Err(Error::InvalidInput {
+            name: "rho_particle",
+            ..
+        })
+    ));
 }
