@@ -8,6 +8,37 @@ import (
 	"testing"
 )
 
+// Given generated fixtures, when both widths replay, then O/X/P, variants and named errors pass.
+func lawTransientReplay[T Float](t *testing.T) {
+	for i, name := range strings.Fields("drag_coefficient settling_velocity stokes_relaxation_time stokes_transient_velocity stokes_transient_distance") {
+		r := replay(t, replayData[T](t, name), name, func(v string, a []T) (T, error) {
+			switch i {
+			case 0:
+				return DragCoefficient(fixtureLaw[T](t, v), a[0])
+			case 1:
+				return SettlingVelocity(fixtureLaw[T](t, v), a[0], a[1], a[2], a[3], a[4])
+			case 2:
+				return StokesRelaxationTime(a[0], a[1], a[2])
+			case 3:
+				return StokesTransientVelocity(a[0], a[1], a[2], a[3])
+			default:
+				return StokesTransientDistance(a[0], a[1], a[2], a[3])
+			}
+		})
+		want := [][2]int{{76, 14}, {68, 26}, {24, 12}, {117, 13}, {117, 13}}[i]
+		if i == 3 && is32[T]() {
+			want[0] = 115
+		}
+		require(t, r.rows == want[0] && r.errorRows == want[1], name, r)
+		t.Logf("%s f32=%v: %+v", name, is32[T](), r)
+	}
+}
+
+func TestDragLawEveryFixtureVariantStokesRelaxationTimeStokesTransientVelocityStokesTransientDistanceReplay(t *testing.T) {
+	lawTransientReplay[float64](t)
+	lawTransientReplay[float32](t)
+}
+
 // Given the public Rust functions, when compared with Go function values, then the sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{

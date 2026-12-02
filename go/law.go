@@ -1,7 +1,6 @@
 package fluidparticles
 
-// DragLawKind identifies a dimensionless Cd(Re) correlation. Ceylan is excluded
-// because its positive lower Re limit cannot be used by the settling solver.
+// DragLawKind identifies a dimensionless Cd(Re) law; Ceylan cannot bracket settling.
 type DragLawKind uint8
 
 const (
@@ -25,9 +24,8 @@ const (
 	DragLawGanser                                   // DragLawGanser selects the Ganser correlation.
 )
 
-// DragLaw selects Cd(Re) and its Reynolds range. Shape parameters are dimensionless;
-// construction does not validate them. Evaluation returns the selected law's errors.
-// The zero value selects Stokes. Use constructors to set the relevant shape fields.
+// DragLaw selects Cd(Re); zero selects Stokes. Shape parameters are dimensionless.
+// Constructors defer validation and the selected correlation's errors to evaluation.
 type DragLaw[T Float] struct {
 	Kind                DragLawKind
 	Sphericity          T
@@ -100,8 +98,7 @@ func NewGanserDragLaw[T Float](sphericity T) DragLaw[T] {
 	return DragLaw[T]{Kind: DragLawGanser, Sphericity: sphericity}
 }
 
-// ReMax returns the inclusive dimensionless upper Reynolds limit of the law.
-// It does not validate shape parameters; an unknown Kind returns zero.
+// ReMax returns the inclusive dimensionless Reynolds limit, or zero for unknown Kind.
 func (law DragLaw[T]) ReMax() T {
 	limits := [...]float64{1, 5, 1000, 3e5, 2.6e5, 1e6, 2e5, 1e5, 1.5e5, 2e5, 2e5, 2e5, 118300, 1e6, 3e5, 1500, 2.6e5, 1e5}
 	if int(law.Kind) >= len(limits) {
