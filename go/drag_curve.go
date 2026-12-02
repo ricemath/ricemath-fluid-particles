@@ -1,8 +1,6 @@
 package fluidparticles
 
-// CliftGauvinDragCoefficient returns dimensionless Cd = (24/re)(1+0.152 re^0.677)
-// + 0.417/(1+5070 re^-0.94), 0 < re <= 3e5. Errors: InvalidInputError for
-// nonfinite/nonpositive re, OutOfRangeError above range, NoValueError on overflow.
+// CliftGauvinDragCoefficient returns dimensionless Cd = (24/re)(1+0.152 re^0.677) + 0.417/(1+5070 re^-0.94), 0 < re <= 3e5. Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError above range, NoValueError on overflow.
 func CliftGauvinDragCoefficient[T Float](re T) (T, error) {
 	if err := checkReynolds(re, 3e5); err != nil {
 		return 0, err
@@ -13,9 +11,7 @@ func CliftGauvinDragCoefficient[T Float](re T) (T, error) {
 	return value(T(s*viscous) + wake)
 }
 
-// HaiderLevenspielDragCoefficient returns dimensionless Cd = (24/re)(1+0.1806 re^0.6459)
-// + 0.4251 re/(re+6880.95), 0 < re <= 2.6e5. Errors: InvalidInputError for
-// nonfinite/nonpositive re, OutOfRangeError above range, NoValueError on overflow.
+// HaiderLevenspielDragCoefficient returns dimensionless Cd = (24/re)(1+0.1806 re^0.6459) + 0.4251 re/(re+6880.95), 0 < re <= 2.6e5. Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError above range, NoValueError on overflow.
 func HaiderLevenspielDragCoefficient[T Float](re T) (T, error) {
 	if err := checkReynolds(re, 2.6e5); err != nil {
 		return 0, err
@@ -26,10 +22,7 @@ func HaiderLevenspielDragCoefficient[T Float](re T) (T, error) {
 	return value(T(s*viscous) + wake)
 }
 
-// MorrisonDragCoefficient returns dimensionless Cd = 24/re + 2.6a/(1+a^1.52)
-// + 0.411x^0.06/(1+x^8) + re^0.8/461000, a=re/5, x=re/263000, 0 < re <= 1e6.
-// Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError above
-// range, NoValueError on overflow.
+// MorrisonDragCoefficient returns dimensionless Cd = 24/re + 2.6a/(1+a^1.52) + 0.411x^0.06/(1+x^8) + re^0.8/461000, a=re/5, x=re/263000, 0 < re <= 1e6. Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError above range, NoValueError on overflow.
 func MorrisonDragCoefficient[T Float](re T) (T, error) {
 	if err := checkReynolds(re, 1e6); err != nil {
 		return 0, err
@@ -41,10 +34,7 @@ func MorrisonDragCoefficient[T Float](re T) (T, error) {
 	return value(((s + second) + third) + fourth)
 }
 
-// AlmedeijDragCoefficient returns dimensionless Cd = (1/(1/(p1+p2)+1/p3)+p4)^0.1,
-// p1=(24/re)^10+(21re^-0.67)^10+(4re^-0.33)^10+0.4^10,
-// p2=1/((0.148re^0.11)^-10+0.5^-10), p3=(1.57e8re^-1.625)^10,
-// p4=1/((6e-17re^2.63)^-10+0.2^-10), 0 < re <= 1e6. Errors: InvalidInputError
+// AlmedeijDragCoefficient returns dimensionless Cd = (1/(1/(p1+p2)+1/p3)+p4)^0.1, p1=(24/re)^10+(21re^-0.67)^10+(4re^-0.33)^10+0.4^10, p2=1/((0.148re^0.11)^-10+0.5^-10), p3=(1.57e8re^-1.625)^10, p4=1/((6e-17re^2.63)^-10+0.2^-10), 0 < re <= 1e6. Errors: InvalidInputError
 // for nonfinite/nonpositive re, OutOfRangeError above range, NoValueError on overflow.
 func AlmedeijDragCoefficient[T Float](re T) (T, error) {
 	if err := checkReynolds(re, 1e6); err != nil {
@@ -63,10 +53,7 @@ func AlmedeijDragCoefficient[T Float](re T) (T, error) {
 	return value(m * powf(sum, fromF64[T](0.1)))
 }
 
-// CeylanDragCoefficient returns dimensionless Cd = 1-0.5exp(0.182)
-// +10.11re^(-2/3)exp(0.952re^-0.25)-0.03859re^(-4/3)exp(1.30re^-0.5)
-// +0.037e-4re exp(-0.125e-4re)-0.116e-10re^2 exp(-0.444e-5re), 0.1 <= re <= 1e6.
-// Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError outside
+// CeylanDragCoefficient returns dimensionless Cd = 1-0.5exp(0.182) +10.11re^(-2/3)exp(0.952re^-0.25)-0.03859re^(-4/3)exp(1.30re^-0.5) +0.037e-4re exp(-0.125e-4re)-0.116e-10re^2 exp(-0.444e-5re), 0.1 <= re <= 1e6. Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError outside
 // range, NoValueError for a nonfinite result.
 func CeylanDragCoefficient[T Float](re T) (T, error) {
 	if err := checkReynolds(re, 1e6); err != nil {
