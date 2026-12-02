@@ -30,20 +30,13 @@ ERROR_DETAIL = ErrorDetail
 rm_fluidparticles_drag_fn = ct.CFUNCTYPE(ct.c_double, ct.c_double, ct.c_void_p)
 rm_fluidparticles_drag_fn_f32 = ct.CFUNCTYPE(ct.c_float, ct.c_float, ct.c_void_p)
 # C argument names, excluding the common output and detail pointers.
+SPHERE_NAMES = """stokes oseen schiller_naumann clift_gauvin haider_levenspiel
+morrison cheng khan_richardson swamee_ojha rouse"""
 PROTOTYPES = {
     "particle_reynolds_number": "velocity diameter rho_fluid mu",
     "packed_bed_reynolds_number": "velocity diameter rho_fluid mu voidage",
     "archimedes_number": "diameter rho_particle rho_fluid mu g",
-    "stokes_drag_coefficient": "re",
-    "oseen_drag_coefficient": "re",
-    "schiller_naumann_drag_coefficient": "re",
-    "clift_gauvin_drag_coefficient": "re",
-    "haider_levenspiel_drag_coefficient": "re",
-    "morrison_drag_coefficient": "re",
-    "cheng_drag_coefficient": "re",
-    "khan_richardson_drag_coefficient": "re",
-    "swamee_ojha_drag_coefficient": "re",
-    "rouse_drag_coefficient": "re",
+    **dict.fromkeys((f"{name}_drag_coefficient" for name in SPHERE_NAMES.split()), "re"),
     "haider_levenspiel_shape_drag_coefficient": "re sphericity",
     "ganser_drag_coefficient": "re sphericity",
     "ergun_minimum_fluidization_reynolds": "ar voidage sphericity",
