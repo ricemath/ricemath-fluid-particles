@@ -102,17 +102,28 @@ func valueRow[T Float](s *report, table *fixture.Table, row []string, at string,
 	s.last[key] = [2]float64{y, bound}
 }
 
-// replay accepts variant and a1..a5, supporting every later function shape.
-func replay[T Float](t *testing.T, function string, f func(string, []T) (T, error)) report {
-	return replayTable(t, replayData[T](t, "../tests/fixtures/values"), function, f)
-}
-
-func replayData[T Float](t *testing.T, path string) *fixture.Table {
+// Load the generated table of the function and normalize the extra table's header.
+func replayData[T Float](t *testing.T, function string) *fixture.Table {
+	extra := strings.HasPrefix(function, "almedeij") || strings.HasPrefix(function, "ceylan")
+	path := "../tests/fixtures/values"
+	if extra {
+		path = "../tests/data/drag_more_curve"
+	}
 	if is32[T]() {
 		path += "_f32"
 	}
 	table, err := fixture.Read(path + ".tsv")
 	require(t, err == nil, err)
+	if extra {
+		rows := append([][]string{table.Columns}, table.Rows...)
+		table = &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
+		for _, r := range rows {
+			table.Rows = append(table.Rows, []string{r[0], "-", r[1], "-", "-", "-", "-", r[2], r[3], r[3], r[4], r[5], "-"})
+			if x, ok := opt(r[5]); ok {
+				require(t, within(math.Abs(x-num(r[3])), 1e-6*math.Abs(num(r[3]))), r)
+			}
+		}
+	}
 	return table
 }
 
@@ -121,7 +132,7 @@ type replayTesting interface {
 	Logf(string, ...any)
 }
 
-func replayTable[T Float](t replayTesting, table *fixture.Table, function string, f func(string, []T) (T, error)) report {
+func replay[T Float](t replayTesting, table *fixture.Table, function string, f func(string, []T) (T, error)) report {
 	s := report{last: make(map[string][2]float64)}
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != function {
@@ -149,20 +160,7 @@ func replayTable[T Float](t replayTesting, table *fixture.Table, function string
 }
 
 func replay1[T Float](t *testing.T, name string, f func(T) (T, error)) report {
-	return replay(t, name, func(_ string, a []T) (T, error) { return f(a[0]) })
-}
-
-// Extra tables lack a header; normalize their rows for the same O/X replay.
-func moreData[T Float](t *testing.T) *fixture.Table {
-	data := replayData[T](t, "../tests/data/drag_more_curve")
-	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
-	for _, r := range append([][]string{data.Columns}, data.Rows...) {
-		table.Rows = append(table.Rows, []string{r[0], "-", r[1], "-", "-", "-", "-", r[2], r[3], r[3], r[4], r[5], "-"})
-		if x, ok := opt(r[5]); ok {
-			require(t, within(math.Abs(x-num(r[3])), 1e-6*math.Abs(num(r[3]))), r)
-		}
-	}
-	return table
+	return replay(t, replayData[T](t, name), name, func(_ string, a []T) (T, error) { return f(a[0]) })
 }
 
 type failureCapture struct{ message string }
@@ -172,13 +170,13 @@ func (*failureCapture) Logf(string, ...any)         {}
 func TestReplayGuards(t *testing.T) {
 	table := replayData[float64](t, "../tests/fixtures/values")
 	c := failureCapture{}
-	replayTable(&c, table, "stokes_drag_coefficient", func(_ string, a []float64) (float64, error) {
+	replay(&c, table, "stokes_drag_coefficient", func(_ string, a []float64) (float64, error) {
 		y, err := StokesDragCoefficient(a[0])
 		return y * (1 + 1e-6), err
 	})
 	require(t, strings.HasPrefix(c.message, "failed rows"), c.message)
 	c.message = ""
-	replayTable(&c, table, "missing", func(_ string, a []float64) (float64, error) { return a[0], nil })
+	replay(&c, table, "missing", func(_ string, a []float64) (float64, error) { return a[0], nil })
 	require(t, strings.HasPrefix(c.message, "failed rows"), "missing rows accepted")
 	f, top := seedDrag[float64]("oseen")
 	must(t, f, top)
