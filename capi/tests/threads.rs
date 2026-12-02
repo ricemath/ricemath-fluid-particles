@@ -7,7 +7,7 @@ use ricemath_fluid_particles_capi::{self as c, RmFluidparticlesErrorDetail as De
 struct Row<'a> {
     function: &'a str,
     variant: &'a str,
-    args: Vec<f64>,
+    args: [f64; 5],
     error: &'a str,
 }
 
@@ -21,17 +21,16 @@ unsafe extern "C" fn drag(re: f64, ctx: *mut c_void) -> f64 {
 fn invoke(row: &Row<'_>, counter: &mut usize, detail: &mut Detail) -> (i32, u64, usize) {
     *counter = 0;
     let mut out = -17.0_f64;
-    let mut args = row.args.iter().copied();
-    let mut next = || args.next().unwrap();
+    let [a, b, c, d, e] = row.args;
     let status = match row.function {
         // SAFETY: outputs are separate, aligned, exclusive live storage.
         "ergun_pressure_gradient" => unsafe {
             c::rm_fluidparticles_ergun_pressure_gradient(
-                next(),
-                next(),
-                next(),
-                next(),
-                next(),
+                a,
+                b,
+                c,
+                d,
+                e,
                 &raw mut out,
                 detail,
             )
@@ -60,11 +59,11 @@ fn invoke(row: &Row<'_>, counter: &mut usize, detail: &mut Detail) -> (i32, u64,
                 c::rm_fluidparticles_settling_velocity(
                     i32::try_from(code).unwrap(),
                     shape.parse().unwrap(),
-                    next(),
-                    next(),
-                    next(),
-                    next(),
-                    next(),
+                    a,
+                    b,
+                    c,
+                    d,
+                    e,
                     &raw mut out,
                     detail,
                 )
@@ -76,11 +75,11 @@ fn invoke(row: &Row<'_>, counter: &mut usize, detail: &mut Detail) -> (i32, u64,
             c::rm_fluidparticles_terminal_velocity(
                 Some(drag),
                 core::ptr::from_mut(counter).cast(),
-                next(),
-                next(),
-                next(),
-                next(),
-                next(),
+                a,
+                b,
+                c,
+                d,
+                e,
                 core_api::drag_basic::SCHILLER_NAUMANN_RE_MAX,
                 &raw mut out,
                 detail,
@@ -88,7 +87,6 @@ fn invoke(row: &Row<'_>, counter: &mut usize, detail: &mut Detail) -> (i32, u64,
         },
         other => panic!("unknown function {other}"),
     };
-    assert!(args.next().is_none());
     (status, out.to_bits(), *counter)
 }
 
@@ -106,15 +104,13 @@ fn dirty_detail() -> Detail {
     }
 }
 
-// Given fixture successes and errors, when four threads replay them, then every result stays local.
-#[test]
-fn independent_calls() {
+fn rows() -> Vec<Row<'static>> {
     let mut lines = include_str!("../../tests/fixtures/values.tsv")
         .lines()
         .filter(|line| !line.starts_with('#'));
     let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
     let col = |name| columns.iter().position(|column| *column == name).unwrap();
-    let rows: Vec<_> = lines
+    lines
         .filter_map(|line| {
             let fields: Vec<_> = line.split('\t').collect();
             let function = fields[col("function")];
@@ -131,15 +127,15 @@ fn independent_calls() {
                 function,
                 variant: fields[col("variant")],
                 error: fields[col("error")],
-                args: ["a1", "a2", "a3", "a4", "a5"]
-                    .iter()
-                    .map(|name| fields[col(name)])
-                    .filter(|field| *field != "-")
-                    .map(|field| field.parse().unwrap())
-                    .collect(),
-            })
+                args: ["a1", "a2", "a3", "a4", "a5"].map(|name| fields[col(name)].parse().unwrap()),
         })
-        .collect();
+        .collect()
+}
+
+// Given fixture successes and errors, when four threads replay them, then every result stays local.
+#[test]
+fn independent_calls() {
+    let rows = rows();
     for function in [
         "settling_velocity",
         "terminal_velocity",
