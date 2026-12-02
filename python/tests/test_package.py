@@ -35,17 +35,8 @@ def test_surface() -> None:
 def test_layout() -> None:
     """Given the C ABI, when ctypes lays out details, then size and offsets agree."""
     assert ct.sizeof(ERROR_DETAIL) == 208
-    assert [getattr(ERROR_DETAIL, name).offset for name, _ in ERROR_DETAIL._fields_] == [
-        0,
-        4,
-        8,
-        16,
-        24,
-        32,
-        40,
-        48,
-        80,
-    ]
+    offsets = [getattr(ERROR_DETAIL, name).offset for name, _ in ERROR_DETAIL._fields_]
+    assert offsets == [0, 4, 8, 16, 24, 32, 40, 48, 80]
 
 
 def test_missing_library() -> None:

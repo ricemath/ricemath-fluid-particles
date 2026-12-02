@@ -66,7 +66,7 @@ def test_core_bits() -> None:
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1.0])
 @pytest.mark.parametrize("name", list(FUNCTIONS))
 def test_invalid(name: str, bad: float) -> None:
-    """Given invalid first arguments, when called, then each error names that argument."""
+    """Given invalid arguments, when called, then each error names that argument."""
     params = inspect.signature(getattr(fp, name)).parameters
     for index, parameter in enumerate(params):
         if parameter == "velocity" and bad == -1.0:
@@ -75,9 +75,6 @@ def test_invalid(name: str, bad: float) -> None:
         args[index] = bad
         with pytest.raises(fp.InvalidInputError) as caught:
             getattr(fp, name)(*args)
-        assert (caught.value.kind, caught.value.name, caught.value.position) == (
-            1,
-            parameter,
-            index,
-        )
-        assert caught.value.reason
+        error = caught.value
+        assert (error.kind, error.name, error.position) == (1, parameter, index)
+        assert error.reason == ("must be at least 0" if bad == -1.0 else "must be finite")
