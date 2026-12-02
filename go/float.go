@@ -32,11 +32,10 @@ func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0
 func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
-
-func expM1[T Float](x T) T   { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T      { return T(math.Log(float64(x))) }
-func log10[T Float](x T) T   { return T(math.Log10(float64(x))) }
-func powf[T Float](x, p T) T { return T(math.Pow(float64(x), float64(p))) }
+func expM1[T Float](x T) T       { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T          { return T(math.Log(float64(x))) }
+func log10[T Float](x T) T       { return T(math.Log10(float64(x))) }
+func powf[T Float](x, p T) T     { return T(math.Pow(float64(x), float64(p))) }
 
 // Check domains in the same order as Rust: finite, nonnegative, positive, open unit.
 func checkDomain[T Float](name string, v T, level int) error {
