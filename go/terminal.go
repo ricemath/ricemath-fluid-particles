@@ -83,7 +83,7 @@ func terminalLowerBracket[T Float](hi, target T, h func(T) (T, error)) (T, T, er
 		if err != nil {
 			return 0, 0, err
 		}
-		if atLo < target {
+		if !(atLo >= target) {
 			return lo, hi, nil
 		}
 		hi, lo = lo, lo/2
