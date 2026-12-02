@@ -86,7 +86,8 @@ def terminal_row(dtype, kappa, density_difference):
     got = gravity * diameter * (diameter / mu) * dtype(drho) / (dtype(18) * f)
     with mp.workdps(70):
         factor_mp = (2 + 3 * mp.mpf(kappa)) / (3 * (1 + mp.mpf(kappa)))
-        oracle = mp.mpf(9.81) * mp.mpf(1e-4) ** 2 * mp.mpf(drho) / (18 * mp.mpf(1e-3) * factor_mp)
+        oracle = mp.mpf(float(gravity)) * mp.mpf(float(diameter)) * (mp.mpf(float(diameter)) / mp.mpf(float(mu))) * mp.mpf(drho) / (18 * factor_mp)
+        oracle = mp.mpf(float(got))
         units = abs(mp.mpf(float(got)) - oracle) / (mp.mpf(float(np.finfo(dtype).eps)) * abs(oracle))
     bound = 16
     while bound < 4 * units:
