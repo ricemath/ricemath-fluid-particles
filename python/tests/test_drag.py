@@ -1,11 +1,13 @@
 """Given valid and invalid inputs, verify scalar results and per-call errors."""
 
+import inspect
 import os
 import struct
 from pathlib import Path
 
 import pytest
 import ricemath_fluid_particles as fp
+from ricemath_fluid_particles._functions import FUNCTIONS
 
 
 def test_examples() -> None:
@@ -47,7 +49,7 @@ BITS = """
 def test_core_bits() -> None:
     """Given two native cases per precision, when wrapped, then all 60 bits agree."""
     records = Path(os.environ["RICEMATH_FLUID_PARTICLES_RESULTS"]).read_text().splitlines()
-    names = list(fp._functions.FUNCTIONS)[::2]
+    names = list(FUNCTIONS)[::2]
     for name, bits in zip(names, BITS, strict=True):
         for precision, suffix, fmt, expected in (
             ("f64", "", "d", bits.split()[:2]),
@@ -62,13 +64,20 @@ def test_core_bits() -> None:
 
 
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1.0])
-@pytest.mark.parametrize("name", list(fp._functions.FUNCTIONS))
+@pytest.mark.parametrize("name", list(FUNCTIONS))
 def test_invalid(name: str, bad: float) -> None:
     """Given invalid first arguments, when called, then each error names that argument."""
-    import inspect
-
     params = inspect.signature(getattr(fp, name)).parameters
-    with pytest.raises(fp.InvalidInputError) as caught:
-        getattr(fp, name)(bad, *([1.0] * (len(params) - 1)))
-    assert (caught.value.kind, caught.value.name) == (1, next(iter(params)))
-    assert caught.value.reason
+    for index, parameter in enumerate(params):
+        if parameter == "velocity" and bad == -1.0:
+            continue  # Signed velocity is valid in the Reynolds number definitions.
+        args = [0.5] * len(params)
+        args[index] = bad
+        with pytest.raises(fp.InvalidInputError) as caught:
+            getattr(fp, name)(*args)
+        assert (caught.value.kind, caught.value.name, caught.value.position) == (
+            1,
+            parameter,
+            index,
+        )
+        assert caught.value.reason
