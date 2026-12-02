@@ -18,3 +18,4 @@ Gate passed C, WebAssembly bitwise replay, and 193 Python tests, then stopped at
 The cache-adjusted rerun hit a transient lint self-test copy race: the codegraph shared-memory file disappeared during copytree. Retrying the unchanged gate; no task paths or gate files need changes.
 Retry passed the transient copy-race point and all Rust, no_std, C, and WebAssembly checks again. The unchanged gate is approaching the Go steps with writable caches.
 Full Go build, vet, formatting, staticcheck, golangci-lint, race tests, and benchmark invocation all passed in the gate. Only the five Go cross builds and big-endian vet remain.
+COMPLETE: tools/gate.sh exited 0 with final line GATE GREEN using writable temporary caches. All five Go ports, 18 constructors, both fixture widths, all requested property tests, and 62-function parity are implemented; no tests omitted. Changes are the four assigned Go files plus this required worker note.
