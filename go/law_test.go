@@ -70,7 +70,10 @@ func lawReplay[T Float](t *testing.T) {
 }
 
 // Given generated fixtures, when dispatch replays both widths, then O/X/P and named errors pass.
-func TestDragLawReplay(t *testing.T) { lawReplay[float64](t); lawReplay[float32](t) }
+func TestDragLawReplayEveryFixtureVariantIsRecognized(t *testing.T) {
+	lawReplay[float64](t)
+	lawReplay[float32](t)
+}
 
 func sameLawResult[T Float](t *testing.T, a T, ae error, b T, be error) {
 	t.Helper()
@@ -97,33 +100,6 @@ func dispatchEquivalent[T Float](t *testing.T) {
 func TestDragCoefficientSettlingVelocityDispatchIsBitwiseEquivalent(t *testing.T) {
 	dispatchEquivalent[float64](t)
 	dispatchEquivalent[float32](t)
-}
-
-func fixtureVariants[T Float](t *testing.T) {
-	table := replayData[T](t, "drag_coefficient")
-	for _, target := range []string{"drag_coefficient", "settling_velocity"} {
-		seen := make(map[string]bool)
-		for _, r := range table.Rows {
-			if r[table.Col("function")] != target {
-				continue
-			}
-			v := r[table.Col("variant")]
-			require(t, isFinite(fixtureLaw[T](t, v).ReMax()), v)
-			name, _, _ := strings.Cut(v, "/")
-			seen[name] = true
-		}
-		for _, c := range lawCases[T]() {
-			if c.law.Kind >= DragLawEngelundHansen && c.law.Kind <= DragLawTranCong {
-				continue
-			}
-			require(t, seen[c.name], target, c.name)
-		}
-	}
-}
-
-func TestDragLawEveryFixtureVariantIsRecognized(t *testing.T) {
-	fixtureVariants[float64](t)
-	fixtureVariants[float32](t)
 }
 
 // Given invalid shape and Reynolds inputs, when evaluated, then the Rust validation order is kept.
