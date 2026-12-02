@@ -12,3 +12,4 @@ All Go race tests now pass. Lint found a fixture-path warning; applied filepath.
 Go race tests pass; golangci-lint reports 0 issues. All Rust property tests in scope were retained; four Go files total about 535 lines, within the 800-line waiver.
 Focused acceptance command passes with replay reports for both float types. Final source/test size is 540 lines; no property-test ports omitted. Waiting for the full gate no_std and integration stages.
 The gate has passed no_std tests and doctests; documentation and platform integration checks are running. No further code changes are needed.
+Gate passed documentation, microcontroller builds and C smoke checks; WebAssembly and final language checks remain in progress.
