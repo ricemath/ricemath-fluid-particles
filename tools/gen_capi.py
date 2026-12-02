@@ -21,10 +21,10 @@ extern "C" {
 /* Status: 0 success; else kind = code & 255 plus 256 * (position + 1), zero-based.
  * Kinds: 0 ok, 1 invalid_input, 2 out_of_range, 3 no_value, 4 no_convergence,
  * 5 null_pointer, 6 panic, 7 unknown_error. SI: m, kg/m^3, Pa s, m/s^2, m/s, s, Pa/m.
- * Status 0 writes *out; other statuses write nothing. Null out/drag: kind 5 and position.
- * Null detail is allowed, never a null pointer error. Non-null output/detail pointers
- * must be aligned, writable, exclusive, nonoverlapping. No state; one detail per call
- * in progress. Callbacks run on the calling thread and must not unwind.
+ * Status 0 writes *out; else nothing. Null out/drag: kind 5 and position; null detail
+ * is allowed, never a null pointer error. Output/detail: aligned, writable, exclusive,
+ * nonoverlapping. No state; one detail per call in progress. Callbacks run on the
+ * calling thread and must not unwind.
  * Returned strings are static: do not free or modify. */
 """
 EXPORT = re.compile(r'(scalar|law|drag_callback)!\("([^"\\]*)", (\w+), (\w+), '
@@ -82,9 +82,7 @@ def generate(source: str) -> str:
         r"/// ([^\n]+)\npub const (RM_FLUIDPARTICLES_\w+): (i32|u32) = (\d+);", source
     )
     lines = [f"#define {name} {value} /* {doc} */" for doc, name, _, value in constants]
-    struct = re.search(
-        r"#\[repr\(C\)\][^}]+pub struct RmFluidparticlesErrorDetail \{([^}]+)}", source
-    )
+    struct = re.search(r"#\[repr\(C\)\][^}]+RmFluidparticlesErrorDetail \{([^}]+)}", source)
     if not struct:
         fail(1)
     fields = []
