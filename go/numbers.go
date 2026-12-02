@@ -94,21 +94,12 @@ func scaledNumber[T Float](numerator, denominator []T, degree int) T {
 				return 0
 			}
 			part, power := math.Frexp(float64(factor))
-			if i == 0 {
-				mantissa *= part
-				exponent += power
-			} else {
-				mantissa /= part
-				exponent -= power
-			}
+			mantissa = choose(i == 0, mantissa*part, mantissa/part)
+			exponent += (1 - 2*i) * power
 		}
 	}
-	remainder := exponent % degree
-	if remainder < 0 {
-		remainder += degree
-	}
-	mantissa = math.Ldexp(mantissa, remainder)
-	root := math.Pow(mantissa, 1/float64(degree))
+	remainder := (exponent%degree + degree) % degree
+	root := math.Pow(math.Ldexp(mantissa, remainder), 1/float64(degree))
 	return T(math.Ldexp(root, (exponent-remainder)/degree))
 }
 

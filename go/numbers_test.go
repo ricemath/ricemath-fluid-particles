@@ -30,15 +30,18 @@ func numberFunctions[T Float]() []numberFunction[T] {
 func numbersReplay[T Float](t *testing.T) {
 	t.Helper()
 	for i, f := range numberFunctions[T]()[:3] {
-		r := replay(t, replayData[T](t, f.name), f.name, func(_ string, a []T) (T, error) { a = append(a, 0); return f.call(a[0], a[1], a[2], a[3], a[4]) })
-		t.Logf("%s float32=%t: rows=%d errors=%d X=%d P=%d worst=%g eps", f.name, is32[T](), r.rows, r.errorRows, r.xRows, r.monoSteps, r.worst)
+		r := replayNumber(t, replayData[T](t, f.name), f)
 		wantErrors := []int{15, 19, 20}[i]
 		if is32[T]() && i < 2 {
 			wantErrors++
 		}
 		require(t, r.rows == []int{52, 56, 39}[i] && r.errorRows == wantErrors, f.name, r)
 	}
-	source, err := fixture.Read("../tests/data/settling_numbers" + choose(is32[T](), "_f32", "") + ".tsv")
+	suffix := ""
+	if is32[T]() {
+		suffix = "_f32"
+	}
+	source, err := fixture.Read("../tests/data/settling_numbers" + suffix + ".tsv")
 	require(t, err == nil, err)
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
 	for _, r := range append([][]string{source.Columns}, source.Rows...) {
@@ -55,8 +58,7 @@ func numbersReplay[T Float](t *testing.T) {
 	require(t, len(table.Rows) == 143, len(table.Rows))
 	total := 0
 	for _, f := range numberFunctions[T]()[3:] {
-		r := replay(t, table, f.name, func(_ string, a []T) (T, error) { return f.call(a[0], a[1], a[2], a[3], a[4]) })
-		t.Logf("%s float32=%t: rows=%d errors=%d X=%d P=%d worst=%g eps", f.name, is32[T](), r.rows, r.errorRows, r.xRows, r.monoSteps, r.worst)
+		r := replayNumber(t, table, f)
 		total += r.rows
 	}
 	require(t, total == 143, total)
@@ -96,7 +98,6 @@ func numberErrors[T Float](t *testing.T) {
 		names := strings.Fields([]string{"velocity diameter rho_fluid mu", "velocity diameter rho_fluid mu voidage", "diameter rho_particle rho_fluid mu g", "diameter rho_particle rho_fluid mu g", "velocity rho_particle rho_fluid mu g", "velocity diameter rho_particle mu length", "d_star c1 c2"}[i])
 		checkNumberErrors(t, f, names)
 	}
-
 	_, err := DimensionlessVelocity(T(0), T(1), T(1), T(1), T(1))
 	require(t, isError("NoValue", err), err)
 }
@@ -134,4 +135,11 @@ func numberResult[T Float](t *testing.T) func(T, error) T {
 		require(t, err == nil, err)
 		return y
 	}
+}
+
+func replayNumber[T Float](t *testing.T, table *fixture.Table, f numberFunction[T]) report {
+	t.Helper()
+	r := replay(t, table, f.name, func(_ string, a []T) (T, error) { a = append(a, 0); return f.call(a[0], a[1], a[2], a[3], a[4]) })
+	t.Logf("%s float32=%t: rows=%d errors=%d X=%d P=%d worst=%g eps", f.name, is32[T](), r.rows, r.errorRows, r.xRows, r.monoSteps, r.worst)
+	return r
 }
