@@ -12,13 +12,13 @@ from ._native import LIB, LibraryNotFoundError
 
 __version__: str = LIB.rm_fluidparticles_version().decode("utf-8")
 __all__ = [
-    *FUNCTIONS,
     "FluidParticlesError",
     "InvalidInputError",
+    "LibraryNotFoundError",
     "NoConvergenceError",
     "NoValueError",
     "OutOfRangeError",
-    "LibraryNotFoundError",
     "__version__",
 ]
+__all__.extend(FUNCTIONS)
 globals().update(FUNCTIONS)
