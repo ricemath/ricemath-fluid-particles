@@ -63,11 +63,10 @@ def mirror(index: int, dt: type, a: list) -> np.floating:
 
 def cases(index: int) -> list:
     """Water/air with sand/steel, signed speeds, zero and invalid inputs."""
-    rows = []
-    for rp, rf, mu in [(2650, 1000, 1e-3), (7800, 1000, 1e-3),
-                       (2650, 1.2, 1.8e-5), (7800, 1.2, 1.8e-5)]:
-        rows.extend([size, rp, rf, mu, 9.81] if index < 2 else
-                    [-0.1, size, rp, mu, 0.01] for size in [1e-7, 1e-5, 1e-3, 0.1])
+    rows = [[size, rp, rf, mu, 9.81] if index < 2 else [-0.1, size, rp, mu, 0.01]
+            for rp, rf, mu in [(2650, 1000, 1e-3), (7800, 1000, 1e-3),
+                               (2650, 1.2, 1.8e-5), (7800, 1.2, 1.8e-5)]
+            for size in [1e-7, 1e-5, 1e-3, 0.1]]
     if index == 3:
         rows = [[ds, 18, c2, 1, 1] for ds in [0, 1e-3, 1, 100, 1e4]
                 for c2 in [0.4, 1, 1.2]]
@@ -87,7 +86,10 @@ def generate(dt: type) -> str:
     """Round inputs first; compute O/X and a power-of-two bound without Rust."""
     rows = []
     for index, name in enumerate(NAMES):
-        for raw in cases(index):
+        extreme = [[1e30, 2650, 1000, 1e-30, 9.81],
+                   [1e30, 2650, 1000, 1e-30, 9.81],
+                   [1e30, 1e30, 2650, 1e-30, 1e-30], [1e30, 18, 1, 1, 1]][index]
+        for raw in [*cases(index), extreme]:
             a = [dt(v) for v in raw]
             error, o, factor, x = "-", "-", "-", "-"
             for j, param in enumerate(PARAMS[index]):
@@ -101,11 +103,11 @@ def generate(dt: type) -> str:
                 error = "NoValue"
             if error == "-":
                 exact = formula(index, [mp.mpf(float(v)) for v in a], mp.power, mp.sqrt)
-                x = repr(float(formula(index, [np.float64(v) for v in a], np.power, np.sqrt)))
-                assert abs(mp.mpf(x) - exact) <= mp.mpf("1e-6") * abs(exact)
                 if exact > float(np.finfo(dt).max):
                     error = "NoValue"
                 else:
+                    x = repr(float(formula(index, [np.float64(v) for v in a], np.power, np.sqrt)))
+                    assert abs(mp.mpf(x) - exact) <= mp.mpf("1e-6") * abs(exact)
                     measured = mirror(index, dt, a)
                     assert np.isfinite(measured)
                     units = abs(mp.mpf(float(measured)) - exact) / (
