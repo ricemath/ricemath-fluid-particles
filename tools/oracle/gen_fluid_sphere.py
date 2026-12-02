@@ -66,6 +66,35 @@ def error_rows(dtype):
     return rows
 
 
+def factor_row(dtype, kappa):
+    kappa = float(dtype(kappa))
+    oracle = (mp.mpf(2) + 3 * mp.mpf(kappa)) / (3 * (1 + mp.mpf(kappa)))
+    got = dtype(2 + 3 * kappa) / dtype(3 * (1 + kappa))
+    eps = float(np.finfo(dtype).eps)
+    units = abs(mp.mpf(float(got)) - oracle) / (mp.mpf(eps) * abs(oracle))
+    factor = 16
+    while factor < 4 * units:
+        factor *= 2
+    return f"hadamard_rybczynski_factor\t{kappa!r}\t-\tO\t-\t{float(oracle)!r}\t{factor}\t{float(got)!r}"
+
+
+def terminal_row(dtype, kappa, density_difference):
+    kappa = float(dtype(kappa))
+    drho = float(dtype(density_difference))
+    diameter, rho, mu, gravity = (dtype(1e-4), dtype(1000), dtype(1e-3), dtype(9.81))
+    f = dtype(2 + 3 * kappa) / dtype(3 * (1 + kappa))
+    got = gravity * diameter * (diameter / mu) * dtype(drho) / (dtype(18) * f)
+    with mp.workdps(70):
+        factor_mp = (2 + 3 * mp.mpf(kappa)) / (3 * (1 + mp.mpf(kappa)))
+        oracle = mp.mpf(9.81) * mp.mpf(1e-4) ** 2 * mp.mpf(drho) / (18 * mp.mpf(1e-3) * factor_mp)
+        units = abs(mp.mpf(float(got)) - oracle) / (mp.mpf(float(np.finfo(dtype).eps)) * abs(oracle))
+    bound = 16
+    while bound < 4 * units:
+        bound *= 2
+    re = float(rho) * float(got) * float(diameter) / float(mu)
+    return f"hadamard_rybczynski_terminal_velocity\t{float(diameter)!r}\t{float(rho + dtype(drho))!r}\t{float(rho)!r}\t{float(mu)!r}\t{float(dtype(kappa) * mu)!r}\t{float(gravity)!r}\t{re!r}\t{float(oracle)!r}\t{bound}"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
@@ -83,5 +112,7 @@ if __name__ == "__main__":
         for kappa in KAPPAS:
             for case in VELOCITIES:
                 rows.append(velocity_row(dtype, kappa, case))
+        rows.extend(factor_row(dtype, kappa) for kappa in KAPPAS)
+        rows.extend(terminal_row(dtype, kappa, 0.1) for kappa in KAPPAS)
         rows.extend(error_rows(dtype))
         (directory / f"fluid_sphere{suffix}.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
