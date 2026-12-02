@@ -21,7 +21,7 @@ func shapeReplay[T Float](t *testing.T) {
 }
 
 func shapeExtraReplay[T Float](t *testing.T, name string) {
-	suffix := choose(is32[T](), "_f32", "")
+	suffix := map[bool]string{true: "_f32"}[is32[T]()]
 	data, err := os.ReadFile("../tests/data/" + name + suffix + ".tsv")
 	require(t, err == nil, err)
 	count := 0
@@ -63,7 +63,7 @@ func shapeExtraReplay[T Float](t *testing.T, name string) {
 			require(t, math.Abs(num(f[xAt])-o) <= 1e-5*math.Abs(o), f)
 		}
 	}
-	require(t, count == choose(name == "fluid_sphere", 74, 129), name, count)
+	require(t, float64(count) == choose(name == "fluid_sphere", 74.0, 129.0), name, count)
 	t.Logf("%s f32=%v: %d rows", name, is32[T](), count)
 }
 

@@ -1,14 +1,10 @@
 package fluidparticles
 
 // TerminalReynoldsNumber solves Cd(Re) Re^2 = 4 Ar / 3; all quantities are dimensionless.
-// The drag callback must have Cd >= 24/Re and increasing Cd Re^2 up to reMax.
-// InvalidInputError names invalid ar or re_max; OutOfRangeError names ar above the law range.
-// NoValueError reports target overflow or bracket underflow; callback errors propagate unchanged.
+// Requires Cd >= 24/Re and increasing Cd Re^2 up to reMax; callback errors propagate.
+// InvalidInputError: ar/re_max; OutOfRangeError: ar; NoValueError: overflow or bracket failure.
 func TerminalReynoldsNumber[T Float](ar, reMax T, drag func(T) (T, error)) (T, error) {
-	if err := checkNonNegative("ar", ar); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("re_max", reMax); err != nil {
+	if err := checkOrderedInputs("ar re_max", []int{1, 2}, ar, reMax); err != nil {
 		return 0, err
 	}
 	if ar <= 0 {
@@ -71,10 +67,7 @@ func terminalBisect[T Float](lo, hi, target T, h func(T) (T, error)) (T, error) 
 	if err != nil {
 		return 0, err
 	}
-	if abs(atLo-target) < abs(atHi-target) {
-		return value(lo)
-	}
-	return value(hi)
+	return value(choose(abs(atLo-target) < abs(atHi-target), lo, hi))
 }
 
 func terminalLowerBracket[T Float](hi, target T, h func(T) (T, error)) (T, T, error) {
@@ -90,19 +83,16 @@ func terminalLowerBracket[T Float](hi, target T, h func(T) (T, error)) (T, T, er
 		if err != nil {
 			return 0, 0, err
 		}
-		if atLo >= target {
-			hi = lo
-			lo /= 2
-		} else {
+		if atLo < target {
 			return lo, hi, nil
 		}
+		hi, lo = lo, lo/2
 	}
 }
 
 // TerminalVelocity returns terminal speed (SI: m/s), (Re/diameter)(mu/rhoFluid).
-// Physical inputs must be positive and use consistent units; equal densities give zero.
-// InvalidInputError names invalid physical inputs or re_max; NoValueError reports overflow or
-// an unrepresentable bracket; OutOfRangeError names ar beyond the law range. Drag errors propagate.
+// Positive physical inputs use consistent units; equal densities give zero. Callback errors propagate.
+// InvalidInputError: physical inputs/re_max; NoValueError: overflow/bracket; OutOfRangeError: ar.
 func TerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, g, reMax T, drag func(T) (T, error)) (T, error) {
 	ar, err := ArchimedesNumber(diameter, rhoParticle, rhoFluid, mu, g)
 	if err != nil {
@@ -116,8 +106,8 @@ func TerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, g, reMax T, 
 }
 
 // StokesTerminalVelocity returns g d^2 |rhoParticle-rhoFluid|/(18 mu), a speed (SI: m/s).
-// Inputs are finite and positive in consistent units. InvalidInputError names the first invalid
-// input; OutOfRangeError names diameter when Re > 1; NoValueError reports a nonfinite speed.
+// Positive inputs use consistent units; InvalidInputError names invalid inputs,
+// OutOfRangeError names diameter for Re > 1, and NoValueError reports nonfinite speed.
 func StokesTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, error) {
 	if err := checkOrderedInputs("diameter rho_particle rho_fluid mu g", []int{2, 2, 2, 2, 2}, diameter, rhoParticle, rhoFluid, mu, g); err != nil {
 		return 0, err
