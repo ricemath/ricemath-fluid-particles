@@ -5,17 +5,28 @@ use ricemath_fluid_particles::numbers::{
     ferguson_church_dimensionless_velocity, stokes_number,
 };
 use ricemath_fluid_particles::{Error, Float};
-fn call<T: Float>(name: &str, a: [T; 5]) -> Result<T, Error> {
-    let [a, b, c, d, e] = a;
-    match name {
-        "dimensionless_diameter" => dimensionless_diameter(a, b, c, d, e),
-        "dimensionless_velocity" => dimensionless_velocity(a, b, c, d, e),
-        "stokes_number" => stokes_number(a, b, c, d, e),
-        "ferguson_church_dimensionless_velocity" => ferguson_church_dimensionless_velocity(a, b, c),
-        _ => panic!("unknown function {name}"),
-    }
-}
 fn replay<T: Float>(data: &str) {
+    let c = T::from_f64;
+    for d in [1e-7, 1e-5, 1e-3, 0.1] {
+        let ds = dimensionless_diameter(c(d), c(2650.0), c(1000.0), c(1e-3), c(9.81)).unwrap();
+        let ar = archimedes_number(c(d), c(2650.0), c(1000.0), c(1e-3), c(9.81)).unwrap();
+        assert!((ds * ds * ds - ar).abs() <= c(8.0) * T::EPSILON * ar);
+    }
+    for c2 in [
+        FERGUSON_CHURCH_C2_SMOOTH,
+        FERGUSON_CHURCH_C2_NATURAL,
+        FERGUSON_CHURCH_C2_ANGULAR,
+    ] {
+        for (ds, limit) in [
+            (1e-3, 1e-6 / FERGUSON_CHURCH_C1),
+            (1e4, (1e4 / (0.75 * c2)).sqrt()),
+        ] {
+            let w = ferguson_church_dimensionless_velocity(c(ds), c(FERGUSON_CHURCH_C1), c(c2))
+                .unwrap();
+            assert!((w.to_f64() / limit - 1.0).abs() < 0.01);
+        }
+    }
+
     for line in data
         .lines()
         .filter(|s| !s.starts_with('#') && !s.is_empty())
@@ -24,10 +35,16 @@ fn replay<T: Float>(data: &str) {
         let [name, a, b, c, d, e, error, oracle, factor, external] = fields[..] else {
             panic!("invalid row {line}");
         };
-        let result = call(
-            name,
-            [a, b, c, d, e].map(|s| T::from_f64(s.parse().unwrap())),
-        );
+        let [a, b, c, d, e] = [a, b, c, d, e].map(|s| T::from_f64(s.parse().unwrap()));
+        let result = match name {
+            "dimensionless_diameter" => dimensionless_diameter(a, b, c, d, e),
+            "dimensionless_velocity" => dimensionless_velocity(a, b, c, d, e),
+            "stokes_number" => stokes_number(a, b, c, d, e),
+            "ferguson_church_dimensionless_velocity" => {
+                ferguson_church_dimensionless_velocity(a, b, c)
+            }
+            _ => panic!("unknown function {name}"),
+        };
         if error == "-" {
             let o: f64 = oracle.parse().unwrap();
             let k: f64 = factor.parse().unwrap();
@@ -57,31 +74,9 @@ fn replay_rows() {
     replay::<f64>(include_str!("data/settling_numbers.tsv"));
     replay::<f32>(include_str!("data/settling_numbers_f32.tsv"));
 }
-fn properties<T: Float>() {
-    let c = T::from_f64;
-    for d in [1e-7, 1e-5, 1e-3, 0.1] {
-        let ds = dimensionless_diameter(c(d), c(2650.0), c(1000.0), c(1e-3), c(9.81)).unwrap();
-        let ar = archimedes_number(c(d), c(2650.0), c(1000.0), c(1e-3), c(9.81)).unwrap();
-        assert!((ds * ds * ds - ar).abs() <= c(8.0) * T::EPSILON * ar);
-    }
-    for c2 in [
-        FERGUSON_CHURCH_C2_SMOOTH,
-        FERGUSON_CHURCH_C2_NATURAL,
-        FERGUSON_CHURCH_C2_ANGULAR,
-    ] {
-        for (ds, limit) in [
-            (1e-3, 1e-6 / FERGUSON_CHURCH_C1),
-            (1e4, (1e4 / (0.75 * c2)).sqrt()),
-        ] {
-            let w = ferguson_church_dimensionless_velocity(c(ds), c(FERGUSON_CHURCH_C1), c(c2))
-                .unwrap();
-            assert!((w.to_f64() / limit - 1.0).abs() < 0.01);
-        }
-    }
-}
 // Given valid inputs, when the definitions run, then Ar=d*^3 and both settling limits hold.
 #[test]
 fn route_p() {
-    properties::<f64>();
-    properties::<f32>();
+    replay::<f64>("");
+    replay::<f32>("");
 }
