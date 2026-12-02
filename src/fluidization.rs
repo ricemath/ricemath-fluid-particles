@@ -108,13 +108,24 @@ pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`bed_height_at_voidage`].
-pub fn fluidized_bed_pressure_drop<T: Float>(height: T, voidage: T, rho_particle: T, rho_fluid: T, g: T) -> Result<T, Error> {
+pub fn fluidized_bed_pressure_drop<T: Float>(
+    height: T,
+    voidage: T,
+    rho_particle: T,
+    rho_fluid: T,
+    g: T,
+) -> Result<T, Error> {
     check_positive("height", height)?;
     check_open_unit("voidage", voidage)?;
     check_positive("rho_particle", rho_particle)?;
     check_positive("rho_fluid", rho_fluid)?;
     check_positive("g", g)?;
-    if rho_particle <= rho_fluid { return Err(Error::InvalidInput { name: "rho_particle", reason: "must exceed rho_fluid" }); }
+    if rho_particle <= rho_fluid {
+        return Err(Error::InvalidInput {
+            name: "rho_particle",
+            reason: "must exceed rho_fluid",
+        });
+    }
     value(height * (T::ONE - voidage) * (rho_particle - rho_fluid) * g)
 }
 
@@ -140,7 +151,12 @@ pub fn bed_height_at_voidage<T: Float>(height0: T, voidage0: T, voidage: T) -> R
 
 fn check_sphericity<T: Float>(sphericity: T) -> Result<(), Error> {
     check_positive("sphericity", sphericity)?;
-    if sphericity > T::ONE { return Err(Error::InvalidInput { name: "sphericity", reason: "must be at most 1" }); }
+    if sphericity > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "sphericity",
+            reason: "must be at most 1",
+        });
+    }
     Ok(())
 }
 

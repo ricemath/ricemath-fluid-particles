@@ -27,4 +27,4 @@ validation:
   - route: P
     what: "voidages vary with sphericity and unchanged voidage preserves bed height; invalid density ordering is rejected"
     test: tests/bed_voidage.rs
- types: [f32, f64]
+types: [f32, f64]
