@@ -36,7 +36,7 @@ func TestCliftGauvinDragCoefficientProperties(t *testing.T) {
 		for _, re := range []float32{1e-3, 0.7, 50, 2e4} {
 			agree(t, narrow, f, re, 16*eps[float32]())
 		}
-		require(t, !(!isFinite(must(t, narrow, 1e-6))), "small f32")
+		require(t, isFinite(must(t, narrow, 1e-6)), "small f32")
 	}
 }
 
@@ -45,10 +45,10 @@ func ends[T Float](t *testing.T) {
 		top := fromF64[T]([]float64{1, 5, 1000, 3e5, 2.6e5, 1e6, 1e6, 1e6}[i])
 		must(t, f, top)
 		_, err := f(top * (1 + 4*epsilon[T]()))
-		require(t, !(!isError("OutOfRange:re", err)), err)
+		require(t, isError("OutOfRange:re", err), err)
 		for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 			_, err = f(T(bad))
-			require(t, !(!isError("InvalidInput:re", err)), err)
+			require(t, isError("InvalidInput:re", err), err)
 		}
 	}
 }
@@ -57,11 +57,11 @@ func TestMorrisonDragCoefficientEndsOfTheRanges(t *testing.T) {
 	ends[float32](t)
 	ends[float64](t)
 	_, err := StokesDragCoefficient(float32(1e-40))
-	require(t, !(!isError("NoValue", err)), err)
+	require(t, isError("NoValue", err), err)
 	must(t, CeylanDragCoefficient[float32], 0.1)
 	must(t, CeylanDragCoefficient[float64], 0.1)
 	_, err = CeylanDragCoefficient(math.Nextafter(0.1, 0))
-	require(t, !(!isError("OutOfRange:re", err)), err)
+	require(t, isError("OutOfRange:re", err), err)
 }
 
 func TestAlmedeijDragCoefficientCeylanDragCoefficientProperties(t *testing.T) {
