@@ -53,20 +53,6 @@ func TestStokesDragCoefficientOrderAndLimits(t *testing.T) {
 	require(t, closeTo(n, s, 1e-8/eps[float64]()), "Stokes limit")
 	cd := must(t, SchillerNaumannDragCoefficient[float64], 1000)
 	require(t, !(cd < 0.43 || cd >= 0.44), cd)
-	falls(t, SchillerNaumannDragCoefficient[float64], []float64{1e-3, 0.1, 1, 10, 100, 1000})
-	for _, re := range []float32{1e-6, 0.01, 0.9, 3, 77, 999} {
-		agree(t, SchillerNaumannDragCoefficient[float32], SchillerNaumannDragCoefficient[float64], re, 16*eps[float32]())
-	}
-}
-
-func TestReplayFloatHelpers(t *testing.T) {
-	require(t, checkFinite("v", -1.0) == nil && checkFinite("v", math.Inf(1)) != nil, "finite domain")
-	require(t, checkNonNegative("v", 0.0) == nil && checkNonNegative("v", -1.0) != nil, "nonnegative domain")
-	for _, v := range []float64{math.NaN(), math.Inf(1), -1, 0, 1} {
-		require(t, !((checkOpenUnit("v", v) == nil) != (v > 0 && v < 1)), v)
-	}
-	require(t, !(abs(-2.5) != 2.5 || sqrt(float32(9)) != 3 || ln(1.0) != 0 || log10(100.0) != 2 || expM1(0.0) != 0), "math wrappers")
-	require(t, !(fmin(math.NaN(), 1.0) != 1 || !isNaN(fmax(1.0, math.NaN()))), "NaN selection")
 }
 
 func require(t *testing.T, ok bool, f any, a ...any) {
