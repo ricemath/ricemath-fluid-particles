@@ -20,7 +20,10 @@ func TerminalReynoldsNumber[T Float](ar, reMax T, drag func(T) (T, error)) (T, e
 	}
 	h := func(re T) (T, error) {
 		cd, e := drag(re)
-		return cd * re * re, e
+		if e != nil {
+			return 0, e
+		}
+		return cd * re * re, nil
 	}
 	hi := fmin(target/24, reMax)
 	atHi, err := h(hi)
@@ -83,7 +86,7 @@ func terminalLowerBracket[T Float](hi, target T, h func(T) (T, error)) (T, T, er
 		if err != nil {
 			return 0, 0, err
 		}
-		if atLo < target {
+		if !(atLo >= target) {
 			return lo, hi, nil
 		}
 		hi = lo
@@ -117,7 +120,7 @@ func StokesTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (
 	v := g * diameter * (diameter / mu) * abs(rhoParticle-rhoFluid) / 18
 	re := rhoFluid * v * diameter / mu
 	if re > 1 {
-		return 0, &OutOfRangeError{"diameter", "the particle Reynolds number is above the range of Stokes law"}
+		return 0, &OutOfRangeError{"diameter", "the particle Reynolds number is above the range of Stokes' law"}
 	}
 	return value(v)
 }

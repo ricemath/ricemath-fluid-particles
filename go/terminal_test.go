@@ -90,7 +90,7 @@ func terminalInputRules[T Float](t *testing.T) {
 	_, err = TerminalReynoldsNumber(T(big), T(1), drag)
 	require(t, isError("NoValue", err) && calls == 1, err)
 	tiny := choose(is32[T](), float64(math.SmallestNonzeroFloat32), math.SmallestNonzeroFloat64)
-	_, err = TerminalReynoldsNumber(T(tiny), T(1), func(_ T) (T, error) { return 1, nil })
+	_, err = TerminalReynoldsNumber(T(tiny), T(1), func(re T) (T, error) { return 24 / re, nil })
 	require(t, isError("NoValue", err), err)
 }
 
@@ -98,4 +98,24 @@ func terminalInputRules[T Float](t *testing.T) {
 func TestTerminalReynoldsNumberInputErrorsAndDragPropagation(t *testing.T) {
 	terminalInputRules[float64](t)
 	terminalInputRules[float32](t)
+}
+
+func TestTerminalReynoldsNumberBracketAndCallbackFailures(t *testing.T) {
+	re, err := TerminalReynoldsNumber(9.0, 1, func(re float64) (float64, error) { return 48 / re, nil })
+	require(t, err == nil && closeTo(re, 0.25, 64), re, err)
+	// A custom law exercises the fallback to re_max before bisection.
+	re, err = TerminalReynoldsNumber(9.0, 1, func(re float64) (float64, error) { return 12 / re, nil })
+	require(t, err == nil && closeTo(re, 1.0, 64), re, err)
+	for _, failAt := range []int{1, 2, 3, 10} {
+		calls := 0
+		sentinel := &NoConvergenceError{"callback"}
+		_, err = TerminalReynoldsNumber(9.0, 1, func(re float64) (float64, error) {
+			calls++
+			if calls == failAt {
+				return 0, sentinel
+			}
+			return 24 / re, nil
+		})
+		require(t, err == sentinel && calls == failAt, failAt, calls, err)
+	}
 }

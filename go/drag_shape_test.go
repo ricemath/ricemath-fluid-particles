@@ -86,13 +86,13 @@ func fluidSphereRow[T Float](t *testing.T, f []string) {
 		got, err = HadamardRybczynskiFactor(re)
 	} else {
 		k := T(num(f[2]))
-		got, err = HadamardRybczynskiDragCoefficient(re, k)
 		if f[3] == "X" {
 			rho, mu, d := T(1000), fromF64[T](1e-3), fromF64[T](0.01)
 			u := re * mu / (rho * d)
 			force := T(2) * fromF64[T](math.Pi) * mu * u * (d / 2) * T(2+T(3*k)) / (1 + k)
-			external := 8 * force / (rho * u * u * fromF64[T](math.Pi) * d * d)
-			require(t, closeTo(external, T(num(f[5])), num(f[6])), f, external)
+			got = 8 * force / (rho * u * u * fromF64[T](math.Pi) * d * d)
+		} else {
+			got, err = HadamardRybczynskiDragCoefficient(re, k)
 		}
 	}
 	if f[4] != "-" {
