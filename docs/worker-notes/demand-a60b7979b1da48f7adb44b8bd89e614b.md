@@ -14,3 +14,4 @@ Focused acceptance command passes with replay reports for both float types. Fina
 The gate has passed no_std tests and doctests; documentation and platform integration checks are running. No further code changes are needed.
 Gate passed documentation, microcontroller builds and C smoke checks; WebAssembly and final language checks remain in progress.
 First gate reached Go lint after all Rust/C/Wasm/Python checks passed, then staticcheck could not write its default cache. Rerunning the unchanged gate with writable /tmp cache locations.
+Rerun passed all lint stages (0 Go issues), all race tests and integration checks. Only Go cross builds remain before the gate result.
