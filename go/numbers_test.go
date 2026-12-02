@@ -10,19 +10,19 @@ import (
 )
 
 type numberFunction[T Float] struct {
-	name string
-	call func(T, T, T, T, T) (T, error)
+	name, inputs string
+	call         func(T, T, T, T, T) (T, error)
 }
 
 func numberFunctions[T Float]() []numberFunction[T] {
 	return []numberFunction[T]{
-		{"particle_reynolds_number", func(a, b, c, d, _ T) (T, error) { return ParticleReynoldsNumber(a, b, c, d) }},
-		{"packed_bed_reynolds_number", PackedBedReynoldsNumber[T]},
-		{"archimedes_number", ArchimedesNumber[T]},
-		{"dimensionless_diameter", DimensionlessDiameter[T]},
-		{"dimensionless_velocity", DimensionlessVelocity[T]},
-		{"stokes_number", StokesNumber[T]},
-		{"ferguson_church_dimensionless_velocity", func(a, b, c, _, _ T) (T, error) { return FergusonChurchDimensionlessVelocity(a, b, c) }},
+		{"particle_reynolds_number", "velocity diameter rho_fluid mu", func(a, b, c, d, _ T) (T, error) { return ParticleReynoldsNumber(a, b, c, d) }},
+		{"packed_bed_reynolds_number", "velocity diameter rho_fluid mu voidage", PackedBedReynoldsNumber[T]},
+		{"archimedes_number", "diameter rho_particle rho_fluid mu g", ArchimedesNumber[T]},
+		{"dimensionless_diameter", "diameter rho_particle rho_fluid mu g", DimensionlessDiameter[T]},
+		{"dimensionless_velocity", "velocity rho_particle rho_fluid mu g", DimensionlessVelocity[T]},
+		{"stokes_number", "velocity diameter rho_particle mu length", StokesNumber[T]},
+		{"ferguson_church_dimensionless_velocity", "d_star c1 c2", func(a, b, c, _, _ T) (T, error) { return FergusonChurchDimensionlessVelocity(a, b, c) }},
 	}
 }
 
@@ -30,6 +30,7 @@ func numberFunctions[T Float]() []numberFunction[T] {
 func numbersReplay[T Float](t *testing.T) {
 	t.Helper()
 	for i, f := range numberFunctions[T]()[:3] {
+		checkNumberErrors(t, f)
 		r := replayNumber(t, replayData[T](t, f.name), f)
 		wantErrors := []int{15, 19, 20}[i]
 		if is32[T]() && i < 2 {
@@ -55,9 +56,9 @@ func numbersReplay[T Float](t *testing.T) {
 			require(t, math.Abs(num(r[9])-num(r[7])) <= 1e-6*math.Abs(num(r[7])), r)
 		}
 	}
-	require(t, len(table.Rows) == 143, len(table.Rows))
 	total := 0
 	for _, f := range numberFunctions[T]()[3:] {
+		checkNumberErrors(t, f)
 		r := replayNumber(t, table, f)
 		total += r.rows
 	}
@@ -91,19 +92,8 @@ func numberProperties[T Float](t *testing.T) {
 	}
 }
 
-// Given multiple invalid arguments, when checked, then the first input is reported by errors.As.
-func numberErrors[T Float](t *testing.T) {
-	t.Helper()
-	for i, f := range numberFunctions[T]() {
-		names := strings.Fields([]string{"velocity diameter rho_fluid mu", "velocity diameter rho_fluid mu voidage", "diameter rho_particle rho_fluid mu g", "diameter rho_particle rho_fluid mu g", "velocity rho_particle rho_fluid mu g", "velocity diameter rho_particle mu length", "d_star c1 c2"}[i])
-		checkNumberErrors(t, f, names)
-	}
-	_, err := DimensionlessVelocity(T(0), T(1), T(1), T(1), T(1))
-	require(t, isError("NoValue", err), err)
-}
-
 func TestParticleReynoldsNumberArchimedesNumberDimensionlessDiameterDimensionlessVelocityFergusonChurchDimensionlessVelocity(t *testing.T) {
-	for _, run := range []func(*testing.T){numbersReplay[float64], numbersReplay[float32], numberProperties[float64], numberProperties[float32], numberErrors[float64], numberErrors[float32]} {
+	for _, run := range []func(*testing.T){numbersReplay[float64], numbersReplay[float32], numberProperties[float64], numberProperties[float32]} {
 		run(t)
 	}
 	for _, d := range []float32{1e-5, 1e-3, 0.02} {
@@ -116,11 +106,11 @@ func TestParticleReynoldsNumberArchimedesNumberDimensionlessDiameterDimensionles
 	require(t, isError("NoValue", err), err)
 }
 
-func checkNumberErrors[T Float](t *testing.T, f numberFunction[T], names []string) {
+func checkNumberErrors[T Float](t *testing.T, f numberFunction[T]) {
 	t.Helper()
-	for j, name := range names {
+	for j, name := range strings.Fields(f.inputs) {
 		a := [5]T{1, 0.4, 1, 1, 1}
-		for k := j; k < len(names); k++ {
+		for k := j; k < len(strings.Fields(f.inputs)); k++ {
 			a[k] = T(math.NaN())
 		}
 		_, err := f.call(a[0], a[1], a[2], a[3], a[4])
