@@ -767,6 +767,14 @@ mod tests {
                     ricemath_fluid_particles::stokes_drag_coefficient(re).unwrap_or(<$ty>::NAN)
                 }
                 unsafe extern "C" fn nan(_: $ty, _: *mut core::ffi::c_void) -> $ty { <$ty>::NAN }
+                unsafe extern "C" fn contextual_stokes(re: $ty, ctx: *mut core::ffi::c_void) -> $ty {
+                    // SAFETY: the test passes a live, aligned coefficient as context.
+                    let coefficient = unsafe { *ctx.cast::<$ty>() };
+                    coefficient / re
+                }
+                unsafe extern "C" fn unreachable_drag(_: $ty, _: *mut core::ffi::c_void) -> $ty {
+                    std::process::abort()
+                }
                 let mut out: $ty = -17.0;
                 let mut detail = dirty_detail();
                 let nan_drag: RmFluidparticlesDragFn<$ty> = Some(nan);
@@ -829,6 +837,19 @@ mod tests {
                 // SAFETY: null drag and output are checked, drag first; detail is valid storage.
                 assert_eq!(unsafe { $re(None, null(), 9.0, 1.0, null(), &raw mut detail) }, 261);
                 check_detail(&detail, 261, "drag", "the pointer is null");
+                // Given a non-null context, when either solver calls drag, then it receives that context unchanged.
+                let mut coefficient: $ty = 24.0;
+                let ctx = (&raw mut coefficient).cast::<core::ffi::c_void>();
+                // SAFETY: context is a live coefficient; output and details are separate writable storage.
+                assert_eq!(unsafe { $re(Some(contextual_stokes), ctx, 9.0, 1.0, &raw mut out, &raw mut detail) }, 0);
+                assert_eq!(out.to_bits(), { let value: $ty = 0.5; value.to_bits() });
+                check_detail(&detail, 0, "", "");
+                // SAFETY: context and output remain valid and separate; null detail is accepted.
+                assert_eq!(unsafe { $terminal(Some(contextual_stokes), ctx, 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, &raw mut out, null()) }, 0);
+                assert_eq!(out.to_bits(), { let value: $ty = 1.0; value.to_bits() });
+                // Given null output, when called, then the callback is never invoked, even with invalid inputs.
+                // SAFETY: the callback is valid but must never be reached; null output is checked first.
+                assert_eq!(unsafe { $re(Some(unreachable_drag), null(), -1.0, 1.0, null(), null()) }, 1285);
             }
         };
     }
