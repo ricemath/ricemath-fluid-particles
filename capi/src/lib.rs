@@ -5,7 +5,7 @@
 //! Returned strings are static, NUL-terminated, and must not be freed or modified.
 #![cfg_attr(not(feature = "std"), no_std)]
 
-use core::ffi::c_char;
+use core::ffi::{c_char, c_void};
 use ricemath_fluid_particles::{DragLaw, Error, Float};
 
 // The core functions return errors and do not panic. A no_std static library must supply the final panic handler.
@@ -340,6 +340,116 @@ scalar!("Computes the dimensionless Haider-Levenspiel shape drag coefficient.", 
 #[rustfmt::skip]
 scalar!("Computes the dimensionless Ganser drag coefficient.", rm_fluidparticles_ganser_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::ganser_drag_coefficient, re, sphericity);
 
+#[rustfmt::skip]
+scalar!("Computes ergun minimum fluidization reynolds (1).", rm_fluidparticles_ergun_minimum_fluidization_reynolds, rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::ergun_minimum_fluidization_reynolds, ar, voidage, sphericity);
+#[rustfmt::skip]
+scalar!("Computes wen yu minimum fluidization reynolds (1).", rm_fluidparticles_wen_yu_minimum_fluidization_reynolds, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::wen_yu_minimum_fluidization_reynolds, ar);
+#[rustfmt::skip]
+scalar!("Computes chitester minimum fluidization reynolds (1).", rm_fluidparticles_chitester_minimum_fluidization_reynolds, rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::chitester_minimum_fluidization_reynolds, ar);
+#[rustfmt::skip]
+scalar!("Computes grace minimum fluidization reynolds (1).", rm_fluidparticles_grace_minimum_fluidization_reynolds, rm_fluidparticles_grace_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::grace_minimum_fluidization_reynolds, ar);
+#[rustfmt::skip]
+scalar!("Computes richardson zaki exponent (1).", rm_fluidparticles_richardson_zaki_exponent, rm_fluidparticles_richardson_zaki_exponent_f32, ricemath_fluid_particles::hindered::richardson_zaki_exponent, re, wall_ratio);
+#[rustfmt::skip]
+scalar!("Computes garside al dibouni exponent (1).", rm_fluidparticles_garside_al_dibouni_exponent, rm_fluidparticles_garside_al_dibouni_exponent_f32, ricemath_fluid_particles::hindered::garside_al_dibouni_exponent, re);
+#[rustfmt::skip]
+scalar!("Computes rowe exponent (1).", rm_fluidparticles_rowe_exponent, rm_fluidparticles_rowe_exponent_f32, ricemath_fluid_particles::hindered::rowe_exponent, re);
+#[rustfmt::skip]
+scalar!("Computes hindered settling velocity (m/s).", rm_fluidparticles_hindered_settling_velocity, rm_fluidparticles_hindered_settling_velocity_f32, ricemath_fluid_particles::hindered::hindered_settling_velocity, v_terminal, voidage, n);
+#[rustfmt::skip]
+scalar!("Computes expanded bed voidage (1).", rm_fluidparticles_expanded_bed_voidage, rm_fluidparticles_expanded_bed_voidage_f32, ricemath_fluid_particles::hindered::expanded_bed_voidage, velocity, v_terminal, n);
+#[rustfmt::skip]
+scalar!("Computes ergun pressure gradient (Pa/m).", rm_fluidparticles_ergun_pressure_gradient, rm_fluidparticles_ergun_pressure_gradient_f32, ricemath_fluid_particles::packed_bed::ergun_pressure_gradient, diameter, voidage, velocity, rho_fluid, mu);
+#[rustfmt::skip]
+scalar!("Computes kta pressure gradient (Pa/m).", rm_fluidparticles_kta_pressure_gradient, rm_fluidparticles_kta_pressure_gradient_f32, ricemath_fluid_particles::packed_bed::kta_pressure_gradient, diameter, voidage, velocity, rho_fluid, mu);
+#[rustfmt::skip]
+scalar!("Computes kozeny carman pressure gradient (Pa/m).", rm_fluidparticles_kozeny_carman_pressure_gradient, rm_fluidparticles_kozeny_carman_pressure_gradient_f32, ricemath_fluid_particles::packed_bed::kozeny_carman_pressure_gradient, diameter, voidage, velocity, rho_fluid, mu);
+#[rustfmt::skip]
+scalar!("Computes ergun superficial velocity (m/s).", rm_fluidparticles_ergun_superficial_velocity, rm_fluidparticles_ergun_superficial_velocity_f32, ricemath_fluid_particles::packed_bed::ergun_superficial_velocity, diameter, voidage, gradient, rho_fluid, mu);
+#[rustfmt::skip]
+scalar!("Computes stokes relaxation time (s).", rm_fluidparticles_stokes_relaxation_time, rm_fluidparticles_stokes_relaxation_time_f32, ricemath_fluid_particles::transient::stokes_relaxation_time, diameter, rho_particle, mu);
+#[rustfmt::skip]
+scalar!("Computes stokes transient velocity (m/s).", rm_fluidparticles_stokes_transient_velocity, rm_fluidparticles_stokes_transient_velocity_f32, ricemath_fluid_particles::transient::stokes_transient_velocity, time, tau, v0, v_terminal);
+#[rustfmt::skip]
+scalar!("Computes stokes transient distance (m).", rm_fluidparticles_stokes_transient_distance, rm_fluidparticles_stokes_transient_distance_f32, ricemath_fluid_particles::transient::stokes_transient_distance, time, tau, v0, v_terminal);
+#[rustfmt::skip]
+scalar!("Computes stokes terminal velocity (m/s).", rm_fluidparticles_stokes_terminal_velocity, rm_fluidparticles_stokes_terminal_velocity_f32, ricemath_fluid_particles::terminal::stokes_terminal_velocity, diameter, rho_particle, rho_fluid, mu, g);
+
+macro_rules! law {
+    ($doc:literal, $c64:ident, $c32:ident, $core:path, $($arg:ident),+) => {
+        law!(@one $doc, $c64, f64, $core, $($arg),+);
+        law!(@one $doc, $c32, f32, $core, $($arg),+);
+    };
+    (@one $doc:literal, $name:ident, $ty:ty, $core:path, $($arg:ident),+) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// A non-null `out` must be aligned, writable and exclusive for one result.
+        /// `detail` must be null or aligned, writable and exclusive for one detail struct,
+        /// separate from other arguments. Each call in progress needs its own storage.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(law: i32, sphericity: $ty, $($arg: $ty,)+ out: *mut $ty, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees aligned, writable, exclusive output storage.
+            let result = unsafe { scalar_result(out, &["law", "sphericity", $(stringify!($arg),)+ "out"], || {
+                $core(law_of(law, sphericity)?, $($arg),+)
+            }) };
+            // SAFETY: the caller guarantees valid, separate detail storage or null.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+law!("Computes the selected drag coefficient (1).", rm_fluidparticles_drag_coefficient, rm_fluidparticles_drag_coefficient_f32, ricemath_fluid_particles::law::drag_coefficient, re);
+#[rustfmt::skip]
+law!("Computes settling velocity with the selected drag law (m/s).", rm_fluidparticles_settling_velocity, rm_fluidparticles_settling_velocity_f32, ricemath_fluid_particles::law::settling_velocity, diameter, rho_particle, rho_fluid, mu, g);
+
+/// Gives the drag coefficient at `re` (1); `ctx` is passed unchanged.
+/// The callback must not unwind.
+pub type RmFluidparticlesDragFn<T> = Option<unsafe extern "C" fn(re: T, ctx: *mut c_void) -> T>;
+
+macro_rules! drag_callback {
+    ($doc:literal, $c64:ident, $c32:ident, $core:path, $($arg:ident),+) => {
+        drag_callback!(@one $doc, $c64, f64, $core, $($arg),+);
+        drag_callback!(@one $doc, $c32, f32, $core, $($arg),+);
+    };
+    (@one $doc:literal, $name:ident, $ty:ty, $core:path, $($arg:ident),+) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `drag` must be null or a valid callback that must not unwind. The caller
+        /// guarantees that `ctx` is valid for the callback; null context is allowed.
+        /// A non-null `out` must be aligned, writable and exclusive for one result.
+        /// `detail` must be null or aligned, writable and exclusive for one detail struct,
+        /// separate from other arguments. Each call in progress needs its own storage.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(drag: RmFluidparticlesDragFn<$ty>, ctx: *mut c_void, $($arg: $ty,)+ out: *mut $ty, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+            let result = if let Some(drag) = drag {
+                let callback = |re| {
+                    // SAFETY: the caller guarantees a valid callback and context.
+                    let cd = unsafe { drag(re, ctx) };
+                    if cd.is_finite() {
+                        Ok(cd)
+                    } else {
+                        Err(Error::NoValue { reason: "the drag callback gave a value that is not finite" })
+                    }
+                };
+                // SAFETY: the caller guarantees aligned, writable, exclusive output storage.
+                unsafe { scalar_result(out, &["drag", "ctx", $(stringify!($arg),)+ "out"], || $core($($arg,)+ callback)) }
+            } else {
+                Err(Fault { code: 261, field: "drag", reason: "the pointer is null" })
+            };
+            // SAFETY: the caller guarantees valid, separate detail storage or null.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+#[rustfmt::skip]
+drag_callback!("Computes terminal Reynolds number with a C drag callback (1).", rm_fluidparticles_terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number_f32, ricemath_fluid_particles::terminal::terminal_reynolds_number, ar, re_max);
+#[rustfmt::skip]
+drag_callback!("Computes terminal velocity with a C drag callback (m/s).", rm_fluidparticles_terminal_velocity, rm_fluidparticles_terminal_velocity_f32, ricemath_fluid_particles::terminal::terminal_velocity, diameter, rho_particle, rho_fluid, mu, g, re_max);
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -655,7 +765,8 @@ mod tests {
                 unsafe extern "C" fn nan(_: $ty, _: *mut core::ffi::c_void) -> $ty { <$ty>::NAN }
                 let mut out: $ty = -17.0;
                 let mut detail = dirty_detail();
-                let null = core::ptr::null_mut();
+                fn null<T>() -> *mut T { core::ptr::null_mut() }
+                let nan_drag: RmFluidparticlesDragFn<$ty> = Some(nan);
                 for law in 0..12 {
                     let shape = if law >= 10 { 0.7 } else { <$ty>::NAN };
                     let expected = ricemath_fluid_particles::drag_coefficient(law_of(law, shape).unwrap(), 0.5).unwrap();
@@ -667,53 +778,53 @@ mod tests {
                 out = -17.0;
                 for (law, shape, code) in [(12, 0.7, 257), (11, 0.05, 514)] {
                     // SAFETY: out is aligned, writable and exclusive; null detail is accepted.
-                    assert_eq!(unsafe { $coefficient(law, shape, 0.5, &raw mut out, null) }, code);
+                    assert_eq!(unsafe { $coefficient(law, shape, 0.5, &raw mut out, null()) }, code);
                     assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
                 }
                 // SAFETY: out is aligned, writable and exclusive; null detail is accepted.
-                assert_eq!(unsafe { $rz(1.0, <$ty>::NAN, &raw mut out, null) }, 513);
+                assert_eq!(unsafe { $rz(1.0, <$ty>::NAN, &raw mut out, null()) }, 513);
                 assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
-                for detail_ptr in [&raw mut detail, null] {
+                for detail_ptr in [&raw mut detail, null()] {
                     // SAFETY: pointers refer to separate live storage or are accepted nulls.
                     assert_eq!(unsafe { $coefficient(12, 0.7, 0.5, &raw mut out, detail_ptr) }, 257);
                 }
                 check_detail(&detail, 257, "law", "must be a drag law code from 0 to 11");
                 for (drag, code, field, reason) in [
                     (None, 261, "drag", "the pointer is null"),
-                    (Some(nan as unsafe extern "C" fn($ty, *mut core::ffi::c_void) -> $ty), 3, "", "the drag callback gave a value that is not finite"),
+                    (nan_drag, 3, "", "the drag callback gave a value that is not finite"),
                 ] {
-                    for detail_ptr in [&raw mut detail, null] {
+                    for detail_ptr in [&raw mut detail, null()] {
                         // SAFETY: output/detail are separate storage; callback is valid or checked null.
-                        assert_eq!(unsafe { $re(drag, null, 9.0, 1.0, &raw mut out, detail_ptr) }, code);
+                        assert_eq!(unsafe { $re(drag, null(), 9.0, 1.0, &raw mut out, detail_ptr) }, code);
                     }
                     check_detail(&detail, code, field, reason);
                     assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
                 }
                 // SAFETY: valid callback and output, with accepted null context and detail.
-                assert_eq!(unsafe { $re(Some(stokes), null, -1.0, 1.0, &raw mut out, null) }, 769);
+                assert_eq!(unsafe { $re(Some(stokes), null(), -1.0, 1.0, &raw mut out, null()) }, 769);
                 assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
                 // SAFETY: valid callback and separate output/detail storage; null context is accepted.
-                assert_eq!(unsafe { $re(Some(stokes), null, 9.0, 1.0, &raw mut out, &raw mut detail) }, 0);
+                assert_eq!(unsafe { $re(Some(stokes), null(), 9.0, 1.0, &raw mut out, &raw mut detail) }, 0);
                 assert_eq!(out.to_bits(), { let value: $ty = 0.5; value.to_bits() });
                 check_detail(&detail, 0, "", "");
                 // SAFETY: out is valid and exclusive, null detail is accepted.
-                assert_eq!(unsafe { $velocity(0, <$ty>::NAN, 0.5, 3.0, 1.0, 0.5, 18.0, &raw mut out, null) }, 0);
+                assert_eq!(unsafe { $velocity(0, <$ty>::NAN, 0.5, 3.0, 1.0, 0.5, 18.0, &raw mut out, null()) }, 0);
                 assert_eq!(out.to_bits(), { let value: $ty = 1.0; value.to_bits() });
                 // SAFETY: valid callback and output; null context and detail are accepted.
-                assert_eq!(unsafe { $terminal(Some(stokes), null, 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, &raw mut out, null) }, 0);
+                assert_eq!(unsafe { $terminal(Some(stokes), null(), 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, &raw mut out, null()) }, 0);
                 assert_eq!(out.to_bits(), { let value: $ty = 1.0; value.to_bits() });
                 // SAFETY: null outputs are accepted and rejected before any write.
-                assert_eq!(unsafe { $scalar(9.0, null, null) }, 517);
+                assert_eq!(unsafe { $scalar(9.0, null(), null()) }, 517);
                 // SAFETY: null outputs are accepted and rejected before any write.
-                assert_eq!(unsafe { $coefficient(0, 0.7, 0.5, null, null) }, 1029);
+                assert_eq!(unsafe { $coefficient(0, 0.7, 0.5, null(), null()) }, 1029);
                 // SAFETY: null outputs are accepted and rejected before any write.
-                assert_eq!(unsafe { $velocity(0, 0.7, 0.5, 3.0, 1.0, 0.5, 18.0, null, null) }, 2053);
+                assert_eq!(unsafe { $velocity(0, 0.7, 0.5, 3.0, 1.0, 0.5, 18.0, null(), null()) }, 2053);
                 // SAFETY: valid callback; null output is checked before invocation.
-                assert_eq!(unsafe { $re(Some(stokes), null, 9.0, 1.0, null, null) }, 1285);
+                assert_eq!(unsafe { $re(Some(stokes), null(), 9.0, 1.0, null(), null()) }, 1285);
                 // SAFETY: valid callback; null output is checked before invocation.
-                assert_eq!(unsafe { $terminal(Some(stokes), null, 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, null, null) }, 2309);
+                assert_eq!(unsafe { $terminal(Some(stokes), null(), 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, null(), null()) }, 2309);
                 // SAFETY: null drag and output are checked, drag first; detail is valid storage.
-                assert_eq!(unsafe { $re(None, null, 9.0, 1.0, null, &raw mut detail) }, 261);
+                assert_eq!(unsafe { $re(None, null(), 9.0, 1.0, null(), &raw mut detail) }, 261);
                 check_detail(&detail, 261, "drag", "the pointer is null");
             }
         };
