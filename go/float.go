@@ -6,6 +6,7 @@ import "math"
 // Exp, exp_m1, ln, log10 and powf use Go math algorithms rather than Rust libm;
 // float32 calls compute in float64 and round back, agreeing within fixture bounds.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return T(0x1p-23)
@@ -19,21 +20,24 @@ func fmin[T Float](a, b T) T {
 	}
 	return b
 }
+
 func fmax[T Float](a, b T) T {
 	if a > b {
 		return a
 	}
 	return b
 }
-func isNaN[T Float](x T) bool    { return x != x }
+func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
-func exp_m1[T Float](x T) T      { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T          { return T(math.Log(float64(x))) }
-func log10[T Float](x T) T       { return T(math.Log10(float64(x))) }
-func powf[T Float](x, p T) T     { return T(math.Pow(float64(x), float64(p))) }
+
+//nolint:revive // Matches the explicitly required Rust helper spelling.
+func exp_m1[T Float](x T) T  { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T      { return T(math.Log(float64(x))) }
+func log10[T Float](x T) T   { return T(math.Log10(float64(x))) }
+func powf[T Float](x, p T) T { return T(math.Pow(float64(x), float64(p))) }
 func checkFinite[T Float](name string, v T) error {
 	if !isFinite(v) {
 		return &InvalidInputError{name, "must be finite"}

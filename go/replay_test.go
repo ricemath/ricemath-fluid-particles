@@ -18,6 +18,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	if s == "-" {
 		return 0, false
@@ -26,7 +27,7 @@ func opt(s string) (float64, bool) {
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
-func close[T Float](a, b T, k float64) bool {
+func closeTo[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
@@ -76,6 +77,7 @@ func (s *replayState) check(ok bool, at string) {
 		s.failures = append(s.failures, at)
 	}
 }
+
 func finish(t interface{ Errorf(string, ...any) }, failures []string) {
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
@@ -213,7 +215,7 @@ func TestReplayGuards(t *testing.T) {
 	}
 	f, top := seedDrag[float64]("oseen")
 	must(t, f, top)
-	if within(math.NaN(), 0) || !close(1.0, 1+eps[float64](), 1) {
+	if within(math.NaN(), 0) || !closeTo(1.0, 1+eps[float64](), 1) {
 		t.Fatal("helper bounds")
 	}
 }
