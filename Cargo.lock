@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-fluid-particles",
 ]
+
+[[package]]
+name = "ricemath-fluid-particles-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-fluid-particles",
+ "ricemath-fluid-particles-capi",
+]
