@@ -117,6 +117,7 @@ table except `S603` of `check_lints.py` (it runs ruff).
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 36 functions in f64 and f32, error details, generated header, C smoke test, fixture replay through C, input checks and thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
+| WASM-1 to -4 | WebAssembly module `wasm/` with a plain C ABI, JavaScript wrapper `wasm/js/` with `.d.ts`, types check, fixture replay under Node with equal bits, docs/wasm.md | C-LIBRARY-1 to -7 |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 eight rows without a dependency run in parallel without conflicts.
@@ -131,5 +132,5 @@ eight rows without a dependency run in parallel without conflicts.
 - Route S of the transient velocity is skipped above `t = 50 tau` (cancellation of the ODE integral);
   route O alone covers those rows.
 - The MSRV (1.85) is declared and kept by clippy's `incompatible_msrv` lint; no 1.85 toolchain build.
-- No CI workflow file: adding one is an owner step. No WebAssembly or other language binding; the C library `capi/` is not published.
+- No CI workflow file: adding one is an owner step. The WebAssembly module `wasm/` and its JavaScript wrapper exist; they and the C library `capi/` are not published.
 - Speed is not measured.
