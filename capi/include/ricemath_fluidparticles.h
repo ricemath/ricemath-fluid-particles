@@ -8,10 +8,10 @@ extern "C" {
 /* Status: 0 success; else kind = code & 255 plus 256 * (position + 1), zero-based.
  * Kinds: 0 ok, 1 invalid_input, 2 out_of_range, 3 no_value, 4 no_convergence,
  * 5 null_pointer, 6 panic, 7 unknown_error. SI: m, kg/m^3, Pa s, m/s^2, m/s, s, Pa/m.
- * Status 0 writes *out; other statuses write nothing. Null out/drag: kind 5 and position.
- * Null detail is allowed, never a null pointer error. Non-null output/detail pointers
- * must be aligned, writable, exclusive, nonoverlapping. No state; one detail per call
- * in progress. Callbacks run on the calling thread and must not unwind.
+ * Status 0 writes *out; else nothing. Null out/drag: kind 5 and position; null detail
+ * is allowed, never a null pointer error. Output/detail: aligned, writable, exclusive,
+ * nonoverlapping. No state; one detail per call in progress. Callbacks run on the
+ * calling thread and must not unwind.
  * Returned strings are static: do not free or modify. */
 #define RM_FLUIDPARTICLES_OK 0 /* Success. */
 #define RM_FLUIDPARTICLES_INVALID_INPUT 1 /* An input is invalid (`Error::InvalidInput`). */

@@ -22,8 +22,7 @@ static void check(const char *label, int condition) {
 static type stokes##suffix(type re, void *ctx) { (void)ctx; return literal(24.0) / re; } \
 static type schiller##suffix(type re, void *ctx) { \
     type out = literal(0.0); (void)ctx; \
-    return rm_fluidparticles_schiller_naumann_drag_coefficient##suffix(re, &out, NULL) == 0 \
-        ? out : (type)NAN; } \
+    return rm_fluidparticles_schiller_naumann_drag_coefficient##suffix(re, &out, NULL) == 0 ? out : (type)NAN; } \
 static type nan_drag##suffix(type re, void *ctx) { (void)re; (void)ctx; return (type)NAN; }
 #define DOUBLE(x) x
 #define SINGLE(x) x##f
@@ -77,8 +76,7 @@ static void valid_scalars(void) {
 CALLBACKS(double, , DOUBLE) CONTRACT(double, , DOUBLE)
 CALLBACKS(float, _f32, SINGLE) CONTRACT(float, _f32, SINGLE)
 int main(void) {
-    static const char *const names[] = {"ok", "invalid_input", "out_of_range", "no_value",
-        "no_convergence", "null_pointer", "panic", "unknown_error"};
+    static const char *const names[] = {"ok", "invalid_input", "out_of_range", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     valid_scalars(); contract(); contract_f32();
     check("error kind", rm_fluidparticles_error_kind(258) == 2);
     check("range name", strcmp(rm_fluidparticles_error_kind_name(258), "out_of_range") == 0);
