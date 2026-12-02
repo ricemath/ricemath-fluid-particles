@@ -244,7 +244,10 @@ macro_rules! check_invoke {
 }
 
 fn check_inputs<T: Replay>(
-    function: &str, names: &[&str], values: &mut [T], code: i32,
+    function: &str,
+    names: &[&str],
+    values: &mut [T],
+    code: i32,
     core: impl Fn(&[T], i32) -> Result<T, Error>,
     call: impl Fn(&[T], i32, bool, *mut T, *mut Detail) -> i32,
 ) -> usize {
@@ -255,9 +258,21 @@ fn check_inputs<T: Replay>(
         for null_detail in [false, true] {
             let mut out = marker;
             let mut actual = dirty_detail();
-            let status = call(values, code, null_drag,
-                if null_out { core::ptr::null_mut() } else { &raw mut out },
-                if null_detail { core::ptr::null_mut() } else { &raw mut actual });
+            let status = call(
+                values,
+                code,
+                null_drag,
+                if null_out {
+                    core::ptr::null_mut()
+                } else {
+                    &raw mut out
+                },
+                if null_detail {
+                    core::ptr::null_mut()
+                } else {
+                    &raw mut actual
+                },
+            );
             let (want, bits, detail) = match expected {
                 Ok(value) => (0, value.bits(), detail(0)),
                 Err(detail) => (detail.code, marker.bits(), detail),
@@ -265,7 +280,10 @@ fn check_inputs<T: Replay>(
             assert_eq!((status, out.bits()), (want, bits), "{function}: {values:?}");
             if !null_detail {
                 assert_eq!(actual, detail, "{function}: {values:?}");
-                assert_eq!(actual.expected_value.to_bits(), detail.expected_value.to_bits());
+                assert_eq!(
+                    actual.expected_value.to_bits(),
+                    detail.expected_value.to_bits()
+                );
                 assert_eq!(actual.found_value.to_bits(), detail.found_value.to_bits());
             }
             calls += 1;
@@ -280,24 +298,55 @@ fn check_inputs<T: Replay>(
                 assert_eq!(names.get(index + offset), Some(&"sphericity"), "{function}");
                 assert!(code < 10, "{function}");
                 *values.get_mut(index).unwrap() = saved;
-                assert_eq!(value.bits(), core(values, code).unwrap().bits(), "{function}");
+                assert_eq!(
+                    value.bits(),
+                    core(values, code).unwrap().bits(),
+                    "{function}"
+                );
                 *values.get_mut(index).unwrap() = T::NAN;
             }
             Err(e) => {
                 let status = c::error_code(&e, names);
-                assert_eq!(c::rm_fluidparticles_error_kind(status), 1, "{function}: {e}");
-                assert_eq!((status >> 8) - 1, i32::try_from(index + offset).unwrap(), "{function}: {e}");
+                assert_eq!(
+                    c::rm_fluidparticles_error_kind(status),
+                    1,
+                    "{function}: {e}"
+                );
+                assert_eq!(
+                    (status >> 8) - 1,
+                    i32::try_from(index + offset).unwrap(),
+                    "{function}: {e}"
+                );
             }
         }
-        verify(values, code, false, false, expected.map_err(|e| c::fault_of(&e, names).detail()));
+        verify(
+            values,
+            code,
+            false,
+            false,
+            expected.map_err(|e| c::fault_of(&e, names).detail()),
+        );
         *values.get_mut(index).unwrap() = saved;
     }
     let pointer_fault = |field, position| {
-        let mut d = c::fault_of(&Error::InvalidInput { name: field, reason: "the pointer is null" }, names).detail();
+        let mut d = c::fault_of(
+            &Error::InvalidInput {
+                name: field,
+                reason: "the pointer is null",
+            },
+            names,
+        )
+        .detail();
         d.code = 5 + 256 * position;
         d
     };
-    verify(values, code, false, true, Err(pointer_fault("out", i32::try_from(names.len()).unwrap())));
+    verify(
+        values,
+        code,
+        false,
+        true,
+        Err(pointer_fault("out", i32::try_from(names.len()).unwrap())),
+    );
     if names.first() == Some(&"drag") {
         verify(values, code, true, false, Err(pointer_fault("drag", 1)));
         verify(values, code, false, false, Ok(core(values, code).unwrap()));
@@ -306,7 +355,13 @@ fn check_inputs<T: Replay>(
         for invalid in [-1, 12] {
             let e = core(values, invalid).unwrap_err();
             assert_eq!(c::error_code(&e, names), 257, "{function}");
-            verify(values, invalid, false, false, Err(c::fault_of(&e, names).detail()));
+            verify(
+                values,
+                invalid,
+                false,
+                false,
+                Err(c::fault_of(&e, names).detail()),
+            );
         }
     }
     calls
@@ -473,11 +528,20 @@ fn input_checks() {
         for line in lines {
             let fields: Vec<_> = line.split('\t').collect();
             let function = fields[col("function")];
-            if fields[col("error")] != "-" || !seen.insert(function) { continue; }
-            let row = Row { function, variant: fields[col("variant")], error: "-",
-                args: ["a1", "a2", "a3", "a4", "a5"].iter()
-                    .map(|name| fields[col(name)]).filter(|field| *field != "-")
-                    .map(|field| field.parse().unwrap()).collect() };
+            if fields[col("error")] != "-" || !seen.insert(function) {
+                continue;
+            }
+            let row = Row {
+                function,
+                variant: fields[col("variant")],
+                error: "-",
+                args: ["a1", "a2", "a3", "a4", "a5"]
+                    .iter()
+                    .map(|name| fields[col(name)])
+                    .filter(|field| *field != "-")
+                    .map(|field| field.parse().unwrap())
+                    .collect(),
+            };
             calls += T::checks(&row);
         }
         assert_eq!(seen, FUNCTIONS.iter().copied().collect());
