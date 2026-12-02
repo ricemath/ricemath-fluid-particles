@@ -7,11 +7,13 @@ from ._errors import (
     NoValueError,
     OutOfRangeError,
 )
-from ._functions import FUNCTIONS
+from ._functions import FUNCTIONS, SETTLING_FUNCTIONS
+from ._laws import LAW_FUNCTIONS, DragLaw, drag_law, drag_law_f32
 from ._native import LIB, LibraryNotFoundError
 
 __version__: str = LIB.rm_fluidparticles_version().decode("utf-8")
 __all__ = [
+    "DragLaw",
     "FluidParticlesError",
     "InvalidInputError",
     "LibraryNotFoundError",
@@ -19,6 +21,9 @@ __all__ = [
     "NoValueError",
     "OutOfRangeError",
     "__version__",
+    "drag_law",
+    "drag_law_f32",
 ]
-__all__ += list(FUNCTIONS)
-globals().update(FUNCTIONS)
+for functions in (FUNCTIONS, SETTLING_FUNCTIONS, LAW_FUNCTIONS):
+    __all__ += list(functions)
+    globals().update(functions)
