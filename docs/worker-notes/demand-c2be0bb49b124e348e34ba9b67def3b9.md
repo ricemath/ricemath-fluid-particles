@@ -4,3 +4,5 @@ Preserve validation order, arithmetic rounding, and existing Go conventions.
 Run focused race tests and the declared gate; keep changes within the four Go files plus this required record.
 Confirmed empty CodeGraph index; read Rust algorithms and Go replay helpers. Next write tests before implementation.
 Replay tests written first; initial build checks missing APIs. Implemented all eleven functions with Rust validation and scaling. Next finish property tests and run replays.
+Completed property-test ports for scaling, force balance, settling limits, bed inversion, monotonicity, ranges and validation order. Focused race tests started.
+Lint found missing explicit generic type on the replay1 call; fixed it. Full gate is running; all requested property-test groups fit below 800 lines.
