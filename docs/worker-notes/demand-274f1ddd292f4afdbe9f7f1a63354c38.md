@@ -2,3 +2,4 @@ Implement the C ABI workspace member described by the work packet, keeping formu
 Read the plan, repository rules, existing signatures, and lint requirements before implementation.
 Write unit tests first, prove the missing-crate failure, then implement scalar wrappers and status helpers.
 Run focused tests and tools/gate.sh; preserve the authorized file scope and record results here.
+The test-only file failed as required because Cargo could not find the C API package. Added the workspace member and wrappers; the initial 30 parity tests pass. First f64 drag rows overflow f32, so those cases verify matching errors and unchanged outputs; add successful f32 fixture cases next.
