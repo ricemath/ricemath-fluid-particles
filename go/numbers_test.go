@@ -62,14 +62,14 @@ func numbersReplay[T Float](t *testing.T) {
 			require(t, math.Abs(num(r[9])-num(r[7])) <= 1e-6*math.Abs(num(r[7])), line)
 		}
 	}
-	require(t, len(table.Rows) == 142, len(table.Rows))
+	require(t, len(table.Rows) == 143, len(table.Rows))
 	total := 0
 	for _, f := range numberFunctions[T]()[3:] {
 		r := replay(t, table, f.name, func(_ string, a []T) (T, error) { return f.call(a[0], a[1], a[2], a[3], a[4]) })
 		t.Logf("%s float32=%t: %+v", f.name, is32[T](), r)
 		total += r.rows
 	}
-	require(t, total == 142, total)
+	require(t, total == 143, total)
 }
 
 func TestArchimedesNumberDimensionlessDiameterDimensionlessVelocityFergusonChurchDimensionlessVelocityReplay(t *testing.T) {
