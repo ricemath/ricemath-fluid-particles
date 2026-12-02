@@ -8,3 +8,5 @@ Implemented the nineteen APIs from Rust, including stable roots, factored drag, 
 Added validation precedence, domain and overflow cases; corrected test-only generic selection to respect the existing Float constraint.
 First numerical replay passed drag value bounds; fixed the supplemental adapter to skip external-oracle checks on expected error rows. Running all Go tests with race detection.
 Supplemental bed fixtures have variable argument counts; adapted their reader locally and verified counts directly (7/7/6/6). Gate is progressing through the unchanged Rust/C checks.
+All Go race tests now pass. Lint found a fixture-path warning; applied filepath.Clean as in the existing fixture reader, with no suppression. Using a writable temporary lint cache.
+Go race tests pass; golangci-lint reports 0 issues. All Rust property tests in scope were retained; four Go files total about 535 lines, within the 800-line waiver.
