@@ -6,7 +6,6 @@ use core::ffi::{CStr, c_char, c_void};
 use ricemath_fluid_particles as core_api;
 use ricemath_fluid_particles::Float;
 use ricemath_fluid_particles_capi::{self as c, RmFluidparticlesErrorDetail as Detail};
-
 /// A malformed numbered call.
 pub const RM_FLUIDPARTICLES_WASM_BAD_CALL: i32 = 100;
 /// Failure of argument decoding or of the C function.
@@ -66,19 +65,16 @@ macro_rules! invoke {
 #[cfg(test)]
 macro_rules! expected {
     (scalar, $core:path, $args:ident, ($($arg:ident),+)) => {{
-        let mut it = $args.iter().copied().map(T::from_f64); $(let $arg = it.next().unwrap();)+ $core($($arg),+)
-    }};
+        let mut it = $args.iter().copied().map(T::from_f64); $(let $arg = it.next().unwrap();)+ $core($($arg),+) }};
     (law, $core:path, $args:ident, ($($arg:ident),+)) => {{
         let mut it = $args.iter().copied(); let code = law_code(it.next().unwrap()).unwrap();
         let law = c::law_of(code, T::from_f64(it.next().unwrap()))?;
-        $(let $arg = T::from_f64(it.next().unwrap());)+ $core(law, $($arg),+)
-    }};
+        $(let $arg = T::from_f64(it.next().unwrap());)+ $core(law, $($arg),+) }};
     (callback, $core:path, $args:ident, ($($arg:ident),+)) => {{
         let mut it = $args.iter().copied(); let code = law_code(it.next().unwrap()).unwrap();
         let law = c::law_of(code, T::from_f64(it.next().unwrap()))?;
         $(let $arg = T::from_f64(it.next().unwrap());)+
-        $core($($arg,)+ T::from_f64(it.next().unwrap()), |re| core_api::law::drag_coefficient(law, re))
-    }};
+        $core($($arg,)+ T::from_f64(it.next().unwrap()), |re| core_api::law::drag_coefficient(law, re)) }};
 }
 macro_rules! dispatch {
     ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
@@ -91,8 +87,7 @@ macro_rules! dispatch {
             match FUNCTION_NAMES.get(usize::try_from(function).unwrap()).unwrap().to_str().unwrap() {
                 $(stringify!($name) => expected!($mode, $core, args, ($($arg),+)),)+
                 _ => panic!("unknown function"),
-            }
-        }
+            } }
     };
     (@one $dispatch:ident, $ty:ty, $callback:ident; $($mode:ident $name:ident, $c:ident, ($($arg:ident),+);)+) => {
         fn $dispatch(function: u32, args: &[f64], error: &mut Detail) -> Result<f64, DispatchFault> {
@@ -102,8 +97,7 @@ macro_rules! dispatch {
                 $(s if s == stringify!($name).as_bytes() => invoke!($mode, $ty, $c, $callback, args, out, detail, ($($arg),+)),)+
                 _ => return Err(DispatchFault::BadCall("unknown function number")),
             };
-            if status == 0 { Ok(out.to_f64()) } else { *error = detail; Err(DispatchFault::C) }
-        }
+            if status == 0 { Ok(out.to_f64()) } else { *error = detail; Err(DispatchFault::C) } }
     };
 }
 #[rustfmt::skip]
@@ -196,8 +190,7 @@ fn status_name(status: i32) -> *const c_char {
 macro_rules! exports {
     ($($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $body:expr;)+) => {$(
         #[doc = $doc] #[unsafe(no_mangle)]
-        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
-    )+};
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body } )+};
 }
 #[rustfmt::skip]
 exports! {
@@ -232,8 +225,7 @@ mod tests {
                 }
                 let number = u32::try_from(number).unwrap();
                 let Ok(expected) = reference::<T>(number, &args) else { continue; };
-                let mut out = vec![-17.0];
-                call::<T>(number, &args, &mut out).unwrap();
+                let mut out = vec![-17.0]; call::<T>(number, &args, &mut out).unwrap();
                 assert_eq!(out.len(), 1); assert_eq!(out.first().unwrap().to_bits(), expected.to_f64().to_bits(), "{name}");
                 STATE.with(|state| state.borrow_mut().args = args);
                 assert_eq!(run::<T>(number), 0);
@@ -241,8 +233,7 @@ mod tests {
                 checked = true; break;
             }
             assert!(checked, "no valid input for {name}");
-        }
-    }
+        } }
     // Given fixture inputs, when all numbered calls run in both precisions, then their bits equal the core.
     #[test]
     fn all_functions_both_precisions() { parity::<f64>(); parity::<f32>(); }
@@ -263,10 +254,8 @@ mod tests {
                 } else { assert_eq!(s.detail.code, 100); assert_eq!(text(&s.detail.field), ""); assert_ne!(text(&s.detail.reason), ""); }
             });
         }
-        let ptr = args_ptr(1);
-        STATE.with(|s| { let mut s = s.borrow_mut(); assert_eq!(ptr, s.args.as_mut_ptr()); assert_eq!(s.args, vec![0.0]); s.args = vec![0.5]; });
-        assert_eq!(run::<f64>(3), 0);
-        STATE.with(|s| assert_eq!(s.borrow().detail, detail(0)));
+        let ptr = args_ptr(1); STATE.with(|s| { let mut s = s.borrow_mut(); assert_eq!(ptr, s.args.as_mut_ptr()); assert_eq!(s.args, vec![0.0]); s.args = vec![0.5]; });
+        assert_eq!(run::<f64>(3), 0); STATE.with(|s| assert_eq!(s.borrow().detail, detail(0)));
     }
     // Given the ABI metadata, when queried, then function order, status names and version match C.
     #[test]
