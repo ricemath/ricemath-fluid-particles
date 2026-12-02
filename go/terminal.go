@@ -106,8 +106,7 @@ func TerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, g, reMax T, 
 }
 
 // StokesTerminalVelocity returns g d^2 |rhoParticle-rhoFluid|/(18 mu), a speed (SI: m/s).
-// Positive inputs use consistent units; InvalidInputError names invalid inputs,
-// OutOfRangeError names diameter for Re > 1, and NoValueError reports nonfinite speed.
+// In consistent units: InvalidInputError for nonpositive inputs; OutOfRangeError: diameter (Re > 1); NoValueError: nonfinite speed.
 func StokesTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, error) {
 	if err := checkOrderedInputs("diameter rho_particle rho_fluid mu g", []int{2, 2, 2, 2, 2}, diameter, rhoParticle, rhoFluid, mu, g); err != nil {
 		return 0, err
