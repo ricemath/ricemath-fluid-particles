@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"strings"
 	"testing"
 
@@ -12,18 +11,18 @@ import (
 )
 
 func num(s string) float64 {
-	v, ok, err := fixture.Float(s)
-	if err != nil || !ok {
-		panic("bad number: " + s)
+	v, ok := opt(s)
+	if !ok {
+		panic("absent number: " + s)
 	}
 	return v
 }
-
 func opt(s string) (float64, bool) {
-	if s == "-" {
-		return 0, false
+	v, ok, err := fixture.Float(s)
+	if err != nil {
+		panic(err)
 	}
-	return num(s), true
+	return v, ok
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
@@ -167,17 +166,13 @@ func replayMore[T Float](t *testing.T) {
 	if is32[T]() {
 		name = "drag_more_curve_f32.tsv"
 	}
-	data, err := os.ReadFile("../tests/data/" + name)
+	data, err := fixture.Read("../tests/data/" + name)
 	require(t, err == nil, err)
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
-	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-		if strings.HasPrefix(line, "#") {
-			continue
-		}
-		r := strings.Split(line, "\t")
+	for _, r := range append([][]string{data.Columns}, data.Rows...) {
 		table.Rows = append(table.Rows, []string{r[0], "-", r[1], "-", "-", "-", "-", r[2], r[3], r[3], r[4], r[5], "-"})
 		if x, ok := opt(r[5]); ok {
-			require(t, within(math.Abs(x-num(r[3])), 1e-6*math.Abs(num(r[3]))), line)
+			require(t, within(math.Abs(x-num(r[3])), 1e-6*math.Abs(num(r[3]))), r)
 		}
 	}
 	for i, f := range []func(T) (T, error){AlmedeijDragCoefficient[T], CeylanDragCoefficient[T]} {
