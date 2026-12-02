@@ -169,13 +169,10 @@ pub const FERGUSON_CHURCH_C2_NATURAL: f64 = 1.0;
 pub const FERGUSON_CHURCH_C2_ANGULAR: f64 = 1.2;
 
 /// Dimensionless diameter `d (g rho_f |rho_p-rho_f| / mu^2)^(1/3)`.
-///
 /// # Usage
 /// All inputs are finite and positive in consistent units; equal densities give zero.
-/// Binary scaling keeps the product finite before `powf(1/3)` is applied.
 /// # Errors
-/// Invalid inputs give [`Error::InvalidInput`] with their argument name;
-/// an unrepresentable result gives [`Error::NoValue`].
+/// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::numbers::dimensionless_diameter;
@@ -201,7 +198,6 @@ pub fn dimensionless_diameter<T: Float>(
 }
 
 /// Dimensionless velocity `|v| (rho_f^2 / (g mu |rho_p-rho_f|))^(1/3)`.
-///
 /// # Usage
 /// Velocity is finite and signed; densities, viscosity and gravity are finite and positive.
 /// Use consistent units. Binary scaling precedes `powf(1/3)`; direction is ignored.
@@ -238,13 +234,11 @@ pub fn dimensionless_velocity<T: Float>(
 }
 
 /// Stokes number `rho_p d^2 |v| / (18 mu length)`.
-///
 /// # Usage
 /// Velocity is finite and signed; diameter, particle density, dynamic viscosity and
 /// characteristic length are finite and positive, in consistent units.
 /// # Errors
-/// Invalid inputs give [`Error::InvalidInput`] with their argument name;
-/// an unrepresentable result gives [`Error::NoValue`].
+/// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::numbers::stokes_number;
@@ -272,14 +266,10 @@ pub fn stokes_number<T: Float>(
 }
 
 /// Ferguson–Church settling law `d*^2 / (c1 + sqrt(0.75 c2 d*^3))`.
-///
 /// # Usage
 /// Dimensionless diameter is finite and nonnegative; `c1` and `c2` are finite and positive.
-/// Returns a dimensionless speed; use the constants here for the common particle classes.
-/// The harmonic combination of the viscous and inertial limits avoids large powers.
 /// # Errors
-/// Invalid inputs give [`Error::InvalidInput`] with their argument name;
-/// an unrepresentable result gives [`Error::NoValue`].
+/// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity;
