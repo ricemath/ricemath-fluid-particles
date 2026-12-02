@@ -4,10 +4,10 @@ import "testing"
 
 func bedFunctions[T Float]() []numberFunction[T] {
 	return []numberFunction[T]{
-		{"ergun_pressure_gradient", ErgunPressureGradient[T]},
-		{"kta_pressure_gradient", KtaPressureGradient[T]},
-		{"kozeny_carman_pressure_gradient", KozenyCarmanPressureGradient[T]},
-		{"ergun_superficial_velocity", ErgunSuperficialVelocity[T]},
+		{"ergun_pressure_gradient", "diameter voidage velocity rho_fluid mu", ErgunPressureGradient[T]},
+		{"kta_pressure_gradient", "diameter voidage velocity rho_fluid mu", KtaPressureGradient[T]},
+		{"kozeny_carman_pressure_gradient", "diameter voidage velocity rho_fluid mu", KozenyCarmanPressureGradient[T]},
+		{"ergun_superficial_velocity", "diameter voidage gradient rho_fluid mu", ErgunSuperficialVelocity[T]},
 	}
 }
 
@@ -58,12 +58,8 @@ func bedProperties[T Float](t *testing.T) {
 func bedErrors[T Float](t *testing.T) {
 	t.Helper()
 	c := fromF64[T]
-	for i, f := range bedFunctions[T]() {
-		flowName := "velocity"
-		if i == 3 {
-			flowName = "gradient"
-		}
-		checkNumberErrors(t, f, []string{"diameter", "voidage", flowName, "rho_fluid", "mu"})
+	for _, f := range bedFunctions[T]() {
+		checkNumberErrors(t, f)
 		_, err := f.call(c(0.001), T(1), c(0.1), c(1000), c(0.001))
 		require(t, isError("InvalidInput:voidage", err), f.name, err)
 	}

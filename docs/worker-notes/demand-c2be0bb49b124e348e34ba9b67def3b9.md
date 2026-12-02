@@ -4,3 +4,4 @@ Change only the four task Go files and this required worker note.
 Run focused Go tests and the declared project gate before handoff.
 Inspection found 581 lines; ordered validation and test tables can share existing checkDomain/replay helpers. CodeGraph has no indexed symbols, so source reads are required.
 Shared ordered domain validation and function descriptors reduce the four Go files from 581 to 493 lines; focused race tests started. Next consolidate duplicate test execution and error-order checks.
+All race tests passed after the initial refactor. A string passed to the numeric-only choose helper caused a compile failure during fixture-loader consolidation; replaced it with an explicit suffix branch. Consolidating descriptor metadata preserves all property ports.
