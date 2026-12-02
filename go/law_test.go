@@ -53,26 +53,35 @@ func fixtureLaw[T Float](t *testing.T, variant string) DragLaw[T] {
 	return DragLaw[T]{}
 }
 
-func lawReplay[T Float](t *testing.T) {
-	table := replayData[T](t, "drag_coefficient")
-	for i, name := range []string{"drag_coefficient", "settling_velocity"} {
-		r := replay(t, table, name, func(v string, a []T) (T, error) {
-			law := fixtureLaw[T](t, v)
-			if i == 0 {
-				return DragCoefficient(law, a[0])
+// Given generated fixtures, when both widths replay, then O/X/P, variants and named errors pass.
+func lawTransientReplay[T Float](t *testing.T) {
+	for i, name := range strings.Fields("drag_coefficient settling_velocity stokes_relaxation_time stokes_transient_velocity stokes_transient_distance") {
+		r := replay(t, replayData[T](t, name), name, func(v string, a []T) (T, error) {
+			switch i {
+			case 0:
+				return DragCoefficient(fixtureLaw[T](t, v), a[0])
+			case 1:
+				return SettlingVelocity(fixtureLaw[T](t, v), a[0], a[1], a[2], a[3], a[4])
+			case 2:
+				return StokesRelaxationTime(a[0], a[1], a[2])
+			case 3:
+				return StokesTransientVelocity(a[0], a[1], a[2], a[3])
+			default:
+				return StokesTransientDistance(a[0], a[1], a[2], a[3])
 			}
-			return SettlingVelocity(law, a[0], a[1], a[2], a[3], a[4])
 		})
-		want := [][2]int{{76, 14}, {68, 26}}[i]
-		require(t, r.rows == want[0] && r.errorRows == want[1], r)
+		want := [][2]int{{76, 14}, {68, 26}, {24, 12}, {117, 13}, {117, 13}}[i]
+		if i == 3 && is32[T]() {
+			want[0] = 115
+		}
+		require(t, r.rows == want[0] && r.errorRows == want[1], name, r)
 		t.Logf("%s f32=%v: %+v", name, is32[T](), r)
 	}
 }
 
-// Given generated fixtures, when dispatch replays both widths, then O/X/P and named errors pass.
-func TestDragLawReplayEveryFixtureVariantIsRecognized(t *testing.T) {
-	lawReplay[float64](t)
-	lawReplay[float32](t)
+func TestDragLawEveryFixtureVariantStokesRelaxationTimeStokesTransientVelocityStokesTransientDistanceReplay(t *testing.T) {
+	lawTransientReplay[float64](t)
+	lawTransientReplay[float32](t)
 }
 
 func sameLawResult[T Float](t *testing.T, a T, ae error, b T, be error) {

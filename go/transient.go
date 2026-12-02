@@ -1,8 +1,7 @@
 package fluidparticles
 
 // StokesRelaxationTime returns rhoParticle diameter^2/(18 mu), in consistent units (SI: s).
-// InvalidInputError names the first nonfinite/nonpositive diameter, rho_particle or mu;
-// NoValueError reports a nonfinite result. Added mass and history force are omitted.
+// Errors: InvalidInputError names the first invalid input; NoValueError reports overflow.
 func StokesRelaxationTime[T Float](diameter, rhoParticle, mu T) (T, error) {
 	if err := checkOrderedInputs("diameter rho_particle mu", []int{2, 2, 2}, diameter, rhoParticle, mu); err != nil {
 		return 0, err
@@ -11,9 +10,8 @@ func StokesRelaxationTime[T Float](diameter, rhoParticle, mu T) (T, error) {
 }
 
 // StokesTransientVelocity returns v0 exp(-time/tau)+vTerminal (1-exp(-time/tau)),
-// a signed velocity (SI: m/s). Time and tau use consistent time units (SI: s).
-// InvalidInputError names the first nonfinite input, negative time or nonpositive tau;
-// NoValueError reports a nonfinite result. Velocities may have either sign.
+// in consistent units (SI: m/s, time and tau in s). InvalidInputError names the first
+// nonfinite input, negative time or nonpositive tau; NoValueError reports overflow.
 func StokesTransientVelocity[T Float](time, tau, v0, vTerminal T) (T, error) {
 	if err := checkOrderedInputs("time tau v0 v_terminal", []int{1, 2, 0, 0}, time, tau, v0, vTerminal); err != nil {
 		return 0, err
@@ -25,9 +23,8 @@ func StokesTransientVelocity[T Float](time, tau, v0, vTerminal T) (T, error) {
 
 // StokesTransientDistance integrates the Stokes transient velocity from zero to time:
 // vTerminal time+(v0-vTerminal) tau (1-exp(-time/tau)), a signed distance (SI: m).
-// A series avoids cancellation below time/tau=1/2. Use consistent time and velocity units.
-// InvalidInputError names the first nonfinite input, negative time or nonpositive tau;
-// NoValueError reports a nonfinite result. Velocities may have either sign.
+// A series avoids cancellation below time/tau=1/2. InvalidInputError names the first
+// nonfinite input, negative time or nonpositive tau; NoValueError reports overflow.
 func StokesTransientDistance[T Float](time, tau, v0, vTerminal T) (T, error) {
 	if err := checkOrderedInputs("time tau v0 v_terminal", []int{1, 2, 0, 0}, time, tau, v0, vTerminal); err != nil {
 		return 0, err

@@ -8,28 +8,6 @@ import (
 	"testing"
 )
 
-func transientReplay[T Float](t *testing.T) {
-	r := replay1[T](t, "stokes_relaxation_time", StokesRelaxationTime[T])
-	require(t, r.rows == 24 && r.errorRows == 12, r)
-	t.Logf("stokes_relaxation_time f32=%v: %+v", is32[T](), r)
-	for i, f := range []func(T, T, T, T) (T, error){StokesTransientVelocity[T], StokesTransientDistance[T]} {
-		name := []string{"stokes_transient_velocity", "stokes_transient_distance"}[i]
-		r = replay1[T](t, name, f)
-		want := 117
-		if i == 0 && is32[T]() {
-			want = 115
-		}
-		require(t, r.rows == want && r.errorRows == 13, r)
-		t.Logf("%s f32=%v: %+v", name, is32[T](), r)
-	}
-}
-
-// Given the generated transient rows, when both widths replay, then all O/X/P checks pass.
-func TestStokesRelaxationTimeStokesTransientVelocityStokesTransientDistanceReplay(t *testing.T) {
-	transientReplay[float64](t)
-	transientReplay[float32](t)
-}
-
 // Given the public Rust functions, when compared with Go function values, then the sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
