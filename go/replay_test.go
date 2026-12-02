@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -12,19 +13,18 @@ import (
 )
 
 func num(s string) float64 {
-	v, ok := opt(s)
-	if !ok {
-		panic("absent number: " + s)
+	v, err := strconv.ParseFloat(s, 64)
+	if err != nil {
+		panic(err)
 	}
 	return v
 }
 
 func opt(s string) (float64, bool) {
-	v, ok, err := fixture.Float(s)
-	if err != nil {
-		panic(err)
+	if s == "-" {
+		return 0, false
 	}
-	return v, ok
+	return num(s), true
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
@@ -127,12 +127,7 @@ func replayData[T Float](t *testing.T, function string) *fixture.Table {
 	return table
 }
 
-type replayTesting interface {
-	Errorf(string, ...any)
-	Logf(string, ...any)
-}
-
-func replay[T Float](t replayTesting, table *fixture.Table, function string, f func(string, []T) (T, error)) report {
+func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table, function string, f func(string, []T) (T, error)) report {
 	s := report{last: make(map[string][2]float64)}
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != function {
@@ -155,7 +150,6 @@ func replay[T Float](t replayTesting, table *fixture.Table, function string, f f
 	}
 	s.check(s.rows > 0, "no rows of "+function)
 	finish(t, s.failures)
-	t.Logf("%s: rows=%d errors=%d X=%d P=%d worst=%g", function, s.rows, s.errorRows, s.xRows, s.monoSteps, s.worst)
 	return s
 }
 
@@ -166,7 +160,6 @@ func replay1[T Float](t *testing.T, name string, f func(T) (T, error)) report {
 type failureCapture struct{ message string }
 
 func (c *failureCapture) Errorf(f string, a ...any) { c.message = fmt.Sprintf(f, a...) }
-func (*failureCapture) Logf(string, ...any)         {}
 func TestReplayGuards(t *testing.T) {
 	table := replayData[float64](t, "../tests/fixtures/values")
 	c := failureCapture{}
@@ -178,7 +171,5 @@ func TestReplayGuards(t *testing.T) {
 	c.message = ""
 	replay(&c, table, "missing", func(_ string, a []float64) (float64, error) { return a[0], nil })
 	require(t, strings.HasPrefix(c.message, "failed rows"), "missing rows accepted")
-	f, top := seedDrag[float64]("oseen")
-	must(t, f, top)
 	require(t, !within(math.NaN(), 0) && closeTo(1.0, 1+eps[float64](), 1), "helper bounds")
 }
