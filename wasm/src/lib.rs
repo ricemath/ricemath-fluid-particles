@@ -17,18 +17,10 @@ pub enum Fault {
     /// The C library's complete error detail.
     C(Detail),
 }
+#[rustfmt::skip]
 fn detail(code: i32) -> Detail {
-    Detail {
-        code,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    }
+    Detail { code, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+        found_value: 0.0, field: [0; 32], reason: [0; 128] }
 }
 #[derive(Debug)]
 enum DispatchFault {
@@ -165,57 +157,39 @@ dispatch! {
     clippy::result_large_err,
     reason = "the public call contract preserves the complete 208-byte C detail inline"
 )]
+#[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
     let mut detail = detail(0);
-    let result = if T::MANTISSA_DIGITS == 24 {
-        dispatch32(function, args, &mut detail)
-    } else {
-        dispatch64(function, args, &mut detail)
-    };
-    let value = result.map_err(|e| match e {
-        DispatchFault::BadCall(reason) => Fault::BadCall(reason),
-        DispatchFault::C => Fault::C(detail),
-    })?;
-    out.push(value);
+    let result = if T::MANTISSA_DIGITS == 24 { dispatch32(function, args, &mut detail) }
+        else { dispatch64(function, args, &mut detail) };
+    out.push(result.map_err(|e| match e {
+        DispatchFault::BadCall(reason) => Fault::BadCall(reason), DispatchFault::C => Fault::C(detail),
+    })?);
     Ok(())
 }
-struct State {
-    args: Vec<f64>,
-    out: Vec<f64>,
-    detail: Detail,
-}
+#[rustfmt::skip]
+struct State { args: Vec<f64>, out: Vec<f64>, detail: Detail }
 std::thread_local! {
     static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: detail(0) });
 }
+#[rustfmt::skip]
 fn args_ptr(count: u32) -> *mut f64 {
-    STATE.with(|state| {
-        let mut s = state.borrow_mut();
-        s.args.clear();
-        s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
-        s.args.as_mut_ptr()
-    })
+    STATE.with(|state| { let mut s = state.borrow_mut(); s.args.clear();
+        s.args.resize(usize::try_from(count).unwrap_or(0), 0.0); s.args.as_mut_ptr() })
 }
+#[rustfmt::skip]
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|state| {
-        let mut s = state.borrow_mut();
-        let State {
-            args,
-            out,
-            detail: d,
-        } = &mut *s;
+        let mut s = state.borrow_mut(); let State { args, out, detail: d } = &mut *s;
         *d = match call::<T>(function, args, out) {
-            Ok(()) => detail(0),
-            Err(Fault::C(d)) => d,
+            Ok(()) => detail(0), Err(Fault::C(d)) => d,
             Err(Fault::BadCall(reason)) => {
                 let mut d = detail(RM_FLUIDPARTICLES_WASM_BAD_CALL);
-                for (slot, byte) in d.reason.iter_mut().take(127).zip(reason.bytes()) {
-                    *slot = c_char::from_ne_bytes([byte]);
-                }
+                for (slot, byte) in d.reason.iter_mut().take(127).zip(reason.bytes()) { *slot = c_char::from_ne_bytes([byte]); }
                 d
             }
-        };
-        d.code
+        }; d.code
     })
 }
 fn address<T>(ptr: *const T) -> u32 {
@@ -228,33 +202,26 @@ fn status_name(status: i32) -> *const c_char {
         c::rm_fluidparticles_error_kind_name(status)
     }
 }
-macro_rules! export {
-    ($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $body:expr) => {
+macro_rules! exports {
+    ($($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $body:expr;)+) => {$(
         #[doc = $doc]
         #[unsafe(no_mangle)]
         pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
-    };
+    )+};
 }
 #[rustfmt::skip]
-export!("Resets arguments to count zeros and returns their address.", rm_fluidparticles_wasm_args(count: u32) -> u32, address(args_ptr(count)));
-#[rustfmt::skip]
-export!("Runs the numbered function in f64 precision.", rm_fluidparticles_wasm_call(function: u32) -> i32, run::<f64>(function));
-#[rustfmt::skip]
-export!("Runs the numbered function in f32 precision with f64 input and result storage.", rm_fluidparticles_wasm_call_f32(function: u32) -> i32, run::<f32>(function));
-#[rustfmt::skip]
-export!("Returns the result address, valid until the next call.", rm_fluidparticles_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr())));
-#[rustfmt::skip]
-export!("Returns the result count (zero or one).", rm_fluidparticles_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)));
-#[rustfmt::skip]
-export!("Returns the address of the last call detail (208 bytes).", rm_fluidparticles_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail)));
-#[rustfmt::skip]
-export!("Returns the number of numbered functions.", rm_fluidparticles_wasm_function_count() -> u32, 36);
-#[rustfmt::skip]
-export!("Returns a static function name, or zero for an unknown number.", rm_fluidparticles_wasm_function_name(function: u32) -> u32, usize::try_from(function) .ok() .and_then(|i| FUNCTION_NAMES.get(i)) .map_or(0, |n| address(n.as_ptr())));
-#[rustfmt::skip]
-export!("Returns a static NUL-terminated status name.", rm_fluidparticles_wasm_status_name(status: i32) -> u32, address(status_name(status)));
-#[rustfmt::skip]
-export!("Returns the static NUL-terminated core version.", rm_fluidparticles_wasm_version() -> u32, address(c::rm_fluidparticles_version()));
+exports! {
+    "Resets arguments to count zeros and returns their address.", rm_fluidparticles_wasm_args(count: u32) -> u32, address(args_ptr(count));
+    "Runs the numbered function in f64 precision.", rm_fluidparticles_wasm_call(function: u32) -> i32, run::<f64>(function);
+    "Runs the numbered function in f32 precision with f64 input and result storage.", rm_fluidparticles_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
+    "Returns the result address, valid until the next call.", rm_fluidparticles_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
+    "Returns the result count (zero or one).", rm_fluidparticles_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
+    "Returns the address of the last call detail (208 bytes).", rm_fluidparticles_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
+    "Returns the number of numbered functions.", rm_fluidparticles_wasm_function_count() -> u32, 36;
+    "Returns a static function name, or zero for an unknown number.", rm_fluidparticles_wasm_function_name(function: u32) -> u32, usize::try_from(function) .ok() .and_then(|i| FUNCTION_NAMES.get(i)) .map_or(0, |n| address(n.as_ptr()));
+    "Returns a static NUL-terminated status name.", rm_fluidparticles_wasm_status_name(status: i32) -> u32, address(status_name(status));
+    "Returns the static NUL-terminated core version.", rm_fluidparticles_wasm_version() -> u32, address(c::rm_fluidparticles_version());
+}
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {

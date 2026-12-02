@@ -48,37 +48,9 @@ Numeric payloads are valid only for the `set` bits: expected 1, found 2, index 4
 
 C status codes are `kind + 256 * (position + 1)` when the C argument position is known (zero-based, including out), otherwise just `kind`. Callback positions include drag and ctx as in C; they are not offsets in the wasm argument list. The field always names the core input. The additional wasm status 100 is `bad_call` for an unknown function number, wrong argument count or invalid law code.
 
-| Kind | Name | Meaning |
-|---|---|---|
-| 0 | ok | Success |
-| 1 | invalid_input | Input outside its domain |
-| 2 | out_of_range | Outside the correlation range |
-| 3 | no_value | No finite result |
-| 4 | no_convergence | Solver did not converge |
-| 5 | null_pointer | Null output or callback |
-| 6 | panic | Caught internal Rust panic |
-| 7 | unknown_error | Core error variant unknown to this version |
+Kinds: 0 `ok`, 1 `invalid_input`, 2 `out_of_range`, 3 `no_value`, 4 `no_convergence`, 5 `null_pointer`, 6 `panic`, 7 `unknown_error`; other kinds return `unknown`. Status 258 is `out_of_range`.
 
-Other kinds return `unknown`; status_name(258) returns `out_of_range`.
-
-Law codes:
-
-| Code | Suffix | Law |
-|---|---|---|
-| 0 | STOKES | Stokes |
-| 1 | OSEEN | Oseen |
-| 2 | SCHILLER_NAUMANN | Schiller-Naumann |
-| 3 | CLIFT_GAUVIN | Clift-Gauvin |
-| 4 | HAIDER_LEVENSPIEL | Haider-Levenspiel (sphere) |
-| 5 | MORRISON | Morrison |
-| 6 | CHENG | Cheng |
-| 7 | KHAN_RICHARDSON | Khan-Richardson |
-| 8 | SWAMEE_OJHA | Swamee-Ojha |
-| 9 | ROUSE | Rouse |
-| 10 | HAIDER_LEVENSPIEL_SHAPE | Haider-Levenspiel (shape) |
-| 11 | GANSER | Ganser |
-
-Laws 0–9 ignore sphericity (including NaN); laws 10–11 require finite `0 < sphericity <= 1`. Law codes must be whole numbers from 0 to 11. For calls 34–35 choose re_max within the selected law’s range.
+Law codes: 0 Stokes; 1 Oseen; 2 Schiller-Naumann; 3 Clift-Gauvin; 4 Haider-Levenspiel (sphere); 5 Morrison; 6 Cheng; 7 Khan-Richardson; 8 Swamee-Ojha; 9 Rouse; 10 Haider-Levenspiel (shape); 11 Ganser. Laws 0–9 ignore sphericity (including NaN); laws 10–11 require finite `0 < sphericity <= 1`. Law codes must be whole numbers from 0 to 11. For calls 34–35 choose re_max within the selected law's range.
 
 | Number | Function | Arguments in order |
 |---|---|---|
