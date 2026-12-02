@@ -23,8 +23,7 @@ func fluidCall[T Float](name string, a []T) (T, error) {
 	case "ergun_minimum_fluidization_reynolds":
 		return ErgunMinimumFluidizationReynolds(a[0], a[1], a[2])
 	default:
-		prefixes := strings.Fields("wen_yu chitester grace richardson saxena_vogel babu thonglimp")
-		for i, prefix := range prefixes {
+		for i, prefix := range strings.Fields("wen_yu chitester grace richardson saxena_vogel babu thonglimp") {
 			if name == prefix+"_minimum_fluidization_reynolds" {
 				return fluidFits[T]()[i](a[0])
 			}
