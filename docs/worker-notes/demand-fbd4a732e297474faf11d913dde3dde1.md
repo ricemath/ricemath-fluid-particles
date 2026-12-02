@@ -10,3 +10,5 @@ Fixture agreement passed: equal bits f64 1414/1570 and f32 1528/1556; all errors
 Full gate is running with a writable lint cache; added a C version/status contract check while the gate builds Rust targets.
 Focused golangci-lint passes with zero issues. Reviewed all callback lifetimes and explicit Go-to-C law mapping; full gate remains in the Rust test build.
 CGO_ENABLED=0 build passes. Full gate passed default Rust tests and fixture validation, and is now checking no_std and the remaining language bindings.
+Gate has passed Rust, no_std, C, WebAssembly and existing Python checks; Go formatting and builds pass, and the gate is now running Go lint, race tests and cross builds.
+Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in /tmp; this is an environment-only fix.
