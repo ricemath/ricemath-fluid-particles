@@ -7,8 +7,7 @@
 
 static int failures = 0;
 static int checks = 0;
-static void check(const char *label, int condition)
-{
+static void check(const char *label, int condition) {
     ++checks;
     if (!condition) {
         (void)printf("FAIL: %s\n", label);
@@ -16,15 +15,10 @@ static void check(const char *label, int condition)
     }
 }
 
-static void check_value(const char *label, int32_t status, double out)
-{
-    check(label, status == 0 && isfinite(out));
-}
-
 #define APPLY(fn, ...) fn(__VA_ARGS__, &out, NULL)
 #define RUN(type, fn, args) { type out = (type)-17; \
     int32_t status = APPLY(fn, UNPACK args); \
-    check_value(#fn, status, (double)out); }
+    check(#fn, status == 0 && isfinite(out)); }
 #define BOTH(name, args64, args32) \
     RUN(double, rm_fluidparticles_##name, args64); \
     RUN(float, rm_fluidparticles_##name##_f32, args32)
@@ -44,8 +38,7 @@ static type nan_drag##suffix(type re, void *ctx) { \
 CALLBACKS(double, , DOUBLE)
 CALLBACKS(float, _f32, SINGLE)
 
-static void valid_scalars(void)
-{
+static void valid_scalars(void) {
     BOTH(particle_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f));
     BOTH(packed_bed_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001, 0.4), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f, 0.4000000059604645f));
     BOTH(archimedes_number, (1e-06, 2650.0, 1000.0, 0.001, 9.80665), (9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f));
@@ -81,27 +74,16 @@ static void valid_scalars(void)
 }
 
 /* Given valid law fixtures, each dispatch and callback export must return a finite value. */
-static void valid_dispatch(void)
-{
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_STOKES, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_STOKES, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_OSEEN, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_OSEEN, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_CLIFT_GAUVIN, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_CLIFT_GAUVIN, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_MORRISON, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_MORRISON, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_CHENG, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_CHENG, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_KHAN_RICHARDSON, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_KHAN_RICHARDSON, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_SWAMEE_OJHA, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_SWAMEE_OJHA, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_ROUSE, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_ROUSE, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL_SHAPE, 0.7, 0.01), (RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL_SHAPE, 0.7f, 0.009999999776482582f));
-    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_GANSER, 0.7, 0.01), (RM_FLUIDPARTICLES_LAW_GANSER, 0.7f, 0.009999999776482582f));
+static void valid_dispatch(void) {
+    for (int32_t law = RM_FLUIDPARTICLES_LAW_STOKES; law <= RM_FLUIDPARTICLES_LAW_GANSER; ++law) {
+        BOTH(drag_coefficient, (law, law < 10 ? NAN : 0.7, 0.01), (law, law < 10 ? NAN : 0.7f, 0.009999999776482582f));
+    }
     RUN(double, rm_fluidparticles_terminal_velocity, (schiller, NULL, 1e-06, 2650.0, 1000.0, 0.001, 9.80665, 1000.0));
     RUN(float, rm_fluidparticles_terminal_velocity_f32, (schiller_f32, NULL, 9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f, 1000.0f));
 }
 
 #define CONTRACT(type, suffix, literal) \
-static void contract##suffix(void) \
-{ \
+static void contract##suffix(void) { \
     type out = literal(-17.0); \
     check("Stokes exact" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(0.5), &out, NULL) == 0 && out == literal(48.0)); \
     check("settling exact" #suffix, rm_fluidparticles_settling_velocity##suffix(RM_FLUIDPARTICLES_LAW_STOKES, (type)NAN, literal(0.5), literal(3.0), literal(1.0), literal(0.5), literal(18.0), &out, NULL) == 0 && out == literal(1.0)); \
@@ -118,8 +100,7 @@ static void contract##suffix(void) \
 CONTRACT(double, , DOUBLE)
 CONTRACT(float, _f32, SINGLE)
 
-int main(void)
-{
+int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "out_of_range", "no_value",
         "no_convergence", "null_pointer", "panic", "unknown_error"};
     valid_scalars();
