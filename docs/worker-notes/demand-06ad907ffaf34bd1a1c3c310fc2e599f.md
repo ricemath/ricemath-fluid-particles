@@ -5,3 +5,4 @@ Record validation and added Go gate time here; launcher handles commits.
 Tests first failed on the absent fixture package as expected; implementing typed errors and strict table parsing next.
 Focused Go race tests pass; all five Go gate stages are added and shell syntax passes. Strict lint is running before the full gate.
 Strict lint found sentinel equality and an unclean input path; fixed both without exceptions. Redirecting tool caches to /tmp because home caches are read-only.
+Strict lint passes with zero exceptions. Full gate is running; measuring isolated Go stages and checking the missing-Go branch next.
