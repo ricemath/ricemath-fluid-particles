@@ -8,3 +8,4 @@ Wrote all replay and Rust property ports before implementation; extra fixture co
 Initial tests failed on absent APIs as required. Implemented ten functions and started focused race tests.
 All requested property ports fit in 579 lines before extra solver edge checks. Full gate started; fixture and spec checks passed.
 Focused tests exposed two test-port issues: fluid-sphere X rows intentionally bypass the Re-limited API, and a generic maximum-value case needs inspection. Correcting tests to Rust semantics.
+Focused race suite passed: 310 main rows plus 129 shape and 74 fluid-sphere rows per precision; all property ports and solver edge checks pass.
