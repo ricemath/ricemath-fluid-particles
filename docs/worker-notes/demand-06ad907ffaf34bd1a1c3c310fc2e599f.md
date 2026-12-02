@@ -8,3 +8,6 @@ Strict lint found sentinel equality and an unclean input path; fixed both withou
 Strict lint passes with zero exceptions. Full gate is running; measuring isolated Go stages and checking the missing-Go branch next.
 Go build, vet, formatting, staticcheck, golangci-lint, race tests and benchmark invocation pass; five cross builds are running. Existing gate checks have passed through Rust docs.
 First full gate passed all existing checks but staticcheck could not write its home cache. Full gate rerun uses /tmp caches; no repository workaround needed.
+Isolated added Go gate steps exited 0; elapsed 82.95 seconds (record for launcher commit message).
+Full gate exited 0; last line 'GATE GREEN'; total 33.75s; added Go stages 4.87s.
+Scope audit passed: exactly six Go files, the required AGENTS item, appended gate steps and mandatory worker notes; fewer than 400 added lines. Cross builds still running.
