@@ -12,11 +12,19 @@ fn replay<T: Float>(data: &str) -> usize {
         .map(|line| {
             let fields: Vec<&str> = line.split('\t').collect();
             if fields[0] == "hadamard_rybczynski_terminal_velocity" {
-                let args = fields[1..7].iter().map(|x| T::from_f64(x.parse().unwrap())).collect::<Vec<_>>();
-                let got = terminal(args[0], args[1], args[2], args[3], args[4], args[5]).unwrap().to_f64();
+                let args = fields[1..7]
+                    .iter()
+                    .map(|x| T::from_f64(x.parse().unwrap()))
+                    .collect::<Vec<_>>();
+                let got = terminal(args[0], args[1], args[2], args[3], args[4], args[5])
+                    .unwrap()
+                    .to_f64();
                 let expected = fields[8].parse::<f64>().unwrap();
                 let bound = fields[9].parse::<f64>().unwrap();
-                assert!((got - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(), "{line}");
+                assert!(
+                    (got - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(),
+                    "{line}"
+                );
                 return 1;
             }
             let re = T::from_f64(fields[1].parse().unwrap_or(0.0));
@@ -25,15 +33,26 @@ fn replay<T: Float>(data: &str) -> usize {
                 let got = factor(re).unwrap().to_f64();
                 let expected = fields[5].parse::<f64>().unwrap();
                 let bound = fields[6].parse::<f64>().unwrap();
-                assert!((got - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(), "{line}");
+                assert!(
+                    (got - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(),
+                    "{line}"
+                );
                 return 1;
             }
             if fields[0] == "hadamard_rybczynski_terminal_velocity" {
-                let args = fields[1..7].iter().map(|x| T::from_f64(x.parse().unwrap())).collect::<Vec<_>>();
-                let got = terminal(args[0], args[1], args[2], args[3], args[4], args[5]).unwrap().to_f64();
+                let args = fields[1..7]
+                    .iter()
+                    .map(|x| T::from_f64(x.parse().unwrap()))
+                    .collect::<Vec<_>>();
+                let got = terminal(args[0], args[1], args[2], args[3], args[4], args[5])
+                    .unwrap()
+                    .to_f64();
                 let expected = fields[8].parse::<f64>().unwrap();
                 let bound = fields[9].parse::<f64>().unwrap();
-                assert!((got - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(), "{line}");
+                assert!(
+                    (got - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(),
+                    "{line}"
+                );
                 return 1;
             }
             let got = if fields[3] == "X" {
@@ -42,8 +61,13 @@ fn replay<T: Float>(data: &str) -> usize {
                 let mu = T::from_f64(1e-3);
                 let d = T::from_f64(0.01);
                 let u = re * mu / (rho * d);
-                let force = T::from_f64(2.0) * T::from_f64(core::f64::consts::PI) * mu * u * (d / T::TWO)
-                    * (T::TWO + T::from_f64(3.0) * kappa) / (T::ONE + kappa);
+                let force = T::from_f64(2.0)
+                    * T::from_f64(core::f64::consts::PI)
+                    * mu
+                    * u
+                    * (d / T::TWO)
+                    * (T::TWO + T::from_f64(3.0) * kappa)
+                    / (T::ONE + kappa);
                 Ok(T::from_f64(8.0) * force
                     / (rho * u * u * T::from_f64(core::f64::consts::PI) * d * d))
             } else {
@@ -61,9 +85,15 @@ fn replay<T: Float>(data: &str) -> usize {
                 let expected = fields[5].parse::<f64>().unwrap();
                 let bound = fields[6].parse::<f64>().unwrap();
                 let actual = got.unwrap().to_f64();
-                assert!((actual - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(), "{line}");
+                assert!(
+                    (actual - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(),
+                    "{line}"
+                );
                 let external = fields[7].parse::<f64>().unwrap();
-                assert!((external - expected).abs() <= 1e-5 * expected.abs(), "{line}");
+                assert!(
+                    (external - expected).abs() <= 1e-5 * expected.abs(),
+                    "{line}"
+                );
                 1
             }
         })
@@ -95,6 +125,15 @@ fn properties() {
 #[test]
 fn terminal_velocity_checks() {
     assert_eq!(terminal(1e-4_f64, 1000.0, 1000.0, 1e-3, 0.0, 9.81), Ok(0.0));
-    assert!(matches!(terminal(1.0, 3000.0, 1000.0, 1e-3, 0.0, 9.81), Err(Error::OutOfRange { name: "re", .. })));
-    assert!(matches!(terminal(1e-4, 0.0, 1000.0, 1e-3, 0.0, 9.81), Err(Error::InvalidInput { name: "rho_particle", .. })));
+    assert!(matches!(
+        terminal(1.0, 3000.0, 1000.0, 1e-3, 0.0, 9.81),
+        Err(Error::OutOfRange { name: "re", .. })
+    ));
+    assert!(matches!(
+        terminal(1e-4, 0.0, 1000.0, 1e-3, 0.0, 9.81),
+        Err(Error::InvalidInput {
+            name: "rho_particle",
+            ..
+        })
+    ));
 }
