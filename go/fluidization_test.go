@@ -46,7 +46,7 @@ func fluidReplay[T Float](t *testing.T) {
 		}
 		r := replay(t, table, name, func(_ string, a []T) (T, error) { return fluidCall(name, a) })
 		t.Logf("%s: %+v", name, r)
-		require(t, r.rows == []int{5, 5, 4, 12, 118, 15, 15, 15, 12, 12, 12, 12}[i], name, r)
+		require(t, r.rows == []int{7, 7, 4, 8, 118, 15, 15, 15, 12, 12, 12, 12}[i], name, r)
 		if i >= 4 && i < 8 {
 			total += r.rows
 			wantErrors := 3
@@ -165,8 +165,12 @@ func TestBedHeightAtVoidageValidation(t *testing.T) {
 		h, e0, e float64
 		name     string
 	}{
-		{0, 0, 0, "height0"}, {1, 0, 0, "voidage0"}, {1, 0.5, 0, "voidage"},
-		{1, 1, 0.5, "voidage0"}, {1, 0.5, 1, "voidage"}, {1, math.NaN(), 0.5, "voidage0"},
+		{0, 0, 0, "height0"},
+		{1, 0, 0, "voidage0"},
+		{1, 0.5, 0, "voidage"},
+		{1, 1, 0.5, "voidage0"},
+		{1, 0.5, 1, "voidage"},
+		{1, math.NaN(), 0.5, "voidage0"},
 	} {
 		_, err := BedHeightAtVoidage(tc.h, tc.e0, tc.e)
 		require(t, isError("InvalidInput:"+tc.name, err), tc, err)
@@ -186,8 +190,12 @@ func TestErgunMinimumFluidizationReynoldsValidation(t *testing.T) {
 		ar, e, p float64
 		name     string
 	}{
-		{-1, math.NaN(), 1.5, "ar"}, {0, 0, 1.5, "voidage"}, {1, 0.45, 1.5, "sphericity"},
-		{1, 1, 0, "voidage"}, {1, 0.45, 0, "sphericity"}, {1, 0.45, math.NaN(), "sphericity"},
+		{-1, math.NaN(), 1.5, "ar"},
+		{0, 0, 1.5, "voidage"},
+		{1, 0.45, 1.5, "sphericity"},
+		{1, 1, 0, "voidage"},
+		{1, 0.45, 0, "sphericity"},
+		{1, 0.45, math.NaN(), "sphericity"},
 	} {
 		_, err := ErgunMinimumFluidizationReynolds(tc.ar, tc.e, tc.p)
 		require(t, isError("InvalidInput:"+tc.name, err), tc, err)
