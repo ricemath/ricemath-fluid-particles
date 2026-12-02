@@ -91,7 +91,7 @@ def terminal_row(dtype: FloatType, kappa: float) -> str:
     return row(["hadamard_rybczynski_terminal_velocity", repr(float(diameter)),
                 repr(float(rho + drho)), repr(float(rho)), repr(float(mu)),
                 repr(float(dtype(kappa) * mu)), repr(float(gravity)),
-                repr(float(rho * speed * diameter / mu)), repr(float(oracle)), 16])
+                repr(float(speed)), 16, repr(float(rho * speed * diameter / mu))])
 
 
 def error_rows(dtype: FloatType) -> list[str]:
