@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 from importlib import import_module
 from pathlib import Path
+from typing import Any
 
 # Loaded by name: the oracle environment holds these packages.
 mp = import_module("mpmath")
@@ -24,7 +25,7 @@ SPEC = {
 }
 
 
-def law(name: str, kit: tuple[object, type], args: tuple[float, float, float]) -> object:
+def law(name: str, kit: tuple[Any, Any], args: tuple[float, ...]) -> Any:
     """Return the published form in module m (mpmath or numpy) with scalar type c."""
     m, c = kit
     re, a, b = (c(v) for v in args)
@@ -37,10 +38,10 @@ def law(name: str, kit: tuple[object, type], args: tuple[float, float, float]) -
             + c(0.42) * a * a / (root * (c(1) + c(42500) * x ** c(-1.16))))
 
 
-def value_row(name: str, args: tuple[float, float, float], dtype: type) -> str:
+def value_row(name: str, args: tuple[float, ...], dtype: Any) -> str:
     """Return one value row: O at 60 digits, bound factor from the float mirror, and X."""
-    args = tuple(float(dtype(v)) for v in args)
-    re, a, b = args
+    re, a, b = (float(dtype(v)) for v in args)
+    args = (re, a, b)
     with mp.workdps(60):
         oracle = law(name, (mp, mp.mpf), args)
         with np.errstate(over="ignore", under="ignore", divide="ignore"):
@@ -55,7 +56,7 @@ def value_row(name: str, args: tuple[float, float, float], dtype: type) -> str:
     return f"{name}\t{re!r}\t{a!r}\t{b!r}\t-\t{float(oracle)!r}\t{factor}\t{float(external)!r}"
 
 
-def error_rows(name: str, dtype: type) -> list[str]:
+def error_rows(name: str, dtype: Any) -> list[str]:
     """Return the error rows of one function."""
     re_max, names, good = SPEC[name]
     base = dict(zip(names, good, strict=True))
