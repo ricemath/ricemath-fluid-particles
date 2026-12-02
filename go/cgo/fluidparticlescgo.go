@@ -8,88 +8,50 @@ package fluidparticlescgo
 #include "ricemath_fluidparticles.h"
 extern double goDrag(double re, void *ctx);
 extern float goDragF32(float re, void *ctx);
-static int32_t call(int id, uintptr_t handle, double *a, double *out, rm_fluidparticles_error_detail *detail) {
- switch (id) {
- case 0: return rm_fluidparticles_particle_reynolds_number(a[0], a[1], a[2], a[3], out, detail);
- case 1: return rm_fluidparticles_packed_bed_reynolds_number(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 2: return rm_fluidparticles_archimedes_number(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 3: return rm_fluidparticles_stokes_drag_coefficient(a[0], out, detail);
- case 4: return rm_fluidparticles_oseen_drag_coefficient(a[0], out, detail);
- case 5: return rm_fluidparticles_schiller_naumann_drag_coefficient(a[0], out, detail);
- case 6: return rm_fluidparticles_clift_gauvin_drag_coefficient(a[0], out, detail);
- case 7: return rm_fluidparticles_haider_levenspiel_drag_coefficient(a[0], out, detail);
- case 8: return rm_fluidparticles_morrison_drag_coefficient(a[0], out, detail);
- case 9: return rm_fluidparticles_cheng_drag_coefficient(a[0], out, detail);
- case 10: return rm_fluidparticles_khan_richardson_drag_coefficient(a[0], out, detail);
- case 11: return rm_fluidparticles_swamee_ojha_drag_coefficient(a[0], out, detail);
- case 12: return rm_fluidparticles_rouse_drag_coefficient(a[0], out, detail);
- case 13: return rm_fluidparticles_haider_levenspiel_shape_drag_coefficient(a[0], a[1], out, detail);
- case 14: return rm_fluidparticles_ganser_drag_coefficient(a[0], a[1], out, detail);
- case 15: return rm_fluidparticles_ergun_minimum_fluidization_reynolds(a[0], a[1], a[2], out, detail);
- case 16: return rm_fluidparticles_wen_yu_minimum_fluidization_reynolds(a[0], out, detail);
- case 17: return rm_fluidparticles_chitester_minimum_fluidization_reynolds(a[0], out, detail);
- case 18: return rm_fluidparticles_grace_minimum_fluidization_reynolds(a[0], out, detail);
- case 19: return rm_fluidparticles_richardson_zaki_exponent(a[0], a[1], out, detail);
- case 20: return rm_fluidparticles_garside_al_dibouni_exponent(a[0], out, detail);
- case 21: return rm_fluidparticles_rowe_exponent(a[0], out, detail);
- case 22: return rm_fluidparticles_hindered_settling_velocity(a[0], a[1], a[2], out, detail);
- case 23: return rm_fluidparticles_expanded_bed_voidage(a[0], a[1], a[2], out, detail);
- case 24: return rm_fluidparticles_ergun_pressure_gradient(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 25: return rm_fluidparticles_kta_pressure_gradient(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 26: return rm_fluidparticles_kozeny_carman_pressure_gradient(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 27: return rm_fluidparticles_ergun_superficial_velocity(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 28: return rm_fluidparticles_stokes_relaxation_time(a[0], a[1], a[2], out, detail);
- case 29: return rm_fluidparticles_stokes_transient_velocity(a[0], a[1], a[2], a[3], out, detail);
- case 30: return rm_fluidparticles_stokes_transient_distance(a[0], a[1], a[2], a[3], out, detail);
- case 31: return rm_fluidparticles_stokes_terminal_velocity(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 32: return rm_fluidparticles_drag_coefficient((int32_t)a[0], a[1], a[2], out, detail);
- case 33: return rm_fluidparticles_settling_velocity((int32_t)a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
- case 34: return rm_fluidparticles_terminal_reynolds_number(goDrag, &handle, a[0], a[1], out, detail);
- case 35: return rm_fluidparticles_terminal_velocity(goDrag, &handle, a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
- default: return RM_FLUIDPARTICLES_UNKNOWN_ERROR;
- }
+#define DEFINE_CALL(NAME, TYPE, SUFFIX, DRAG) \
+static int32_t NAME(int id, uintptr_t handle, TYPE *a, TYPE *out, rm_fluidparticles_error_detail *detail) { \
+ switch (id) { \
+ case 0: return rm_fluidparticles_particle_reynolds_number##SUFFIX(a[0], a[1], a[2], a[3], out, detail); \
+ case 1: return rm_fluidparticles_packed_bed_reynolds_number##SUFFIX(a[0], a[1], a[2], a[3], a[4], out, detail); \
+ case 2: return rm_fluidparticles_archimedes_number##SUFFIX(a[0], a[1], a[2], a[3], a[4], out, detail); \
+ case 3: return rm_fluidparticles_stokes_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 4: return rm_fluidparticles_oseen_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 5: return rm_fluidparticles_schiller_naumann_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 6: return rm_fluidparticles_clift_gauvin_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 7: return rm_fluidparticles_haider_levenspiel_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 8: return rm_fluidparticles_morrison_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 9: return rm_fluidparticles_cheng_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 10: return rm_fluidparticles_khan_richardson_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 11: return rm_fluidparticles_swamee_ojha_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 12: return rm_fluidparticles_rouse_drag_coefficient##SUFFIX(a[0], out, detail); \
+ case 13: return rm_fluidparticles_haider_levenspiel_shape_drag_coefficient##SUFFIX(a[0], a[1], out, detail); \
+ case 14: return rm_fluidparticles_ganser_drag_coefficient##SUFFIX(a[0], a[1], out, detail); \
+ case 15: return rm_fluidparticles_ergun_minimum_fluidization_reynolds##SUFFIX(a[0], a[1], a[2], out, detail); \
+ case 16: return rm_fluidparticles_wen_yu_minimum_fluidization_reynolds##SUFFIX(a[0], out, detail); \
+ case 17: return rm_fluidparticles_chitester_minimum_fluidization_reynolds##SUFFIX(a[0], out, detail); \
+ case 18: return rm_fluidparticles_grace_minimum_fluidization_reynolds##SUFFIX(a[0], out, detail); \
+ case 19: return rm_fluidparticles_richardson_zaki_exponent##SUFFIX(a[0], a[1], out, detail); \
+ case 20: return rm_fluidparticles_garside_al_dibouni_exponent##SUFFIX(a[0], out, detail); \
+ case 21: return rm_fluidparticles_rowe_exponent##SUFFIX(a[0], out, detail); \
+ case 22: return rm_fluidparticles_hindered_settling_velocity##SUFFIX(a[0], a[1], a[2], out, detail); \
+ case 23: return rm_fluidparticles_expanded_bed_voidage##SUFFIX(a[0], a[1], a[2], out, detail); \
+ case 24: return rm_fluidparticles_ergun_pressure_gradient##SUFFIX(a[0], a[1], a[2], a[3], a[4], out, detail); \
+ case 25: return rm_fluidparticles_kta_pressure_gradient##SUFFIX(a[0], a[1], a[2], a[3], a[4], out, detail); \
+ case 26: return rm_fluidparticles_kozeny_carman_pressure_gradient##SUFFIX(a[0], a[1], a[2], a[3], a[4], out, detail); \
+ case 27: return rm_fluidparticles_ergun_superficial_velocity##SUFFIX(a[0], a[1], a[2], a[3], a[4], out, detail); \
+ case 28: return rm_fluidparticles_stokes_relaxation_time##SUFFIX(a[0], a[1], a[2], out, detail); \
+ case 29: return rm_fluidparticles_stokes_transient_velocity##SUFFIX(a[0], a[1], a[2], a[3], out, detail); \
+ case 30: return rm_fluidparticles_stokes_transient_distance##SUFFIX(a[0], a[1], a[2], a[3], out, detail); \
+ case 31: return rm_fluidparticles_stokes_terminal_velocity##SUFFIX(a[0], a[1], a[2], a[3], a[4], out, detail); \
+ case 32: return rm_fluidparticles_drag_coefficient##SUFFIX((int32_t)a[0], a[1], a[2], out, detail); \
+ case 33: return rm_fluidparticles_settling_velocity##SUFFIX((int32_t)a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail); \
+ case 34: return rm_fluidparticles_terminal_reynolds_number##SUFFIX(DRAG, &handle, a[0], a[1], out, detail); \
+ case 35: return rm_fluidparticles_terminal_velocity##SUFFIX(DRAG, &handle, a[0], a[1], a[2], a[3], a[4], a[5], out, detail); \
+ default: return RM_FLUIDPARTICLES_UNKNOWN_ERROR; \
+ } \
 }
-static int32_t call_f32(int id, uintptr_t handle, float *a, float *out, rm_fluidparticles_error_detail *detail) {
- switch (id) {
- case 0: return rm_fluidparticles_particle_reynolds_number_f32(a[0], a[1], a[2], a[3], out, detail);
- case 1: return rm_fluidparticles_packed_bed_reynolds_number_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 2: return rm_fluidparticles_archimedes_number_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 3: return rm_fluidparticles_stokes_drag_coefficient_f32(a[0], out, detail);
- case 4: return rm_fluidparticles_oseen_drag_coefficient_f32(a[0], out, detail);
- case 5: return rm_fluidparticles_schiller_naumann_drag_coefficient_f32(a[0], out, detail);
- case 6: return rm_fluidparticles_clift_gauvin_drag_coefficient_f32(a[0], out, detail);
- case 7: return rm_fluidparticles_haider_levenspiel_drag_coefficient_f32(a[0], out, detail);
- case 8: return rm_fluidparticles_morrison_drag_coefficient_f32(a[0], out, detail);
- case 9: return rm_fluidparticles_cheng_drag_coefficient_f32(a[0], out, detail);
- case 10: return rm_fluidparticles_khan_richardson_drag_coefficient_f32(a[0], out, detail);
- case 11: return rm_fluidparticles_swamee_ojha_drag_coefficient_f32(a[0], out, detail);
- case 12: return rm_fluidparticles_rouse_drag_coefficient_f32(a[0], out, detail);
- case 13: return rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32(a[0], a[1], out, detail);
- case 14: return rm_fluidparticles_ganser_drag_coefficient_f32(a[0], a[1], out, detail);
- case 15: return rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32(a[0], a[1], a[2], out, detail);
- case 16: return rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32(a[0], out, detail);
- case 17: return rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32(a[0], out, detail);
- case 18: return rm_fluidparticles_grace_minimum_fluidization_reynolds_f32(a[0], out, detail);
- case 19: return rm_fluidparticles_richardson_zaki_exponent_f32(a[0], a[1], out, detail);
- case 20: return rm_fluidparticles_garside_al_dibouni_exponent_f32(a[0], out, detail);
- case 21: return rm_fluidparticles_rowe_exponent_f32(a[0], out, detail);
- case 22: return rm_fluidparticles_hindered_settling_velocity_f32(a[0], a[1], a[2], out, detail);
- case 23: return rm_fluidparticles_expanded_bed_voidage_f32(a[0], a[1], a[2], out, detail);
- case 24: return rm_fluidparticles_ergun_pressure_gradient_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 25: return rm_fluidparticles_kta_pressure_gradient_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 26: return rm_fluidparticles_kozeny_carman_pressure_gradient_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 27: return rm_fluidparticles_ergun_superficial_velocity_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 28: return rm_fluidparticles_stokes_relaxation_time_f32(a[0], a[1], a[2], out, detail);
- case 29: return rm_fluidparticles_stokes_transient_velocity_f32(a[0], a[1], a[2], a[3], out, detail);
- case 30: return rm_fluidparticles_stokes_transient_distance_f32(a[0], a[1], a[2], a[3], out, detail);
- case 31: return rm_fluidparticles_stokes_terminal_velocity_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
- case 32: return rm_fluidparticles_drag_coefficient_f32((int32_t)a[0], a[1], a[2], out, detail);
- case 33: return rm_fluidparticles_settling_velocity_f32((int32_t)a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
- case 34: return rm_fluidparticles_terminal_reynolds_number_f32(goDragF32, &handle, a[0], a[1], out, detail);
- case 35: return rm_fluidparticles_terminal_velocity_f32(goDragF32, &handle, a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
- default: return RM_FLUIDPARTICLES_UNKNOWN_ERROR;
- }
-}
+DEFINE_CALL(call, double, , goDrag)
+DEFINE_CALL(call_f32, float, _f32, goDragF32)
 */
 import "C"
 
@@ -181,32 +143,32 @@ func ErrorKindName(code int32) string {
 }
 
 // ParticleReynoldsNumber calls the Rust particle_reynolds_number operation; inputs use consistent units.
-func ParticleReynoldsNumber(velocity float64, diameter float64, rhoFluid float64, mu float64) (float64, error) {
+func ParticleReynoldsNumber(velocity, diameter, rhoFluid, mu float64) (float64, error) {
 	return call(0, 0, velocity, diameter, rhoFluid, mu)
 }
 
 // ParticleReynoldsNumberF32 calls the Rust particle_reynolds_number operation; inputs use consistent units.
-func ParticleReynoldsNumberF32(velocity float32, diameter float32, rhoFluid float32, mu float32) (float32, error) {
+func ParticleReynoldsNumberF32(velocity, diameter, rhoFluid, mu float32) (float32, error) {
 	return call(0, 0, velocity, diameter, rhoFluid, mu)
 }
 
 // PackedBedReynoldsNumber calls the Rust packed_bed_reynolds_number operation; inputs use consistent units.
-func PackedBedReynoldsNumber(velocity float64, diameter float64, rhoFluid float64, mu float64, voidage float64) (float64, error) {
+func PackedBedReynoldsNumber(velocity, diameter, rhoFluid, mu, voidage float64) (float64, error) {
 	return call(1, 0, velocity, diameter, rhoFluid, mu, voidage)
 }
 
 // PackedBedReynoldsNumberF32 calls the Rust packed_bed_reynolds_number operation; inputs use consistent units.
-func PackedBedReynoldsNumberF32(velocity float32, diameter float32, rhoFluid float32, mu float32, voidage float32) (float32, error) {
+func PackedBedReynoldsNumberF32(velocity, diameter, rhoFluid, mu, voidage float32) (float32, error) {
 	return call(1, 0, velocity, diameter, rhoFluid, mu, voidage)
 }
 
 // ArchimedesNumber calls the Rust archimedes_number operation; inputs use consistent units.
-func ArchimedesNumber(diameter float64, rhoParticle float64, rhoFluid float64, mu float64, g float64) (float64, error) {
+func ArchimedesNumber(diameter, rhoParticle, rhoFluid, mu, g float64) (float64, error) {
 	return call(2, 0, diameter, rhoParticle, rhoFluid, mu, g)
 }
 
 // ArchimedesNumberF32 calls the Rust archimedes_number operation; inputs use consistent units.
-func ArchimedesNumberF32(diameter float32, rhoParticle float32, rhoFluid float32, mu float32, g float32) (float32, error) {
+func ArchimedesNumberF32(diameter, rhoParticle, rhoFluid, mu, g float32) (float32, error) {
 	return call(2, 0, diameter, rhoParticle, rhoFluid, mu, g)
 }
 
@@ -271,32 +233,32 @@ func RouseDragCoefficient(re float64) (float64, error) { return call(12, 0, re) 
 func RouseDragCoefficientF32(re float32) (float32, error) { return call(12, 0, re) }
 
 // HaiderLevenspielShapeDragCoefficient calls the Rust haider_levenspiel_shape_drag_coefficient operation; inputs use consistent units.
-func HaiderLevenspielShapeDragCoefficient(re float64, sphericity float64) (float64, error) {
+func HaiderLevenspielShapeDragCoefficient(re, sphericity float64) (float64, error) {
 	return call(13, 0, re, sphericity)
 }
 
 // HaiderLevenspielShapeDragCoefficientF32 calls the Rust haider_levenspiel_shape_drag_coefficient operation; inputs use consistent units.
-func HaiderLevenspielShapeDragCoefficientF32(re float32, sphericity float32) (float32, error) {
+func HaiderLevenspielShapeDragCoefficientF32(re, sphericity float32) (float32, error) {
 	return call(13, 0, re, sphericity)
 }
 
 // GanserDragCoefficient calls the Rust ganser_drag_coefficient operation; inputs use consistent units.
-func GanserDragCoefficient(re float64, sphericity float64) (float64, error) {
+func GanserDragCoefficient(re, sphericity float64) (float64, error) {
 	return call(14, 0, re, sphericity)
 }
 
 // GanserDragCoefficientF32 calls the Rust ganser_drag_coefficient operation; inputs use consistent units.
-func GanserDragCoefficientF32(re float32, sphericity float32) (float32, error) {
+func GanserDragCoefficientF32(re, sphericity float32) (float32, error) {
 	return call(14, 0, re, sphericity)
 }
 
 // ErgunMinimumFluidizationReynolds calls the Rust ergun_minimum_fluidization_reynolds operation; inputs use consistent units.
-func ErgunMinimumFluidizationReynolds(ar float64, voidage float64, sphericity float64) (float64, error) {
+func ErgunMinimumFluidizationReynolds(ar, voidage, sphericity float64) (float64, error) {
 	return call(15, 0, ar, voidage, sphericity)
 }
 
 // ErgunMinimumFluidizationReynoldsF32 calls the Rust ergun_minimum_fluidization_reynolds operation; inputs use consistent units.
-func ErgunMinimumFluidizationReynoldsF32(ar float32, voidage float32, sphericity float32) (float32, error) {
+func ErgunMinimumFluidizationReynoldsF32(ar, voidage, sphericity float32) (float32, error) {
 	return call(15, 0, ar, voidage, sphericity)
 }
 
@@ -319,12 +281,12 @@ func GraceMinimumFluidizationReynolds(ar float64) (float64, error) { return call
 func GraceMinimumFluidizationReynoldsF32(ar float32) (float32, error) { return call(18, 0, ar) }
 
 // RichardsonZakiExponent calls the Rust richardson_zaki_exponent operation; inputs use consistent units.
-func RichardsonZakiExponent(re float64, wallRatio float64) (float64, error) {
+func RichardsonZakiExponent(re, wallRatio float64) (float64, error) {
 	return call(19, 0, re, wallRatio)
 }
 
 // RichardsonZakiExponentF32 calls the Rust richardson_zaki_exponent operation; inputs use consistent units.
-func RichardsonZakiExponentF32(re float32, wallRatio float32) (float32, error) {
+func RichardsonZakiExponentF32(re, wallRatio float32) (float32, error) {
 	return call(19, 0, re, wallRatio)
 }
 
@@ -341,102 +303,102 @@ func RoweExponent(re float64) (float64, error) { return call(21, 0, re) }
 func RoweExponentF32(re float32) (float32, error) { return call(21, 0, re) }
 
 // HinderedSettlingVelocity calls the Rust hindered_settling_velocity operation; inputs use consistent units.
-func HinderedSettlingVelocity(vTerminal float64, voidage float64, n float64) (float64, error) {
+func HinderedSettlingVelocity(vTerminal, voidage, n float64) (float64, error) {
 	return call(22, 0, vTerminal, voidage, n)
 }
 
 // HinderedSettlingVelocityF32 calls the Rust hindered_settling_velocity operation; inputs use consistent units.
-func HinderedSettlingVelocityF32(vTerminal float32, voidage float32, n float32) (float32, error) {
+func HinderedSettlingVelocityF32(vTerminal, voidage, n float32) (float32, error) {
 	return call(22, 0, vTerminal, voidage, n)
 }
 
 // ExpandedBedVoidage calls the Rust expanded_bed_voidage operation; inputs use consistent units.
-func ExpandedBedVoidage(velocity float64, vTerminal float64, n float64) (float64, error) {
+func ExpandedBedVoidage(velocity, vTerminal, n float64) (float64, error) {
 	return call(23, 0, velocity, vTerminal, n)
 }
 
 // ExpandedBedVoidageF32 calls the Rust expanded_bed_voidage operation; inputs use consistent units.
-func ExpandedBedVoidageF32(velocity float32, vTerminal float32, n float32) (float32, error) {
+func ExpandedBedVoidageF32(velocity, vTerminal, n float32) (float32, error) {
 	return call(23, 0, velocity, vTerminal, n)
 }
 
 // ErgunPressureGradient calls the Rust ergun_pressure_gradient operation; inputs use consistent units.
-func ErgunPressureGradient(diameter float64, voidage float64, velocity float64, rhoFluid float64, mu float64) (float64, error) {
+func ErgunPressureGradient(diameter, voidage, velocity, rhoFluid, mu float64) (float64, error) {
 	return call(24, 0, diameter, voidage, velocity, rhoFluid, mu)
 }
 
 // ErgunPressureGradientF32 calls the Rust ergun_pressure_gradient operation; inputs use consistent units.
-func ErgunPressureGradientF32(diameter float32, voidage float32, velocity float32, rhoFluid float32, mu float32) (float32, error) {
+func ErgunPressureGradientF32(diameter, voidage, velocity, rhoFluid, mu float32) (float32, error) {
 	return call(24, 0, diameter, voidage, velocity, rhoFluid, mu)
 }
 
 // KtaPressureGradient calls the Rust kta_pressure_gradient operation; inputs use consistent units.
-func KtaPressureGradient(diameter float64, voidage float64, velocity float64, rhoFluid float64, mu float64) (float64, error) {
+func KtaPressureGradient(diameter, voidage, velocity, rhoFluid, mu float64) (float64, error) {
 	return call(25, 0, diameter, voidage, velocity, rhoFluid, mu)
 }
 
 // KtaPressureGradientF32 calls the Rust kta_pressure_gradient operation; inputs use consistent units.
-func KtaPressureGradientF32(diameter float32, voidage float32, velocity float32, rhoFluid float32, mu float32) (float32, error) {
+func KtaPressureGradientF32(diameter, voidage, velocity, rhoFluid, mu float32) (float32, error) {
 	return call(25, 0, diameter, voidage, velocity, rhoFluid, mu)
 }
 
 // KozenyCarmanPressureGradient calls the Rust kozeny_carman_pressure_gradient operation; inputs use consistent units.
-func KozenyCarmanPressureGradient(diameter float64, voidage float64, velocity float64, rhoFluid float64, mu float64) (float64, error) {
+func KozenyCarmanPressureGradient(diameter, voidage, velocity, rhoFluid, mu float64) (float64, error) {
 	return call(26, 0, diameter, voidage, velocity, rhoFluid, mu)
 }
 
 // KozenyCarmanPressureGradientF32 calls the Rust kozeny_carman_pressure_gradient operation; inputs use consistent units.
-func KozenyCarmanPressureGradientF32(diameter float32, voidage float32, velocity float32, rhoFluid float32, mu float32) (float32, error) {
+func KozenyCarmanPressureGradientF32(diameter, voidage, velocity, rhoFluid, mu float32) (float32, error) {
 	return call(26, 0, diameter, voidage, velocity, rhoFluid, mu)
 }
 
 // ErgunSuperficialVelocity calls the Rust ergun_superficial_velocity operation; inputs use consistent units.
-func ErgunSuperficialVelocity(diameter float64, voidage float64, gradient float64, rhoFluid float64, mu float64) (float64, error) {
+func ErgunSuperficialVelocity(diameter, voidage, gradient, rhoFluid, mu float64) (float64, error) {
 	return call(27, 0, diameter, voidage, gradient, rhoFluid, mu)
 }
 
 // ErgunSuperficialVelocityF32 calls the Rust ergun_superficial_velocity operation; inputs use consistent units.
-func ErgunSuperficialVelocityF32(diameter float32, voidage float32, gradient float32, rhoFluid float32, mu float32) (float32, error) {
+func ErgunSuperficialVelocityF32(diameter, voidage, gradient, rhoFluid, mu float32) (float32, error) {
 	return call(27, 0, diameter, voidage, gradient, rhoFluid, mu)
 }
 
 // StokesRelaxationTime calls the Rust stokes_relaxation_time operation; inputs use consistent units.
-func StokesRelaxationTime(diameter float64, rhoParticle float64, mu float64) (float64, error) {
+func StokesRelaxationTime(diameter, rhoParticle, mu float64) (float64, error) {
 	return call(28, 0, diameter, rhoParticle, mu)
 }
 
 // StokesRelaxationTimeF32 calls the Rust stokes_relaxation_time operation; inputs use consistent units.
-func StokesRelaxationTimeF32(diameter float32, rhoParticle float32, mu float32) (float32, error) {
+func StokesRelaxationTimeF32(diameter, rhoParticle, mu float32) (float32, error) {
 	return call(28, 0, diameter, rhoParticle, mu)
 }
 
 // StokesTransientVelocity calls the Rust stokes_transient_velocity operation; inputs use consistent units.
-func StokesTransientVelocity(time float64, tau float64, v0 float64, vTerminal float64) (float64, error) {
+func StokesTransientVelocity(time, tau, v0, vTerminal float64) (float64, error) {
 	return call(29, 0, time, tau, v0, vTerminal)
 }
 
 // StokesTransientVelocityF32 calls the Rust stokes_transient_velocity operation; inputs use consistent units.
-func StokesTransientVelocityF32(time float32, tau float32, v0 float32, vTerminal float32) (float32, error) {
+func StokesTransientVelocityF32(time, tau, v0, vTerminal float32) (float32, error) {
 	return call(29, 0, time, tau, v0, vTerminal)
 }
 
 // StokesTransientDistance calls the Rust stokes_transient_distance operation; inputs use consistent units.
-func StokesTransientDistance(time float64, tau float64, v0 float64, vTerminal float64) (float64, error) {
+func StokesTransientDistance(time, tau, v0, vTerminal float64) (float64, error) {
 	return call(30, 0, time, tau, v0, vTerminal)
 }
 
 // StokesTransientDistanceF32 calls the Rust stokes_transient_distance operation; inputs use consistent units.
-func StokesTransientDistanceF32(time float32, tau float32, v0 float32, vTerminal float32) (float32, error) {
+func StokesTransientDistanceF32(time, tau, v0, vTerminal float32) (float32, error) {
 	return call(30, 0, time, tau, v0, vTerminal)
 }
 
 // StokesTerminalVelocity calls the Rust stokes_terminal_velocity operation; inputs use consistent units.
-func StokesTerminalVelocity(diameter float64, rhoParticle float64, rhoFluid float64, mu float64, g float64) (float64, error) {
+func StokesTerminalVelocity(diameter, rhoParticle, rhoFluid, mu, g float64) (float64, error) {
 	return call(31, 0, diameter, rhoParticle, rhoFluid, mu, g)
 }
 
 // StokesTerminalVelocityF32 calls the Rust stokes_terminal_velocity operation; inputs use consistent units.
-func StokesTerminalVelocityF32(diameter float32, rhoParticle float32, rhoFluid float32, mu float32, g float32) (float32, error) {
+func StokesTerminalVelocityF32(diameter, rhoParticle, rhoFluid, mu, g float32) (float32, error) {
 	return call(31, 0, diameter, rhoParticle, rhoFluid, mu, g)
 }
 
@@ -451,31 +413,31 @@ func DragCoefficientF32(law fp.DragLaw[float32], re float32) (float32, error) {
 }
 
 // SettlingVelocity calls the Rust settling_velocity operation; inputs use consistent units.
-func SettlingVelocity(law fp.DragLaw[float64], diameter float64, rhoParticle float64, rhoFluid float64, mu float64, g float64) (float64, error) {
+func SettlingVelocity(law fp.DragLaw[float64], diameter, rhoParticle, rhoFluid, mu, g float64) (float64, error) {
 	return call(33, 0, lawCode(law), law.Sphericity, diameter, rhoParticle, rhoFluid, mu, g)
 }
 
 // SettlingVelocityF32 calls the Rust settling_velocity operation; inputs use consistent units.
-func SettlingVelocityF32(law fp.DragLaw[float32], diameter float32, rhoParticle float32, rhoFluid float32, mu float32, g float32) (float32, error) {
+func SettlingVelocityF32(law fp.DragLaw[float32], diameter, rhoParticle, rhoFluid, mu, g float32) (float32, error) {
 	return call(33, 0, lawCode(law), law.Sphericity, diameter, rhoParticle, rhoFluid, mu, g)
 }
 
 // TerminalReynoldsNumber calls the Rust terminal_reynolds_number operation; inputs use consistent units.
-func TerminalReynoldsNumber(ar float64, reMax float64, drag func(float64) (float64, error)) (float64, error) {
+func TerminalReynoldsNumber(ar, reMax float64, drag func(float64) (float64, error)) (float64, error) {
 	return callback(34, drag, ar, reMax)
 }
 
 // TerminalReynoldsNumberF32 calls the Rust terminal_reynolds_number operation; inputs use consistent units.
-func TerminalReynoldsNumberF32(ar float32, reMax float32, drag func(float32) (float32, error)) (float32, error) {
+func TerminalReynoldsNumberF32(ar, reMax float32, drag func(float32) (float32, error)) (float32, error) {
 	return callback(34, drag, ar, reMax)
 }
 
 // TerminalVelocity calls the Rust terminal_velocity operation; inputs use consistent units.
-func TerminalVelocity(diameter float64, rhoParticle float64, rhoFluid float64, mu float64, g float64, reMax float64, drag func(float64) (float64, error)) (float64, error) {
+func TerminalVelocity(diameter, rhoParticle, rhoFluid, mu, g, reMax float64, drag func(float64) (float64, error)) (float64, error) {
 	return callback(35, drag, diameter, rhoParticle, rhoFluid, mu, g, reMax)
 }
 
 // TerminalVelocityF32 calls the Rust terminal_velocity operation; inputs use consistent units.
-func TerminalVelocityF32(diameter float32, rhoParticle float32, rhoFluid float32, mu float32, g float32, reMax float32, drag func(float32) (float32, error)) (float32, error) {
+func TerminalVelocityF32(diameter, rhoParticle, rhoFluid, mu, g, reMax float32, drag func(float32) (float32, error)) (float32, error) {
 	return callback(35, drag, diameter, rhoParticle, rhoFluid, mu, g, reMax)
 }
