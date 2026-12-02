@@ -1,8 +1,6 @@
 package fluidparticles
 
-import (
-	"testing"
-)
+import "testing"
 
 func bedFunctions[T Float]() []numberFunction[T] {
 	return []numberFunction[T]{
@@ -29,21 +27,17 @@ func bedReplay[T Float](t *testing.T) {
 // Given valid bed inputs, when evaluated, then inverse, viscous and monotonic properties hold.
 func bedProperties[T Float](t *testing.T) {
 	t.Helper()
-	c := fromF64[T]
+	c, checked := fromF64[T], numberResult[T](t)
 	for _, e := range []T{0.35, 0.4, 0.5} {
 		for _, v := range []T{1e-6, 1e-5, 1e-4} {
-			kc, err := KozenyCarmanPressureGradient(c(0.001), e, v, c(1000), c(0.001))
-			require(t, err == nil, err)
-			viscous, err := ErgunPressureGradient(c(0.001), e, v, c(1e-30), c(0.001))
-			require(t, err == nil && closeTo(kc, c(1.2)*viscous, 8), kc, viscous, err)
+			kc := checked(KozenyCarmanPressureGradient(c(0.001), e, v, c(1000), c(0.001)))
+			require(t, closeTo(kc, c(1.2)*checked(ErgunPressureGradient(c(0.001), e, v, c(1e-30), c(0.001))), 8), "viscous term", e, v)
 		}
 	}
 	for _, fluid := range [][2]T{{1000, 1e-3}, {1.2, 1.8e-5}} {
 		for _, v := range []T{0, 1e-6, 1e-3, 0.1, 3} {
-			g, err := ErgunPressureGradient(c(0.002), c(0.4), v, fluid[0], fluid[1])
-			require(t, err == nil, err)
-			back, err := ErgunSuperficialVelocity(c(0.002), c(0.4), g, fluid[0], fluid[1])
-			require(t, err == nil && closeTo(back, v, 16), v, back, err)
+			g := checked(ErgunPressureGradient(c(0.002), c(0.4), v, fluid[0], fluid[1]))
+			require(t, closeTo(checked(ErgunSuperficialVelocity(c(0.002), c(0.4), g, fluid[0], fluid[1])), v, 16), "round trip", fluid, v)
 		}
 	}
 	for i, f := range bedFunctions[T]()[:3] {
