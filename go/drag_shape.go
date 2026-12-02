@@ -10,8 +10,7 @@ func HadamardRybczynskiFactor[T Float](viscosityRatio T) (T, error) {
 }
 
 // HadamardRybczynskiDragCoefficient returns dimensionless Cd = factor(k) 24/re, for 0 < re <= 1.
-// InvalidInputError names invalid re or viscosity_ratio; OutOfRangeError names re above 1;
-// NoValueError reports a nonfinite coefficient or factor.
+// InvalidInputError: re/viscosity_ratio; OutOfRangeError: re > 1; NoValueError: nonfinite result.
 func HadamardRybczynskiDragCoefficient[T Float](re, viscosityRatio T) (T, error) {
 	if err := checkReynolds(re, 1); err != nil {
 		return 0, err
@@ -28,9 +27,8 @@ func HadamardRybczynskiDragCoefficient[T Float](re, viscosityRatio T) (T, error)
 }
 
 // HadamardRybczynskiTerminalVelocity returns Stokes speed/factor(muParticle/mu), a speed (SI: m/s).
-// Inputs use consistent units and are positive, except muParticle may be zero.
-// InvalidInputError names the first invalid input; OutOfRangeError names diameter if Stokes Re > 1,
-// or re if the corrected Re > 1; NoValueError reports a nonfinite speed or viscosity factor.
+// Positive inputs use consistent units; muParticle may be zero. InvalidInputError names invalid inputs.
+// OutOfRangeError: diameter for Stokes Re > 1, re for corrected Re > 1; NoValueError: nonfinite result.
 func HadamardRybczynskiTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, muParticle, g T) (T, error) {
 	if err := checkOrderedInputs("diameter rho_particle rho_fluid mu mu_particle g", []int{2, 2, 2, 2, 1, 2}, diameter, rhoParticle, rhoFluid, mu, muParticle, g); err != nil {
 		return 0, err
@@ -74,8 +72,7 @@ func checkShape[T Float](re, p T, top, minimum float64) error {
 // HaiderLevenspielShapeDragCoefficient returns dimensionless Cd = (24/re)(1+A re^B)+C re/(re+D).
 // For p=sphericity, A=exp(2.3288-6.4581p+2.4486p^2), B=0.0964+0.5565p,
 // C=exp(4.905-13.8944p+18.4222p^2-10.2599p^3), D=exp(1.4681+12.2584p-20.7322p^2+15.8855p^3).
-// InvalidInputError names invalid re or sphericity; OutOfRangeError names re > 2.6e5 or
-// sphericity < 0.026; NoValueError reports a nonfinite result. Sphericity must be in (0,1].
+// InvalidInputError: re or p outside (0,1]; OutOfRangeError: re > 2.6e5 or p < 0.026; NoValueError: nonfinite result.
 func HaiderLevenspielShapeDragCoefficient[T Float](re, sphericity T) (T, error) {
 	if err := checkShape(re, sphericity, 2.6e5, 0.026); err != nil {
 		return 0, err
@@ -90,8 +87,7 @@ func HaiderLevenspielShapeDragCoefficient[T Float](re, sphericity T) (T, error) 
 
 // GanserDragCoefficient returns dimensionless Cd = k2 [(24/r)(1+0.1118 r^0.6567)+0.4305 r/(r+3305)],
 // r=re k1 k2, k1=3 sqrt(p)/(sqrt(p)+2), k2=10^(1.8148 (-log10(p))^0.5743).
-// InvalidInputError names invalid re or sphericity p; OutOfRangeError names re > 1e5 or p < 0.1;
-// NoValueError reports a nonfinite result. Sphericity must be in (0,1].
+// InvalidInputError: re or p outside (0,1]; OutOfRangeError: re > 1e5 or p < 0.1; NoValueError: nonfinite result.
 func GanserDragCoefficient[T Float](re, sphericity T) (T, error) {
 	if err := checkShape(re, sphericity, 1e5, 0.1); err != nil {
 		return 0, err
@@ -105,8 +101,7 @@ func GanserDragCoefficient[T Float](re, sphericity T) (T, error) {
 
 // HolzerSommerfeldDragCoefficient returns dimensionless Cd = 8/(re sqrt(pc))+16/(re sqrt(p))
 // +3/(sqrt(re) p^0.75)+0.42 10^(0.4 (-log10(p))^0.2)/pc, p=sphericity, pc=crosswiseSphericity.
-// InvalidInputError names invalid re or either sphericity outside (0,1]; OutOfRangeError names
-// re > 3e5; NoValueError reports a nonfinite result. Checks follow argument order.
+// InvalidInputError: re or sphericities outside (0,1]; OutOfRangeError: re > 3e5; NoValueError: nonfinite result.
 func HolzerSommerfeldDragCoefficient[T Float](re, sphericity, crosswiseSphericity T) (T, error) {
 	if err := checkReynolds(re, 3e5); err != nil {
 		return 0, err
@@ -124,8 +119,7 @@ func HolzerSommerfeldDragCoefficient[T Float](re, sphericity, crosswiseSphericit
 
 // TranCongDragCoefficient returns dimensionless Cd = (24 r/re)(1+0.15/sqrt(c) (r re)^0.687)
 // +0.42 r^2/[sqrt(c)(1+42500 (r re)^-1.16)], r=diameterRatio, c=circularity.
-// InvalidInputError names invalid re, nonpositive diameter_ratio or circularity outside (0,1];
-// OutOfRangeError names re > 1500; NoValueError reports a nonfinite result.
+// InvalidInputError: re, diameter_ratio <= 0, circularity outside (0,1]; OutOfRangeError: re > 1500; NoValueError: nonfinite result.
 func TranCongDragCoefficient[T Float](re, diameterRatio, circularity T) (T, error) {
 	if err := checkReynolds(re, 1500); err != nil {
 		return 0, err
