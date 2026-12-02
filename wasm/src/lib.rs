@@ -241,6 +241,7 @@ mod tests {
     #[test]
     fn errors_clear_results_and_success_clears_detail() {
         for (number, args) in [(3, vec![2.0]), (36, vec![]), (3, vec![]), (32, vec![1.5, 1.0, 1.0]), (32, vec![12.0, 1.0, 1.0]), (32, vec![f64::NAN, 1.0, 1.0]), (34, vec![-1.0, 1.0, 1.0, 1.0])] {
+            let mut ignored = Vec::new(); let fault = call::<f64>(number, &args, &mut ignored).unwrap_err();
             STATE.with(|state| { let mut s = state.borrow_mut(); s.args = args; s.out = vec![17.0]; });
             assert_eq!(run::<f64>(number), if number == 3 && STATE.with(|s| s.borrow().args.len()) == 1 { 258 } else { 100 });
             STATE.with(|state| {
@@ -251,7 +252,7 @@ mod tests {
                     assert_eq!(unsafe { c::rm_fluidparticles_stokes_drag_coefficient(2.0, &raw mut out, &raw mut expected) }, 258);
                     assert_eq!(s.detail, expected); assert_eq!(text(&s.detail.field), "re");
                     assert_eq!(text(&s.detail.reason), "above the upper end of the stated range of the correlation");
-                } else { assert_eq!(s.detail.code, 100); assert_eq!(text(&s.detail.field), ""); assert_ne!(text(&s.detail.reason), ""); }
+                } else { let Fault::BadCall(reason) = fault else { panic!("expected bad call"); }; assert_eq!(s.detail.code, 100); assert_eq!(text(&s.detail.field), ""); assert_eq!(text(&s.detail.reason), reason); }
             });
         }
         let ptr = args_ptr(1); STATE.with(|s| { let mut s = s.borrow_mut(); assert_eq!(ptr, s.args.as_mut_ptr()); assert_eq!(s.args, vec![0.0]); s.args = vec![0.5]; });
