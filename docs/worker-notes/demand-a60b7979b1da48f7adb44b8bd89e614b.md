@@ -10,3 +10,4 @@ First numerical replay passed drag value bounds; fixed the supplemental adapter 
 Supplemental bed fixtures have variable argument counts; adapted their reader locally and verified counts directly (7/7/6/6). Gate is progressing through the unchanged Rust/C checks.
 All Go race tests now pass. Lint found a fixture-path warning; applied filepath.Clean as in the existing fixture reader, with no suppression. Using a writable temporary lint cache.
 Go race tests pass; golangci-lint reports 0 issues. All Rust property tests in scope were retained; four Go files total about 535 lines, within the 800-line waiver.
+Focused acceptance command passes with replay reports for both float types. Final source/test size is 540 lines; no property-test ports omitted. Waiting for the full gate no_std and integration stages.
