@@ -3,3 +3,4 @@ Read the plan, repository rules, existing signatures, and lint requirements befo
 Write unit tests first, prove the missing-crate failure, then implement scalar wrappers and status helpers.
 Run focused tests and tools/gate.sh; preserve the authorized file scope and record results here.
 The test-only file failed as required because Cargo could not find the C API package. Added the workspace member and wrappers; the initial 30 parity tests pass. First f64 drag rows overflow f32, so those cases verify matching errors and unchanged outputs; add successful f32 fixture cases next.
+All 48 focused tests and workspace Clippy pass. Const slice patterns avoid indexing exceptions in the static version string; no lint baseline change is needed. Running the full project gate next.
