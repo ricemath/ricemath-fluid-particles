@@ -200,7 +200,7 @@ scalar!("Computes the dimensionless particle Reynolds number.", rm_fluidparticle
 #[rustfmt::skip]
 scalar!("Computes the dimensionless packed bed Reynolds number.", rm_fluidparticles_packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number_f32, ricemath_fluid_particles::numbers::packed_bed_reynolds_number, velocity, diameter, rho_fluid, mu, voidage);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless Archimedes number.", rm_fluidparticles_Archimedes_number, rm_fluidparticles_Archimedes_number_f32, ricemath_fluid_particles::numbers::Archimedes_number, diameter, rho_particle, rho_fluid, mu, g);
+scalar!("Computes the dimensionless Archimedes number.", rm_fluidparticles_archimedes_number, rm_fluidparticles_archimedes_number_f32, ricemath_fluid_particles::numbers::archimedes_number, diameter, rho_particle, rho_fluid, mu, g);
 #[rustfmt::skip]
 scalar!("Computes the dimensionless Stokes drag coefficient.", rm_fluidparticles_stokes_drag_coefficient, rm_fluidparticles_stokes_drag_coefficient_f32, ricemath_fluid_particles::drag_basic::stokes_drag_coefficient, re);
 #[rustfmt::skip]
