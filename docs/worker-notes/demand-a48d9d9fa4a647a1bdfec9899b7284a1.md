@@ -9,3 +9,4 @@ Focused tests passed: f64 2162 rows/592 errors (0.0499 s), f32 2160 rows/604 err
 Clippy passed. Requested temporary Rouse-to-Swamee-Ojha mutation was detected: replay failed with 26 f64 and 25 f32 differences naming rouse_drag_coefficient; restored capi/src/lib.rs byte-for-byte. Running the full configured gate next.
 Full gate passed fixture integrity, specs, formatting, clippy, lint-standard self-tests, C lint, Python and shell lint; now running workspace tests. Confirmed the temporary mutation left no C-source diff.
 Workspace test compilation is still running after the lint stages passed; no new failures or implementation changes. Waiting for gate completion before final handoff.
+Workspace tests and doctests passed, including the restored replay test; generated validation report matches the committed report. Gate has reached no_std host tests.
