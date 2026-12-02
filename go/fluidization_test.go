@@ -49,13 +49,11 @@ func fluidReplay[T Float](t *testing.T) {
 	}
 }
 
-// Given all fluidization fixtures, when both types replay, then O/X/P bounds hold.
 func TestBabuMinimumFluidizationReynoldsReplay(t *testing.T) {
 	fluidReplay[float64](t)
 	fluidReplay[float32](t)
 }
 
-// Given bed properties, when Re is substituted into Ergun's balance, then it gives Ar.
 func TestErgunMinimumFluidizationReynoldsBalance(t *testing.T) {
 	e := 0.45
 	for _, ar := range []float64{1, 1e3, 1e6} {

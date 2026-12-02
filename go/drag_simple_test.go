@@ -65,7 +65,6 @@ func simpleReplay[T Float](t *testing.T) {
 	}
 }
 
-// Given generated rows, when both float types run, then O/X/P and named errors pass.
 func TestChengDragCoefficientReplay(t *testing.T) { simpleReplay[float64](t); simpleReplay[float32](t) }
 
 func TestChengDragCoefficientFloatAgreement(t *testing.T) {
