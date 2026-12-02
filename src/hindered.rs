@@ -316,7 +316,8 @@ pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     let w = wall_ratio;
     let numerator =
-        (((((T::from_f64(0.72603) * w - T::from_f64(1.7068)) * w) + T::from_f64(2.0865)) * w) * w
+        (((((T::from_f64(0.72603) * w - T::from_f64(1.7068)) * w * w) + T::from_f64(2.0865)) * w)
+            * w
             - T::from_f64(2.105))
             * w
             + T::ONE;
