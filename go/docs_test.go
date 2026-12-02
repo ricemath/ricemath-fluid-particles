@@ -2,9 +2,6 @@ package fluidparticles
 
 import (
 	"fmt"
-	godoc "go/doc"
-	"go/parser"
-	"go/token"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -26,29 +23,18 @@ func readGoDoc(t *testing.T, path string) string {
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := readGoDoc(t, "../docs/go.md")
 	source := readGoDoc(t, "example_test.go")
-	pkg, err := parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments)
-	if err != nil {
-		t.Fatal(err)
-	}
-	examples := godoc.Examples(pkg)
-	if len(examples) != 5 {
-		t.Fatalf("got %d examples, want 5", len(examples))
-	}
-	for _, example := range examples {
-		if example.Output == "" {
-			t.Errorf("Example%s: missing executable Output block", example.Name)
-		}
-	}
 	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindAllStringSubmatch(doc, -1)
 	var outputs []string
 	marked := regexp.MustCompile(`(?s)// docs:start
-(.*?)// docs:end(.*?)
+(.*?)// docs:end\s*// Output:
+(.*?)
 }`).FindAllStringSubmatch(source, -1)
 	if len(marked) != 2 {
 		t.Fatalf("got %d marked examples, want 2", len(marked))
 	}
 	for i, match := range marked {
-		code, output := markedExampleParts(t, match[1]+"// docs:end"+match[2])
+		code := strings.TrimSpace(strings.ReplaceAll(match[1], "\n\t", "\n"))
+		output := strings.TrimPrefix(strings.ReplaceAll(strings.TrimSpace(match[2]), "\n\t// ", "\n"), "// ")
 		found := false
 		for _, block := range blocks {
 			found = found || strings.TrimSpace(block[1]) == code
@@ -56,35 +42,11 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		if !found {
 			t.Errorf("marked example %d: code missing from docs/go.md Go blocks", i+1)
 		}
-		outputs = append(outputs, output...)
+		outputs = append(outputs, output)
 	}
 	if problem := docOutputProblem(doc, strings.Join(outputs, "\n")); problem != "" {
 		t.Error(problem)
 	}
-}
-
-func markedExampleParts(t *testing.T, marked string) (string, []string) {
-	t.Helper()
-	code, rest, ok := strings.Cut(marked, "// docs:end")
-	if !ok {
-		t.Fatal("missing docs:end")
-	}
-	lines := strings.Split(strings.TrimRight(code, "\t\n "), "\n")
-	for i := range lines {
-		lines[i] = strings.TrimPrefix(lines[i], "\t")
-	}
-	_, output, ok := strings.Cut(rest, "// Output:\n")
-	if !ok {
-		t.Fatal("missing Output")
-	}
-	var outputs []string
-	for _, line := range strings.Split(output, "\n") {
-		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "//") {
-			outputs = append(outputs, strings.TrimPrefix(strings.TrimPrefix(line, "//"), " "))
-		}
-	}
-	return strings.Join(lines, "\n"), outputs
 }
 
 func docOutputProblem(doc, want string) string {

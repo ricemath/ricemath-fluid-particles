@@ -1,65 +1,40 @@
 # Pure Go package
 
-`go/` provides a pure Go port of every public Rust function in package
-`fluidparticles`. It uses the standard library only, with no cgo dependency.
-Calls keep no stored error state. The module is not published.
+`go/` ports every public Rust function to package `fluidparticles`, using only the standard library and no cgo. The module is not published.
 
 ## Status
 
 | Part | Content | Status |
 |---|---|---|
-| 1 | Module, floating-point helpers, errors and fixture reader | done |
+| 1 | Module, float helpers, errors, fixture reader | done |
 | 2 | Dimensionless numbers | done |
 | 3 | Sphere drag correlations | done |
-| 4 | Shape drag correlations and terminal velocity | done |
+| 4 | Shape drag and terminal velocity | done |
 | 5 | Hindered settling and wall factors | done |
 | 6 | Packed beds and fluidization | done |
 | 7 | Drag law dispatch and transient settling | done |
-| 8 | Document, checked examples and README | done |
+| 8 | Document, checked examples, README | done |
 | 9 | cgo package | planned |
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-fluid-particles-rust/go`; its package name is
-`fluidparticles`. No third-party Go module is required.
-
-The module is not published. Clone this repository and add the following to your
-application's `go.mod`, adjusting the local path to the clone:
+Use Go 1.24 or newer. Module path: `github.com/ricemath/ricemath-fluid-particles-rust/go`; package: `fluidparticles`. No third-party module is required. Until publication, use a clone with these lines in your application's `go.mod`, adjusting the path:
 
 ```go.mod
 require github.com/ricemath/ricemath-fluid-particles-rust/go v0.0.0
-
 replace github.com/ricemath/ricemath-fluid-particles-rust/go => /path/to/ricemath-fluid-particles-rust/go
 ```
-
-Import the package with:
 
 ```go
 import fluidparticles "github.com/ricemath/ricemath-fluid-particles-rust/go"
 ```
 
-The functions accept `float32` and `float64`, including named types with those
-underlying types, through the type set `Float` (`~float32 | ~float64`). Type
-inference usually selects the precision from the arguments. Use an explicit type
-argument, such as `StokesDragCoefficient[float32]`, when needed.
+`Float` is the type set `~float32 | ~float64`, supporting both precisions and named types with those underlying types. Infer the precision from arguments or specify it, as in `StokesDragCoefficient[float32]`.
 
 ## API
+Each numerical function returns `(T, error)`; check the error before using the result. Arguments follow Rust, except callbacks come last in `TerminalReynoldsNumber(ar, reMax, drag)` and `TerminalVelocity(diameter, rhoParticle, rhoFluid, mu, g, reMax, drag)`. A callback `func(T) (T, error)` must supply Cd >= 24/Re and increasing Cd Re² up to `reMax`; its errors propagate.
 
-Each numerical function returns `(T, error)`. Check the error before using the
-result. Arguments follow the corresponding Rust signature, except the callback
-is last in `TerminalReynoldsNumber(ar, reMax, drag)` and
-`TerminalVelocity(diameter, rhoParticle, rhoFluid, mu, g, reMax, drag)`.
-A drag callback has type `func(T) (T, error)`; its errors propagate to the caller.
-It must provide Cd >= 24/Re with increasing Cd Re² up to `reMax`.
-
-Use one consistent unit system per call. SI inputs are diameter, height and length
-in m, velocity in m/s, density in kg/m³, dynamic viscosity in Pa s, gravity in m/s²,
-time and relaxation time in s, and pressure gradient in Pa/m. Reynolds and
-Archimedes numbers, dimensionless diameter and velocity, Stokes number, Cd,
-voidage, sphericity, shape ratios, wall factors and exponents have no unit (`1`).
-Terminal velocities are magnitudes. See `src/` module documentation and `spec/`
-for the input domains and ranges; errors replace extrapolation beyond a range.
+Use consistent units per call. SI inputs: diameter, height and length in m; velocity in m/s; density in kg/m³; dynamic viscosity in Pa s; gravity in m/s²; time and relaxation time in s; pressure gradient in Pa/m. Reynolds and Archimedes numbers, dimensionless diameter and velocity, Stokes number, Cd, voidage, sphericity, shape ratios, wall factors and exponents are dimensionless (`1`). Terminal velocities are magnitudes. See `src/` and `spec/` for input domains and ranges; errors replace extrapolation.
 
 | Rust function | Go function | Result unit (SI) |
 |---|---|---|
@@ -137,43 +112,12 @@ for the input domains and ranges; errors replace extrapolation beyond a range.
 | `Error::NoValue` | `NoValueError`, `ErrNoValue` | No finite result |
 | `Error::NoConvergence` | `NoConvergenceError`, `ErrNoConvergence` | Solver step limit |
 
-`Version` is the core crate version. `DragLaw[T]` has fields `Kind`, `Sphericity`,
-`CrosswiseSphericity`, `DiameterRatio` and `Circularity`. The zero value selects
-Stokes. `ReMax()` returns the inclusive Reynolds limit, or zero for an unknown
-kind. Constructors defer parameter validation until evaluation:
+`Version` is the core crate version. `DragLaw[T]` has fields `Kind`, `Sphericity`, `CrosswiseSphericity`, `DiameterRatio` and `Circularity`. Its zero value selects Stokes; `ReMax()` returns the inclusive Reynolds limit, or zero for an unknown kind. Kinds use `DragLaw` followed by the Rust variant name; constructors use `New` followed by that name and `DragLaw`, such as `DragLawStokes` and `NewStokesDragLaw[float64]()`. Constructors defer validation until evaluation.
 
-| Rust `DragLaw` variant | Go kind | Go constructor |
-|---|---|---|
-| `Stokes` | `DragLawStokes` | `NewStokesDragLaw` |
-| `Oseen` | `DragLawOseen` | `NewOseenDragLaw` |
-| `SchillerNaumann` | `DragLawSchillerNaumann` | `NewSchillerNaumannDragLaw` |
-| `CliftGauvin` | `DragLawCliftGauvin` | `NewCliftGauvinDragLaw` |
-| `HaiderLevenspiel` | `DragLawHaiderLevenspiel` | `NewHaiderLevenspielDragLaw` |
-| `Morrison` | `DragLawMorrison` | `NewMorrisonDragLaw` |
-| `Cheng` | `DragLawCheng` | `NewChengDragLaw` |
-| `KhanRichardson` | `DragLawKhanRichardson` | `NewKhanRichardsonDragLaw` |
-| `SwameeOjha` | `DragLawSwameeOjha` | `NewSwameeOjhaDragLaw` |
-| `Rouse` | `DragLawRouse` | `NewRouseDragLaw` |
-| `EngelundHansen` | `DragLawEngelundHansen` | `NewEngelundHansenDragLaw` |
-| `Graf` | `DragLawGraf` | `NewGrafDragLaw` |
-| `MikhailovFreire` | `DragLawMikhailovFreire` | `NewMikhailovFreireDragLaw` |
-| `Almedeij` | `DragLawAlmedeij` | `NewAlmedeijDragLaw` |
-| `HolzerSommerfeld` | `DragLawHolzerSommerfeld` | `NewHolzerSommerfeldDragLaw` |
-| `TranCong` | `DragLawTranCong` | `NewTranCongDragLaw` |
-| `HaiderLevenspielShape` | `DragLawHaiderLevenspielShape` | `NewHaiderLevenspielShapeDragLaw` |
-| `Ganser` | `DragLawGanser` | `NewGanserDragLaw` |
-
-`NewHolzerSommerfeldDragLaw` takes sphericity and crosswise sphericity;
-`NewTranCongDragLaw` takes diameter ratio and circularity.
-`NewHaiderLevenspielShapeDragLaw` and `NewGanserDragLaw` each take sphericity.
-The other constructors take no parameters. Supply a type argument, for example
-`NewStokesDragLaw[float64]()`, when there is no argument from which to infer it.
+Shape constructors take sphericity (`NewGanserDragLaw`, `NewHaiderLevenspielShapeDragLaw`), sphericity and crosswise sphericity (`NewHolzerSommerfeldDragLaw`), or diameter ratio and circularity (`NewTranCongDragLaw`). Other constructors take no arguments and need an explicit type argument.
 
 ## Errors
-
-The four sentinels classify errors with `errors.Is`, including errors wrapped
-with `%w`. Use `errors.As` to obtain a pointer to the corresponding detail type.
-The error strings preserve the Rust `Display` texts:
+Use `errors.Is` with the four sentinels, including errors wrapped with `%w`. Use `errors.As` to obtain a pointer to the detail type. Strings preserve the Rust `Display` texts:
 
 | Sentinel | Detail type | Fields | Text |
 |---|---|---|---|
@@ -182,55 +126,24 @@ The error strings preserve the Rust `Display` texts:
 | `ErrNoValue` | `*NoValueError` | `Reason` | `no value: {reason}` |
 | `ErrNoConvergence` | `*NoConvergenceError` | `Reason` | `no convergence: {reason}` |
 
-Inputs are checked in argument order before computation. The first invalid
-input supplies `Name` and `Reason`. Calls return their own errors; there is no
-shared error slot. The error example below shows both classification and details.
+Inputs are checked in argument order; the first invalid input supplies `Name` and `Reason`. Each call returns its own error, with no stored error state.
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. Go results are not guaranteed
-to be bit-identical to Rust results: Go's `math` transcendental functions use
-different algorithms from Rust's `libm`, and the Go `float32` transcendental
-operations are computed in `float64` and then rounded back to `float32`.
-Results can differ in the last bits.
+Go functions take the steps of the Rust code, but results are not guaranteed bit-identical: Go's `math` transcendental functions use different algorithms from `libm`, and Go computes `float32` transcendental operations in `float64` before rounding back. Results can differ in the last bits.
 
-The Go tests hold every result within the tolerance of its fixture row, using
-the same bounds as the Rust tests. Route O uses `|y-o| <= k * eps * scale`;
-route X includes the fixture's independent-reference difference `|x-o|`.
-Products that feed a sum are written `T(x*y) + z` so that no architecture fuses
-those operations into an FMA. This explicit rounding keeps the arithmetic steps
-consistent across architectures.
+Go tests hold every result within its fixture row's tolerance, using the same bounds as Rust tests: route O uses `|y-o| <= k * eps * scale`; route X includes the independent-reference difference `|x-o|`. Products feeding a sum are written `T(x*y) + z` so no architecture fuses them into an FMA.
 
 ## Tests
+Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, plus supplemental `tests/data/` tables `settling_numbers`, `drag_more_curve`, `drag_more_simple`, `drag_more_shape`, `fluid_sphere`, `wall_factor`, `bed_voidage`, and `fluidization_more` (each `.tsv` and `_f32.tsv`). They check reference bounds, monotonicity, input errors, limits and inverse relations.
 
-The Go tests replay the generated fixtures in `tests/fixtures/`:
-
-- `values.tsv` contains the generated `float64` rows.
-- `values_f32.tsv` contains the generated `float32` rows.
-
-The Go tests also replay the supplemental generated tables under `tests/data/`
-for the extended correlations and wall factors. These include `settling_numbers`,
-`drag_more_curve`, `drag_more_simple`, `drag_more_shape`, `fluid_sphere`,
-`wall_factor`, `bed_voidage` and `fluidization_more`, each with `.tsv` and
-`_f32.tsv` versions.
-
-The tests check oracle bounds, independent values, monotonicity, input errors,
-limits and inverse relations. `TestEveryRustFunctionHasAGoFunction` checks all 62
-Rust functions have Go ports. `TestDocsGoNamesEveryFunction` checks the guide
-names them. `TestDocsGoHoldsTheExample` checks the marked example source and
-output against the document, reporting the line when output differs.
-
-Run the focused examples and document tests from the repository root:
+`TestEveryRustFunctionHasAGoFunction` checks all 62 ports; `TestDocsGoNamesEveryFunction` checks their document names. `TestDocsGoHoldsTheExample` checks marked source and output, naming the document line on output mismatch. Focused command from the repository root:
 
 ```sh
-cd go
-go test -race -run 'Example|Docs' -v ./...
+cd go && go test -race -run 'Example|Docs' -v ./...
 ```
 
-The project gate is `nice -n 10 tools/gate.sh`. Its Go steps run the following
-commands, with `GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=`. Formatting
-commands must print nothing. Optional tools print `SKIPPED` when unavailable.
-From the repository root:
+Run the full gate with `nice -n 10 tools/gate.sh`. Its Go steps use `GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=`. From the root:
 
 ```sh
 gofumpt -l go
@@ -248,21 +161,13 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The lint configuration is `go/.golangci.yml` (selected automatically when the
-gate runs from `go/`). Without a C compiler, the gate runs ordinary Go tests
-with `CGO_ENABLED=0` and skips the race detector. The cross builds include
-big-endian linux/s390x; cross builds do not execute tests on those targets.
-The gate also checks that the module has no `require` directive and no `go.sum`.
+Formatting commands must print nothing. Optional tools print `SKIPPED` when unavailable. The lint configuration is `go/.golangci.yml`. Without a C compiler, the gate runs ordinary tests with `CGO_ENABLED=0` and skips race detection. Cross builds include big-endian linux/s390x and do not execute target tests. The gate checks there is no `require` directive or `go.sum`.
 
 ## Example
 
-[`go/example_test.go`](../go/example_test.go) contains five executable Go
-examples. Their inputs come from the first successful row of each function in
-`values.tsv`; the error example uses its first `InvalidInput:velocity` row.
-Values print to 10 significant digits. Go checks every `// Output:` block.
+[`go/example_test.go`](../go/example_test.go) contains five executable examples, using each function's first successful `values.tsv` row and the first `InvalidInput:velocity` row for the error example. Values print to 10 significant digits; Go checks every `// Output:` block.
 
-The following marked source blocks run inside example functions. They use the
-imports `errors`, `fmt`, `math`, and the `fluidparticles` package shown above.
+These marked blocks run inside example functions, with imports `errors`, `fmt`, `math` and `fluidparticles` as above:
 
 ```go
 value, err := fluidparticles.StokesDragCoefficient[float64](1e-38)
