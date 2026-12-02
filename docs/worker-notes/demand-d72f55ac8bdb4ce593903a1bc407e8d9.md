@@ -1,3 +1,4 @@
 Implement caller-owned C error details in the existing wrapper and append the required repository guidance.
 Read the plan, provenance and wrapper before changing code; add regression tests before implementation.
 Preserve status codes and output behavior, then run focused C wrapper tests, no_std check and the declared gate.
+- 2026-12-02T08:54:05Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-d72f55ac8bdb4ce593903a1bc407e8d9.md.
