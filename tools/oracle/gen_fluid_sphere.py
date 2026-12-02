@@ -11,7 +11,7 @@ scipy = import_module("scipy")
 
 KAPPAS = [0.0, 1e-3, 0.5, 1.0, 10.0, 1e6]
 RES = [1e-4, 0.1, 1.0]
-VELOCITIES = [(1e-3, 1e-3), (1e-2, 1e-2), (0.1, 1e-2), (0.5, 0.02), (1.0, 0.1), (2.0, 0.5)]
+VELOCITIES = [(1e-4, 1e-2), (1e-3, 1e-2), (1e-2, 1e-2), (5e-2, 1e-2), (1e-1, 1e-2), (5e-1, 1e-2)]
 
 
 def coefficient(m, c, re, kappa):
@@ -36,7 +36,7 @@ def value_row(dtype, kappa, re):
     factor = 16
     while factor < 4 * units:
         factor *= 2
-    return f"hadamard_rybczynski_drag_coefficient\t{re!r}\t{kappa!r}\t-\t-\t{float(oracle)!r}\t{factor}\t{float(ext)!r}"
+    return f"hadamard_rybczynski_drag_coefficient\t{re!r}\t{kappa!r}\tx\t-\t{float(oracle)!r}\t{factor}\t{float(ext)!r}"
 
 
 def velocity_row(dtype, kappa, case):
