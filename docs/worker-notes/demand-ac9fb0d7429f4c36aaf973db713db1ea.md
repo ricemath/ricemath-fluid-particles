@@ -10,3 +10,4 @@ All requested property ports fit in 579 lines before extra solver edge checks. F
 Focused tests exposed two test-port issues: fluid-sphere X rows intentionally bypass the Re-limited API, and a generic maximum-value case needs inspection. Correcting tests to Rust semantics.
 Focused race suite passed: 310 main rows plus 129 shape and 74 fluid-sphere rows per precision; all property ports and solver edge checks pass.
 Focused tests are green. Split bisection into a helper and addressed lint findings without exceptions; lint cache uses writable /tmp.
+golangci-lint passes with zero issues. Gate passed Rust/C/Wasm/Python checks, then staticcheck could not write its default cache; rerunning gate with writable temporary caches.
