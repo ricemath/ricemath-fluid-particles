@@ -172,3 +172,122 @@ pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Erro
             + T::from_f64(0.4305) * r / (r + T::from_f64(3305.0))),
     )
 }
+
+/// Upper Reynolds number of the Holzer-Sommerfeld range, a crate choice.
+pub const HOLZER_SOMMERFELD_RE_MAX: f64 = 3e5;
+/// Upper Reynolds number of the Tran-Cong range, a crate choice.
+pub const TRAN_CONG_RE_MAX: f64 = 1500.0;
+
+/// Checks that a shape factor is finite and in `(0, 1]`.
+fn check_unit_factor<T: Float>(x: T, name: &'static str) -> Result<(), Error> {
+    if !x.is_finite() || x <= T::ZERO || x > T::ONE {
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must be finite, greater than 0 and at most 1",
+        });
+    }
+    Ok(())
+}
+
+/// Holzer-Sommerfeld drag coefficient from two sphericities:
+/// `Cd = 8/(re sqrt(pc)) + 16/(re sqrt(p)) + 3/(sqrt(re) p^0.75) + 0.42 10^(0.4 (-log10 p)^0.2)/pc`,
+/// with `p = sphericity` and `pc = crosswise_sphericity`.
+///
+/// # Usage
+///
+/// Use for a non-spherical particle with the sphericity and the crosswise sphericity known.
+/// `re` (no unit) uses the equal-volume sphere diameter, `0 < re <=` [`HOLZER_SOMMERFELD_RE_MAX`] (3e5).
+/// Both sphericities are finite and in `(0, 1]`. `re` is checked first.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`]: `re` is not finite or not above 0, or a sphericity is not finite
+///   or not in `(0, 1]`.
+/// - [`Error::OutOfRange`]: `re` is above [`HOLZER_SOMMERFELD_RE_MAX`].
+/// - [`Error::NoValue`]: the result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::holzer_sommerfeld_drag_coefficient;
+/// let rough = holzer_sommerfeld_drag_coefficient(100.0_f64, 0.7, 0.6).unwrap();
+/// let sphere = holzer_sommerfeld_drag_coefficient(100.0_f64, 1.0, 1.0).unwrap();
+/// assert!(rough > sphere);
+/// ```
+///
+/// # See also
+///
+/// - [`ganser_drag_coefficient`]: one sphericity, isometric particles.
+/// - [`tran_cong_drag_coefficient`]: area diameter and circularity.
+pub fn holzer_sommerfeld_drag_coefficient<T: Float>(
+    re: T,
+    sphericity: T,
+    crosswise_sphericity: T,
+) -> Result<T, Error> {
+    check_reynolds(re, HOLZER_SOMMERFELD_RE_MAX)?;
+    check_unit_factor(sphericity, "sphericity")?;
+    check_unit_factor(crosswise_sphericity, "crosswise_sphericity")?;
+    let p = sphericity;
+    let pc = crosswise_sphericity;
+    let shape = T::from_f64(10.0).powf(T::from_f64(0.4) * (-p.log10()).powf(T::from_f64(0.2)));
+    value(
+        T::from_f64(8.0) / (re * pc.sqrt())
+            + T::from_f64(16.0) / (re * p.sqrt())
+            + T::from_f64(3.0) / (re.sqrt() * p.powf(T::from_f64(0.75)))
+            + T::from_f64(0.42) * shape / pc,
+    )
+}
+
+/// Tran-Cong drag coefficient from the area diameter and the circularity:
+/// `Cd = 24 r/re (1 + 0.15/sqrt(c) (r re)^0.687) + 0.42 r^2/(sqrt(c) (1 + 42500 (r re)^-1.16))`,
+/// with `r = diameter_ratio` and `c = circularity`.
+///
+/// # Usage
+///
+/// Use for a non-spherical particle with the area diameter and the circularity known.
+/// `re` (no unit) uses the equal-volume sphere diameter, `0 < re <=` [`TRAN_CONG_RE_MAX`] (1500).
+/// `diameter_ratio` is the area diameter over the equal-volume diameter, finite and above 0.
+/// `circularity` is finite and in `(0, 1]`. `re` is checked first.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`]: `re` is not finite or not above 0, `diameter_ratio` is not finite
+///   or not above 0, or `circularity` is not finite or not in `(0, 1]`.
+/// - [`Error::OutOfRange`]: `re` is above [`TRAN_CONG_RE_MAX`].
+/// - [`Error::NoValue`]: the result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::tran_cong_drag_coefficient;
+/// let cd = tran_cong_drag_coefficient(100.0_f64, 1.0, 1.0).unwrap();
+/// assert!(cd > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`holzer_sommerfeld_drag_coefficient`]: two sphericities.
+/// - [`ganser_drag_coefficient`]: one sphericity.
+pub fn tran_cong_drag_coefficient<T: Float>(
+    re: T,
+    diameter_ratio: T,
+    circularity: T,
+) -> Result<T, Error> {
+    check_reynolds(re, TRAN_CONG_RE_MAX)?;
+    if !diameter_ratio.is_finite() || diameter_ratio <= T::ZERO {
+        return Err(Error::InvalidInput {
+            name: "diameter_ratio",
+            reason: "must be finite and greater than 0",
+        });
+    }
+    check_unit_factor(circularity, "circularity")?;
+    let r = diameter_ratio;
+    let x = r * re;
+    let root = circularity.sqrt();
+    value(
+        T::from_f64(24.0) * r / re
+            * (T::ONE + T::from_f64(0.15) / root * x.powf(T::from_f64(0.687)))
+            + T::from_f64(0.42) * r * r
+                / (root * (T::ONE + T::from_f64(42500.0) * x.powf(T::from_f64(-1.16)))),
+    )
+}
