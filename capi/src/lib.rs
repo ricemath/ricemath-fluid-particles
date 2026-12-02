@@ -196,35 +196,35 @@ macro_rules! scalar {
 }
 
 #[rustfmt::skip]
-scalar!("Computes the dimensionless particle reynolds number.", rm_fluidparticles_particle_reynolds_number, rm_fluidparticles_particle_reynolds_number_f32, ricemath_fluid_particles::numbers::particle_reynolds_number, velocity, diameter, rho_fluid, mu);
+scalar!("Computes the dimensionless particle Reynolds number.", rm_fluidparticles_particle_reynolds_number, rm_fluidparticles_particle_reynolds_number_f32, ricemath_fluid_particles::numbers::particle_reynolds_number, velocity, diameter, rho_fluid, mu);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless packed bed reynolds number.", rm_fluidparticles_packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number_f32, ricemath_fluid_particles::numbers::packed_bed_reynolds_number, velocity, diameter, rho_fluid, mu, voidage);
+scalar!("Computes the dimensionless packed bed Reynolds number.", rm_fluidparticles_packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number_f32, ricemath_fluid_particles::numbers::packed_bed_reynolds_number, velocity, diameter, rho_fluid, mu, voidage);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless archimedes number.", rm_fluidparticles_archimedes_number, rm_fluidparticles_archimedes_number_f32, ricemath_fluid_particles::numbers::archimedes_number, diameter, rho_particle, rho_fluid, mu, g);
+scalar!("Computes the dimensionless Archimedes number.", rm_fluidparticles_Archimedes_number, rm_fluidparticles_Archimedes_number_f32, ricemath_fluid_particles::numbers::Archimedes_number, diameter, rho_particle, rho_fluid, mu, g);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless stokes drag coefficient.", rm_fluidparticles_stokes_drag_coefficient, rm_fluidparticles_stokes_drag_coefficient_f32, ricemath_fluid_particles::drag_basic::stokes_drag_coefficient, re);
+scalar!("Computes the dimensionless Stokes drag coefficient.", rm_fluidparticles_stokes_drag_coefficient, rm_fluidparticles_stokes_drag_coefficient_f32, ricemath_fluid_particles::drag_basic::stokes_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless oseen drag coefficient.", rm_fluidparticles_oseen_drag_coefficient, rm_fluidparticles_oseen_drag_coefficient_f32, ricemath_fluid_particles::drag_basic::oseen_drag_coefficient, re);
+scalar!("Computes the dimensionless Oseen drag coefficient.", rm_fluidparticles_oseen_drag_coefficient, rm_fluidparticles_oseen_drag_coefficient_f32, ricemath_fluid_particles::drag_basic::oseen_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless schiller naumann drag coefficient.", rm_fluidparticles_schiller_naumann_drag_coefficient, rm_fluidparticles_schiller_naumann_drag_coefficient_f32, ricemath_fluid_particles::drag_basic::schiller_naumann_drag_coefficient, re);
+scalar!("Computes the dimensionless Schiller-Naumann drag coefficient.", rm_fluidparticles_schiller_naumann_drag_coefficient, rm_fluidparticles_schiller_naumann_drag_coefficient_f32, ricemath_fluid_particles::drag_basic::schiller_naumann_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless clift gauvin drag coefficient.", rm_fluidparticles_clift_gauvin_drag_coefficient, rm_fluidparticles_clift_gauvin_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::clift_gauvin_drag_coefficient, re);
+scalar!("Computes the dimensionless Clift-Gauvin drag coefficient.", rm_fluidparticles_clift_gauvin_drag_coefficient, rm_fluidparticles_clift_gauvin_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::clift_gauvin_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless haider levenspiel drag coefficient.", rm_fluidparticles_haider_levenspiel_drag_coefficient, rm_fluidparticles_haider_levenspiel_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::haider_levenspiel_drag_coefficient, re);
+scalar!("Computes the dimensionless Haider-Levenspiel drag coefficient.", rm_fluidparticles_haider_levenspiel_drag_coefficient, rm_fluidparticles_haider_levenspiel_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::haider_levenspiel_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless morrison drag coefficient.", rm_fluidparticles_morrison_drag_coefficient, rm_fluidparticles_morrison_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::morrison_drag_coefficient, re);
+scalar!("Computes the dimensionless Morrison drag coefficient.", rm_fluidparticles_morrison_drag_coefficient, rm_fluidparticles_morrison_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::morrison_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless cheng drag coefficient.", rm_fluidparticles_cheng_drag_coefficient, rm_fluidparticles_cheng_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::cheng_drag_coefficient, re);
+scalar!("Computes the dimensionless Cheng drag coefficient.", rm_fluidparticles_cheng_drag_coefficient, rm_fluidparticles_cheng_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::cheng_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless khan richardson drag coefficient.", rm_fluidparticles_khan_richardson_drag_coefficient, rm_fluidparticles_khan_richardson_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::khan_richardson_drag_coefficient, re);
+scalar!("Computes the dimensionless Khan-Richardson drag coefficient.", rm_fluidparticles_khan_richardson_drag_coefficient, rm_fluidparticles_khan_richardson_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::khan_richardson_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless swamee ojha drag coefficient.", rm_fluidparticles_swamee_ojha_drag_coefficient, rm_fluidparticles_swamee_ojha_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::swamee_ojha_drag_coefficient, re);
+scalar!("Computes the dimensionless Swamee-Ojha drag coefficient.", rm_fluidparticles_swamee_ojha_drag_coefficient, rm_fluidparticles_swamee_ojha_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::swamee_ojha_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless rouse drag coefficient.", rm_fluidparticles_rouse_drag_coefficient, rm_fluidparticles_rouse_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::rouse_drag_coefficient, re);
+scalar!("Computes the dimensionless Rouse drag coefficient.", rm_fluidparticles_rouse_drag_coefficient, rm_fluidparticles_rouse_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::rouse_drag_coefficient, re);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless haider levenspiel shape drag coefficient.", rm_fluidparticles_haider_levenspiel_shape_drag_coefficient, rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::haider_levenspiel_shape_drag_coefficient, re, sphericity);
+scalar!("Computes the dimensionless Haider-Levenspiel shape drag coefficient.", rm_fluidparticles_haider_levenspiel_shape_drag_coefficient, rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::haider_levenspiel_shape_drag_coefficient, re, sphericity);
 #[rustfmt::skip]
-scalar!("Computes the dimensionless ganser drag coefficient.", rm_fluidparticles_ganser_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::ganser_drag_coefficient, re, sphericity);
+scalar!("Computes the dimensionless Ganser drag coefficient.", rm_fluidparticles_ganser_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::ganser_drag_coefficient, re, sphericity);
 
 #[cfg(test)]
 #[rustfmt::skip]
