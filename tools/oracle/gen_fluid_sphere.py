@@ -2,9 +2,9 @@
 
 import argparse
 import datetime as dt
+from collections.abc import Callable
 from importlib import import_module
 from pathlib import Path
-from collections.abc import Callable
 from typing import TypeAlias
 
 mp = import_module("mpmath")
@@ -24,7 +24,7 @@ def factor(kappa: Scalar, cast: Callable[[float], Scalar]) -> Scalar:
     return (cast(2) + cast(3) * cast(kappa)) / (cast(3) * (cast(1) + cast(kappa)))
 
 
-def bound(dtype: FloatType, got: Scalar, oracle: Any) -> int:
+def bound(dtype: FloatType, got: Scalar, oracle: Scalar) -> int:
     """Return the least power-of-two bound, with a minimum of sixteen epsilons."""
     units = abs(mp.mpf(float(got)) - oracle) / (
         mp.mpf(float(np.finfo(dtype).eps)) * abs(oracle))
@@ -34,7 +34,7 @@ def bound(dtype: FloatType, got: Scalar, oracle: Any) -> int:
     return result
 
 
-def row(fields: list[Any]) -> str:
+def row(fields: list[object]) -> str:
     """Format TSV fields with stable representations."""
     return "\t".join(str(value) for value in fields)
 
