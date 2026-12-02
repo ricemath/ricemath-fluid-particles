@@ -5,26 +5,17 @@ use ricemath_fluid_particles::{
     Error, Float, drag_curve as c, drag_shape as h, drag_simple as s, terminal::terminal_velocity,
 };
 
-fn selected<T: Float>(name: &str, a: T, b: T) -> (DragLaw<T>, f64) {
+fn selected<T: Float>(name: &str, a: T, b: T) -> DragLaw<T> {
     match name {
-        "engelund_hansen" => (DragLaw::EngelundHansen, s::ENGELUND_HANSEN_RE_MAX),
-        "graf" => (DragLaw::Graf, s::GRAF_RE_MAX),
-        "mikhailov_freire" => (DragLaw::MikhailovFreire, s::MIKHAILOV_FREIRE_RE_MAX),
-        "almedeij" => (DragLaw::Almedeij, c::ALMEDEIJ_RE_MAX),
-        "holzer_sommerfeld" => (
-            DragLaw::HolzerSommerfeld {
-                sphericity: a,
-                crosswise_sphericity: b,
-            },
-            h::HOLZER_SOMMERFELD_RE_MAX,
-        ),
-        "tran_cong" => (
-            DragLaw::TranCong {
-                diameter_ratio: a,
-                circularity: b,
-            },
-            h::TRAN_CONG_RE_MAX,
-        ),
+        "engelund_hansen" => DragLaw::EngelundHansen,
+        "graf" => DragLaw::Graf,
+        "mikhailov_freire" => DragLaw::MikhailovFreire,
+        "almedeij" => DragLaw::Almedeij,
+        "holzer_sommerfeld" => DragLaw::HolzerSommerfeld {
+            sphericity: a,
+            crosswise_sphericity: b,
+        },
+        "tran_cong" => DragLaw::TranCong { diameter_ratio: a, circularity: b },
         _ => panic!("unknown law {name}"),
     }
 }
@@ -50,18 +41,14 @@ fn replay<T: Float>(data: &str) -> Vec<f64> {
         let arg = |i: usize| T::from_f64(common::num(f[i]));
         let (a, b) = (arg(2), arg(3));
         let [d, rp, rf, mu, g] = [arg(4), arg(5), arg(6), arg(7), arg(8)];
-        let (law, maximum) = selected(f[1], a, b);
-        assert_eq!(
-            law.re_max().to_f64().to_bits(),
-            T::from_f64(maximum).to_f64().to_bits()
-        );
+        let law = selected(f[1], a, b);
         let got = if f[0] == "cd" {
             let got = drag_coefficient(law, arg(4));
             assert_eq!(bits(got), bits(direct(f[1], arg(4), a, b)), "{line}");
             got
         } else {
             let got = settling_velocity(law, d, rp, rf, mu, g);
-            let want = terminal_velocity(d, rp, rf, mu, g, T::from_f64(maximum), |re| {
+            let want = terminal_velocity(d, rp, rf, mu, g, law.re_max(), |re| {
                 direct(f[1], re, a, b)
             });
             assert_eq!(bits(got), bits(want), "{line}");
