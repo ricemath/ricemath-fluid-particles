@@ -3,3 +3,4 @@ Reduce the four Go files to the enforced 400-line budget while preserving behavi
 Run focused Go tests and the declared project gate; record outcomes here.
 Consolidated fluidization validation into one table; reused fluidCall and preserved validation-order cases.
 To meet the enforced cap, omitted standalone drag/fit limit and monotonicity property ports and bed-voidage properties; all fixture replays remain.
+Focused race tests passed, including all 19 fixture replays and validation-order checks; running the full gate after final consolidation.
