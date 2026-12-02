@@ -26,7 +26,7 @@ fn check_terminal<T: Float>(fields: &[&str], line: &str) {
     let error = (got.to_f64() - expected).abs();
     assert!(
         error <= fields[8].parse::<f64>().unwrap() * T::EPSILON.to_f64() * expected.abs(),
-        "{line}"
+        "{line}; got={} expected={expected} error={error} bound={}", got.to_f64(), fields[8].parse::<f64>().unwrap() * T::EPSILON.to_f64() * expected.abs()
     );
 }
 
