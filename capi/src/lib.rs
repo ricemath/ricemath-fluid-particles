@@ -624,4 +624,23 @@ mod tests {
         });
     }
 
+    // Given valid fixture inputs, when exported, then both precisions match the core bits.
+    parity!(ergun_minimum_fluidization_reynolds, rm_fluidparticles_ergun_minimum_fluidization_reynolds, rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32, fluidization, (0.0, 0.4, 1.0));
+    parity!(wen_yu_minimum_fluidization_reynolds, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32, fluidization, (0.0));
+    parity!(chitester_minimum_fluidization_reynolds, rm_fluidparticles_chitester_minimum_fluidization_reynolds, rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32, fluidization, (0.0));
+    parity!(grace_minimum_fluidization_reynolds, rm_fluidparticles_grace_minimum_fluidization_reynolds, rm_fluidparticles_grace_minimum_fluidization_reynolds_f32, fluidization, (0.0));
+    parity!(richardson_zaki_exponent, rm_fluidparticles_richardson_zaki_exponent, rm_fluidparticles_richardson_zaki_exponent_f32, hindered, (0.0, 0.0));
+    parity!(garside_al_dibouni_exponent, rm_fluidparticles_garside_al_dibouni_exponent, rm_fluidparticles_garside_al_dibouni_exponent_f32, hindered, (0.0));
+    parity!(rowe_exponent, rm_fluidparticles_rowe_exponent, rm_fluidparticles_rowe_exponent_f32, hindered, (0.0));
+    parity!(hindered_settling_velocity, rm_fluidparticles_hindered_settling_velocity, rm_fluidparticles_hindered_settling_velocity_f32, hindered, (0.01, 0.001, 0.0));
+    parity!(expanded_bed_voidage, rm_fluidparticles_expanded_bed_voidage, rm_fluidparticles_expanded_bed_voidage_f32, hindered, (0.0, 0.01, 2.39));
+    parity!(ergun_pressure_gradient, rm_fluidparticles_ergun_pressure_gradient, rm_fluidparticles_ergun_pressure_gradient_f32, packed_bed, (0.0001, 0.36, 0.0, 1000.0, 0.001));
+    parity!(kta_pressure_gradient, rm_fluidparticles_kta_pressure_gradient, rm_fluidparticles_kta_pressure_gradient_f32, packed_bed, (0.0001, 0.36, 0.1, 1000.0, 0.001));
+    parity!(kozeny_carman_pressure_gradient, rm_fluidparticles_kozeny_carman_pressure_gradient, rm_fluidparticles_kozeny_carman_pressure_gradient_f32, packed_bed, (0.0001, 0.36, 0.0, 1000.0, 0.001));
+    parity!(ergun_superficial_velocity, rm_fluidparticles_ergun_superficial_velocity, rm_fluidparticles_ergun_superficial_velocity_f32, packed_bed, (0.0001, 0.36, 0.0, 1000.0, 0.001));
+    parity!(stokes_relaxation_time, rm_fluidparticles_stokes_relaxation_time, rm_fluidparticles_stokes_relaxation_time_f32, transient, (1e-06, 2650.0, 0.001));
+    parity!(stokes_transient_velocity, rm_fluidparticles_stokes_transient_velocity, rm_fluidparticles_stokes_transient_velocity_f32, transient, (0.0, 0.001, 0.0, 0.1));
+    parity!(stokes_transient_distance, rm_fluidparticles_stokes_transient_distance, rm_fluidparticles_stokes_transient_distance_f32, transient, (0.0, 0.001, 0.0, 0.1));
+    parity!(stokes_terminal_velocity, rm_fluidparticles_stokes_terminal_velocity, rm_fluidparticles_stokes_terminal_velocity_f32, terminal, (1e-06, 2650.0, 1000.0, 0.001, 9.80665));
+
 }
