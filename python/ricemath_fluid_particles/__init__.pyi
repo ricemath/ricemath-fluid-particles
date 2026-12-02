@@ -1,4 +1,4 @@
-from collections.abc import Callable
+import collections.abc
 
 from ._errors import FluidParticlesError as FluidParticlesError
 from ._errors import InvalidInputError as InvalidInputError
@@ -132,12 +132,14 @@ def settling_velocity_f32(
     mu: float,
     g: float,
 ) -> float: ...
-def terminal_reynolds_number(drag: Callable[[float], float], ar: float, re_max: float) -> float: ...
+def terminal_reynolds_number(
+    drag: collections.abc.Callable[[float], float], ar: float, re_max: float
+) -> float: ...
 def terminal_reynolds_number_f32(
-    drag: Callable[[float], float], ar: float, re_max: float
+    drag: collections.abc.Callable[[float], float], ar: float, re_max: float
 ) -> float: ...
 def terminal_velocity(
-    drag: Callable[[float], float],
+    drag: collections.abc.Callable[[float], float],
     diameter: float,
     rho_particle: float,
     rho_fluid: float,
@@ -146,7 +148,7 @@ def terminal_velocity(
     re_max: float,
 ) -> float: ...
 def terminal_velocity_f32(
-    drag: Callable[[float], float],
+    drag: collections.abc.Callable[[float], float],
     diameter: float,
     rho_particle: float,
     rho_fluid: float,
@@ -154,5 +156,9 @@ def terminal_velocity_f32(
     g: float,
     re_max: float,
 ) -> float: ...
-def drag_law(law: DragLaw | int, sphericity: float = ...) -> Callable[[float], float]: ...
-def drag_law_f32(law: DragLaw | int, sphericity: float = ...) -> Callable[[float], float]: ...
+def drag_law(
+    law: DragLaw | int, sphericity: float = ...
+) -> collections.abc.Callable[[float], float]: ...
+def drag_law_f32(
+    law: DragLaw | int, sphericity: float = ...
+) -> collections.abc.Callable[[float], float]: ...
