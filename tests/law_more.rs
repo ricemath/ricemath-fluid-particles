@@ -71,9 +71,7 @@ fn replay<T: Float>(data: &str) {
             assert_eq!(bits(got), bits(want), "{line}");
             got
         };
-        if f[9] != "-" {
-            assert!(common::is_error(f[9], &got), "{line}: {got:?}");
-        } else {
+        if f[9] == "-" {
             let (o, k, x) = (common::num(f[10]), common::num(f[11]), common::num(f[12]));
             let y = got.unwrap().to_f64();
             let bound = k * common::eps::<T>() * o.abs();
@@ -97,6 +95,8 @@ fn replay<T: Float>(data: &str) {
                 .unwrap();
                 assert!((y - z).abs() <= 2.0 * bound, "{line}");
             }
+        } else {
+            assert!(common::is_error(f[9], &got), "{line}: {got:?}");
         }
         count += 1;
     }

@@ -28,25 +28,27 @@ def cd(name, re, a, b, kind):
     return H.law(f"{name}_drag_coefficient", (mp if kind is mp.mpf else np, kind), (re, a, b))
 
 
-def velocity(name, args, a, b, kind):
+def velocity(name, args, a, b, kind, external=False):
     """Solve the force balance: own high-precision bisection or scipy on numpy Cd."""
     d, rp, rf, mu, g = (kind(v) for v in args)
-    target = kind(4) / kind(3) * d**3 * rf * abs(rp - rf) * g / mu**2
-    hi = target / kind(24)
-    while cd(name, hi, a, b, kind) * hi**2 < target:
-        hi *= 2
-    if kind is mp.mpf:
-        lo = mp.mpf(0)
+    ar = g * abs(rp - rf) / rf * d * (rf*d/mu) * (rf*d/mu)
+    target = (kind(4) / kind(3)) * ar
+    lo, hi = kind(0), target / kind(24)
+    while cd(name, hi, a, b, kind) * hi * hi < target:
+        hi *= kind(2)
+    if external:
+        root = brentq(lambda r: cd(name, r, a, b, np.float64) * r*r - target,
+                      float(hi) * 1e-12, float(hi), xtol=1e-300, rtol=1e-15)
+    else:
         for _ in range(260):
-            mid = (lo + hi) / 2
-            if cd(name, mid, a, b, kind) * mid**2 < target:
+            mid = lo + (hi-lo) * kind(0.5)
+            if mid == lo or mid == hi:
+                break
+            if cd(name, mid, a, b, kind) * mid * mid < target:
                 lo = mid
             else:
                 hi = mid
-        root = (lo + hi) / 2
-    else:
-        root = brentq(lambda r: cd(name, r, a, b, np.float64) * r*r - target,
-                      float(hi) * 1e-12, float(hi), xtol=1e-300, rtol=1e-15)
+        root = lo + (hi-lo) * kind(0.5)
     assert root <= LAWS[name]
     return root * mu / (rf * d)
 
@@ -66,35 +68,14 @@ def row(op, name, a, b, args, dtype, error="-"):
                     if name == "almedeij" else cd(name, args[0], a, b, np.float64))
     else:
         exact = velocity(name, args, a, b, mp.mpf)
-        # Mirror the bracket and bisection, rounding every operation to the target type.
-        measured = terminal_mirror(name, args, a, b, dtype)
-        external = velocity(name, args, a, b, np.float64)
+        measured = velocity(name, args, a, b, dtype)
+        external = velocity(name, args, a, b, np.float64, external=True)
     units = abs(mp.mpf(float(measured)) - exact) / (mp.mpf(float(np.finfo(dtype).eps)) * abs(exact))
     factor = 16
     while factor < 4 * units:
         factor *= 2
     assert abs(mp.mpf(float(external)) / exact - 1) <= mp.mpf("1e-6")
     return "\t".join([*values, mp.nstr(exact, 72), str(factor), repr(float(external))])
-
-
-def terminal_mirror(name, args, a, b, t):
-    """Float-only solve, independent of the implementation under test."""
-    d, rp, rf, mu, g = map(t, args)
-    ar = g * abs(rp - rf) / rf * d * (rf*d/mu) * (rf*d/mu)
-    target = t(4/3) * ar
-    lo, hi = t(0), target / t(24)
-    while cd(name, hi, a, b, t) * hi * hi < target:
-        hi *= t(2)
-    for _ in range(200):
-        mid = lo + (hi-lo) * t(0.5)
-        if mid == lo or mid == hi:
-            break
-        if cd(name, mid, a, b, t) * mid * mid < target:
-            lo = mid
-        else:
-            hi = mid
-    return (lo + (hi-lo)*t(0.5)) * mu / (rf*d)
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
