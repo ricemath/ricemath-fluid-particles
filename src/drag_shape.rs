@@ -73,8 +73,10 @@ use crate::float::Float;
 /// [`hadamard_rybczynski_drag_coefficient`], [`hadamard_rybczynski_terminal_velocity`].
 pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Error> {
     check_non_negative("viscosity_ratio", viscosity_ratio)?;
-    value((T::TWO + T::from_f64(3.0) * viscosity_ratio)
-        / (T::from_f64(3.0) * (T::ONE + viscosity_ratio)))
+    value(
+        (T::TWO + T::from_f64(3.0) * viscosity_ratio)
+            / (T::from_f64(3.0) * (T::ONE + viscosity_ratio)),
+    )
 }
 
 /// Hadamard–Rybczynski drag coefficient: the viscosity factor times Stokes' sphere coefficient.
