@@ -12,49 +12,49 @@ const NAMES: [&str; 4] = [
     "di_felice_wall_factor",
 ];
 
-fn evaluate<T: Float>(name: &str, re: T, wall: T) -> Result<T, Error> {
-    match name {
+fn verify_routes<T: Float>(data: &str) {
+    let evaluate = |name: &str, re: T, wall: T| match name {
         "francis_wall_factor" => francis_wall_factor(wall),
         "haberman_sayre_wall_factor" => haberman_sayre_wall_factor(wall),
         "munroe_wall_factor" => munroe_wall_factor(wall),
         "di_felice_wall_factor" => di_felice_wall_factor(re, wall),
         _ => panic!("unknown fixture function {name}"),
-    }
-}
-
-fn verify_routes<T: Float>(data: &str) {
-    let mut counts = [0; 4];
-    for line in data.lines().filter(|line| !line.starts_with('#')) {
-        let fields: [&str; 7] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
-        let [name, re, wall, error, oracle, factor, external] = fields;
-        counts[NAMES
-            .iter()
-            .position(|candidate| *candidate == name)
-            .unwrap()] += 1;
-        let actual = evaluate(
-            name,
-            T::from_f64(re.parse().unwrap()),
-            T::from_f64(wall.parse().unwrap()),
-        );
-        if error != "-" {
-            let expected = error.strip_prefix("InvalidInput:").unwrap();
-            assert!(
-                matches!(actual, Err(Error::InvalidInput { name, .. }) if name == expected),
-                "{line}: {actual:?}"
+    };
+    let replay = || {
+        let mut counts = [0; 4];
+        for line in data.lines().filter(|line| !line.starts_with('#')) {
+            let fields: [&str; 7] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+            let [name, re, wall, error, oracle, factor, external] = fields;
+            counts[NAMES
+                .iter()
+                .position(|candidate| *candidate == name)
+                .unwrap()] += 1;
+            let actual = evaluate(
+                name,
+                T::from_f64(re.parse().unwrap()),
+                T::from_f64(wall.parse().unwrap()),
             );
-            continue;
+            if error != "-" {
+                let expected = error.strip_prefix("InvalidInput:").unwrap();
+                assert!(
+                    matches!(actual, Err(Error::InvalidInput { name, .. }) if name == expected),
+                    "{line}: {actual:?}"
+                );
+                continue;
+            }
+            let oracle: f64 = oracle.parse().unwrap();
+            let factor: f64 = factor.parse().unwrap();
+            let actual = actual.unwrap().to_f64();
+            assert!(
+                (actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(),
+                "{line}: {actual}"
+            );
+            let external: f64 = external.parse().unwrap();
+            assert!((external - oracle).abs() <= 1e-9 * oracle.abs(), "{line}");
         }
-        let oracle: f64 = oracle.parse().unwrap();
-        let factor: f64 = factor.parse().unwrap();
-        let actual = actual.unwrap().to_f64();
-        assert!(
-            (actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(),
-            "{line}: {actual}"
-        );
-        let external: f64 = external.parse().unwrap();
-        assert!((external - oracle).abs() <= 1e-9 * oracle.abs(), "{line}");
-    }
-    assert_eq!(counts, [17, 17, 17, 51]);
+        assert_eq!(counts, [17, 17, 17, 51]);
+    };
+    replay();
 
     for name in NAMES {
         for re in [0.0, 0.1, 1.0, 1e5, T::MAX.to_f64()] {

@@ -13,44 +13,6 @@ NAMES = ["francis", "haberman_sayre", "munroe", "di_felice"]
 GRID = [0, 1e-8, *np.linspace(0.01, 0.9, 10), 1 - 2**-20]
 
 
-def oracle(name: str, re: float, wall: float) -> object:
-    """Route O: decimal coefficients and textbook forms at 60 digits."""
-    c = mp.mpf
-    re, wall = c(re), c(wall)
-    if name == "francis":
-        return ((1 - wall) / (1 - c("0.475") * wall))**4
-    if name == "haberman_sayre":
-        return ((1 - c("2.105") * wall + c("2.0865") * wall**3
-                 - c("1.7068") * wall**5 + c("0.72603") * wall**6)
-                / (1 - c("0.75857") * wall**5))
-    if name == "munroe":
-        return 1 - wall**c("1.5")
-    exponent = (c("3.3") + c("0.085") * re) / (1 + c("0.1") * re)
-    return ((1 - wall) / (1 - c("0.33") * wall))**exponent
-
-
-def mirror(name: str, re: np.floating, wall: np.floating, dtype: type,
-           *, direct: bool = False) -> np.floating:
-    """Typed Horner mirror for bounds; float64 direct polynomial for route X."""
-    c = dtype
-    one = c(1)
-    if name == "francis":
-        base = (one - wall) / (one - c("0.475") * wall)
-        return (base * base) * (base * base)
-    if name == "haberman_sayre":
-        if direct:
-            return ((one - c("2.105") * wall + c("2.0865") * wall**3
-                     - c("1.7068") * wall**5 + c("0.72603") * wall**6)
-                    / (one - c("0.75857") * wall**5))
-        numerator = (((((c("0.72603") * wall - c("1.7068")) * wall * wall)
-                       + c("2.0865")) * wall) * wall - c("2.105")) * wall + one
-        return numerator / (one - c("0.75857") * wall * wall * wall * wall * wall)
-    if name == "munroe":
-        return one - np.power(wall, c("1.5"))
-    exponent = (c("3.3") + c("0.085") * re) / (one + c("0.1") * re)
-    return np.power((one - wall) / (one - c("0.33") * wall), exponent)
-
-
 def generate(date: str, *, single: bool) -> None:
     """Write generated values and bounds for inputs rounded to the target type."""
     dtype: type[np.float32 | np.float64] = np.float32 if single else np.float64
@@ -68,14 +30,50 @@ def generate(date: str, *, single: bool) -> None:
             cases += [(re, 0.3) for re in (0.1, 10, 100, 1e3, 1e4)]
         for raw_re, raw_wall in cases:
             re, wall = float(dtype(raw_re)), float(dtype(raw_wall))
-            expected = mp.mpf(oracle(name, re, wall))
-            actual = mirror(name, dtype(re), dtype(wall), dtype)
-            units = abs(mp.mpf(float(actual)) - expected) / (epsilon * abs(expected))
+            # Route O uses decimal coefficients and the textbook forms at 60 digits.
+            c = mp.mpf
+            r, w = c(re), c(wall)
+            if name == "francis":
+                expected = ((1 - w) / (1 - c("0.475") * w))**4
+            elif name == "haberman_sayre":
+                expected = ((1 - c("2.105") * w + c("2.0865") * w**3
+                             - c("1.7068") * w**5 + c("0.72603") * w**6)
+                            / (1 - c("0.75857") * w**5))
+            elif name == "munroe":
+                expected = 1 - w**c("1.5")
+            else:
+                exponent = (c("3.3") + c("0.085") * r) / (1 + c("0.1") * r)
+                expected = ((1 - w) / (1 - c("0.33") * w))**exponent
             factor = 16
-            while factor < 4 * units:
-                factor *= 2
-            external = float(mirror(name, np.float64(re), np.float64(wall), np.float64,
-                                    direct=True))
+            external = 0.0
+            # Typed Horner mirror sets bounds; float64 direct polynomial is route X.
+            for direct in (False, True):
+                scalar = np.float64 if direct else dtype
+                r, w, one = scalar(re), scalar(wall), scalar(1)
+                if name == "francis":
+                    base = (one - w) / (one - scalar("0.475") * w)
+                    actual = (base * base) * (base * base)
+                elif name == "haberman_sayre":
+                    if direct:
+                        numerator = (one - scalar("2.105") * w + scalar("2.0865") * w**3
+                                     - scalar("1.7068") * w**5 + scalar("0.72603") * w**6)
+                    else:
+                        numerator = (((((scalar("0.72603") * w - scalar("1.7068")) * w * w)
+                                       + scalar("2.0865")) * w) * w - scalar("2.105")) * w + one
+                    actual = numerator / (one - scalar("0.75857") * w**5) if direct else (
+                        numerator / (one - scalar("0.75857") * w * w * w * w * w))
+                elif name == "munroe":
+                    actual = one - np.power(w, scalar("1.5"))
+                else:
+                    exponent = ((scalar("3.3") + scalar("0.085") * r)
+                                / (one + scalar("0.1") * r))
+                    actual = np.power((one - w) / (one - scalar("0.33") * w), exponent)
+                if direct:
+                    external = float(actual)
+                else:
+                    units = abs(mp.mpf(float(actual)) - expected) / (epsilon * abs(expected))
+                    while factor < 4 * units:
+                        factor *= 2
             assert abs(mp.mpf(external) - expected) <= mp.mpf("1e-9") * abs(expected)
             rows.append(f"{name}_wall_factor\t{re!r}\t{wall!r}\t-\t"
                         f"{float(expected)!r}\t{factor}\t{external!r}")
