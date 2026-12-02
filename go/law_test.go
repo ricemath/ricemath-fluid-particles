@@ -72,13 +72,11 @@ func dispatchEquivalent[T Float](t *testing.T) {
 	}
 }
 
-// Given all 18 laws, when dispatched, then results and errors equal direct calls bit for bit.
 func TestDragCoefficientSettlingVelocityDispatchIsBitwiseEquivalent(t *testing.T) {
 	dispatchEquivalent[float64](t)
 	dispatchEquivalent[float32](t)
 }
 
-// Given invalid shape and Reynolds inputs, when evaluated, then the Rust validation order is kept.
 func TestDragCoefficientNamedErrors(t *testing.T) {
 	for _, c := range []struct {
 		law  DragLaw[float64]
