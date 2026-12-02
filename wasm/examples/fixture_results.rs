@@ -3,49 +3,21 @@ use ricemath_fluid_particles::{self as core_api, DragLaw, Error, Float};
 use ricemath_fluid_particles_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::{self, Write};
 
-type Failure = Box<dyn std::error::Error>;
+type Failure = Box<dyn core::error::Error>;
 
+#[rustfmt::skip]
 fn selected<T: Float>(variant: &str) -> Result<(u32, f64, DragLaw<T>), Failure> {
     let (name, shape) = variant.split_once('/').unwrap_or((variant, "NaN"));
     let shape = shape.parse::<f64>()?;
-    let laws = [
-        DragLaw::Stokes,
-        DragLaw::Oseen,
-        DragLaw::SchillerNaumann,
-        DragLaw::CliftGauvin,
-        DragLaw::HaiderLevenspiel,
-        DragLaw::Morrison,
-        DragLaw::Cheng,
-        DragLaw::KhanRichardson,
-        DragLaw::SwameeOjha,
-        DragLaw::Rouse,
-        DragLaw::HaiderLevenspielShape {
-            sphericity: T::from_f64(shape),
-        },
-        DragLaw::Ganser {
-            sphericity: T::from_f64(shape),
-        },
-    ];
-    let names = [
-        "stokes",
-        "oseen",
-        "schiller_naumann",
-        "clift_gauvin",
-        "haider_levenspiel",
-        "morrison",
-        "cheng",
-        "khan_richardson",
-        "swamee_ojha",
-        "rouse",
-        "haider_levenspiel_shape",
-        "ganser",
-    ];
+    let laws = [DragLaw::Stokes, DragLaw::Oseen, DragLaw::SchillerNaumann,
+        DragLaw::CliftGauvin, DragLaw::HaiderLevenspiel, DragLaw::Morrison,
+        DragLaw::Cheng, DragLaw::KhanRichardson, DragLaw::SwameeOjha, DragLaw::Rouse,
+        DragLaw::HaiderLevenspielShape { sphericity: T::from_f64(shape) },
+        DragLaw::Ganser { sphericity: T::from_f64(shape) }];
+    let names = ["stokes", "oseen", "schiller_naumann", "clift_gauvin", "haider_levenspiel",
+        "morrison", "cheng", "khan_richardson", "swamee_ojha", "rouse", "haider_levenspiel_shape", "ganser"];
     let index = names.iter().position(|s| *s == name).ok_or("unknown law")?;
-    Ok((
-        u32::try_from(index)?,
-        shape,
-        *laws.get(index).ok_or("missing law")?,
-    ))
+    Ok((u32::try_from(index)?, shape, *laws.get(index).ok_or("missing law")?))
 }
 
 macro_rules! scalar {
@@ -99,157 +71,67 @@ fn reference<T: Float>(name: &str, args: &[f64], law: DragLaw<T>, maximum: f64) 
     }
 }
 
-fn replay<T: Float>(
-    file: &str,
-    input: &str,
-    precision: &str,
-    expected: usize,
-) -> Result<usize, Failure> {
+// Given a fixture row, when the native dispatcher runs, then core bits and fixture errors agree.
+#[rustfmt::skip]
+fn emit<T: Float>(name: &str, variant: &str, error: &str, mut args: Vec<f64>, id: &str, precision: &str) -> Result<bool, Failure> {
     use core_api::drag_basic::{OSEEN_RE_MAX, SCHILLER_NAUMANN_RE_MAX, STOKES_RE_MAX};
-    let mut lines = input
-        .lines()
-        .enumerate()
-        .filter(|(_, line)| !line.starts_with('#'));
+    let numbered = FUNCTION_NAMES.iter().position(|s| s.to_bytes() == name.as_bytes()).ok_or("unknown function")?;
+    let special = matches!(name, "drag_coefficient" | "settling_velocity" | "terminal_reynolds_number" | "terminal_velocity");
+    let (code, shape, law) = if special { selected::<T>(variant)? } else { (0, f64::NAN, DragLaw::Stokes) };
+    let maximum = match variant {
+        "stokes" => STOKES_RE_MAX, "oseen" => OSEEN_RE_MAX,
+        "schiller_naumann" => SCHILLER_NAUMANN_RE_MAX, _ => f64::NAN,
+    };
+    let expected = reference(name, &args, law, maximum);
+    if special { args.splice(0..0, [f64::from(code), shape]); }
+    if matches!(name, "terminal_reynolds_number" | "terminal_velocity") { args.push(maximum); }
+    let mut out = Vec::new();
+    let (status, field, valid) = match call::<T>(u32::try_from(numbered)?, &args, &mut out) {
+        Ok(()) => (0, String::new(), expected.is_ok_and(|v| out.len() == 1 && out.first().is_some_and(|o| o.to_bits() == v.to_f64().to_bits()))),
+        Err(Fault::C(detail)) => {
+            let bytes: Vec<_> = detail.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+            (detail.code, String::from_utf8(bytes)?, expected.is_err() && out.is_empty())
+        }
+        Err(Fault::BadCall(reason)) => { writeln!(io::stderr(), "{id} {precision} {name}: bad call: {reason}")?; (100, String::new(), false) }
+    };
+    let (kind, want_field) = error.split_once(':').unwrap_or((error, ""));
+    let want_kind = match kind { "-" => 0, "InvalidInput" => 1, "OutOfRange" => 2, "NoValue" => 3, _ => return Err("unknown fixture error".into()) };
+    let matches = valid && status & 255 == want_kind && field == want_field;
+    if !matches { writeln!(io::stderr(), "{id} {precision} {name}: core/dispatcher/fixture mismatch (status {status}, field {field}, expected {error})")?; }
+    let encoded = args.iter().map(|a| format!("{:016x}", a.to_bits())).collect::<Vec<_>>().join(",");
+    let result = out.first().map_or_else(|| "-".to_owned(), |v| format!("{:016x}", v.to_bits()));
+    writeln!(io::stdout(), "R\t{precision}\t{name}\t{id}\t{encoded}\t{status}\t{result}\t{}", if field.is_empty() { "-" } else { &field })?;
+    Ok(matches)
+}
+
+#[rustfmt::skip]
+fn replay<T: Float>(file: &str, input: &str, precision: &str, expected: usize) -> Result<usize, Failure> {
+    let mut lines = input.lines().enumerate().filter(|(_, line)| !line.starts_with('#'));
     let (_, header) = lines.next().ok_or("missing fixture header")?;
     let columns: Vec<_> = header.split('\t').collect();
-    let column = |name| {
-        columns
-            .iter()
-            .position(|s| *s == name)
-            .ok_or("missing column")
-    };
+    let column = |name| columns.iter().position(|s| *s == name).ok_or("missing column");
     let mut count = 0;
     let mut failed = false;
     for (line, text) in lines {
         let cells: Vec<_> = text.split('\t').collect();
-        let cell = |name| -> Result<&str, Failure> {
-            Ok(*cells.get(column(name)?).ok_or("missing cell")?)
-        };
-        let name = cell("function")?;
-        let variant = cell("variant")?;
-        let error = cell("error")?;
+        let cell = |name| -> Result<&str, Failure> { Ok(*cells.get(column(name)?).ok_or("missing cell")?) };
         let mut args = Vec::new();
         for label in ["a1", "a2", "a3", "a4", "a5"] {
             let value = cell(label)?;
-            if value != "-" {
-                args.push(value.parse::<f64>()?);
-            }
+            if value != "-" { args.push(value.parse::<f64>()?); }
         }
-        let numbered = FUNCTION_NAMES
-            .iter()
-            .position(|s| s.to_bytes() == name.as_bytes())
-            .ok_or("unknown function")?;
-        let special = matches!(
-            name,
-            "drag_coefficient"
-                | "settling_velocity"
-                | "terminal_reynolds_number"
-                | "terminal_velocity"
-        );
-        let (code, shape, law) = if special {
-            selected::<T>(variant)?
-        } else {
-            (0, f64::NAN, DragLaw::Stokes)
-        };
-        let maximum = match variant {
-            "stokes" => STOKES_RE_MAX,
-            "oseen" => OSEEN_RE_MAX,
-            "schiller_naumann" => SCHILLER_NAUMANN_RE_MAX,
-            _ => f64::NAN,
-        };
-        let core = reference(name, &args, law, maximum);
-        if special {
-            args.splice(0..0, [f64::from(code), shape]);
-        }
-        if matches!(name, "terminal_reynolds_number" | "terminal_velocity") {
-            args.push(maximum);
-        }
-        let mut out = Vec::new();
-        let (status, field, valid) = match call::<T>(u32::try_from(numbered)?, &args, &mut out) {
-            Ok(()) => (
-                0,
-                String::new(),
-                core.is_ok_and(|v| {
-                    out.len() == 1
-                        && out
-                            .first()
-                            .is_some_and(|o| o.to_bits() == v.to_f64().to_bits())
-                }),
-            ),
-            Err(Fault::C(detail)) => {
-                let bytes: Vec<_> = detail
-                    .field
-                    .iter()
-                    .take_while(|c| **c != 0)
-                    .map(|c| c.to_ne_bytes()[0])
-                    .collect();
-                (
-                    detail.code,
-                    String::from_utf8(bytes)?,
-                    core.is_err() && out.is_empty(),
-                )
-            }
-            Err(Fault::BadCall(reason)) => {
-                writeln!(
-                    io::stderr(),
-                    "{file}:{} {precision} {name}: bad call: {reason}",
-                    line + 1
-                )?;
-                (100, String::new(), false)
-            }
-        };
-        let (kind, want_field) = error.split_once(':').unwrap_or((error, ""));
-        let want_kind = match kind {
-            "-" => 0,
-            "InvalidInput" => 1,
-            "OutOfRange" => 2,
-            "NoValue" => 3,
-            _ => return Err("unknown fixture error".into()),
-        };
-        if !valid || status & 255 != want_kind || field != want_field {
-            writeln!(
-                io::stderr(),
-                "{file}:{} {precision} {name}: core/dispatcher/fixture mismatch (status {status}, field {field}, expected {error})",
-                line + 1
-            )?;
-            failed = true;
-        }
-        let encoded = args
-            .iter()
-            .map(|a| format!("{:016x}", a.to_bits()))
-            .collect::<Vec<_>>()
-            .join(",");
-        let result = out
-            .first()
-            .map_or_else(|| "-".to_owned(), |v| format!("{:016x}", v.to_bits()));
-        writeln!(
-            io::stdout(),
-            "R\t{precision}\t{name}\t{file}:{}\t{encoded}\t{status}\t{result}\t{}",
-            line + 1,
-            if field.is_empty() { "-" } else { &field }
-        )?;
+        failed |= !emit::<T>(cell("function")?, cell("variant")?, cell("error")?, args, &format!("{file}:{}", line + 1), precision)?;
         count += 1;
     }
     assert_eq!(count, expected, "{precision} fixture row count");
-    if failed {
-        return Err(format!("{precision} fixture rows failed").into());
-    }
+    if failed { return Err(format!("{precision} fixture rows failed").into()); }
     Ok(count)
 }
 
+#[rustfmt::skip]
 fn main() -> Result<(), Failure> {
-    let a = replay::<f64>(
-        "values.tsv",
-        include_str!("../../tests/fixtures/values.tsv"),
-        "f64",
-        2162,
-    );
-    let b = replay::<f32>(
-        "values_f32.tsv",
-        include_str!("../../tests/fixtures/values_f32.tsv"),
-        "f32",
-        2160,
-    );
+    let a = replay::<f64>("values.tsv", include_str!("../../tests/fixtures/values.tsv"), "f64", 2162);
+    let b = replay::<f32>("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), "f32", 2160);
     writeln!(io::stdout(), "END {}", a? + b?)?;
     Ok(())
 }
