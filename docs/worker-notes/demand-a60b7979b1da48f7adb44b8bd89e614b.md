@@ -8,3 +8,4 @@ The gate exited 1 without terminal diagnostics; rerunning with direct output to 
 Direct gate output confirms Rust, no_std, documentation and C checks passed; Go checks remain in progress.
 Fixed the replay-count helper type error found by go vet; rerunning all Go race tests and the full gate.
 All Go race tests passed; gate hit a read-only staticcheck cache. Retrying with lint caches under /tmp.
+Finished: gate exited 0 with GATE GREEN using /tmp lint caches; all fixture replays remain, Go files total 388 lines.
