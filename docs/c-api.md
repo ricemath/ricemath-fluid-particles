@@ -126,7 +126,7 @@ Codes 10 and 11 require finite `0 < sphericity <= 1`. Codes 0 to 9 ignore
 `rm_fluidparticles_drag_fn_f32` uses `float` for both floating point types.
 The callback returns Cd; the library passes `ctx` unchanged and calls it on the
 calling thread. Choose `re_max` within the callback's valid range. A non-finite
-callback value gives kind 3 and reason `the drag law returned a non-finite value`.
+callback value gives kind 3 and reason `the drag callback gave a value that is not finite`.
 The callback must not unwind across the C boundary (including a C++ exception or
 Rust panic). A null callback gives kind 5.
 

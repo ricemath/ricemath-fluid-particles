@@ -10,8 +10,11 @@ static double schiller_naumann(double re, void *ctx) {
 }
 
 int main(void) {
-    const double diameter = 1e-4, rho_particle = 2650.0, rho_fluid = 1000.0;
-    const double mu = 1e-3, g = 9.81;
+    const double diameter = 1e-4;
+    const double rho_particle = 2650.0;
+    const double rho_fluid = 1000.0;
+    const double mu = 1e-3;
+    const double g = 9.81;
     double out = 0.0;
     float out_f32 = 0.0f;
     int32_t status;
