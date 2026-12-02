@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, generated header `capi/include/ricemath_fluidparticles.h`, every function in f64 and f32, no_std static library, not published).
+
 ## 0.1.0 (not yet published)
 
 - Shared API: sealed `Float` trait for f32 and f64 with libm, `Error`, and `DragLaw` dispatch.
