@@ -7,12 +7,24 @@
 
 static int failures = 0;
 static int checks = 0;
-#define CHECK(label, condition) do { ++checks; if (!(condition)) { \
-    (void)printf("FAIL: %s\n", label); failures = 1; } } while (0)
+static void check(const char *label, int condition)
+{
+    ++checks;
+    if (!condition) {
+        (void)printf("FAIL: %s\n", label);
+        failures = 1;
+    }
+}
+
+static void check_value(const char *label, int32_t status, double out)
+{
+    check(label, status == 0 && isfinite(out));
+}
+
 #define APPLY(fn, ...) fn(__VA_ARGS__, &out, NULL)
-#define RUN(type, fn, args) do { type out = (type)-17; \
+#define RUN(type, fn, args) { type out = (type)-17; \
     int32_t status = APPLY(fn, UNPACK args); \
-    CHECK(#fn, status == 0 && isfinite(out)); } while (0)
+    check_value(#fn, status, (double)out); }
 #define BOTH(name, args64, args32) \
     RUN(double, rm_fluidparticles_##name, args64); \
     RUN(float, rm_fluidparticles_##name##_f32, args32)
@@ -91,17 +103,17 @@ static void valid_dispatch(void)
 static void contract##suffix(void) \
 { \
     type out = literal(-17.0); \
-    CHECK("Stokes exact" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(0.5), &out, NULL) == 0 && out == literal(48.0)); \
-    CHECK("settling exact" #suffix, rm_fluidparticles_settling_velocity##suffix(RM_FLUIDPARTICLES_LAW_STOKES, (type)NAN, literal(0.5), literal(3.0), literal(1.0), literal(0.5), literal(18.0), &out, NULL) == 0 && out == literal(1.0)); \
-    CHECK("terminal exact" #suffix, rm_fluidparticles_stokes_terminal_velocity##suffix(literal(0.5), literal(3.0), literal(1.0), literal(0.5), literal(18.0), &out, NULL) == 0 && out == literal(1.0)); \
-    CHECK("Re exact" #suffix, rm_fluidparticles_terminal_reynolds_number##suffix(stokes##suffix, NULL, literal(9.0), literal(1.0), &out, NULL) == 0 && out == literal(0.5)); \
+    check("Stokes exact" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(0.5), &out, NULL) == 0 && out == literal(48.0)); \
+    check("settling exact" #suffix, rm_fluidparticles_settling_velocity##suffix(RM_FLUIDPARTICLES_LAW_STOKES, (type)NAN, literal(0.5), literal(3.0), literal(1.0), literal(0.5), literal(18.0), &out, NULL) == 0 && out == literal(1.0)); \
+    check("terminal exact" #suffix, rm_fluidparticles_stokes_terminal_velocity##suffix(literal(0.5), literal(3.0), literal(1.0), literal(0.5), literal(18.0), &out, NULL) == 0 && out == literal(1.0)); \
+    check("Re exact" #suffix, rm_fluidparticles_terminal_reynolds_number##suffix(stokes##suffix, NULL, literal(9.0), literal(1.0), &out, NULL) == 0 && out == literal(0.5)); \
     out = literal(-17.0); \
-    CHECK("range" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(2.0), &out, NULL) == 258 && out == literal(-17.0)); \
-    CHECK("zero" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(0.0), &out, NULL) == 257 && out == literal(-17.0)); \
-    CHECK("null output" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(0.5), NULL, NULL) == 517); \
-    CHECK("bad law" #suffix, rm_fluidparticles_drag_coefficient##suffix(12, literal(1.0), literal(0.5), &out, NULL) == 257 && out == literal(-17.0)); \
-    CHECK("NaN callback" #suffix, rm_fluidparticles_terminal_reynolds_number##suffix(nan_drag##suffix, NULL, literal(9.0), literal(1.0), &out, NULL) == 3 && out == literal(-17.0)); \
-    CHECK("null callback" #suffix, rm_fluidparticles_terminal_reynolds_number##suffix(NULL, NULL, literal(9.0), literal(1.0), &out, NULL) == 261 && out == literal(-17.0)); \
+    check("range" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(2.0), &out, NULL) == 258 && out == literal(-17.0)); \
+    check("zero" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(0.0), &out, NULL) == 257 && out == literal(-17.0)); \
+    check("null output" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(0.5), NULL, NULL) == 517); \
+    check("bad law" #suffix, rm_fluidparticles_drag_coefficient##suffix(12, literal(1.0), literal(0.5), &out, NULL) == 257 && out == literal(-17.0)); \
+    check("NaN callback" #suffix, rm_fluidparticles_terminal_reynolds_number##suffix(nan_drag##suffix, NULL, literal(9.0), literal(1.0), &out, NULL) == 3 && out == literal(-17.0)); \
+    check("null callback" #suffix, rm_fluidparticles_terminal_reynolds_number##suffix(NULL, NULL, literal(9.0), literal(1.0), &out, NULL) == 261 && out == literal(-17.0)); \
 }
 CONTRACT(double, , DOUBLE)
 CONTRACT(float, _f32, SINGLE)
@@ -114,13 +126,13 @@ int main(void)
     valid_dispatch();
     contract();
     contract_f32();
-    CHECK("error kind", rm_fluidparticles_error_kind(258) == 2);
-    CHECK("range name", strcmp(rm_fluidparticles_error_kind_name(258), "out_of_range") == 0);
+    check("error kind", rm_fluidparticles_error_kind(258) == 2);
+    check("range name", strcmp(rm_fluidparticles_error_kind_name(258), "out_of_range") == 0);
     for (int32_t i = 0; i < 8; ++i) {
-        CHECK(names[i], strcmp(rm_fluidparticles_error_kind_name(i), names[i]) == 0);
+        check(names[i], strcmp(rm_fluidparticles_error_kind_name(i), names[i]) == 0);
     }
-    CHECK("unknown", strcmp(rm_fluidparticles_error_kind_name(99), "unknown") == 0);
-    CHECK("version", rm_fluidparticles_version()[0] != '\0');
+    check("unknown", strcmp(rm_fluidparticles_error_kind_name(99), "unknown") == 0);
+    check("version", rm_fluidparticles_version()[0] != '\0');
     (void)printf("%d checks\n", checks);
     return failures;
 }
