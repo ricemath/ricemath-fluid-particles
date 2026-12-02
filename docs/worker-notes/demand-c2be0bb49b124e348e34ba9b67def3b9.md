@@ -6,3 +6,4 @@ Confirmed empty CodeGraph index; read Rust algorithms and Go replay helpers. Nex
 Replay tests written first; initial build checks missing APIs. Implemented all eleven functions with Rust validation and scaling. Next finish property tests and run replays.
 Completed property-test ports for scaling, force balance, settling limits, bed inversion, monotonicity, ranges and validation order. Focused race tests started.
 Lint found missing explicit generic type on the replay1 call; fixed it. Full gate is running; all requested property-test groups fit below 800 lines.
+All 822 primary fixture rows pass for both types. Settling files actually contain 143 rows each, not the packet stated 142; corrected test count only, with fixtures unchanged. Go lint reports zero issues.
