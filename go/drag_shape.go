@@ -26,8 +26,7 @@ func HadamardRybczynskiDragCoefficient[T Float](re, viscosityRatio T) (T, error)
 	return value(factor * cd)
 }
 
-// HadamardRybczynskiTerminalVelocity returns Stokes speed/factor(muParticle/mu), a speed (SI: m/s).
-// Positive inputs use consistent units; muParticle may be zero. InvalidInputError names invalid inputs.
+// HadamardRybczynskiTerminalVelocity returns Stokes speed/factor(muParticle/mu) (SI: m/s); positive inputs use consistent units, muParticle may be zero; InvalidInputError names invalid inputs.
 // OutOfRangeError: diameter for Stokes Re > 1, re for corrected Re > 1; NoValueError: nonfinite result.
 func HadamardRybczynskiTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, muParticle, g T) (T, error) {
 	if err := checkOrderedInputs("diameter rho_particle rho_fluid mu mu_particle g", []int{2, 2, 2, 2, 1, 2}, diameter, rhoParticle, rhoFluid, mu, muParticle, g); err != nil {
@@ -85,8 +84,7 @@ func HaiderLevenspielShapeDragCoefficient[T Float](re, sphericity T) (T, error) 
 	return value(T((24/re)*T(1+T(a*powf(re, b)))) + c*re/(re+d))
 }
 
-// GanserDragCoefficient returns dimensionless Cd = k2 [(24/r)(1+0.1118 r^0.6567)+0.4305 r/(r+3305)],
-// r=re k1 k2, k1=3 sqrt(p)/(sqrt(p)+2), k2=10^(1.8148 (-log10(p))^0.5743).
+// GanserDragCoefficient returns dimensionless Cd = k2 [(24/r)(1+0.1118 r^0.6567)+0.4305 r/(r+3305)], r=re k1 k2, k1=3 sqrt(p)/(sqrt(p)+2), k2=10^(1.8148 (-log10(p))^0.5743).
 // InvalidInputError: invalid re/p (p must be in (0,1]); OutOfRangeError: re > 1e5 or p < 0.1; NoValueError: nonfinite result.
 func GanserDragCoefficient[T Float](re, sphericity T) (T, error) {
 	if err := checkShape(re, sphericity, 1e5, 0.1); err != nil {
@@ -99,14 +97,10 @@ func GanserDragCoefficient[T Float](re, sphericity T) (T, error) {
 	return value(k2 * T(T((24/r)*T(1+T(fromF64[T](0.1118)*powf(r, fromF64[T](0.6567)))))+fromF64[T](0.4305)*r/(r+3305)))
 }
 
-// HolzerSommerfeldDragCoefficient returns dimensionless Cd = 8/(re sqrt(pc))+16/(re sqrt(p))
-// +3/(sqrt(re) p^0.75)+0.42 10^(0.4 (-log10(p))^0.2)/pc, p=sphericity, pc=crosswiseSphericity.
+// HolzerSommerfeldDragCoefficient returns dimensionless Cd = 8/(re sqrt(pc))+16/(re sqrt(p))+3/(sqrt(re) p^0.75)+0.42 10^(0.4 (-log10(p))^0.2)/pc, p=sphericity, pc=crosswiseSphericity.
 // InvalidInputError: invalid re/sphericities (in (0,1]); OutOfRangeError: re > 3e5; NoValueError: nonfinite result.
 func HolzerSommerfeldDragCoefficient[T Float](re, sphericity, crosswiseSphericity T) (T, error) {
-	if err := checkReynolds(re, 3e5); err != nil {
-		return 0, err
-	}
-	if err := checkShapeFactor(sphericity, "sphericity"); err != nil {
+	if err := checkShape(re, sphericity, 3e5, 0); err != nil {
 		return 0, err
 	}
 	if err := checkShapeFactor(crosswiseSphericity, "crosswise_sphericity"); err != nil {
