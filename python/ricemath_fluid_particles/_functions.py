@@ -36,3 +36,10 @@ FUNCTIONS = {
     for name, parameters in list(PROTOTYPES.items())[:15]
     for suffix in ("", "_f32")
 }
+
+
+SETTLING_FUNCTIONS = {
+    name + suffix: _make(name, parameters, suffix)
+    for name, parameters in list(PROTOTYPES.items())[15:32]
+    for suffix in ("", "_f32")
+}
