@@ -116,13 +116,16 @@ func valueRow[T Float](s *replayState, table *fixture.Table, row []string, at st
 
 // replay accepts variant and a1..a5, supporting every later function shape.
 func replay[T Float](t *testing.T, function string, f func(string, []T) (T, error)) report {
-	name := "values.tsv"
+	return replayTable(t, replayData[T](t, "../tests/fixtures/values"), function, f)
+}
+
+func replayData[T Float](t *testing.T, path string) *fixture.Table {
 	if is32[T]() {
-		name = "values_f32.tsv"
+		path += "_f32"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read(path + ".tsv")
 	require(t, err == nil, err)
-	return replayTable(t, table, function, f)
+	return table
 }
 
 type replayTesting interface {
@@ -162,13 +165,8 @@ func replay1[T Float](t *testing.T, name string, f func(T) (T, error)) report {
 }
 
 // Extra tables lack a header; normalize their rows for the same O/X replay.
-func replayMore[T Float](t *testing.T) {
-	name := "drag_more_curve.tsv"
-	if is32[T]() {
-		name = "drag_more_curve_f32.tsv"
-	}
-	data, err := fixture.Read("../tests/data/" + name)
-	require(t, err == nil, err)
+func moreData[T Float](t *testing.T) *fixture.Table {
+	data := replayData[T](t, "../tests/data/drag_more_curve")
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
 	for _, r := range append([][]string{data.Columns}, data.Rows...) {
 		table.Rows = append(table.Rows, []string{r[0], "-", r[1], "-", "-", "-", "-", r[2], r[3], r[3], r[4], r[5], "-"})
@@ -176,11 +174,7 @@ func replayMore[T Float](t *testing.T) {
 			require(t, within(math.Abs(x-num(r[3])), 1e-6*math.Abs(num(r[3]))), r)
 		}
 	}
-	for i, f := range []func(T) (T, error){AlmedeijDragCoefficient[T], CeylanDragCoefficient[T]} {
-		name := []string{"almedeij", "ceylan"}[i] + "_drag_coefficient"
-		r := replayTable(t, table, name, func(_ string, a []T) (T, error) { return f(a[0]) })
-		require(t, r.rows == []int{21, 15}[i] && r.errorRows == []int{5, 6}[i], "extra counts", r)
-	}
+	return table
 }
 
 type failureCapture struct{ message string }

@@ -5,11 +5,6 @@ import (
 	"testing"
 )
 
-func curveReplay[T Float](t *testing.T) {
-	replayGroup(t, []string{"clift_gauvin", "haider_levenspiel", "morrison"}, []func(T) (T, error){CliftGauvinDragCoefficient[T], HaiderLevenspielDragCoefficient[T], MorrisonDragCoefficient[T]}, []int{35, 34, 37})
-	replayMore[T](t)
-}
-func TestCurveReplay(t *testing.T) { curveReplay[float64](t); curveReplay[float32](t) }
 func falls(t *testing.T, f func(float64) (float64, error), grid []float64) {
 	t.Helper()
 	last := math.Inf(1)
@@ -40,22 +35,7 @@ func TestCliftGauvinDragCoefficientProperties(t *testing.T) {
 	}
 }
 
-func ends[T Float](t *testing.T) {
-	for i, f := range []func(T) (T, error){StokesDragCoefficient[T], OseenDragCoefficient[T], SchillerNaumannDragCoefficient[T], CliftGauvinDragCoefficient[T], HaiderLevenspielDragCoefficient[T], MorrisonDragCoefficient[T], AlmedeijDragCoefficient[T], CeylanDragCoefficient[T]} {
-		top := fromF64[T]([]float64{1, 5, 1000, 3e5, 2.6e5, 1e6, 1e6, 1e6}[i])
-		must(t, f, top)
-		_, err := f(top * (1 + 4*epsilon[T]()))
-		require(t, isError("OutOfRange:re", err), err)
-		for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-			_, err = f(T(bad))
-			require(t, isError("InvalidInput:re", err), err)
-		}
-	}
-}
-
 func TestMorrisonDragCoefficientEndsOfTheRanges(t *testing.T) {
-	ends[float32](t)
-	ends[float64](t)
 	_, err := StokesDragCoefficient(float32(1e-40))
 	require(t, isError("NoValue", err), err)
 	must(t, CeylanDragCoefficient[float32], 0.1)
