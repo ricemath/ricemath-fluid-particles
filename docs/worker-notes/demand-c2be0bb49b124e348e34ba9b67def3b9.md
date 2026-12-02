@@ -9,3 +9,4 @@ Lint found missing explicit generic type on the replay1 call; fixed it. Full gat
 All 822 primary fixture rows pass for both types. Settling files actually contain 143 rows each, not the packet stated 142; corrected test count only, with fixtures unchanged. Go lint reports zero issues.
 Focused race tests pass: 822 primary rows and 143 settling rows per type, plus every requested Rust property-test group. Gate continues through no_std checks; no fixture or existing Go file changed.
 Focused race suite passed in 0.246 seconds of test work. Full gate passed Rust, no_std, C and WebAssembly phases; waiting for final Go checks. Diff contains only four new Go files and this required notes file.
+Gate reached Go staticcheck, then stopped because its default cache is read-only. Rerunning the unchanged gate with tool caches under ignored target/go5-cache.
