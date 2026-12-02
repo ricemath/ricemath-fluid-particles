@@ -1,68 +1,35 @@
 package fluidparticles
 
-import "math"
+import (
+	"math"
+	"strings"
+)
 
 // ParticleReynoldsNumber returns rho_f |v| d / mu; dimensionless. Velocity is signed; other inputs are positive.
-// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
-// Errors: InvalidInputError names the first invalid argument; NoValueError
-// reports an unrepresentable result.
+// Use consistent units. Errors: InvalidInputError names the first invalid argument;
+// NoValueError reports an unrepresentable result. All inputs must be finite.
 func ParticleReynoldsNumber[T Float](velocity, diameter, rhoFluid, mu T) (T, error) {
-	if err := checkFinite("velocity", velocity); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mu", mu); err != nil {
+	if err := checkOrderedInputs("velocity diameter rho_fluid mu", []int{0, 2, 2, 2}, velocity, diameter, rhoFluid, mu); err != nil {
 		return 0, err
 	}
 	return value(rhoFluid * abs(velocity) * (diameter / mu))
 }
 
 // PackedBedReynoldsNumber returns rho_f |v| d / (mu (1-voidage)); dimensionless. Voidage is in (0,1).
-// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
-// Errors: InvalidInputError names the first invalid argument; NoValueError
-// reports an unrepresentable result.
+// Use consistent units. Errors: InvalidInputError names the first invalid argument;
+// NoValueError reports an unrepresentable result. All inputs must be finite.
 func PackedBedReynoldsNumber[T Float](velocity, diameter, rhoFluid, mu, voidage T) (T, error) {
-	if err := checkFinite("velocity", velocity); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mu", mu); err != nil {
-		return 0, err
-	}
-	if err := checkOpenUnit("voidage", voidage); err != nil {
+	if err := checkOrderedInputs("velocity diameter rho_fluid mu voidage", []int{0, 2, 2, 2, 3}, velocity, diameter, rhoFluid, mu, voidage); err != nil {
 		return 0, err
 	}
 	return value(rhoFluid * abs(velocity) * (diameter / mu) / (1 - voidage))
 }
 
 // ArchimedesNumber returns g d^3 rho_f |rho_p-rho_f| / mu^2; dimensionless. All inputs are positive.
-// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
-// Errors: InvalidInputError names the first invalid argument; NoValueError
-// reports an unrepresentable result.
+// Use consistent units. Errors: InvalidInputError names the first invalid argument;
+// NoValueError reports an unrepresentable result. All inputs must be finite.
 func ArchimedesNumber[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, error) {
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_particle", rhoParticle); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mu", mu); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
+	if err := checkOrderedInputs("diameter rho_particle rho_fluid mu g", []int{2, 2, 2, 2, 2}, diameter, rhoParticle, rhoFluid, mu, g); err != nil {
 		return 0, err
 	}
 	drho := abs(rhoParticle - rhoFluid)
@@ -71,23 +38,10 @@ func ArchimedesNumber[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, err
 }
 
 // DimensionlessDiameter returns d (g rho_f |rho_p-rho_f| / mu^2)^(1/3); dimensionless. All inputs are positive.
-// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
-// Errors: InvalidInputError names the first invalid argument; NoValueError
-// reports an unrepresentable result.
+// Use consistent units. Errors: InvalidInputError names the first invalid argument;
+// NoValueError reports an unrepresentable result. All inputs must be finite.
 func DimensionlessDiameter[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, error) {
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_particle", rhoParticle); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mu", mu); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
+	if err := checkOrderedInputs("diameter rho_particle rho_fluid mu g", []int{2, 2, 2, 2, 2}, diameter, rhoParticle, rhoFluid, mu, g); err != nil {
 		return 0, err
 	}
 	drho := abs(rhoParticle - rhoFluid)
@@ -95,23 +49,10 @@ func DimensionlessDiameter[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T
 }
 
 // DimensionlessVelocity returns |v| (rho_f^2 / (g mu |rho_p-rho_f|))^(1/3); dimensionless. Velocity is signed.
-// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
-// Errors: InvalidInputError names the first invalid argument; NoValueError
-// reports an unrepresentable result or equal densities.
+// Use consistent units. Errors: InvalidInputError names the first invalid argument;
+// NoValueError reports an unrepresentable result or equal densities. Inputs must be finite.
 func DimensionlessVelocity[T Float](velocity, rhoParticle, rhoFluid, mu, g T) (T, error) {
-	if err := checkFinite("velocity", velocity); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_particle", rhoParticle); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mu", mu); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
+	if err := checkOrderedInputs("velocity rho_particle rho_fluid mu g", []int{0, 2, 2, 2, 2}, velocity, rhoParticle, rhoFluid, mu, g); err != nil {
 		return 0, err
 	}
 	drho := abs(rhoParticle - rhoFluid)
@@ -123,40 +64,20 @@ func DimensionlessVelocity[T Float](velocity, rhoParticle, rhoFluid, mu, g T) (T
 }
 
 // StokesNumber returns rho_p d^2 |v| / (18 mu length); dimensionless. Velocity is signed; other inputs are positive.
-// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
-// Errors: InvalidInputError names the first invalid argument; NoValueError
-// reports an unrepresentable result.
+// Use consistent units. Errors: InvalidInputError names the first invalid argument;
+// NoValueError reports an unrepresentable result. All inputs must be finite.
 func StokesNumber[T Float](velocity, diameter, rhoParticle, mu, length T) (T, error) {
-	if err := checkFinite("velocity", velocity); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_particle", rhoParticle); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mu", mu); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("length", length); err != nil {
+	if err := checkOrderedInputs("velocity diameter rho_particle mu length", []int{0, 2, 2, 2, 2}, velocity, diameter, rhoParticle, mu, length); err != nil {
 		return 0, err
 	}
 	return value(scaledNumber([]T{rhoParticle, diameter, diameter, abs(velocity)}, []T{18, mu, length}, 1))
 }
 
 // FergusonChurchDimensionlessVelocity returns d_star^2 / (c1 + sqrt(0.75 c2 d_star^3)); dimensionless. Diameter is nonnegative; coefficients are positive.
-// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
-// Errors: InvalidInputError names the first invalid argument; NoValueError
-// reports an unrepresentable result.
+// Use consistent units. Errors: InvalidInputError names the first invalid argument;
+// NoValueError reports an unrepresentable result. All inputs must be finite.
 func FergusonChurchDimensionlessVelocity[T Float](dStar, c1, c2 T) (T, error) {
-	if err := checkNonNegative("d_star", dStar); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("c1", c1); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("c2", c2); err != nil {
+	if err := checkOrderedInputs("d_star c1 c2", []int{1, 2, 2}, dStar, c1, c2); err != nil {
 		return 0, err
 	}
 	if dStar == 0 {
@@ -197,4 +118,14 @@ func scaledNumber[T Float](numerator, denominator []T, degree int) T {
 	mantissa = math.Ldexp(mantissa, remainder)
 	root := math.Pow(mantissa, 1/float64(degree))
 	return T(math.Ldexp(root, (exponent-remainder)/degree))
+}
+
+// Domains are checkDomain levels: finite, nonnegative, positive, and open unit.
+func checkOrderedInputs[T Float](names string, domains []int, inputs ...T) error {
+	for i, name := range strings.Fields(names) {
+		if err := checkDomain(name, inputs[i], domains[i]); err != nil {
+			return err
+		}
+	}
+	return nil
 }

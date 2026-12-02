@@ -5,14 +5,8 @@ import (
 	"testing"
 )
 
-func bedFunctions[T Float]() []struct {
-	name string
-	call func(T, T, T, T, T) (T, error)
-} {
-	return []struct {
-		name string
-		call func(T, T, T, T, T) (T, error)
-	}{
+func bedFunctions[T Float]() []numberFunction[T] {
+	return []numberFunction[T]{
 		{"ergun_pressure_gradient", ErgunPressureGradient[T]},
 		{"kta_pressure_gradient", KtaPressureGradient[T]},
 		{"kozeny_carman_pressure_gradient", KozenyCarmanPressureGradient[T]},
