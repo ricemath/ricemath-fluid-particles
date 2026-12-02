@@ -20,18 +20,15 @@ extern "C" {
 #endif
 /* Status: 0 success; else kind = code & 255 plus 256 * (position + 1), zero-based.
  * Kinds: 0 ok, 1 invalid_input, 2 out_of_range, 3 no_value, 4 no_convergence,
- * 5 null_pointer, 6 panic, 7 unknown_error.
- * SI: m, kg/m^3, Pa s, m/s^2, m/s, s, Pa/m; other quantities dimensionless.
- * Status 0 writes *out; other statuses leave *out unchanged. Null out/drag: kind 5
- * with the pointer position. Null detail is allowed, never a null pointer error.
- * Non-null output/detail pointers must be aligned, writable, exclusive, nonoverlapping.
- * No library state; one detail struct per call in progress. Drag callbacks run on
- * the calling thread and must not unwind. Returned strings are static: do not free/modify. */
+ * 5 null_pointer, 6 panic, 7 unknown_error. SI: m, kg/m^3, Pa s, m/s^2, m/s, s, Pa/m.
+ * Status 0 writes *out; other statuses write nothing. Null out/drag: kind 5 and position.
+ * Null detail is allowed, never a null pointer error. Non-null output/detail pointers
+ * must be aligned, writable, exclusive, nonoverlapping. No state; one detail per call
+ * in progress. Callbacks run on the calling thread and must not unwind.
+ * Returned strings are static: do not free or modify. */
 """
-EXPORT = re.compile(
-    r'(scalar|law|drag_callback)!\("([^"\\]*)", (\w+), (\w+), '
-    r"([\w:]+), (\w+(?:, \w+)*)\);"
-)
+EXPORT = re.compile(r'(scalar|law|drag_callback)!\("([^"\\]*)", (\w+), (\w+), '
+                    r"([\w:]+), (\w+(?:, \w+)*)\);")
 FIXED = {
     'pub extern "C" fn rm_fluidparticles_error_kind(code: i32) -> i32 {':
         "int32_t rm_fluidparticles_error_kind(int32_t code);",
@@ -105,8 +102,8 @@ def generate(source: str) -> str:
     for ctype, suffix in (("double", ""), ("float", "_f32")):
         lines.append(f"typedef {ctype} (*rm_fluidparticles_drag_fn{suffix})"
                      f"({ctype} re, void *ctx);")
-    lines.extend(declarations(source))
-    return PREAMBLE + "\n".join(lines) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+    return (PREAMBLE + "\n".join(lines + declarations(source))
+            + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n")
 
 
 def main() -> int:
