@@ -5,8 +5,12 @@ use ricemath_fluid_particles::hindered::{
 };
 use ricemath_fluid_particles::{Error, Float};
 
-const NAMES: [&str; 4] = ["francis_wall_factor", "haberman_sayre_wall_factor",
-    "munroe_wall_factor", "di_felice_wall_factor"];
+const NAMES: [&str; 4] = [
+    "francis_wall_factor",
+    "haberman_sayre_wall_factor",
+    "munroe_wall_factor",
+    "di_felice_wall_factor",
+];
 
 fn evaluate<T: Float>(name: &str, re: T, wall: T) -> Result<T, Error> {
     match name {
@@ -23,20 +27,30 @@ fn replay<T: Float>(data: &str) {
     for line in data.lines().filter(|line| !line.starts_with('#')) {
         let fields: [&str; 7] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
         let [name, re, wall, error, oracle, factor, external] = fields;
-        counts[NAMES.iter().position(|candidate| *candidate == name).unwrap()] += 1;
-        let actual = evaluate(name, T::from_f64(re.parse().unwrap()),
-            T::from_f64(wall.parse().unwrap()));
+        counts[NAMES
+            .iter()
+            .position(|candidate| *candidate == name)
+            .unwrap()] += 1;
+        let actual = evaluate(
+            name,
+            T::from_f64(re.parse().unwrap()),
+            T::from_f64(wall.parse().unwrap()),
+        );
         if error != "-" {
             let expected = error.strip_prefix("InvalidInput:").unwrap();
-            assert!(matches!(actual, Err(Error::InvalidInput { name, .. }) if name == expected),
-                "{line}: {actual:?}");
+            assert!(
+                matches!(actual, Err(Error::InvalidInput { name, .. }) if name == expected),
+                "{line}: {actual:?}"
+            );
             continue;
         }
         let oracle: f64 = oracle.parse().unwrap();
         let factor: f64 = factor.parse().unwrap();
         let actual = actual.unwrap().to_f64();
-        assert!((actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(),
-            "{line}: {actual}");
+        assert!(
+            (actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(),
+            "{line}: {actual}"
+        );
         let external: f64 = external.parse().unwrap();
         assert!((external - oracle).abs() <= 1e-9 * oracle.abs(), "{line}");
     }
@@ -55,15 +69,29 @@ fn properties<T: Float>() {
         for re in [0.0, 0.1, 1.0, 1e5, T::MAX.to_f64()] {
             assert_eq!(evaluate(name, T::from_f64(re), T::ZERO), Ok(T::ONE));
             let mut previous = T::ONE;
-            for wall in [1e-4, 0.01, 0.05, 0.1, 0.3, 0.5, 0.9, 1.0 - 2.0_f64.powi(-20)] {
+            for wall in [
+                1e-4,
+                0.01,
+                0.05,
+                0.1,
+                0.3,
+                0.5,
+                0.9,
+                1.0 - 2.0_f64.powi(-20),
+            ] {
                 let now = evaluate(name, T::from_f64(re), T::from_f64(wall)).unwrap();
                 assert!(now > T::ZERO && now < previous, "{name}: {re}, {wall}");
                 previous = now;
             }
         }
         for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.1, 1.0] {
-            assert!(matches!(evaluate(name, T::ZERO, T::from_f64(bad)),
-                Err(Error::InvalidInput { name: "wall_ratio", .. })));
+            assert!(matches!(
+                evaluate(name, T::ZERO, T::from_f64(bad)),
+                Err(Error::InvalidInput {
+                    name: "wall_ratio",
+                    ..
+                })
+            ));
         }
     }
     let wall = T::from_f64(0.5);
@@ -74,10 +102,14 @@ fn properties<T: Float>() {
         assert!((actual - limit).abs() <= 16.0 * T::EPSILON.to_f64() * limit);
     }
     let francis = francis_wall_factor(T::from_f64(0.05)).unwrap().to_f64();
-    let haberman = haberman_sayre_wall_factor(T::from_f64(0.05)).unwrap().to_f64();
+    let haberman = haberman_sayre_wall_factor(T::from_f64(0.05))
+        .unwrap()
+        .to_f64();
     assert!((francis - haberman).abs() <= 0.02 * haberman);
-    assert!(matches!(di_felice_wall_factor(T::from_f64(f64::NAN), T::ONE),
-        Err(Error::InvalidInput { name: "re", .. })));
+    assert!(matches!(
+        di_felice_wall_factor(T::from_f64(f64::NAN), T::ONE),
+        Err(Error::InvalidInput { name: "re", .. })
+    ));
 }
 
 /// Given valid ratios and extreme Reynolds numbers, when evaluated, then P holds.

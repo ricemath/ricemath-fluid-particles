@@ -244,3 +244,143 @@ pub fn expanded_bed_voidage<T: Float>(velocity: T, v_terminal: T, n: T) -> Resul
     }
     value((velocity / v_terminal).powf(T::ONE / n))
 }
+
+fn check_wall_ratio<T: Float>(wall_ratio: T) -> Result<(), Error> {
+    check_non_negative("wall_ratio", wall_ratio)?;
+    if wall_ratio >= T::ONE {
+        return Err(Error::InvalidInput {
+            name: "wall_ratio",
+            reason: "must be less than 1",
+        });
+    }
+    Ok(())
+}
+
+/// Francis wall factor `((1 - l) / (1 - 0.475 l))^4`.
+///
+/// # Usage
+///
+/// Multiply unbounded terminal speed by this dimensionless factor to estimate
+/// sphere settling speed in a tube. `wall_ratio` is particle / tube diameter,
+/// finite in `[0, 1)`, with both diameters in matching units. Zero gives exactly 1.
+/// This is an empirical wall correction, not a suspension voidage correction.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `wall_ratio`, or [`Error::NoValue`]
+/// if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::hindered::francis_wall_factor;
+/// assert_eq!(francis_wall_factor(0.0_f64), Ok(1.0));
+/// ```
+///
+/// # See also
+///
+/// [`haberman_sayre_wall_factor`], [`munroe_wall_factor`], [`di_felice_wall_factor`].
+pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
+    check_wall_ratio(wall_ratio)?;
+    let base = (T::ONE - wall_ratio) / (T::ONE - T::from_f64(0.475) * wall_ratio);
+    let square = base * base;
+    value(square * square)
+}
+
+/// Haberman-Sayre wall factor: a sixth-degree numerator over `1 - 0.75857 l^5`.
+///
+/// # Usage
+///
+/// Multiply unbounded terminal speed by this dimensionless sphere-in-tube factor.
+/// `wall_ratio` is particle / tube diameter, finite in `[0, 1)`; use matching units.
+/// The numerator is `1 - 2.105 l + 2.0865 l^3 - 1.7068 l^5 + 0.72603 l^6`.
+/// Zero gives exactly 1. The rounded empirical coefficients do not impose a zero
+/// limit at complete confinement; the input endpoint 1 is excluded.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `wall_ratio`, or [`Error::NoValue`]
+/// if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::hindered::haberman_sayre_wall_factor;
+/// assert_eq!(haberman_sayre_wall_factor(0.0_f32), Ok(1.0));
+/// ```
+///
+/// # See also
+///
+/// [`francis_wall_factor`], [`munroe_wall_factor`], [`di_felice_wall_factor`].
+pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
+    check_wall_ratio(wall_ratio)?;
+    let w = wall_ratio;
+    let numerator =
+        (((((T::from_f64(0.72603) * w - T::from_f64(1.7068)) * w) + T::from_f64(2.0865)) * w) * w
+            - T::from_f64(2.105))
+            * w
+            + T::ONE;
+    value(numerator / (T::ONE - T::from_f64(0.75857) * w * w * w * w * w))
+}
+
+/// Munroe wall factor `1 - l^1.5`.
+///
+/// # Usage
+///
+/// Multiply unbounded terminal speed by this dimensionless sphere-in-tube factor.
+/// `wall_ratio` is particle / tube diameter, finite in `[0, 1)`; use matching units.
+/// Zero gives exactly 1. This empirical correction omits Reynolds-number dependence.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid `wall_ratio`, or [`Error::NoValue`]
+/// if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::hindered::munroe_wall_factor;
+/// assert_eq!(munroe_wall_factor(0.0_f64), Ok(1.0));
+/// ```
+///
+/// # See also
+///
+/// [`francis_wall_factor`], [`haberman_sayre_wall_factor`], [`di_felice_wall_factor`].
+pub fn munroe_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
+    check_wall_ratio(wall_ratio)?;
+    value(T::ONE - wall_ratio.powf(T::from_f64(1.5)))
+}
+
+/// Di Felice wall factor `((1 - l) / (1 - 0.33 l))^a`,
+/// where `a = (3.3 + 0.085 Re) / (1 + 0.1 Re)`.
+///
+/// # Usage
+///
+/// Multiply unbounded terminal speed by this dimensionless sphere-in-tube factor.
+/// `re` is the dimensionless particle Reynolds number, finite and >= 0;
+/// `wall_ratio` is particle / tube diameter, finite in `[0, 1)`; use matching units.
+/// Zero wall ratio gives exactly 1. The exponent decreases from 3.3 to 0.85 as
+/// Reynolds number grows; use the single-particle Reynolds number.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid arguments, in argument order,
+/// or [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::hindered::di_felice_wall_factor;
+/// assert_eq!(di_felice_wall_factor(1.0_f64, 0.0), Ok(1.0));
+/// ```
+///
+/// # See also
+///
+/// [`francis_wall_factor`], [`haberman_sayre_wall_factor`], [`munroe_wall_factor`].
+pub fn di_felice_wall_factor<T: Float>(re: T, wall_ratio: T) -> Result<T, Error> {
+    check_non_negative("re", re)?;
+    check_wall_ratio(wall_ratio)?;
+    let exponent = (T::from_f64(3.3) + T::from_f64(0.085) * re) / (T::ONE + T::from_f64(0.1) * re);
+    let base = (T::ONE - wall_ratio) / (T::ONE - T::from_f64(0.33) * wall_ratio);
+    value(base.powf(exponent))
+}
