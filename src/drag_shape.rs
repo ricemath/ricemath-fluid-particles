@@ -126,7 +126,7 @@ pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_particles::drag_shape::hadamard_rybczynski_terminal_velocity;
-/// assert!(hadamard_rybczynski_terminal_velocity(1e-4_f64, 0.0, 1000.0, 1e-3, 0.0, 9.81).unwrap() > 0.0);
+/// assert!(hadamard_rybczynski_terminal_velocity(1e-4_f64, 1000.01, 1000.0, 1e-3, 0.0, 9.81).unwrap() > 0.0);
 /// ```
 ///
 /// # See also
