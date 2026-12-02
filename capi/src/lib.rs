@@ -8,8 +8,8 @@
 use core::ffi::c_char;
 use ricemath_fluid_particles::{DragLaw, Error, Float};
 
-// The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler.
-#[cfg(all(not(feature = "std"), target_os = "none"))]
+// The core functions return errors and do not panic. A no_std static library must supply the final panic handler.
+#[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     loop {
