@@ -10,14 +10,13 @@ import (
 	"github.com/ricemath/ricemath-fluid-particles-rust/go/internal/fixture"
 )
 
-func numberFunctions[T Float]() []struct {
+type numberFunction[T Float] struct {
 	name string
 	call func(T, T, T, T, T) (T, error)
-} {
-	return []struct {
-		name string
-		call func(T, T, T, T, T) (T, error)
-	}{
+}
+
+func numberFunctions[T Float]() []numberFunction[T] {
+	return []numberFunction[T]{
 		{"particle_reynolds_number", func(a, b, c, d, _ T) (T, error) { return ParticleReynoldsNumber(a, b, c, d) }},
 		{"packed_bed_reynolds_number", PackedBedReynoldsNumber[T]},
 		{"archimedes_number", ArchimedesNumber[T]},

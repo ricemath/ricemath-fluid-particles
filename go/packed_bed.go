@@ -1,19 +1,7 @@
 package fluidparticles
 
 func checkBedInputs[T Float](diameter, voidage, flow, rhoFluid, mu T, flowName string) error {
-	if err := checkPositive("diameter", diameter); err != nil {
-		return err
-	}
-	if err := checkOpenUnit("voidage", voidage); err != nil {
-		return err
-	}
-	if err := checkNonNegative(flowName, flow); err != nil {
-		return err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return err
-	}
-	return checkPositive("mu", mu)
+	return checkOrderedInputs("diameter voidage "+flowName+" rho_fluid mu", []int{2, 3, 1, 2, 2}, diameter, voidage, flow, rhoFluid, mu)
 }
 
 // ErgunPressureGradient returns (m/e^3)(v/d)(150 mu m/d + 1.75 rho_f v), m=1-e.
