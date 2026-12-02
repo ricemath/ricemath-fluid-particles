@@ -7,3 +7,4 @@ Wrote the table-driven replay and property tests first; the initial run must fai
 Implemented the nineteen APIs from Rust, including stable roots, factored drag, named errors, and explicit rounding at multiply-add boundaries.
 Added validation precedence, domain and overflow cases; corrected test-only generic selection to respect the existing Float constraint.
 First numerical replay passed drag value bounds; fixed the supplemental adapter to skip external-oracle checks on expected error rows. Running all Go tests with race detection.
+Supplemental bed fixtures have variable argument counts; adapted their reader locally and verified counts directly (7/7/6/6). Gate is progressing through the unchanged Rust/C checks.

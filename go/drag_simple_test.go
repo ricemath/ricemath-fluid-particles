@@ -3,6 +3,7 @@ package fluidparticles
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -19,7 +20,7 @@ func supplementalTable[T Float](t *testing.T, file string, bed bool) *fixture.Ta
 	if is32[T]() {
 		file += "_f32"
 	}
-	data, err := os.ReadFile("../tests/data/" + file + ".tsv")
+	data, err := os.ReadFile(filepath.Clean("../tests/data/" + file + ".tsv"))
 	require(t, err == nil, err)
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {

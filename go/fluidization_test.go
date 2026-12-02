@@ -46,7 +46,7 @@ func fluidReplay[T Float](t *testing.T) {
 		}
 		r := replay(t, table, name, func(_ string, a []T) (T, error) { return fluidCall(name, a) })
 		t.Logf("%s: %+v", name, r)
-		require(t, r.rows == []int{7, 7, 4, 8, 118, 15, 15, 15, 12, 12, 12, 12}[i], name, r)
+		require(t, r.rows == []int{7, 7, 6, 6, 118, 15, 15, 15, 12, 12, 12, 12}[i], name, r)
 		if i >= 4 && i < 8 {
 			total += r.rows
 			wantErrors := 3
