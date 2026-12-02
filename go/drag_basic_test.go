@@ -6,16 +6,15 @@ import (
 	"testing"
 )
 
-func basicReplay[T Float](t *testing.T) {
-	for i, f := range []func(T) (T, error){StokesDragCoefficient[T], OseenDragCoefficient[T], SchillerNaumannDragCoefficient[T]} {
-		r := replay1(t, []string{"stokes", "oseen", "schiller_naumann"}[i]+"_drag_coefficient", f)
-		wantErrors := 6
-		if is32[T]() {
-			wantErrors++
-		}
-		require(t, !(r.rows != []int{16, 18, 25}[i] || r.errorRows != wantErrors), "counts: %+v", r)
-	}
+func replayGroup[T Float](t *testing.T, names []string, functions []func(T)(T,error), counts []int) {
+ for i,f:=range functions {
+  r:=replay1(t,names[i]+"_drag_coefficient",f)
+  wantErrors:=6
+  if is32[T]() { wantErrors++ }
+  require(t,r.rows==counts[i] && r.errorRows==wantErrors,"counts",r)
+ }
 }
+func basicReplay[T Float](t *testing.T) { replayGroup(t,[]string{"stokes","oseen","schiller_naumann"},[]func(T)(T,error){StokesDragCoefficient[T],OseenDragCoefficient[T],SchillerNaumannDragCoefficient[T]},[]int{16,18,25}) }
 func TestBasicReplay(t *testing.T) { basicReplay[float64](t); basicReplay[float32](t) }
 func must[T Float](t *testing.T, f func(T) (T, error), re T) T {
 	t.Helper()
