@@ -128,10 +128,8 @@ func DragCoefficient[T Float](law DragLaw[T], re T) (T, error) {
 }
 
 // SettlingVelocity returns terminal speed, (Re/diameter)(mu/rhoFluid), in consistent units (SI: m/s).
-// Positive diameter, densities, mu and g are checked in order; equal densities give zero.
 // InvalidInputError names invalid physical or shape inputs; OutOfRangeError names ar
-// when the root exceeds ReMax. NoValueError reports overflow or bracket failure.
-// Errors from the selected drag correlation propagate unchanged.
+// for roots above ReMax; NoValueError reports overflow/bracket failure. Law errors propagate.
 func SettlingVelocity[T Float](law DragLaw[T], diameter, rhoParticle, rhoFluid, mu, g T) (T, error) {
 	return TerminalVelocity(diameter, rhoParticle, rhoFluid, mu, g, law.ReMax(), func(re T) (T, error) { return DragCoefficient(law, re) })
 }
