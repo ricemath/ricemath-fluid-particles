@@ -46,6 +46,121 @@
 use crate::error::{Error, check_non_negative, check_open_unit, check_positive, value};
 use crate::float::Float;
 
+/// Wen-Yu inertial-limit minimum-fluidization voidage.
+///
+/// # Usage
+/// `sphericity` must be in `(0, 1]`.
+/// # Errors
+/// Returns `InvalidInput` named `sphericity`, or `NoValue` if the result is not finite.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::wen_yu_voidage_inertial;
+/// assert!(wen_yu_voidage_inertial(1.0_f64).unwrap() > 0.4);
+/// ```
+/// # See also
+/// [`wen_yu_voidage_viscous`] and [`wen_yu_minimum_fluidization_reynolds`].
+pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
+    check_sphericity(sphericity)?;
+    let e = (T::from_f64(1.75 * 0.0408) / sphericity).powf(T::from_f64(1.0 / 3.0));
+    value(e)
+}
+
+/// Wen-Yu viscous-limit minimum-fluidization voidage, solved by bisection.
+///
+/// # Usage
+/// `sphericity` must be in `(0, 1]`.
+/// # Errors
+/// Returns `InvalidInput` named `sphericity`, or `NoValue` if no voidage in `(0, 1)` exists.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous;
+/// let e = wen_yu_voidage_viscous(1.0_f64).unwrap();
+/// assert!(e > 0.38 && e < 0.39);
+/// ```
+/// # See also
+/// [`wen_yu_voidage_inertial`] and [`wen_yu_minimum_fluidization_reynolds`].
+pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
+    check_sphericity(sphericity)?;
+    let p2 = sphericity * sphericity;
+    let rhs = T::from_f64(2.0 * 33.7 / 0.0408) * p2;
+    let mut lo = T::ZERO;
+    let mut hi = T::ONE;
+    for _ in 0..128 {
+        let mid = (lo + hi) * T::HALF;
+        if T::from_f64(150.0) * (T::ONE - mid) < rhs * mid * mid * mid {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    value((lo + hi) * T::HALF)
+}
+
+/// Pressure drop across a fluidized bed.
+///
+/// # Usage
+/// Inputs use consistent units; voidage is in `(0, 1)`.
+/// # Errors
+/// Returns `InvalidInput` for invalid inputs, or `NoValue` if the computed drop is not finite.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::fluidized_bed_pressure_drop;
+/// assert_eq!(fluidized_bed_pressure_drop(1.0_f64, 0.5, 2000.0, 1000.0, 10.0), Ok(5000.0));
+/// ```
+/// # See also
+/// [`bed_height_at_voidage`].
+pub fn fluidized_bed_pressure_drop<T: Float>(
+    height: T,
+    voidage: T,
+    rho_particle: T,
+    rho_fluid: T,
+    g: T,
+) -> Result<T, Error> {
+    check_positive("height", height)?;
+    check_open_unit("voidage", voidage)?;
+    check_positive("rho_particle", rho_particle)?;
+    check_positive("rho_fluid", rho_fluid)?;
+    check_positive("g", g)?;
+    if rho_particle <= rho_fluid {
+        return Err(Error::InvalidInput {
+            name: "rho_particle",
+            reason: "must exceed rho_fluid",
+        });
+    }
+    value(height * (T::ONE - voidage) * (rho_particle - rho_fluid) * g)
+}
+
+/// Bed height after expansion from one voidage to another.
+///
+/// # Usage
+/// Both voidages are in `(0, 1)` and height is positive.
+/// # Errors
+/// Returns `InvalidInput` for invalid inputs, or `NoValue` if the height is not finite.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::bed_height_at_voidage;
+/// assert_eq!(bed_height_at_voidage(2.0_f64, 0.4, 0.4), Ok(2.0));
+/// ```
+/// # See also
+/// [`fluidized_bed_pressure_drop`].
+pub fn bed_height_at_voidage<T: Float>(height0: T, voidage0: T, voidage: T) -> Result<T, Error> {
+    check_positive("height0", height0)?;
+    check_open_unit("voidage0", voidage0)?;
+    check_open_unit("voidage", voidage)?;
+    value(height0 * (T::ONE - voidage0) / (T::ONE - voidage))
+}
+
+fn check_sphericity<T: Float>(sphericity: T) -> Result<(), Error> {
+    check_positive("sphericity", sphericity)?;
+    if sphericity > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "sphericity",
+            reason: "must be at most 1",
+        });
+    }
+    Ok(())
+}
+
 /// The Reynolds number solving the Ergun minimum-fluidization balance:
 /// `Ar = 150 (1-e) Re / (p^2 e^3) + 1.75 Re^2 / (p e^3)`.
 ///
