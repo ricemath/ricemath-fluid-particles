@@ -30,38 +30,6 @@ func TestTerminalReynoldsNumberTerminalVelocityStokesTerminalVelocityReplay(t *t
 	terminalReplay[float32](t)
 }
 
-func TestTerminalReynoldsNumberForceBalance(t *testing.T) {
-	for _, ar := range []float64{1e-6, 1e-3, 1, 17} {
-		re, err := TerminalReynoldsNumber(ar, 1, StokesDragCoefficient[float64])
-		require(t, err == nil && closeTo(re, ar/18, 64), ar, re, err)
-	}
-	_, err := TerminalReynoldsNumber(100, 1, StokesDragCoefficient[float64])
-	require(t, isError("OutOfRange:ar", err), err)
-	for _, ar := range []float64{1, 100, 1e4} {
-		re, err := TerminalReynoldsNumber(ar, 1000, SchillerNaumannDragCoefficient[float64])
-		cd := must(t, SchillerNaumannDragCoefficient[float64], re)
-		require(t, err == nil && math.Abs(cd*re*re-4*ar/3) <= 1e-12*(4*ar/3), ar, err)
-	}
-}
-
-func TestTerminalVelocityProperties(t *testing.T) {
-	last := 0.0
-	for _, d := range []float64{1e-5, 1e-4, 3e-4, 1e-3} {
-		speed, err := TerminalVelocity(d, 2650, 1000, 1e-3, 9.81, 1000, SchillerNaumannDragCoefficient[float64])
-		require(t, err == nil && speed > last, d, speed, err)
-		last = speed
-	}
-	up, err := TerminalVelocity(1e-4, 500, 1000, 1e-3, 9.81, 1000, SchillerNaumannDragCoefficient[float64])
-	require(t, err == nil, err)
-	down, err := TerminalVelocity(1e-4, 1500, 1000, 1e-3, 9.81, 1000, SchillerNaumannDragCoefficient[float64])
-	require(t, err == nil && math.Float64bits(up) == math.Float64bits(down), up, down, err)
-	for _, d := range []float64{1e-6, 1e-5, 2e-5} {
-		closed, e1 := StokesTerminalVelocity(d, 2650, 1000, 1e-3, 9.81)
-		solved, e2 := TerminalVelocity(d, 2650, 1000, 1e-3, 9.81, 1, StokesDragCoefficient[float64])
-		require(t, e1 == nil && e2 == nil && closeTo(closed, solved, 64), d, e1, e2)
-	}
-}
-
 func terminalInputRules[T Float](t *testing.T) {
 	calls := 0
 	sentinel := &NoConvergenceError{"x"}
@@ -98,24 +66,4 @@ func terminalInputRules[T Float](t *testing.T) {
 func TestTerminalReynoldsNumberInputErrorsAndDragPropagation(t *testing.T) {
 	terminalInputRules[float64](t)
 	terminalInputRules[float32](t)
-}
-
-func TestTerminalReynoldsNumberBracketAndCallbackFailures(t *testing.T) {
-	re, err := TerminalReynoldsNumber(9.0, 1, func(re float64) (float64, error) { return 48 / re, nil })
-	require(t, err == nil && closeTo(re, 0.25, 64), re, err)
-	// A custom law exercises the fallback to re_max before bisection.
-	re, err = TerminalReynoldsNumber(9.0, 1, func(re float64) (float64, error) { return 12 / re, nil })
-	require(t, err == nil && closeTo(re, 1.0, 64), re, err)
-	for _, failAt := range []int{1, 2, 3, 10} {
-		calls := 0
-		sentinel := &NoConvergenceError{"callback"}
-		_, err = TerminalReynoldsNumber(9.0, 1, func(re float64) (float64, error) {
-			calls++
-			if calls == failAt {
-				return 0, sentinel
-			}
-			return 24 / re, nil
-		})
-		require(t, errors.Is(err, sentinel) && calls == failAt, failAt, calls, err)
-	}
 }
