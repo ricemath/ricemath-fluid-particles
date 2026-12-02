@@ -32,6 +32,7 @@ import fluidparticles "github.com/ricemath/ricemath-fluid-particles-rust/go"
 `Float` is the type set `~float32 | ~float64`, supporting both precisions and named types with those underlying types. Infer the precision from arguments or specify it, as in `StokesDragCoefficient[float32]`.
 
 ## API
+
 Each numerical function returns `(T, error)`; check the error before using the result. Arguments follow Rust, except callbacks come last in `TerminalReynoldsNumber(ar, reMax, drag)` and `TerminalVelocity(diameter, rhoParticle, rhoFluid, mu, g, reMax, drag)`. A callback `func(T) (T, error)` must supply Cd >= 24/Re and increasing Cd Re² up to `reMax`; its errors propagate.
 
 Use consistent units per call. SI inputs: diameter, height and length in m; velocity in m/s; density in kg/m³; dynamic viscosity in Pa s; gravity in m/s²; time and relaxation time in s; pressure gradient in Pa/m. Reynolds and Archimedes numbers, dimensionless diameter and velocity, Stokes number, Cd, voidage, sphericity, shape ratios, wall factors and exponents are dimensionless (`1`). Terminal velocities are magnitudes. See `src/` and `spec/` for input domains and ranges; errors replace extrapolation.
@@ -117,6 +118,7 @@ Use consistent units per call. SI inputs: diameter, height and length in m; velo
 Shape constructors take sphericity (`NewGanserDragLaw`, `NewHaiderLevenspielShapeDragLaw`), sphericity and crosswise sphericity (`NewHolzerSommerfeldDragLaw`), or diameter ratio and circularity (`NewTranCongDragLaw`). Other constructors take no arguments and need an explicit type argument.
 
 ## Errors
+
 Use `errors.Is` with the four sentinels, including errors wrapped with `%w`. Use `errors.As` to obtain a pointer to the detail type. Strings preserve the Rust `Display` texts:
 
 | Sentinel | Detail type | Fields | Text |
@@ -135,6 +137,7 @@ Go functions take the steps of the Rust code, but results are not guaranteed bit
 Go tests hold every result within its fixture row's tolerance, using the same bounds as Rust tests: route O uses `|y-o| <= k * eps * scale`; route X includes the independent-reference difference `|x-o|`. Products feeding a sum are written `T(x*y) + z` so no architecture fuses them into an FMA.
 
 ## Tests
+
 Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, plus supplemental `tests/data/` tables `settling_numbers`, `drag_more_curve`, `drag_more_simple`, `drag_more_shape`, `fluid_sphere`, `wall_factor`, `bed_voidage`, and `fluidization_more` (each `.tsv` and `_f32.tsv`). They check reference bounds, monotonicity, input errors, limits and inverse relations.
 
 `TestEveryRustFunctionHasAGoFunction` checks all 62 ports; `TestDocsGoNamesEveryFunction` checks their document names. `TestDocsGoHoldsTheExample` checks marked source and output, naming the document line on output mismatch. Focused command from the repository root:
