@@ -5,3 +5,4 @@ Inspected all four Go files, Rust behavior, replay helpers, and gate; 629 Go lin
 Consolidated sphere dispatch/ranges and reused test registries; focused race tests are running. Optional transient property ports are omitted to meet 400 lines.
 Focused race tests passed; all 802 fixture rows and all 62 API mappings remain. Starting the full gate.
 Gate reached Go linting; staticcheck cache was read-only. Rerun uses a writable cache under /tmp; named transient validation tests are retained.
+The rerun has passed Rust tests and documentation checks; final change count is 398 added lines before this progress note.
