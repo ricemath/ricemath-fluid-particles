@@ -4,3 +4,4 @@ Preserve validation order, error fields, arithmetic order, and both float widths
 Run focused Go tests and the repository gate; record results and any remaining scope here.
 - 2026-12-02T21:54:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-4b21e78f1a394c3fa8ab2d462de44b9d.md.
 Wrote the fixture, dispatch, transient property, and 62-function coverage tests first; running them before implementation to establish the missing-API failure.
+The initial Go test failed on undefined DragLaw and constructors as expected. Implemented 18 variants, direct dispatch, solver delegation, and the three transient methods; preserved explicit product rounding before sums.
