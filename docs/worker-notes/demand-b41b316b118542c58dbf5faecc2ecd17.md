@@ -1,0 +1,4 @@
+Implement the Python binding thread tests, checked example, and user documentation.
+Keep edits within the task paths, plus this required progress note.
+Verify the example against the C documentation and replay concurrent calls against serial results.
+Run the configured Python checks and full project gate; leave git writes to the launcher.
