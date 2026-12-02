@@ -10,7 +10,7 @@ import ricemath_fluid_particles as fp
 
 
 def _plain(args: list[float], _suffix: str) -> list[object]:
-    return list(args)
+    return args.copy()
 
 
 def _law(args: list[float], _suffix: str) -> list[object]:
