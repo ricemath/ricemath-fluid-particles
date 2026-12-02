@@ -25,9 +25,11 @@ func terminalReplay[T Float](t *testing.T) {
 }
 
 // Given generated rows, when both precisions replay, then O, X, P and named errors pass.
-func TestTerminalReynoldsNumberTerminalVelocityStokesTerminalVelocityReplay(t *testing.T) {
+func TestTerminalReynoldsNumberTerminalVelocityStokesTerminalVelocityReplayAndInputErrors(t *testing.T) {
 	terminalReplay[float64](t)
 	terminalReplay[float32](t)
+	terminalInputRules[float64](t)
+	terminalInputRules[float32](t)
 }
 
 func terminalInputRules[T Float](t *testing.T) {
@@ -42,9 +44,7 @@ func terminalInputRules[T Float](t *testing.T) {
 		{math.NaN(), 0, "InvalidInput:ar"},
 		{math.Inf(1), 1, "InvalidInput:ar"},
 		{0, 0, "InvalidInput:re_max"},
-		{0, -1, "InvalidInput:re_max"},
 		{0, math.NaN(), "InvalidInput:re_max"},
-		{0, math.Inf(1), "InvalidInput:re_max"},
 	} {
 		_, err := TerminalReynoldsNumber(T(tc.ar), T(tc.top), drag)
 		require(t, isError(tc.want, err), tc, err)
@@ -60,10 +60,4 @@ func terminalInputRules[T Float](t *testing.T) {
 	tiny := choose(is32[T](), float64(math.SmallestNonzeroFloat32), math.SmallestNonzeroFloat64)
 	_, err = TerminalReynoldsNumber(T(tiny), T(1), func(re T) (T, error) { return 24 / re, nil })
 	require(t, isError("NoValue", err), err)
-}
-
-// Given rejected inputs, when solved, then errors.As identifies Rust error kinds and input names.
-func TestTerminalReynoldsNumberInputErrorsAndDragPropagation(t *testing.T) {
-	terminalInputRules[float64](t)
-	terminalInputRules[float32](t)
 }

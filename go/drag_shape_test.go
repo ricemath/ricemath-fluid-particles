@@ -63,7 +63,7 @@ func shapeExtraReplay[T Float](t *testing.T, name string) {
 			require(t, math.Abs(num(f[xAt])-o) <= 1e-5*math.Abs(o), f)
 		}
 	}
-	require(t, float64(count) == choose(name == "fluid_sphere", 74.0, 129.0), name, count)
+	require(t, count == map[string]int{"fluid_sphere": 74, "drag_more_shape": 129}[name], name, count)
 	t.Logf("%s f32=%v: %d rows", name, is32[T](), count)
 }
 
