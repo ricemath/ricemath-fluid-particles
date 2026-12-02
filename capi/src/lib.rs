@@ -349,4 +349,155 @@ mod tests {
         assert_eq!(code, RM_FLUIDPARTICLES_PANIC);
         assert_eq!(out.to_bits(), 19.0_f64.to_bits());
     }
+    // Given the C detail type, when laid out, then every ABI offset is fixed.
+    #[test]
+    fn detail_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmFluidparticlesErrorDetail>(), 208);
+        assert_eq!([
+            offset_of!(RmFluidparticlesErrorDetail, code), offset_of!(RmFluidparticlesErrorDetail, set),
+            offset_of!(RmFluidparticlesErrorDetail, expected), offset_of!(RmFluidparticlesErrorDetail, found),
+            offset_of!(RmFluidparticlesErrorDetail, index), offset_of!(RmFluidparticlesErrorDetail, expected_value),
+            offset_of!(RmFluidparticlesErrorDetail, found_value), offset_of!(RmFluidparticlesErrorDetail, field),
+            offset_of!(RmFluidparticlesErrorDetail, reason),
+        ], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_FLUIDPARTICLES_DETAIL_EXPECTED, RM_FLUIDPARTICLES_DETAIL_FOUND,
+            RM_FLUIDPARTICLES_DETAIL_INDEX, RM_FLUIDPARTICLES_DETAIL_EXPECTED_VALUE,
+            RM_FLUIDPARTICLES_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+
+    fn dirty_detail() -> RmFluidparticlesErrorDetail {
+        RmFluidparticlesErrorDetail { code: -1, set: 31, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+    }
+
+    fn check_text(bytes: &[c_char], text: &str) {
+        assert!(bytes.iter().take(text.len()).copied().map(|b| u8::from_ne_bytes(b.to_ne_bytes())).eq(text.bytes()));
+        assert!(bytes.iter().skip(text.len()).all(|b| *b == 0));
+        assert!(text.len() < bytes.len());
+    }
+
+    fn check_detail(detail: &RmFluidparticlesErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(detail.code, code);
+        assert_eq!((detail.set, detail.expected, detail.found, detail.index), (0, 0, 0, 0));
+        assert_eq!((detail.expected_value.to_bits(), detail.found_value.to_bits()), (0, 0));
+        check_text(&detail.field, field);
+        check_text(&detail.reason, reason);
+    }
+
+    macro_rules! error_details {
+        ($test:ident, $ty:ty, $stokes:ident, $ganser:ident, $ar:ident) => {
+            // Given dirty details, when calls fail or succeed, then codes, outputs and details agree.
+            #[test]
+            fn $test() {
+                let mut out: $ty = -17.0;
+                let mut detail = dirty_detail();
+                for (re, code, reason) in [(2.0, 258, "above the upper end of the stated range of the correlation"),
+                    (0.0, 257, "must be greater than 0")] {
+                    detail = dirty_detail();
+                    // SAFETY: both pointers refer to separate, aligned, exclusive live storage.
+                    assert_eq!(unsafe { $stokes(re, &raw mut out, &raw mut detail) }, code);
+                    check_detail(&detail, code, "re", reason);
+                    // SAFETY: out is valid and a null detail is accepted.
+                    assert_eq!(unsafe { $stokes(re, &raw mut out, core::ptr::null_mut()) }, code);
+                    assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
+                }
+                // SAFETY: both pointers refer to separate, aligned, exclusive live storage.
+                assert_eq!(unsafe { $stokes(0.5, &raw mut out, &raw mut detail) }, 0);
+                check_detail(&detail, 0, "", "");
+                assert_eq!(out.to_bits(), { let value: $ty = 48.0; value.to_bits() });
+                out = -17.0;
+                detail = dirty_detail();
+                // SAFETY: both pointers refer to separate, aligned, exclusive live storage.
+                assert_eq!(unsafe { $ganser(1.0, 1.5, &raw mut out, &raw mut detail) }, 513);
+                check_detail(&detail, 513, "sphericity", "must be finite, greater than 0 and at most 1");
+                // SAFETY: out is valid and a null detail is accepted.
+                assert_eq!(unsafe { $ganser(1.0, 1.5, &raw mut out, core::ptr::null_mut()) }, 513);
+                detail = dirty_detail();
+                // SAFETY: both pointers refer to separate, aligned, exclusive live storage.
+                assert_eq!(unsafe { $ar(0.001, 2650.0, 1000.0, 0.0, 9.8, &raw mut out, &raw mut detail) }, 1025);
+                check_detail(&detail, 1025, "mu", "must be greater than 0");
+                // SAFETY: out is valid and a null detail is accepted.
+                assert_eq!(unsafe { $ar(0.001, 2650.0, 1000.0, 0.0, 9.8, &raw mut out, core::ptr::null_mut()) }, 1025);
+                detail = dirty_detail();
+                // SAFETY: detail is writable and null out is accepted as an error.
+                assert_eq!(unsafe { $ar(0.001, 2650.0, 1000.0, 0.0, 9.8, core::ptr::null_mut(), &raw mut detail) }, 1541);
+                check_detail(&detail, 1541, "out", "the pointer is null");
+                // SAFETY: null pointers are accepted and checked before writing.
+                assert_eq!(unsafe { $ar(0.001, 2650.0, 1000.0, 0.0, 9.8, core::ptr::null_mut(), core::ptr::null_mut()) }, 1541);
+                assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
+            }
+        };
+    }
+    error_details!(details_f64, f64, rm_fluidparticles_stokes_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient, rm_fluidparticles_archimedes_number);
+    error_details!(details_f32, f32, rm_fluidparticles_stokes_drag_coefficient_f32, rm_fluidparticles_ganser_drag_coefficient_f32, rm_fluidparticles_archimedes_number_f32);
+
+    // Given core-only names or nameless faults, when converted, then their text survives.
+    #[test]
+    fn core_fault_details() {
+        let reason = "the terminal Reynolds number is above the range of the drag law";
+        let fault = fault_of(&Error::OutOfRange { name: "ar", reason },
+            &["law", "sphericity", "diameter", "rho_particle", "rho_fluid", "mu", "g", "out"]);
+        check_detail(&fault.detail(), 2, "ar", reason);
+        let reason = "the result is not a finite value of the type";
+        check_detail(&fault_of(&Error::NoValue { reason }, &["re", "out"]).detail(), 3, "", reason);
+        check_detail(&fault_of(&Error::NoConvergence { reason }, &[]).detail(), 4, "", reason);
+    }
+
+    // Given boundary-length UTF-8, when copied, then whole characters and zero tails remain.
+    #[test]
+    fn detail_text_boundaries() {
+        for (text, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            let detail = Fault { code: 1, field: text, reason: text }.detail();
+            check_detail(&detail, 1, expected, text);
+            let mut bytes = [0_u8; 32];
+            for (slot, byte) in bytes.iter_mut().zip(detail.field) { *slot = u8::from_ne_bytes(byte.to_ne_bytes()); }
+            assert!(core::str::from_utf8(&bytes).is_ok());
+        }
+        let text = "é".repeat(64);
+        let mut bytes = [0; 128];
+        copy_text(&mut bytes, &text);
+        check_text(&bytes, &"é".repeat(63));
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn concurrent_details() {
+        std::thread::scope(|scope| {
+            for which in 0..4 {
+                scope.spawn(move || {
+                    details_f64();
+                    details_f32();
+                    let mut out = -17.0;
+                    let mut detail = dirty_detail();
+                    let (code, field) = match which {
+                        0 => {
+                            // SAFETY: out and detail are separate, aligned, exclusive storage.
+                            (unsafe { rm_fluidparticles_stokes_drag_coefficient(2.0, &raw mut out, &raw mut detail) }, "re")
+                        }
+                        1 => {
+                            // SAFETY: out and detail are separate, aligned, exclusive storage.
+                            (unsafe { rm_fluidparticles_ganser_drag_coefficient(1.0, 1.5, &raw mut out, &raw mut detail) }, "sphericity")
+                        }
+                        2 => {
+                            // SAFETY: out and detail are separate, aligned, exclusive storage.
+                            (unsafe { rm_fluidparticles_archimedes_number(1.0, 2.0, 1.0, 0.0, 9.8, &raw mut out, &raw mut detail) }, "mu")
+                        }
+                        _ => {
+                            // SAFETY: detail is writable and null out is accepted as an error.
+                            (unsafe { rm_fluidparticles_archimedes_number(1.0, 2.0, 1.0, 1.0, 9.8, core::ptr::null_mut(), &raw mut detail) }, "out")
+                        }
+                    };
+                    assert_eq!(detail.code, code);
+                    check_text(&detail.field, field);
+                });
+            }
+        });
+    }
+
 }
