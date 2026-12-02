@@ -1,4 +1,4 @@
-# gen_settling_numbers.py v1; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01; precision 60 digits
+# gen_settling_numbers.py v2; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01; precision 60 digits
 # |y-o| <= k eps |o|; k = power of 2 >= 4x numpy mirror error in eps, >= 16
 # X: numpy float64 definitions; |x-o| <= 1e-6 |o|; target-rounded inputs
 # function	a1	a2	a3	a4	a5	error	o	k	x
