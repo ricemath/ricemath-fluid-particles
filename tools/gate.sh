@@ -150,5 +150,4 @@ if python3 -c 'import pytest' 2>/dev/null; then
 else
   echo "SKIPPED: pytest is not installed; Python package tests"
 fi
-
 printf '\nGATE GREEN\n'
