@@ -211,3 +211,13 @@ a callback, both precisions and caller-owned error details. The gate compiles it
 with the static and shared libraries and compares both outputs with this block.
 
 <!-- expected output of capi/examples/example.c -->
+```text
+Stokes Cd: 48
+Archimedes number: 16.1865
+Settling velocity: 0.00796963582293183 m/s
+Stokes terminal velocity: 0.0089925 m/s
+Callback terminal velocity: 0.00796963582293183 m/s
+Ergun pressure gradient: 10078.125 Pa/m
+Settling velocity f32: 0.00796964 m/s
+Stokes at Re=2: status=258 kind=2 name=out_of_range position=0 field=re reason=above the upper end of the stated range of the correlation
+```
