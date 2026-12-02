@@ -6,21 +6,50 @@ import (
 	"testing"
 )
 
-func replayGroup[T Float](t *testing.T, names []string, functions []func(T) (T, error), counts []int) {
-	for i, f := range functions {
-		r := replay1(t, names[i]+"_drag_coefficient", f)
-		wantErrors := 6
-		if is32[T]() {
-			wantErrors++
-		}
-		require(t, r.rows == counts[i] && r.errorRows == wantErrors, "counts", r)
+type dragCase[T Float] struct {
+	name         string
+	f            func(T) (T, error)
+	top          float64
+	rows, errors int
+}
+
+func dragCases[T Float]() []dragCase[T] {
+	return []dragCase[T]{
+		{"stokes", StokesDragCoefficient[T], 1, 16, 6},
+		{"oseen", OseenDragCoefficient[T], 5, 18, 6},
+		{"schiller_naumann", SchillerNaumannDragCoefficient[T], 1000, 25, 6},
+		{"clift_gauvin", CliftGauvinDragCoefficient[T], 3e5, 35, 6},
+		{"haider_levenspiel", HaiderLevenspielDragCoefficient[T], 2.6e5, 34, 6},
+		{"morrison", MorrisonDragCoefficient[T], 1e6, 37, 6},
+		{"almedeij", AlmedeijDragCoefficient[T], 1e6, 21, 5},
+		{"ceylan", CeylanDragCoefficient[T], 1e6, 15, 6},
 	}
 }
 
-func basicReplay[T Float](t *testing.T) {
-	replayGroup(t, []string{"stokes", "oseen", "schiller_naumann"}, []func(T) (T, error){StokesDragCoefficient[T], OseenDragCoefficient[T], SchillerNaumannDragCoefficient[T]}, []int{16, 18, 25})
+func dragReplay[T Float](t *testing.T) {
+	for i, c := range dragCases[T]() {
+		name := c.name + "_drag_coefficient"
+		var r report
+		if i < 6 {
+			r = replay1(t, name, c.f)
+			if is32[T]() {
+				c.errors++
+			}
+		} else {
+			r = replayTable(t, moreData[T](t), name, func(_ string, a []T) (T, error) { return c.f(a[0]) })
+		}
+		require(t, r.rows == c.rows && r.errorRows == c.errors, "counts", r)
+		top := fromF64[T](c.top)
+		must(t, c.f, top)
+		_, err := c.f(top * (1 + 4*epsilon[T]()))
+		require(t, isError("OutOfRange:re", err), err)
+		for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+			_, err = c.f(T(bad))
+			require(t, isError("InvalidInput:re", err), err)
+		}
+	}
 }
-func TestBasicReplay(t *testing.T) { basicReplay[float64](t); basicReplay[float32](t) }
+func TestDragReplay(t *testing.T) { dragReplay[float64](t); dragReplay[float32](t) }
 func must[T Float](t *testing.T, f func(T) (T, error), re T) T {
 	t.Helper()
 	y, err := f(re)
