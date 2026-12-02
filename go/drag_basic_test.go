@@ -38,7 +38,7 @@ func TestStokesDragCoefficientOrderAndLimits(t *testing.T) {
 		}
 	}
 	n, s := must(t, SchillerNaumannDragCoefficient[float64], 1e-12), must(t, StokesDragCoefficient[float64], 1e-12)
-	if !close(n, s, 1e-8/eps[float64]()) {
+	if !closeTo(n, s, 1e-8/eps[float64]()) {
 		t.Fatal("Stokes limit")
 	}
 	cd := must(t, SchillerNaumannDragCoefficient[float64], 1000)
@@ -48,5 +48,19 @@ func TestStokesDragCoefficientOrderAndLimits(t *testing.T) {
 	falls(t, SchillerNaumannDragCoefficient[float64], []float64{1e-3, 0.1, 1, 10, 100, 1000})
 	for _, re := range []float32{1e-6, 0.01, 0.9, 3, 77, 999} {
 		agree(t, SchillerNaumannDragCoefficient[float32], SchillerNaumannDragCoefficient[float64], re, 16*eps[float32]())
+	}
+}
+
+func TestReplayFloatHelpers(t *testing.T) {
+	for _, v := range []float64{math.NaN(), math.Inf(1), -1, 0, 1} {
+		if (checkOpenUnit("v", v) == nil) != (v > 0 && v < 1) {
+			t.Fatal(v)
+		}
+	}
+	if abs(-2.5) != 2.5 || sqrt(float32(9)) != 3 || ln(1.0) != 0 || log10(100.0) != 2 || exp_m1(0.0) != 0 {
+		t.Fatal("math wrappers")
+	}
+	if fmin(math.NaN(), 1.0) != 1 || !isNaN(fmax(1.0, math.NaN())) {
+		t.Fatal("NaN selection")
 	}
 }
