@@ -72,7 +72,7 @@ func checkShape[T Float](re, p T, top, minimum float64) error {
 // HaiderLevenspielShapeDragCoefficient returns dimensionless Cd = (24/re)(1+A re^B)+C re/(re+D).
 // For p=sphericity, A=exp(2.3288-6.4581p+2.4486p^2), B=0.0964+0.5565p,
 // C=exp(4.905-13.8944p+18.4222p^2-10.2599p^3), D=exp(1.4681+12.2584p-20.7322p^2+15.8855p^3).
-// InvalidInputError: re or p outside (0,1]; OutOfRangeError: re > 2.6e5 or p < 0.026; NoValueError: nonfinite result.
+// InvalidInputError: invalid re/p (p must be in (0,1]); OutOfRangeError: re > 2.6e5 or p < 0.026; NoValueError: nonfinite result.
 func HaiderLevenspielShapeDragCoefficient[T Float](re, sphericity T) (T, error) {
 	if err := checkShape(re, sphericity, 2.6e5, 0.026); err != nil {
 		return 0, err
@@ -87,7 +87,7 @@ func HaiderLevenspielShapeDragCoefficient[T Float](re, sphericity T) (T, error) 
 
 // GanserDragCoefficient returns dimensionless Cd = k2 [(24/r)(1+0.1118 r^0.6567)+0.4305 r/(r+3305)],
 // r=re k1 k2, k1=3 sqrt(p)/(sqrt(p)+2), k2=10^(1.8148 (-log10(p))^0.5743).
-// InvalidInputError: re or p outside (0,1]; OutOfRangeError: re > 1e5 or p < 0.1; NoValueError: nonfinite result.
+// InvalidInputError: invalid re/p (p must be in (0,1]); OutOfRangeError: re > 1e5 or p < 0.1; NoValueError: nonfinite result.
 func GanserDragCoefficient[T Float](re, sphericity T) (T, error) {
 	if err := checkShape(re, sphericity, 1e5, 0.1); err != nil {
 		return 0, err
@@ -101,7 +101,7 @@ func GanserDragCoefficient[T Float](re, sphericity T) (T, error) {
 
 // HolzerSommerfeldDragCoefficient returns dimensionless Cd = 8/(re sqrt(pc))+16/(re sqrt(p))
 // +3/(sqrt(re) p^0.75)+0.42 10^(0.4 (-log10(p))^0.2)/pc, p=sphericity, pc=crosswiseSphericity.
-// InvalidInputError: re or sphericities outside (0,1]; OutOfRangeError: re > 3e5; NoValueError: nonfinite result.
+// InvalidInputError: invalid re/sphericities (in (0,1]); OutOfRangeError: re > 3e5; NoValueError: nonfinite result.
 func HolzerSommerfeldDragCoefficient[T Float](re, sphericity, crosswiseSphericity T) (T, error) {
 	if err := checkReynolds(re, 3e5); err != nil {
 		return 0, err
