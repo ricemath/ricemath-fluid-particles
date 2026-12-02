@@ -16,8 +16,7 @@ func bedReplay[T Float](t *testing.T) {
 	t.Helper()
 	total := 0
 	for i, f := range bedFunctions[T]() {
-		r := replay1[T](t, f.name, f.call)
-		t.Logf("%s float32=%t: rows=%d errors=%d X=%d P=%d worst=%g eps", f.name, is32[T](), r.rows, r.errorRows, r.xRows, r.monoSteps, r.worst)
+		r := replayNumber(t, replayData[T](t, f.name), f)
 		require(t, r.rows == []int{169, 169, 168, 169}[i] && r.errorRows == []int{19, 124, 79, 19}[i], f.name, r)
 		total += r.rows
 	}
