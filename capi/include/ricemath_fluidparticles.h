@@ -5,19 +5,15 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 is success; otherwise kind = code & 255, plus
- * 256 * (position + 1) for the named argument (positions start at zero).
- * Kinds: 0 ok, 1 invalid_input, 2 out_of_range, 3 no_value,
- * 4 no_convergence, 5 null_pointer, 6 panic, 7 unknown_error.
- * SI units: m, kg/m^3, Pa s, m/s^2, m/s, s, Pa/m; other quantities dimensionless.
- * Status 0 writes *out; any other status leaves *out unchanged.
- * Null out or drag: kind 5 with the pointer's argument position.
- * Null detail is allowed and is never a null pointer error.
- * Non-null pointers must be aligned, writable and exclusive, without overlap.
- * The library keeps no state; use one detail struct for each call in progress.
- * The drag callback runs on the calling thread and must not unwind.
- * Returned strings are static and must not be freed or modified.
- */
+/* Status: 0 success; otherwise kind = code & 255, plus 256 * (position + 1)
+ * for the named argument (zero-based). Kinds: 0 ok, 1 invalid_input, 2 out_of_range,
+ * 3 no_value, 4 no_convergence, 5 null_pointer, 6 panic, 7 unknown_error.
+ * SI: m, kg/m^3, Pa s, m/s^2, m/s, s, Pa/m; other quantities dimensionless.
+ * Status 0 writes *out; other statuses leave *out unchanged. Null out/drag: kind 5
+ * with the pointer position. Null detail is allowed, never a null pointer error.
+ * Non-null output/detail pointers must be aligned, writable, exclusive, nonoverlapping.
+ * No library state; one detail struct per call in progress. Drag callbacks run on
+ * the calling thread and must not unwind. Returned strings are static: do not free/modify. */
 #define RM_FLUIDPARTICLES_OK 0 /* Success. */
 #define RM_FLUIDPARTICLES_INVALID_INPUT 1 /* An input is invalid (`Error::InvalidInput`). */
 #define RM_FLUIDPARTICLES_OUT_OF_RANGE 2 /* An input exceeds the correlation range (`Error::OutOfRange`). */
@@ -43,22 +39,12 @@ extern "C" {
 #define RM_FLUIDPARTICLES_DETAIL_INDEX 4 /* The index is valid. */
 #define RM_FLUIDPARTICLES_DETAIL_EXPECTED_VALUE 8 /* The expected value is valid. */
 #define RM_FLUIDPARTICLES_DETAIL_FOUND_VALUE 16 /* The found value is valid. */
-typedef struct {
-    int32_t code;
-    uint32_t set;
-    uint64_t expected;
-    uint64_t found;
-    uint64_t index;
-    double expected_value;
-    double found_value;
-    char field[32];
-    char reason[128];
-} rm_fluidparticles_error_detail;
+typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_fluidparticles_error_detail;
 typedef double (*rm_fluidparticles_drag_fn)(double re, void *ctx);
 typedef float (*rm_fluidparticles_drag_fn_f32)(float re, void *ctx);
 int32_t rm_fluidparticles_error_kind(int32_t code);
-const char * rm_fluidparticles_error_kind_name(int32_t code);
-const char * rm_fluidparticles_version(void);
+const char *rm_fluidparticles_error_kind_name(int32_t code);
+const char *rm_fluidparticles_version(void);
 /* Computes the dimensionless particle Reynolds number. */
 int32_t rm_fluidparticles_particle_reynolds_number(double velocity, double diameter, double rho_fluid, double mu, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_particle_reynolds_number_f32(float velocity, float diameter, float rho_fluid, float mu, float *out, rm_fluidparticles_error_detail *detail);
