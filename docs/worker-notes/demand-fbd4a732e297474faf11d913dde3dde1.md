@@ -12,3 +12,5 @@ Focused golangci-lint passes with zero issues. Reviewed all callback lifetimes a
 CGO_ENABLED=0 build passes. Full gate passed default Rust tests and fixture validation, and is now checking no_std and the remaining language bindings.
 Gate has passed Rust, no_std, C, WebAssembly and existing Python checks; Go formatting and builds pass, and the gate is now running Go lint, race tests and cross builds.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in /tmp; this is an environment-only fix.
+Rerun again reached Go lint after all earlier checks passed. Source is final at 795 package lines; benchmark numbers and equal-bit counts are documented.
+Gate Go lint reports zero issues; all pure Go and cgo race tests and four benchmarks passed. Waiting for five cross-target builds.
