@@ -21,7 +21,9 @@
 //! square `mu^2` are never formed, so a small diameter or a small viscosity in `f32` does not
 //! underflow or overflow before the result does.
 
-use crate::error::{Error, check_finite, check_open_unit, check_positive, value};
+use crate::error::{
+    Error, check_finite, check_non_negative, check_open_unit, check_positive, value,
+};
 use crate::float::Float;
 
 /// The particle Reynolds number `rho_fluid |velocity| diameter / mu`.
@@ -155,6 +157,156 @@ pub fn archimedes_number<T: Float>(
     let drho = (rho_particle - rho_fluid).abs();
     let q = diameter / mu;
     value(g * diameter * rho_fluid * drho * q * q)
+}
+
+/// Ferguson–Church viscous coefficient.
+pub const FERGUSON_CHURCH_C1: f64 = 18.0;
+/// Ferguson–Church inertial coefficient for smooth particles.
+pub const FERGUSON_CHURCH_C2_SMOOTH: f64 = 0.4;
+/// Ferguson–Church inertial coefficient for natural particles.
+pub const FERGUSON_CHURCH_C2_NATURAL: f64 = 1.0;
+/// Ferguson–Church inertial coefficient for angular particles.
+pub const FERGUSON_CHURCH_C2_ANGULAR: f64 = 1.2;
+
+/// Dimensionless diameter `d (g rho_f |rho_p-rho_f| / mu^2)^(1/3)`.
+/// # Usage
+/// All inputs are finite and positive in consistent units; equal densities give zero.
+/// # Errors
+/// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
+/// # Examples
+/// `dimensionless_diameter(1e-3_f64, 2650.0, 1000.0, 1e-3, 9.81)` returns a positive number.
+/// # See also
+/// [`archimedes_number`], [`dimensionless_velocity`].
+pub fn dimensionless_diameter<T: Float>(
+    diameter: T,
+    rho_particle: T,
+    rho_fluid: T,
+    mu: T,
+    g: T,
+) -> Result<T, Error> {
+    check_positive("diameter", diameter)?;
+    check_positive("rho_particle", rho_particle)?;
+    check_positive("rho_fluid", rho_fluid)?;
+    check_positive("mu", mu)?;
+    check_positive("g", g)?;
+    let d = diameter;
+    let drho = (rho_particle - rho_fluid).abs();
+    value(scaled(&[d, d, d, g, rho_fluid, drho], &[mu, mu], 3))
+}
+
+/// Dimensionless velocity `|v| (rho_f^2 / (g mu |rho_p-rho_f|))^(1/3)`.
+/// # Usage
+/// Velocity is finite and signed; densities, viscosity and gravity are finite and positive.
+/// Use consistent units. Binary scaling precedes `powf(1/3)`; direction is ignored.
+/// # Errors
+/// Invalid inputs give [`Error::InvalidInput`] with their argument name;
+/// equal densities or an unrepresentable result give [`Error::NoValue`].
+/// # Examples
+/// `dimensionless_velocity(-0.1_f64, 2650.0, 1000.0, 1e-3, 9.81)` returns a positive number.
+/// # See also
+/// [`dimensionless_diameter`], [`ferguson_church_dimensionless_velocity`].
+pub fn dimensionless_velocity<T: Float>(
+    velocity: T,
+    rho_particle: T,
+    rho_fluid: T,
+    mu: T,
+    g: T,
+) -> Result<T, Error> {
+    check_finite("velocity", velocity)?;
+    check_positive("rho_particle", rho_particle)?;
+    check_positive("rho_fluid", rho_fluid)?;
+    check_positive("mu", mu)?;
+    check_positive("g", g)?;
+    let drho = (rho_particle - rho_fluid).abs();
+    if drho == T::ZERO {
+        return Err(Error::NoValue {
+            reason: "equal densities do not define dimensionless velocity",
+        });
+    }
+    let v = velocity.abs();
+    value(scaled(&[v, v, v, rho_fluid, rho_fluid], &[g, mu, drho], 3))
+}
+
+/// Stokes number `rho_p d^2 |v| / (18 mu length)`.
+/// # Usage
+/// Velocity is finite and signed; diameter, particle density, dynamic viscosity and
+/// characteristic length are finite and positive, in consistent units.
+/// # Errors
+/// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
+/// # Examples
+/// `stokes_number(0.1_f64, 1e-3, 2650.0, 1e-3, 0.01)` returns a positive number.
+/// # See also
+/// [`particle_reynolds_number`], [`dimensionless_velocity`].
+pub fn stokes_number<T: Float>(
+    velocity: T,
+    diameter: T,
+    rho_particle: T,
+    mu: T,
+    length: T,
+) -> Result<T, Error> {
+    check_finite("velocity", velocity)?;
+    check_positive("diameter", diameter)?;
+    check_positive("rho_particle", rho_particle)?;
+    check_positive("mu", mu)?;
+    check_positive("length", length)?;
+    value(scaled(
+        &[rho_particle, diameter, diameter, velocity.abs()],
+        &[T::from_f64(18.0), mu, length],
+        1,
+    ))
+}
+
+/// Ferguson–Church settling law `d*^2 / (c1 + sqrt(0.75 c2 d*^3))`.
+/// # Usage
+/// Dimensionless diameter is finite and nonnegative; `c1` and `c2` are finite and positive.
+/// # Errors
+/// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
+/// # Examples
+/// `ferguson_church_dimensionless_velocity(1.0_f64, 18.0, 1.0)` returns a positive number.
+/// # See also
+/// [`dimensionless_diameter`], [`dimensionless_velocity`], [`FERGUSON_CHURCH_C1`].
+pub fn ferguson_church_dimensionless_velocity<T: Float>(
+    d_star: T,
+    c1: T,
+    c2: T,
+) -> Result<T, Error> {
+    check_non_negative("d_star", d_star)?;
+    check_positive("c1", c1)?;
+    check_positive("c2", c2)?;
+    if d_star == T::ZERO {
+        return value(T::ZERO);
+    }
+    let viscous = scaled(&[d_star, d_star], &[c1], 1);
+    let inertial = scaled(&[d_star], &[T::from_f64(0.75), c2], 2);
+    if !viscous.is_finite() || !inertial.is_finite() {
+        let resistance =
+            scaled(&[c1], &[d_star, d_star], 1) + scaled(&[T::from_f64(0.75), c2], &[d_star], 2);
+        return value(T::ONE / resistance);
+    }
+    let small = viscous.min(inertial);
+    value(small / (T::ONE + small / viscous.max(inertial)))
+}
+
+// Binary exponents keep products and roots representable; f64 also preserves f32 subnormals.
+fn scaled<T: Float>(numerator: &[T], denominator: &[T], degree: i32) -> T {
+    let (mut mantissa, mut exponent) = (1.0, 0_i32);
+    for (factors, sign) in [(numerator, 1), (denominator, -1)] {
+        for &factor in factors {
+            if factor == T::ZERO {
+                return T::ZERO;
+            }
+            let (part, power) = libm::frexp(factor.to_f64());
+            mantissa = if sign == 1 {
+                mantissa * part
+            } else {
+                mantissa / part
+            };
+            exponent += sign * power;
+        }
+    }
+    mantissa = libm::scalbn(mantissa, exponent.rem_euclid(degree));
+    let root = Float::powf(mantissa, 1.0 / f64::from(degree));
+    T::from_f64(libm::scalbn(root, exponent.div_euclid(degree)))
 }
 
 #[cfg(test)]
