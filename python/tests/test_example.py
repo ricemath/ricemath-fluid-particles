@@ -34,8 +34,11 @@ def test_example_matches_python_and_c_documents() -> None:
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = expected_output(document, "python/examples/example.py")
     completed = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
-        check=True, capture_output=True, text=True, timeout=10,
+        args=[sys.executable, str(ROOT / "python/examples/example.py")],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=10,
     )
     assert completed.stdout == expected
     assert not completed.stderr

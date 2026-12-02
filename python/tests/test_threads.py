@@ -18,15 +18,19 @@ def outcome(row: list[str]) -> tuple[object, ...]:
     if suffix:
         function = getattr(fp, row[2] + suffix)
     args = [
-        struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0]
-        for bits in row[4].split(",")
+        struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0] for bits in row[4].split(",")
     ]
     try:
         value = function(*decoder(args, suffix))
     except fp.FluidParticlesError as error:
         return (
-            type(error), error.status, error.name, error.kind,
-            error.status_name, error.position, error.reason,
+            type(error),
+            error.status,
+            error.name,
+            error.kind,
+            error.status_name,
+            error.position,
+            error.reason,
         )
     return (struct.pack("<d", value),)
 
@@ -60,7 +64,12 @@ def test_status_decodes_on_another_thread_without_detail() -> None:
         def decode_after_other_failure() -> tuple[int, int]:
             out = ct.c_double()
             other = LIB.rm_fluidparticles_particle_reynolds_number(
-                1.0, 0.0, 1000.0, 0.001, ct.byref(out), None,
+                1.0,
+                0.0,
+                1000.0,
+                0.001,
+                ct.byref(out),
+                None,
             )
             assert (LIB.rm_fluidparticles_error_kind(other), (other >> 8) - 1) == (1, 1)
             barrier.wait()
