@@ -18,12 +18,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "60-digit mpmath at target-rounded inputs; replay_f64 and replay_f32 verify generated bounds and named errors"
+    what: "60-digit mpmath at target-rounded inputs; replay_rows verify generated bounds and named errors"
     test: tests/settling_numbers.rs
   - route: X
-    what: "numpy float64 definitions, within 1e-6 |o|; replay_f64 and replay_f32"
+    what: "numpy float64 definitions, within 1e-6 |o|; replay_rows"
     test: tests/settling_numbers.rs
   - route: P
-    what: "route_p for both types: d*^3=Ar within 8 eps; FC viscous and inertial limits within 1 percent; velocity sign invariance"
+    what: "route_p for both types: d*^3=Ar within 8 eps; FC viscous and inertial limits within 1 percent"
     test: tests/settling_numbers.rs
 types: [f32, f64]

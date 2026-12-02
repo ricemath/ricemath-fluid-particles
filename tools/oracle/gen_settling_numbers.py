@@ -30,17 +30,10 @@ def formula(index: int, a: list, power: object, root: object) -> object:
 
 
 def scaled(dt: type, numerator: list, denominator: list, degree: int) -> np.floating:
-    """Binary-scaled float mirror; no call to the Rust implementation."""
-    mantissa, exponent = 1.0, 0
-    for factors, sign in ((numerator, 1), (denominator, -1)):
-        for factor in factors:
-            if factor == 0:
-                return dt(0)
-            part, power = np.frexp(np.float64(factor))
-            mantissa = mantissa * part if sign == 1 else mantissa / part
-            exponent += sign * int(power)
-    return dt(np.ldexp(np.ldexp(mantissa, exponent % degree) ** (1 / degree),
-                       exponent // degree))
+    """Float64 product/root mirror, rounded to the target type; no Rust calls."""
+    ratio = np.prod(np.asarray(numerator, dtype=np.float64)) / np.prod(
+        np.asarray(denominator, dtype=np.float64))
+    return dt(ratio ** (1 / degree))
 
 
 def mirror(index: int, dt: type, a: list) -> np.floating:

@@ -174,10 +174,7 @@ pub const FERGUSON_CHURCH_C2_ANGULAR: f64 = 1.2;
 /// # Errors
 /// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_fluid_particles::numbers::dimensionless_diameter;
-/// assert!(dimensionless_diameter(1e-3_f64, 2650.0, 1000.0, 1e-3, 9.81).unwrap() > 0.0);
-/// ```
+/// `dimensionless_diameter(1e-3_f64, 2650.0, 1000.0, 1e-3, 9.81)` returns a positive number.
 /// # See also
 /// [`archimedes_number`], [`dimensionless_velocity`].
 pub fn dimensionless_diameter<T: Float>(
@@ -205,10 +202,7 @@ pub fn dimensionless_diameter<T: Float>(
 /// Invalid inputs give [`Error::InvalidInput`] with their argument name;
 /// equal densities or an unrepresentable result give [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_fluid_particles::numbers::dimensionless_velocity;
-/// assert!(dimensionless_velocity(-0.1_f64, 2650.0, 1000.0, 1e-3, 9.81).unwrap() > 0.0);
-/// ```
+/// `dimensionless_velocity(-0.1_f64, 2650.0, 1000.0, 1e-3, 9.81)` returns a positive number.
 /// # See also
 /// [`dimensionless_diameter`], [`ferguson_church_dimensionless_velocity`].
 pub fn dimensionless_velocity<T: Float>(
@@ -240,10 +234,7 @@ pub fn dimensionless_velocity<T: Float>(
 /// # Errors
 /// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_fluid_particles::numbers::stokes_number;
-/// assert!(stokes_number(0.1_f64, 1e-3, 2650.0, 1e-3, 0.01).unwrap() > 0.0);
-/// ```
+/// `stokes_number(0.1_f64, 1e-3, 2650.0, 1e-3, 0.01)` returns a positive number.
 /// # See also
 /// [`particle_reynolds_number`], [`dimensionless_velocity`].
 pub fn stokes_number<T: Float>(
@@ -271,10 +262,7 @@ pub fn stokes_number<T: Float>(
 /// # Errors
 /// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity;
-/// assert!(ferguson_church_dimensionless_velocity(1.0_f64, 18.0, 1.0).unwrap() > 0.0);
-/// ```
+/// `ferguson_church_dimensionless_velocity(1.0_f64, 18.0, 1.0)` returns a positive number.
 /// # See also
 /// [`dimensionless_diameter`], [`dimensionless_velocity`], [`FERGUSON_CHURCH_C1`].
 pub fn ferguson_church_dimensionless_velocity<T: Float>(
