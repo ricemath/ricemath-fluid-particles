@@ -457,15 +457,21 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn panic_preserves_output() {
-        let mut out = 19.0_f64;
-        // SAFETY: out is aligned, writable, and exclusive throughout the call.
-        let result = unsafe { scalar_result(&raw mut out, &["out"], || panic!("test panic")) };
-        let mut detail = dirty_detail();
-        // SAFETY: detail is aligned, writable and exclusive.
-        let code = unsafe { finish(result, &raw mut detail) };
-        assert_eq!(code, RM_FLUIDPARTICLES_PANIC);
-        check_detail(&detail, 6, "", "the library had an internal error");
-        assert_eq!(out.to_bits(), 19.0_f64.to_bits());
+        macro_rules! check_panic {
+            ($ty:ty) => {{
+                let mut out: $ty = 19.0;
+                // SAFETY: out is aligned, writable, and exclusive throughout the call.
+                let result = unsafe { scalar_result(&raw mut out, &["out"], || panic!("test panic")) };
+                let mut detail = dirty_detail();
+                // SAFETY: detail is aligned, writable and exclusive.
+                let code = unsafe { finish(result, &raw mut detail) };
+                assert_eq!(code, RM_FLUIDPARTICLES_PANIC);
+                check_detail(&detail, 6, "", "the library had an internal error");
+                assert_eq!(out.to_bits(), { let marker: $ty = 19.0; marker.to_bits() });
+            }};
+        }
+        check_panic!(f64);
+        check_panic!(f32);
     }
     // Given the C detail type, when laid out, then every ABI offset is fixed.
     #[test]
