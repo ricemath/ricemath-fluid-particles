@@ -47,15 +47,12 @@ fn replay<T: Float>(data: &str) {
         }
     }
 }
-// Given generated data, when both types run, then every O/X bound and named error holds.
+// Given generated data and valid inputs, when both types run, then O/X bounds,
+// named errors, Ar=d*^3 and both settling limits hold.
 #[test]
-fn replay_rows() {
+fn replay_rows_and_route_p() {
     replay::<f64>(include_str!("data/settling_numbers.tsv"));
     replay::<f32>(include_str!("data/settling_numbers_f32.tsv"));
-}
-// Given valid inputs, when the definitions run, then Ar=d*^3 and both settling limits hold.
-#[test]
-fn route_p() {
     macro_rules! properties {
         ($float:ty) => {{
             type T = $float;
