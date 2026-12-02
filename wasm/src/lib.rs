@@ -23,16 +23,11 @@ fn detail(code: i32) -> Detail {
         found_value: 0.0, field: [0; 32], reason: [0; 128] }
 }
 #[derive(Debug)]
-enum DispatchFault {
-    BadCall(&'static str),
-    C,
-}
+#[rustfmt::skip]
+enum DispatchFault { BadCall(&'static str), C }
+#[rustfmt::skip]
 fn law_code(value: f64) -> Result<i32, DispatchFault> {
-    (0..=11)
-        .find(|code| f64::from(*code).to_bits() == (value + 0.0).to_bits())
-        .ok_or(DispatchFault::BadCall(
-            "law must be a whole number from 0 to 11",
-        ))
+    (0..=11).find(|code| f64::from(*code).to_bits() == (value + 0.0).to_bits()).ok_or(DispatchFault::BadCall("law must be a whole number from 0 to 11"))
 }
 macro_rules! trampoline {
     ($name:ident, $ty:ty, $drag:ident) => {
@@ -107,7 +102,7 @@ macro_rules! dispatch {
                 $(s if s == stringify!($name).as_bytes() => invoke!($mode, $ty, $c, $callback, args, out, detail, ($($arg),+)),)+
                 _ => return Err(DispatchFault::BadCall("unknown function number")),
             };
-            if status == 0 { Ok(out.to_f64()) } else { { *error = detail; Err(DispatchFault::C) } }
+            if status == 0 { Ok(out.to_f64()) } else { *error = detail; Err(DispatchFault::C) }
         }
     };
 }
@@ -192,20 +187,15 @@ fn run<T: Float>(function: u32) -> i32 {
         }; d.code
     })
 }
-fn address<T>(ptr: *const T) -> u32 {
-    u32::try_from(ptr as usize).unwrap_or(0)
-}
+#[rustfmt::skip]
+fn address<T>(ptr: *const T) -> u32 { u32::try_from(ptr as usize).unwrap_or(0) }
+#[rustfmt::skip]
 fn status_name(status: i32) -> *const c_char {
-    if status == RM_FLUIDPARTICLES_WASM_BAD_CALL {
-        c"bad_call".as_ptr()
-    } else {
-        c::rm_fluidparticles_error_kind_name(status)
-    }
+    if status == RM_FLUIDPARTICLES_WASM_BAD_CALL { c"bad_call".as_ptr() } else { c::rm_fluidparticles_error_kind_name(status) }
 }
 macro_rules! exports {
     ($($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $body:expr;)+) => {$(
-        #[doc = $doc]
-        #[unsafe(no_mangle)]
+        #[doc = $doc] #[unsafe(no_mangle)]
         pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
     )+};
 }
@@ -226,13 +216,10 @@ exports! {
 #[rustfmt::skip]
 mod tests {
     use super::*;
-    fn text(bytes: &[c_char]) -> String {
-        bytes.iter().take_while(|b| **b != 0).map(|b| char::from(b.to_ne_bytes()[0])).collect()
-    }
+    fn text(bytes: &[c_char]) -> String { bytes.iter().take_while(|b| **b != 0).map(|b| char::from(b.to_ne_bytes()[0])).collect() }
     fn parity<T: Float>() {
         for (number, name) in FUNCTION_NAMES.iter().enumerate() {
-            let name = name.to_str().unwrap();
-            let mut checked = false;
+            let name = name.to_str().unwrap(); let mut checked = false;
             for line in include_str!("../../tests/fixtures/values.tsv").lines().filter(|l| !l.starts_with('#')) {
                 let fields: Vec<_> = line.split('\t').collect();
                 if fields.first() != Some(&name) || fields.get(7) != Some(&"-") { continue; }
@@ -247,8 +234,7 @@ mod tests {
                 let Ok(expected) = reference::<T>(number, &args) else { continue; };
                 let mut out = vec![-17.0];
                 call::<T>(number, &args, &mut out).unwrap();
-                assert_eq!(out.len(), 1);
-                assert_eq!(out.first().unwrap().to_bits(), expected.to_f64().to_bits(), "{name}");
+                assert_eq!(out.len(), 1); assert_eq!(out.first().unwrap().to_bits(), expected.to_f64().to_bits(), "{name}");
                 STATE.with(|state| state.borrow_mut().args = args);
                 assert_eq!(run::<T>(number), 0);
                 STATE.with(|state| { let s = state.borrow(); assert_eq!(s.detail, detail(0)); assert_eq!(s.out, out); });
@@ -257,8 +243,10 @@ mod tests {
             assert!(checked, "no valid input for {name}");
         }
     }
+    // Given fixture inputs, when all numbered calls run in both precisions, then their bits equal the core.
     #[test]
     fn all_functions_both_precisions() { parity::<f64>(); parity::<f32>(); }
+    // Given malformed calls or a C error, when run executes, then status, detail and empty results agree.
     #[test]
     fn errors_clear_results_and_success_clears_detail() {
         for (number, args) in [(3, vec![2.0]), (36, vec![]), (3, vec![]), (32, vec![1.5, 1.0, 1.0]), (32, vec![12.0, 1.0, 1.0]), (32, vec![f64::NAN, 1.0, 1.0]), (34, vec![-1.0, 1.0, 1.0, 1.0])] {
@@ -280,14 +268,13 @@ mod tests {
         assert_eq!(run::<f64>(3), 0);
         STATE.with(|s| assert_eq!(s.borrow().detail, detail(0)));
     }
+    // Given the ABI metadata, when queried, then function order, status names and version match C.
     #[test]
     fn names_status_and_version() {
-        let source = include_str!("../../capi/tests/replay.rs");
-        let table = source.split("dispatch! {").nth(1).unwrap().split('}').next().unwrap();
+        let source = include_str!("../../capi/tests/replay.rs"); let table = source.split("dispatch! {").nth(1).unwrap().split('}').next().unwrap();
         let names: Vec<_> = table.lines().filter_map(|line| line.split(',').next()?.split_whitespace().nth(1)).collect();
         assert_eq!(FUNCTION_NAMES.iter().map(|n| n.to_str().unwrap()).collect::<Vec<_>>(), names);
-        assert_eq!(rm_fluidparticles_wasm_function_count(), 36);
-        assert_eq!(rm_fluidparticles_wasm_function_name(36), 0);
+        assert_eq!(rm_fluidparticles_wasm_function_count(), 36); assert_eq!(rm_fluidparticles_wasm_function_name(36), 0);
         // SAFETY: status_name returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(status_name(100)) }, c"bad_call");
         // SAFETY: status_name returns a static NUL-terminated string.
