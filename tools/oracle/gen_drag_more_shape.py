@@ -2,14 +2,17 @@
 
 import argparse
 import datetime as dt
+from collections.abc import Callable
 from importlib import import_module
 from pathlib import Path
-from typing import Any
+from types import ModuleType
 
 # Loaded by name: the oracle environment holds these packages.
 mp = import_module("mpmath")
 np = import_module("numpy")
 scipy = import_module("scipy")
+Scalar = mp.mpf | np.float32 | np.float64
+FloatDtype = type[np.float32] | type[np.float64]
 
 SHAPES = [1.0, 0.9, 0.7, 0.5, 0.2]
 INVALID = ("NaN", "inf", "0", "-1")
@@ -25,7 +28,8 @@ SPEC = {
 }
 
 
-def law(name: str, kit: tuple[Any, Any], args: tuple[float, ...]) -> Any:
+def law(name: str, kit: tuple[ModuleType, Callable[[float], Scalar]],
+        args: tuple[float, ...]) -> Scalar:
     """Return the published form in module m (mpmath or numpy) with scalar type c."""
     m, c = kit
     re, a, b = (c(v) for v in args)
@@ -38,7 +42,7 @@ def law(name: str, kit: tuple[Any, Any], args: tuple[float, ...]) -> Any:
             + c(0.42) * a * a / (root * (c(1) + c(42500) * x ** c(-1.16))))
 
 
-def value_row(name: str, args: tuple[float, ...], dtype: Any) -> str:
+def value_row(name: str, args: tuple[float, ...], dtype: FloatDtype) -> str:
     """Return one value row: O at 60 digits, bound factor from the float mirror, and X."""
     re, a, b = (float(dtype(v)) for v in args)
     args = (re, a, b)
@@ -56,7 +60,7 @@ def value_row(name: str, args: tuple[float, ...], dtype: Any) -> str:
     return f"{name}\t{re!r}\t{a!r}\t{b!r}\t-\t{float(oracle)!r}\t{factor}\t{float(external)!r}"
 
 
-def error_rows(name: str, dtype: Any) -> list[str]:
+def error_rows(name: str, dtype: FloatDtype) -> list[str]:
     """Return the error rows of one function."""
     re_max, names, good = SPEC[name]
     base = dict(zip(names, good, strict=True))
