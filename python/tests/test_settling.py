@@ -13,8 +13,8 @@ import ricemath_fluid_particles as fp
 @pytest.mark.parametrize("name", ["drag_coefficient", "settling_velocity"])
 def test_invalid_law(suffix: str, name: str) -> None:
     """Given law 12, when dispatched, then the C error identifies law."""
+    args = (0.5,) if name == "drag_coefficient" else (1e-4, 2650, 1000, 1e-3, 9.81)
     with pytest.raises(fp.InvalidInputError) as caught:
-        args = (0.5,) if name == "drag_coefficient" else (1e-4, 2650, 1000, 1e-3, 9.81)
         getattr(fp, name + suffix)(12, 1.0, *args)
     assert (caught.value.status, caught.value.name) == (257, "law")
 
@@ -78,7 +78,7 @@ def test_examples() -> None:
         return (24.0 / re) * (1.0 + 0.15 * re**0.687)
 
     assert format(fp.terminal_velocity(callback, *args, 1000.0), ".15g") == "0.00796963582293183"
-    assert format(fp.ergun_pressure_gradient(0.005, 0.4, 0.1, 1000.0, 0.001), ".15g") == "10078.125"
+    assert format(fp.ergun_pressure_gradient(1e-3, 0.4, 0.01, 1000.0, 1e-3), ".15g") == "10078.125"
     assert format(fp.settling_velocity_f32(law, math.nan, *args), ".6g") == "0.00796964"
 
 
