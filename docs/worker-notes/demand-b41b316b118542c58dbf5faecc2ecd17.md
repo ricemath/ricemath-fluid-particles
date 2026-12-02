@@ -4,3 +4,4 @@ Verify the example against the C documentation and replay concurrent calls again
 Run the configured Python checks and full project gate; leave git writes to the launcher.
 
 Confirmed empty CodeGraph index; inspected replay decoders, native ABI, C example, and configured gate. Next: write tests before example and docs.
+Wrote thread and example tests first. Building the C library and native reference output to verify expected missing-document failures before implementation.
