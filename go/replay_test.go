@@ -78,7 +78,7 @@ func valueRow[T Float](s *report, table *fixture.Table, row []string, at string,
 	field := func(c string) string { return row[table.Col(c)] }
 	o, unit := num(field("o")), eps[T]()*num(field("scale"))
 	bound := num(field("k")) * unit
-	s.worst = choose(unit > 0, fmax(s.worst, math.Abs(y-o)/unit), s.worst)
+	s.worst = choose(unit > 0, fmax(math.Abs(y-o)/unit, s.worst), s.worst)
 	s.check(within(math.Abs(y-o), bound), fmt.Sprintf("%s route O: got %g oracle %g bound %g", at, y, o, bound))
 	if x, ok := opt(field("x")); ok {
 		s.xRows++
