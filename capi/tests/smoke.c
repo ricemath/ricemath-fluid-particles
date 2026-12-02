@@ -12,9 +12,7 @@ static void check(const char *label, int condition) {
         failures = 1;
     }
 }
-#define APPLY(fn, ...) fn(__VA_ARGS__, &out, NULL)
-#define RUN(type, fn, args) { type out = (type)-17; \
-    int32_t status = APPLY(fn, UNPACK args); \
+#define RUN(type, fn, args) { type out = (type)-17; int32_t status = fn(UNPACK args, &out, NULL); \
     check(#fn, status == 0 && isfinite(out)); }
 #define BOTH(name, args64, args32) RUN(double, rm_fluidparticles_##name, args64); RUN(float, rm_fluidparticles_##name##_f32, args32)
 #define UNPACK(...) __VA_ARGS__
