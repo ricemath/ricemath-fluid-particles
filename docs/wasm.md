@@ -9,7 +9,21 @@ The `wasm/` crate exposes the 36 C library functions through numbered calls in f
 | 1 | Crate wasm/: call exports for the 36 functions of the C library | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 4 | Document, Node example, README | planned |
+| 4 | Document, Node example, README | done |
+
+## Build
+
+From the repository root, install the target once (an owner step), then build:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown -p ricemath-fluid-particles-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_fluid_particles_wasm.wasm`.
+No wasm-bindgen, wasm-pack or npm is needed. The gate does not install targets;
+it copies the built module to `target/wasm/ricemath_fluid_particles_wasm.wasm`
+for its checks and the example below.
 
 ## Module ABI
 
@@ -163,15 +177,37 @@ listed above, plus `BAD_CALL: 100`. An unknown function name throws status 100
 without invoking a numbered call. Wrong argument counts and invalid law codes
 also produce status 100 with position -1. A WebAssembly trap remains a trap.
 
-With bytes supplied by the caller:
+## Use from Node
+
+With Node 22, run an ES module from the repository root (or adjust the paths
+relative to your script and working directory):
 
 ```js
+import { readFileSync } from 'node:fs';
 import { load, LAW } from './wasm/js/fluid-particles.js';
-const m = await load(wasmBytes);
-console.log(m.f64.stokesDragCoefficient(0.5)); // 48
+
+const m = await load(readFileSync(
+  'target/wasm32-unknown-unknown/release/ricemath_fluid_particles_wasm.wasm'));
+console.log(m.f64.stokesDragCoefficient(0.5));
 console.log(m.f64.settlingVelocity(LAW.SCHILLER_NAUMANN, 1,
-  1e-4, 2650, 1000, 1e-3, 9.81)); // m/s
+  1e-4, 2650, 1000, 1e-3, 9.81));
 ```
+
+## Rules
+
+- One instance is for one thread. Use a separate instance for each thread.
+- The module has no imports; callers supply its bytes to `load`.
+- The `f32` object rounds each floating point input to f32 and gives f32 values
+  represented exactly as JavaScript numbers.
+- The terminal functions take a drag law code, sphericity and `reMax`, within
+  the law's range. A JavaScript drag function is not offered; Rust and C take
+  a function.
+- Units are those of the caller: use one consistent set per call, for example
+  SI, as in [PLAN.md](../PLAN.md), design point C2.
+- A Rust panic is a `WebAssembly.RuntimeError`.
+- `@ricemath/fluid-particles` in `wasm/js/package.json` is private and not
+  published.
+- A browser example page is not made yet.
 
 ## Tests and proof of equal bits
 
@@ -193,3 +229,32 @@ comma-separated 16-digit f64 argument bits, status, result bits (or `-`), and
 field (or `-`). Its final line is `END 4322`: 2162 f64 rows and 2160 f32 rows.
 Successful checks print `types check: 4 exports, 6 declarations, 37 members match`
 and `wasm replay: 4322 fixture rows with equal bits (f64 2162, f32 2160), 27 wrapper checks`.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) uses the same inputs as the
+[C example](c-api.md): a grain of diameter 1e-4 m, particle density 2650 kg/m³,
+fluid density 1000 kg/m³, viscosity 1e-3 Pa s and gravity 9.81 m/s². The
+`Callback terminal velocity` label matches the C output; here the terminal
+function selects the Schiller-Naumann law by code.
+
+After the gate has built and copied the module, run:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_fluid_particles_wasm.wasm
+```
+
+The gate compares its output with this block, which also equals the C example
+output. The numbers below were copied from a run of the Node example.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+Stokes Cd: 48
+Archimedes number: 16.1865
+Settling velocity: 0.00796963582293183 m/s
+Stokes terminal velocity: 0.0089925 m/s
+Callback terminal velocity: 0.00796963582293183 m/s
+Ergun pressure gradient: 10078.125 Pa/m
+Settling velocity f32: 0.00796964 m/s
+Stokes at Re=2: status=258 kind=2 name=out_of_range position=0 field=re reason=above the upper end of the stated range of the correlation
+```
