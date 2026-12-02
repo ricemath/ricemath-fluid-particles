@@ -39,7 +39,7 @@ func StokesTransientDistance[T Float](time, tau, v0, vTerminal T) (T, error) {
 		q := term
 		for k := 3; k <= 41; k++ {
 			term = -term * x / T(k)
-			q = q + term
+			q += term
 			if abs(term) <= epsilon[T]()*abs(q) {
 				break
 			}

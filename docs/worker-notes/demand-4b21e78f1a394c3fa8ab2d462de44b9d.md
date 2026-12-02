@@ -6,3 +6,5 @@ Run focused Go tests and the repository gate; record results and any remaining s
 Wrote the fixture, dispatch, transient property, and 62-function coverage tests first; running them before implementation to establish the missing-API failure.
 The initial Go test failed on undefined DragLaw and constructors as expected. Implemented 18 variants, direct dispatch, solver delegation, and the three transient methods; preserved explicit product rounding before sums.
 All requested Rust property tests fit in 629 Go lines, including both precisions and all 18 dispatch variants. Focused race tests and unchanged lint configuration are running; corrected range expectations against the Rust constants.
+Lint found one assignOp style issue in the series accumulator; changed it to += with identical arithmetic. The lint cache is read-only in its default location, so subsequent gate runs will use a writable temporary cache.
+Focused race tests passed: all 402 f64 and 400 f32 rows, all requested transient properties, 18-variant bitwise dispatch, named errors, and 62-function coverage. Full gate is progressing through Rust/C checks with a temporary writable lint cache.
