@@ -758,14 +758,17 @@ mod tests {
             // Given C laws and callbacks, when evaluated, then values, failures and details match the contract.
             #[test]
             fn $test() {
+                use core::ptr::null_mut as null;
                 unsafe extern "C" fn stokes(re: $ty, ctx: *mut core::ffi::c_void) -> $ty {
                     assert!(ctx.is_null());
+                    24.0 / re
+                }
+                unsafe extern "C" fn core_stokes(re: $ty, _: *mut core::ffi::c_void) -> $ty {
                     ricemath_fluid_particles::stokes_drag_coefficient(re).unwrap_or(<$ty>::NAN)
                 }
                 unsafe extern "C" fn nan(_: $ty, _: *mut core::ffi::c_void) -> $ty { <$ty>::NAN }
                 let mut out: $ty = -17.0;
                 let mut detail = dirty_detail();
-                fn null<T>() -> *mut T { core::ptr::null_mut() }
                 let nan_drag: RmFluidparticlesDragFn<$ty> = Some(nan);
                 for law in 0..12 {
                     let shape = if law >= 10 { 0.7 } else { <$ty>::NAN };
@@ -811,7 +814,7 @@ mod tests {
                 assert_eq!(unsafe { $velocity(0, <$ty>::NAN, 0.5, 3.0, 1.0, 0.5, 18.0, &raw mut out, null()) }, 0);
                 assert_eq!(out.to_bits(), { let value: $ty = 1.0; value.to_bits() });
                 // SAFETY: valid callback and output; null context and detail are accepted.
-                assert_eq!(unsafe { $terminal(Some(stokes), null(), 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, &raw mut out, null()) }, 0);
+                assert_eq!(unsafe { $terminal(Some(core_stokes), null(), 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, &raw mut out, null()) }, 0);
                 assert_eq!(out.to_bits(), { let value: $ty = 1.0; value.to_bits() });
                 // SAFETY: null outputs are accepted and rejected before any write.
                 assert_eq!(unsafe { $scalar(9.0, null(), null()) }, 517);
@@ -822,7 +825,7 @@ mod tests {
                 // SAFETY: valid callback; null output is checked before invocation.
                 assert_eq!(unsafe { $re(Some(stokes), null(), 9.0, 1.0, null(), null()) }, 1285);
                 // SAFETY: valid callback; null output is checked before invocation.
-                assert_eq!(unsafe { $terminal(Some(stokes), null(), 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, null(), null()) }, 2309);
+                assert_eq!(unsafe { $terminal(Some(core_stokes), null(), 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, null(), null()) }, 2309);
                 // SAFETY: null drag and output are checked, drag first; detail is valid storage.
                 assert_eq!(unsafe { $re(None, null(), 9.0, 1.0, null(), &raw mut detail) }, 261);
                 check_detail(&detail, 261, "drag", "the pointer is null");
