@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -34,24 +35,18 @@ func closeTo[T Float](a, b T, k float64) bool {
 func args[T Float](table *fixture.Table, row []string) []T {
 	a := make([]T, 0, 5)
 	for _, c := range []string{"a1", "a2", "a3", "a4", "a5"} {
-		if v, ok := opt(row[table.Col(c)]); ok {
-			a = append(a, T(v))
+		if index := table.Col(c); index >= 0 {
+			if v, ok := opt(row[index]); ok {
+				a = append(a, T(v))
+			}
 		}
 	}
 	return a
 }
 
 func seedDrag[T Float](variant string) (func(T) (T, error), T) {
-	switch variant {
-	case "stokes":
-		return StokesDragCoefficient[T], fromF64[T](1)
-	case "oseen":
-		return OseenDragCoefficient[T], fromF64[T](5)
-	case "schiller_naumann":
-		return SchillerNaumannDragCoefficient[T], fromF64[T](1000)
-	default:
-		panic("not a seed drag law: " + variant)
-	}
+	i := slices.Index(strings.Fields("stokes oseen schiller_naumann"), variant)
+	return dragFunctions[T]()[i], fromF64[T]([]float64{1, 5, 1000}[i])
 }
 
 func isError(want string, err error) bool {
@@ -60,19 +55,14 @@ func isError(want string, err error) bool {
 	return (strings.HasPrefix(want, "InvalidInput:") && errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")) || (strings.HasPrefix(want, "OutOfRange:") && errors.As(err, &outside) && outside.Name == strings.TrimPrefix(want, "OutOfRange:")) || (want == "NoValue" && errors.Is(err, ErrNoValue))
 }
 
-type (
-	report struct {
-		rows, errorRows, xRows, monoSteps int
-		worst                             float64
-	}
-	replayState struct {
-		report
-		failures []string
-		last     map[string][2]float64
-	}
-)
+type report struct {
+	rows, errorRows, xRows, monoSteps int
+	worst                             float64
+	failures                          []string
+	last                              map[string][2]float64
+}
 
-func (s *replayState) check(ok bool, at string) {
+func (s *report) check(ok bool, at string) {
 	if !ok {
 		s.failures = append(s.failures, at)
 	}
@@ -86,9 +76,19 @@ func finish(t interface{ Errorf(string, ...any) }, failures []string) {
 
 // Route O: |y-o| <= k eps scale. Route X adds |x-o| to that bound.
 // Route P permits at most 2 times the larger adjacent bound against the direction.
-func valueRow[T Float](s *replayState, table *fixture.Table, row []string, at string, y float64) {
-	field := func(c string) string { return row[table.Col(c)] }
-	o, unit := num(field("o")), eps[T]()*num(field("scale"))
+func valueRow[T Float](s *report, table *fixture.Table, row []string, at string, y float64) {
+	field := func(c string) string {
+		if i := table.Col(c); i >= 0 {
+			return row[i]
+		}
+		return "-"
+	}
+	o := num(field("o"))
+	scale, scaled := opt(field("scale"))
+	if !scaled {
+		scale = math.Abs(o)
+	}
+	unit := eps[T]() * scale
 	bound := num(field("k")) * unit
 	if unit > 0 {
 		s.worst = fmax(s.worst, math.Abs(y-o)/unit)
@@ -96,6 +96,9 @@ func valueRow[T Float](s *replayState, table *fixture.Table, row []string, at st
 	s.check(within(math.Abs(y-o), bound), fmt.Sprintf("%s route O: got %g oracle %g bound %g", at, y, o, bound))
 	if x, ok := opt(field("x")); ok {
 		s.xRows++
+		if !scaled {
+			s.check(within(math.Abs(x-o), 1e-6*math.Abs(o)), at+" external oracle")
+		}
 		s.check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")
 	}
 	mono := field("mono")
@@ -134,13 +137,16 @@ type replayTesting interface {
 }
 
 func replayTable[T Float](t replayTesting, table *fixture.Table, function string, f func(string, []T) (T, error)) report {
-	s := replayState{last: make(map[string][2]float64)}
+	s := report{last: make(map[string][2]float64)}
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != function {
 			continue
 		}
 		s.rows++
-		a, variant := args[T](table, row), row[table.Col("variant")]
+		a, variant := args[T](table, row), "-"
+		if i := table.Col("variant"); i >= 0 {
+			variant = row[i]
+		}
 		at := fmt.Sprintf("%s variant=%s args=%v", function, variant, a)
 		y, got := f(variant, a)
 		if want := row[table.Col("error")]; want != "-" {
@@ -156,25 +162,20 @@ func replayTable[T Float](t replayTesting, table *fixture.Table, function string
 	}
 	s.check(s.rows > 0, "no rows of "+function)
 	finish(t, s.failures)
-	t.Logf("%s: %+v", function, s.report)
-	return s.report
+	t.Logf("%s: rows=%d errors=%d X=%d P=%d worst=%g", function, s.rows, s.errorRows, s.xRows, s.monoSteps, s.worst)
+	return s
 }
 
 func replay1[T Float](t *testing.T, name string, f func(T) (T, error)) report {
 	return replay(t, name, func(_ string, a []T) (T, error) { return f(a[0]) })
 }
 
-// Extra tables lack a header; normalize their rows for the same O/X replay.
+// Extra tables have no column header; preserve the first data row.
 func moreData[T Float](t *testing.T) *fixture.Table {
 	data := replayData[T](t, "../tests/data/drag_more_curve")
-	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
-	for _, r := range append([][]string{data.Columns}, data.Rows...) {
-		table.Rows = append(table.Rows, []string{r[0], "-", r[1], "-", "-", "-", "-", r[2], r[3], r[3], r[4], r[5], "-"})
-		if x, ok := opt(r[5]); ok {
-			require(t, within(math.Abs(x-num(r[3])), 1e-6*math.Abs(num(r[3]))), r)
-		}
-	}
-	return table
+	data.Rows = append([][]string{data.Columns}, data.Rows...)
+	data.Columns = strings.Fields("function a1 error o k x")
+	return data
 }
 
 type failureCapture struct{ message string }
