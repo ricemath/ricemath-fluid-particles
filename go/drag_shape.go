@@ -46,7 +46,7 @@ func HadamardRybczynskiTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid
 	speed := stokes / factor
 	re := rhoFluid * speed * diameter / mu
 	if re > 1 {
-		return 0, &OutOfRangeError{"re", "the particle Reynolds number is above the range of Stokes law"}
+		return 0, &OutOfRangeError{"re", "the particle Reynolds number is above the range of Stokes' law"}
 	}
 	return value(speed)
 }
