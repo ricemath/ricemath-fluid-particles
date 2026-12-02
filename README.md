@@ -134,4 +134,10 @@ It is not published; see [docs/c-api.md](docs/c-api.md).
 The WebAssembly module `wasm/` exposes every function through the JavaScript wrapper `wasm/js/`.
 The wrapper is not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
 
+## Python
+
+The package `ricemath_fluid_particles` in `python/` binds the C library with ctypes
+(standard library only), with every function in f64 and f32, replayed bit for bit
+against the fixtures. It is not published; see [docs/python.md](docs/python.md).
+
 Licence: MIT OR Apache-2.0.
