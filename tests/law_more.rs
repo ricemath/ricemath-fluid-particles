@@ -1,7 +1,9 @@
 //! Given generated O/X rows, dispatch must preserve values, named errors and direct calls.
 mod common;
 use ricemath_fluid_particles::law::{DragLaw, drag_coefficient, settling_velocity};
-use ricemath_fluid_particles::{Error, Float, drag_curve as c, drag_shape as h, drag_simple as s, terminal::terminal_velocity};
+use ricemath_fluid_particles::{
+    Error, Float, drag_curve as c, drag_shape as h, drag_simple as s, terminal::terminal_velocity,
+};
 
 fn selected<T: Float>(name: &str, a: T, b: T) -> (DragLaw<T>, f64) {
     match name {
@@ -9,8 +11,20 @@ fn selected<T: Float>(name: &str, a: T, b: T) -> (DragLaw<T>, f64) {
         "graf" => (DragLaw::Graf, s::GRAF_RE_MAX),
         "mikhailov_freire" => (DragLaw::MikhailovFreire, s::MIKHAILOV_FREIRE_RE_MAX),
         "almedeij" => (DragLaw::Almedeij, c::ALMEDEIJ_RE_MAX),
-        "holzer_sommerfeld" => (DragLaw::HolzerSommerfeld { sphericity: a, crosswise_sphericity: b }, h::HOLZER_SOMMERFELD_RE_MAX),
-        "tran_cong" => (DragLaw::TranCong { diameter_ratio: a, circularity: b }, h::TRAN_CONG_RE_MAX),
+        "holzer_sommerfeld" => (
+            DragLaw::HolzerSommerfeld {
+                sphericity: a,
+                crosswise_sphericity: b,
+            },
+            h::HOLZER_SOMMERFELD_RE_MAX,
+        ),
+        "tran_cong" => (
+            DragLaw::TranCong {
+                diameter_ratio: a,
+                circularity: b,
+            },
+            h::TRAN_CONG_RE_MAX,
+        ),
         _ => panic!("unknown law {name}"),
     }
 }
@@ -35,14 +49,25 @@ fn replay<T: Float>(data: &str) {
         let arg = |i: usize| T::from_f64(common::num(f[i]));
         let (a, b) = (arg(2), arg(3));
         let (law, maximum) = selected(f[1], a, b);
-        assert_eq!(law.re_max().to_f64().to_bits(), T::from_f64(maximum).to_f64().to_bits());
+        assert_eq!(
+            law.re_max().to_f64().to_bits(),
+            T::from_f64(maximum).to_f64().to_bits()
+        );
         let got = if f[0] == "cd" {
             let got = drag_coefficient(law, arg(4));
             assert_eq!(bits(got), bits(direct(f[1], arg(4), a, b)), "{line}");
             got
         } else {
             let got = settling_velocity(law, arg(4), arg(5), arg(6), arg(7), arg(8));
-            let want = terminal_velocity(arg(4), arg(5), arg(6), arg(7), arg(8), T::from_f64(maximum), |re| direct(f[1], re, a, b));
+            let want = terminal_velocity(
+                arg(4),
+                arg(5),
+                arg(6),
+                arg(7),
+                arg(8),
+                T::from_f64(maximum),
+                |re| direct(f[1], re, a, b),
+            );
             assert_eq!(bits(got), bits(want), "{line}");
             got
         };
@@ -57,9 +82,19 @@ fn replay<T: Float>(data: &str) {
             assert!((y - x).abs() <= bound + (x - o).abs(), "{line}");
             if T::MANTISSA_DIGITS == 24 {
                 let (wide, _) = selected(f[1], a.to_f64(), b.to_f64());
-                let z = if f[0] == "cd" { drag_coefficient(wide, arg(4).to_f64()) } else {
-                    settling_velocity(wide, arg(4).to_f64(), arg(5).to_f64(), arg(6).to_f64(), arg(7).to_f64(), arg(8).to_f64())
-                }.unwrap();
+                let z = if f[0] == "cd" {
+                    drag_coefficient(wide, arg(4).to_f64())
+                } else {
+                    settling_velocity(
+                        wide,
+                        arg(4).to_f64(),
+                        arg(5).to_f64(),
+                        arg(6).to_f64(),
+                        arg(7).to_f64(),
+                        arg(8).to_f64(),
+                    )
+                }
+                .unwrap();
                 assert!((y - z).abs() <= 2.0 * bound, "{line}");
             }
         }
