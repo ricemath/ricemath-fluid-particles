@@ -46,7 +46,7 @@ fn replay_rows() {
     assert_eq!(replay::<f64>(include_str!("data/drag_more_shape.tsv")), 129);
     assert_eq!(
         replay::<f32>(include_str!("data/drag_more_shape_f32.tsv")),
-        135
+        129
     );
 }
 
