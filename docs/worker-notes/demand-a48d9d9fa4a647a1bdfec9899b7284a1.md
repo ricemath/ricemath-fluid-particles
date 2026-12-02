@@ -7,3 +7,4 @@ Read the fixture reader, terminal/law variants, C signatures, and gate; designin
 Wrote the replay test with all 36 functions in a shared dispatch table, callback error tracking, core/detail/marker comparisons, and fixture coverage counts; running the focused test before mutation verification.
 Focused tests passed: f64 2162 rows/592 errors (0.0499 s), f32 2160 rows/604 errors (0.0378 s), both with zero callback-origin errors; checking clippy and strengthening zero-detail float-bit checks.
 Clippy passed. Requested temporary Rouse-to-Swamee-Ojha mutation was detected: replay failed with 26 f64 and 25 f32 differences naming rouse_drag_coefficient; restored capi/src/lib.rs byte-for-byte. Running the full configured gate next.
+Full gate passed fixture integrity, specs, formatting, clippy, lint-standard self-tests, C lint, Python and shell lint; now running workspace tests. Confirmed the temporary mutation left no C-source diff.
