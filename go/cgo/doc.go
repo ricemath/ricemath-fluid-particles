@@ -11,30 +11,17 @@
 // With cgo disabled only this documentation file is built.
 //
 // These functions remain available only in pure Go:
-// AlmedeijDragCoefficient
-// BabuMinimumFluidizationReynolds
-// BedHeightAtVoidage
-// CeylanDragCoefficient
-// DiFeliceWallFactor
-// DimensionlessDiameter
-// DimensionlessVelocity
-// EngelundHansenDragCoefficient
-// FergusonChurchDimensionlessVelocity
-// FluidizedBedPressureDrop
-// FrancisWallFactor
-// GrafDragCoefficient
-// HabermanSayreWallFactor
-// HadamardRybczynskiDragCoefficient
-// HadamardRybczynskiFactor
-// HadamardRybczynskiTerminalVelocity
-// HolzerSommerfeldDragCoefficient
-// MikhailovFreireDragCoefficient
-// MunroeWallFactor
-// RichardsonMinimumFluidizationReynolds
-// SaxenaVogelMinimumFluidizationReynolds
-// StokesNumber
-// ThonglimpMinimumFluidizationReynolds
-// TranCongDragCoefficient
-// WenYuVoidageInertial
-// WenYuVoidageViscous
+// AlmedeijDragCoefficient, BabuMinimumFluidizationReynolds.
+// BedHeightAtVoidage, CeylanDragCoefficient.
+// DiFeliceWallFactor, DimensionlessDiameter.
+// DimensionlessVelocity, EngelundHansenDragCoefficient.
+// FergusonChurchDimensionlessVelocity, FluidizedBedPressureDrop.
+// FrancisWallFactor, GrafDragCoefficient.
+// HabermanSayreWallFactor, HadamardRybczynskiDragCoefficient.
+// HadamardRybczynskiFactor, HadamardRybczynskiTerminalVelocity.
+// HolzerSommerfeldDragCoefficient, MikhailovFreireDragCoefficient.
+// MunroeWallFactor, RichardsonMinimumFluidizationReynolds.
+// SaxenaVogelMinimumFluidizationReynolds, StokesNumber.
+// ThonglimpMinimumFluidizationReynolds, TranCongDragCoefficient.
+// WenYuVoidageInertial, WenYuVoidageViscous.
 package fluidparticlescgo

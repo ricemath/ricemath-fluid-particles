@@ -4,7 +4,6 @@ package fluidparticlescgo
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"reflect"
 	"strconv"
@@ -16,76 +15,44 @@ import (
 	"github.com/ricemath/ricemath-fluid-particles-rust/go/internal/fixture"
 )
 
-func functions(f32 bool) map[string][2]any {
-	if f32 {
-		return map[string][2]any{
-			"particle_reynolds_number":                 {fp.ParticleReynoldsNumber[float32], ParticleReynoldsNumberF32},
-			"packed_bed_reynolds_number":               {fp.PackedBedReynoldsNumber[float32], PackedBedReynoldsNumberF32},
-			"archimedes_number":                        {fp.ArchimedesNumber[float32], ArchimedesNumberF32},
-			"stokes_drag_coefficient":                  {fp.StokesDragCoefficient[float32], StokesDragCoefficientF32},
-			"oseen_drag_coefficient":                   {fp.OseenDragCoefficient[float32], OseenDragCoefficientF32},
-			"schiller_naumann_drag_coefficient":        {fp.SchillerNaumannDragCoefficient[float32], SchillerNaumannDragCoefficientF32},
-			"clift_gauvin_drag_coefficient":            {fp.CliftGauvinDragCoefficient[float32], CliftGauvinDragCoefficientF32},
-			"haider_levenspiel_drag_coefficient":       {fp.HaiderLevenspielDragCoefficient[float32], HaiderLevenspielDragCoefficientF32},
-			"morrison_drag_coefficient":                {fp.MorrisonDragCoefficient[float32], MorrisonDragCoefficientF32},
-			"cheng_drag_coefficient":                   {fp.ChengDragCoefficient[float32], ChengDragCoefficientF32},
-			"khan_richardson_drag_coefficient":         {fp.KhanRichardsonDragCoefficient[float32], KhanRichardsonDragCoefficientF32},
-			"swamee_ojha_drag_coefficient":             {fp.SwameeOjhaDragCoefficient[float32], SwameeOjhaDragCoefficientF32},
-			"rouse_drag_coefficient":                   {fp.RouseDragCoefficient[float32], RouseDragCoefficientF32},
-			"haider_levenspiel_shape_drag_coefficient": {fp.HaiderLevenspielShapeDragCoefficient[float32], HaiderLevenspielShapeDragCoefficientF32},
-			"ganser_drag_coefficient":                  {fp.GanserDragCoefficient[float32], GanserDragCoefficientF32},
-			"ergun_minimum_fluidization_reynolds":      {fp.ErgunMinimumFluidizationReynolds[float32], ErgunMinimumFluidizationReynoldsF32},
-			"wen_yu_minimum_fluidization_reynolds":     {fp.WenYuMinimumFluidizationReynolds[float32], WenYuMinimumFluidizationReynoldsF32},
-			"chitester_minimum_fluidization_reynolds":  {fp.ChitesterMinimumFluidizationReynolds[float32], ChitesterMinimumFluidizationReynoldsF32},
-			"grace_minimum_fluidization_reynolds":      {fp.GraceMinimumFluidizationReynolds[float32], GraceMinimumFluidizationReynoldsF32},
-			"richardson_zaki_exponent":                 {fp.RichardsonZakiExponent[float32], RichardsonZakiExponentF32},
-			"garside_al_dibouni_exponent":              {fp.GarsideAlDibouniExponent[float32], GarsideAlDibouniExponentF32},
-			"rowe_exponent":                            {fp.RoweExponent[float32], RoweExponentF32},
-			"hindered_settling_velocity":               {fp.HinderedSettlingVelocity[float32], HinderedSettlingVelocityF32},
-			"expanded_bed_voidage":                     {fp.ExpandedBedVoidage[float32], ExpandedBedVoidageF32},
-			"ergun_pressure_gradient":                  {fp.ErgunPressureGradient[float32], ErgunPressureGradientF32},
-			"kta_pressure_gradient":                    {fp.KtaPressureGradient[float32], KtaPressureGradientF32},
-			"kozeny_carman_pressure_gradient":          {fp.KozenyCarmanPressureGradient[float32], KozenyCarmanPressureGradientF32},
-			"ergun_superficial_velocity":               {fp.ErgunSuperficialVelocity[float32], ErgunSuperficialVelocityF32},
-			"stokes_relaxation_time":                   {fp.StokesRelaxationTime[float32], StokesRelaxationTimeF32},
-			"stokes_transient_velocity":                {fp.StokesTransientVelocity[float32], StokesTransientVelocityF32},
-			"stokes_transient_distance":                {fp.StokesTransientDistance[float32], StokesTransientDistanceF32},
-			"stokes_terminal_velocity":                 {fp.StokesTerminalVelocity[float32], StokesTerminalVelocityF32},
-		}
-	}
-	return map[string][2]any{
-		"particle_reynolds_number":                 {fp.ParticleReynoldsNumber[float64], ParticleReynoldsNumber},
-		"packed_bed_reynolds_number":               {fp.PackedBedReynoldsNumber[float64], PackedBedReynoldsNumber},
-		"archimedes_number":                        {fp.ArchimedesNumber[float64], ArchimedesNumber},
-		"stokes_drag_coefficient":                  {fp.StokesDragCoefficient[float64], StokesDragCoefficient},
-		"oseen_drag_coefficient":                   {fp.OseenDragCoefficient[float64], OseenDragCoefficient},
-		"schiller_naumann_drag_coefficient":        {fp.SchillerNaumannDragCoefficient[float64], SchillerNaumannDragCoefficient},
-		"clift_gauvin_drag_coefficient":            {fp.CliftGauvinDragCoefficient[float64], CliftGauvinDragCoefficient},
-		"haider_levenspiel_drag_coefficient":       {fp.HaiderLevenspielDragCoefficient[float64], HaiderLevenspielDragCoefficient},
-		"morrison_drag_coefficient":                {fp.MorrisonDragCoefficient[float64], MorrisonDragCoefficient},
-		"cheng_drag_coefficient":                   {fp.ChengDragCoefficient[float64], ChengDragCoefficient},
-		"khan_richardson_drag_coefficient":         {fp.KhanRichardsonDragCoefficient[float64], KhanRichardsonDragCoefficient},
-		"swamee_ojha_drag_coefficient":             {fp.SwameeOjhaDragCoefficient[float64], SwameeOjhaDragCoefficient},
-		"rouse_drag_coefficient":                   {fp.RouseDragCoefficient[float64], RouseDragCoefficient},
-		"haider_levenspiel_shape_drag_coefficient": {fp.HaiderLevenspielShapeDragCoefficient[float64], HaiderLevenspielShapeDragCoefficient},
-		"ganser_drag_coefficient":                  {fp.GanserDragCoefficient[float64], GanserDragCoefficient},
-		"ergun_minimum_fluidization_reynolds":      {fp.ErgunMinimumFluidizationReynolds[float64], ErgunMinimumFluidizationReynolds},
-		"wen_yu_minimum_fluidization_reynolds":     {fp.WenYuMinimumFluidizationReynolds[float64], WenYuMinimumFluidizationReynolds},
-		"chitester_minimum_fluidization_reynolds":  {fp.ChitesterMinimumFluidizationReynolds[float64], ChitesterMinimumFluidizationReynolds},
-		"grace_minimum_fluidization_reynolds":      {fp.GraceMinimumFluidizationReynolds[float64], GraceMinimumFluidizationReynolds},
-		"richardson_zaki_exponent":                 {fp.RichardsonZakiExponent[float64], RichardsonZakiExponent},
-		"garside_al_dibouni_exponent":              {fp.GarsideAlDibouniExponent[float64], GarsideAlDibouniExponent},
-		"rowe_exponent":                            {fp.RoweExponent[float64], RoweExponent},
-		"hindered_settling_velocity":               {fp.HinderedSettlingVelocity[float64], HinderedSettlingVelocity},
-		"expanded_bed_voidage":                     {fp.ExpandedBedVoidage[float64], ExpandedBedVoidage},
-		"ergun_pressure_gradient":                  {fp.ErgunPressureGradient[float64], ErgunPressureGradient},
-		"kta_pressure_gradient":                    {fp.KtaPressureGradient[float64], KtaPressureGradient},
-		"kozeny_carman_pressure_gradient":          {fp.KozenyCarmanPressureGradient[float64], KozenyCarmanPressureGradient},
-		"ergun_superficial_velocity":               {fp.ErgunSuperficialVelocity[float64], ErgunSuperficialVelocity},
-		"stokes_relaxation_time":                   {fp.StokesRelaxationTime[float64], StokesRelaxationTime},
-		"stokes_transient_velocity":                {fp.StokesTransientVelocity[float64], StokesTransientVelocity},
-		"stokes_transient_distance":                {fp.StokesTransientDistance[float64], StokesTransientDistance},
-		"stokes_terminal_velocity":                 {fp.StokesTerminalVelocity[float64], StokesTerminalVelocity},
+func functions() map[string][4]any {
+	return map[string][4]any{
+		"particle_reynolds_number":                 {fp.ParticleReynoldsNumber[float64], ParticleReynoldsNumber, fp.ParticleReynoldsNumber[float32], ParticleReynoldsNumberF32},
+		"packed_bed_reynolds_number":               {fp.PackedBedReynoldsNumber[float64], PackedBedReynoldsNumber, fp.PackedBedReynoldsNumber[float32], PackedBedReynoldsNumberF32},
+		"archimedes_number":                        {fp.ArchimedesNumber[float64], ArchimedesNumber, fp.ArchimedesNumber[float32], ArchimedesNumberF32},
+		"stokes_drag_coefficient":                  {fp.StokesDragCoefficient[float64], StokesDragCoefficient, fp.StokesDragCoefficient[float32], StokesDragCoefficientF32},
+		"oseen_drag_coefficient":                   {fp.OseenDragCoefficient[float64], OseenDragCoefficient, fp.OseenDragCoefficient[float32], OseenDragCoefficientF32},
+		"schiller_naumann_drag_coefficient":        {fp.SchillerNaumannDragCoefficient[float64], SchillerNaumannDragCoefficient, fp.SchillerNaumannDragCoefficient[float32], SchillerNaumannDragCoefficientF32},
+		"clift_gauvin_drag_coefficient":            {fp.CliftGauvinDragCoefficient[float64], CliftGauvinDragCoefficient, fp.CliftGauvinDragCoefficient[float32], CliftGauvinDragCoefficientF32},
+		"haider_levenspiel_drag_coefficient":       {fp.HaiderLevenspielDragCoefficient[float64], HaiderLevenspielDragCoefficient, fp.HaiderLevenspielDragCoefficient[float32], HaiderLevenspielDragCoefficientF32},
+		"morrison_drag_coefficient":                {fp.MorrisonDragCoefficient[float64], MorrisonDragCoefficient, fp.MorrisonDragCoefficient[float32], MorrisonDragCoefficientF32},
+		"cheng_drag_coefficient":                   {fp.ChengDragCoefficient[float64], ChengDragCoefficient, fp.ChengDragCoefficient[float32], ChengDragCoefficientF32},
+		"khan_richardson_drag_coefficient":         {fp.KhanRichardsonDragCoefficient[float64], KhanRichardsonDragCoefficient, fp.KhanRichardsonDragCoefficient[float32], KhanRichardsonDragCoefficientF32},
+		"swamee_ojha_drag_coefficient":             {fp.SwameeOjhaDragCoefficient[float64], SwameeOjhaDragCoefficient, fp.SwameeOjhaDragCoefficient[float32], SwameeOjhaDragCoefficientF32},
+		"rouse_drag_coefficient":                   {fp.RouseDragCoefficient[float64], RouseDragCoefficient, fp.RouseDragCoefficient[float32], RouseDragCoefficientF32},
+		"haider_levenspiel_shape_drag_coefficient": {fp.HaiderLevenspielShapeDragCoefficient[float64], HaiderLevenspielShapeDragCoefficient, fp.HaiderLevenspielShapeDragCoefficient[float32], HaiderLevenspielShapeDragCoefficientF32},
+		"ganser_drag_coefficient":                  {fp.GanserDragCoefficient[float64], GanserDragCoefficient, fp.GanserDragCoefficient[float32], GanserDragCoefficientF32},
+		"ergun_minimum_fluidization_reynolds":      {fp.ErgunMinimumFluidizationReynolds[float64], ErgunMinimumFluidizationReynolds, fp.ErgunMinimumFluidizationReynolds[float32], ErgunMinimumFluidizationReynoldsF32},
+		"wen_yu_minimum_fluidization_reynolds":     {fp.WenYuMinimumFluidizationReynolds[float64], WenYuMinimumFluidizationReynolds, fp.WenYuMinimumFluidizationReynolds[float32], WenYuMinimumFluidizationReynoldsF32},
+		"chitester_minimum_fluidization_reynolds":  {fp.ChitesterMinimumFluidizationReynolds[float64], ChitesterMinimumFluidizationReynolds, fp.ChitesterMinimumFluidizationReynolds[float32], ChitesterMinimumFluidizationReynoldsF32},
+		"grace_minimum_fluidization_reynolds":      {fp.GraceMinimumFluidizationReynolds[float64], GraceMinimumFluidizationReynolds, fp.GraceMinimumFluidizationReynolds[float32], GraceMinimumFluidizationReynoldsF32},
+		"richardson_zaki_exponent":                 {fp.RichardsonZakiExponent[float64], RichardsonZakiExponent, fp.RichardsonZakiExponent[float32], RichardsonZakiExponentF32},
+		"garside_al_dibouni_exponent":              {fp.GarsideAlDibouniExponent[float64], GarsideAlDibouniExponent, fp.GarsideAlDibouniExponent[float32], GarsideAlDibouniExponentF32},
+		"rowe_exponent":                            {fp.RoweExponent[float64], RoweExponent, fp.RoweExponent[float32], RoweExponentF32},
+		"hindered_settling_velocity":               {fp.HinderedSettlingVelocity[float64], HinderedSettlingVelocity, fp.HinderedSettlingVelocity[float32], HinderedSettlingVelocityF32},
+		"expanded_bed_voidage":                     {fp.ExpandedBedVoidage[float64], ExpandedBedVoidage, fp.ExpandedBedVoidage[float32], ExpandedBedVoidageF32},
+		"ergun_pressure_gradient":                  {fp.ErgunPressureGradient[float64], ErgunPressureGradient, fp.ErgunPressureGradient[float32], ErgunPressureGradientF32},
+		"kta_pressure_gradient":                    {fp.KtaPressureGradient[float64], KtaPressureGradient, fp.KtaPressureGradient[float32], KtaPressureGradientF32},
+		"kozeny_carman_pressure_gradient":          {fp.KozenyCarmanPressureGradient[float64], KozenyCarmanPressureGradient, fp.KozenyCarmanPressureGradient[float32], KozenyCarmanPressureGradientF32},
+		"ergun_superficial_velocity":               {fp.ErgunSuperficialVelocity[float64], ErgunSuperficialVelocity, fp.ErgunSuperficialVelocity[float32], ErgunSuperficialVelocityF32},
+		"stokes_relaxation_time":                   {fp.StokesRelaxationTime[float64], StokesRelaxationTime, fp.StokesRelaxationTime[float32], StokesRelaxationTimeF32},
+		"stokes_transient_velocity":                {fp.StokesTransientVelocity[float64], StokesTransientVelocity, fp.StokesTransientVelocity[float32], StokesTransientVelocityF32},
+		"stokes_transient_distance":                {fp.StokesTransientDistance[float64], StokesTransientDistance, fp.StokesTransientDistance[float32], StokesTransientDistanceF32},
+		"stokes_terminal_velocity":                 {fp.StokesTerminalVelocity[float64], StokesTerminalVelocity, fp.StokesTerminalVelocity[float32], StokesTerminalVelocityF32},
+		"drag_coefficient":                         {fp.DragCoefficient[float64], DragCoefficient, fp.DragCoefficient[float32], DragCoefficientF32},
+		"settling_velocity":                        {fp.SettlingVelocity[float64], SettlingVelocity, fp.SettlingVelocity[float32], SettlingVelocityF32},
+		"terminal_reynolds_number":                 {fp.TerminalReynoldsNumber[float64], TerminalReynoldsNumber, fp.TerminalReynoldsNumber[float32], TerminalReynoldsNumberF32},
+		"terminal_velocity":                        {fp.TerminalVelocity[float64], TerminalVelocity, fp.TerminalVelocity[float32], TerminalVelocityF32},
 	}
 }
 
@@ -117,19 +84,6 @@ func errorKind(err error) string {
 	}
 }
 
-func invoke[T fp.Float](f any, a []T) (T, error) {
-	in := make([]reflect.Value, len(a))
-	for i, v := range a {
-		in[i] = reflect.ValueOf(v)
-	}
-	out := reflect.ValueOf(f).Call(in)
-	v := out[0].Interface().(T)
-	if out[1].IsNil() {
-		return v, nil
-	}
-	return v, out[1].Interface().(error)
-}
-
 func selected[T fp.Float](variant string) fp.DragLaw[T] {
 	name, shape, _ := strings.Cut(variant, "/")
 	names := strings.Fields("stokes oseen schiller_naumann clift_gauvin haider_levenspiel morrison cheng khan_richardson swamee_ojha rouse")
@@ -145,52 +99,17 @@ func selected[T fp.Float](variant string) fp.DragLaw[T] {
 	return fp.DragLaw[T]{Kind: kind, Sphericity: T(number(shape))}
 }
 
-func special[T fp.Float](name, variant string, a []T, native bool) (T, error) {
-	law := selected[T](variant)
-	drag := func(re T) (T, error) { return fp.DragCoefficient(law, re) }
-	if !native {
-		switch name {
-		case "drag_coefficient":
-			return fp.DragCoefficient(law, a[0])
-		case "settling_velocity":
-			return fp.SettlingVelocity(law, a[0], a[1], a[2], a[3], a[4])
-		case "terminal_reynolds_number":
-			return fp.TerminalReynoldsNumber(a[0], law.ReMax(), drag)
-		default:
-			return fp.TerminalVelocity(a[0], a[1], a[2], a[3], a[4], law.ReMax(), drag)
-		}
-	}
-	var f any
-	switch name {
-	case "drag_coefficient":
-		f = DragCoefficient
-		if reflect.TypeFor[T]().Kind() == reflect.Float32 {
-			f = DragCoefficientF32
-		}
-	case "settling_velocity":
-		f = SettlingVelocity
-		if reflect.TypeFor[T]().Kind() == reflect.Float32 {
-			f = SettlingVelocityF32
-		}
-	case "terminal_reynolds_number":
-		f = TerminalReynoldsNumber
-		if reflect.TypeFor[T]().Kind() == reflect.Float32 {
-			f = TerminalReynoldsNumberF32
-		}
-	default:
-		f = TerminalVelocity
-		if reflect.TypeFor[T]().Kind() == reflect.Float32 {
-			f = TerminalVelocityF32
-		}
-	}
-	in := make([]reflect.Value, 0, 7)
+func evaluate[T fp.Float](f any, name, variant string, a []T) (T, error) {
+	in := make([]reflect.Value, 0, 8)
 	if name == "drag_coefficient" || name == "settling_velocity" {
-		in = append(in, reflect.ValueOf(law))
+		in = append(in, reflect.ValueOf(selected[T](variant)))
 	}
 	for _, v := range a {
 		in = append(in, reflect.ValueOf(v))
 	}
 	if strings.HasPrefix(name, "terminal_") {
+		law := selected[T](variant)
+		drag := func(re T) (T, error) { return fp.DragCoefficient(law, re) }
 		in = append(in, reflect.ValueOf(law.ReMax()), reflect.ValueOf(drag))
 	}
 	out := reflect.ValueOf(f).Call(in)
@@ -206,7 +125,11 @@ func agreement[T fp.Float](t *testing.T, suffix string, epsilon float64) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	funcs := functions(suffix != "")
+	funcs := functions()
+	offset := 0
+	if suffix != "" {
+		offset = 2
+	}
 	counts := make(map[string]int)
 	equal, values := 0, 0
 	for _, row := range table.Rows {
@@ -220,13 +143,12 @@ func agreement[T fp.Float](t *testing.T, suffix string, epsilon float64) {
 		}
 		var y, z T
 		var ey, ez error
-		if fs, ok := funcs[name]; ok {
-			y, ey = invoke[T](fs[0], a)
-			z, ez = invoke[T](fs[1], a)
-		} else {
-			y, ey = special(name, field("variant"), a, false)
-			z, ez = special(name, field("variant"), a, true)
+		fs, ok := funcs[name]
+		if !ok {
+			t.Fatalf("uncovered function %s", name)
 		}
+		y, ey = evaluate[T](fs[offset], name, field("variant"), a)
+		z, ez = evaluate[T](fs[offset+1], name, field("variant"), a)
 		counts[name]++
 		want := field("error")
 		if errorKind(ey) != want || errorKind(ez) != want {
@@ -330,7 +252,7 @@ func benchmark(b *testing.B, name string, native bool) {
 		}
 		return
 	}
-	b.Fatal(fmt.Sprintf("no good fixture row for %s", name))
+	b.Fatalf("no good fixture row for %s", name)
 }
 
 func BenchmarkStokesDragCoefficientGo(b *testing.B) { benchmark(b, "stokes_drag_coefficient", false) }
