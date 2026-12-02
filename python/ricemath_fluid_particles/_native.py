@@ -13,33 +13,17 @@ class LibraryNotFoundError(OSError):
 class ErrorDetail(ct.Structure):
     """Caller-owned error detail, matching the 208-byte C ABI."""
 
-    _fields_ = list(
-        zip(
-            [
-                "code",
-                "set",
-                "expected",
-                "found",
-                "index",
-                "expected_value",
-                "found_value",
-                "field",
-                "reason",
-            ],
-            (
-                ct.c_int32,
-                ct.c_uint32,
-                ct.c_uint64,
-                ct.c_uint64,
-                ct.c_uint64,
-                ct.c_double,
-                ct.c_double,
-                ct.c_char * 32,
-                ct.c_char * 128,
-            ),
-            strict=True,
-        )
-    )
+    _fields_ = [
+        ("code", ct.c_int32),
+        ("set", ct.c_uint32),
+        ("expected", ct.c_uint64),
+        ("found", ct.c_uint64),
+        ("index", ct.c_uint64),
+        ("expected_value", ct.c_double),
+        ("found_value", ct.c_double),
+        ("field", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
 
 
 ERROR_DETAIL = ErrorDetail

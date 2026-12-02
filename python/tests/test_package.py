@@ -48,6 +48,5 @@ def test_missing_library() -> None:
         timeout=10,
     )
     assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert missing in result.stderr
-    assert str(ROOT / "target/release") in result.stderr
+    for expected in ("LibraryNotFoundError", missing, str(ROOT / "target/release")):
+        assert expected in result.stderr
