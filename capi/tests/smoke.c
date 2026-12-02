@@ -1,6 +1,7 @@
 /* Given the generated header, these calls check the C ABI in both precisions. */
 #include "ricemath_fluidparticles.h"
 #include <math.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 static int failures = 0;
@@ -74,9 +75,34 @@ static void valid_scalars(void) {
     RUN(double, rm_fluidparticles_terminal_velocity, (schiller, NULL, 1e-06, 2650.0, 1000.0, 0.001, 9.80665, 1000.0));
     RUN(float, rm_fluidparticles_terminal_velocity_f32, (schiller_f32, NULL, 9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f, 1000.0f));
 }
+/* Given caller storage, errors describe it and success clears every byte. */
+static void error_details(void) {
+    rm_fluidparticles_error_detail detail;
+    const unsigned char *bytes = (const unsigned char *)&detail;
+    double out = 0.0;
+    int cleared = 1;
+    check("detail size", sizeof(detail) == 208);
+    check("detail code offset", offsetof(rm_fluidparticles_error_detail, code) == 0);
+    check("detail set offset", offsetof(rm_fluidparticles_error_detail, set) == 4);
+    check("detail expected offset", offsetof(rm_fluidparticles_error_detail, expected) == 8);
+    check("detail found offset", offsetof(rm_fluidparticles_error_detail, found) == 16);
+    check("detail index offset", offsetof(rm_fluidparticles_error_detail, index) == 24);
+    check("detail expected value offset", offsetof(rm_fluidparticles_error_detail, expected_value) == 32);
+    check("detail found value offset", offsetof(rm_fluidparticles_error_detail, found_value) == 40);
+    check("detail field offset", offsetof(rm_fluidparticles_error_detail, field) == 48);
+    check("detail reason offset", offsetof(rm_fluidparticles_error_detail, reason) == 80);
+    check("detail range status", rm_fluidparticles_stokes_drag_coefficient(2.0, &out, &detail) == 258);
+    check("detail range", detail.code == 258 && detail.set == 0 && strcmp(detail.field, "re") == 0 && detail.reason[0] != '\0');
+    check("detail null status", rm_fluidparticles_archimedes_number(1e-4, 2650.0, 1000.0, 1e-3, 9.81, NULL, &detail) == 1541);
+    check("detail null field", detail.code == 1541 && strcmp(detail.field, "out") == 0);
+    check("detail success", rm_fluidparticles_stokes_drag_coefficient(0.5, &out, &detail) == 0);
+    for (size_t i = 0; i < sizeof(detail); ++i) { if (bytes[i] != 0) { cleared = 0; } }
+    check("detail cleared", cleared);
+}
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "out_of_range", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     valid_scalars(); contract(); contract_f32();
+    error_details();
     check("error kind", rm_fluidparticles_error_kind(258) == 2);
     check("range name", strcmp(rm_fluidparticles_error_kind_name(258), "out_of_range") == 0);
     for (int32_t i = 0; i < 8; ++i) { check(names[i], strcmp(rm_fluidparticles_error_kind_name(i), names[i]) == 0); }
