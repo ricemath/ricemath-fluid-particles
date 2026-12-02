@@ -13,3 +13,4 @@ Go race tests pass; golangci-lint reports 0 issues. All Rust property tests in s
 Focused acceptance command passes with replay reports for both float types. Final source/test size is 540 lines; no property-test ports omitted. Waiting for the full gate no_std and integration stages.
 The gate has passed no_std tests and doctests; documentation and platform integration checks are running. No further code changes are needed.
 Gate passed documentation, microcontroller builds and C smoke checks; WebAssembly and final language checks remain in progress.
+First gate reached Go lint after all Rust/C/Wasm/Python checks passed, then staticcheck could not write its default cache. Rerunning the unchanged gate with writable /tmp cache locations.
