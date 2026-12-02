@@ -205,9 +205,11 @@ consistent across architectures.
 
 The Go tests replay the generated fixtures in `tests/fixtures/`:
 
-- `values.tsv` and `values_f32.tsv` cover the original functions in both precisions.
-- `values_ext.tsv` and `values_ext_f32.tsv` cover the additional correlations.
-- `values_wall.tsv` and `values_wall_f32.tsv` cover the wall factors.
+- `values.tsv` contains the generated `float64` rows.
+- `values_f32.tsv` contains the generated `float32` rows.
+
+Additional oracle rows embedded in the Rust integration tests are replayed by
+Go tests for the extended correlations and wall factors.
 
 The tests check oracle bounds, independent values, monotonicity, input errors,
 limits and inverse relations. `TestEveryRustFunctionHasAGoFunction` checks all 62

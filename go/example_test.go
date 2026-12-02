@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+
+	fluidparticles "github.com/ricemath/ricemath-fluid-particles-rust/go"
 )
 
 func ExampleStokesDragCoefficient() {
