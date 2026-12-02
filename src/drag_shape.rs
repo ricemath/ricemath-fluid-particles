@@ -48,6 +48,7 @@
 use crate::drag_basic::{STOKES_RE_MAX, stokes_drag_coefficient};
 use crate::error::{Error, check_non_negative, check_positive, check_reynolds, value};
 use crate::float::Float;
+use crate::terminal::stokes_terminal_velocity;
 
 /// Hadamard–Rybczynski viscosity correction for a fluid sphere: `(2 + 3 kappa)/(3 (1 + kappa))`.
 ///
@@ -146,8 +147,8 @@ pub fn hadamard_rybczynski_terminal_velocity<T: Float>(
     check_non_negative("mu_particle", mu_particle)?;
     check_positive("g", g)?;
     let factor = hadamard_rybczynski_factor(mu_particle / mu)?;
-    let speed = g * diameter * (diameter / mu) * (rho_particle - rho_fluid).abs()
-        / (T::from_f64(18.0) * factor);
+    let stokes_speed = stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)?;
+    let speed = stokes_speed / factor;
     let re = rho_fluid * speed * diameter / mu;
     if re > T::from_f64(STOKES_RE_MAX) {
         return Err(Error::OutOfRange {
