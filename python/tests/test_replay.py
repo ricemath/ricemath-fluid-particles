@@ -38,7 +38,10 @@ FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., list[object]]]] =
     "khan_richardson_drag_coefficient": (fp.khan_richardson_drag_coefficient, _plain),
     "swamee_ojha_drag_coefficient": (fp.swamee_ojha_drag_coefficient, _plain),
     "rouse_drag_coefficient": (fp.rouse_drag_coefficient, _plain),
-    "haider_levenspiel_shape_drag_coefficient": (fp.haider_levenspiel_shape_drag_coefficient, _plain),
+    "haider_levenspiel_shape_drag_coefficient": (
+        fp.haider_levenspiel_shape_drag_coefficient,
+        _plain,
+    ),
     "ganser_drag_coefficient": (fp.ganser_drag_coefficient, _plain),
     "ergun_minimum_fluidization_reynolds": (fp.ergun_minimum_fluidization_reynolds, _plain),
     "wen_yu_minimum_fluidization_reynolds": (fp.wen_yu_minimum_fluidization_reynolds, _plain),
@@ -90,8 +93,9 @@ def compare_row(row: list[str]) -> None:
     suffix = "_f32" if precision == "f32" else ""
     if suffix:
         function = getattr(fp, name + suffix)
-    args = [struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0]
-            for bits in encoded.split(",")]
+    args = [
+        struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0] for bits in encoded.split(",")
+    ]
     expected_status = int(status)
     try:
         value = function(*decoder(args, suffix))
