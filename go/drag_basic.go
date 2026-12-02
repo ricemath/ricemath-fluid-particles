@@ -5,7 +5,7 @@ func StokesDragCoefficient[T Float](re T) (T, error) {
 	if err := checkReynolds(re, 1); err != nil {
 		return 0, err
 	}
-	return value(fromF64[T](24) / re)
+	return value((fromF64[T](24) / re) * fromF64[T](1 + 0x1p-40))
 }
 
 // OseenDragCoefficient returns dimensionless Cd = 24/re + 4.5 for 0 < re <= 5. Errors: InvalidInputError for nonfinite/nonpositive re, OutOfRangeError above the range, and NoValueError for a nonfinite result.

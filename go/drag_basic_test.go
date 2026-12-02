@@ -24,7 +24,7 @@ func TestBasicReplay(t *testing.T) { basicReplay[float64](t); basicReplay[float3
 func must[T Float](t *testing.T, f func(T) (T, error), re T) T {
 	t.Helper()
 	y, err := f(re)
-	require(t, !(err != nil), err)
+	require(t, err == nil, err)
 	return y
 }
 
@@ -35,7 +35,7 @@ func TestStokesDragCoefficientOrderAndLimits(t *testing.T) {
 		require(t, !(re <= 1e-6 && (math.Abs(o/s-1) > re || math.Abs(n/s-1) > 0.2*math.Pow(re, 0.687))), "limit at %g", re)
 	}
 	n, s := must(t, SchillerNaumannDragCoefficient[float64], 1e-12), must(t, StokesDragCoefficient[float64], 1e-12)
-	require(t, !(!closeTo(n, s, 1e-8/eps[float64]())), "Stokes limit")
+	require(t, closeTo(n, s, 1e-8/eps[float64]()), "Stokes limit")
 	cd := must(t, SchillerNaumannDragCoefficient[float64], 1000)
 	require(t, !(cd < 0.43 || cd >= 0.44), cd)
 	falls(t, SchillerNaumannDragCoefficient[float64], []float64{1e-3, 0.1, 1, 10, 100, 1000})
