@@ -58,6 +58,97 @@ pub const RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL_SHAPE: i32 = 10;
 /// Code for the GANSER drag law.
 pub const RM_FLUIDPARTICLES_LAW_GANSER: i32 = 11;
 
+/// Caller-owned error details; numeric fields are valid only when their `set` bit is set.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmFluidparticlesErrorDetail {
+    /// The returned status code, or zero on success.
+    pub code: i32,
+    /// Validity bits for numeric fields; currently always zero.
+    pub set: u32,
+    /// Expected count, if its bit is set; otherwise zero.
+    pub expected: u64,
+    /// Found count, if its bit is set; otherwise zero.
+    pub found: u64,
+    /// Index, if its bit is set; otherwise zero.
+    pub index: u64,
+    /// Expected value, if its bit is set; otherwise zero.
+    pub expected_value: f64,
+    /// Found value, if its bit is set; otherwise zero.
+    pub found_value: f64,
+    /// Core field name as NUL-terminated UTF-8, with a zero-filled tail.
+    pub field: [c_char; 32],
+    /// Reason as NUL-terminated UTF-8, with a zero-filled tail.
+    pub reason: [c_char; 128],
+}
+
+/// The expected count is valid.
+pub const RM_FLUIDPARTICLES_DETAIL_EXPECTED: u32 = 1;
+/// The found count is valid.
+pub const RM_FLUIDPARTICLES_DETAIL_FOUND: u32 = 2;
+/// The index is valid.
+pub const RM_FLUIDPARTICLES_DETAIL_INDEX: u32 = 4;
+/// The expected value is valid.
+pub const RM_FLUIDPARTICLES_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The found value is valid.
+pub const RM_FLUIDPARTICLES_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// A compact error for the C boundary, without stored state.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+impl Fault {
+    /// Builds zero-filled caller details, truncating text at UTF-8 character boundaries.
+    #[must_use]
+    pub fn detail(&self) -> RmFluidparticlesErrorDetail {
+        let mut detail = RmFluidparticlesErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(&mut detail.field, self.field);
+        copy_text(&mut detail.reason, self.reason);
+        detail
+    }
+}
+
+fn copy_text(target: &mut [c_char], text: &str) {
+    let mut length = text.len().min(target.len().saturating_sub(1));
+    while !text.is_char_boundary(length) {
+        length -= 1;
+    }
+    for (slot, byte) in target.iter_mut().zip(text.bytes().take(length)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
+
+/// Preserves the core error's field and reason alongside its C status code.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } | Error::OutOfRange { name, reason } => {
+            (*name, *reason)
+        }
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
 fn position_code(kind: i32, position: Option<usize>) -> i32 {
     position
         .and_then(|k| i32::try_from(k).ok())
@@ -154,26 +245,44 @@ unsafe fn scalar_result<T>(
     out: *mut T,
     inputs: &[&str],
     call: impl FnOnce() -> Result<T, Error>,
-) -> i32 {
+) -> Result<(), Fault> {
     if out.is_null() {
-        return position_code(RM_FLUIDPARTICLES_NULL_POINTER, inputs.len().checked_sub(1));
+        return Err(Fault {
+            code: position_code(RM_FLUIDPARTICLES_NULL_POINTER, inputs.len().checked_sub(1)),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     #[cfg(feature = "std")]
-    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) else {
-        return RM_FLUIDPARTICLES_PANIC;
-    };
+    let result =
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
+            code: RM_FLUIDPARTICLES_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        })?;
     #[cfg(not(feature = "std"))]
     let result = call();
-    match result {
-        Ok(value) => {
-            // SAFETY: the caller guarantees aligned, writable, exclusive output storage.
-            unsafe {
-                out.write(value);
-            }
-            RM_FLUIDPARTICLES_OK
-        }
-        Err(e) => error_code(&e, inputs),
+    let value = result.map_err(|e| fault_of(&e, inputs))?;
+    // SAFETY: the caller guarantees aligned, writable, exclusive output storage.
+    unsafe {
+        out.write(value);
     }
+    Ok(())
+}
+
+unsafe fn finish(result: Result<(), Fault>, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: the caller guarantees aligned, writable, exclusive detail storage.
+        unsafe {
+            detail.write(fault.detail());
+        }
+    }
+    fault.code
 }
 
 macro_rules! scalar {
@@ -187,10 +296,15 @@ macro_rules! scalar {
         /// # Safety
         /// A non-null `out` must point to aligned, writable storage of the result type,
         /// exclusively accessible for this call. Null is accepted as an error.
+        /// `detail` must be null or aligned and valid for a write of one detail struct,
+        /// and must not overlap another argument (not checked). Each call in progress
+        /// needs its own struct.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $ty,)+ out: *mut $ty) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: $ty,)+ out: *mut $ty, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
             // SAFETY: the exported function's caller guarantees valid output storage.
-            unsafe { scalar_result(out, &[$(stringify!($arg),)+ "out"], || $core($($arg),+)) }
+            let result = unsafe { scalar_result(out, &[$(stringify!($arg),)+ "out"], || $core($($arg),+)) };
+            // SAFETY: the exported function's caller guarantees valid, separate detail storage.
+            unsafe { finish(result, detail) }
         }
     };
 }
@@ -239,7 +353,7 @@ mod tests {
                 let mut out: $ty = -17.0;
                 let expected = ricemath_fluid_particles::$module::$name::<$ty>($($arg),+);
                 // SAFETY: out is an aligned, live, exclusively borrowed scalar.
-                let status = unsafe { $call($($arg),+, &raw mut out) };
+                let status = unsafe { $call($($arg),+, &raw mut out, core::ptr::null_mut()) };
                 match expected {
                     Ok(value) => {
                         assert_eq!(status, 0);
@@ -299,25 +413,25 @@ mod tests {
             fn $test() {
                 let mut out: $ty = -17.0;
                 // SAFETY: out is live, aligned, writable, and exclusive for this call.
-                assert_eq!(unsafe { $stokes(0.5, &raw mut out) }, 0);
+                assert_eq!(unsafe { $stokes(0.5, &raw mut out, core::ptr::null_mut()) }, 0);
                 assert_eq!(out.to_bits(), { let value: $ty = 48.0; value.to_bits() });
                 for (re, code) in [(2.0, 258), (0.0, 257), (<$ty>::NAN, 257)] {
                     // SAFETY: out is live, aligned, writable, and exclusive for this call.
-                    assert_eq!(unsafe { $stokes(re, &raw mut out) }, code);
+                    assert_eq!(unsafe { $stokes(re, &raw mut out, core::ptr::null_mut()) }, code);
                     assert_eq!(out.to_bits(), { let value: $ty = 48.0; value.to_bits() });
                 }
                 for (shape, code) in [(1.5, 513), (0.05, 514)] {
                     // SAFETY: out is live, aligned, writable, and exclusive for this call.
-                    assert_eq!(unsafe { $ganser(1.0, shape, &raw mut out) }, code);
+                    assert_eq!(unsafe { $ganser(1.0, shape, &raw mut out, core::ptr::null_mut()) }, code);
                     assert_eq!(out.to_bits(), { let value: $ty = 48.0; value.to_bits() });
                 }
                 // SAFETY: out is live, aligned, writable, and exclusive for this call.
-                assert_eq!(unsafe { $ar(0.001, 2650.0, 1000.0, 0.0, 9.8, &raw mut out) }, 1025);
+                assert_eq!(unsafe { $ar(0.001, 2650.0, 1000.0, 0.0, 9.8, &raw mut out, core::ptr::null_mut()) }, 1025);
                 assert_eq!(out.to_bits(), { let value: $ty = 48.0; value.to_bits() });
                 // SAFETY: null is explicitly accepted and rejected before any write.
-                assert_eq!(unsafe { $stokes(0.5, core::ptr::null_mut()) }, 517);
+                assert_eq!(unsafe { $stokes(0.5, core::ptr::null_mut(), core::ptr::null_mut()) }, 517);
                 // SAFETY: null is explicitly accepted and rejected before any write.
-                assert_eq!(unsafe { $ar(0.001, 2650.0, 1000.0, 0.001, 9.8, core::ptr::null_mut()) }, 1541);
+                assert_eq!(unsafe { $ar(0.001, 2650.0, 1000.0, 0.001, 9.8, core::ptr::null_mut(), core::ptr::null_mut()) }, 1541);
             }
         };
     }
@@ -345,8 +459,12 @@ mod tests {
     fn panic_preserves_output() {
         let mut out = 19.0_f64;
         // SAFETY: out is aligned, writable, and exclusive throughout the call.
-        let code = unsafe { scalar_result(&raw mut out, &["out"], || panic!("test panic")) };
+        let result = unsafe { scalar_result(&raw mut out, &["out"], || panic!("test panic")) };
+        let mut detail = dirty_detail();
+        // SAFETY: detail is aligned, writable and exclusive.
+        let code = unsafe { finish(result, &raw mut detail) };
         assert_eq!(code, RM_FLUIDPARTICLES_PANIC);
+        check_detail(&detail, 6, "", "the library had an internal error");
         assert_eq!(out.to_bits(), 19.0_f64.to_bits());
     }
     // Given the C detail type, when laid out, then every ABI offset is fixed.
@@ -459,10 +577,10 @@ mod tests {
             for (slot, byte) in bytes.iter_mut().zip(detail.field) { *slot = u8::from_ne_bytes(byte.to_ne_bytes()); }
             assert!(core::str::from_utf8(&bytes).is_ok());
         }
-        let text = "é".repeat(64);
+        let text = "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé";
         let mut bytes = [0; 128];
-        copy_text(&mut bytes, &text);
-        check_text(&bytes, &"é".repeat(63));
+        copy_text(&mut bytes, text);
+        check_text(&bytes, "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé");
     }
 
     #[cfg(feature = "std")]
