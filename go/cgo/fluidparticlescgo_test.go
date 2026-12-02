@@ -141,14 +141,12 @@ func agreement[T fp.Float](t *testing.T, suffix string, epsilon float64) {
 				a = append(a, T(number(field(c))))
 			}
 		}
-		var y, z T
-		var ey, ez error
 		fs, ok := funcs[name]
 		if !ok {
 			t.Fatalf("uncovered function %s", name)
 		}
-		y, ey = evaluate[T](fs[offset], name, field("variant"), a)
-		z, ez = evaluate[T](fs[offset+1], name, field("variant"), a)
+		y, ey := evaluate[T](fs[offset], name, field("variant"), a)
+		z, ez := evaluate[T](fs[offset+1], name, field("variant"), a)
 		counts[name]++
 		want := field("error")
 		if errorKind(ey) != want || errorKind(ez) != want {
@@ -260,3 +258,9 @@ func BenchmarkStokesDragCoefficientGo(b *testing.B) { benchmark(b, "stokes_drag_
 func BenchmarkStokesDragCoefficientCgo(b *testing.B) { benchmark(b, "stokes_drag_coefficient", true) }
 func BenchmarkDragCoefficientGo(b *testing.B)        { benchmark(b, "drag_coefficient", false) }
 func BenchmarkDragCoefficientCgo(b *testing.B)       { benchmark(b, "drag_coefficient", true) }
+
+func TestCMetadata(t *testing.T) {
+	if Version() != fp.Version || ErrorKind(258) != 2 || ErrorKindName(258) != "out_of_range" {
+		t.Fatal("C version or status decoding differs from the published contract")
+	}
+}

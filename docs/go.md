@@ -14,7 +14,7 @@
 | 6 | Packed beds and fluidization | done |
 | 7 | Drag law dispatch and transient settling | done |
 | 8 | Document, checked examples, README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -196,3 +196,43 @@ Stokes Cd: 2.4e+39
 Invalid input: true
 Field: velocity; reason: must be finite
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-fluid-particles-rust/go/cgo` as
+`fluidparticlescgo`. Build the static library first from the repository root:
+
+```sh
+cargo build --release -p ricemath-fluid-particles-capi
+```
+
+This optional package gives Rust results through the C library. It needs cgo and
+a C compiler, covers the 36 numerical C operations in float64 and float32 (suffix
+`F32`), and uses the pure Go package's `DragLaw` and error types. Its package
+comment lists the 26 operations available only in pure Go. The C library supports
+the original ten sphere laws, Haider-Levenspiel shape and Ganser; other law kinds
+return `InvalidInputError` on `law`. Callbacks have the pure Go signatures, pass
+errors back unchanged, and re-raise Go panics after the C call returns. Separate
+caller-owned error records allow concurrent calls without shared error state.
+
+The agreement test replays both generated precision tables, checks both results
+against each oracle bound and their difference against twice that bound, and
+checks error kinds and input names. Equal-bit results in one run were 1,414 of
+1,570 successful float64 rows and 1,528 of 1,556 successful float32 rows.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on an
+Intel Xeon E5-2650 v4 @ 2.20GHz gave:
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkStokesDragCoefficientGo | 11742 |
+| BenchmarkStokesDragCoefficientCgo | 18691 |
+| BenchmarkDragCoefficientGo | 2396 |
+| BenchmarkDragCoefficientCgo | 21272 |
+
+Each benchmark uses the first successful fixture row of its function. These
+single-iteration measurements include call startup effects and are a smoke check,
+not a stable throughput estimate. Use pure Go by default for simple builds,
+cross compilation and the full API. Choose cgo when exact Rust numerical results
+are required and the C toolchain and static-library build are acceptable.
+With `CGO_ENABLED=0`, the optional package builds its documentation file only.

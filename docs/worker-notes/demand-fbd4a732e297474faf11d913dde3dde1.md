@@ -6,3 +6,5 @@ Tests written first; initial compilation fails on missing wrappers as intended. 
 C bridge and all 72 numerical wrappers are written; static-library build and focused race tests are in progress.
 Reviewing the generated wrapper surface and reducing line count to the 800-line limit; focused race compilation is still running.
 Consolidated precision replay tables and C dispatch to fit the code budget; fixed two lint findings without exceptions.
+Fixture agreement passed: equal bits f64 1414/1570 and f32 1528/1556; all errors and bounds match. Recorded the required one-iteration benchmarks and cgo build guidance.
+Full gate is running with a writable lint cache; added a C version/status contract check while the gate builds Rust targets.
