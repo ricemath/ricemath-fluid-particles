@@ -37,32 +37,29 @@ func expM1[T Float](x T) T   { return T(math.Expm1(float64(x))) }
 func ln[T Float](x T) T      { return T(math.Log(float64(x))) }
 func log10[T Float](x T) T   { return T(math.Log10(float64(x))) }
 func powf[T Float](x, p T) T { return T(math.Pow(float64(x), float64(p))) }
-func inputCheck(prior error, ok bool, name, reason string) error {
-	if prior != nil {
-		return prior
+
+// Check domains in the same order as Rust: finite, nonnegative, positive, open unit.
+func checkDomain[T Float](name string, v T, level int) error {
+	checks := [...]struct {
+		ok     bool
+		reason string
+	}{
+		{isFinite(v), "must be finite"},
+		{level < 1 || v >= 0, "must be at least 0"},
+		{level < 2 || v > 0, "must be greater than 0"},
+		{level < 3 || v < 1, "must be less than 1"},
 	}
-	if !ok {
-		return &InvalidInputError{name, reason}
+	for _, c := range checks {
+		if !c.ok {
+			return &InvalidInputError{name, c.reason}
+		}
 	}
 	return nil
 }
-
-func checkFinite[T Float](name string, v T) error {
-	return inputCheck(nil, isFinite(v), name, "must be finite")
-}
-
-func checkNonNegative[T Float](name string, v T) error {
-	return inputCheck(checkFinite(name, v), v >= 0, name, "must be at least 0")
-}
-
-func checkPositive[T Float](name string, v T) error {
-	return inputCheck(checkNonNegative(name, v), v > 0, name, "must be greater than 0")
-}
-
-func checkOpenUnit[T Float](name string, v T) error {
-	return inputCheck(checkPositive(name, v), v < 1, name, "must be less than 1")
-}
-
+func checkFinite[T Float](n string, v T) error      { return checkDomain(n, v, 0) }
+func checkNonNegative[T Float](n string, v T) error { return checkDomain(n, v, 1) }
+func checkPositive[T Float](n string, v T) error    { return checkDomain(n, v, 2) }
+func checkOpenUnit[T Float](n string, v T) error    { return checkDomain(n, v, 3) }
 func checkReynolds[T Float](re T, top float64) error {
 	if err := checkPositive("re", re); err != nil {
 		return err

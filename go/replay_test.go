@@ -17,6 +17,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	v, ok, err := fixture.Float(s)
 	if err != nil {
