@@ -48,6 +48,7 @@ fn replay<T: Float>(data: &str) {
         let f: Vec<_> = line.split('\t').collect();
         let arg = |i: usize| T::from_f64(common::num(f[i]));
         let (a, b) = (arg(2), arg(3));
+        let [d, rp, rf, mu, g] = [arg(4), arg(5), arg(6), arg(7), arg(8)];
         let (law, maximum) = selected(f[1], a, b);
         assert_eq!(
             law.re_max().to_f64().to_bits(),
@@ -58,16 +59,10 @@ fn replay<T: Float>(data: &str) {
             assert_eq!(bits(got), bits(direct(f[1], arg(4), a, b)), "{line}");
             got
         } else {
-            let got = settling_velocity(law, arg(4), arg(5), arg(6), arg(7), arg(8));
-            let want = terminal_velocity(
-                arg(4),
-                arg(5),
-                arg(6),
-                arg(7),
-                arg(8),
-                T::from_f64(maximum),
-                |re| direct(f[1], re, a, b),
-            );
+            let got = settling_velocity(law, d, rp, rf, mu, g);
+            let want = terminal_velocity(d, rp, rf, mu, g, T::from_f64(maximum), |re| {
+                direct(f[1], re, a, b)
+            });
             assert_eq!(bits(got), bits(want), "{line}");
             got
         };
@@ -83,14 +78,8 @@ fn replay<T: Float>(data: &str) {
                 let z = if f[0] == "cd" {
                     drag_coefficient(wide, arg(4).to_f64())
                 } else {
-                    settling_velocity(
-                        wide,
-                        arg(4).to_f64(),
-                        arg(5).to_f64(),
-                        arg(6).to_f64(),
-                        arg(7).to_f64(),
-                        arg(8).to_f64(),
-                    )
+                    let [d, rp, rf, mu, g] = [d, rp, rf, mu, g].map(Float::to_f64);
+                    settling_velocity(wide, d, rp, rf, mu, g)
                 }
                 .unwrap();
                 assert!((y - z).abs() <= 2.0 * bound, "{line}");
