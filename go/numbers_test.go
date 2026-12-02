@@ -3,7 +3,6 @@ package fluidparticles
 import (
 	"errors"
 	"math"
-	"os"
 	"strings"
 	"testing"
 
@@ -39,26 +38,18 @@ func numbersReplay[T Float](t *testing.T) {
 		}
 		require(t, r.rows == []int{52, 56, 39}[i] && r.errorRows == wantErrors, f.name, r)
 	}
-	path := "../tests/data/settling_numbers"
-	if is32[T]() {
-		path += "_f32"
-	}
-	data, err := os.ReadFile(path + ".tsv")
+	source, err := fixture.Read("../tests/data/settling_numbers" + choose(is32[T](), "_f32", "") + ".tsv")
 	require(t, err == nil, err)
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
-	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-		if strings.HasPrefix(line, "#") {
-			continue
-		}
-		r := strings.Split(line, "\t")
-		require(t, len(r) == 10, line)
+	for _, r := range append([][]string{source.Columns}, source.Rows...) {
+		require(t, len(r) == 10, r)
 		want := r[6]
 		if want != "-" && want != "NoValue" {
 			want = "InvalidInput:" + want
 		}
 		table.Rows = append(table.Rows, []string{r[0], "-", r[1], r[2], r[3], r[4], r[5], want, r[7], r[7], r[8], r[9], "-"})
 		if want == "-" {
-			require(t, math.Abs(num(r[9])-num(r[7])) <= 1e-6*math.Abs(num(r[7])), line)
+			require(t, math.Abs(num(r[9])-num(r[7])) <= 1e-6*math.Abs(num(r[7])), r)
 		}
 	}
 	require(t, len(table.Rows) == 143, len(table.Rows))
@@ -74,36 +65,26 @@ func numbersReplay[T Float](t *testing.T) {
 // Given physical inputs, when numbers are evaluated, then scaling and force balance hold.
 func numberProperties[T Float](t *testing.T) {
 	t.Helper()
-	c := fromF64[T]
-	re, err := ParticleReynoldsNumber(c(0.3), c(0.002), c(998.2), c(0.001002))
-	require(t, err == nil, err)
-	twice, err := ParticleReynoldsNumber(c(0.6), c(0.002), c(998.2), c(0.001002))
-	require(t, err == nil && twice == 2*re, twice, re, err)
-	negative, err := ParticleReynoldsNumber(c(-0.3), c(0.002), c(998.2), c(0.001002))
-	require(t, err == nil && negative == re, negative, re, err)
-	bed, err := PackedBedReynoldsNumber(c(0.3), c(0.002), c(998.2), c(0.001002), c(0.4))
-	require(t, err == nil && closeTo(bed, re/(1-c(0.4)), 4), bed, re, err)
-	zero, err := ArchimedesNumber(c(0.001), c(1000), c(1000), c(0.001), c(9.81))
-	require(t, err == nil && math.Float64bits(float64(zero)) == 0, zero, err)
-	up, err := ArchimedesNumber(c(0.001), c(1.2), c(1000), c(0.001), c(9.81))
-	require(t, err == nil, err)
-	down, err := ArchimedesNumber(c(0.001), c(1998.8), c(1000), c(0.001), c(9.81))
-	require(t, err == nil && closeTo(up, down, 8), up, down, err)
+	c, checked := fromF64[T], numberResult[T](t)
+	re := checked(ParticleReynoldsNumber(c(0.3), c(0.002), c(998.2), c(0.001002)))
+	require(t, checked(ParticleReynoldsNumber(c(0.6), c(0.002), c(998.2), c(0.001002))) == 2*re, "Re velocity scaling")
+	require(t, checked(ParticleReynoldsNumber(c(-0.3), c(0.002), c(998.2), c(0.001002))) == re, "Re sign")
+	require(t, closeTo(checked(PackedBedReynoldsNumber(c(0.3), c(0.002), c(998.2), c(0.001002), c(0.4))), re/(1-c(0.4)), 4), "bed Re")
+	require(t, math.Float64bits(float64(checked(ArchimedesNumber(c(0.001), c(1000), c(1000), c(0.001), c(9.81))))) == 0, "equal densities")
+	up := checked(ArchimedesNumber(c(0.001), c(1.2), c(1000), c(0.001), c(9.81)))
+	require(t, closeTo(up, checked(ArchimedesNumber(c(0.001), c(1998.8), c(1000), c(0.001), c(9.81))), 8), "density sign")
 	for _, d := range []T{1e-7, 1e-5, 1e-3, 0.1} {
-		ar, err := ArchimedesNumber(d, c(2650), c(1000), c(0.001), c(9.81))
-		require(t, err == nil, err)
-		ar2, err := ArchimedesNumber(2*d, c(2650), c(1000), c(0.001), c(9.81))
-		require(t, err == nil && closeTo(ar2, 8*ar, 4), ar, ar2, err)
-		ds, err := DimensionlessDiameter(d, c(2650), c(1000), c(0.001), c(9.81))
-		require(t, err == nil && closeTo(ds*ds*ds, ar, 8), ds, ar, err)
+		ar := checked(ArchimedesNumber(d, c(2650), c(1000), c(0.001), c(9.81)))
+		require(t, closeTo(checked(ArchimedesNumber(2*d, c(2650), c(1000), c(0.001), c(9.81))), 8*ar, 4), "Ar diameter scaling", d)
+		ds := checked(DimensionlessDiameter(d, c(2650), c(1000), c(0.001), c(9.81)))
+		require(t, closeTo(ds*ds*ds, ar, 8), ds, ar)
 		v := c(9.81) * d * d * c(1650) / (18 * c(0.001))
-		stokesRe, err := ParticleReynoldsNumber(v, d, c(1000), c(0.001))
-		require(t, err == nil && closeTo(ar, 18*stokesRe, 8), ar, stokesRe, err)
+		require(t, closeTo(ar, 18*checked(ParticleReynoldsNumber(v, d, c(1000), c(0.001))), 8), "Stokes balance", d)
 	}
 	for _, c2 := range []float64{0.4, 1, 1.2} {
 		for _, pair := range [][2]float64{{1e-3, 1e-6 / 18}, {1e4, math.Sqrt(1e4 / (0.75 * c2))}} {
-			w, err := FergusonChurchDimensionlessVelocity(c(pair[0]), T(18), c(c2))
-			require(t, err == nil && math.Abs(float64(w)/pair[1]-1) < 0.01, w, pair, err)
+			w := checked(FergusonChurchDimensionlessVelocity(c(pair[0]), T(18), c(c2)))
+			require(t, math.Abs(float64(w)/pair[1]-1) < 0.01, w, pair)
 		}
 	}
 }
@@ -144,5 +125,13 @@ func checkNumberErrors[T Float](t *testing.T, f numberFunction[T], names []strin
 		_, err := f.call(a[0], a[1], a[2], a[3], a[4])
 		var invalid *InvalidInputError
 		require(t, errors.As(err, &invalid) && invalid.Name == name, f.name, name, err)
+	}
+}
+
+func numberResult[T Float](t *testing.T) func(T, error) T {
+	return func(y T, err error) T {
+		t.Helper()
+		require(t, err == nil, err)
+		return y
 	}
 }
