@@ -3,7 +3,8 @@ import argparse
 import datetime as dt
 import platform
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
+from importlib import import_module
 from pathlib import Path
 
 # -I omits this directory; imports below are repository oracle definitions only.
@@ -11,10 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_drag_more_curve as curve
 import gen_drag_more_shape as shape
 import gen_drag_more_simple as simple
-from scipy.optimize import brentq
 
 mp, np = shape.mp, shape.np
-Scalar, Kind = shape.Scalar, Callable[[float], shape.Scalar]
+Scalar = shape.Scalar
+Kind = type[shape.Scalar]
+# Loaded by name: scipy is available in the oracle environment.
+brentq = import_module("scipy.optimize").brentq
 LAWS = {**{n: end for n, (_, end) in simple.METHODS.items()}, "almedeij": 1e6,
         "holzer_sommerfeld": 3e5, "tran_cong": 1500.0}
 PARTICLES = [(1e-4, 2650, 1000, 1e-3, 9.80665), (1e-4, 2500, 1.2, 1.8e-5, 9.80665),
@@ -94,6 +97,7 @@ if __name__ == "__main__":
                 for a, b in pairs:
                     rows.extend(_row(("cd", name), (a, b), [re], dtype)
                                 for re in (1e-3, 0.1, 1.0, 10.0, 100.0, end))
+                a, b = pairs[-1]
                 rows.extend(_row(("v", name), (a, b), p, dtype) for p in PARTICLES)
                 above = np.nextafter(dtype(end), dtype(np.inf))
                 rows.append(_row(("cd", name), (a, b), [above], dtype, "OutOfRange:re"))
