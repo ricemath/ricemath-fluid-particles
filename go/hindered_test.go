@@ -14,8 +14,8 @@ import (
 func hinderedReplay[T Float](t *testing.T) {
 	t.Helper()
 	tests := []struct {
-		name string
-		call func(string, []T) (T, error)
+		name         string
+		call         func(string, []T) (T, error)
 		rows, errors int
 	}{
 		{"richardson_zaki_exponent", func(_ string, a []T) (T, error) { return RichardsonZakiExponent(a[0], a[1]) }, 57, 6},
@@ -188,7 +188,7 @@ func wallProperties[T Float](t *testing.T) {
 		}
 	}
 	w := fromF64[T](0.5)
-	base := (1-w)/(1-T(fromF64[T](0.33)*w))
+	base := (1 - w) / (1 - T(fromF64[T](0.33)*w))
 	for _, pair := range [][2]T{{0, 3.3}, {maxValue, 0.85}} {
 		v, err := DiFeliceWallFactor(pair[0], w)
 		require(t, err == nil && closeTo(v, powf(base, pair[1]), 16), pair, v, err)
