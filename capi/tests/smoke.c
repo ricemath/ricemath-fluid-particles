@@ -3,7 +3,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <stdint.h>
 static int failures = 0;
 static int checks = 0;
 static void check(const char *label, int condition) {
@@ -17,9 +16,7 @@ static void check(const char *label, int condition) {
 #define RUN(type, fn, args) { type out = (type)-17; \
     int32_t status = APPLY(fn, UNPACK args); \
     check(#fn, status == 0 && isfinite(out)); }
-#define BOTH(name, args64, args32) \
-    RUN(double, rm_fluidparticles_##name, args64); \
-    RUN(float, rm_fluidparticles_##name##_f32, args32)
+#define BOTH(name, args64, args32) RUN(double, rm_fluidparticles_##name, args64); RUN(float, rm_fluidparticles_##name##_f32, args32)
 #define UNPACK(...) __VA_ARGS__
 #define CALLBACKS(type, suffix, literal) \
 static type stokes##suffix(type re, void *ctx) { (void)ctx; return literal(24.0) / re; } \
@@ -30,8 +27,6 @@ static type schiller##suffix(type re, void *ctx) { \
 static type nan_drag##suffix(type re, void *ctx) { (void)re; (void)ctx; return (type)NAN; }
 #define DOUBLE(x) x
 #define SINGLE(x) x##f
-CALLBACKS(double, , DOUBLE)
-CALLBACKS(float, _f32, SINGLE)
 static void valid_scalars(void) {
     BOTH(particle_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f));
     BOTH(packed_bed_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001, 0.4), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f, 0.4000000059604645f));
@@ -69,8 +64,7 @@ static void valid_dispatch(void) {
     RUN(double, rm_fluidparticles_terminal_velocity, (schiller, NULL, 1e-06, 2650.0, 1000.0, 0.001, 9.80665, 1000.0));
     RUN(float, rm_fluidparticles_terminal_velocity_f32, (schiller_f32, NULL, 9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f, 1000.0f));
 }
-#define CONTRACT(type, suffix, literal) \
-static void contract##suffix(void) { \
+#define CONTRACT(type, suffix, literal) static void contract##suffix(void) { \
     type out = literal(-17.0); \
     check("Stokes exact" #suffix, rm_fluidparticles_stokes_drag_coefficient##suffix(literal(0.5), &out, NULL) == 0 && out == literal(48.0)); \
     check("settling exact" #suffix, rm_fluidparticles_settling_velocity##suffix(RM_FLUIDPARTICLES_LAW_STOKES, (type)NAN, literal(0.5), literal(3.0), literal(1.0), literal(0.5), literal(18.0), &out, NULL) == 0 && out == literal(1.0)); \
@@ -84,17 +78,15 @@ static void contract##suffix(void) { \
     check("NaN callback" #suffix, rm_fluidparticles_terminal_reynolds_number##suffix(nan_drag##suffix, NULL, literal(9.0), literal(1.0), &out, NULL) == 3 && out == literal(-17.0)); \
     check("null callback" #suffix, rm_fluidparticles_terminal_reynolds_number##suffix(NULL, NULL, literal(9.0), literal(1.0), &out, NULL) == 261 && out == literal(-17.0)); \
 }
-CONTRACT(double, , DOUBLE)
-CONTRACT(float, _f32, SINGLE)
+CALLBACKS(double, , DOUBLE) CONTRACT(double, , DOUBLE)
+CALLBACKS(float, _f32, SINGLE) CONTRACT(float, _f32, SINGLE)
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "out_of_range", "no_value",
         "no_convergence", "null_pointer", "panic", "unknown_error"};
     valid_scalars(); valid_dispatch(); contract(); contract_f32();
     check("error kind", rm_fluidparticles_error_kind(258) == 2);
     check("range name", strcmp(rm_fluidparticles_error_kind_name(258), "out_of_range") == 0);
-    for (int32_t i = 0; i < 8; ++i) {
-        check(names[i], strcmp(rm_fluidparticles_error_kind_name(i), names[i]) == 0);
-    }
+    for (int32_t i = 0; i < 8; ++i) { check(names[i], strcmp(rm_fluidparticles_error_kind_name(i), names[i]) == 0); }
     check("unknown", strcmp(rm_fluidparticles_error_kind_name(99), "unknown") == 0);
     check("version", rm_fluidparticles_version()[0] != '\0');
     (void)printf("%d checks\n", checks);
