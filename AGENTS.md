@@ -102,3 +102,11 @@ or the lint tables.
 | `tools/lint/` | Lint standard v1: configuration files, baselines and `check_lints.py` |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is a caller-owned detail pointer; null is allowed.
+`rm_fluidparticles_error_kind`, `rm_fluidparticles_error_kind_name` and `rm_fluidparticles_version` have no detail argument.
+Use compact `Fault` results and call `finish` after panic handling to write the whole detail once without reading it.
+The order is null checks, core call, output on success, detail write, then return; success clears the detail.
+The code gives the C argument position; `field` gives the core name even if absent from the C arguments.
+Keep no stored error state; use one separate detail struct for each call in progress.
