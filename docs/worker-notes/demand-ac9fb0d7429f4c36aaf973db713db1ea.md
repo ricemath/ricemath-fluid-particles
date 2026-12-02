@@ -6,3 +6,4 @@ Replaced separate extra-fixture readers with one reader and retained all ten fix
 The compact replay initially failed to compile because choose accepts only Float; corrected string and count selection. Focused race tests are rerunning; production formulas remain unchanged.
 Restored independent fluid-sphere force evaluation for X rows beyond the API range. The first gate reached Go lint, then failed on read-only staticcheck cache; rerunning with temporary lint caches.
 Focused race tests pass. Split extra-row replay to satisfy the statement limit and restored cleaned fixture paths for gosec; retained 391 Go lines and rerunning the final gate.
+Completed: 391 Go lines (400 including these notes), all ten dual-precision fixture replays retained, focused and full Go race tests passed, lint passed, and tools/gate.sh ended GATE GREEN. Optional standalone Rust property ports were omitted to meet the budget.
