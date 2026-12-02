@@ -20,5 +20,5 @@ __all__ = [
     "OutOfRangeError",
     "__version__",
 ]
-__all__.extend(FUNCTIONS)
+__all__ += list(FUNCTIONS)
 globals().update(FUNCTIONS)
