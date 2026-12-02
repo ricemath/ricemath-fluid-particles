@@ -43,29 +43,22 @@ for index in range(len(NAMES)):
     CASES.append(rows)
 
 
-def scaled(dt: type, numerator: list, denominator: list, degree: int) -> np.floating:
-    """Float64 product/root mirror, rounded to the target type; no Rust calls."""
-    ratio = np.prod(np.asarray(numerator, dtype=np.float64)) / np.prod(
-        np.asarray(denominator, dtype=np.float64))
-    return dt(ratio ** (1 / degree))
-
-
 def mirror(index: int, dt: type, a: list) -> np.floating:
-    """Target-rounded arithmetic used only to choose the per-row bound."""
-    u, b, c, d, e = a
-    if index == 0:
-        return scaled(dt, [u, u, u, e, c, abs(b - c)], [d, d], 3)
-    if index == 1:
-        return scaled(dt, [abs(u)] * 3 + [c, c], [e, d, abs(b - c)], 3)
-    if index == 2:
-        return scaled(dt, [c, b, b, abs(u)], [dt(18), d, e], 1)
+    """Target-rounded product/root arithmetic used only to choose per-row bounds."""
+    u, b, c, d, e = (float(v) for v in a)
+    if index < 3:
+        numerator, denominator, degree = (
+            ([u, u, u, e, c, abs(b - c)], [d, d], 3),
+            ([abs(u)] * 3 + [c, c], [e, d, abs(b - c)], 3),
+            ([c, b, b, abs(u)], [18, d, e], 1),
+        )[index]
+        ratio = np.prod(numerator) / np.prod(denominator)
+        return dt(ratio ** (1 / degree))
     if u == 0:
         return dt(0)
-    viscous = scaled(dt, [u, u], [b], 1)
-    inertial = scaled(dt, [u], [dt(0.75), c], 2)
+    viscous, inertial = dt(u * u / b), dt(np.sqrt(u / (0.75 * c)))
     if not np.isfinite(viscous) or not np.isfinite(inertial):
-        return dt(1) / (scaled(dt, [b], [u, u], 1)
-                            + scaled(dt, [dt(0.75), c], [u], 2))
+        return dt(1) / (dt(b / (u * u)) + dt(np.sqrt(0.75 * c / u)))
     small, large = min(viscous, inertial), max(viscous, inertial)
     return small / (dt(1) + small / large)
 
@@ -124,7 +117,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    header = (f"# gen_settling_numbers.py v1; Python {platform.python_version()}; "
+    header = (f"# gen_settling_numbers.py v2; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
               f"date {args.date}; precision 60 digits\n"
               "# |y-o| <= k eps |o|; k = power of 2 >= 4x numpy mirror error in eps, >= 16\n"
