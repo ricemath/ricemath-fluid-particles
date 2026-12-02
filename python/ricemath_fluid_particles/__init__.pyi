@@ -1,18 +1,8 @@
-from ._errors import (
-    FluidParticlesError as FluidParticlesError,
-)
-from ._errors import (
-    InvalidInputError as InvalidInputError,
-)
-from ._errors import (
-    NoConvergenceError as NoConvergenceError,
-)
-from ._errors import (
-    NoValueError as NoValueError,
-)
-from ._errors import (
-    OutOfRangeError as OutOfRangeError,
-)
+from ._errors import FluidParticlesError as FluidParticlesError
+from ._errors import InvalidInputError as InvalidInputError
+from ._errors import NoConvergenceError as NoConvergenceError
+from ._errors import NoValueError as NoValueError
+from ._errors import OutOfRangeError as OutOfRangeError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
