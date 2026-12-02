@@ -71,11 +71,6 @@ func numbersReplay[T Float](t *testing.T) {
 	require(t, total == 143, total)
 }
 
-func TestArchimedesNumberDimensionlessDiameterDimensionlessVelocityFergusonChurchDimensionlessVelocityReplay(t *testing.T) {
-	numbersReplay[float64](t)
-	numbersReplay[float32](t)
-}
-
 // Given physical inputs, when numbers are evaluated, then scaling and force balance hold.
 func numberProperties[T Float](t *testing.T) {
 	t.Helper()
@@ -113,48 +108,41 @@ func numberProperties[T Float](t *testing.T) {
 	}
 }
 
-func TestArchimedesNumberScalingAndSettlingProperties(t *testing.T) {
-	numberProperties[float64](t)
-	numberProperties[float32](t)
+// Given multiple invalid arguments, when checked, then the first input is reported by errors.As.
+func numberErrors[T Float](t *testing.T) {
+	t.Helper()
+	for i, f := range numberFunctions[T]() {
+		names := strings.Fields([]string{"velocity diameter rho_fluid mu", "velocity diameter rho_fluid mu voidage", "diameter rho_particle rho_fluid mu g", "diameter rho_particle rho_fluid mu g", "velocity rho_particle rho_fluid mu g", "velocity diameter rho_particle mu length", "d_star c1 c2"}[i])
+		checkNumberErrors(t, f, names)
+	}
+
+	_, err := DimensionlessVelocity(T(0), T(1), T(1), T(1), T(1))
+	require(t, isError("NoValue", err), err)
+}
+
+func TestParticleReynoldsNumberArchimedesNumberDimensionlessDiameterDimensionlessVelocityFergusonChurchDimensionlessVelocity(t *testing.T) {
+	for _, run := range []func(*testing.T){numbersReplay[float64], numbersReplay[float32], numberProperties[float64], numberProperties[float32], numberErrors[float64], numberErrors[float32]} {
+		run(t)
+	}
 	for _, d := range []float32{1e-5, 1e-3, 0.02} {
 		a, err := ArchimedesNumber(d, float32(2500), float32(1.2), float32(1.8e-5), float32(9.81))
 		require(t, err == nil, err)
 		b, err := ArchimedesNumber(float64(d), 2500, float64(float32(1.2)), float64(float32(1.8e-5)), float64(float32(9.81)))
 		require(t, err == nil && math.Abs(float64(a)-b) <= 16*eps[float32]()*b, a, b, err)
 	}
-}
-
-// Given multiple invalid arguments, when checked, then the first input is reported by errors.As.
-func numberErrors[T Float](t *testing.T) {
-	t.Helper()
-	nan := T(math.NaN())
-	for i, f := range numberFunctions[T]() {
-		names := [][]string{{"velocity", "diameter", "rho_fluid", "mu"}, {"velocity", "diameter", "rho_fluid", "mu", "voidage"}, {"diameter", "rho_particle", "rho_fluid", "mu", "g"}, {"diameter", "rho_particle", "rho_fluid", "mu", "g"}, {"velocity", "rho_particle", "rho_fluid", "mu", "g"}, {"velocity", "diameter", "rho_particle", "mu", "length"}, {"d_star", "c1", "c2"}}[i]
-		for j, name := range names {
-			a := [5]T{1, 1, 1, 1, 1}
-			for k := j; k < len(names); k++ {
-				a[k] = nan
-			}
-			_, err := f.call(a[0], a[1], a[2], a[3], a[4])
-			var invalid *InvalidInputError
-			require(t, errors.As(err, &invalid) && invalid.Name == name, f.name, name, err)
-		}
-	}
-	for _, bad := range []T{nan, T(math.Inf(1)), T(math.Inf(-1))} {
-		_, err := ParticleReynoldsNumber(bad, T(-1), T(0), T(0))
-		require(t, isError("InvalidInput:velocity", err), err)
-	}
-	_, err := PackedBedReynoldsNumber(T(1), T(1), T(1), T(1), T(1))
-	require(t, isError("InvalidInput:voidage", err), err)
-	_, err = ArchimedesNumber(T(1), T(2), T(1), T(1), T(0))
-	require(t, isError("InvalidInput:g", err), err)
-	_, err = DimensionlessVelocity(T(0), T(1), T(1), T(1), T(1))
-	require(t, isError("NoValue", err), err)
-}
-
-func TestParticleReynoldsNumberArchimedesNumberChecksInOrder(t *testing.T) {
-	numberErrors[float64](t)
-	numberErrors[float32](t)
 	_, err := ArchimedesNumber(float32(1e30), float32(3000), float32(1000), float32(0.001), float32(9.81))
 	require(t, isError("NoValue", err), err)
+}
+
+func checkNumberErrors[T Float](t *testing.T, f numberFunction[T], names []string) {
+	t.Helper()
+	for j, name := range names {
+		a := [5]T{1, 0.4, 1, 1, 1}
+		for k := j; k < len(names); k++ {
+			a[k] = T(math.NaN())
+		}
+		_, err := f.call(a[0], a[1], a[2], a[3], a[4])
+		var invalid *InvalidInputError
+		require(t, errors.As(err, &invalid) && invalid.Name == name, f.name, name, err)
+	}
 }

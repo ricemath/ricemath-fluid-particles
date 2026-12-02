@@ -1,7 +1,6 @@
 package fluidparticles
 
 import (
-	"math"
 	"testing"
 )
 
@@ -25,11 +24,6 @@ func bedReplay[T Float](t *testing.T) {
 		total += r.rows
 	}
 	require(t, total+52+56+39 == 822, total)
-}
-
-func TestErgunPressureGradientKtaPressureGradientKozenyCarmanPressureGradientErgunSuperficialVelocityReplay(t *testing.T) {
-	bedReplay[float64](t)
-	bedReplay[float32](t)
 }
 
 // Given valid bed inputs, when evaluated, then inverse, viscous and monotonic properties hold.
@@ -67,11 +61,6 @@ func bedProperties[T Float](t *testing.T) {
 	}
 }
 
-func TestErgunPressureGradientKozenyCarmanPressureGradientProperties(t *testing.T) {
-	bedProperties[float64](t)
-	bedProperties[float32](t)
-}
-
 // Given invalid or out-of-range inputs, when evaluated, then argument checks precede ranges.
 func bedErrors[T Float](t *testing.T) {
 	t.Helper()
@@ -81,14 +70,7 @@ func bedErrors[T Float](t *testing.T) {
 		if i == 3 {
 			flowName = "gradient"
 		}
-		for j, name := range []string{"diameter", "voidage", flowName, "rho_fluid", "mu"} {
-			a := [5]T{1, 0.4, 1, 1, 1}
-			for k := j; k < len(a); k++ {
-				a[k] = T(math.NaN())
-			}
-			_, err := f.call(a[0], a[1], a[2], a[3], a[4])
-			require(t, isError("InvalidInput:"+name, err), f.name, name, err)
-		}
+		checkNumberErrors(t, f, []string{"diameter", "voidage", flowName, "rho_fluid", "mu"})
 		_, err := f.call(c(0.001), T(1), c(0.1), c(1000), c(0.001))
 		require(t, isError("InvalidInput:voidage", err), f.name, err)
 	}
@@ -112,7 +94,8 @@ func bedErrors[T Float](t *testing.T) {
 	}
 }
 
-func TestKtaPressureGradientErgunSuperficialVelocityStatedRangesAndChecks(t *testing.T) {
-	bedErrors[float64](t)
-	bedErrors[float32](t)
+func TestErgunPressureGradientKtaPressureGradientKozenyCarmanPressureGradientErgunSuperficialVelocity(t *testing.T) {
+	for _, run := range []func(*testing.T){bedReplay[float64], bedReplay[float32], bedProperties[float64], bedProperties[float32], bedErrors[float64], bedErrors[float32]} {
+		run(t)
+	}
 }
