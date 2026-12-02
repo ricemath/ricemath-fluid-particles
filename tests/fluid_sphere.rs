@@ -18,12 +18,7 @@ fn check_terminal<T: Float>(fields: &[&str], line: &str) {
     let args = [fields[1], fields[2], fields[3], fields[4], fields[5], fields[6]]
         .map(|x| T::from_f64(x.parse().unwrap()));
     let got = terminal(args[0], args[1], args[2], args[3], args[4], args[5]).unwrap();
-    assert_within::<T>(
-        got,
-        fields[8].parse().unwrap(),
-        fields[7].parse().unwrap(),
-        line,
-    );
+    assert_within::<T>(got, fields[6].parse().unwrap(), fields[7].parse().unwrap(), line);
 }
 
 fn check_drag<T: Float>(fields: &[&str], line: &str) {
