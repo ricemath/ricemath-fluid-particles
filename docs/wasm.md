@@ -7,7 +7,7 @@ The `wasm/` crate exposes the 36 C library functions through numbered calls in f
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports for the 36 functions of the C library | done |
-| 2 | JavaScript wrapper wasm/js/ with types | planned |
+| 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
 
@@ -84,3 +84,91 @@ C status codes are `kind + 256 * (position + 1)` when the C argument position is
 | 33 | settling_velocity | law, sphericity, diameter, rho_particle, rho_fluid, mu, g |
 | 34 | terminal_reynolds_number | law, sphericity, ar, re_max |
 | 35 | terminal_velocity | law, sphericity, diameter, rho_particle, rho_fluid, mu, g, re_max |
+
+## JavaScript wrapper
+
+`wasm/js/fluid-particles.js` is an ES module for Node 22 and browsers. Its four
+exports are `STATUS`, `LAW`, `FluidParticlesError` and `load`. The private package
+includes hand-written declarations in `fluid-particles.d.ts`; it includes no
+`.wasm` file and has no dependencies.
+
+`await load(source)` accepts an ArrayBuffer, a typed array (including a Node
+Buffer), or a WebAssembly.Module. It instantiates with `{}` as the import object
+and returns exactly `version`, `exports`, `functionNames`, `f64` and `f32`.
+`exports` is the raw instance exports; `functionNames` is the frozen array read
+from the module. The wrapper makes no network requests.
+
+Both precision objects have `call(name, args)` and the 36 named members below.
+`call` takes a module function name in snake_case and an array of numbers in the
+ABI order. Named members take separate parameters. Both return one JavaScript
+number. Function numbers are found by name in the module's metadata.
+`f32` rounds each floating point input to f32 in the module and returns an f32
+value represented exactly as a JavaScript number. The law code remains an integer.
+
+`LAW` is a frozen object with the 12 codes in the ABI law table above. For
+`dragCoefficient`, `settlingVelocity`, `terminalReynoldsNumber` and
+`terminalVelocity`, pass a law code and sphericity. The terminal functions take
+this code rather than a JavaScript drag function. Codes 0 through 9 ignore
+sphericity; shape laws use it. Use consistent units; the units below assume SI,
+and `1` means dimensionless. Input units are m for diameter, kg/m³ for densities,
+Pa s for mu, m/s² for g, m/s for velocities, s for time and tau, and Pa/m for
+gradient. Other inputs are dimensionless.
+
+| Member | Arguments | Result | Unit |
+|---|---|---|---|
+| call | name, args | Selected function result | As below |
+| particleReynoldsNumber | velocity, diameter, rhoFluid, mu | Reynolds number | 1 |
+| packedBedReynoldsNumber | velocity, diameter, rhoFluid, mu, voidage | Reynolds number | 1 |
+| archimedesNumber | diameter, rhoParticle, rhoFluid, mu, g | Archimedes number | 1 |
+| stokesDragCoefficient | re | Drag coefficient | 1 |
+| oseenDragCoefficient | re | Drag coefficient | 1 |
+| schillerNaumannDragCoefficient | re | Drag coefficient | 1 |
+| cliftGauvinDragCoefficient | re | Drag coefficient | 1 |
+| haiderLevenspielDragCoefficient | re | Drag coefficient | 1 |
+| morrisonDragCoefficient | re | Drag coefficient | 1 |
+| chengDragCoefficient | re | Drag coefficient | 1 |
+| khanRichardsonDragCoefficient | re | Drag coefficient | 1 |
+| swameeOjhaDragCoefficient | re | Drag coefficient | 1 |
+| rouseDragCoefficient | re | Drag coefficient | 1 |
+| haiderLevenspielShapeDragCoefficient | re, sphericity | Drag coefficient | 1 |
+| ganserDragCoefficient | re, sphericity | Drag coefficient | 1 |
+| ergunMinimumFluidizationReynolds | ar, voidage, sphericity | Reynolds number | 1 |
+| wenYuMinimumFluidizationReynolds | ar | Reynolds number | 1 |
+| chitesterMinimumFluidizationReynolds | ar | Reynolds number | 1 |
+| graceMinimumFluidizationReynolds | ar | Reynolds number | 1 |
+| richardsonZakiExponent | re, wallRatio | Exponent | 1 |
+| garsideAlDibouniExponent | re | Exponent | 1 |
+| roweExponent | re | Exponent | 1 |
+| hinderedSettlingVelocity | vTerminal, voidage, n | Velocity | m/s |
+| expandedBedVoidage | velocity, vTerminal, n | Voidage | 1 |
+| ergunPressureGradient | diameter, voidage, velocity, rhoFluid, mu | Pressure gradient | Pa/m |
+| ktaPressureGradient | diameter, voidage, velocity, rhoFluid, mu | Pressure gradient | Pa/m |
+| kozenyCarmanPressureGradient | diameter, voidage, velocity, rhoFluid, mu | Pressure gradient | Pa/m |
+| ergunSuperficialVelocity | diameter, voidage, gradient, rhoFluid, mu | Velocity | m/s |
+| stokesRelaxationTime | diameter, rhoParticle, mu | Relaxation time | s |
+| stokesTransientVelocity | time, tau, v0, vTerminal | Velocity | m/s |
+| stokesTransientDistance | time, tau, v0, vTerminal | Distance | m |
+| stokesTerminalVelocity | diameter, rhoParticle, rhoFluid, mu, g | Velocity | m/s |
+| dragCoefficient | law, sphericity, re | Drag coefficient | 1 |
+| settlingVelocity | law, sphericity, diameter, rhoParticle, rhoFluid, mu, g | Velocity | m/s |
+| terminalReynoldsNumber | law, sphericity, ar, reMax | Reynolds number | 1 |
+| terminalVelocity | law, sphericity, diameter, rhoParticle, rhoFluid, mu, g, reMax | Velocity | m/s |
+
+A nonzero status throws `FluidParticlesError`. Its `status` is the complete ABI
+status, `kind` is `status & 255`, `code` is the module's status name, `position`
+is the zero-based C argument position or -1, and `field` and `reason` are the
+UTF-8 detail texts. Its name is `FluidParticlesError`; its message combines the
+code, status and nonempty detail texts. `STATUS` is the frozen set of error kinds
+listed above, plus `BAD_CALL: 100`. An unknown function name throws status 100
+without invoking a numbered call. Wrong argument counts and invalid law codes
+also produce status 100 with position -1. A WebAssembly trap remains a trap.
+
+With bytes supplied by the caller:
+
+```js
+import { load, LAW } from './wasm/js/fluid-particles.js';
+const m = await load(wasmBytes);
+console.log(m.f64.stokesDragCoefficient(0.5)); // 48
+console.log(m.f64.settlingVelocity(LAW.SCHILLER_NAUMANN, 1,
+  1e-4, 2650, 1000, 1e-3, 9.81)); // m/s
+```
