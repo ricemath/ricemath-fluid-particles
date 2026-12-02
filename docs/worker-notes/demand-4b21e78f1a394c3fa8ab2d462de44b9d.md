@@ -12,3 +12,4 @@ Full gate passed fixture integrity, specs, formatting, clippy, lint-standard sel
 Go lint passed with zero issues. Waiting for the CPU-limited workspace test compilation in the full gate; the focused race run already completed successfully and all requested implementation and tests are on disk.
 - 2026-12-02T22:00:30Z launcher: no commit for 61 s; 464 s elapsed. Files changed so far: docs/worker-notes/demand-4b21e78f1a394c3fa8ab2d462de44b9d.md, go/law.go, go/law_test.go, go/transient.go, go/transient_test.go.
 Workspace tests and the generated validation-report comparison passed. Gate is compiling the no_std test suite; there are no implementation or test failures to resolve.
+The no_std suite and all 62 doctests passed. Full gate has reached documentation and the remaining C/WebAssembly/Python/Go integration checks; the four new Go files remain 629 lines total.
