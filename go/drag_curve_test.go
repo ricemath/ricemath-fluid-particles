@@ -5,17 +5,7 @@ import (
 	"testing"
 )
 
-func curveReplay[T Float](t *testing.T) {
-	for i, f := range []func(T) (T, error){CliftGauvinDragCoefficient[T], HaiderLevenspielDragCoefficient[T], MorrisonDragCoefficient[T]} {
-		r := replay1(t, []string{"clift_gauvin", "haider_levenspiel", "morrison"}[i]+"_drag_coefficient", f)
-		wantErrors := 6
-		if is32[T]() {
-			wantErrors++
-		}
-		require(t, !(r.rows != []int{35, 34, 37}[i] || r.errorRows != wantErrors), "counts: %+v", r)
-	}
-	replayMore[T](t)
-}
+func curveReplay[T Float](t *testing.T) { replayGroup(t,[]string{"clift_gauvin","haider_levenspiel","morrison"},[]func(T)(T,error){CliftGauvinDragCoefficient[T],HaiderLevenspielDragCoefficient[T],MorrisonDragCoefficient[T]},[]int{35,34,37}); replayMore[T](t) }
 func TestCurveReplay(t *testing.T) { curveReplay[float64](t); curveReplay[float32](t) }
 func falls(t *testing.T, f func(float64) (float64, error), grid []float64) {
 	t.Helper()

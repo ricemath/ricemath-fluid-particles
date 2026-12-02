@@ -38,56 +38,21 @@ func exp_m1[T Float](x T) T  { return T(math.Expm1(float64(x))) }
 func ln[T Float](x T) T      { return T(math.Log(float64(x))) }
 func log10[T Float](x T) T   { return T(math.Log10(float64(x))) }
 func powf[T Float](x, p T) T { return T(math.Pow(float64(x), float64(p))) }
-func checkFinite[T Float](name string, v T) error {
-	if !isFinite(v) {
-		return &InvalidInputError{name, "must be finite"}
-	}
-	return nil
+func inputCheck(prior error, ok bool, name, reason string) error {
+ if prior != nil { return prior }
+ if !ok { return &InvalidInputError{name, reason} }
+ return nil
 }
-
-func checkNonNegative[T Float](name string, v T) error {
-	if err := checkFinite(name, v); err != nil {
-		return err
-	}
-	if v < 0 {
-		return &InvalidInputError{name, "must be at least 0"}
-	}
-	return nil
+func checkFinite[T Float](name string,v T) error { return inputCheck(nil,isFinite(v),name,"must be finite") }
+func checkNonNegative[T Float](name string,v T) error { return inputCheck(checkFinite(name,v),v>=0,name,"must be at least 0") }
+func checkPositive[T Float](name string,v T) error { return inputCheck(checkNonNegative(name,v),v>0,name,"must be greater than 0") }
+func checkOpenUnit[T Float](name string,v T) error { return inputCheck(checkPositive(name,v),v<1,name,"must be less than 1") }
+func checkReynolds[T Float](re T,top float64) error {
+ if err:=checkPositive("re",re); err!=nil { return err }
+ if re>fromF64[T](top) { return &OutOfRangeError{"re","above the upper end of the stated range of the correlation"} }
+ return nil
 }
-
-func checkPositive[T Float](name string, v T) error {
-	if err := checkNonNegative(name, v); err != nil {
-		return err
-	}
-	if v <= 0 {
-		return &InvalidInputError{name, "must be greater than 0"}
-	}
-	return nil
-}
-
-func checkOpenUnit[T Float](name string, v T) error {
-	if err := checkPositive(name, v); err != nil {
-		return err
-	}
-	if v >= 1 {
-		return &InvalidInputError{name, "must be less than 1"}
-	}
-	return nil
-}
-
-func checkReynolds[T Float](re T, top float64) error {
-	if err := checkPositive("re", re); err != nil {
-		return err
-	}
-	if re > fromF64[T](top) {
-		return &OutOfRangeError{"re", "above the upper end of the stated range of the correlation"}
-	}
-	return nil
-}
-
-func value[T Float](v T) (T, error) {
-	if !isFinite(v) {
-		return 0, &NoValueError{"the result is not a finite value of the type"}
-	}
-	return v, nil
+func value[T Float](v T)(T,error) {
+ if !isFinite(v) { return 0,&NoValueError{"the result is not a finite value of the type"} }
+ return v,nil
 }
