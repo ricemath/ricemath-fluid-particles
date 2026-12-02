@@ -15,21 +15,22 @@ func falls(t *testing.T, f func(float64) (float64, error), grid []float64) {
 	}
 }
 
-func agree(t *testing.T, narrow func(float32) (float32, error), wide func(float64) (float64, error), re float32, k float64) {
-	t.Helper()
-	a, b := must(t, narrow, re), must(t, wide, float64(re))
-	require(t, !(math.Abs(float64(a)-b) > k*b), "precision at %g: %g %g", re, a, b)
-}
-
 func TestCliftGauvinDragCoefficientProperties(t *testing.T) {
-	for i, f := range []func(float64) (float64, error){CliftGauvinDragCoefficient[float64], HaiderLevenspielDragCoefficient[float64], MorrisonDragCoefficient[float64]} {
-		narrow := []func(float32) (float32, error){CliftGauvinDragCoefficient[float32], HaiderLevenspielDragCoefficient[float32], MorrisonDragCoefficient[float32]}[i]
-		for _, re := range []float64{1e-9, 1e-6} {
-			require(t, !(math.Abs(must(t, f, re)-24/re) > 1e-3*24/re), "Stokes limit")
+	for i, f := range dragFunctions[float64]()[2:7] {
+		narrow := dragFunctions[float32]()[i+2]
+		grid, precision, k := []float64{0.01, 0.1, 1, 10, 100, 1000}, []float32{1e-3, 0.7, 50, 2e4}, 16*eps[float32]()
+		if i == 0 {
+			grid, precision = []float64{1e-3, 0.1, 1, 10, 100, 1000}, []float32{1e-6, 0.01, 0.9, 3, 77, 999}
 		}
-		falls(t, f, []float64{0.01, 0.1, 1, 10, 100, 1000})
-		for _, re := range []float32{1e-3, 0.7, 50, 2e4} {
-			agree(t, narrow, f, re, 16*eps[float32]())
+		if i == 4 {
+			precision, k = []float32{1, 100}, 1e-5
+		}
+		for _, re := range []float64{1e-9, 1e-6} {
+			require(t, closeTo(must(t, f, re), 24/re, 1e-3/eps[float64]()), "Stokes limit")
+		}
+		falls(t, f, grid)
+		for _, re := range precision {
+			require(t, closeTo(float64(must(t, narrow, re)), must(t, f, float64(re)), k/eps[float64]()), "precision", re)
 		}
 		require(t, isFinite(must(t, narrow, 1e-6)), "small f32")
 	}
@@ -45,10 +46,6 @@ func TestMorrisonDragCoefficientEndsOfTheRanges(t *testing.T) {
 }
 
 func TestAlmedeijDragCoefficientCeylanDragCoefficientProperties(t *testing.T) {
-	require(t, !(math.Abs(must(t, AlmedeijDragCoefficient[float64], 1e-6)*1e-6/24-1) > 1e-3), "Stokes limit")
-	for _, re := range []float32{1, 100} {
-		agree(t, AlmedeijDragCoefficient[float32], AlmedeijDragCoefficient[float64], re, 1e-5)
-	}
 	grid := make([]float64, 41)
 	for step := range grid {
 		grid[step] = math.Max(math.Pow(10, float64(step)/10-1), 0.1)
