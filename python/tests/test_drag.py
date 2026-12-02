@@ -1,7 +1,6 @@
 """Given valid and invalid inputs, verify scalar results and per-call errors."""
 
 import pytest
-
 import ricemath_fluid_particles as fp
 
 
