@@ -22,11 +22,11 @@ fn check_terminal<T: Float>(fields: &[&str], line: &str) {
     let mup = T::from_f64(fields[5].parse().unwrap());
     let g = T::from_f64(fields[6].parse().unwrap());
     let got = terminal(d, rp, rf, mu, mup, g).unwrap();
-    assert_within::<T>(
-        got,
-        fields[6].parse().unwrap(),
-        fields[7].parse().unwrap(),
-        line,
+    let expected = fields[9].parse::<f64>().unwrap();
+    let error = (got.to_f64() - expected).abs();
+    assert!(
+        error <= 16.0 * T::EPSILON.to_f64() * expected.abs(),
+        "{line}"
     );
 }
 
