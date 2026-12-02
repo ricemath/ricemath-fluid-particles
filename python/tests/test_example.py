@@ -34,7 +34,8 @@ def test_example_matches_python_and_c_documents() -> None:
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = expected_output(document, "python/examples/example.py")
     completed = subprocess.run(
-        args=[sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         check=True,
         capture_output=True,
         text=True,
