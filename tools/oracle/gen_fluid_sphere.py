@@ -36,7 +36,7 @@ def value_row(dtype, kappa, re):
     factor = 16
     while factor < 4 * units:
         factor *= 2
-    return f"hadamard_rybczynski_drag_coefficient\t{re!r}\t{kappa!r}\tx\t-\t{float(oracle)!r}\t{factor}\t{float(ext)!r}"
+    return f"hadamard_rybczynski_drag_coefficient\t{re!r}\t{kappa!r}\tX\t-\t{float(oracle)!r}\t{factor}\t{float(ext)!r}"
 
 
 def velocity_row(dtype, kappa, case):
@@ -52,7 +52,7 @@ def velocity_row(dtype, kappa, case):
     factor = 16
     while factor < 4 * units:
         factor *= 2
-    return f"hadamard_rybczynski_drag_coefficient\t{re!r}\t{kappa!r}\t-\t-\t{float(oracle)!r}\t{factor}\t{float(ext)!r}"
+    return f"hadamard_rybczynski_drag_coefficient\t{re!r}\t{kappa!r}\tO\t-\t{float(oracle)!r}\t{factor}\t{float(ext)!r}"
 
 
 def error_rows(dtype):
