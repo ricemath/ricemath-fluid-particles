@@ -3,7 +3,7 @@ package fluidparticles
 import "math"
 
 // ParticleReynoldsNumber returns rho_f |v| d / mu; dimensionless. Velocity is signed; other inputs are positive.
-// Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
+// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
 // Errors: InvalidInputError names the first invalid argument; NoValueError
 // reports an unrepresentable result.
 func ParticleReynoldsNumber[T Float](velocity, diameter, rhoFluid, mu T) (T, error) {
@@ -23,7 +23,7 @@ func ParticleReynoldsNumber[T Float](velocity, diameter, rhoFluid, mu T) (T, err
 }
 
 // PackedBedReynoldsNumber returns rho_f |v| d / (mu (1-voidage)); dimensionless. Voidage is in (0,1).
-// Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
+// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
 // Errors: InvalidInputError names the first invalid argument; NoValueError
 // reports an unrepresentable result.
 func PackedBedReynoldsNumber[T Float](velocity, diameter, rhoFluid, mu, voidage T) (T, error) {
@@ -46,7 +46,7 @@ func PackedBedReynoldsNumber[T Float](velocity, diameter, rhoFluid, mu, voidage 
 }
 
 // ArchimedesNumber returns g d^3 rho_f |rho_p-rho_f| / mu^2; dimensionless. All inputs are positive.
-// Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
+// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
 // Errors: InvalidInputError names the first invalid argument; NoValueError
 // reports an unrepresentable result.
 func ArchimedesNumber[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, error) {
@@ -71,7 +71,7 @@ func ArchimedesNumber[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, err
 }
 
 // DimensionlessDiameter returns d (g rho_f |rho_p-rho_f| / mu^2)^(1/3); dimensionless. All inputs are positive.
-// Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
+// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
 // Errors: InvalidInputError names the first invalid argument; NoValueError
 // reports an unrepresentable result.
 func DimensionlessDiameter[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, error) {
@@ -95,7 +95,7 @@ func DimensionlessDiameter[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T
 }
 
 // DimensionlessVelocity returns |v| (rho_f^2 / (g mu |rho_p-rho_f|))^(1/3); dimensionless. Velocity is signed.
-// Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
+// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
 // Errors: InvalidInputError names the first invalid argument; NoValueError
 // reports an unrepresentable result or equal densities.
 func DimensionlessVelocity[T Float](velocity, rhoParticle, rhoFluid, mu, g T) (T, error) {
@@ -123,7 +123,7 @@ func DimensionlessVelocity[T Float](velocity, rhoParticle, rhoFluid, mu, g T) (T
 }
 
 // StokesNumber returns rho_p d^2 |v| / (18 mu length); dimensionless. Velocity is signed; other inputs are positive.
-// Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
+// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
 // Errors: InvalidInputError names the first invalid argument; NoValueError
 // reports an unrepresentable result.
 func StokesNumber[T Float](velocity, diameter, rhoParticle, mu, length T) (T, error) {
@@ -146,7 +146,7 @@ func StokesNumber[T Float](velocity, diameter, rhoParticle, mu, length T) (T, er
 }
 
 // FergusonChurchDimensionlessVelocity returns d_star^2 / (c1 + sqrt(0.75 c2 d_star^3)); dimensionless. Diameter is nonnegative; coefficients are positive.
-// Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
+// All inputs must be finite. Use consistent units (SI: m, m/s, kg/m^3, Pa s, m/s^2).
 // Errors: InvalidInputError names the first invalid argument; NoValueError
 // reports an unrepresentable result.
 func FergusonChurchDimensionlessVelocity[T Float](dStar, c1, c2 T) (T, error) {
