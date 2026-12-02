@@ -7,35 +7,25 @@ import "math"
 // float32 calls compute in float64 and round back, agreeing within fixture bounds.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
-func epsilon[T Float]() T {
-	if is32[T]() {
-		return T(0x1p-23)
+func choose[T Float](condition bool, a, b T) T {
+	if condition {
+		return a
 	}
-	return T(0x1p-52)
+	return b
 }
+func epsilon[T Float]() T          { return choose(is32[T](), T(0x1p-23), T(0x1p-52)) }
 func fromF64[T Float](v float64) T { return T(v) }
-func fmin[T Float](a, b T) T {
-	if a < b {
-		return a
-	}
-	return b
-}
-
-func fmax[T Float](a, b T) T {
-	if a > b {
-		return a
-	}
-	return b
-}
-func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
-func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
-func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
-func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
-func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
-func expM1[T Float](x T) T       { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T          { return T(math.Log(float64(x))) }
-func log10[T Float](x T) T       { return T(math.Log10(float64(x))) }
-func powf[T Float](x, p T) T     { return T(math.Pow(float64(x), float64(p))) }
+func fmin[T Float](a, b T) T       { return choose(a < b, a, b) }
+func fmax[T Float](a, b T) T       { return choose(a > b, a, b) }
+func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
+func isFinite[T Float](x T) bool   { return !isNaN(x) && !math.IsInf(float64(x), 0) }
+func abs[T Float](x T) T           { return T(math.Abs(float64(x))) }
+func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
+func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
+func expM1[T Float](x T) T         { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T            { return T(math.Log(float64(x))) }
+func log10[T Float](x T) T         { return T(math.Log10(float64(x))) }
+func powf[T Float](x, p T) T       { return T(math.Pow(float64(x), float64(p))) }
 
 // Check domains in the same order as Rust: finite, nonnegative, positive, open unit.
 func checkDomain[T Float](name string, v T, level int) error {
