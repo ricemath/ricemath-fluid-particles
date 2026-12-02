@@ -45,6 +45,8 @@ func TestStokesDragCoefficientOrderAndLimits(t *testing.T) {
 }
 
 func TestReplayFloatHelpers(t *testing.T) {
+	require(t, checkFinite("v", -1.0) == nil && checkFinite("v", math.Inf(1)) != nil, "finite domain")
+	require(t, checkNonNegative("v", 0.0) == nil && checkNonNegative("v", -1.0) != nil, "nonnegative domain")
 	for _, v := range []float64{math.NaN(), math.Inf(1), -1, 0, 1} {
 		require(t, !((checkOpenUnit("v", v) == nil) != (v > 0 && v < 1)), v)
 	}
