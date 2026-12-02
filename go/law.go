@@ -3,6 +3,7 @@ package fluidparticles
 // DragLawKind identifies a dimensionless Cd(Re) law; Ceylan cannot bracket settling.
 type DragLawKind uint8
 
+// Drag law kinds select dimensionless sphere and shape correlations.
 const (
 	DragLawStokes                DragLawKind = iota // DragLawStokes selects the Stokes correlation.
 	DragLawOseen                                    // DragLawOseen selects the Oseen correlation.
@@ -110,10 +111,9 @@ func (law DragLaw[T]) ReMax() T {
 // NoValueError reports nonfinite results. An unknown Kind is InvalidInputError on law.
 func DragCoefficient[T Float](law DragLaw[T], re T) (T, error) {
 	sphere := [...]func(T) (T, error){StokesDragCoefficient[T], OseenDragCoefficient[T], SchillerNaumannDragCoefficient[T], CliftGauvinDragCoefficient[T], HaiderLevenspielDragCoefficient[T], MorrisonDragCoefficient[T], ChengDragCoefficient[T], KhanRichardsonDragCoefficient[T], SwameeOjhaDragCoefficient[T], RouseDragCoefficient[T], EngelundHansenDragCoefficient[T], GrafDragCoefficient[T], MikhailovFreireDragCoefficient[T], AlmedeijDragCoefficient[T]}
-	if int(law.Kind) < len(sphere) {
-		return sphere[law.Kind](re)
-	}
 	switch law.Kind {
+	case DragLawStokes, DragLawOseen, DragLawSchillerNaumann, DragLawCliftGauvin, DragLawHaiderLevenspiel, DragLawMorrison, DragLawCheng, DragLawKhanRichardson, DragLawSwameeOjha, DragLawRouse, DragLawEngelundHansen, DragLawGraf, DragLawMikhailovFreire, DragLawAlmedeij:
+		return sphere[law.Kind](re)
 	case DragLawHolzerSommerfeld:
 		return HolzerSommerfeldDragCoefficient(re, law.Sphericity, law.CrosswiseSphericity)
 	case DragLawTranCong:
