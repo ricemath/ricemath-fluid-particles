@@ -3,8 +3,8 @@ import argparse
 import datetime as dt
 import platform
 import sys
-from pathlib import Path
 from collections.abc import Callable, Sequence
+from pathlib import Path
 
 # -I omits this directory; imports below are repository oracle definitions only.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -70,7 +70,8 @@ def row(key: tuple[str, str], pair: tuple[float, float], args: Sequence[float],
         exact = cd(name, mp.mpf(args[0]), pair, mp.mpf)
         measured = cd(name, dtype(args[0]), pair, dtype)
         external = (simple.fluids.drag_sphere(args[0], Method=simple.METHODS[name][0])
-                    if name in simple.METHODS else curve.fluids.drag_sphere(args[0], Method="Almedeij")
+                    if name in simple.METHODS else
+                    curve.fluids.drag_sphere(args[0], Method="Almedeij")
                     if name == "almedeij" else cd(name, args[0], pair, np.float64))
     else:
         exact = velocity(name, args, pair, mp.mpf)
@@ -91,12 +92,12 @@ if __name__ == "__main__":
               f"numpy {np.__version__}; scipy {shape.scipy.__version__}; "
               f"fluids {simple.fluids.__version__}; "
               f"date {date}; precision 70 digits\n"
-              "# |y-o| <= k eps |o|; k = power of two >= 4x mirror error, min 16; X within 1e-6 |o|\n"
+              "# |y-o| <= k eps |o|; k power of 2 >= 4x mirror error, min 16; X within 1e-6 |o|\n"
               "# op\tlaw\ta\tb\td/re\trp\trf\tmu\tg\terror\to\tk\tx\n")
     with mp.workdps(70), np.errstate(all="ignore"):
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
             rows = []
-            for name, end in LAWsimple.items():
+            for name, end in LAWS.items():
                 pairs = [(1.0, 1.0), (0.7, 0.5)] if name == "holzer_sommerfeld" else (
                     [(1.0, 1.0), (1.2, 0.7)] if name == "tran_cong" else [(1.0, 1.0)])
                 for a, b in pairs:
@@ -108,7 +109,8 @@ if __name__ == "__main__":
                 if len(pairs) == 2:
                     names = shape.SPEC[f"{name}_drag_coefficient"][1]
                     rows.append(row(("cd", name), (0, b), [10], dtype, f"InvalidInput:{names[1]}"))
-                    rows.append(row(("cd", name), (a, 1.5), [10], dtype, f"InvalidInput:{names[2]}"))
+                    bad = f"InvalidInput:{names[2]}"
+                    rows.append(row(("cd", name), (a, 1.5), [10], dtype, bad))
             assert len(rows) == 76
             path = Path(__file__).resolve().parents[2] / "tests" / "data"
             (path / f"law_more{suffix}.tsv").write_text(

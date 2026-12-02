@@ -42,7 +42,8 @@ fn direct<T: Float>(name: &str, re: T, a: T, b: T) -> Result<T, Error> {
 fn bits<T: Float>(value: Result<T, Error>) -> Result<u64, Error> {
     value.map(|v| v.to_f64().to_bits())
 }
-fn replay<T: Float>(data: &str) {
+fn replay<T: Float>(data: &str) -> Vec<f64> {
+    let mut values = Vec::new();
     let mut count = 0;
     for line in data.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
@@ -73,27 +74,22 @@ fn replay<T: Float>(data: &str) {
             assert!((y - o).abs() <= bound, "{line}: {y}");
             assert!((x - o).abs() <= 1e-6 * o.abs(), "{line}");
             assert!((y - x).abs() <= bound + (x - o).abs(), "{line}");
-            if T::MANTISSA_DIGITS == 24 {
-                let (wide, _) = selected(f[1], a.to_f64(), b.to_f64());
-                let z = if f[0] == "cd" {
-                    drag_coefficient(wide, arg(4).to_f64())
-                } else {
-                    let [d, rp, rf, mu, g] = [d, rp, rf, mu, g].map(Float::to_f64);
-                    settling_velocity(wide, d, rp, rf, mu, g)
-                }
-                .unwrap();
-                assert!((y - z).abs() <= 2.0 * bound, "{line}");
-            }
+            values.push(y);
         } else {
             assert!(common::is_error(f[9], &got), "{line}: {got:?}");
         }
         count += 1;
     }
     assert_eq!(count, 76);
+    values
 }
 /// Given both float types, when all rows run, then O/X bounds, errors and P identities hold.
 #[test]
 fn replay_f64_and_f32() {
-    replay::<f64>(include_str!("data/law_more.tsv"));
-    replay::<f32>(include_str!("data/law_more_f32.tsv"));
+    let wide = replay::<f64>(include_str!("data/law_more.tsv"));
+    let narrow = replay::<f32>(include_str!("data/law_more_f32.tsv"));
+    assert_eq!(wide.len(), narrow.len());
+    for (a, b) in wide.into_iter().zip(narrow) {
+        assert!((a - b).abs() <= 64.0 * common::eps::<f32>() * a.abs());
+    }
 }
