@@ -15,7 +15,7 @@ from scipy.optimize import brentq
 
 mp, np = shape.mp, shape.np
 Scalar, Kind = shape.Scalar, Callable[[float], shape.Scalar]
-LAWS = {**{n: end for n, (_, end) in simple.METHODsimple.items()}, "almedeij": 1e6,
+LAWS = {**{n: end for n, (_, end) in simple.METHODS.items()}, "almedeij": 1e6,
         "holzer_sommerfeld": 3e5, "tran_cong": 1500.0}
 PARTICLES = [(1e-4, 2650, 1000, 1e-3, 9.80665), (1e-4, 2500, 1.2, 1.8e-5, 9.80665),
              (1e-4, 800, 900, 0.1, 9.80665)]
@@ -47,10 +47,8 @@ def velocity(name: str, args: Sequence[float], pair: tuple[float, float], kind: 
             mid = lo + (hi-lo) * kind(0.5)
             if mid in (lo, hi):
                 break
-            if cd(name, mid, pair, kind) * mid * mid < target:
-                lo = mid
-            else:
-                hi = mid
+            lo, hi = ((mid, hi) if cd(name, mid, pair, kind) * mid * mid < target
+                      else (lo, mid))
         root = lo + (hi-lo) * kind(0.5)
     assert root <= LAWS[name]
     return root * mu / (rf * d)
