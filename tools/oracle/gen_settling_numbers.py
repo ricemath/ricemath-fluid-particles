@@ -22,8 +22,6 @@ PARAMS = [["diameter", "rho_particle", "rho_fluid", "mu", "g"],
           ["velocity", "diameter", "rho_particle", "mu", "length"],
           ["d_star", "c1", "c2"]]
 
-
-
 CASES = []
 for index in range(len(NAMES)):
     rows = [[size, rp, rf, mu, 9.81] if index < 2 else [-0.1, size, rp, mu, 0.01]
@@ -52,28 +50,24 @@ def scaled(dt: type, numerator: list, denominator: list, degree: int) -> np.floa
     return dt(ratio ** (1 / degree))
 
 
-
-
 def mirror(index: int, dt: type, a: list) -> np.floating:
     """Target-rounded arithmetic used only to choose the per-row bound."""
     u, b, c, d, e = a
     if index == 0:
         return scaled(dt, [u, u, u, e, c, abs(b - c)], [d, d], 3)
-    elif index == 1:
+    if index == 1:
         return scaled(dt, [abs(u)] * 3 + [c, c], [e, d, abs(b - c)], 3)
-    elif index == 2:
+    if index == 2:
         return scaled(dt, [c, b, b, abs(u)], [dt(18), d, e], 1)
-    elif u == 0:
+    if u == 0:
         return dt(0)
-    else:
-        viscous = scaled(dt, [u, u], [b], 1)
-        inertial = scaled(dt, [u], [dt(0.75), c], 2)
-        if not np.isfinite(viscous) or not np.isfinite(inertial):
-            return dt(1) / (scaled(dt, [b], [u, u], 1)
-                                + scaled(dt, [dt(0.75), c], [u], 2))
-        else:
-            small, large = min(viscous, inertial), max(viscous, inertial)
-            return small / (dt(1) + small / large)
+    viscous = scaled(dt, [u, u], [b], 1)
+    inertial = scaled(dt, [u], [dt(0.75), c], 2)
+    if not np.isfinite(viscous) or not np.isfinite(inertial):
+        return dt(1) / (scaled(dt, [b], [u, u], 1)
+                            + scaled(dt, [dt(0.75), c], [u], 2))
+    small, large = min(viscous, inertial), max(viscous, inertial)
+    return small / (dt(1) + small / large)
 
 
 def generate(dt: type) -> str:
@@ -86,13 +80,12 @@ def generate(dt: type) -> str:
         for raw in (*CASES[index], extreme):
             a = [dt(v) for v in raw]
             error, o, factor, x = "-", "-", "-", "-"
-            for j, param in enumerate(PARAMS[index]):
-                v = a[j]
-                signed = index in (1, 2) and j == 0
-                zero_ok = signed or (index == 3 and j == 0)
-                if not np.isfinite(v) or (not signed and (v < 0 or (v == 0 and not zero_ok))):
-                    error = param
-                    break
+            # Preserve validation order: the first invalid argument supplies the error name.
+            signed = {0} if index in (1, 2) else set()
+            zero_ok = signed | ({0} if index == 3 else set())
+            error = next((param for j, param in enumerate(PARAMS[index])
+                          if not np.isfinite(a[j]) or (j not in signed and a[j] < 0)
+                          or (j not in zero_ok and a[j] == 0)), "-")
             if error == "-" and index == 1 and a[1] == a[2]:
                 error = "NoValue"
             if error == "-":
