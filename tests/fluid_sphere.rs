@@ -22,7 +22,7 @@ fn check_terminal<T: Float>(fields: &[&str], line: &str) {
     let mup = T::from_f64(fields[5].parse().unwrap());
     let g = T::from_f64(fields[6].parse().unwrap());
     let got = terminal(d, rp, rf, mu, mup, g).unwrap();
-    let expected = fields[8].parse::<f64>().unwrap();
+    let expected = fields[6].parse::<f64>().unwrap();
     let error = (got.to_f64() - expected).abs();
     assert!(
         error <= fields[7].parse::<f64>().unwrap() * T::EPSILON.to_f64() * expected.abs(),
