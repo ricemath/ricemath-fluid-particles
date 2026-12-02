@@ -45,8 +45,115 @@
 //! (the Stokes shape factor) and `k2` (the Newton shape factor). At `p = 1` the term
 //! `-log10(1)` is `-0.0` and `powf(-0.0, 0.5743)` is `0`, so `k2 = 1`.
 
-use crate::error::{Error, check_reynolds, value};
+use crate::drag_basic::{STOKES_RE_MAX, stokes_drag_coefficient};
+use crate::error::{Error, check_non_negative, check_positive, check_reynolds, value};
 use crate::float::Float;
+
+/// Hadamard–Rybczynski viscosity correction for a fluid sphere: `(2 + 3 kappa)/(3 (1 + kappa))`.
+///
+/// # Usage
+///
+/// `viscosity_ratio` is the internal to external dynamic viscosity ratio, finite and >= 0.
+/// The factor ranges from 2/3 for a bubble to (but not including) 1 for a rigid sphere.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a nonfinite or negative ratio; [`Error::NoValue`] if the
+/// result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::hadamard_rybczynski_factor;
+/// assert_eq!(hadamard_rybczynski_factor(0.0_f64), Ok(2.0 / 3.0));
+/// ```
+///
+/// # See also
+///
+/// [`hadamard_rybczynski_drag_coefficient`], [`hadamard_rybczynski_terminal_velocity`].
+pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Error> {
+    check_non_negative("viscosity_ratio", viscosity_ratio)?;
+    value(T::ONE - T::ONE / (T::from_f64(3.0) * (T::ONE + viscosity_ratio)))
+}
+
+/// Hadamard–Rybczynski drag coefficient: the viscosity factor times Stokes' sphere coefficient.
+///
+/// # Usage
+///
+/// `re` is finite in `(0, 1]`; `viscosity_ratio` is finite and >= 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid inputs, [`Error::OutOfRange`] for `re > 1`, and
+/// [`Error::NoValue`] if the coefficient is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::hadamard_rybczynski_drag_coefficient;
+/// assert_eq!(hadamard_rybczynski_drag_coefficient(0.5_f64, 0.0), Ok(32.0));
+/// ```
+///
+/// # See also
+///
+/// [`hadamard_rybczynski_factor`], [`crate::stokes_drag_coefficient`].
+pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
+    re: T,
+    viscosity_ratio: T,
+) -> Result<T, Error> {
+    check_reynolds(re, STOKES_RE_MAX)?;
+    let factor = hadamard_rybczynski_factor(viscosity_ratio)?;
+    value(factor? * stokes_drag_coefficient(re)?)
+}
+
+/// Hadamard–Rybczynski terminal velocity of a bubble or drop, with a Stokes-range check.
+///
+/// # Usage
+///
+/// Physical inputs use one consistent unit system and are finite and positive; the
+/// viscosity ratio is internal to external dynamic viscosity. The returned speed is a magnitude.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid inputs; [`Error::OutOfRange`] on `re` when the
+/// resulting particle Reynolds number exceeds 1; [`Error::NoValue`] if the speed is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::hadamard_rybczynski_terminal_velocity;
+/// assert!(hadamard_rybczynski_terminal_velocity(1e-4_f64, 0.0, 1000.0, 1e-3, 0.0, 9.81).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`crate::stokes_terminal_velocity`], [`hadamard_rybczynski_drag_coefficient`].
+pub fn hadamard_rybczynski_terminal_velocity<T: Float>(
+    diameter: T,
+    rho_particle: T,
+    rho_fluid: T,
+    mu: T,
+    mu_particle: T,
+    g: T,
+) -> Result<T, Error> {
+    check_positive("diameter", diameter)?;
+    check_positive("rho_particle", rho_particle)?;
+    check_positive("rho_fluid", rho_fluid)?;
+    check_positive("mu", mu)?;
+    check_non_negative("mu_particle", mu_particle)?;
+    check_positive("g", g)?;
+    let factor = hadamard_rybczynski_factor(mu_particle / mu)?;
+    let speed = g * diameter * (diameter / mu) * (rho_particle - rho_fluid).abs()
+        / (T::from_f64(18.0) * factor);
+    let re = rho_fluid * speed * diameter / mu;
+    if re > T::from_f64(STOKES_RE_MAX) {
+        return Err(Error::OutOfRange {
+            name: "re",
+            reason: "the particle Reynolds number is above the range of Stokes' law",
+        });
+    }
+    value(speed)
+}
 
 /// Upper Reynolds number of the Haider-Levenspiel shape range, a crate choice.
 pub const HAIDER_LEVENSPIEL_SHAPE_RE_MAX: f64 = 2.6e5;
