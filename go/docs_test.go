@@ -22,8 +22,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := readGoDoc(t, "../docs/go.md")
 	source := readGoDoc(t, "example_test.go")
 	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindAllStringSubmatch(doc, -1)
-	var outputs []string
 	marked := regexp.MustCompile("(?s)// docs:start\n(.*?)// docs:end\\s*// Output:\n(.*?)\n}").FindAllStringSubmatch(source, -1)
+	outputs := make([]string, 0, len(marked))
 	require(t, len(marked) == 2, "want 2 marked examples", len(marked))
 	for i, match := range marked {
 		code := strings.TrimSpace(strings.ReplaceAll(match[1], "\n\t", "\n"))
