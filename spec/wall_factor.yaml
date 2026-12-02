@@ -1,0 +1,38 @@
+name: wall_factor
+module: hindered
+status: implemented
+row: WALL-FACTORS
+functions: [francis_wall_factor, haberman_sayre_wall_factor, munroe_wall_factor, di_felice_wall_factor]
+signatures: |
+  pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error>
+  pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error>
+  pub fn munroe_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error>
+  pub fn di_felice_wall_factor<T: Float>(re: T, wall_ratio: T) -> Result<T, Error>
+summary: "Sphere terminal-speed factors v_tube / v_unbounded, l = particle / tube diameter"
+fixture: ../data/wall_factor.tsv francis_wall_factor
+formula: "Francis: ((1-l)/(1-0.475l))^4; Haberman-Sayre: (1-2.105l+2.0865l^3-1.7068l^5+0.72603l^6)/(1-0.75857l^5); Munroe: 1-l^1.5; Di Felice: ((1-l)/(1-0.33l))^((3.3+0.085Re)/(1+0.1Re))"
+range_note: "wall_ratio finite in [0,1); re finite and >= 0; invalid arguments give InvalidInput with their name in argument order; results through error::value; zero ratio exactly 1; Horner polynomial evaluation"
+citations:
+  - source: "Francis wall correlation (commonly quoted form; source text not read)"
+    locator: "missing"
+    read: none
+  - source: "Haberman-Sayre wall correlation (commonly quoted form; source text not read)"
+    locator: "missing"
+    read: none
+  - source: "Munroe wall correlation (commonly quoted form; source text not read)"
+    locator: "missing"
+    read: none
+  - source: "Di Felice wall correlation (commonly quoted form; source text not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60 digits at target-rounded inputs; typed numpy mirror sets k to a power of two >= 4 times error in epsilon units, minimum 16; oracle_rows replays both data files"
+    test: tests/wall_factor.rs
+  - route: X
+    what: "numpy float64 forms within 1e-9 relative to O; oracle_rows"
+    test: tests/wall_factor.rs
+  - route: P
+    what: "physical_properties: factors decrease in (0,1], exact 1 at zero; Di Felice exponent limits 3.3 and 0.85; Francis and Haberman-Sayre within 2 percent at l=0.05; invalid inputs and argument order"
+    test: tests/wall_factor.rs
+types: [f32, f64]
