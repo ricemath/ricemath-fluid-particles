@@ -15,7 +15,10 @@ fn selected<T: Float>(name: &str, a: T, b: T) -> DragLaw<T> {
             sphericity: a,
             crosswise_sphericity: b,
         },
-        "tran_cong" => DragLaw::TranCong { diameter_ratio: a, circularity: b },
+        "tran_cong" => DragLaw::TranCong {
+            diameter_ratio: a,
+            circularity: b,
+        },
         _ => panic!("unknown law {name}"),
     }
 }
@@ -48,9 +51,8 @@ fn replay<T: Float>(data: &str) -> Vec<f64> {
             got
         } else {
             let got = settling_velocity(law, d, rp, rf, mu, g);
-            let want = terminal_velocity(d, rp, rf, mu, g, law.re_max(), |re| {
-                direct(f[1], re, a, b)
-            });
+            let want =
+                terminal_velocity(d, rp, rf, mu, g, law.re_max(), |re| direct(f[1], re, a, b));
             assert_eq!(bits(got), bits(want), "{line}");
             got
         };
