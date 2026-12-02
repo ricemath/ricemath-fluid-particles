@@ -137,69 +137,45 @@ func TestBedHeightAtVoidageProperties(t *testing.T) {
 	}
 }
 
-// Given invalid bed inputs, when calls overlap failures, then the first Rust validation wins.
-func TestFluidizedBedPressureDropValidation(t *testing.T) {
-	for _, tc := range []struct {
-		a    [5]float64
-		name string
-	}{
-		{[5]float64{0, 0, 0, 0, 0}, "height"},
-		{[5]float64{1, 0, 0, 0, 0}, "voidage"},
-		{[5]float64{1, 0.5, 0, 0, 0}, "rho_particle"},
-		{[5]float64{1, 0.5, 1, 0, 0}, "rho_fluid"},
-		{[5]float64{1, 0.5, 1, 2, 0}, "g"},
-		{[5]float64{1, 0.5, 1, 1, 9.8}, "rho_particle"},
-		{[5]float64{1, 0.5, 1, 2, 9.8}, "rho_particle"},
-		{[5]float64{math.NaN(), 0.5, 2, 1, 9.8}, "height"},
-	} {
-		a := tc.a
-		_, err := FluidizedBedPressureDrop(a[0], a[1], a[2], a[3], a[4])
-		require(t, isError("InvalidInput:"+tc.name, err), tc, err)
-	}
-	_, err := FluidizedBedPressureDrop(math.MaxFloat64, 0.5, math.MaxFloat64, 1.0, 10.0)
-	require(t, isError("NoValue", err), err)
-}
-
-func TestBedHeightAtVoidageValidation(t *testing.T) {
-	for _, tc := range []struct {
-		h, e0, e float64
-		name     string
-	}{
-		{0, 0, 0, "height0"},
-		{1, 0, 0, "voidage0"},
-		{1, 0.5, 0, "voidage"},
-		{1, 1, 0.5, "voidage0"},
-		{1, 0.5, 1, "voidage"},
-		{1, math.NaN(), 0.5, "voidage0"},
-	} {
-		_, err := BedHeightAtVoidage(tc.h, tc.e0, tc.e)
-		require(t, isError("InvalidInput:"+tc.name, err), tc, err)
-	}
-	_, err := BedHeightAtVoidage(math.MaxFloat64, 0.1, 0.9)
-	require(t, isError("NoValue", err), err)
-	for _, f := range []func(float64) (float64, error){WenYuVoidageInertial[float64], WenYuVoidageViscous[float64]} {
-		for _, p := range []float64{0, -1, 1.5, math.NaN(), math.Inf(1)} {
-			_, err = f(p)
-			require(t, isError("InvalidInput:sphericity", err), p, err)
-		}
-	}
-}
-
-func TestErgunMinimumFluidizationReynoldsValidation(t *testing.T) {
-	for _, tc := range []struct {
-		ar, e, p float64
-		name     string
-	}{
-		{-1, math.NaN(), 1.5, "ar"},
-		{0, 0, 1.5, "voidage"},
-		{1, 0.45, 1.5, "sphericity"},
-		{1, 1, 0, "voidage"},
-		{1, 0.45, 0, "sphericity"},
-		{1, 0.45, math.NaN(), "sphericity"},
-	} {
-		_, err := ErgunMinimumFluidizationReynolds(tc.ar, tc.e, tc.p)
-		require(t, isError("InvalidInput:"+tc.name, err), tc, err)
-	}
-	re, err := ErgunMinimumFluidizationReynolds(0.0, 0.45, 0.8)
-	require(t, err == nil && re == 0, re, err)
+// Given overlapping invalid inputs, when calls run, then the first Rust validation wins.
+func TestFluidizedBedPressureDropBedHeightAtVoidageErgunMinimumFluidizationReynoldsValidation(t *testing.T) {
+ for _, tc := range []struct {
+  function string
+  a []float64
+  want string
+ }{
+  {"fluidized_bed_pressure_drop", []float64{0, 0, 0, 0, 0}, "InvalidInput:height"},
+  {"fluidized_bed_pressure_drop", []float64{1, 0, 0, 0, 0}, "InvalidInput:voidage"},
+  {"fluidized_bed_pressure_drop", []float64{1, 0.5, 0, 0, 0}, "InvalidInput:rho_particle"},
+  {"fluidized_bed_pressure_drop", []float64{1, 0.5, 1, 0, 0}, "InvalidInput:rho_fluid"},
+  {"fluidized_bed_pressure_drop", []float64{1, 0.5, 1, 2, 0}, "InvalidInput:g"},
+  {"fluidized_bed_pressure_drop", []float64{1, 0.5, 1, 1, 9.8}, "InvalidInput:rho_particle"},
+  {"fluidized_bed_pressure_drop", []float64{1, 0.5, 1, 2, 9.8}, "InvalidInput:rho_particle"},
+  {"fluidized_bed_pressure_drop", []float64{math.NaN(), 0.5, 2, 1, 9.8}, "InvalidInput:height"},
+  {"fluidized_bed_pressure_drop", []float64{math.MaxFloat64, 0.5, math.MaxFloat64, 1, 10}, "NoValue"},
+  {"bed_height_at_voidage", []float64{0, 0, 0}, "InvalidInput:height0"},
+  {"bed_height_at_voidage", []float64{1, 0, 0}, "InvalidInput:voidage0"},
+  {"bed_height_at_voidage", []float64{1, 0.5, 0}, "InvalidInput:voidage"},
+  {"bed_height_at_voidage", []float64{1, 1, 0.5}, "InvalidInput:voidage0"},
+  {"bed_height_at_voidage", []float64{1, 0.5, 1}, "InvalidInput:voidage"},
+  {"bed_height_at_voidage", []float64{1, math.NaN(), 0.5}, "InvalidInput:voidage0"},
+  {"bed_height_at_voidage", []float64{math.MaxFloat64, 0.1, 0.9}, "NoValue"},
+  {"ergun_minimum_fluidization_reynolds", []float64{-1, math.NaN(), 1.5}, "InvalidInput:ar"},
+  {"ergun_minimum_fluidization_reynolds", []float64{0, 0, 1.5}, "InvalidInput:voidage"},
+  {"ergun_minimum_fluidization_reynolds", []float64{1, 0.45, 1.5}, "InvalidInput:sphericity"},
+  {"ergun_minimum_fluidization_reynolds", []float64{1, 1, 0}, "InvalidInput:voidage"},
+  {"ergun_minimum_fluidization_reynolds", []float64{1, 0.45, 0}, "InvalidInput:sphericity"},
+  {"ergun_minimum_fluidization_reynolds", []float64{1, 0.45, math.NaN()}, "InvalidInput:sphericity"},
+ } {
+  _, err := fluidCall(tc.function, tc.a)
+  require(t, isError(tc.want, err), tc, err)
+ }
+ re, err := ErgunMinimumFluidizationReynolds(0.0, 0.45, 0.8)
+ require(t, err == nil && re == 0, re, err)
+ for _, name := range strings.Fields("wen_yu_voidage_inertial wen_yu_voidage_viscous") {
+  for _, p := range []float64{0, -1, 1.5, math.NaN(), math.Inf(1)} {
+   _, err = fluidCall(name, []float64{p})
+   require(t, isError("InvalidInput:sphericity", err), name, p, err)
+  }
+ }
 }
