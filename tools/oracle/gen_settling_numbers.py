@@ -120,6 +120,7 @@ if __name__ == "__main__":
                             while k < 4 * units:
                                 k *= 2
                             o, factor = mp.nstr(exact, 64), str(k)
-                    rows.append("\t".join([name, *(repr(float(v)) for v in a), error, o, factor, x]))
+                    rows.append("\t".join(
+                        [name, *(repr(float(v)) for v in a), error, o, factor, x]))
             (output / f"settling_numbers{suffix}.tsv").write_text(
                 header + "\n".join(rows) + "\n", encoding="utf-8")
