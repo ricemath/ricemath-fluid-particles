@@ -22,7 +22,7 @@ fn check_terminal<T: Float>(fields: &[&str], line: &str) {
     let got = terminal(args[0], args[1], args[2], args[3], args[4], args[5]).unwrap();
     assert_within::<T>(
         got,
-        fields[7].parse().unwrap(),
+        fields[9].parse().unwrap(),
         fields[8].parse().unwrap(),
         line,
     );

@@ -87,7 +87,6 @@ def terminal_row(dtype: FloatType, kappa: float) -> str:
     diameter, rho, mu, gravity, drho = (dtype(1e-4), dtype(1000), dtype(1e-3),
                                         dtype(9.81), dtype(0.01))
     speed = gravity * diameter * (diameter / mu) * drho / (dtype(18) * factor(kappa, dtype))
-    oracle = mp.mpf(str(float(speed)))
     return row(["hadamard_rybczynski_terminal_velocity", repr(float(diameter)),
                 repr(float(rho + drho)), repr(float(rho)), repr(float(mu)),
                 repr(float(dtype(kappa) * mu)), repr(float(gravity)),
