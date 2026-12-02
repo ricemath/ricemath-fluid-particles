@@ -772,8 +772,11 @@ mod tests {
                     let coefficient = unsafe { *ctx.cast::<$ty>() };
                     coefficient / re
                 }
-                unsafe extern "C" fn unreachable_drag(_: $ty, _: *mut core::ffi::c_void) -> $ty {
-                    std::process::abort()
+                unsafe extern "C" fn counted_drag(_: $ty, ctx: *mut core::ffi::c_void) -> $ty {
+                    // SAFETY: the test passes a live, aligned, exclusive call counter.
+                    let calls = unsafe { &mut *ctx.cast::<u32>() };
+                    *calls += 1;
+                    <$ty>::NAN
                 }
                 let mut out: $ty = -17.0;
                 let mut detail = dirty_detail();
@@ -848,8 +851,13 @@ mod tests {
                 assert_eq!(unsafe { $terminal(Some(contextual_stokes), ctx, 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, &raw mut out, null()) }, 0);
                 assert_eq!(out.to_bits(), { let value: $ty = 1.0; value.to_bits() });
                 // Given null output, when called, then the callback is never invoked, even with invalid inputs.
-                // SAFETY: the callback is valid but must never be reached; null output is checked first.
-                assert_eq!(unsafe { $re(Some(unreachable_drag), null(), -1.0, 1.0, null(), null()) }, 1285);
+                let mut calls = 0_u32;
+                let ctx = (&raw mut calls).cast::<core::ffi::c_void>();
+                // SAFETY: context is a live counter; null output is checked before invoking drag.
+                assert_eq!(unsafe { $re(Some(counted_drag), ctx, -1.0, 1.0, null(), null()) }, 1285);
+                // SAFETY: context remains valid; null output is checked before invoking drag.
+                assert_eq!(unsafe { $terminal(Some(counted_drag), ctx, -0.5, 3.0, 1.0, 0.5, 18.0, 1.0, null(), null()) }, 2309);
+                assert_eq!(calls, 0);
             }
         };
     }
