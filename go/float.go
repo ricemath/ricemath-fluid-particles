@@ -39,18 +39,10 @@ func powf[T Float](x, p T) T     { return T(math.Pow(float64(x), float64(p))) }
 
 // Check domains in the same order as Rust: finite, nonnegative, positive, open unit.
 func checkDomain[T Float](name string, v T, level int) error {
-	checks := [...]struct {
-		ok     bool
-		reason string
-	}{
-		{isFinite(v), "must be finite"},
-		{level < 1 || v >= 0, "must be at least 0"},
-		{level < 2 || v > 0, "must be greater than 0"},
-		{level < 3 || v < 1, "must be less than 1"},
-	}
-	for _, c := range checks {
-		if !c.ok {
-			return &InvalidInputError{name, c.reason}
+	checks := [...]bool{isFinite(v), level < 1 || v >= 0, level < 2 || v > 0, level < 3 || v < 1}
+	for i, ok := range checks {
+		if !ok {
+			return &InvalidInputError{name, [...]string{"must be finite", "must be at least 0", "must be greater than 0", "must be less than 1"}[i]}
 		}
 	}
 	return nil
