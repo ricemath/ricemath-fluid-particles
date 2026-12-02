@@ -24,9 +24,10 @@ SPEC = {
 }
 
 
-def law(name: str, m: object, c: type, re: float, a: float, b: float) -> object:
+def law(name: str, kit: tuple[object, type], args: tuple[float, float, float]) -> object:
     """Return the published form in module m (mpmath or numpy) with scalar type c."""
-    re, a, b = c(re), c(a), c(b)
+    m, c = kit
+    re, a, b = (c(v) for v in args)
     if name == HS:
         return (c(8) / (re * m.sqrt(b)) + c(16) / (re * m.sqrt(a))
                 + c(3) / (m.sqrt(re) * a ** c(0.75))
@@ -36,14 +37,15 @@ def law(name: str, m: object, c: type, re: float, a: float, b: float) -> object:
             + c(0.42) * a * a / (root * (c(1) + c(42500) * x ** c(-1.16))))
 
 
-def value_row(name: str, re: float, a: float, b: float, dtype: type) -> str:
+def value_row(name: str, args: tuple[float, float, float], dtype: type) -> str:
     """Return one value row: O at 60 digits, bound factor from the float mirror, and X."""
-    re, a, b = (float(dtype(v)) for v in (re, a, b))
+    args = tuple(float(dtype(v)) for v in args)
+    re, a, b = args
     with mp.workdps(60):
-        oracle = law(name, mp, mp.mpf, re, a, b)
+        oracle = law(name, (mp, mp.mpf), args)
         with np.errstate(over="ignore", under="ignore", divide="ignore"):
-            got = law(name, np, dtype, re, a, b)
-            external = law(name, np, np.float64, re, a, b)
+            got = law(name, (np, dtype), args)
+            external = law(name, (np, np.float64), args)
         assert np.isfinite(got), (name, re, a, b)
         eps = mp.mpf(float(np.finfo(dtype).eps))
         units = abs(mp.mpf(float(got)) - oracle) / (eps * abs(oracle))
@@ -59,7 +61,7 @@ def error_rows(name: str, dtype: type) -> list[str]:
     base = dict(zip(names, good, strict=True))
     cases = [("re", repr(float(np.nextafter(dtype(re_max), dtype(np.inf)))), "OutOfRange")]
     for i, arg in enumerate(names):
-        texts = INVALID if i < 2 and name == TC or i == 0 else (*INVALID, "1.5")
+        texts = INVALID if (i < 2 and name == TC) or i == 0 else (*INVALID, "1.5")
         cases.extend((arg, text, "InvalidInput") for text in texts)
     rows = [(base | {arg: text}, f"{kind}:{arg}") for arg, text, kind in cases]
     return [f"{name}\t{'\t'.join(row[n] for n in names)}\t{error}\t-\t-\t-" for row, error in rows]
@@ -83,7 +85,7 @@ if __name__ == "__main__":
             for i, re in enumerate(grid):
                 for j, s in enumerate(SHAPES):
                     args = (s, SHAPES[(j + i) % 5]) if fn == HS else (1.0 / s ** 0.5, s)
-                    rows.append(value_row(fn, re, *args, kind))
+                    rows.append(value_row(fn, (re, *args), kind))
             rows.extend(error_rows(fn, kind))
         (data / f"drag_more_shape{suffix}.tsv").write_text(
             "\n".join(rows) + "\n", encoding="utf-8")
