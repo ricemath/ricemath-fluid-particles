@@ -14,3 +14,4 @@ Go lint passed with zero issues. Waiting for the CPU-limited workspace test comp
 Workspace tests and the generated validation-report comparison passed. Gate is compiling the no_std test suite; there are no implementation or test failures to resolve.
 The no_std suite and all 62 doctests passed. Full gate has reached documentation and the remaining C/WebAssembly/Python/Go integration checks; the four new Go files remain 629 lines total.
 Documentation and the microcontroller no_std build passed, along with the generated C-header check and C smoke test. Waiting for the remaining integration steps; no changes needed.
+Gate passed C, WebAssembly bitwise replay, and 193 Python tests, then stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in /tmp.
