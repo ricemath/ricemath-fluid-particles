@@ -35,10 +35,8 @@ func closeTo[T Float](a, b T, k float64) bool {
 func args[T Float](table *fixture.Table, row []string) []T {
 	a := make([]T, 0, 5)
 	for _, c := range []string{"a1", "a2", "a3", "a4", "a5"} {
-		if index := table.Col(c); index >= 0 {
-			if v, ok := opt(row[index]); ok {
-				a = append(a, T(v))
-			}
+		if v, ok := opt(row[table.Col(c)]); ok {
+			a = append(a, T(v))
 		}
 	}
 	return a
@@ -77,18 +75,8 @@ func finish(t interface{ Errorf(string, ...any) }, failures []string) {
 // Route O: |y-o| <= k eps scale. Route X adds |x-o| to that bound.
 // Route P permits at most 2 times the larger adjacent bound against the direction.
 func valueRow[T Float](s *report, table *fixture.Table, row []string, at string, y float64) {
-	field := func(c string) string {
-		if i := table.Col(c); i >= 0 {
-			return row[i]
-		}
-		return "-"
-	}
-	o := num(field("o"))
-	scale, scaled := opt(field("scale"))
-	if !scaled {
-		scale = math.Abs(o)
-	}
-	unit := eps[T]() * scale
+	field := func(c string) string { return row[table.Col(c)] }
+	o, unit := num(field("o")), eps[T]()*num(field("scale"))
 	bound := num(field("k")) * unit
 	if unit > 0 {
 		s.worst = fmax(s.worst, math.Abs(y-o)/unit)
@@ -96,9 +84,6 @@ func valueRow[T Float](s *report, table *fixture.Table, row []string, at string,
 	s.check(within(math.Abs(y-o), bound), fmt.Sprintf("%s route O: got %g oracle %g bound %g", at, y, o, bound))
 	if x, ok := opt(field("x")); ok {
 		s.xRows++
-		if !scaled {
-			s.check(within(math.Abs(x-o), 1e-6*math.Abs(o)), at+" external oracle")
-		}
 		s.check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")
 	}
 	mono := field("mono")
@@ -143,10 +128,7 @@ func replayTable[T Float](t replayTesting, table *fixture.Table, function string
 			continue
 		}
 		s.rows++
-		a, variant := args[T](table, row), "-"
-		if i := table.Col("variant"); i >= 0 {
-			variant = row[i]
-		}
+		a, variant := args[T](table, row), row[table.Col("variant")]
 		at := fmt.Sprintf("%s variant=%s args=%v", function, variant, a)
 		y, got := f(variant, a)
 		if want := row[table.Col("error")]; want != "-" {
@@ -170,12 +152,17 @@ func replay1[T Float](t *testing.T, name string, f func(T) (T, error)) report {
 	return replay(t, name, func(_ string, a []T) (T, error) { return f(a[0]) })
 }
 
-// Extra tables have no column header; preserve the first data row.
+// Extra tables lack a header; normalize their rows for the same O/X replay.
 func moreData[T Float](t *testing.T) *fixture.Table {
 	data := replayData[T](t, "../tests/data/drag_more_curve")
-	data.Rows = append([][]string{data.Columns}, data.Rows...)
-	data.Columns = strings.Fields("function a1 error o k x")
-	return data
+	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
+	for _, r := range append([][]string{data.Columns}, data.Rows...) {
+		table.Rows = append(table.Rows, []string{r[0], "-", r[1], "-", "-", "-", "-", r[2], r[3], r[3], r[4], r[5], "-"})
+		if x, ok := opt(r[5]); ok {
+			require(t, within(math.Abs(x-num(r[3])), 1e-6*math.Abs(num(r[3]))), r)
+		}
+	}
+	return table
 }
 
 type failureCapture struct{ message string }
@@ -183,8 +170,7 @@ type failureCapture struct{ message string }
 func (c *failureCapture) Errorf(f string, a ...any) { c.message = fmt.Sprintf(f, a...) }
 func (*failureCapture) Logf(string, ...any)         {}
 func TestReplayGuards(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/values.tsv")
-	require(t, err == nil, err)
+	table := replayData[float64](t, "../tests/fixtures/values")
 	c := failureCapture{}
 	replayTable(&c, table, "stokes_drag_coefficient", func(_ string, a []float64) (float64, error) {
 		y, err := StokesDragCoefficient(a[0])
