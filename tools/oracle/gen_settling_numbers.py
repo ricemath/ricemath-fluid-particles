@@ -63,56 +63,6 @@ def mirror(index: int, dt: type, a: list) -> np.floating:
     return small / (dt(1) + small / large)
 
 
-def generate(dt: type) -> str:
-    """Round inputs first; compute O/X and a power-of-two bound without Rust."""
-    rows = []
-    for index, name in enumerate(NAMES):
-        extreme = [[1e30, 2650, 1000, 1e-30, 9.81],
-                   [1e30, 2650, 1000, 1e-30, 9.81],
-                   [1e30, 1e30, 2650, 1e-30, 1e-30], [1e30, 18, 1, 1, 1]][index]
-        for raw in (*CASES[index], extreme):
-            a = [dt(v) for v in raw]
-            error, o, factor, x = "-", "-", "-", "-"
-            # Preserve validation order: the first invalid argument supplies the error name.
-            signed = {0} if index in (1, 2) else set()
-            zero_ok = signed | ({0} if index == 3 else set())
-            error = next((param for j, param in enumerate(PARAMS[index])
-                          if not np.isfinite(a[j]) or (j not in signed and a[j] < 0)
-                          or (j not in zero_ok and a[j] == 0)), "-")
-            if error == "-" and index == 1 and a[1] == a[2]:
-                error = "NoValue"
-            if error == "-":
-                u, b, c, d, e = (mp.mpf(float(v)) for v in a)
-                U, B, C, D, E = (np.float64(v) for v in a)
-                if index == 0:
-                    exact = mp.power(formulas.archimedes(u, b, c, d, e), 1 / mp.mpf(3))
-                    external = U * np.power(E * C * abs(B - C) / D**2, 1 / 3)
-                elif index == 1:
-                    exact = abs(u) * mp.power(c**2 / (e * d * abs(b - c)), 1 / mp.mpf(3))
-                    external = abs(U) * np.power(C**2 / (E * D * abs(B - C)), 1 / 3)
-                elif index == 2:
-                    exact = formulas.tau_o(b, c, d) * abs(u) / e
-                    external = C * B**2 * abs(U) / (18 * D * E)
-                else:
-                    exact = u**2 / (b + mp.sqrt(mp.mpf("0.75") * c * u**3))
-                    external = U**2 / (B + np.sqrt(0.75 * C * U**3))
-                if exact > float(np.finfo(dt).max):
-                    error = "NoValue"
-                else:
-                    x = repr(float(external))
-                    assert abs(mp.mpf(x) - exact) <= mp.mpf("1e-6") * abs(exact)
-                    measured = mirror(index, dt, a)
-                    assert np.isfinite(measured)
-                    units = abs(mp.mpf(float(measured)) - exact) / (
-                        mp.mpf(float(np.finfo(dt).eps)) * abs(exact)) if exact else 0
-                    k = 16
-                    while k < 4 * units:
-                        k *= 2
-                    o, factor = mp.nstr(exact, 64), str(k)
-            rows.append("\t".join([name, *(repr(float(v)) for v in a), error, o, factor, x]))
-    return "\n".join(rows) + "\n"
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -126,5 +76,50 @@ if __name__ == "__main__":
     output = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     with mp.workdps(60), np.errstate(over="ignore", invalid="ignore"):
         for dt, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            rows = []
+            for index, name in enumerate(NAMES):
+                extreme = [[1e30, 2650, 1000, 1e-30, 9.81],
+                           [1e30, 2650, 1000, 1e-30, 9.81],
+                           [1e30, 1e30, 2650, 1e-30, 1e-30], [1e30, 18, 1, 1, 1]][index]
+                for raw in (*CASES[index], extreme):
+                    a = [dt(v) for v in raw]
+                    error, o, factor, x = "-", "-", "-", "-"
+                    # Preserve validation order: the first invalid argument supplies the error name.
+                    signed = {0} if index in (1, 2) else set()
+                    zero_ok = signed | ({0} if index == 3 else set())
+                    error = next((param for j, param in enumerate(PARAMS[index])
+                                  if not np.isfinite(a[j]) or (j not in signed and a[j] < 0)
+                                  or (j not in zero_ok and a[j] == 0)), "-")
+                    if error == "-" and index == 1 and a[1] == a[2]:
+                        error = "NoValue"
+                    if error == "-":
+                        u, b, c, d, e = (mp.mpf(float(v)) for v in a)
+                        U, B, C, D, E = (np.float64(v) for v in a)
+                        if index == 0:
+                            exact = mp.power(formulas.archimedes(u, b, c, d, e), 1 / mp.mpf(3))
+                            external = U * np.power(E * C * abs(B - C) / D**2, 1 / 3)
+                        elif index == 1:
+                            exact = abs(u) * mp.power(c**2 / (e * d * abs(b - c)), 1 / mp.mpf(3))
+                            external = abs(U) * np.power(C**2 / (E * D * abs(B - C)), 1 / 3)
+                        elif index == 2:
+                            exact = formulas.tau_o(b, c, d) * abs(u) / e
+                            external = C * B**2 * abs(U) / (18 * D * E)
+                        else:
+                            exact = u**2 / (b + mp.sqrt(mp.mpf("0.75") * c * u**3))
+                            external = U**2 / (B + np.sqrt(0.75 * C * U**3))
+                        if exact > float(np.finfo(dt).max):
+                            error = "NoValue"
+                        else:
+                            x = repr(float(external))
+                            assert abs(mp.mpf(x) - exact) <= mp.mpf("1e-6") * abs(exact)
+                            measured = mirror(index, dt, a)
+                            assert np.isfinite(measured)
+                            units = abs(mp.mpf(float(measured)) - exact) / (
+                                mp.mpf(float(np.finfo(dt).eps)) * abs(exact)) if exact else 0
+                            k = 16
+                            while k < 4 * units:
+                                k *= 2
+                            o, factor = mp.nstr(exact, 64), str(k)
+                    rows.append("\t".join([name, *(repr(float(v)) for v in a), error, o, factor, x]))
             (output / f"settling_numbers{suffix}.tsv").write_text(
-                header + generate(dt), encoding="utf-8")
+                header + "\n".join(rows) + "\n", encoding="utf-8")
