@@ -13,3 +13,4 @@ Focused tests are green. Split bisection into a helper and addressed lint findin
 golangci-lint passes with zero issues. Gate passed Rust/C/Wasm/Python checks, then staticcheck could not write its default cache; rerunning gate with writable temporary caches.
 Final diff review confirms four new Go files plus the launcher-required worker notes, 620 lines total; no existing API, fixture, dependency, or configuration file changed.
 Gate now passes staticcheck, golangci-lint, all Go race tests and benchmarks; waiting for its five platform cross builds and big-endian vet.
+Complete: tools/gate.sh exited 0 with GATE GREEN using writable temporary lint caches. All ten APIs, both-precision fixture replays, every requested Rust property port, and extra solver edge tests are written; no ports omitted.
