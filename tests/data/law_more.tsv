@@ -1,6 +1,4 @@
-# gen_law_more.py v1; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; fluids 1.3.1; date 2026-12-01; precision 70 digits
-# |y-o| <= k eps |o|; k power of 2 >= 4x mirror error, min 16; X within 1e-6 |o|
-# op	law	a	b	d/re	rp	rf	mu	g	error	o	k	x
+# gen_law_more.py v1; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; fluids 1.3.1; date 2026-12-01; precision 70 digits; # |y-o| <= k eps |o|; k power of 2 >= 4x mirror error, min 16; X within 1e-6 |o|; # op	law	a	b	d/re	rp	rf	mu	g	error	o	k	x
 cd	engelund_hansen	1.0	1.0	0.001	0	0	0	0	-	24001.4999999999995003996389186795672093874490502042493833393724907646893	16	24001.5
 cd	engelund_hansen	1.0	1.0	0.1	0	0	0	0	-	241.499999999999986677323704498122254473518627608682769829582936489244536	16	241.5
 cd	engelund_hansen	1.0	1.0	1.0	0	0	0	0	-	25.5	16	25.5
