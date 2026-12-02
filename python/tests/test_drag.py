@@ -15,9 +15,6 @@ def test_examples() -> None:
     assert fp.stokes_drag_coefficient(0.5) == 48
     assert format(fp.archimedes_number(1e-4, 2650.0, 1000.0, 1e-3, 9.81), ".15g") == "16.1865"
 
-
-def test_range_error() -> None:
-    """Given Re 2, when Stokes runs, then its complete C error is preserved."""
     with pytest.raises(fp.OutOfRangeError) as caught:
         fp.stokes_drag_coefficient(2.0)
     error = caught.value
@@ -77,4 +74,7 @@ def test_invalid(name: str, bad: float) -> None:
             getattr(fp, name)(*args)
         error = caught.value
         assert (error.kind, error.name, error.position) == (1, parameter, index)
-        assert error.reason == ("must be at least 0" if bad == -1.0 else "must be finite")
+        reason = "must be at least 0" if bad == -1.0 else "must be finite"
+        assert error.reason == {"sphericity": "must be finite, greater than 0 and at most 1"}.get(
+            parameter, reason
+        )
