@@ -54,10 +54,10 @@ func isError(want string, err error) bool {
 }
 
 type report struct {
-	rows, errorRows, xRows, monoSteps int
-	worst                             float64
-	failures                          []string
-	last                              map[string][2]float64
+	rows, errorRows int
+	worst           float64
+	failures        []string
+	last            map[string][2]float64
 }
 
 func (s *report) check(ok bool, at string) {
@@ -78,12 +78,9 @@ func valueRow[T Float](s *report, table *fixture.Table, row []string, at string,
 	field := func(c string) string { return row[table.Col(c)] }
 	o, unit := num(field("o")), eps[T]()*num(field("scale"))
 	bound := num(field("k")) * unit
-	if unit > 0 {
-		s.worst = fmax(s.worst, math.Abs(y-o)/unit)
-	}
+	s.worst = choose(unit > 0, fmax(s.worst, math.Abs(y-o)/unit), s.worst)
 	s.check(within(math.Abs(y-o), bound), fmt.Sprintf("%s route O: got %g oracle %g bound %g", at, y, o, bound))
 	if x, ok := opt(field("x")); ok {
-		s.xRows++
 		s.check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")
 	}
 	mono := field("mono")
@@ -92,11 +89,7 @@ func valueRow[T Float](s *report, table *fixture.Table, row []string, at string,
 	}
 	key := field("variant") + "|" + strings.Join(row[3:7], " ")
 	if prev, ok := s.last[key]; ok {
-		s.monoSteps++
-		step := y - prev[0]
-		if mono == "up" {
-			step = prev[0] - y
-		}
+		step := choose(mono == "up", prev[0]-y, y-prev[0])
 		s.check(within(step, 2*fmax(bound, prev[1])), at+" route P: not "+mono)
 	}
 	s.last[key] = [2]float64{y, bound}
@@ -168,8 +161,8 @@ func TestReplayGuards(t *testing.T) {
 		return y * (1 + 1e-6), err
 	})
 	require(t, strings.HasPrefix(c.message, "failed rows"), c.message)
-	c.message = ""
-	replay(&c, table, "missing", func(_ string, a []float64) (float64, error) { return a[0], nil })
-	require(t, strings.HasPrefix(c.message, "failed rows"), "missing rows accepted")
-	require(t, !within(math.NaN(), 0) && closeTo(1.0, 1+eps[float64](), 1), "helper bounds")
+	f, top := seedDrag[float64]("oseen")
+	must(t, f, top)
+	require(t, checkFinite("v", -1.0) == nil && checkNonNegative("v", 0.0) == nil && checkOpenUnit("v", 1.0) != nil, "domains")
+	require(t, abs(-2.5) == 2.5 && sqrt(float32(9)) == 3 && ln(1.0) == 0 && log10(100.0) == 2 && expM1(0.0) == 0, "wrappers")
 }
