@@ -6,3 +6,4 @@ Consolidated sphere dispatch/ranges and reused test registries; focused race tes
 Focused race tests passed; all 802 fixture rows and all 62 API mappings remain. Starting the full gate.
 Gate reached Go linting; staticcheck cache was read-only. Rerun uses a writable cache under /tmp; named transient validation tests are retained.
 The rerun has passed Rust tests and documentation checks; final change count is 398 added lines before this progress note.
+Go lint requested exhaustive sphere cases and a constant-block comment; fixed both without exceeding the budget and restarted the gate.
