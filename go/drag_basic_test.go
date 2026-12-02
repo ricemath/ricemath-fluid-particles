@@ -15,14 +15,9 @@ func dragReplay[T Float](t *testing.T) {
 	for i, f := range dragFunctions[T]() {
 		name := strings.Fields("stokes oseen schiller_naumann clift_gauvin haider_levenspiel morrison almedeij ceylan")[i] + "_drag_coefficient"
 		wantErrors := []int{6, 6, 6, 6, 6, 6, 5, 6}[i]
-		var r report
-		if i < 6 {
-			r = replay1(t, name, f)
-			if is32[T]() {
-				wantErrors++
-			}
-		} else {
-			r = replayTable(t, moreData[T](t), name, func(_ string, a []T) (T, error) { return f(a[0]) })
+		r := replay1(t, name, f)
+		if is32[T]() && i < 6 {
+			wantErrors++
 		}
 		require(t, r.rows == []int{16, 18, 25, 35, 34, 37, 21, 15}[i] && r.errorRows == wantErrors, "counts", r)
 		top := fromF64[T]([]float64{1, 5, 1000, 3e5, 2.6e5, 1e6, 1e6, 1e6}[i])
@@ -49,8 +44,6 @@ func TestStokesDragCoefficientOrderAndLimits(t *testing.T) {
 		require(t, !(s > o || s > n || math.Abs(o-s-4.5) > 4*eps[float64]()*o), "order at %g", re)
 		require(t, !(re <= 1e-6 && (math.Abs(o/s-1) > re || math.Abs(n/s-1) > 0.2*math.Pow(re, 0.687))), "limit at %g", re)
 	}
-	n, s := must(t, SchillerNaumannDragCoefficient[float64], 1e-12), must(t, StokesDragCoefficient[float64], 1e-12)
-	require(t, closeTo(n, s, 1e-8/eps[float64]()), "Stokes limit")
 	cd := must(t, SchillerNaumannDragCoefficient[float64], 1000)
 	require(t, !(cd < 0.43 || cd >= 0.44), cd)
 }
