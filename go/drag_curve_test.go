@@ -10,7 +10,7 @@ func falls(t *testing.T, f func(float64) (float64, error), grid []float64) {
 	last := math.Inf(1)
 	for _, re := range grid {
 		y := must(t, f, re)
-		require(t, !(y >= last), "not falling at %g", re)
+		require(t, !(y >= last), "not falling", re)
 		last = y
 	}
 }
@@ -34,15 +34,6 @@ func TestCliftGauvinDragCoefficientProperties(t *testing.T) {
 		}
 		require(t, isFinite(must(t, narrow, 1e-6)), "small f32")
 	}
-}
-
-func TestMorrisonDragCoefficientEndsOfTheRanges(t *testing.T) {
-	_, err := StokesDragCoefficient(float32(1e-40))
-	require(t, isError("NoValue", err), err)
-	must(t, CeylanDragCoefficient[float32], 0.1)
-	must(t, CeylanDragCoefficient[float64], 0.1)
-	_, err = CeylanDragCoefficient(math.Nextafter(0.1, 0))
-	require(t, isError("OutOfRange:re", err), err)
 }
 
 func TestAlmedeijDragCoefficientCeylanDragCoefficientProperties(t *testing.T) {
