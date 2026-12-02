@@ -195,18 +195,9 @@ pub fn dimensionless_diameter<T: Float>(
     check_positive("rho_fluid", rho_fluid)?;
     check_positive("mu", mu)?;
     check_positive("g", g)?;
-    value(scaled(
-        &[
-            diameter,
-            diameter,
-            diameter,
-            g,
-            rho_fluid,
-            (rho_particle - rho_fluid).abs(),
-        ],
-        &[mu, mu],
-        3,
-    ))
+    let d = diameter;
+    let drho = (rho_particle - rho_fluid).abs();
+    value(scaled(&[d, d, d, g, rho_fluid, drho], &[mu, mu], 3))
 }
 
 /// Dimensionless velocity `|v| (rho_f^2 / (g mu |rho_p-rho_f|))^(1/3)`.
@@ -309,60 +300,35 @@ pub fn ferguson_church_dimensionless_velocity<T: Float>(
     }
     let viscous = scaled(&[d_star, d_star], &[c1], 1);
     let inertial = scaled(&[d_star], &[T::from_f64(0.75), c2], 2);
+    if !viscous.is_finite() || !inertial.is_finite() {
+        let resistance =
+            scaled(&[c1], &[d_star, d_star], 1) + scaled(&[T::from_f64(0.75), c2], &[d_star], 2);
+        return value(T::ONE / resistance);
+    }
     let small = viscous.min(inertial);
     value(small / (T::ONE + small / viscous.max(inertial)))
 }
 
-// Normalize each positive factor before multiplying; only the final scaling can overflow.
-// Keeping the exponent separate also preserves roots of products below the type's range.
+// Binary exponents keep products and roots representable; f64 also preserves f32 subnormals.
 fn scaled<T: Float>(numerator: &[T], denominator: &[T], degree: i32) -> T {
-    let mut mantissa = T::ONE;
-    let mut exponent = 0_i32;
+    let (mut mantissa, mut exponent) = (1.0, 0_i32);
     for (factors, sign) in [(numerator, 1), (denominator, -1)] {
         for &factor in factors {
             if factor == T::ZERO {
                 return T::ZERO;
             }
-            let mut part = factor;
-            while part < T::ONE {
-                part = part * T::TWO;
-                exponent -= sign;
-            }
-            while part >= T::TWO {
-                part = part * T::HALF;
-                exponent += sign;
-            }
+            let (part, power) = libm::frexp(factor.to_f64());
             mantissa = if sign == 1 {
                 mantissa * part
             } else {
                 mantissa / part
             };
+            exponent += sign * power;
         }
     }
-    let mut remainder = exponent.rem_euclid(degree);
-    while remainder > 0 {
-        mantissa = mantissa * T::TWO;
-        remainder -= 1;
-    }
-    mantissa = mantissa.powf(T::ONE / T::from_f64(f64::from(degree)));
-    exponent = exponent.div_euclid(degree);
-    while mantissa >= T::TWO {
-        mantissa = mantissa * T::HALF;
-        exponent += 1;
-    }
-    while mantissa < T::ONE {
-        mantissa = mantissa * T::TWO;
-        exponent -= 1;
-    }
-    while exponent > 0 && mantissa.is_finite() {
-        mantissa = mantissa * T::TWO;
-        exponent -= 1;
-    }
-    while exponent < 0 && mantissa > T::ZERO {
-        mantissa = mantissa * T::HALF;
-        exponent += 1;
-    }
-    mantissa
+    mantissa = libm::scalbn(mantissa, exponent.rem_euclid(degree));
+    let root = Float::powf(mantissa, 1.0 / f64::from(degree));
+    T::from_f64(libm::scalbn(root, exponent.div_euclid(degree)))
 }
 
 #[cfg(test)]
