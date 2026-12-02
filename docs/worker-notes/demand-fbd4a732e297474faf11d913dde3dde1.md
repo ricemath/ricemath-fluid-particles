@@ -14,3 +14,4 @@ Gate has passed Rust, no_std, C, WebAssembly and existing Python checks; Go form
 Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in /tmp; this is an environment-only fix.
 Rerun again reached Go lint after all earlier checks passed. Source is final at 795 package lines; benchmark numbers and equal-bit counts are documented.
 Gate Go lint reports zero issues; all pure Go and cgo race tests and four benchmarks passed. Waiting for five cross-target builds.
+Complete: unchanged gate exited 0 with final line GATE GREEN, including five cross builds. Equal-bit counts for the handoff: f64 1414/1570; f32 1528/1556. No property-test ports were omitted from the requested scope.
