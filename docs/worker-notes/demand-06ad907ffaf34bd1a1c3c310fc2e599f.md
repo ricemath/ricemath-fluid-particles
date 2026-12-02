@@ -6,3 +6,4 @@ Tests first failed on the absent fixture package as expected; implementing typed
 Focused Go race tests pass; all five Go gate stages are added and shell syntax passes. Strict lint is running before the full gate.
 Strict lint found sentinel equality and an unclean input path; fixed both without exceptions. Redirecting tool caches to /tmp because home caches are read-only.
 Strict lint passes with zero exceptions. Full gate is running; measuring isolated Go stages and checking the missing-Go branch next.
+Go build, vet, formatting, staticcheck, golangci-lint, race tests and benchmark invocation pass; five cross builds are running. Existing gate checks have passed through Rust docs.
