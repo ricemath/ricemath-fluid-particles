@@ -7,3 +7,4 @@ Focused race tests passed; all 802 fixture rows and all 62 API mappings remain. 
 Gate reached Go linting; staticcheck cache was read-only. Rerun uses a writable cache under /tmp; named transient validation tests are retained.
 The rerun has passed Rust tests and documentation checks; final change count is 398 added lines before this progress note.
 Go lint requested exhaustive sphere cases and a constant-block comment; fixed both without exceeding the budget and restarted the gate.
+Finished: focused race tests pass; full gate exits 0 with GATE GREEN; 399 added lines including this required note, with seven optional transient property ports omitted.
