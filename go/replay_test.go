@@ -55,9 +55,9 @@ func isError(want string, err error) bool {
 
 type report struct {
 	rows, errorRows, xRows, monoSteps int
-	worst           float64
-	failures        []string
-	last            map[string][2]float64
+	worst                             float64
+	failures                          []string
+	last                              map[string][2]float64
 }
 
 func (s *report) check(ok bool, at string) {
@@ -81,7 +81,7 @@ func valueRow[T Float](s *report, table *fixture.Table, row []string, at string,
 	s.worst = choose(unit > 0, fmax(s.worst, math.Abs(y-o)/unit), s.worst)
 	s.check(within(math.Abs(y-o), bound), fmt.Sprintf("%s route O: got %g oracle %g bound %g", at, y, o, bound))
 	if x, ok := opt(field("x")); ok {
- s.xRows++
+		s.xRows++
 		s.check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+" route X")
 	}
 	mono := field("mono")
@@ -90,7 +90,7 @@ func valueRow[T Float](s *report, table *fixture.Table, row []string, at string,
 	}
 	key := field("variant") + "|" + strings.Join(row[3:7], " ")
 	if prev, ok := s.last[key]; ok {
- s.monoSteps++
+		s.monoSteps++
 		step := choose(mono == "up", prev[0]-y, y-prev[0])
 		s.check(within(step, 2*fmax(bound, prev[1])), at+" route P: not "+mono)
 	}
@@ -148,36 +148,46 @@ func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table
 	return s
 }
 
-func replay1[T Float](t *testing.T, name string, f func(T) (T, error)) report {
-	return replay(t, replayData[T](t, name), name, func(_ string, a []T) (T, error) { return f(a[0]) })
+// replay1 accepts every scalar argument shape used by the fixture table.
+func replay1[T Float, F replayFunc[T]](t *testing.T, name string, f F) report {
+	return replay(t, replayData[T](t, name), name, func(_ string, a []T) (T, error) {
+		switch g := any(f).(type) {
+		case func(T) (T, error):
+			return g(a[0])
+		case func(T, T) (T, error):
+			return g(a[0], a[1])
+		case func(T, T, T) (T, error):
+			return g(a[0], a[1], a[2])
+		case func(T, T, T, T) (T, error):
+			return g(a[0], a[1], a[2], a[3])
+		case func(T, T, T, T, T) (T, error):
+			return g(a[0], a[1], a[2], a[3], a[4])
+		default:
+			panic("unsupported replay function")
+		}
+	})
+}
+
+type replayFunc[T Float] interface {
+	func(T) (T, error) | func(T, T) (T, error) | func(T, T, T) (T, error) | func(T, T, T, T) (T, error) | func(T, T, T, T, T) (T, error)
 }
 
 type failureCapture struct{ message string }
 
 func (c *failureCapture) Errorf(f string, a ...any) { c.message = fmt.Sprintf(f, a...) }
 func TestReplayGuards(t *testing.T) {
-	table := replayData[float64](t, "../tests/fixtures/values")
+	table := replayData[float64](t, "stokes_drag_coefficient")
 	c := failureCapture{}
 	replay(&c, table, "stokes_drag_coefficient", func(_ string, a []float64) (float64, error) {
 		y, err := StokesDragCoefficient(a[0])
 		return y * (1 + 1e-6), err
 	})
 	require(t, strings.HasPrefix(c.message, "failed rows"), c.message)
+	replay(&c, table, "missing_function", func(_ string, _ []float64) (float64, error) { return 0, nil })
+	require(t, strings.Contains(c.message, "no rows"), c.message)
+	require(t, fmin(math.NaN(), 1.0) == 1 && isNaN(fmin(1.0, math.NaN())) && fmax(math.NaN(), 1.0) == 1 && isNaN(fmax(1.0, math.NaN())), "NaN order")
 	f, top := seedDrag[float64]("oseen")
 	must(t, f, top)
 	require(t, checkFinite("v", -1.0) == nil && checkNonNegative("v", 0.0) == nil && checkOpenUnit("v", 1.0) != nil, "domains")
 	require(t, abs(-2.5) == 2.5 && sqrt(float32(9)) == 3 && ln(1.0) == 0 && log10(100.0) == 2 && expM1(0.0) == 0, "wrappers")
-}
-
-func replay2[T Float](t *testing.T, name string, f func(T, T) (T, error)) report {
- return replay(t, replayData[T](t, name), name, func(_ string, a []T) (T, error) { return f(a[0], a[1]) })
-}
-func replay3[T Float](t *testing.T, name string, f func(T, T, T) (T, error)) report {
- return replay(t, replayData[T](t, name), name, func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2]) })
-}
-func replay4[T Float](t *testing.T, name string, f func(T, T, T, T) (T, error)) report {
- return replay(t, replayData[T](t, name), name, func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3]) })
-}
-func replay5[T Float](t *testing.T, name string, f func(T, T, T, T, T) (T, error)) report {
- return replay(t, replayData[T](t, name), name, func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4]) })
 }
