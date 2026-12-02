@@ -5,7 +5,10 @@ use ricemath_fluid_particles::numbers::{
     ferguson_church_dimensionless_velocity, stokes_number,
 };
 use ricemath_fluid_particles::{Error, Float};
-fn replay<T: Float>(data: &str) {
+macro_rules! replay {
+    ($float:ty, $data:expr) => {{
+    type T = $float;
+    let data: &str = $data;
     let c = T::from_f64;
     for d in [1e-7, 1e-5, 1e-3, 0.1] {
         let ds = dimensionless_diameter(c(d), c(2650.0), c(1000.0), c(1e-3), c(9.81)).unwrap();
@@ -67,16 +70,17 @@ fn replay<T: Float>(data: &str) {
             );
         }
     }
+    }};
 }
 // Given generated data, when both types run, then every O/X bound and named error holds.
 #[test]
 fn replay_rows() {
-    replay::<f64>(include_str!("data/settling_numbers.tsv"));
-    replay::<f32>(include_str!("data/settling_numbers_f32.tsv"));
+    replay!(f64, include_str!("data/settling_numbers.tsv"));
+    replay!(f32, include_str!("data/settling_numbers_f32.tsv"));
 }
 // Given valid inputs, when the definitions run, then Ar=d*^3 and both settling limits hold.
 #[test]
 fn route_p() {
-    replay::<f64>("");
-    replay::<f32>("");
+    replay!(f64, "");
+    replay!(f32, "");
 }
