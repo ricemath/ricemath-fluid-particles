@@ -2,7 +2,6 @@ package fluidparticles
 
 import (
 	"fmt"
-	"go/ast"
 	godoc "go/doc"
 	"go/parser"
 	"go/token"
@@ -27,12 +26,11 @@ func readGoDoc(t *testing.T, path string) string {
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := readGoDoc(t, "../docs/go.md")
 	source := readGoDoc(t, "example_test.go")
-	set := token.NewFileSet()
-	file, err := parser.ParseFile(set, "example_test.go", source, parser.ParseComments)
+	pkg, err := parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments)
 	if err != nil {
 		t.Fatal(err)
 	}
-	examples := godoc.Examples(file)
+	examples := godoc.Examples(pkg)
 	if len(examples) != 5 {
 		t.Fatalf("got %d examples, want 5", len(examples))
 	}
@@ -43,43 +41,33 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	}
 	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindAllStringSubmatch(doc, -1)
 	var outputs []string
-	marked := 0
-	for _, decl := range file.Decls {
-		fn, ok := decl.(*ast.FuncDecl)
-		if !ok {
-			continue
-		}
-		body := source[set.Position(fn.Pos()).Offset:set.Position(fn.End()).Offset]
-		_, code, ok := strings.Cut(body, "// docs:start\n")
-		if !ok {
-			continue
-		}
-		marked++
-		want, output := markedExampleParts(t, fn.Name.Name, code)
+	marked := regexp.MustCompile(`(?s)// docs:start
+(.*?)// docs:end(.*?)
+}`).FindAllStringSubmatch(source, -1)
+	if len(marked) != 2 {
+		t.Fatalf("got %d marked examples, want 2", len(marked))
+	}
+	for i, match := range marked {
+		code, output := markedExampleParts(t, match[1]+"// docs:end"+match[2])
 		found := false
 		for _, block := range blocks {
-			if strings.TrimSpace(block[1]) == want {
-				found = true
-			}
+			found = found || strings.TrimSpace(block[1]) == code
 		}
 		if !found {
-			t.Errorf("%s: marked code missing from docs/go.md Go blocks", fn.Name.Name)
+			t.Errorf("marked example %d: code missing from docs/go.md Go blocks", i+1)
 		}
 		outputs = append(outputs, output...)
-	}
-	if marked != 2 {
-		t.Fatalf("got %d marked examples, want 2", marked)
 	}
 	if problem := docOutputProblem(doc, strings.Join(outputs, "\n")); problem != "" {
 		t.Error(problem)
 	}
 }
 
-func markedExampleParts(t *testing.T, name, marked string) (string, []string) {
+func markedExampleParts(t *testing.T, marked string) (string, []string) {
 	t.Helper()
 	code, rest, ok := strings.Cut(marked, "// docs:end")
 	if !ok {
-		t.Fatalf("%s: missing docs:end", name)
+		t.Fatal("missing docs:end")
 	}
 	lines := strings.Split(strings.TrimRight(code, "\t\n "), "\n")
 	for i := range lines {
@@ -87,7 +75,7 @@ func markedExampleParts(t *testing.T, name, marked string) (string, []string) {
 	}
 	_, output, ok := strings.Cut(rest, "// Output:\n")
 	if !ok {
-		t.Fatalf("%s: missing Output", name)
+		t.Fatal("missing Output")
 	}
 	var outputs []string
 	for _, line := range strings.Split(output, "\n") {
@@ -148,46 +136,17 @@ func TestDocsGoOutputDiagnostics(t *testing.T) {
 // Given every Rust port, when the guide is read, then it names all 62 Go functions.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := readGoDoc(t, "../docs/go.md")
-	ports := map[string]any{
-		"ceylan_drag_coefficient":                    CeylanDragCoefficient[float64],
-		"hadamard_rybczynski_factor":                 HadamardRybczynskiFactor[float64],
-		"hadamard_rybczynski_drag_coefficient":       HadamardRybczynskiDragCoefficient[float64],
-		"hadamard_rybczynski_terminal_velocity":      HadamardRybczynskiTerminalVelocity[float64],
-		"wen_yu_voidage_inertial":                    WenYuVoidageInertial[float64],
-		"wen_yu_voidage_viscous":                     WenYuVoidageViscous[float64],
-		"fluidized_bed_pressure_drop":                FluidizedBedPressureDrop[float64],
-		"bed_height_at_voidage":                      BedHeightAtVoidage[float64],
-		"ergun_minimum_fluidization_reynolds":        ErgunMinimumFluidizationReynolds[float64],
-		"wen_yu_minimum_fluidization_reynolds":       WenYuMinimumFluidizationReynolds[float64],
-		"chitester_minimum_fluidization_reynolds":    ChitesterMinimumFluidizationReynolds[float64],
-		"grace_minimum_fluidization_reynolds":        GraceMinimumFluidizationReynolds[float64],
-		"richardson_minimum_fluidization_reynolds":   RichardsonMinimumFluidizationReynolds[float64],
-		"saxena_vogel_minimum_fluidization_reynolds": SaxenaVogelMinimumFluidizationReynolds[float64],
-		"babu_minimum_fluidization_reynolds":         BabuMinimumFluidizationReynolds[float64],
-		"thonglimp_minimum_fluidization_reynolds":    ThonglimpMinimumFluidizationReynolds[float64],
-		"richardson_zaki_exponent":                   RichardsonZakiExponent[float64],
-		"garside_al_dibouni_exponent":                GarsideAlDibouniExponent[float64],
-		"rowe_exponent":                              RoweExponent[float64],
-		"hindered_settling_velocity":                 HinderedSettlingVelocity[float64],
-		"expanded_bed_voidage":                       ExpandedBedVoidage[float64],
-		"francis_wall_factor":                        FrancisWallFactor[float64],
-		"haberman_sayre_wall_factor":                 HabermanSayreWallFactor[float64],
-		"munroe_wall_factor":                         MunroeWallFactor[float64],
-		"di_felice_wall_factor":                      DiFeliceWallFactor[float64],
-		"drag_coefficient":                           DragCoefficient[float64],
-		"settling_velocity":                          SettlingVelocity[float64],
-		"terminal_reynolds_number":                   TerminalReynoldsNumber[float64],
-		"terminal_velocity":                          TerminalVelocity[float64],
-		"stokes_terminal_velocity":                   StokesTerminalVelocity[float64],
-		"stokes_relaxation_time":                     StokesRelaxationTime[float64],
-		"stokes_transient_velocity":                  StokesTransientVelocity[float64],
-		"stokes_transient_distance":                  StokesTransientDistance[float64],
+	ports := make(map[string]bool)
+	// Reuse the port inventory without maintaining a second function list.
+	inventory := readGoDoc(t, "transient_test.go")
+	for _, match := range regexp.MustCompile(`"([a-z_]+)":`).FindAllStringSubmatch(inventory, -1) {
+		ports[match[1]] = true
 	}
 	for _, c := range lawCases[float64]() {
-		ports[c.name+"_drag_coefficient"] = c.direct
+		ports[c.name+"_drag_coefficient"] = true
 	}
 	for _, c := range append(numberFunctions[float64](), bedFunctions[float64]()...) {
-		ports[c.name] = c.call
+		ports[c.name] = true
 	}
 	if len(ports) != 62 {
 		t.Fatalf("got %d ports, want 62", len(ports))
