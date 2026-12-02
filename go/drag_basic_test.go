@@ -44,3 +44,25 @@ func require(t *testing.T, ok bool, detail ...any) {
 		t.Fatal(detail...)
 	}
 }
+
+// Given each stated range, its end succeeds and the next representable input fails.
+func dragEnds[T Float](t *testing.T) {
+ for i, f := range dragFunctions[T]() {
+  top := fromF64[T]([]float64{1, 5, 1000, 3e5, 2.6e5, 1e6, 1e6, 1e6}[i])
+  must(t, f, top)
+  next := T(math.Nextafter(float64(top), math.Inf(1)))
+  if is32[T]() { next = T(math.Nextafter32(float32(top), float32(math.Inf(1)))) }
+  _, err := f(next)
+  require(t, isError("OutOfRange:re", err), i, err)
+  for _, re := range []T{0, -1, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {
+   _, err = f(re)
+   require(t, isError("InvalidInput:re", err), i, re, err)
+  }
+ }
+ cd := must(t, SchillerNaumannDragCoefficient[T], 1000)
+ require(t, cd >= fromF64[T](0.43) && cd < fromF64[T](0.44), cd)
+ must(t, CeylanDragCoefficient[T], fromF64[T](0.1))
+ _, err := CeylanDragCoefficient(fromF64[T](0.1) * (1-epsilon[T]()))
+ require(t, isError("OutOfRange:re", err), err)
+}
+func TestDragCoefficientEndsOfTheRanges(t *testing.T) { dragEnds[float64](t); dragEnds[float32](t) }
