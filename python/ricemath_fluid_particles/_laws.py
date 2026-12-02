@@ -37,8 +37,12 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
     parameters = PROTOTYPES[name].split()
     annotations = {"law": DragLaw | int, "drag": Callable[[float], float]}
     signature = Signature(
-        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotations.get(p, float))
-         for p in parameters if p != "ctx"], return_annotation=float,
+        [
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotations.get(p, float))
+            for p in parameters
+            if p != "ctx"
+        ],
+        return_annotation=float,
     )
     scalar = ct.c_float if suffix else ct.c_double
     callback_type = rm_fluidparticles_drag_fn_f32 if suffix else rm_fluidparticles_drag_fn
@@ -82,9 +86,17 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
 
 LAW_FUNCTIONS = {
     name + suffix: _make(name, suffix)
-    for name in ("drag_coefficient", "settling_velocity", "terminal_reynolds_number", "terminal_velocity")
+    for name in (
+        "drag_coefficient",
+        "settling_velocity",
+        "terminal_reynolds_number",
+        "terminal_velocity",
+    )
     for suffix in ("", "_f32")
 }
+
+
+globals().update(LAW_FUNCTIONS)
 
 
 def drag_law(law: DragLaw | int, sphericity: float = math.nan) -> Callable[[float], float]:

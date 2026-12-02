@@ -14,8 +14,6 @@ from ._native import LIB, LibraryNotFoundError
 __version__: str = LIB.rm_fluidparticles_version().decode("utf-8")
 __all__ = [
     "DragLaw",
-    "drag_law",
-    "drag_law_f32",
     "FluidParticlesError",
     "InvalidInputError",
     "LibraryNotFoundError",
@@ -23,6 +21,8 @@ __all__ = [
     "NoValueError",
     "OutOfRangeError",
     "__version__",
+    "drag_law",
+    "drag_law_f32",
 ]
 for functions in (FUNCTIONS, SETTLING_FUNCTIONS, LAW_FUNCTIONS):
     __all__ += list(functions)
