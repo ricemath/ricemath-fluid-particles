@@ -33,7 +33,7 @@ func numbersReplay[T Float](t *testing.T) {
 	t.Helper()
 	for i, f := range numberFunctions[T]()[:3] {
 		r := replay(t, replayData[T](t, f.name), f.name, func(_ string, a []T) (T, error) { a = append(a, 0); return f.call(a[0], a[1], a[2], a[3], a[4]) })
-		t.Logf("%s float32=%t: %+v", f.name, is32[T](), r)
+		t.Logf("%s float32=%t: rows=%d errors=%d X=%d P=%d worst=%g eps", f.name, is32[T](), r.rows, r.errorRows, r.xRows, r.monoSteps, r.worst)
 		wantErrors := []int{15, 19, 20}[i]
 		if is32[T]() && i < 2 {
 			wantErrors++
@@ -66,7 +66,7 @@ func numbersReplay[T Float](t *testing.T) {
 	total := 0
 	for _, f := range numberFunctions[T]()[3:] {
 		r := replay(t, table, f.name, func(_ string, a []T) (T, error) { return f.call(a[0], a[1], a[2], a[3], a[4]) })
-		t.Logf("%s float32=%t: %+v", f.name, is32[T](), r)
+		t.Logf("%s float32=%t: rows=%d errors=%d X=%d P=%d worst=%g eps", f.name, is32[T](), r.rows, r.errorRows, r.xRows, r.monoSteps, r.worst)
 		total += r.rows
 	}
 	require(t, total == 143, total)
