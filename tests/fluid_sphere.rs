@@ -13,6 +13,21 @@ fn replay<T: Float>(data: &str) -> usize {
             let fields: Vec<&str> = line.split('\t').collect();
             let re = T::from_f64(fields[1].parse().unwrap_or(0.0));
             let kappa = T::from_f64(fields[2].parse().unwrap_or(0.0));
+            if fields[0] == "hadamard_rybczynski_factor" {
+                let got = factor(re).unwrap().to_f64();
+                let expected = fields[5].parse::<f64>().unwrap();
+                let bound = fields[6].parse::<f64>().unwrap();
+                assert!((got - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(), "{line}");
+                return;
+            }
+            if fields[0] == "hadamard_rybczynski_terminal_velocity" {
+                let args = fields[1..7].iter().map(|x| T::from_f64(x.parse().unwrap())).collect::<Vec<_>>();
+                let got = terminal(args[0], args[1], args[2], args[3], args[4], args[5]).unwrap().to_f64();
+                let expected = fields[8].parse::<f64>().unwrap();
+                let bound = fields[9].parse::<f64>().unwrap();
+                assert!((got - expected).abs() <= bound * T::EPSILON.to_f64() * expected.abs(), "{line}");
+                return;
+            }
             let got = if fields[3] == "X" {
                 let _factor = factor(kappa).unwrap();
                 let rho = T::from_f64(1000.0);
@@ -48,8 +63,8 @@ fn replay<T: Float>(data: &str) -> usize {
 /// Given each generated precision file, when replayed, then all oracle, X and error rows pass.
 #[test]
 fn replay_rows() {
-    assert_eq!(replay::<f64>(include_str!("data/fluid_sphere.tsv")), 62);
-    assert_eq!(replay::<f32>(include_str!("data/fluid_sphere_f32.tsv")), 62);
+    assert_eq!(replay::<f64>(include_str!("data/fluid_sphere.tsv")), 74);
+    assert_eq!(replay::<f32>(include_str!("data/fluid_sphere_f32.tsv")), 74);
 }
 
 /// Given valid viscosity ratios, when the factor is evaluated, then its range and limits hold.
