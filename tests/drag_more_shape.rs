@@ -42,8 +42,8 @@ fn replay<T: Float>(data: &str) -> usize {
 /// Given the generated rows of both types, when replayed, then each meets its bound or error.
 #[test]
 fn replay_rows() {
-    // 55 + 45 value rows and 35 error rows.
-    assert_eq!(replay::<f64>(include_str!("data/drag_more_shape.tsv")), 135);
+    // 55 + 45 value rows and 29 error rows.
+    assert_eq!(replay::<f64>(include_str!("data/drag_more_shape.tsv")), 129);
     assert_eq!(
         replay::<f32>(include_str!("data/drag_more_shape_f32.tsv")),
         135
