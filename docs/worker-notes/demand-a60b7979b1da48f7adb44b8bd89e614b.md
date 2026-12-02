@@ -5,3 +5,5 @@ Consolidated fluidization validation into one table; reused fluidCall and preser
 To meet the enforced cap, omitted standalone drag/fit limit and monotonicity property ports and bed-voidage properties; all fixture replays remain.
 Focused race tests passed, including all 19 fixture replays and validation-order checks; running the full gate after final consolidation.
 The gate exited 1 without terminal diagnostics; rerunning with direct output to identify the failing check.
+Direct gate output confirms Rust, no_std, documentation and C checks passed; Go checks remain in progress.
+Fixed the replay-count helper type error found by go vet; rerunning all Go race tests and the full gate.

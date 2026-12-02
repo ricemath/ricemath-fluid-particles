@@ -60,7 +60,7 @@ func simpleReplay[T Float](t *testing.T) {
 		}
 		r := replay(t, table, name, func(_ string, a []T) (T, error) { return f(a[0]) })
 		t.Logf("%s: %+v", name, r)
-		wantErrors := choose(i < 4, 6, 5) + choose(is32[T](), 1, 0)
+		wantErrors := int(choose(i < 4, 6.0, 5.0) + choose(is32[T](), 1.0, 0.0))
 		require(t, r.rows == []int{33, 31, 32, 33, 20, 20, 20}[i] && r.errorRows == wantErrors, name, r)
 	}
 }
