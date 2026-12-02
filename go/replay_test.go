@@ -121,7 +121,16 @@ func replay[T Float](t *testing.T, function string, f func(string, []T) (T, erro
 		name = "values_f32.tsv"
 	}
 	table, err := fixture.Read("../tests/fixtures/" + name)
-	require(t, !(err != nil), err)
+	require(t, err == nil, err)
+	return replayTable(t, table, function, f)
+}
+
+type replayTesting interface {
+	Errorf(string, ...any)
+	Logf(string, ...any)
+}
+
+func replayTable[T Float](t replayTesting, table *fixture.Table, function string, f func(string, []T) (T, error)) report {
 	s := replayState{last: make(map[string][2]float64)}
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != function {
@@ -129,7 +138,7 @@ func replay[T Float](t *testing.T, function string, f func(string, []T) (T, erro
 		}
 		s.rows++
 		a, variant := args[T](table, row), row[table.Col("variant")]
-		at := fmt.Sprintf("%s %s variant=%s args=%v", name, function, variant, a)
+		at := fmt.Sprintf("%s variant=%s args=%v", function, variant, a)
 		y, got := f(variant, a)
 		if want := row[table.Col("error")]; want != "-" {
 			s.errorRows++
@@ -142,9 +151,9 @@ func replay[T Float](t *testing.T, function string, f func(string, []T) (T, erro
 		}
 		valueRow[T](&s, table, row, at, float64(y))
 	}
-	s.check(s.rows > 0, name+": no rows of "+function)
+	s.check(s.rows > 0, "no rows of "+function)
 	finish(t, s.failures)
-	t.Logf("%s %s: %+v", name, function, s.report)
+	t.Logf("%s: %+v", function, s.report)
 	return s.report
 }
 
@@ -152,60 +161,49 @@ func replay1[T Float](t *testing.T, name string, f func(T) (T, error)) report {
 	return replay(t, name, func(_ string, a []T) (T, error) { return f(a[0]) })
 }
 
+// Extra tables lack a header; normalize their rows for the same O/X replay.
 func replayMore[T Float](t *testing.T) {
 	name := "drag_more_curve.tsv"
 	if is32[T]() {
 		name = "drag_more_curve_f32.tsv"
 	}
 	data, err := os.ReadFile("../tests/data/" + name)
-	require(t, !(err != nil), err)
-	s := replayState{}
+	require(t, err == nil, err)
+	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {
 			continue
 		}
-		s.rows++
 		r := strings.Split(line, "\t")
-		f := AlmedeijDragCoefficient[T]
-		if r[0] == "ceylan_drag_coefficient" {
-			f = CeylanDragCoefficient[T]
-		}
-		y, got := f(T(num(r[1])))
-		if r[2] != "-" {
-			s.errorRows++
-			s.check(isError(r[2], got), line)
-			continue
-		}
-		o, k := num(r[3]), num(r[4])
-		s.check(got == nil && within(math.Abs(float64(y)-o), k*eps[T]()*math.Abs(o)), line)
-		s.worst = fmax(s.worst, math.Abs(float64(y)-o)/(eps[T]()*math.Abs(o)))
+		table.Rows = append(table.Rows, []string{r[0], "-", r[1], "-", "-", "-", "-", r[2], r[3], r[3], r[4], r[5], "-"})
 		if x, ok := opt(r[5]); ok {
-			s.xRows++
-			s.check(within(math.Abs(x-o), 1e-6*math.Abs(o)), line+" route X")
+			require(t, within(math.Abs(x-num(r[3])), 1e-6*math.Abs(num(r[3]))), line)
 		}
 	}
-	s.check(s.rows == 36 && s.errorRows == 11, "extra curve counts")
-	finish(t, s.failures)
-	t.Logf("%s: %+v", name, s.report)
+	for i, f := range []func(T) (T, error){AlmedeijDragCoefficient[T], CeylanDragCoefficient[T]} {
+		name := []string{"almedeij", "ceylan"}[i] + "_drag_coefficient"
+		r := replayTable(t, table, name, func(_ string, a []T) (T, error) { return f(a[0]) })
+		require(t, r.rows == []int{21, 15}[i] && r.errorRows == []int{5, 6}[i], "extra counts", r)
+	}
 }
 
 type failureCapture struct{ message string }
 
 func (c *failureCapture) Errorf(f string, a ...any) { c.message = fmt.Sprintf(f, a...) }
+func (*failureCapture) Logf(string, ...any)         {}
 func TestReplayGuards(t *testing.T) {
 	table, err := fixture.Read("../tests/fixtures/values.tsv")
-	require(t, !(err != nil), err)
-	s := replayState{last: make(map[string][2]float64)}
-	for _, row := range table.Rows {
-		if row[0] == "stokes_drag_coefficient" && row[table.Col("error")] == "-" {
-			valueRow[float64](&s, table, row, "perturbed Stokes", num(row[table.Col("o")])*(1+1e-6))
-			break
-		}
-	}
+	require(t, err == nil, err)
 	c := failureCapture{}
-	finish(&c, s.failures)
-	require(t, !(!strings.HasPrefix(c.message, "failed rows")), c.message)
+	replayTable(&c, table, "stokes_drag_coefficient", func(_ string, a []float64) (float64, error) {
+		y, err := StokesDragCoefficient(a[0])
+		return y * (1 + 1e-6), err
+	})
+	require(t, strings.HasPrefix(c.message, "failed rows"), c.message)
+	c.message = ""
+	replayTable(&c, table, "missing", func(_ string, a []float64) (float64, error) { return a[0], nil })
+	require(t, strings.HasPrefix(c.message, "failed rows"), "missing rows accepted")
 	f, top := seedDrag[float64]("oseen")
 	must(t, f, top)
-	require(t, !(within(math.NaN(), 0) || !closeTo(1.0, 1+eps[float64](), 1)), "helper bounds")
+	require(t, !within(math.NaN(), 0) && closeTo(1.0, 1+eps[float64](), 1), "helper bounds")
 }
