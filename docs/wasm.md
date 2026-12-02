@@ -28,9 +28,7 @@ All addresses are unsigned 32-bit byte offsets into exported `memory`; numbers u
 | status_name | status: i32 | u32 address of static NUL-terminated status name |
 | version | — | u32 address of static NUL-terminated core version |
 
-Call `args(count)`, refresh views of `memory.buffer`, and write the arguments as f64 at the returned address. Call `call(number)` or `call_f32(number)`, then refresh views again before reading the status, detail and result. Memory growth can detach old JavaScript views. Arguments remain valid until the next `args`; results remain valid until the next call. Do not free or modify returned names or details. The f32 call rounds floating arguments to f32 and widens its single result exactly to f64; law codes are validated before conversion. Each call clears previous results; success clears the entire detail. A malformed call returns 100 with empty field and its fault text in reason.
-
-The detail layout is identical to the [C ABI](c-api.md):
+Call `args(count)`, refresh views of `memory.buffer`, and write the arguments as f64 at the returned address. Call `call(number)` or `call_f32(number)`, then refresh views again before reading the status, detail and result. Memory growth can detach old JavaScript views. Arguments remain valid until the next `args`; results remain valid until the next call. Do not free or modify returned names or details. The f32 call rounds floating arguments to f32 and widens its single result exactly to f64; law codes are validated before conversion. Each call clears previous results; success clears the entire detail. A malformed call returns 100 with empty field and its fault text in reason. The detail layout is identical to the [C ABI](c-api.md):
 
 | Member | C type | Byte offset |
 |---|---|---|
@@ -46,11 +44,7 @@ The detail layout is identical to the [C ABI](c-api.md):
 
 Numeric payloads are valid only for the `set` bits: expected 1, found 2, index 4, expected_value 8, found_value 16. Currently these payloads are zero. Text arrays are NUL-terminated UTF-8 with zero-filled tails; `code` equals the returned status.
 
-C status codes are `kind + 256 * (position + 1)` when the C argument position is known (zero-based, including out), otherwise just `kind`. Callback positions include drag and ctx as in C; they are not offsets in the wasm argument list. The field always names the core input. The additional wasm status 100 is `bad_call` for an unknown function number, wrong argument count or invalid law code.
-
-Kinds: 0 `ok`, 1 `invalid_input`, 2 `out_of_range`, 3 `no_value`, 4 `no_convergence`, 5 `null_pointer`, 6 `panic`, 7 `unknown_error`; other kinds return `unknown`. Status 258 is `out_of_range`.
-
-Law codes: 0 Stokes; 1 Oseen; 2 Schiller-Naumann; 3 Clift-Gauvin; 4 Haider-Levenspiel (sphere); 5 Morrison; 6 Cheng; 7 Khan-Richardson; 8 Swamee-Ojha; 9 Rouse; 10 Haider-Levenspiel (shape); 11 Ganser. Laws 0–9 ignore sphericity (including NaN); laws 10–11 require finite `0 < sphericity <= 1`. Law codes must be whole numbers from 0 to 11. For calls 34–35 choose re_max within the selected law's range.
+C status codes are `kind + 256 * (position + 1)` when the C argument position is known (zero-based, including out), otherwise just `kind`. Callback positions include drag and ctx as in C; they are not offsets in the wasm argument list. The field always names the core input. The additional wasm status 100 is `bad_call` for an unknown function number, wrong argument count or invalid law code. Kinds: 0 `ok`, 1 `invalid_input`, 2 `out_of_range`, 3 `no_value`, 4 `no_convergence`, 5 `null_pointer`, 6 `panic`, 7 `unknown_error`; other kinds return `unknown`. Status 258 is `out_of_range`. Law codes: 0 Stokes; 1 Oseen; 2 Schiller-Naumann; 3 Clift-Gauvin; 4 Haider-Levenspiel (sphere); 5 Morrison; 6 Cheng; 7 Khan-Richardson; 8 Swamee-Ojha; 9 Rouse; 10 Haider-Levenspiel (shape); 11 Ganser. Laws 0–9 ignore sphericity (including NaN); laws 10–11 require finite `0 < sphericity <= 1`. Law codes must be whole numbers from 0 to 11. For calls 34–35 choose re_max within the selected law's range.
 
 | Number | Function | Arguments in order |
 |---|---|---|
