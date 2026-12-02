@@ -2,12 +2,18 @@
 import argparse
 import pathlib
 import platform
-from importlib import import_module
+from importlib import import_module, util
 
 import numpy as np
 
 mp = import_module("mpmath")
 scipy = import_module("scipy")
+# Load the existing oracle definitions without modifying the isolated import path.
+spec = util.spec_from_file_location("formulas", pathlib.Path(__file__).with_name("formulas.py"))
+if spec is None or spec.loader is None:
+    raise ImportError("cannot load oracle formulas")
+formulas = util.module_from_spec(spec)
+spec.loader.exec_module(formulas)
 NAMES = ["dimensionless_diameter", "dimensionless_velocity", "stokes_number",
          "ferguson_church_dimensionless_velocity"]
 PARAMS = [["diameter", "rho_particle", "rho_fluid", "mu", "g"],
@@ -15,18 +21,6 @@ PARAMS = [["diameter", "rho_particle", "rho_fluid", "mu", "g"],
           ["velocity", "diameter", "rho_particle", "mu", "length"],
           ["d_star", "c1", "c2"]]
 
-
-def formula(index: int, a: list, power: object, root: object) -> object:
-    """Textbook definitions; power/root come from independent numerical libraries."""
-    u, b, c, d, e = a
-    if index == 0:
-        return u * power(e * c * abs(b - c) / d**2, 1 / mp.mpf(3) if root is mp.sqrt else 1 / 3)
-    if index == 1:
-        return abs(u) * power(c**2 / (e * d * abs(b - c)),
-                              1 / mp.mpf(3) if root is mp.sqrt else 1 / 3)
-    if index == 2:
-        return c * b**2 * abs(u) / (18 * d * e)
-    return u**2 / (b + root(mp.mpf("0.75") * c * u**3 if root is mp.sqrt else 0.75 * c * u**3))
 
 
 def scaled(dt: type, numerator: list, denominator: list, degree: int) -> np.floating:
@@ -36,44 +30,6 @@ def scaled(dt: type, numerator: list, denominator: list, degree: int) -> np.floa
     return dt(ratio ** (1 / degree))
 
 
-def mirror(index: int, dt: type, a: list) -> np.floating:
-    """Target-rounded arithmetic used only to choose the per-row bound."""
-    u, b, c, d, e = a
-    if index == 0:
-        return scaled(dt, [u, u, u, e, c, abs(b - c)], [d, d], 3)
-    if index == 1:
-        return scaled(dt, [abs(u)] * 3 + [c, c], [e, d, abs(b - c)], 3)
-    if index == 2:
-        return scaled(dt, [c, b, b, abs(u)], [dt(18), d, e], 1)
-    if u == 0:
-        return dt(0)
-    viscous = scaled(dt, [u, u], [b], 1)
-    inertial = scaled(dt, [u], [dt(0.75), c], 2)
-    if not np.isfinite(viscous) or not np.isfinite(inertial):
-        return dt(1) / (scaled(dt, [b], [u, u], 1) + scaled(dt, [dt(0.75), c], [u], 2))
-    return min(viscous, inertial) / (dt(1) + min(viscous, inertial) / max(viscous, inertial))
-
-
-def cases(index: int) -> list:
-    """Water/air with sand/steel, signed speeds, zero and invalid inputs."""
-    rows = [[size, rp, rf, mu, 9.81] if index < 2 else [-0.1, size, rp, mu, 0.01]
-            for rp, rf, mu in [(2650, 1000, 1e-3), (7800, 1000, 1e-3),
-                               (2650, 1.2, 1.8e-5), (7800, 1.2, 1.8e-5)]
-            for size in [1e-7, 1e-5, 1e-3, 0.1]]
-    if index == 3:
-        rows = [[ds, 18, c2, 1, 1] for ds in [0, 1e-3, 1, 100, 1e4]
-                for c2 in [0.4, 1, 1.2]]
-    base = rows[-1]
-    for j in range(len(PARAMS[index])):
-        for bad in [np.nan, np.inf, -1, 0]:
-            row = base.copy()
-            row[j] = bad
-            rows.append(row)
-    if index < 2:
-        rows.append([0.1, 1000, 1000, 1e-3, 9.81])
-        rows.append([1e-20, 2650, 1000, 1e-30, 9.81])
-    return rows
-
 
 def generate(dt: type) -> str:
     """Round inputs first; compute O/X and a power-of-two bound without Rust."""
@@ -82,7 +38,23 @@ def generate(dt: type) -> str:
         extreme = [[1e30, 2650, 1000, 1e-30, 9.81],
                    [1e30, 2650, 1000, 1e-30, 9.81],
                    [1e30, 1e30, 2650, 1e-30, 1e-30], [1e30, 18, 1, 1, 1]][index]
-        for raw in [*cases(index), extreme]:
+        cases = [[size, rp, rf, mu, 9.81] if index < 2 else [-0.1, size, rp, mu, 0.01]
+                 for rp, rf, mu in ((2650, 1000, 1e-3), (7800, 1000, 1e-3),
+                                    (2650, 1.2, 1.8e-5), (7800, 1.2, 1.8e-5))
+                 for size in (1e-7, 1e-5, 1e-3, 0.1)]
+        if index == 3:
+            cases = [[ds, 18, c2, 1, 1] for ds in (0, 1e-3, 1, 100, 1e4)
+                     for c2 in (0.4, 1, 1.2)]
+        base = cases[-1]
+        for j in range(len(PARAMS[index])):
+            for bad in (np.nan, np.inf, -1, 0):
+                row = base.copy()
+                row[j] = bad
+                cases.append(row)
+        if index < 2:
+            cases.extend(([0.1, 1000, 1000, 1e-3, 9.81],
+                          [1e-20, 2650, 1000, 1e-30, 9.81]))
+        for raw in (*cases, extreme):
             a = [dt(v) for v in raw]
             error, o, factor, x = "-", "-", "-", "-"
             for j, param in enumerate(PARAMS[index]):
@@ -95,13 +67,47 @@ def generate(dt: type) -> str:
             if error == "-" and index == 1 and a[1] == a[2]:
                 error = "NoValue"
             if error == "-":
-                exact = formula(index, [mp.mpf(float(v)) for v in a], mp.power, mp.sqrt)
+                u, b, c, d, e = (mp.mpf(float(v)) for v in a)
+                if index == 0:
+                    exact = mp.power(formulas.archimedes(u, b, c, d, e), 1 / mp.mpf(3))
+                elif index == 1:
+                    exact = abs(u) * mp.power(c**2 / (e * d * abs(b - c)), 1 / mp.mpf(3))
+                elif index == 2:
+                    exact = formulas.tau_o(b, c, d) * abs(u) / e
+                else:
+                    exact = u**2 / (b + mp.sqrt(mp.mpf("0.75") * c * u**3))
                 if exact > float(np.finfo(dt).max):
                     error = "NoValue"
                 else:
-                    x = repr(float(formula(index, [np.float64(v) for v in a], np.power, np.sqrt)))
+                    u, b, c, d, e = (np.float64(v) for v in a)
+                    if index == 0:
+                        external = u * np.power(e * c * abs(b - c) / d**2, 1 / 3)
+                    elif index == 1:
+                        external = abs(u) * np.power(c**2 / (e * d * abs(b - c)), 1 / 3)
+                    elif index == 2:
+                        external = c * b**2 * abs(u) / (18 * d * e)
+                    else:
+                        external = u**2 / (b + np.sqrt(0.75 * c * u**3))
+                    x = repr(float(external))
                     assert abs(mp.mpf(x) - exact) <= mp.mpf("1e-6") * abs(exact)
-                    measured = mirror(index, dt, a)
+                    u, b, c, d, e = a
+                    if index == 0:
+                        measured = scaled(dt, [u, u, u, e, c, abs(b - c)], [d, d], 3)
+                    elif index == 1:
+                        measured = scaled(dt, [abs(u)] * 3 + [c, c], [e, d, abs(b - c)], 3)
+                    elif index == 2:
+                        measured = scaled(dt, [c, b, b, abs(u)], [dt(18), d, e], 1)
+                    elif u == 0:
+                        measured = dt(0)
+                    else:
+                        viscous = scaled(dt, [u, u], [b], 1)
+                        inertial = scaled(dt, [u], [dt(0.75), c], 2)
+                        if not np.isfinite(viscous) or not np.isfinite(inertial):
+                            measured = dt(1) / (scaled(dt, [b], [u, u], 1)
+                                                + scaled(dt, [dt(0.75), c], [u], 2))
+                        else:
+                            small, large = min(viscous, inertial), max(viscous, inertial)
+                            measured = small / (dt(1) + small / large)
                     assert np.isfinite(measured)
                     units = abs(mp.mpf(float(measured)) - exact) / (
                         mp.mpf(float(np.finfo(dt).eps)) * abs(exact)) if exact else 0
@@ -125,6 +131,6 @@ if __name__ == "__main__":
               "# function\ta1\ta2\ta3\ta4\ta5\terror\to\tk\tx\n")
     output = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     with mp.workdps(60), np.errstate(over="ignore", invalid="ignore"):
-        for dt, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+        for dt, suffix in ((np.float64, ""), (np.float32, "_f32")):
             (output / f"settling_numbers{suffix}.tsv").write_text(
                 header + generate(dt), encoding="utf-8")
