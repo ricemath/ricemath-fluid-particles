@@ -15,10 +15,19 @@ fn assert_within<T: Float>(actual: T, expected: f64, bound: f64, line: &str) {
 }
 
 fn check_terminal<T: Float>(fields: &[&str], line: &str) {
-    let args = [fields[1], fields[2], fields[3], fields[4], fields[5], fields[6]]
-        .map(|x| T::from_f64(x.parse().unwrap()));
-    let got = terminal(args[0], args[1], args[2], args[3], args[4], args[5]).unwrap();
-    assert_within::<T>(got, fields[6].parse().unwrap(), fields[7].parse().unwrap(), line);
+    let d = T::from_f64(fields[1].parse().unwrap());
+    let rp = T::from_f64(fields[2].parse().unwrap());
+    let rf = T::from_f64(fields[3].parse().unwrap());
+    let mu = T::from_f64(fields[4].parse().unwrap());
+    let mup = T::from_f64(fields[5].parse().unwrap());
+    let g = T::from_f64(fields[6].parse().unwrap());
+    let got = terminal(d, rp, rf, mu, mup, g).unwrap();
+    assert_within::<T>(
+        got,
+        fields[6].parse().unwrap(),
+        fields[7].parse().unwrap(),
+        line,
+    );
 }
 
 fn check_drag<T: Float>(fields: &[&str], line: &str) {
