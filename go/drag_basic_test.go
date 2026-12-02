@@ -15,7 +15,7 @@ func dragReplay[T Float](t *testing.T) {
 		name := strings.Fields("stokes oseen schiller_naumann clift_gauvin haider_levenspiel morrison almedeij ceylan")[i] + "_drag_coefficient"
 		wantErrors := []int{6, 6, 6, 6, 6, 6, 5, 6}[i]
 		r := replay1[T](t, name, f)
-		t.Logf("%s: rows=%d errors=%d worst=%g", name, r.rows, r.errorRows, r.worst)
+		t.Logf("%s: rows=%d errors=%d x=%d mono=%d worst=%g", name, r.rows, r.errorRows, r.xRows, r.monoSteps, r.worst)
 		if is32[T]() && i < 6 {
 			wantErrors++
 		}
@@ -67,4 +67,4 @@ func dragEnds[T Float](t *testing.T) {
 	_, err := CeylanDragCoefficient(fromF64[T](0.1) * (1 - epsilon[T]()))
 	require(t, isError("OutOfRange:re", err), err)
 }
-func TestDragCoefficientEndsOfTheRanges(t *testing.T) { dragEnds[float64](t); dragEnds[float32](t) }
+func TestStokesDragCoefficientEndsOfTheRanges(t *testing.T) { dragEnds[float64](t); dragEnds[float32](t) }
