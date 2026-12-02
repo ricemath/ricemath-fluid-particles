@@ -2,7 +2,9 @@
 //! A Rust panic is a WebAssembly trap. See docs/wasm.md for memory ownership.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char, c_void};
-use ricemath_fluid_particles::{self as core_api, Float};
+#[cfg(test)]
+use ricemath_fluid_particles as core_api;
+use ricemath_fluid_particles::Float;
 use ricemath_fluid_particles_capi::{self as c, RmFluidparticlesErrorDetail as Detail};
 
 /// A malformed numbered call.
@@ -28,10 +30,17 @@ fn detail(code: i32) -> Detail {
         reason: [0; 128],
     }
 }
-fn law_code(value: f64) -> Result<i32, Fault> {
+#[derive(Debug)]
+enum DispatchFault {
+    BadCall(&'static str),
+    C,
+}
+fn law_code(value: f64) -> Result<i32, DispatchFault> {
     (0..=11)
-        .find(|code| f64::from(*code) == value)
-        .ok_or(Fault::BadCall("law must be a whole number from 0 to 11"))
+        .find(|code| f64::from(*code).to_bits() == (value + 0.0).to_bits())
+        .ok_or(DispatchFault::BadCall(
+            "law must be a whole number from 0 to 11",
+        ))
 }
 macro_rules! trampoline {
     ($name:ident, $ty:ty, $drag:ident) => {
@@ -50,18 +59,18 @@ trampoline!(drag64, f64, rm_fluidparticles_drag_coefficient);
 trampoline!(drag32, f32, rm_fluidparticles_drag_coefficient_f32);
 macro_rules! invoke {
     (scalar, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
-        let [$($arg),+] = $args else { return Err(Fault::BadCall("wrong argument count")); };
+        let [$($arg),+] = $args else { return Err(DispatchFault::BadCall("wrong argument count")); };
         // SAFETY: output and detail are separate live, aligned, exclusive locals.
         unsafe { c::$c($(<$ty>::from_f64(*$arg),)+ &raw mut $out, &raw mut $detail) }
     }};
     (law, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
-        let [law, shape, $($arg),+] = $args else { return Err(Fault::BadCall("wrong argument count")); };
+        let [law, shape, $($arg),+] = $args else { return Err(DispatchFault::BadCall("wrong argument count")); };
         let law = law_code(*law)?;
         // SAFETY: output and detail are separate live, aligned, exclusive locals.
         unsafe { c::$c(law, <$ty>::from_f64(*shape), $(<$ty>::from_f64(*$arg),)+ &raw mut $out, &raw mut $detail) }
     }};
     (callback, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
-        let [law, shape, $($arg,)+ re_max] = $args else { return Err(Fault::BadCall("wrong argument count")); };
+        let [law, shape, $($arg,)+ re_max] = $args else { return Err(DispatchFault::BadCall("wrong argument count")); };
         let mut context = (law_code(*law)?, <$ty>::from_f64(*shape));
         // SAFETY: the callback uses only this live context; output and detail are separate locals.
         unsafe { c::$c(Some($callback), (&raw mut context).cast(), $(<$ty>::from_f64(*$arg),)+ <$ty>::from_f64(*re_max), &raw mut $out, &raw mut $detail) }
@@ -99,14 +108,14 @@ macro_rules! dispatch {
         }
     };
     (@one $dispatch:ident, $ty:ty, $callback:ident; $($mode:ident $name:ident, $c:ident, ($($arg:ident),+);)+) => {
-        fn $dispatch(function: u32, args: &[f64]) -> Result<f64, Fault> {
-            let name = usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).ok_or(Fault::BadCall("unknown function number"))?;
+        fn $dispatch(function: u32, args: &[f64], error: &mut Detail) -> Result<f64, DispatchFault> {
+            let name = usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).ok_or(DispatchFault::BadCall("unknown function number"))?;
             let mut out = <$ty>::NAN; let mut detail = detail(0);
             let status = match name.to_bytes() {
                 $(s if s == stringify!($name).as_bytes() => invoke!($mode, $ty, $c, $callback, args, out, detail, ($($arg),+)),)+
-                _ => return Err(Fault::BadCall("unknown function number")),
+                _ => return Err(DispatchFault::BadCall("unknown function number")),
             };
-            if status == 0 { Ok(out.to_f64()) } else { Err(Fault::C(detail)) }
+            if status == 0 { Ok(out.to_f64()) } else { { *error = detail; Err(DispatchFault::C) } }
         }
     };
 }
@@ -152,13 +161,22 @@ dispatch! {
 /// Calls one numbered C function, replacing results on success and clearing them on failure.
 /// # Errors
 /// Returns `BadCall` for invalid call structure, or the unchanged C error detail.
+#[expect(
+    clippy::result_large_err,
+    reason = "the public call contract preserves the complete 208-byte C detail inline"
+)]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    let value = if T::MANTISSA_DIGITS == 24 {
-        dispatch32(function, args)
+    let mut detail = detail(0);
+    let result = if T::MANTISSA_DIGITS == 24 {
+        dispatch32(function, args, &mut detail)
     } else {
-        dispatch64(function, args)
-    }?;
+        dispatch64(function, args, &mut detail)
+    };
+    let value = result.map_err(|e| match e {
+        DispatchFault::BadCall(reason) => Fault::BadCall(reason),
+        DispatchFault::C => Fault::C(detail),
+    })?;
     out.push(value);
     Ok(())
 }
@@ -210,64 +228,38 @@ fn status_name(status: i32) -> *const c_char {
         c::rm_fluidparticles_error_kind_name(status)
     }
 }
-/// Resets arguments to count zeros and returns their address.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_args(count: u32) -> u32 {
-    address(args_ptr(count))
+macro_rules! export {
+    ($doc:literal, $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty, $body:expr) => {
+        #[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
+    };
 }
-/// Runs the numbered function in f64 precision.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_call(function: u32) -> i32 {
-    run::<f64>(function)
-}
-/// Runs the numbered function in f32 precision with f64 input and result storage.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_call_f32(function: u32) -> i32 {
-    run::<f32>(function)
-}
-/// Returns the result address, valid until the next call.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_result_ptr() -> u32 {
-    STATE.with(|s| address(s.borrow().out.as_ptr()))
-}
-/// Returns the result count (zero or one).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_result_len() -> u32 {
-    STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0))
-}
-/// Returns the address of the last call detail (208 bytes).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_detail_ptr() -> u32 {
-    STATE.with(|s| address(&raw const s.borrow().detail))
-}
-/// Returns the number of numbered functions.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_function_count() -> u32 {
-    36
-}
-/// Returns a static function name, or zero for an unknown number.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_function_name(function: u32) -> u32 {
-    usize::try_from(function)
-        .ok()
-        .and_then(|i| FUNCTION_NAMES.get(i))
-        .map_or(0, |n| address(n.as_ptr()))
-}
-/// Returns a static NUL-terminated status name.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_status_name(status: i32) -> u32 {
-    address(status_name(status))
-}
-/// Returns the static NUL-terminated core version.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_fluidparticles_wasm_version() -> u32 {
-    address(c::rm_fluidparticles_version())
-}
+#[rustfmt::skip]
+export!("Resets arguments to count zeros and returns their address.", rm_fluidparticles_wasm_args(count: u32) -> u32, address(args_ptr(count)));
+#[rustfmt::skip]
+export!("Runs the numbered function in f64 precision.", rm_fluidparticles_wasm_call(function: u32) -> i32, run::<f64>(function));
+#[rustfmt::skip]
+export!("Runs the numbered function in f32 precision with f64 input and result storage.", rm_fluidparticles_wasm_call_f32(function: u32) -> i32, run::<f32>(function));
+#[rustfmt::skip]
+export!("Returns the result address, valid until the next call.", rm_fluidparticles_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr())));
+#[rustfmt::skip]
+export!("Returns the result count (zero or one).", rm_fluidparticles_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0)));
+#[rustfmt::skip]
+export!("Returns the address of the last call detail (208 bytes).", rm_fluidparticles_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail)));
+#[rustfmt::skip]
+export!("Returns the number of numbered functions.", rm_fluidparticles_wasm_function_count() -> u32, 36);
+#[rustfmt::skip]
+export!("Returns a static function name, or zero for an unknown number.", rm_fluidparticles_wasm_function_name(function: u32) -> u32, usize::try_from(function) .ok() .and_then(|i| FUNCTION_NAMES.get(i)) .map_or(0, |n| address(n.as_ptr())));
+#[rustfmt::skip]
+export!("Returns a static NUL-terminated status name.", rm_fluidparticles_wasm_status_name(status: i32) -> u32, address(status_name(status)));
+#[rustfmt::skip]
+export!("Returns the static NUL-terminated core version.", rm_fluidparticles_wasm_version() -> u32, address(c::rm_fluidparticles_version()));
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
     use super::*;
-    fn text(bytes: &[core::ffi::c_char]) -> String {
+    fn text(bytes: &[c_char]) -> String {
         bytes.iter().take_while(|b| **b != 0).map(|b| char::from(b.to_ne_bytes()[0])).collect()
     }
     fn parity<T: Float>() {
@@ -306,14 +298,14 @@ mod tests {
             STATE.with(|state| { let mut s = state.borrow_mut(); s.args = args; s.out = vec![17.0]; });
             assert_eq!(run::<f64>(number), if number == 3 && STATE.with(|s| s.borrow().args.len()) == 1 { 258 } else { 100 });
             STATE.with(|state| {
-                let s = state.borrow(); assert!(s.out.is_empty());
+                let s = state.borrow(); assert_eq!(s.out, Vec::<f64>::new());
                 if s.detail.code == 258 {
                     let mut expected = detail(0); let mut out = 0.0;
                     // SAFETY: output and detail are separate, live, aligned storage.
                     assert_eq!(unsafe { c::rm_fluidparticles_stokes_drag_coefficient(2.0, &raw mut out, &raw mut expected) }, 258);
                     assert_eq!(s.detail, expected); assert_eq!(text(&s.detail.field), "re");
                     assert_eq!(text(&s.detail.reason), "above the upper end of the stated range of the correlation");
-                } else { assert_eq!(s.detail.code, 100); assert_eq!(text(&s.detail.field), ""); assert!(!text(&s.detail.reason).is_empty()); }
+                } else { assert_eq!(s.detail.code, 100); assert_eq!(text(&s.detail.field), ""); assert_ne!(text(&s.detail.reason), ""); }
             });
         }
         let ptr = args_ptr(1);

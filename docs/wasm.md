@@ -1,7 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The `wasm/` crate exposes the 36 C library functions through numbered calls in f64 and f32 precision.
-It uses a plain C ABI with no host imports, wasm-bindgen, wasm-pack or npm.
+The `wasm/` crate exposes the 36 C library functions through numbered calls in f64 and f32 precision. It uses a plain C ABI with no host imports, wasm-bindgen, wasm-pack or npm.
 
 ## Status
 
@@ -14,9 +13,7 @@ It uses a plain C ABI with no host imports, wasm-bindgen, wasm-pack or npm.
 
 ## Module ABI
 
-All addresses are unsigned 32-bit byte offsets into exported `memory`; numbers use
-WebAssembly little-endian layout. One instance is for one thread; a Rust panic is a trap.
-All export names below start with `rm_fluidparticles_wasm_`.
+All addresses are unsigned 32-bit byte offsets into exported `memory`; numbers use WebAssembly little-endian layout. One instance is for one thread; a Rust panic is a trap. All export names below start with `rm_fluidparticles_wasm_`.
 
 | Export suffix | Arguments | Result |
 |---|---|---|
@@ -31,15 +28,7 @@ All export names below start with `rm_fluidparticles_wasm_`.
 | status_name | status: i32 | u32 address of static NUL-terminated status name |
 | version | — | u32 address of static NUL-terminated core version |
 
-Call `args(count)`, refresh views of `memory.buffer`, and write the arguments as f64
-at the returned address. Call `call(number)` or `call_f32(number)`, then refresh views
-again before reading the status, detail and result. Memory growth can detach old
-JavaScript views. Arguments remain valid until the next `args`; results remain valid
-until the next call. Do not free or modify returned names or details. The f32 call
-rounds floating arguments to f32 and widens its single result exactly to f64; law
-codes are validated before conversion. Each call clears previous results; success
-clears the entire detail. A malformed call returns 100 with empty field and its
-fault text in reason.
+Call `args(count)`, refresh views of `memory.buffer`, and write the arguments as f64 at the returned address. Call `call(number)` or `call_f32(number)`, then refresh views again before reading the status, detail and result. Memory growth can detach old JavaScript views. Arguments remain valid until the next `args`; results remain valid until the next call. Do not free or modify returned names or details. The f32 call rounds floating arguments to f32 and widens its single result exactly to f64; law codes are validated before conversion. Each call clears previous results; success clears the entire detail. A malformed call returns 100 with empty field and its fault text in reason.
 
 The detail layout is identical to the [C ABI](c-api.md):
 
@@ -55,15 +44,9 @@ The detail layout is identical to the [C ABI](c-api.md):
 | field | char[32] | 48 |
 | reason | char[128] | 80 |
 
-Numeric payloads are valid only for the `set` bits: expected 1, found 2, index 4,
-expected_value 8, found_value 16. Currently these payloads are zero. Text arrays
-are NUL-terminated UTF-8 with zero-filled tails; `code` equals the returned status.
+Numeric payloads are valid only for the `set` bits: expected 1, found 2, index 4, expected_value 8, found_value 16. Currently these payloads are zero. Text arrays are NUL-terminated UTF-8 with zero-filled tails; `code` equals the returned status.
 
-C status codes are `kind + 256 * (position + 1)` when the C argument position is
-known (zero-based, including out), otherwise just `kind`. Callback positions include
-drag and ctx as in C; they are not offsets in the wasm argument list. The field
-always names the core input. The additional wasm status 100 is `bad_call` for an
-unknown function number, wrong argument count or invalid law code.
+C status codes are `kind + 256 * (position + 1)` when the C argument position is known (zero-based, including out), otherwise just `kind`. Callback positions include drag and ctx as in C; they are not offsets in the wasm argument list. The field always names the core input. The additional wasm status 100 is `bad_call` for an unknown function number, wrong argument count or invalid law code.
 
 | Kind | Name | Meaning |
 |---|---|---|
@@ -95,9 +78,7 @@ Law codes:
 | 10 | HAIDER_LEVENSPIEL_SHAPE | Haider-Levenspiel (shape) |
 | 11 | GANSER | Ganser |
 
-Laws 0–9 ignore sphericity (including NaN); laws 10–11 require finite
-`0 < sphericity <= 1`. Law codes must be whole numbers from 0 to 11.
-For calls 34–35 choose re_max within the selected law’s range.
+Laws 0–9 ignore sphericity (including NaN); laws 10–11 require finite `0 < sphericity <= 1`. Law codes must be whole numbers from 0 to 11. For calls 34–35 choose re_max within the selected law’s range.
 
 | Number | Function | Arguments in order |
 |---|---|---|
