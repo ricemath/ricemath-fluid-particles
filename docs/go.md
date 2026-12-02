@@ -36,7 +36,7 @@ replace github.com/ricemath/ricemath-fluid-particles-rust/go => /path/to/ricemat
 Import the package with:
 
 ```go
-import "github.com/ricemath/ricemath-fluid-particles-rust/go"
+import fluidparticles "github.com/ricemath/ricemath-fluid-particles-rust/go"
 ```
 
 The functions accept `float32` and `float64`, including named types with those
@@ -208,8 +208,10 @@ The Go tests replay the generated fixtures in `tests/fixtures/`:
 - `values.tsv` contains the generated `float64` rows.
 - `values_f32.tsv` contains the generated `float32` rows.
 
-Additional oracle rows embedded in the Rust integration tests are replayed by
-Go tests for the extended correlations and wall factors.
+The Go tests also replay the supplemental generated tables under `tests/data/`
+for the extended correlations and wall factors. These include `settling_numbers`,
+`drag_more_curve`, `drag_more_shape`, `fluid_sphere` and `wall_factor`, each with
+`.tsv` and `_f32.tsv` versions, plus the simple-drag and bed tables used there.
 
 The tests check oracle bounds, independent values, monotonicity, input errors,
 limits and inverse relations. `TestEveryRustFunctionHasAGoFunction` checks all 62

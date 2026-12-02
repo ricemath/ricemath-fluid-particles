@@ -3,9 +3,11 @@ package fluidparticles
 import (
 	"fmt"
 	"go/ast"
+	godoc "go/doc"
 	"go/parser"
 	"go/token"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -13,7 +15,7 @@ import (
 
 func readGoDoc(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,6 +32,15 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	examples := godoc.Examples(file)
+	if len(examples) != 5 {
+		t.Fatalf("got %d examples, want 5", len(examples))
+	}
+	for _, example := range examples {
+		if example.Output == "" {
+			t.Errorf("Example%s: missing executable Output block", example.Name)
+		}
+	}
 	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindAllStringSubmatch(doc, -1)
 	var outputs []string
 	marked := 0
@@ -44,15 +55,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 			continue
 		}
 		marked++
-		code, rest, ok := strings.Cut(code, "// docs:end")
-		if !ok {
-			t.Fatalf("%s: missing docs:end", fn.Name.Name)
-		}
-		lines := strings.Split(strings.TrimRight(code, "\t\n "), "\n")
-		for i := range lines {
-			lines[i] = strings.TrimPrefix(lines[i], "\t")
-		}
-		want := strings.Join(lines, "\n")
+		want, output := markedExampleParts(t, fn.Name.Name, code)
 		found := false
 		for _, block := range blocks {
 			if strings.TrimSpace(block[1]) == want {
@@ -62,17 +65,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		if !found {
 			t.Errorf("%s: marked code missing from docs/go.md Go blocks", fn.Name.Name)
 		}
-		_, output, ok := strings.Cut(rest, "// Output:\n")
-		if !ok {
-			t.Fatalf("%s: missing Output", fn.Name.Name)
-		}
-		for _, line := range strings.Split(output, "\n") {
-			line = strings.TrimSpace(line)
-			if !strings.HasPrefix(line, "//") {
-				continue
-			}
-			outputs = append(outputs, strings.TrimPrefix(strings.TrimPrefix(line, "//"), " "))
-		}
+		outputs = append(outputs, output...)
 	}
 	if marked != 2 {
 		t.Fatalf("got %d marked examples, want 2", marked)
@@ -80,6 +73,30 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if problem := docOutputProblem(doc, strings.Join(outputs, "\n")); problem != "" {
 		t.Error(problem)
 	}
+}
+
+func markedExampleParts(t *testing.T, name, marked string) (string, []string) {
+	t.Helper()
+	code, rest, ok := strings.Cut(marked, "// docs:end")
+	if !ok {
+		t.Fatalf("%s: missing docs:end", name)
+	}
+	lines := strings.Split(strings.TrimRight(code, "\t\n "), "\n")
+	for i := range lines {
+		lines[i] = strings.TrimPrefix(lines[i], "\t")
+	}
+	_, output, ok := strings.Cut(rest, "// Output:\n")
+	if !ok {
+		t.Fatalf("%s: missing Output", name)
+	}
+	var outputs []string
+	for _, line := range strings.Split(output, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "//") {
+			outputs = append(outputs, strings.TrimPrefix(strings.TrimPrefix(line, "//"), " "))
+		}
+	}
+	return strings.Join(lines, "\n"), outputs
 }
 
 func docOutputProblem(doc, want string) string {

@@ -17,6 +17,7 @@ func ExampleStokesDragCoefficient() {
 	}
 	fmt.Printf("Stokes Cd: %.10g\n", value)
 	// docs:end
+
 	// Output:
 	// Stokes Cd: 2.4e+39
 }
@@ -63,6 +64,7 @@ func Example_errors() {
 		fmt.Printf("Field: %s; reason: %s\n", detail.Name, detail.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// Invalid input: true
 	// Field: velocity; reason: must be finite
