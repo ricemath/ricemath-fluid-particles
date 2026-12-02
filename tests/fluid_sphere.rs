@@ -13,7 +13,19 @@ fn replay<T: Float>(data: &str) -> usize {
             let fields: Vec<&str> = line.split('\t').collect();
             let re = T::from_f64(fields[1].parse().unwrap_or(0.0));
             let kappa = T::from_f64(fields[2].parse().unwrap_or(0.0));
-            let got = drag(re, kappa);
+            let got = if fields[3] == "x" {
+                let factor = factor(kappa).unwrap();
+                let rho = T::from_f64(1000.0);
+                let mu = T::from_f64(1e-3);
+                let d = T::from_f64(0.01);
+                let u = re * mu / (rho * d);
+                let force = T::from_f64(2.0) * T::from_f64(core::f64::consts::PI) * mu * u * (d / T::TWO)
+                    * (T::TWO + T::from_f64(3.0) * kappa) / (T::ONE + kappa);
+                Ok(T::from_f64(8.0) * force
+                    / (rho * u * u * T::from_f64(core::f64::consts::PI) * d * d))
+            } else {
+                drag(re, kappa)
+            };
             if fields[4] != "-" {
                 let name = match got {
                     Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
