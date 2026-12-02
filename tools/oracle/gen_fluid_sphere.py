@@ -113,6 +113,6 @@ if __name__ == "__main__":
             for case in VELOCITIES:
                 rows.append(velocity_row(dtype, kappa, case))
         rows.extend(factor_row(dtype, kappa) for kappa in KAPPAS)
-        rows.extend(terminal_row(dtype, kappa, 0.1) for kappa in KAPPAS)
+        rows.extend(terminal_row(dtype, kappa, 0.01) for kappa in KAPPAS)
         rows.extend(error_rows(dtype))
         (directory / f"fluid_sphere{suffix}.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
