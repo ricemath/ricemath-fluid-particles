@@ -1,7 +1,7 @@
 # Generator: tools/oracle/gen_drag_more_shape.py version 1
 # mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01; O 60 digits
 # Bound: |y-o| <= k eps |o|
-# k: least power of 2 >= 4 times numpy float mirror error in eps units, minimum 16
+# k: least power of 2 >= 4 times numpy float mirror error, in eps units, min 16
 # X: numpy float64 of the published form
 # function	re	a	b	error	o	k	x
 holzer_sommerfeld_drag_coefficient	1e-06	1.0	1.0	-	24003000.42	16	24003000.42
