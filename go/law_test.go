@@ -39,7 +39,6 @@ func lawCases[T Float]() []lawCase[T] {
 }
 
 func fixtureLaw[T Float](t *testing.T, variant string) DragLaw[T] {
-	t.Helper()
 	name, shape, hasShape := strings.Cut(variant, "/")
 	for _, c := range lawCases[T]() {
 		if c.name == name {
@@ -54,7 +53,6 @@ func fixtureLaw[T Float](t *testing.T, variant string) DragLaw[T] {
 }
 
 func sameLawResult[T Float](t *testing.T, a T, ae error, b T, be error) {
-	t.Helper()
 	require(t, math.Float64bits(float64(a)) == math.Float64bits(float64(b)) && fmt.Sprint(ae) == fmt.Sprint(be), a, ae, b, be)
 }
 

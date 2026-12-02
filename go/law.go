@@ -27,11 +27,8 @@ const (
 // DragLaw selects Cd(Re); zero selects Stokes. Shape parameters are dimensionless.
 // Constructors defer validation and the selected correlation's errors to evaluation.
 type DragLaw[T Float] struct {
-	Kind                DragLawKind
-	Sphericity          T
-	CrosswiseSphericity T
-	DiameterRatio       T
-	Circularity         T
+	Kind                                                        DragLawKind
+	Sphericity, CrosswiseSphericity, DiameterRatio, Circularity T
 }
 
 // NewStokesDragLaw selects Stokes Cd(Re), dimensionless; validation is deferred to evaluation.

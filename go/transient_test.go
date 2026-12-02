@@ -39,6 +39,14 @@ func TestDragLawEveryFixtureVariantStokesRelaxationTimeStokesTransientVelocitySt
 	lawTransientReplay[float32](t)
 }
 
+func TestStokesTransientVelocityStokesTransientDistanceNamedErrors(t *testing.T) {
+	for _, f := range []func(float64, float64, float64, float64) (float64, error){StokesTransientVelocity[float64], StokesTransientDistance[float64]} {
+		_, timeErr := f(-1, 1, 0, 0)
+		_, tauErr := f(0, 0, 0, 0)
+		require(t, isError("InvalidInput:time", timeErr) && isError("InvalidInput:tau", tauErr), timeErr, tauErr)
+	}
+}
+
 // Given the public Rust functions, when compared with Go function values, then the sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
