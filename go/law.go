@@ -5,42 +5,24 @@ package fluidparticles
 type DragLawKind uint8
 
 const (
-	// DragLawStokes selects the Stokes correlation.
-	DragLawStokes DragLawKind = iota
-	// DragLawOseen selects the Oseen correlation.
-	DragLawOseen
-	// DragLawSchillerNaumann selects the SchillerNaumann correlation.
-	DragLawSchillerNaumann
-	// DragLawCliftGauvin selects the CliftGauvin correlation.
-	DragLawCliftGauvin
-	// DragLawHaiderLevenspiel selects the HaiderLevenspiel correlation.
-	DragLawHaiderLevenspiel
-	// DragLawMorrison selects the Morrison correlation.
-	DragLawMorrison
-	// DragLawCheng selects the Cheng correlation.
-	DragLawCheng
-	// DragLawKhanRichardson selects the KhanRichardson correlation.
-	DragLawKhanRichardson
-	// DragLawSwameeOjha selects the SwameeOjha correlation.
-	DragLawSwameeOjha
-	// DragLawRouse selects the Rouse correlation.
-	DragLawRouse
-	// DragLawEngelundHansen selects the EngelundHansen correlation.
-	DragLawEngelundHansen
-	// DragLawGraf selects the Graf correlation.
-	DragLawGraf
-	// DragLawMikhailovFreire selects the MikhailovFreire correlation.
-	DragLawMikhailovFreire
-	// DragLawAlmedeij selects the Almedeij correlation.
-	DragLawAlmedeij
-	// DragLawHolzerSommerfeld selects the HolzerSommerfeld correlation.
-	DragLawHolzerSommerfeld
-	// DragLawTranCong selects the TranCong correlation.
-	DragLawTranCong
-	// DragLawHaiderLevenspielShape selects the HaiderLevenspielShape correlation.
-	DragLawHaiderLevenspielShape
-	// DragLawGanser selects the Ganser correlation.
-	DragLawGanser
+	DragLawStokes                DragLawKind = iota // DragLawStokes selects the Stokes correlation.
+	DragLawOseen                                    // DragLawOseen selects the Oseen correlation.
+	DragLawSchillerNaumann                          // DragLawSchillerNaumann selects the SchillerNaumann correlation.
+	DragLawCliftGauvin                              // DragLawCliftGauvin selects the CliftGauvin correlation.
+	DragLawHaiderLevenspiel                         // DragLawHaiderLevenspiel selects the HaiderLevenspiel correlation.
+	DragLawMorrison                                 // DragLawMorrison selects the Morrison correlation.
+	DragLawCheng                                    // DragLawCheng selects the Cheng correlation.
+	DragLawKhanRichardson                           // DragLawKhanRichardson selects the KhanRichardson correlation.
+	DragLawSwameeOjha                               // DragLawSwameeOjha selects the SwameeOjha correlation.
+	DragLawRouse                                    // DragLawRouse selects the Rouse correlation.
+	DragLawEngelundHansen                           // DragLawEngelundHansen selects the EngelundHansen correlation.
+	DragLawGraf                                     // DragLawGraf selects the Graf correlation.
+	DragLawMikhailovFreire                          // DragLawMikhailovFreire selects the MikhailovFreire correlation.
+	DragLawAlmedeij                                 // DragLawAlmedeij selects the Almedeij correlation.
+	DragLawHolzerSommerfeld                         // DragLawHolzerSommerfeld selects the HolzerSommerfeld correlation.
+	DragLawTranCong                                 // DragLawTranCong selects the TranCong correlation.
+	DragLawHaiderLevenspielShape                    // DragLawHaiderLevenspielShape selects the HaiderLevenspielShape correlation.
+	DragLawGanser                                   // DragLawGanser selects the Ganser correlation.
 )
 
 // DragLaw selects Cd(Re) and its Reynolds range. Shape parameters are dimensionless;
@@ -55,24 +37,16 @@ type DragLaw[T Float] struct {
 }
 
 // NewStokesDragLaw selects Stokes Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewStokesDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawStokes}
-}
+func NewStokesDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawStokes} }
 
 // NewOseenDragLaw selects Oseen Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewOseenDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawOseen}
-}
+func NewOseenDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawOseen} }
 
 // NewSchillerNaumannDragLaw selects SchillerNaumann Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewSchillerNaumannDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawSchillerNaumann}
-}
+func NewSchillerNaumannDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawSchillerNaumann} }
 
 // NewCliftGauvinDragLaw selects CliftGauvin Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewCliftGauvinDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawCliftGauvin}
-}
+func NewCliftGauvinDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawCliftGauvin} }
 
 // NewHaiderLevenspielDragLaw selects HaiderLevenspiel Cd(Re), dimensionless; validation is deferred to evaluation.
 func NewHaiderLevenspielDragLaw[T Float]() DragLaw[T] {
@@ -80,49 +54,31 @@ func NewHaiderLevenspielDragLaw[T Float]() DragLaw[T] {
 }
 
 // NewMorrisonDragLaw selects Morrison Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewMorrisonDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawMorrison}
-}
+func NewMorrisonDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawMorrison} }
 
 // NewChengDragLaw selects Cheng Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewChengDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawCheng}
-}
+func NewChengDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawCheng} }
 
 // NewKhanRichardsonDragLaw selects KhanRichardson Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewKhanRichardsonDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawKhanRichardson}
-}
+func NewKhanRichardsonDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawKhanRichardson} }
 
 // NewSwameeOjhaDragLaw selects SwameeOjha Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewSwameeOjhaDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawSwameeOjha}
-}
+func NewSwameeOjhaDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawSwameeOjha} }
 
 // NewRouseDragLaw selects Rouse Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewRouseDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawRouse}
-}
+func NewRouseDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawRouse} }
 
 // NewEngelundHansenDragLaw selects EngelundHansen Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewEngelundHansenDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawEngelundHansen}
-}
+func NewEngelundHansenDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawEngelundHansen} }
 
 // NewGrafDragLaw selects Graf Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewGrafDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawGraf}
-}
+func NewGrafDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawGraf} }
 
 // NewMikhailovFreireDragLaw selects MikhailovFreire Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewMikhailovFreireDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawMikhailovFreire}
-}
+func NewMikhailovFreireDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawMikhailovFreire} }
 
 // NewAlmedeijDragLaw selects Almedeij Cd(Re), dimensionless; validation is deferred to evaluation.
-func NewAlmedeijDragLaw[T Float]() DragLaw[T] {
-	return DragLaw[T]{Kind: DragLawAlmedeij}
-}
+func NewAlmedeijDragLaw[T Float]() DragLaw[T] { return DragLaw[T]{Kind: DragLawAlmedeij} }
 
 // NewHolzerSommerfeldDragLaw selects HolzerSommerfeld Cd(Re), dimensionless; validation is deferred to evaluation.
 func NewHolzerSommerfeldDragLaw[T Float](sphericity, crosswiseSphericity T) DragLaw[T] {
@@ -147,46 +103,11 @@ func NewGanserDragLaw[T Float](sphericity T) DragLaw[T] {
 // ReMax returns the inclusive dimensionless upper Reynolds limit of the law.
 // It does not validate shape parameters; an unknown Kind returns zero.
 func (law DragLaw[T]) ReMax() T {
-	switch law.Kind {
-	case DragLawStokes:
-		return fromF64[T](1)
-	case DragLawOseen:
-		return fromF64[T](5)
-	case DragLawSchillerNaumann:
-		return fromF64[T](1000)
-	case DragLawCliftGauvin:
-		return fromF64[T](300000.0)
-	case DragLawHaiderLevenspiel:
-		return fromF64[T](260000.0)
-	case DragLawMorrison:
-		return fromF64[T](1000000.0)
-	case DragLawCheng:
-		return fromF64[T](200000.0)
-	case DragLawKhanRichardson:
-		return fromF64[T](100000.0)
-	case DragLawSwameeOjha:
-		return fromF64[T](150000.0)
-	case DragLawRouse:
-		return fromF64[T](200000.0)
-	case DragLawEngelundHansen:
-		return fromF64[T](200000.0)
-	case DragLawGraf:
-		return fromF64[T](200000.0)
-	case DragLawMikhailovFreire:
-		return fromF64[T](118300)
-	case DragLawAlmedeij:
-		return fromF64[T](1000000.0)
-	case DragLawHolzerSommerfeld:
-		return fromF64[T](300000.0)
-	case DragLawTranCong:
-		return fromF64[T](1500)
-	case DragLawHaiderLevenspielShape:
-		return fromF64[T](260000.0)
-	case DragLawGanser:
-		return fromF64[T](100000.0)
-	default:
+	limits := [...]float64{1, 5, 1000, 3e5, 2.6e5, 1e6, 2e5, 1e5, 1.5e5, 2e5, 2e5, 2e5, 118300, 1e6, 3e5, 1500, 2.6e5, 1e5}
+	if int(law.Kind) >= len(limits) {
 		return 0
 	}
+	return fromF64[T](limits[law.Kind])
 }
 
 // DragCoefficient returns dimensionless Cd(Re) from the selected law, preserving its arithmetic.
@@ -194,35 +115,11 @@ func (law DragLaw[T]) ReMax() T {
 // OutOfRangeError names re or a shape parameter outside the correlation's range;
 // NoValueError reports nonfinite results. An unknown Kind is InvalidInputError on law.
 func DragCoefficient[T Float](law DragLaw[T], re T) (T, error) {
+	sphere := [...]func(T) (T, error){StokesDragCoefficient[T], OseenDragCoefficient[T], SchillerNaumannDragCoefficient[T], CliftGauvinDragCoefficient[T], HaiderLevenspielDragCoefficient[T], MorrisonDragCoefficient[T], ChengDragCoefficient[T], KhanRichardsonDragCoefficient[T], SwameeOjhaDragCoefficient[T], RouseDragCoefficient[T], EngelundHansenDragCoefficient[T], GrafDragCoefficient[T], MikhailovFreireDragCoefficient[T], AlmedeijDragCoefficient[T]}
+	if int(law.Kind) < len(sphere) {
+		return sphere[law.Kind](re)
+	}
 	switch law.Kind {
-	case DragLawStokes:
-		return StokesDragCoefficient(re)
-	case DragLawOseen:
-		return OseenDragCoefficient(re)
-	case DragLawSchillerNaumann:
-		return SchillerNaumannDragCoefficient(re)
-	case DragLawCliftGauvin:
-		return CliftGauvinDragCoefficient(re)
-	case DragLawHaiderLevenspiel:
-		return HaiderLevenspielDragCoefficient(re)
-	case DragLawMorrison:
-		return MorrisonDragCoefficient(re)
-	case DragLawCheng:
-		return ChengDragCoefficient(re)
-	case DragLawKhanRichardson:
-		return KhanRichardsonDragCoefficient(re)
-	case DragLawSwameeOjha:
-		return SwameeOjhaDragCoefficient(re)
-	case DragLawRouse:
-		return RouseDragCoefficient(re)
-	case DragLawEngelundHansen:
-		return EngelundHansenDragCoefficient(re)
-	case DragLawGraf:
-		return GrafDragCoefficient(re)
-	case DragLawMikhailovFreire:
-		return MikhailovFreireDragCoefficient(re)
-	case DragLawAlmedeij:
-		return AlmedeijDragCoefficient(re)
 	case DragLawHolzerSommerfeld:
 		return HolzerSommerfeldDragCoefficient(re, law.Sphericity, law.CrosswiseSphericity)
 	case DragLawTranCong:
