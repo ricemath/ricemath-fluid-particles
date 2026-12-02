@@ -5,3 +5,4 @@ Run focused Go tests and the declared project gate; leave changes on disk for th
 Read Rust implementations and replay helpers; CodeGraph has zero indexed files, so source reads are required.
 - 2026-12-02T20:57:28Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-ac9fb0d7429f4c36aaf973db713db1ea.md.
 Wrote all replay and Rust property ports before implementation; extra fixture counts are 129 and 74, matching Rust tests.
+Initial tests failed on absent APIs as required. Implemented ten functions and started focused race tests.
