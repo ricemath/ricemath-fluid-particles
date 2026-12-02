@@ -18,13 +18,9 @@ func falls(t *testing.T, f func(float64) (float64, error), grid []float64) {
 func TestCliftGauvinDragCoefficientProperties(t *testing.T) {
 	for i, f := range dragFunctions[float64]()[2:7] {
 		narrow := dragFunctions[float32]()[i+2]
-		grid, precision, k := []float64{0.01, 0.1, 1, 10, 100, 1000}, []float32{1e-3, 0.7, 50, 2e4}, 16*eps[float32]()
-		if i == 0 {
-			grid, precision = []float64{1e-3, 0.1, 1, 10, 100, 1000}, []float32{1e-6, 0.01, 0.9, 3, 77, 999}
-		}
-		if i == 4 {
-			precision, k = []float32{1, 100}, 1e-5
-		}
+		grid := [][]float64{{1e-3, 0.1, 1, 10, 100, 1000}, {0.01, 0.1, 1, 10, 100, 1000}}[min(i, 1)]
+		precision := [][]float32{{1e-6, 0.01, 0.9, 3, 77, 999}, {1e-3, 0.7, 50, 2e4}, {1, 100}}[min(i, 1)+i/4]
+		k := choose(i == 4, 1e-5, 16*eps[float32]())
 		for _, re := range []float64{1e-9, 1e-6} {
 			require(t, closeTo(must(t, f, re), 24/re, 1e-3/eps[float64]()), "Stokes limit")
 		}

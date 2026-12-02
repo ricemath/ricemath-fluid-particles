@@ -20,7 +20,6 @@ func dragReplay[T Float](t *testing.T) {
 			wantErrors++
 		}
 		require(t, r.rows == []int{16, 18, 25, 35, 34, 37, 21, 15}[i] && r.errorRows == wantErrors, "counts", r)
-
 	}
 }
 func TestDragReplay(t *testing.T) { dragReplay[float64](t); dragReplay[float32](t) }
