@@ -30,7 +30,9 @@ func shapeExtraReplay[T Float](t *testing.T, name string) {
 			continue
 		}
 		f := strings.Split(line, "\t")
-		a, b := T(num(f[1])), T(num(f[2]))
+		a := T(num(f[1]))
+		second, _ := opt(f[2])
+		b := T(second)
 		var got T
 		var err error
 		errorAt, oracleAt, kAt, xAt := 4, 5, 6, 7

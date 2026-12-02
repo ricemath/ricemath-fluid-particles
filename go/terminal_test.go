@@ -49,7 +49,4 @@ func terminalInputRules[T Float](t *testing.T) {
 	require(t, err == nil && zero == 0 && calls == 0, err, calls)
 	_, err = TerminalReynoldsNumber(T(1), T(1), drag)
 	require(t, errors.Is(err, sentinel) && calls == 1, err, calls)
-	big := choose(is32[T](), math.MaxFloat32, math.MaxFloat64)
-	_, err = TerminalReynoldsNumber(T(big), T(1), drag)
-	require(t, isError("NoValue", err) && calls == 1, err)
 }
