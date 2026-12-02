@@ -262,35 +262,20 @@ mod tests {
             }
         };
     }
-    #[rustfmt::skip]
     parity!(particle_reynolds_number, rm_fluidparticles_particle_reynolds_number, rm_fluidparticles_particle_reynolds_number_f32, numbers, (-0.5, 0.0001, 1000.0, 0.001));
-    #[rustfmt::skip]
     parity!(packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number_f32, numbers, (-0.5, 0.0001, 1000.0, 0.001, 0.4));
-    #[rustfmt::skip]
     parity!(archimedes_number, rm_fluidparticles_archimedes_number, rm_fluidparticles_archimedes_number_f32, numbers, (1e-06, 2650.0, 1000.0, 0.001, 9.80665));
-    #[rustfmt::skip]
     parity!(stokes_drag_coefficient, rm_fluidparticles_stokes_drag_coefficient, rm_fluidparticles_stokes_drag_coefficient_f32, drag_basic, (1e-38));
-    #[rustfmt::skip]
     parity!(oseen_drag_coefficient, rm_fluidparticles_oseen_drag_coefficient, rm_fluidparticles_oseen_drag_coefficient_f32, drag_basic, (1e-38));
-    #[rustfmt::skip]
     parity!(schiller_naumann_drag_coefficient, rm_fluidparticles_schiller_naumann_drag_coefficient, rm_fluidparticles_schiller_naumann_drag_coefficient_f32, drag_basic, (1e-38));
-    #[rustfmt::skip]
     parity!(clift_gauvin_drag_coefficient, rm_fluidparticles_clift_gauvin_drag_coefficient, rm_fluidparticles_clift_gauvin_drag_coefficient_f32, drag_curve, (1e-38));
-    #[rustfmt::skip]
     parity!(haider_levenspiel_drag_coefficient, rm_fluidparticles_haider_levenspiel_drag_coefficient, rm_fluidparticles_haider_levenspiel_drag_coefficient_f32, drag_curve, (1e-38));
-    #[rustfmt::skip]
     parity!(morrison_drag_coefficient, rm_fluidparticles_morrison_drag_coefficient, rm_fluidparticles_morrison_drag_coefficient_f32, drag_curve, (1e-38));
-    #[rustfmt::skip]
     parity!(cheng_drag_coefficient, rm_fluidparticles_cheng_drag_coefficient, rm_fluidparticles_cheng_drag_coefficient_f32, drag_simple, (1e-38));
-    #[rustfmt::skip]
     parity!(khan_richardson_drag_coefficient, rm_fluidparticles_khan_richardson_drag_coefficient, rm_fluidparticles_khan_richardson_drag_coefficient_f32, drag_simple, (1e-38));
-    #[rustfmt::skip]
     parity!(swamee_ojha_drag_coefficient, rm_fluidparticles_swamee_ojha_drag_coefficient, rm_fluidparticles_swamee_ojha_drag_coefficient_f32, drag_simple, (1e-38));
-    #[rustfmt::skip]
     parity!(rouse_drag_coefficient, rm_fluidparticles_rouse_drag_coefficient, rm_fluidparticles_rouse_drag_coefficient_f32, drag_simple, (1e-38));
-    #[rustfmt::skip]
     parity!(haider_levenspiel_shape_drag_coefficient, rm_fluidparticles_haider_levenspiel_shape_drag_coefficient, rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32, drag_shape, (1e-06, 1.0));
-    #[rustfmt::skip]
     parity!(ganser_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient_f32, drag_shape, (1e-06, 1.0));
     check_parity!(particle_reynolds_number_valid_f32, f32, rm_fluidparticles_particle_reynolds_number_f32, numbers, particle_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001));
     check_parity!(packed_bed_reynolds_number_valid_f32, f32, rm_fluidparticles_packed_bed_reynolds_number_f32, numbers, packed_bed_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001, 0.4));
@@ -353,5 +338,15 @@ mod tests {
         }
         // SAFETY: the export returns a static, NUL-terminated version string.
         assert_eq!(unsafe { CStr::from_ptr(rm_fluidparticles_version()) }.to_bytes(), ricemath_fluid_particles::VERSION.as_bytes());
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_preserves_output() {
+        let mut out = 19.0_f64;
+        // SAFETY: out is aligned, writable, and exclusive throughout the call.
+        let code = unsafe { scalar_result(&raw mut out, &["out"], || panic!("test panic")) };
+        assert_eq!(code, RM_FLUIDPARTICLES_PANIC);
+        assert_eq!(out.to_bits(), 19.0_f64.to_bits());
     }
 }
