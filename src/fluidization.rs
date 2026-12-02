@@ -74,7 +74,8 @@ pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous;
-/// assert!(wen_yu_voidage_viscous(1.0_f64).unwrap() > 0.4);
+/// let e = wen_yu_voidage_viscous(1.0_f64).unwrap();
+/// assert!(e > 0.38 && e < 0.39);
 /// ```
 /// # See also
 /// [`wen_yu_voidage_inertial`] and [`wen_yu_minimum_fluidization_reynolds`].
