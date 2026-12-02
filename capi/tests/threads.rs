@@ -22,19 +22,15 @@ fn invoke(row: &Row<'_>, counter: &mut usize, detail: &mut Detail) -> (i32, u64,
     *counter = 0;
     let mut out = -17.0_f64;
     let [a, b, c, d, e] = row.args;
+    macro_rules! call {
+        ($name:ident $(, $prefix:expr)*; $($suffix:expr),*) => {
+            // SAFETY: outputs are separate live storage. The callback cannot unwind,
+            // and its ctx points to this thread's exclusively borrowed counter.
+            unsafe { c::$name($($prefix,)* a, b, c, d, e, $($suffix,)* &raw mut out, detail) }
+        };
+    }
     let status = match row.function {
-        // SAFETY: outputs are separate, aligned, exclusive live storage.
-        "ergun_pressure_gradient" => unsafe {
-            c::rm_fluidparticles_ergun_pressure_gradient(
-                a,
-                b,
-                c,
-                d,
-                e,
-                &raw mut out,
-                detail,
-            )
-        },
+        "ergun_pressure_gradient" => call!(rm_fluidparticles_ergun_pressure_gradient;),
         "settling_velocity" => {
             let (name, shape) = row.variant.split_once('/').unwrap_or((row.variant, "0.7"));
             let code = [
@@ -54,37 +50,10 @@ fn invoke(row: &Row<'_>, counter: &mut usize, detail: &mut Detail) -> (i32, u64,
             .iter()
             .position(|candidate| *candidate == name)
             .unwrap();
-            // SAFETY: outputs are separate, aligned, exclusive live storage.
-            unsafe {
-                c::rm_fluidparticles_settling_velocity(
-                    i32::try_from(code).unwrap(),
-                    shape.parse().unwrap(),
-                    a,
-                    b,
-                    c,
-                    d,
-                    e,
-                    &raw mut out,
-                    detail,
-                )
-            }
+            call!(rm_fluidparticles_settling_velocity, i32::try_from(code).unwrap(), shape.parse().unwrap();)
         }
-        // SAFETY: the callback cannot unwind; ctx points to this thread's live counter,
-        // separate from the aligned, exclusive output and detail storage.
-        "terminal_velocity" => unsafe {
-            c::rm_fluidparticles_terminal_velocity(
-                Some(drag),
-                core::ptr::from_mut(counter).cast(),
-                a,
-                b,
-                c,
-                d,
-                e,
-                core_api::drag_basic::SCHILLER_NAUMANN_RE_MAX,
-                &raw mut out,
-                detail,
-            )
-        },
+        "terminal_velocity" => call!(rm_fluidparticles_terminal_velocity, Some(drag),
+            core::ptr::from_mut(counter).cast(); core_api::drag_basic::SCHILLER_NAUMANN_RE_MAX),
         other => panic!("unknown function {other}"),
     };
     (status, out.to_bits(), *counter)
@@ -128,6 +97,7 @@ fn rows() -> Vec<Row<'static>> {
                 variant: fields[col("variant")],
                 error: fields[col("error")],
                 args: ["a1", "a2", "a3", "a4", "a5"].map(|name| fields[col(name)].parse().unwrap()),
+            })
         })
         .collect()
 }
