@@ -29,7 +29,6 @@ class ErrorDetail(ct.Structure):
 ERROR_DETAIL = ErrorDetail
 rm_fluidparticles_drag_fn = ct.CFUNCTYPE(ct.c_double, ct.c_double, ct.c_void_p)
 rm_fluidparticles_drag_fn_f32 = ct.CFUNCTYPE(ct.c_float, ct.c_float, ct.c_void_p)
-# C argument names, excluding the common output and detail pointers.
 SPHERE_NAMES = """stokes oseen schiller_naumann clift_gauvin haider_levenspiel
 morrison cheng khan_richardson swamee_ojha rouse"""
 PROTOTYPES = {
