@@ -4,16 +4,17 @@ import argparse
 import datetime as dt
 from importlib import import_module
 from pathlib import Path
+from typing import Any
 
 import numpy as np
-import scipy
 
 mp = import_module("mpmath")
+scipy = import_module("scipy")
 NAMES = ["francis", "haberman_sayre", "munroe", "di_felice"]
 GRID = [0, 1e-8, *np.linspace(0.01, 0.9, 10), 1 - 2**-20]
 
 
-def oracle(name: str, re: object, wall: object) -> object:
+def oracle(name: str, re: Any, wall: Any) -> Any:
     """Route O: decimal coefficients and textbook forms at 60 digits."""
     c = mp.mpf
     if name == "francis":
@@ -52,8 +53,8 @@ def mirror(name: str, re: np.floating, wall: np.floating, dtype: type,
 
 def generate(date: str, *, single: bool) -> None:
     """Write generated values and bounds for inputs rounded to the target type."""
-    dtype = np.float32 if single else np.float64
-    epsilon = mp.mpf(float(np.finfo(dtype).eps))
+    dtype: type[np.float32] | type[np.float64] = np.float32 if single else np.float64
+    epsilon = mp.mpf(float(np.finfo("float32" if single else "float64").eps))
     rows = ["# Generator: tools/oracle/gen_wall_factor.py version 1",
             f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
             f"# date {date}; O precision 60 decimal digits; X numpy float64",

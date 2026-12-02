@@ -22,7 +22,7 @@ fn evaluate<T: Float>(name: &str, re: T, wall: T) -> Result<T, Error> {
     }
 }
 
-fn replay<T: Float>(data: &str) {
+fn verify_routes<T: Float>(data: &str) {
     let mut counts = [0; 4];
     for line in data.lines().filter(|line| !line.starts_with('#')) {
         let fields: [&str; 7] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
@@ -55,16 +55,7 @@ fn replay<T: Float>(data: &str) {
         assert!((external - oracle).abs() <= 1e-9 * oracle.abs(), "{line}");
     }
     assert_eq!(counts, [17, 17, 17, 51]);
-}
 
-/// Given both generated data files, when replayed, then O bounds and X agree.
-#[test]
-fn oracle_rows() {
-    replay::<f64>(include_str!("data/wall_factor.tsv"));
-    replay::<f32>(include_str!("data/wall_factor_f32.tsv"));
-}
-
-fn properties<T: Float>() {
     for name in NAMES {
         for re in [0.0, 0.1, 1.0, 1e5, T::MAX.to_f64()] {
             assert_eq!(evaluate(name, T::from_f64(re), T::ZERO), Ok(T::ONE));
@@ -112,9 +103,9 @@ fn properties<T: Float>() {
     ));
 }
 
-/// Given valid ratios and extreme Reynolds numbers, when evaluated, then P holds.
+/// Given both generated data files and valid input limits, when evaluated, then O, X and P hold.
 #[test]
-fn physical_properties() {
-    properties::<f64>();
-    properties::<f32>();
+fn oracle_rows_and_physical_properties() {
+    verify_routes::<f64>(include_str!("data/wall_factor.tsv"));
+    verify_routes::<f32>(include_str!("data/wall_factor_f32.tsv"));
 }
