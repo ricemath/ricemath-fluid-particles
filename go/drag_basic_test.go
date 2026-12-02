@@ -67,4 +67,8 @@ func dragEnds[T Float](t *testing.T) {
 	_, err := CeylanDragCoefficient(fromF64[T](0.1) * (1 - epsilon[T]()))
 	require(t, isError("OutOfRange:re", err), err)
 }
-func TestStokesDragCoefficientEndsOfTheRanges(t *testing.T) { dragEnds[float64](t); dragEnds[float32](t) }
+
+func TestStokesDragCoefficientEndsOfTheRanges(t *testing.T) {
+	dragEnds[float64](t)
+	dragEnds[float32](t)
+}
