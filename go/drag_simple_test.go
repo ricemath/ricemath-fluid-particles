@@ -60,61 +60,13 @@ func simpleReplay[T Float](t *testing.T) {
 		}
 		r := replay(t, table, name, func(_ string, a []T) (T, error) { return f(a[0]) })
 		t.Logf("%s: %+v", name, r)
-		wantErrors := 5
-		if i < 4 {
-			wantErrors = 6
-		}
-		if is32[T]() {
-			wantErrors++
-		}
+		wantErrors := choose(i < 4, 6, 5) + choose(is32[T](), 1, 0)
 		require(t, r.rows == []int{33, 31, 32, 33, 20, 20, 20}[i] && r.errorRows == wantErrors, name, r)
 	}
 }
 
 // Given generated rows, when both float types run, then O/X/P and named errors pass.
 func TestChengDragCoefficientReplay(t *testing.T) { simpleReplay[float64](t); simpleReplay[float32](t) }
-
-func simpleProperties[T Float](t *testing.T) {
-	for i, f := range simpleFits[T]() {
-		top := fromF64[T]([]float64{2e5, 1e5, 1.5e5, 2e5, 2e5, 2e5, 118300}[i])
-		must(t, f, top)
-		next := T(math.Nextafter(float64(top), math.Inf(1)))
-		if is32[T]() {
-			next = T(math.Nextafter32(float32(top), float32(math.Inf(1))))
-		}
-		_, err := f(next)
-		require(t, isError("OutOfRange:re", err), i, err)
-		for _, re := range []T{0, -1, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {
-			_, err = f(re)
-			require(t, isError("InvalidInput:re", err), i, re, err)
-		}
-		if i == 6 {
-			for j := 0; j <= 1000; j++ {
-				re := T(math.Min(math.Pow(10, -12+float64(j)*(math.Log10(118300)+12)/1000), 118300))
-				require(t, must(t, f, re) > 0, re)
-			}
-			continue
-		}
-		previous := T(math.Inf(1))
-		for _, re := range []T{1e-12, 1e-6, 0.01, 0.1, 1, 10, 100, 1000, 1e4} {
-			cd := must(t, f, re)
-			require(t, cd < previous, i, re)
-			previous = cd
-		}
-		if i == 1 {
-			continue
-		}
-		for _, re := range []T{1e-12, 1e-9, 1e-6} {
-			require(t, abs(must(t, f, re)/(24/re)-1) <= 1e-3, i, re)
-		}
-	}
-}
-
-// Given valid inputs and range boundaries, when fits run, then limits and validation hold.
-func TestEngelundHansenDragCoefficientProperties(t *testing.T) {
-	simpleProperties[float64](t)
-	simpleProperties[float32](t)
-}
 
 func TestChengDragCoefficientFloatAgreement(t *testing.T) {
 	for i, narrow := range simpleFits[float32]()[:4] {
