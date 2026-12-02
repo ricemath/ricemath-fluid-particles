@@ -27,14 +27,14 @@ func lawCases[T Float]() []lawCase[T] {
  {"khan_richardson", NewKhanRichardsonDragLaw[T](), KhanRichardsonDragCoefficient[T], 1e5},
  {"swamee_ojha", NewSwameeOjhaDragLaw[T](), SwameeOjhaDragCoefficient[T], 1.5e5},
  {"rouse", NewRouseDragLaw[T](), RouseDragCoefficient[T], 2e5},
- {"engelund_hansen", NewEngelundHansenDragLaw[T](), EngelundHansenDragCoefficient[T], 1e5},
- {"graf", NewGrafDragLaw[T](), GrafDragCoefficient[T], 1e5},
- {"mikhailov_freire", NewMikhailovFreireDragLaw[T](), MikhailovFreireDragCoefficient[T], 1.18e5},
+ {"engelund_hansen", NewEngelundHansenDragLaw[T](), EngelundHansenDragCoefficient[T], 2e5},
+ {"graf", NewGrafDragLaw[T](), GrafDragCoefficient[T], 2e5},
+ {"mikhailov_freire", NewMikhailovFreireDragLaw[T](), MikhailovFreireDragCoefficient[T], 118300},
  {"almedeij", NewAlmedeijDragLaw[T](), AlmedeijDragCoefficient[T], 1e6},
  {"holzer_sommerfeld", NewHolzerSommerfeldDragLaw(s,s), func(re T)(T,error){return HolzerSommerfeldDragCoefficient(re,s,s)}, 3e5},
  {"tran_cong", NewTranCongDragLaw(T(1),s), func(re T)(T,error){return TranCongDragCoefficient(re,T(1),s)}, 1500},
  {"haider_levenspiel_shape", NewHaiderLevenspielShapeDragLaw(s), func(re T)(T,error){return HaiderLevenspielShapeDragCoefficient(re,s)}, 2.6e5},
- {"ganser", NewGanserDragLaw(s), func(re T)(T,error){return GanserDragCoefficient(re,s)}, 3e5},
+ {"ganser", NewGanserDragLaw(s), func(re T)(T,error){return GanserDragCoefficient(re,s)}, 1e5},
  }
 }
 
