@@ -3,7 +3,7 @@ package fluidparticles
 import "math"
 
 // Abs and the conversions are exact; sqrt is correctly rounded (also for float32).
-// Exp, exp_m1, ln, log10 and powf use Go math algorithms rather than Rust libm;
+// Exp, expM1, ln, log10 and powf use Go math algorithms rather than Rust libm;
 // float32 calls compute in float64 and round back, agreeing within fixture bounds.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
@@ -33,8 +33,7 @@ func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
 
-//nolint:revive // Matches the explicitly required Rust helper spelling.
-func exp_m1[T Float](x T) T  { return T(math.Expm1(float64(x))) }
+func expM1[T Float](x T) T   { return T(math.Expm1(float64(x))) }
 func ln[T Float](x T) T      { return T(math.Log(float64(x))) }
 func log10[T Float](x T) T   { return T(math.Log10(float64(x))) }
 func powf[T Float](x, p T) T { return T(math.Pow(float64(x), float64(p))) }

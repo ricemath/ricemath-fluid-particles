@@ -48,7 +48,7 @@ func TestReplayFloatHelpers(t *testing.T) {
 	for _, v := range []float64{math.NaN(), math.Inf(1), -1, 0, 1} {
 		require(t, !((checkOpenUnit("v", v) == nil) != (v > 0 && v < 1)), v)
 	}
-	require(t, !(abs(-2.5) != 2.5 || sqrt(float32(9)) != 3 || ln(1.0) != 0 || log10(100.0) != 2 || exp_m1(0.0) != 0), "math wrappers")
+	require(t, !(abs(-2.5) != 2.5 || sqrt(float32(9)) != 3 || ln(1.0) != 0 || log10(100.0) != 2 || expM1(0.0) != 0), "math wrappers")
 	require(t, !(fmin(math.NaN(), 1.0) != 1 || !isNaN(fmax(1.0, math.NaN()))), "NaN selection")
 }
 
