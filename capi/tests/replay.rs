@@ -20,6 +20,7 @@ struct Row<'a> {
 
 trait Replay: Float {
     fn bits(self) -> u64;
+    fn checks(row: &Row<'_>) -> usize;
     fn dispatch(row: &Row<'_>) -> (bool, bool);
 }
 
@@ -195,6 +196,122 @@ macro_rules! invoke {
     };
 }
 
+macro_rules! check_invoke {
+    (scalar, $ty:ty, $row:ident, $core:path, $c:ident, $($arg:ident),+) => {
+        check_invoke!(@run $row, [$(stringify!($arg),)+ "out"], [$($arg),+],
+            |values, _code| { let mut it = values.iter().copied();
+                $(let $arg = it.next().unwrap();)+ $core($($arg),+) },
+            |values, _code, _null_drag, out, detail| {
+                let mut it = values.iter().copied(); $(let $arg = it.next().unwrap();)+
+                // SAFETY: output and detail are separate live storage or null.
+                unsafe { c::$c($($arg,)+ out, detail) }
+            })
+    };
+    (law, $ty:ty, $row:ident, $core:path, $c:ident, $($arg:ident),+) => {{
+        let (code, _) = law::<$ty>($row.variant);
+        check_invoke!(@run $row, ["law", "sphericity", $(stringify!($arg),)+ "out"],
+            [<$ty>::from_f64(0.7), $($arg),+],
+            |values, code| { let mut it = values.iter().copied();
+                let selected = c::law_of(code, it.next().unwrap())?;
+                $(let $arg = it.next().unwrap();)+ $core(selected, $($arg),+) },
+            |values, code, _null_drag, out, detail| {
+                let mut it = values.iter().copied(); let sphericity = it.next().unwrap();
+                $(let $arg = it.next().unwrap();)+
+                // SAFETY: output and detail are separate live storage or null.
+                unsafe { c::$c(code, sphericity, $($arg,)+ out, detail) }
+            }, code)
+    }};
+    (callback, $ty:ty, $row:ident, $core:path, $c:ident, $($arg:ident),+) => {{
+        let (drag, callback, re_max) = seed::<$ty>($row.variant);
+        check_invoke!(@run $row, ["drag", "ctx", $(stringify!($arg),)+ "re_max", "out"],
+            [$($arg,)+ re_max],
+            |values, _code| { let mut it = values.iter().copied();
+                $(let $arg = it.next().unwrap();)+ $core($($arg,)+ it.next().unwrap(), drag) },
+            |values, _code, null_drag, out, detail| {
+                let mut it = values.iter().copied(); $(let $arg = it.next().unwrap();)+
+                let re_max = it.next().unwrap();
+                // SAFETY: callback ignores the accepted null ctx; outputs are live or null.
+                unsafe { c::$c(if null_drag { None } else { Some(callback) },
+                    core::ptr::null_mut(), $($arg,)+ re_max, out, detail) }
+            })
+    }};
+    (@run $row:ident, $names:expr, $values:expr, $core:expr, $call:expr) => {
+        check_invoke!(@run $row, $names, $values, $core, $call, 0)
+    };
+    (@run $row:ident, $names:expr, $values:expr, $core:expr, $call:expr, $code:expr) => {
+        check_inputs($row.function, &$names, &mut $values, $code, $core, $call)
+    };
+}
+
+fn check_inputs<T: Replay>(
+    function: &str, names: &[&str], values: &mut [T], code: i32,
+    core: impl Fn(&[T], i32) -> Result<T, Error>,
+    call: impl Fn(&[T], i32, bool, *mut T, *mut Detail) -> i32,
+) -> usize {
+    let marker = T::from_f64(-17.0);
+    let offset = names.len() - values.len() - 1;
+    let mut calls = 0;
+    let mut verify = |values: &[T], code, null_drag, null_out, expected: Result<T, Detail>| {
+        for null_detail in [false, true] {
+            let mut out = marker;
+            let mut actual = dirty_detail();
+            let status = call(values, code, null_drag,
+                if null_out { core::ptr::null_mut() } else { &raw mut out },
+                if null_detail { core::ptr::null_mut() } else { &raw mut actual });
+            let (want, bits, detail) = match expected {
+                Ok(value) => (0, value.bits(), detail(0)),
+                Err(detail) => (detail.code, marker.bits(), detail),
+            };
+            assert_eq!((status, out.bits()), (want, bits), "{function}: {values:?}");
+            if !null_detail {
+                assert_eq!(actual, detail, "{function}: {values:?}");
+                assert_eq!(actual.expected_value.to_bits(), detail.expected_value.to_bits());
+                assert_eq!(actual.found_value.to_bits(), detail.found_value.to_bits());
+            }
+            calls += 1;
+        }
+    };
+    for index in 0..values.len() {
+        let saved = *values.get(index).unwrap();
+        *values.get_mut(index).unwrap() = T::NAN;
+        let expected = core(values, code);
+        match expected {
+            Ok(value) => {
+                assert_eq!(names.get(index + offset), Some(&"sphericity"), "{function}");
+                assert!(code < 10, "{function}");
+                *values.get_mut(index).unwrap() = saved;
+                assert_eq!(value.bits(), core(values, code).unwrap().bits(), "{function}");
+                *values.get_mut(index).unwrap() = T::NAN;
+            }
+            Err(e) => {
+                let status = c::error_code(&e, names);
+                assert_eq!(c::rm_fluidparticles_error_kind(status), 1, "{function}: {e}");
+                assert_eq!((status >> 8) - 1, i32::try_from(index + offset).unwrap(), "{function}: {e}");
+            }
+        }
+        verify(values, code, false, false, expected.map_err(|e| c::fault_of(&e, names).detail()));
+        *values.get_mut(index).unwrap() = saved;
+    }
+    let pointer_fault = |field, position| {
+        let mut d = c::fault_of(&Error::InvalidInput { name: field, reason: "the pointer is null" }, names).detail();
+        d.code = 5 + 256 * position;
+        d
+    };
+    verify(values, code, false, true, Err(pointer_fault("out", i32::try_from(names.len()).unwrap())));
+    if names.first() == Some(&"drag") {
+        verify(values, code, true, false, Err(pointer_fault("drag", 1)));
+        verify(values, code, false, false, Ok(core(values, code).unwrap()));
+    }
+    if names.first() == Some(&"law") {
+        for invalid in [-1, 12] {
+            let e = core(values, invalid).unwrap_err();
+            assert_eq!(c::error_code(&e, names), 257, "{function}");
+            verify(values, invalid, false, false, Err(c::fault_of(&e, names).detail()));
+        }
+    }
+    calls
+}
+
 macro_rules! dispatch {
     ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
         dispatch!(@one f64; $($mode $name, $core, $c64, ($($arg),+);)+);
@@ -204,6 +321,16 @@ macro_rules! dispatch {
     (@one $ty:ty; $($mode:ident $name:ident, $core:path, $c:ident, ($($arg:ident),+);)+) => {
         impl Replay for $ty {
             fn bits(self) -> u64 { u64::from(self.to_bits()) }
+            fn checks(row: &Row<'_>) -> usize {
+                let mut args = row.args.iter().copied().map(Self::from_f64);
+                match row.function {
+                    $(stringify!($name) => {
+                        $(let $arg = args.next().unwrap();)+
+                        check_invoke!($mode, $ty, row, $core, $c, $($arg),+)
+                    })+
+                    other => panic!("unknown function {other}"),
+                }
+            }
             fn dispatch(row: &Row<'_>) -> (bool, bool) {
                 let mut args = row.args.iter().copied().map(Self::from_f64);
                 match row.function {
@@ -332,4 +459,32 @@ fn replay_f32() {
         include_str!("../../tests/fixtures/values_f32.tsv"),
         (2160, 604),
     );
+}
+
+// Given each first valid fixture row, when inputs are invalid, then C preserves core errors and output.
+#[test]
+fn input_checks() {
+    fn run<T: Replay>(text: &str) -> usize {
+        let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+        let col = |name| columns.iter().position(|column| *column == name).unwrap();
+        let mut seen = BTreeSet::new();
+        let mut calls = 0;
+        for line in lines {
+            let fields: Vec<_> = line.split('\t').collect();
+            let function = fields[col("function")];
+            if fields[col("error")] != "-" || !seen.insert(function) { continue; }
+            let row = Row { function, variant: fields[col("variant")], error: "-",
+                args: ["a1", "a2", "a3", "a4", "a5"].iter()
+                    .map(|name| fields[col(name)]).filter(|field| *field != "-")
+                    .map(|field| field.parse().unwrap()).collect() };
+            calls += T::checks(&row);
+        }
+        assert_eq!(seen, FUNCTIONS.iter().copied().collect());
+        calls
+    }
+    let started = Instant::now();
+    let calls = run::<f64>(include_str!("../../tests/fixtures/values.tsv"))
+        + run::<f32>(include_str!("../../tests/fixtures/values_f32.tsv"));
+    println!("input_checks: {calls} C calls, {:?}", started.elapsed());
 }
