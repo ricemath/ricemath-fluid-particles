@@ -79,7 +79,8 @@ def read_fixture_rows() -> tuple[list[list[str]], int]:
             end = int(line.removeprefix("END "))
         else:
             cells = line.split("\t")
-            assert len(cells) == 8 and cells[0] == "R", f"invalid fixture record: {line}"
+            assert len(cells) == 8, f"invalid fixture column count: {line}"
+            assert cells[0] == "R", f"invalid fixture record: {line}"
             assert cells[1] in ("f64", "f32"), f"unknown precision: {cells[1]}"
             rows.append(cells)
     assert end is not None, "missing END count"
@@ -97,19 +98,22 @@ def compare_row(row: list[str]) -> None:
         struct.unpack("<d", int(bits, 16).to_bytes(8, "little"))[0] for bits in encoded.split(",")
     ]
     expected_status = int(status)
+    actual_bits = None
     try:
         value = function(*decoder(args, suffix))
     except fp.FluidParticlesError as error:
-        assert expected_status != 0, f"unexpected error: {error}"
-        assert error.status == expected_status, f"status {error.status} != {expected_status}"
-        expected_name = "" if field == "-" else field
-        assert error.name == expected_name, f"name {error.name!r} != {expected_name!r}"
+        actual_status, actual_name = error.status, error.name
     else:
-        assert expected_status == 0, f"expected status {expected_status}, got success"
+        actual_status, actual_name = 0, ""
         # Both precisions use f64 encoding; an f32 result is widened without rounding.
-        actual = struct.pack("<d", value).hex()
+        actual_bits = struct.pack("<d", value).hex()
+    assert actual_status == expected_status, f"status {actual_status} != {expected_status}"
+    if expected_status == 0:
         expected = int(result, 16).to_bytes(8, "little").hex()
-        assert actual == expected, f"result bits {actual} != {expected}"
+        assert actual_bits == expected, f"result bits {actual_bits} != {expected}"
+    else:
+        expected_name = "" if field == "-" else field
+        assert actual_name == expected_name, f"name {actual_name!r} != {expected_name!r}"
 
 
 def test_fixture_rows_replay() -> None:
