@@ -3,48 +3,34 @@ package fluidparticles
 import (
 	"fmt"
 	"math"
+	"strings"
 	"testing"
 )
 
-type dragCase[T Float] struct {
-	name         string
-	f            func(T) (T, error)
-	top          float64
-	rows, errors int
-}
-
-func dragCases[T Float]() []dragCase[T] {
-	return []dragCase[T]{
-		{"stokes", StokesDragCoefficient[T], 1, 16, 6},
-		{"oseen", OseenDragCoefficient[T], 5, 18, 6},
-		{"schiller_naumann", SchillerNaumannDragCoefficient[T], 1000, 25, 6},
-		{"clift_gauvin", CliftGauvinDragCoefficient[T], 3e5, 35, 6},
-		{"haider_levenspiel", HaiderLevenspielDragCoefficient[T], 2.6e5, 34, 6},
-		{"morrison", MorrisonDragCoefficient[T], 1e6, 37, 6},
-		{"almedeij", AlmedeijDragCoefficient[T], 1e6, 21, 5},
-		{"ceylan", CeylanDragCoefficient[T], 1e6, 15, 6},
-	}
+func dragFunctions[T Float]() []func(T) (T, error) {
+	return []func(T) (T, error){StokesDragCoefficient[T], OseenDragCoefficient[T], SchillerNaumannDragCoefficient[T], CliftGauvinDragCoefficient[T], HaiderLevenspielDragCoefficient[T], MorrisonDragCoefficient[T], AlmedeijDragCoefficient[T], CeylanDragCoefficient[T]}
 }
 
 func dragReplay[T Float](t *testing.T) {
-	for i, c := range dragCases[T]() {
-		name := c.name + "_drag_coefficient"
+	for i, f := range dragFunctions[T]() {
+		name := strings.Fields("stokes oseen schiller_naumann clift_gauvin haider_levenspiel morrison almedeij ceylan")[i] + "_drag_coefficient"
+		wantErrors := []int{6, 6, 6, 6, 6, 6, 5, 6}[i]
 		var r report
 		if i < 6 {
-			r = replay1(t, name, c.f)
+			r = replay1(t, name, f)
 			if is32[T]() {
-				c.errors++
+				wantErrors++
 			}
 		} else {
-			r = replayTable(t, moreData[T](t), name, func(_ string, a []T) (T, error) { return c.f(a[0]) })
+			r = replayTable(t, moreData[T](t), name, func(_ string, a []T) (T, error) { return f(a[0]) })
 		}
-		require(t, r.rows == c.rows && r.errorRows == c.errors, "counts", r)
-		top := fromF64[T](c.top)
-		must(t, c.f, top)
-		_, err := c.f(top * (1 + 4*epsilon[T]()))
+		require(t, r.rows == []int{16, 18, 25, 35, 34, 37, 21, 15}[i] && r.errorRows == wantErrors, "counts", r)
+		top := fromF64[T]([]float64{1, 5, 1000, 3e5, 2.6e5, 1e6, 1e6, 1e6}[i])
+		must(t, f, top)
+		_, err := f(top * (1 + 4*epsilon[T]()))
 		require(t, isError("OutOfRange:re", err), err)
 		for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-			_, err = c.f(T(bad))
+			_, err = f(T(bad))
 			require(t, isError("InvalidInput:re", err), err)
 		}
 	}
