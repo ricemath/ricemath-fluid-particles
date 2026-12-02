@@ -148,6 +148,7 @@ dispatch! {
 )]
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let function = if cfg!(target_arch = "wasm32") && function == 21 { 20 } else { function };
     out.clear();
     let mut detail = detail(0);
     let result = if T::MANTISSA_DIGITS == 24 { dispatch32(function, args, &mut detail) }
