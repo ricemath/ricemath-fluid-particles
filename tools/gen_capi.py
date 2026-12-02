@@ -31,12 +31,15 @@ extern "C" {
 """
 EXPORT = re.compile(
     r'(scalar|law|drag_callback)!\("([^"\\]*)", (\w+), (\w+), '
-    r'([\w:]+), (\w+(?:, \w+)*)\);'
+    r"([\w:]+), (\w+(?:, \w+)*)\);"
 )
 FIXED = {
     "rm_fluidparticles_error_kind": ("code: i32", "i32", "int32_t", "int32_t code"),
     "rm_fluidparticles_error_kind_name": (
-        "code: i32", "*const c_char", "const char *", "int32_t code"
+        "code: i32",
+        "*const c_char",
+        "const char *",
+        "int32_t code",
     ),
     "rm_fluidparticles_version": ("", "*const c_char", "const char *", "void"),
 }
@@ -48,25 +51,38 @@ def fail(line: int) -> None:
     raise ValueError(message)
 
 
+def fixed_declaration(line: str, number: int) -> str:
+    """Validate the three fixed exports against their C signatures."""
+    match = re.fullmatch(r'pub extern "C" fn (\w+)\((.*)\) -> (.+) \{', line)
+    if not match or match[1] not in FIXED:
+        fail(number)
+    args, returned, ctype, cargs = FIXED[match[1]]
+    if (match[2], match[3]) != (args, returned):
+        fail(number)
+    return f"{ctype} {match[1]}({cargs});"
+
+
 def declarations(source: str) -> list[str]:
     """Parse export invocations and validate their shared Rust signatures."""
     result = []
+    prefix = 'pub unsafe extern "C" fn $name('
+    tail = "$($arg: $ty,)+ out: *mut $ty, detail: *mut RmFluidparticlesErrorDetail) -> i32 {"
+    signatures = {
+        prefix + first + tail
+        for first in (
+            "",
+            "law: i32, sphericity: $ty, ",
+            "drag: RmFluidparticlesDragFn<$ty>, ctx: *mut c_void, ",
+        )
+    }
+    export_pending = False
     for number, line in enumerate(source.splitlines(), 1):
-        if line.startswith('pub unsafe extern "C" fn $name') or line.lstrip().startswith(
-            'pub unsafe extern "C" fn $name'
-        ):
-            if not line.endswith(
-                'out: *mut $ty, detail: *mut RmFluidparticlesErrorDetail) -> i32 {'
-            ):
-                fail(number)
-        if line.startswith('pub extern "C" fn rm_'):
-            match = re.fullmatch(r'pub extern "C" fn (\w+)\((.*)\) -> (.+) \{', line)
-            if not match or match[1] not in FIXED:
-                fail(number)
-            args, returned, ctype, cargs = FIXED[match[1]]
-            if (match[2], match[3]) != (args, returned):
-                fail(number)
-            result.append(f"{ctype} {match[1]}({cargs});")
+        if export_pending:
+            if line.strip() not in signatures:
+                result.append(fixed_declaration(line, number))
+            export_pending = False
+        if line.strip() == "#[unsafe(no_mangle)]":
+            export_pending = True
         if not re.match(r"^(scalar|law|drag_callback)!", line):
             continue
         match = EXPORT.fullmatch(line)
@@ -83,9 +99,9 @@ def declarations(source: str) -> list[str]:
                 "law": ["int32_t law", f"{ctype} sphericity"],
                 "drag_callback": [f"rm_fluidparticles_drag_fn{suffix} drag", "void *ctx"],
             }
-            args = prefixes[shape] + args + [
-                f"{ctype} *out", "rm_fluidparticles_error_detail *detail"
-            ]
+            args = (
+                prefixes[shape] + args + [f"{ctype} *out", "rm_fluidparticles_error_detail *detail"]
+            )
             result.append(f"int32_t {name}{suffix}({', '.join(args)});")
     if sum(line.endswith(";") for line in result) != 75:
         fail(1)
@@ -98,7 +114,9 @@ def generate(source: str) -> str:
         r"/// ([^\n]+)\npub const (RM_FLUIDPARTICLES_\w+): (i32|u32) = (\d+);", source
     )
     lines = [f"#define {name} {value} /* {doc} */" for doc, name, _, value in constants]
-    struct = re.search(r"#\[repr\(C\)\][^}]+pub struct RmFluidparticlesErrorDetail \{([^}]+)}", source)
+    struct = re.search(
+        r"#\[repr\(C\)\][^}]+pub struct RmFluidparticlesErrorDetail \{([^}]+)}", source
+    )
     if not struct:
         fail(1)
     lines.append("typedef struct {")
@@ -107,21 +125,27 @@ def generate(source: str) -> str:
             continue
         match = re.fullmatch(r"    pub (\w+): (.+),", field)
         if not match:
-            fail(source[:source.index(field)].count("\n") + 1)
+            fail(source[: source.index(field)].count("\n") + 1)
         name, rust_type = match.groups()
         array = re.fullmatch(r"\[c_char; (32|128)\]", rust_type)
         if rust_type not in TYPES and not array:
-            fail(source[:source.index(field)].count("\n") + 1)
-        lines.append(f"    char {name}[{array[1]}];" if array else f"    {TYPES[rust_type]} {name};")
+            fail(source[: source.index(field)].count("\n") + 1)
+        lines.append(
+            f"    char {name}[{array[1]}];" if array else f"    {TYPES[rust_type]} {name};"
+        )
     lines.append("} rm_fluidparticles_error_detail;")
-    callback = ('pub type RmFluidparticlesDragFn<T> = '
-                'Option<unsafe extern "C" fn(re: T, ctx: *mut c_void) -> T>;')
+    callback = (
+        "pub type RmFluidparticlesDragFn<T> = "
+        'Option<unsafe extern "C" fn(re: T, ctx: *mut c_void) -> T>;'
+    )
     if callback not in source:
         fail(1)
     for ctype, suffix in (("double", ""), ("float", "_f32")):
-        lines.append(f"typedef {ctype} (*rm_fluidparticles_drag_fn{suffix})({ctype} re, void *ctx);")
+        lines.append(
+            f"typedef {ctype} (*rm_fluidparticles_drag_fn{suffix})({ctype} re, void *ctx);"
+        )
     lines.extend(declarations(source))
-    return PREAMBLE + "\n".join(lines) + '\n#ifdef __cplusplus\n}\n#endif\n#endif\n'
+    return PREAMBLE + "\n".join(lines) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
 def main() -> int:
