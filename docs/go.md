@@ -210,8 +210,9 @@ The Go tests replay the generated fixtures in `tests/fixtures/`:
 
 The Go tests also replay the supplemental generated tables under `tests/data/`
 for the extended correlations and wall factors. These include `settling_numbers`,
-`drag_more_curve`, `drag_more_shape`, `fluid_sphere` and `wall_factor`, each with
-`.tsv` and `_f32.tsv` versions, plus the simple-drag and bed tables used there.
+`drag_more_curve`, `drag_more_simple`, `drag_more_shape`, `fluid_sphere`,
+`wall_factor`, `bed_voidage` and `fluidization_more`, each with `.tsv` and
+`_f32.tsv` versions.
 
 The tests check oracle bounds, independent values, monotonicity, input errors,
 limits and inverse relations. `TestEveryRustFunctionHasAGoFunction` checks all 62
