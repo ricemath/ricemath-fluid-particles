@@ -9,3 +9,4 @@ Consolidated precision replay tables and C dispatch to fit the code budget; fixe
 Fixture agreement passed: equal bits f64 1414/1570 and f32 1528/1556; all errors and bounds match. Recorded the required one-iteration benchmarks and cgo build guidance.
 Full gate is running with a writable lint cache; added a C version/status contract check while the gate builds Rust targets.
 Focused golangci-lint passes with zero issues. Reviewed all callback lifetimes and explicit Go-to-C law mapping; full gate remains in the Rust test build.
+CGO_ENABLED=0 build passes. Full gate passed default Rust tests and fixture validation, and is now checking no_std and the remaining language bindings.
