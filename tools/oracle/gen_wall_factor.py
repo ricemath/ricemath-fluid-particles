@@ -40,7 +40,7 @@ def mirror(name, re, wall, dtype, *, direct=False):
             return ((one - c("2.105") * wall + c("2.0865") * wall**3
                      - c("1.7068") * wall**5 + c("0.72603") * wall**6)
                     / (one - c("0.75857") * wall**5))
-        numerator = (((((c("0.72603") * wall - c("1.7068")) * wall)
+        numerator = (((((c("0.72603") * wall - c("1.7068")) * wall * wall)
                        + c("2.0865")) * wall) * wall - c("2.105")) * wall + one
         return numerator / (one - c("0.75857") * wall * wall * wall * wall * wall)
     if name == "munroe":
