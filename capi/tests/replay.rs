@@ -93,6 +93,8 @@ fn compare<T: Replay>(
     let mut matches = status == want_status
         && out.bits() == want_bits
         && actual_detail == want_detail
+        && actual_detail.expected_value.to_bits() == want_detail.expected_value.to_bits()
+        && actual_detail.found_value.to_bits() == want_detail.found_value.to_bits()
         && status == fixture_code(row.error, names);
     if expected.is_err() {
         out = marker;
