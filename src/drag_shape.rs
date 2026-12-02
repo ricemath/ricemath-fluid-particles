@@ -229,8 +229,7 @@ pub fn holzer_sommerfeld_drag_coefficient<T: Float>(
     check_unit_factor(crosswise_sphericity, "crosswise_sphericity")?;
     let p = sphericity;
     let pc = crosswise_sphericity;
-    let shape = T::from_f64(10.0)
-        .powf(T::from_f64(0.4) * (-p.log10()).powf(T::from_f64(0.2)));
+    let shape = T::from_f64(10.0).powf(T::from_f64(0.4) * (-p.log10()).powf(T::from_f64(0.2)));
     value(
         T::from_f64(8.0) / (re * pc.sqrt())
             + T::from_f64(16.0) / (re * p.sqrt())

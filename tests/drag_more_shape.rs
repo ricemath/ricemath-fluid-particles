@@ -29,7 +29,10 @@ fn replay<T: Float>(data: &str) -> usize {
         let oracle: f64 = fields[5].parse().unwrap();
         let factor: f64 = fields[6].parse().unwrap();
         let error = (actual.unwrap().to_f64() - oracle).abs();
-        assert!(error <= factor * T::EPSILON.to_f64() * oracle.abs(), "{line}");
+        assert!(
+            error <= factor * T::EPSILON.to_f64() * oracle.abs(),
+            "{line}"
+        );
         let external: f64 = fields[7].parse().unwrap();
         assert!((external - oracle).abs() <= 1e-5 * oracle.abs(), "{line}");
     })
@@ -41,7 +44,10 @@ fn replay<T: Float>(data: &str) -> usize {
 fn replay_rows() {
     // 55 + 45 value rows and 35 error rows.
     assert_eq!(replay::<f64>(include_str!("data/drag_more_shape.tsv")), 135);
-    assert_eq!(replay::<f32>(include_str!("data/drag_more_shape_f32.tsv")), 135);
+    assert_eq!(
+        replay::<f32>(include_str!("data/drag_more_shape_f32.tsv")),
+        135
+    );
 }
 
 /// Given the range ends, when each law runs there and one step above, then the end passes and
@@ -51,8 +57,14 @@ fn range_ends() {
     assert_eq!(HOLZER_SOMMERFELD_RE_MAX.to_bits(), 3e5_f64.to_bits());
     assert_eq!(TRAN_CONG_RE_MAX.to_bits(), 1500.0_f64.to_bits());
     assert!(holzer(3e5_f64, 0.7, 0.7).is_ok() && tran(1500.0_f64, 1.0, 0.7).is_ok());
-    assert!(matches!(holzer(3.0001e5_f64, 0.7, 0.7), Err(Error::OutOfRange { .. })));
-    assert!(matches!(tran(1500.1_f64, 1.0, 0.7), Err(Error::OutOfRange { .. })));
+    assert!(matches!(
+        holzer(3.0001e5_f64, 0.7, 0.7),
+        Err(Error::OutOfRange { .. })
+    ));
+    assert!(matches!(
+        tran(1500.1_f64, 1.0, 0.7),
+        Err(Error::OutOfRange { .. })
+    ));
 }
 
 /// Given sphere shape factors and the Stokes limit, when evaluated, then the sphere forms and
