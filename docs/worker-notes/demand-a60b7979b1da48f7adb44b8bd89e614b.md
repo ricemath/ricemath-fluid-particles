@@ -6,3 +6,4 @@ Run focused Go tests and the declared project gate; leave commits to the launche
 Wrote the table-driven replay and property tests first; the initial run must fail on missing APIs before implementation.
 Implemented the nineteen APIs from Rust, including stable roots, factored drag, named errors, and explicit rounding at multiply-add boundaries.
 Added validation precedence, domain and overflow cases; corrected test-only generic selection to respect the existing Float constraint.
+First numerical replay passed drag value bounds; fixed the supplemental adapter to skip external-oracle checks on expected error rows. Running all Go tests with race detection.
