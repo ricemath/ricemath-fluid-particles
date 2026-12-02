@@ -17,3 +17,4 @@ Documentation and the microcontroller no_std build passed, along with the genera
 Gate passed C, WebAssembly bitwise replay, and 193 Python tests, then stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in /tmp.
 The cache-adjusted rerun hit a transient lint self-test copy race: the codegraph shared-memory file disappeared during copytree. Retrying the unchanged gate; no task paths or gate files need changes.
 Retry passed the transient copy-race point and all Rust, no_std, C, and WebAssembly checks again. The unchanged gate is approaching the Go steps with writable caches.
+Full Go build, vet, formatting, staticcheck, golangci-lint, race tests, and benchmark invocation all passed in the gate. Only the five Go cross builds and big-endian vet remain.
