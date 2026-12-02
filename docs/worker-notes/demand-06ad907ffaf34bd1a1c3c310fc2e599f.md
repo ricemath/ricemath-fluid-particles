@@ -3,3 +3,5 @@ Write Go tests first, confirm the missing implementation fails, then implement w
 Append all Go gate steps without changing existing checks; run focused tests and the full gate.
 Record validation and added Go gate time here; launcher handles commits.
 Tests first failed on the absent fixture package as expected; implementing typed errors and strict table parsing next.
+Focused Go race tests pass; all five Go gate stages are added and shell syntax passes. Strict lint is running before the full gate.
+Strict lint found sentinel equality and an unclean input path; fixed both without exceptions. Redirecting tool caches to /tmp because home caches are read-only.

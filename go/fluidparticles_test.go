@@ -59,7 +59,7 @@ func TestErrors(t *testing.T) {
 			t.Fatalf("error contract: %v", tc.err)
 		}
 		for _, other := range cases {
-			if errors.Is(wrapped, other.sentinel) != (tc.sentinel == other.sentinel) {
+			if errors.Is(wrapped, other.sentinel) != errors.Is(tc.sentinel, other.sentinel) {
 				t.Fatalf("sentinel mismatch: %v", wrapped)
 			}
 		}
