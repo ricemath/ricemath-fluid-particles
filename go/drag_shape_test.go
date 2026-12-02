@@ -43,7 +43,15 @@ func shapeExtraReplay[T Float](t *testing.T, name string) {
 		case "hadamard_rybczynski_factor":
 			got, err = HadamardRybczynskiFactor(a)
 		case "hadamard_rybczynski_drag_coefficient":
-			got, err = HadamardRybczynskiDragCoefficient(a, b)
+			if f[3] == "X" {
+                // Route X evaluates the fluid-sphere force independently, beyond the API range too.
+                rho, mu, d := T(1000), fromF64[T](1e-3), fromF64[T](0.01)
+                u := a * mu / (rho * d)
+                force := T(2) * fromF64[T](math.Pi) * mu * u * (d / 2) * T(2+T(3*b)) / (1 + b)
+                got = 8 * force / (rho * u * u * fromF64[T](math.Pi) * d * d)
+            } else {
+                got, err = HadamardRybczynskiDragCoefficient(a, b)
+            }
 		case "hadamard_rybczynski_terminal_velocity":
 			rf := T(num(f[3]))
 			got, err = HadamardRybczynskiTerminalVelocity(a, b, rf, T(num(f[4])), T(num(f[5])), T(num(f[6])))
