@@ -44,6 +44,10 @@ func TerminalReynoldsNumber[T Float](ar, reMax T, drag func(T) (T, error)) (T, e
 	if err != nil {
 		return 0, err
 	}
+	return terminalBisect(lo, hi, target, h)
+}
+
+func terminalBisect[T Float](lo, hi, target T, h func(T) (T, error)) (T, error) {
 	for step := 0; step < 200; step++ {
 		mid := lo + (hi-lo)/2
 		if mid <= lo || mid >= hi {
@@ -63,7 +67,7 @@ func TerminalReynoldsNumber[T Float](ar, reMax T, drag func(T) (T, error)) (T, e
 	if err != nil {
 		return 0, err
 	}
-	atHi, err = h(hi)
+	atHi, err := h(hi)
 	if err != nil {
 		return 0, err
 	}
@@ -86,11 +90,12 @@ func terminalLowerBracket[T Float](hi, target T, h func(T) (T, error)) (T, T, er
 		if err != nil {
 			return 0, 0, err
 		}
-		if !(atLo >= target) {
+		if atLo >= target {
+			hi = lo
+			lo /= 2
+		} else {
 			return lo, hi, nil
 		}
-		hi = lo
-		lo = lo / 2
 	}
 }
 
