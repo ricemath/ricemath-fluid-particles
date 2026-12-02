@@ -11,3 +11,5 @@ Focused tests exposed two test-port issues: fluid-sphere X rows intentionally by
 Focused race suite passed: 310 main rows plus 129 shape and 74 fluid-sphere rows per precision; all property ports and solver edge checks pass.
 Focused tests are green. Split bisection into a helper and addressed lint findings without exceptions; lint cache uses writable /tmp.
 golangci-lint passes with zero issues. Gate passed Rust/C/Wasm/Python checks, then staticcheck could not write its default cache; rerunning gate with writable temporary caches.
+Final diff review confirms four new Go files plus the launcher-required worker notes, 620 lines total; no existing API, fixture, dependency, or configuration file changed.
+Gate now passes staticcheck, golangci-lint, all Go race tests and benchmarks; waiting for its five platform cross builds and big-endian vet.
