@@ -2,7 +2,8 @@ package fluidparticles
 
 import "math"
 
-// Abs and the conversions are exact; sqrt is correctly rounded (also for float32).
+// Abs and widening to float64 are exact; narrowing rounds to nearest.
+// Sqrt is correctly rounded and matches libm (also for float32).
 // Exp, expM1, ln, log10 and powf use Go math algorithms rather than Rust libm;
 // float32 calls compute in float64 and round back, agreeing within fixture bounds.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
