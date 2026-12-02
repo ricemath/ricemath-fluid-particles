@@ -643,4 +643,82 @@ mod tests {
     parity!(stokes_transient_distance, rm_fluidparticles_stokes_transient_distance, rm_fluidparticles_stokes_transient_distance_f32, transient, (0.0, 0.001, 0.0, 0.1));
     parity!(stokes_terminal_velocity, rm_fluidparticles_stokes_terminal_velocity, rm_fluidparticles_stokes_terminal_velocity_f32, terminal, (1e-06, 2650.0, 1000.0, 0.001, 9.80665));
 
+    macro_rules! settling_checks {
+        ($test:ident, $ty:ty, $coefficient:ident, $velocity:ident, $re:ident, $terminal:ident, $rz:ident, $scalar:ident) => {
+            // Given C laws and callbacks, when evaluated, then values, failures and details match the contract.
+            #[test]
+            fn $test() {
+                unsafe extern "C" fn stokes(re: $ty, ctx: *mut core::ffi::c_void) -> $ty {
+                    assert!(ctx.is_null());
+                    ricemath_fluid_particles::stokes_drag_coefficient(re).unwrap_or(<$ty>::NAN)
+                }
+                unsafe extern "C" fn nan(_: $ty, _: *mut core::ffi::c_void) -> $ty { <$ty>::NAN }
+                let mut out: $ty = -17.0;
+                let mut detail = dirty_detail();
+                let null = core::ptr::null_mut();
+                for law in 0..12 {
+                    let shape = if law >= 10 { 0.7 } else { <$ty>::NAN };
+                    let expected = ricemath_fluid_particles::drag_coefficient(law_of(law, shape).unwrap(), 0.5).unwrap();
+                    // SAFETY: out and detail are separate aligned, exclusive live storage.
+                    assert_eq!(unsafe { $coefficient(law, shape, 0.5, &raw mut out, &raw mut detail) }, 0);
+                    assert_eq!(out.to_bits(), expected.to_bits());
+                    check_detail(&detail, 0, "", "");
+                }
+                out = -17.0;
+                for (law, shape, code) in [(12, 0.7, 257), (11, 0.05, 514)] {
+                    // SAFETY: out is aligned, writable and exclusive; null detail is accepted.
+                    assert_eq!(unsafe { $coefficient(law, shape, 0.5, &raw mut out, null) }, code);
+                    assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
+                }
+                // SAFETY: out is aligned, writable and exclusive; null detail is accepted.
+                assert_eq!(unsafe { $rz(1.0, <$ty>::NAN, &raw mut out, null) }, 513);
+                assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
+                for detail_ptr in [&raw mut detail, null] {
+                    // SAFETY: pointers refer to separate live storage or are accepted nulls.
+                    assert_eq!(unsafe { $coefficient(12, 0.7, 0.5, &raw mut out, detail_ptr) }, 257);
+                }
+                check_detail(&detail, 257, "law", "must be a drag law code from 0 to 11");
+                for (drag, code, field, reason) in [
+                    (None, 261, "drag", "the pointer is null"),
+                    (Some(nan as unsafe extern "C" fn($ty, *mut core::ffi::c_void) -> $ty), 3, "", "the drag callback gave a value that is not finite"),
+                ] {
+                    for detail_ptr in [&raw mut detail, null] {
+                        // SAFETY: output/detail are separate storage; callback is valid or checked null.
+                        assert_eq!(unsafe { $re(drag, null, 9.0, 1.0, &raw mut out, detail_ptr) }, code);
+                    }
+                    check_detail(&detail, code, field, reason);
+                    assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
+                }
+                // SAFETY: valid callback and output, with accepted null context and detail.
+                assert_eq!(unsafe { $re(Some(stokes), null, -1.0, 1.0, &raw mut out, null) }, 769);
+                assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
+                // SAFETY: valid callback and separate output/detail storage; null context is accepted.
+                assert_eq!(unsafe { $re(Some(stokes), null, 9.0, 1.0, &raw mut out, &raw mut detail) }, 0);
+                assert_eq!(out.to_bits(), { let value: $ty = 0.5; value.to_bits() });
+                check_detail(&detail, 0, "", "");
+                // SAFETY: out is valid and exclusive, null detail is accepted.
+                assert_eq!(unsafe { $velocity(0, <$ty>::NAN, 0.5, 3.0, 1.0, 0.5, 18.0, &raw mut out, null) }, 0);
+                assert_eq!(out.to_bits(), { let value: $ty = 1.0; value.to_bits() });
+                // SAFETY: valid callback and output; null context and detail are accepted.
+                assert_eq!(unsafe { $terminal(Some(stokes), null, 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, &raw mut out, null) }, 0);
+                assert_eq!(out.to_bits(), { let value: $ty = 1.0; value.to_bits() });
+                // SAFETY: null outputs are accepted and rejected before any write.
+                assert_eq!(unsafe { $scalar(9.0, null, null) }, 517);
+                // SAFETY: null outputs are accepted and rejected before any write.
+                assert_eq!(unsafe { $coefficient(0, 0.7, 0.5, null, null) }, 1029);
+                // SAFETY: null outputs are accepted and rejected before any write.
+                assert_eq!(unsafe { $velocity(0, 0.7, 0.5, 3.0, 1.0, 0.5, 18.0, null, null) }, 2053);
+                // SAFETY: valid callback; null output is checked before invocation.
+                assert_eq!(unsafe { $re(Some(stokes), null, 9.0, 1.0, null, null) }, 1285);
+                // SAFETY: valid callback; null output is checked before invocation.
+                assert_eq!(unsafe { $terminal(Some(stokes), null, 0.5, 3.0, 1.0, 0.5, 18.0, 1.0, null, null) }, 2309);
+                // SAFETY: null drag and output are checked, drag first; detail is valid storage.
+                assert_eq!(unsafe { $re(None, null, 9.0, 1.0, null, &raw mut detail) }, 261);
+                check_detail(&detail, 261, "drag", "the pointer is null");
+            }
+        };
+    }
+    settling_checks!(settling_f64, f64, rm_fluidparticles_drag_coefficient, rm_fluidparticles_settling_velocity, rm_fluidparticles_terminal_reynolds_number, rm_fluidparticles_terminal_velocity, rm_fluidparticles_richardson_zaki_exponent, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds);
+    settling_checks!(settling_f32, f32, rm_fluidparticles_drag_coefficient_f32, rm_fluidparticles_settling_velocity_f32, rm_fluidparticles_terminal_reynolds_number_f32, rm_fluidparticles_terminal_velocity_f32, rm_fluidparticles_richardson_zaki_exponent_f32, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32);
+
 }
