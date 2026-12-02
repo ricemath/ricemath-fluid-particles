@@ -54,5 +54,5 @@ def test_document_sections_and_public_api() -> None:
         assert f"## {section}" in document.splitlines()
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     table = "\n".join(line for line in api.splitlines() if line.startswith("|"))
-    for name in fp.__all__:
+    for name in vars(fp)["__all__"]:
         assert f"`{name}`" in table, f"API table omits {name}"
