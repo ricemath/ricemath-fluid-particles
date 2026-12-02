@@ -11,7 +11,7 @@ static int checks = 0;
     (void)printf("FAIL: %s\n", label); failures = 1; } } while (0)
 #define APPLY(fn, ...) fn(__VA_ARGS__, &out, NULL)
 #define RUN(type, fn, args) do { type out = (type)-17; \
-    int32_t status = APPLY(fn, args); \
+    int32_t status = APPLY(fn, UNPACK args); \
     CHECK(#fn, status == 0 && isfinite(out)); } while (0)
 #define BOTH(name, args64, args32) \
     RUN(double, rm_fluidparticles_##name, args64); \
@@ -34,57 +34,57 @@ CALLBACKS(float, _f32, SINGLE)
 
 static void valid_scalars(void)
 {
-    BOTH(particle_reynolds_number, UNPACK(-0.5, 0.0001, 1000.0, 0.001), UNPACK(-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f));
-    BOTH(packed_bed_reynolds_number, UNPACK(-0.5, 0.0001, 1000.0, 0.001, 0.4), UNPACK(-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f, 0.4000000059604645f));
-    BOTH(archimedes_number, UNPACK(1e-06, 2650.0, 1000.0, 0.001, 9.80665), UNPACK(9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f));
-    BOTH(stokes_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(oseen_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(schiller_naumann_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(clift_gauvin_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(haider_levenspiel_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(morrison_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(cheng_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(khan_richardson_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(swamee_ojha_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(rouse_drag_coefficient, UNPACK(1e-38), UNPACK(1.0000000031710769e-30f));
-    BOTH(haider_levenspiel_shape_drag_coefficient, UNPACK(1e-06, 1.0), UNPACK(9.999999974752427e-07f, 1.0f));
-    BOTH(ganser_drag_coefficient, UNPACK(1e-06, 1.0), UNPACK(9.999999974752427e-07f, 1.0f));
-    BOTH(ergun_minimum_fluidization_reynolds, UNPACK(0.0, 0.4, 1.0), UNPACK(0.0f, 0.4000000059604645f, 1.0f));
-    BOTH(wen_yu_minimum_fluidization_reynolds, UNPACK(0.0), UNPACK(0.0f));
-    BOTH(chitester_minimum_fluidization_reynolds, UNPACK(0.0), UNPACK(0.0f));
-    BOTH(grace_minimum_fluidization_reynolds, UNPACK(0.0), UNPACK(0.0f));
-    BOTH(richardson_zaki_exponent, UNPACK(0.0, 0.0), UNPACK(0.0f, 0.0f));
-    BOTH(garside_al_dibouni_exponent, UNPACK(0.0), UNPACK(0.0f));
-    BOTH(rowe_exponent, UNPACK(0.0), UNPACK(0.0f));
-    BOTH(hindered_settling_velocity, UNPACK(0.01, 0.001, 0.0), UNPACK(0.009999999776482582f, 0.0010000000474974513f, 0.0f));
-    BOTH(expanded_bed_voidage, UNPACK(0.0, 0.01, 2.39), UNPACK(0.0f, 0.009999999776482582f, 2.390000104904175f));
-    BOTH(ergun_pressure_gradient, UNPACK(0.0001, 0.36, 0.0, 1000.0, 0.001), UNPACK(9.999999747378752e-05f, 0.36000001430511475f, 0.0f, 1000.0f, 0.0010000000474974513f));
-    BOTH(kta_pressure_gradient, UNPACK(0.0001, 0.36, 0.1, 1000.0, 0.001), UNPACK(9.999999747378752e-05f, 0.36000001430511475f, 0.10000000149011612f, 1000.0f, 0.0010000000474974513f));
-    BOTH(kozeny_carman_pressure_gradient, UNPACK(0.0001, 0.36, 0.0, 1000.0, 0.001), UNPACK(9.999999747378752e-05f, 0.36000001430511475f, 0.0f, 1000.0f, 0.0010000000474974513f));
-    BOTH(ergun_superficial_velocity, UNPACK(0.0001, 0.36, 0.0, 1000.0, 0.001), UNPACK(9.999999747378752e-05f, 0.36000001430511475f, 0.0f, 1000.0f, 0.0010000000474974513f));
-    BOTH(stokes_relaxation_time, UNPACK(1e-06, 2650.0, 0.001), UNPACK(9.999999974752427e-07f, 2650.0f, 0.0010000000474974513f));
-    BOTH(stokes_transient_velocity, UNPACK(0.0, 0.001, 0.0, 0.1), UNPACK(0.0f, 0.0010000000474974513f, 0.0f, 0.10000000149011612f));
-    BOTH(stokes_transient_distance, UNPACK(0.0, 0.001, 0.0, 0.1), UNPACK(0.0f, 0.0010000000474974513f, 0.0f, 0.10000000149011612f));
-    BOTH(stokes_terminal_velocity, UNPACK(1e-06, 2650.0, 1000.0, 0.001, 9.80665), UNPACK(9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f));
+    BOTH(particle_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f));
+    BOTH(packed_bed_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001, 0.4), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f, 0.4000000059604645f));
+    BOTH(archimedes_number, (1e-06, 2650.0, 1000.0, 0.001, 9.80665), (9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f));
+    BOTH(stokes_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(oseen_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(schiller_naumann_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(clift_gauvin_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(haider_levenspiel_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(morrison_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(cheng_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(khan_richardson_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(swamee_ojha_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(rouse_drag_coefficient, (1e-38), (1.0000000031710769e-30f));
+    BOTH(haider_levenspiel_shape_drag_coefficient, (1e-06, 1.0), (9.999999974752427e-07f, 1.0f));
+    BOTH(ganser_drag_coefficient, (1e-06, 1.0), (9.999999974752427e-07f, 1.0f));
+    BOTH(ergun_minimum_fluidization_reynolds, (0.0, 0.4, 1.0), (0.0f, 0.4000000059604645f, 1.0f));
+    BOTH(wen_yu_minimum_fluidization_reynolds, (0.0), (0.0f));
+    BOTH(chitester_minimum_fluidization_reynolds, (0.0), (0.0f));
+    BOTH(grace_minimum_fluidization_reynolds, (0.0), (0.0f));
+    BOTH(richardson_zaki_exponent, (0.0, 0.0), (0.0f, 0.0f));
+    BOTH(garside_al_dibouni_exponent, (0.0), (0.0f));
+    BOTH(rowe_exponent, (0.0), (0.0f));
+    BOTH(hindered_settling_velocity, (0.01, 0.001, 0.0), (0.009999999776482582f, 0.0010000000474974513f, 0.0f));
+    BOTH(expanded_bed_voidage, (0.0, 0.01, 2.39), (0.0f, 0.009999999776482582f, 2.390000104904175f));
+    BOTH(ergun_pressure_gradient, (0.0001, 0.36, 0.0, 1000.0, 0.001), (9.999999747378752e-05f, 0.36000001430511475f, 0.0f, 1000.0f, 0.0010000000474974513f));
+    BOTH(kta_pressure_gradient, (0.0001, 0.36, 0.1, 1000.0, 0.001), (9.999999747378752e-05f, 0.36000001430511475f, 0.10000000149011612f, 1000.0f, 0.0010000000474974513f));
+    BOTH(kozeny_carman_pressure_gradient, (0.0001, 0.36, 0.0, 1000.0, 0.001), (9.999999747378752e-05f, 0.36000001430511475f, 0.0f, 1000.0f, 0.0010000000474974513f));
+    BOTH(ergun_superficial_velocity, (0.0001, 0.36, 0.0, 1000.0, 0.001), (9.999999747378752e-05f, 0.36000001430511475f, 0.0f, 1000.0f, 0.0010000000474974513f));
+    BOTH(stokes_relaxation_time, (1e-06, 2650.0, 0.001), (9.999999974752427e-07f, 2650.0f, 0.0010000000474974513f));
+    BOTH(stokes_transient_velocity, (0.0, 0.001, 0.0, 0.1), (0.0f, 0.0010000000474974513f, 0.0f, 0.10000000149011612f));
+    BOTH(stokes_transient_distance, (0.0, 0.001, 0.0, 0.1), (0.0f, 0.0010000000474974513f, 0.0f, 0.10000000149011612f));
+    BOTH(stokes_terminal_velocity, (1e-06, 2650.0, 1000.0, 0.001, 9.80665), (9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f));
 }
 
 /* Given valid law fixtures, each dispatch and callback export must return a finite value. */
 static void valid_dispatch(void)
 {
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_STOKES, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_STOKES, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_OSEEN, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_OSEEN, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_CLIFT_GAUVIN, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_CLIFT_GAUVIN, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_MORRISON, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_MORRISON, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_CHENG, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_CHENG, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_KHAN_RICHARDSON, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_KHAN_RICHARDSON, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_SWAMEE_OJHA, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_SWAMEE_OJHA, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_ROUSE, NAN, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_ROUSE, NAN, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL_SHAPE, 0.7, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL_SHAPE, 0.7f, 0.009999999776482582f));
-    BOTH(drag_coefficient, UNPACK(RM_FLUIDPARTICLES_LAW_GANSER, 0.7, 0.01), UNPACK(RM_FLUIDPARTICLES_LAW_GANSER, 0.7f, 0.009999999776482582f));
-    RUN(double, rm_fluidparticles_terminal_velocity, UNPACK(schiller, NULL, 1e-06, 2650.0, 1000.0, 0.001, 9.80665, 1000.0));
-    RUN(float, rm_fluidparticles_terminal_velocity_f32, UNPACK(schiller_f32, NULL, 9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f, 1000.0f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_STOKES, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_STOKES, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_OSEEN, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_OSEEN, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_CLIFT_GAUVIN, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_CLIFT_GAUVIN, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_MORRISON, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_MORRISON, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_CHENG, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_CHENG, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_KHAN_RICHARDSON, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_KHAN_RICHARDSON, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_SWAMEE_OJHA, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_SWAMEE_OJHA, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_ROUSE, NAN, 0.01), (RM_FLUIDPARTICLES_LAW_ROUSE, NAN, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL_SHAPE, 0.7, 0.01), (RM_FLUIDPARTICLES_LAW_HAIDER_LEVENSPIEL_SHAPE, 0.7f, 0.009999999776482582f));
+    BOTH(drag_coefficient, (RM_FLUIDPARTICLES_LAW_GANSER, 0.7, 0.01), (RM_FLUIDPARTICLES_LAW_GANSER, 0.7f, 0.009999999776482582f));
+    RUN(double, rm_fluidparticles_terminal_velocity, (schiller, NULL, 1e-06, 2650.0, 1000.0, 0.001, 9.80665, 1000.0));
+    RUN(float, rm_fluidparticles_terminal_velocity_f32, (schiller_f32, NULL, 9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f, 1000.0f));
 }
 
 #define CONTRACT(type, suffix, literal) \
