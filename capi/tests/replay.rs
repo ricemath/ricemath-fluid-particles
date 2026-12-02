@@ -243,56 +243,58 @@ macro_rules! check_invoke {
     };
 }
 
+fn verify_input<T: Replay>(
+    function: &str,
+    expected: Result<T, Detail>,
+    call: impl Fn(*mut T, *mut Detail) -> i32,
+) -> usize {
+    let marker = T::from_f64(-17.0);
+    for null_detail in [false, true] {
+        let mut out = marker;
+        let mut actual = dirty_detail();
+        let pointer = if null_detail {
+            core::ptr::null_mut()
+        } else {
+            &raw mut actual
+        };
+        let status = call(&raw mut out, pointer);
+        let (want, bits, detail) = match expected {
+            Ok(value) => (0, value.bits(), detail(0)),
+            Err(detail) => (detail.code, marker.bits(), detail),
+        };
+        assert_eq!((status, out.bits()), (want, bits), "{function}");
+        if !null_detail {
+            assert_eq!(actual, detail, "{function}");
+            assert_eq!(
+                actual.expected_value.to_bits(),
+                detail.expected_value.to_bits()
+            );
+            assert_eq!(actual.found_value.to_bits(), detail.found_value.to_bits());
+        }
+    }
+    2
+}
+
 fn check_inputs<T: Replay>(
     function: &str,
     names: &[&str],
     values: &mut [T],
     code: i32,
-    core: impl Fn(&[T], i32) -> Result<T, Error>,
+    reference: impl Fn(&[T], i32) -> Result<T, Error>,
     call: impl Fn(&[T], i32, bool, *mut T, *mut Detail) -> i32,
 ) -> usize {
-    let marker = T::from_f64(-17.0);
     let offset = names.len() - values.len() - 1;
     let mut calls = 0;
-    let mut verify = |values: &[T], code, null_drag, null_out, expected: Result<T, Detail>| {
-        for null_detail in [false, true] {
-            let mut out = marker;
-            let mut actual = dirty_detail();
-            let status = call(
-                values,
-                code,
-                null_drag,
-                if null_out {
-                    core::ptr::null_mut()
-                } else {
-                    &raw mut out
-                },
-                if null_detail {
-                    core::ptr::null_mut()
-                } else {
-                    &raw mut actual
-                },
-            );
-            let (want, bits, detail) = match expected {
-                Ok(value) => (0, value.bits(), detail(0)),
-                Err(detail) => (detail.code, marker.bits(), detail),
-            };
-            assert_eq!((status, out.bits()), (want, bits), "{function}: {values:?}");
-            if !null_detail {
-                assert_eq!(actual, detail, "{function}: {values:?}");
-                assert_eq!(
-                    actual.expected_value.to_bits(),
-                    detail.expected_value.to_bits()
-                );
-                assert_eq!(actual.found_value.to_bits(), detail.found_value.to_bits());
-            }
-            calls += 1;
-        }
+    let mut verify = |values: &[T], code, null_drag, null_out, expected| {
+        calls += verify_input(function, expected, |out, detail| {
+            let out = if null_out { core::ptr::null_mut() } else { out };
+            call(values, code, null_drag, out, detail)
+        });
     };
     for index in 0..values.len() {
         let saved = *values.get(index).unwrap();
         *values.get_mut(index).unwrap() = T::NAN;
-        let expected = core(values, code);
+        let expected = reference(values, code);
         match expected {
             Ok(value) => {
                 assert_eq!(names.get(index + offset), Some(&"sphericity"), "{function}");
@@ -300,7 +302,7 @@ fn check_inputs<T: Replay>(
                 *values.get_mut(index).unwrap() = saved;
                 assert_eq!(
                     value.bits(),
-                    core(values, code).unwrap().bits(),
+                    reference(values, code).unwrap().bits(),
                     "{function}"
                 );
                 *values.get_mut(index).unwrap() = T::NAN;
@@ -349,11 +351,17 @@ fn check_inputs<T: Replay>(
     );
     if names.first() == Some(&"drag") {
         verify(values, code, true, false, Err(pointer_fault("drag", 1)));
-        verify(values, code, false, false, Ok(core(values, code).unwrap()));
+        verify(
+            values,
+            code,
+            false,
+            false,
+            Ok(reference(values, code).unwrap()),
+        );
     }
     if names.first() == Some(&"law") {
         for invalid in [-1, 12] {
-            let e = core(values, invalid).unwrap_err();
+            let e = reference(values, invalid).unwrap_err();
             assert_eq!(c::error_code(&e, names), 257, "{function}");
             verify(
                 values,
