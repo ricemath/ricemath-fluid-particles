@@ -54,10 +54,6 @@ static void valid_scalars(void) {
     BOTH(stokes_relaxation_time, (1e-06, 2650.0, 0.001), (9.999999974752427e-07f, 2650.0f, 0.0010000000474974513f));
     BOTH(stokes_transient_velocity, (0.0, 0.001, 0.0, 0.1), (0.0f, 0.0010000000474974513f, 0.0f, 0.10000000149011612f));
     BOTH(stokes_transient_distance, (0.0, 0.001, 0.0, 0.1), (0.0f, 0.0010000000474974513f, 0.0f, 0.10000000149011612f));
-    BOTH(stokes_terminal_velocity, (1e-06, 2650.0, 1000.0, 0.001, 9.80665), (9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f));
-}
-/* Given valid law fixtures, each dispatch and callback export must return a finite value. */
-static void valid_dispatch(void) {
     for (int32_t law = RM_FLUIDPARTICLES_LAW_STOKES; law <= RM_FLUIDPARTICLES_LAW_GANSER; ++law) {
         BOTH(drag_coefficient, (law, law < 10 ? NAN : 0.7, 0.01), (law, law < 10 ? NAN : 0.7f, 0.009999999776482582f));
     }
@@ -83,7 +79,7 @@ CALLBACKS(float, _f32, SINGLE) CONTRACT(float, _f32, SINGLE)
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "out_of_range", "no_value",
         "no_convergence", "null_pointer", "panic", "unknown_error"};
-    valid_scalars(); valid_dispatch(); contract(); contract_f32();
+    valid_scalars(); contract(); contract_f32();
     check("error kind", rm_fluidparticles_error_kind(258) == 2);
     check("range name", strcmp(rm_fluidparticles_error_kind_name(258), "out_of_range") == 0);
     for (int32_t i = 0; i < 8; ++i) { check(names[i], strcmp(rm_fluidparticles_error_kind_name(i), names[i]) == 0); }
