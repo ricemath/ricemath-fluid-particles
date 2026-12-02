@@ -13,7 +13,7 @@ NAMES = ["francis", "haberman_sayre", "munroe", "di_felice"]
 GRID = [0, 1e-8, *np.linspace(0.01, 0.9, 10), 1 - 2**-20]
 
 
-def oracle(name, re, wall):
+def oracle(name: str, re: object, wall: object) -> object:
     """Route O: decimal coefficients and textbook forms at 60 digits."""
     c = mp.mpf
     if name == "francis":
@@ -28,7 +28,8 @@ def oracle(name, re, wall):
     return ((1 - wall) / (1 - c("0.33") * wall))**exponent
 
 
-def mirror(name, re, wall, dtype, *, direct=False):
+def mirror(name: str, re: np.floating, wall: np.floating, dtype: type,
+           *, direct: bool = False) -> np.floating:
     """Typed Horner mirror for bounds; float64 direct polynomial for route X."""
     c = dtype
     one = c(1)
@@ -49,7 +50,7 @@ def mirror(name, re, wall, dtype, *, direct=False):
     return np.power((one - wall) / (one - c("0.33") * wall), exponent)
 
 
-def generate(date, *, single):
+def generate(date: str, *, single: bool) -> None:
     """Write generated values and bounds for inputs rounded to the target type."""
     dtype = np.float32 if single else np.float64
     epsilon = mp.mpf(float(np.finfo(dtype).eps))
@@ -64,8 +65,8 @@ def generate(date, *, single):
                  for wall in GRID]
         if name == "di_felice":
             cases += [(re, 0.3) for re in (0.1, 10, 100, 1e3, 1e4)]
-        for re, wall in cases:
-            re, wall = float(dtype(re)), float(dtype(wall))
+        for raw_re, raw_wall in cases:
+            re, wall = float(dtype(raw_re)), float(dtype(raw_wall))
             expected = oracle(name, mp.mpf(re), mp.mpf(wall))
             actual = mirror(name, dtype(re), dtype(wall), dtype)
             units = abs(mp.mpf(float(actual)) - expected) / (epsilon * abs(expected))

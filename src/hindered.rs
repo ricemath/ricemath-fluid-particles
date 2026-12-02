@@ -263,7 +263,6 @@ fn check_wall_ratio<T: Float>(wall_ratio: T) -> Result<(), Error> {
 /// Multiply unbounded terminal speed by this dimensionless factor to estimate
 /// sphere settling speed in a tube. `wall_ratio` is particle / tube diameter,
 /// finite in `[0, 1)`, with both diameters in matching units. Zero gives exactly 1.
-/// This is an empirical wall correction, not a suspension voidage correction.
 ///
 /// # Errors
 ///
@@ -315,12 +314,9 @@ pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     let w = wall_ratio;
-    let numerator =
-        (((((T::from_f64(0.72603) * w - T::from_f64(1.7068)) * w * w) + T::from_f64(2.0865)) * w)
-            * w
-            - T::from_f64(2.105))
-            * w
-            + T::ONE;
+    let high = (T::from_f64(0.72603) * w - T::from_f64(1.7068)) * w * w;
+    let middle = (high + T::from_f64(2.0865)) * w * w;
+    let numerator = (middle - T::from_f64(2.105)) * w + T::ONE;
     value(numerator / (T::ONE - T::from_f64(0.75857) * w * w * w * w * w))
 }
 
@@ -330,7 +326,7 @@ pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 ///
 /// Multiply unbounded terminal speed by this dimensionless sphere-in-tube factor.
 /// `wall_ratio` is particle / tube diameter, finite in `[0, 1)`; use matching units.
-/// Zero gives exactly 1. This empirical correction omits Reynolds-number dependence.
+/// Zero gives exactly 1.
 ///
 /// # Errors
 ///
