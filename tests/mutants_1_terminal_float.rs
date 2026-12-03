@@ -101,12 +101,18 @@ fn terminal_range_check_accepts_exact_force_balance() {
 #[test]
 fn terminal_exact_midpoint_keeps_upper_endpoint() -> Result<(), Error> {
     let calls = Cell::new(0);
+    let last_two = Cell::new((0_u64, 0_u64));
     let root = terminal_reynolds_number(9.0_f64, 1.0, |re| {
         calls.set(calls.get() + 1);
+        last_two.set((last_two.get().1, re.to_bits()));
         // Monotone force balance, with Cd >= 24/Re and exact root 3/8.
         Ok(Float::max(24.0 / re, 256.0 / 3.0))
     })?;
     assert_eq!(root.to_bits(), 0.375_f64.to_bits());
+    assert_eq!(
+        last_two.get(),
+        (0.375_f64.to_bits() - 1, 0.375_f64.to_bits())
+    );
     assert_eq!(calls.get(), 56);
     Ok(())
 }
