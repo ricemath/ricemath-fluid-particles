@@ -3,7 +3,8 @@
 use core::cell::Cell;
 use ricemath_fluid_particles::{
     Error, Float, kozeny_carman_pressure_gradient, kta_pressure_gradient,
-    packed_bed_reynolds_number, stokes_drag_coefficient, terminal_reynolds_number,
+    packed_bed_reynolds_number, stokes_drag_coefficient, stokes_transient_distance,
+    terminal_reynolds_number,
 };
 
 #[test]
@@ -29,7 +30,7 @@ fn natural_logarithm_has_nonzero_values_and_domain_behavior() {
 
 #[test]
 fn packed_bed_upper_limits_are_inclusive() {
-    // d = mu = rho = 1 gives Re\x27 = velocity / (1 - voidage).
+    // d = mu = rho = 1 gives packed-bed Re = velocity / (1 - voidage).
     let voidage = 0.375_f64;
     let velocity = 62_500.0;
     assert_eq!(
@@ -102,10 +103,20 @@ fn terminal_exact_midpoint_keeps_upper_endpoint() -> Result<(), Error> {
 fn terminal_equal_residuals_choose_upper_neighbor() -> Result<(), Error> {
     // Above Re = 3/8 the law has Cd = 64, so the root is sqrt(3)/4.
     // Its adjacent floats have equal force residuals; choose the upper one.
-    let expected = 3.0_f64.sqrt() / 4.0;
+    let lower = 3.0_f64.sqrt() / 4.0;
+    let expected = f64::from_bits(lower.to_bits() + 1);
     let root = terminal_reynolds_number(9.0_f64, 1.0, |re| {
         Ok(Float::max(24.0 / re, 64.0))
     })?;
     assert_eq!(root.to_bits(), expected.to_bits());
+    Ok(())
+}
+
+#[test]
+fn transient_half_relaxation_time_preserves_uniform_motion() -> Result<(), Error> {
+    // Given equal initial and terminal speeds, displacement is exactly speed * time.
+    // At time/tau = 1/2 this also fixes the branch used at the series boundary.
+    let distance = stokes_transient_distance(0.5_f64, 1.0, 7.0, 7.0)?;
+    assert_eq!(distance.to_bits(), 3.5_f64.to_bits());
     Ok(())
 }
