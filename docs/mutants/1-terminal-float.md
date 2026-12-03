@@ -45,3 +45,10 @@ time to source copies under `target/` and compiled directly with rustc against t
 libm artifact and this integration test: 20 were caught and only the documented counter
 mutation survived. The fallback range test observes both the initially rounded Stokes
 bound and the retry at the exact-law limit for `Ar = 11`.
+
+Cargo-mutants 27.1.0 also confirmed the exact 21 reported mutations: 20 caught,
+one missed (the equivalent counter mutation above), zero timeouts and zero unviable.
+Passing `--cargo-arg=--test=mutants_1_terminal_float` focuses both compilation and
+execution on the regression suite. The full project gate passed with `GATE GREEN`,
+using `TMPDIR` and `XDG_CACHE_HOME` under `target/` to avoid a full temporary
+filesystem and a read-only default analysis cache.
