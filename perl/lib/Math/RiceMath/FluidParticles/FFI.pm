@@ -44,7 +44,7 @@ sub _ffi {
 # Calls the C function $cname with $type ('double' or 'float') arguments; returns the result.
 sub call {
     my ( $cname, $type, @arg ) = @_;
-    my $fn = $function{$cname} //= _ffi()->function( $cname => [ ($type) x @arg, "${type}*", 'detail_t' ] => 'int32' );
+    my $fn = $function{$cname} //= _ffi()->function( $cname => [ ($type) x @arg, "${type}*", 'detail_t' ] => 'sint32' );
     my $detail = Math::RiceMath::FluidParticles::Detail->new;
     my $out    = 0;
     my $status = $fn->call( @arg, \$out, $detail );
@@ -57,7 +57,7 @@ package Math::RiceMath::FluidParticles::Detail;
 use FFI::Platypus::Record;
 
 record_layout_1(
-    int32       => 'code',
+    sint32      => 'code',
     uint32      => 'set',
     uint64      => 'expected',
     uint64      => 'found',
