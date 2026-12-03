@@ -130,3 +130,12 @@ fn transient_half_relaxation_time_preserves_uniform_motion() -> Result<(), Error
     assert_eq!(distance.to_bits(), 3.5_f64.to_bits());
     Ok(())
 }
+
+#[test]
+fn terminal_smaller_lower_residual_selects_lower_neighbor() -> Result<(), Error> {
+    // Cd = 112 gives the positive algebraic root sqrt(3/28).
+    let expected = (3.0_f64 / 28.0).sqrt();
+    let root = terminal_reynolds_number(9.0_f64, 1.0, |re| Ok(Float::max(24.0 / re, 112.0)))?;
+    assert_eq!(root.to_bits(), expected.to_bits());
+    Ok(())
+}
