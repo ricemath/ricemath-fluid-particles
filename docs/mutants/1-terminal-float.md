@@ -52,3 +52,8 @@ Passing `--cargo-arg=--test=mutants_1_terminal_float` focuses both compilation a
 execution on the regression suite. The full project gate passed with `GATE GREEN`,
 using `TMPDIR` and `XDG_CACHE_HOME` under `target/` to avoid a full temporary
 filesystem and a read-only default analysis cache.
+
+The unrestricted 326-mutant sweep was interrupted by temporary-filesystem exhaustion;
+its KTA multiplication-to-division timeout was caught by an isolated full-suite recheck.
+Continuation runs did not finish within the session budget, so the confirmed counts in
+this report concern the exact 21 mutations named by the task, not a completed broad sweep.
