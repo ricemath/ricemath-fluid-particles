@@ -141,7 +141,7 @@ else
 fi
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python; fi
+if have ruff; then ruff check --config tools/lint/ruff-python.toml python && ruff format --config tools/lint/ruff-python.toml --check python; fi
 step "Python: package tests under pytest (ctypes over the C library)"
 if python3 -c 'import pytest' 2>/dev/null; then
   mkdir -p target/python
