@@ -83,16 +83,6 @@ C<target/release/libricemath_fluid_particles_capi.so> under the repository root)
 C function on first use and throws C<Math::RiceMath::FluidParticles::Error::LibraryNotFound>
 when no library exists.
 
-=head2 call
-
-Calls a C function with its own detail record and throws the error class of a non-zero status.
-
-=head2 find_library
-
-Returns the path of the library or throws C<LibraryNotFound>.
-
-=head2 library_candidates
-
-Returns the two places that C<find_library> looks at.
+The subs C<call>, C<find_library> and C<library_candidates> are internal.
 
 =cut

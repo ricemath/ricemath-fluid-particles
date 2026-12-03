@@ -76,29 +76,11 @@ sub _text {
     return $text;
 }
 
-package Math::RiceMath::FluidParticles::Error::InvalidInput;
-use parent -norequire, 'Math::RiceMath::FluidParticles::Error';
-
-package Math::RiceMath::FluidParticles::Error::OutOfRange;
-use parent -norequire, 'Math::RiceMath::FluidParticles::Error';
-
-package Math::RiceMath::FluidParticles::Error::NoValue;
-use parent -norequire, 'Math::RiceMath::FluidParticles::Error';
-
-package Math::RiceMath::FluidParticles::Error::NoConvergence;
-use parent -norequire, 'Math::RiceMath::FluidParticles::Error';
-
-package Math::RiceMath::FluidParticles::Error::NullPointer;
-use parent -norequire, 'Math::RiceMath::FluidParticles::Error';
-
-package Math::RiceMath::FluidParticles::Error::Panic;
-use parent -norequire, 'Math::RiceMath::FluidParticles::Error';
-
-package Math::RiceMath::FluidParticles::Error::UnknownError;
-use parent -norequire, 'Math::RiceMath::FluidParticles::Error';
-
-package Math::RiceMath::FluidParticles::Error::LibraryNotFound;
-use parent -norequire, 'Math::RiceMath::FluidParticles::Error';
+for my $class (qw(InvalidInput OutOfRange NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound)) {
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the classes are made from one list
+    no strict 'refs';
+    @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__);
+}
 
 1;
 
@@ -124,18 +106,10 @@ the text of the reason and the zero-based C argument position (-1 if none).
 
 The number fields that the C detail marks in its set mask; the other fields are undef.
 
-=head2 throw
+=head2 throw, message
 
-Class method: dies with a new object made from the given key and value pairs.
-
-=head2 message
-
-The text that the object gives as a string.
-
-=head1 CLASSES
-
-C<InvalidInput>, C<OutOfRange>, C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic> and
-C<UnknownError>, each below C<Math::RiceMath::FluidParticles::Error::>, one for each C kind;
-and C<LibraryNotFound>, which the loader throws when the C library is missing.
+C<throw> dies with a new object; C<message> is the string form. The subclasses (below
+C<Math::RiceMath::FluidParticles::Error::>) are C<InvalidInput>, C<OutOfRange>, C<NoValue>,
+C<NoConvergence>, C<NullPointer>, C<Panic>, C<UnknownError> and C<LibraryNotFound>.
 
 =cut
