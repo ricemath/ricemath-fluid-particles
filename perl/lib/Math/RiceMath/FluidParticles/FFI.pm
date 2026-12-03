@@ -18,7 +18,7 @@ sub find_library {
     my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
     my $lib  = File::Spec->catfile( $root, 'target', 'release',
         "libricemath_fluid_particles_capi.$ext" );
-    my $env = $ENV{RICEMATH_FLUID_PARTICLES_LIB};
+    my $env       = $ENV{RICEMATH_FLUID_PARTICLES_LIB};
     my @candidate = ( ( defined $env && length $env ? $env : () ), $lib );
     for my $path (@candidate) {
         return $path if -f $path;
