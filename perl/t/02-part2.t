@@ -32,7 +32,9 @@ read_results();
 
 sub read_results {
     open my $fh, '<', $results or croak "$results: $!";
-    while ( my $line = <$fh> ) {
+    my @lines = <$fh>;
+    close $fh or croak "$results: $!";
+    for my $line (@lines) {
         chomp $line;
         my ( $tag, $prec, $name, undef, $enc, $status, $result, $field ) = split /\t/xms, $line;
         next if !defined $tag || $tag ne 'R';
@@ -45,7 +47,6 @@ sub read_results {
         if   ( $status == 0 ) { push @{ $good{$prec}{$name} }, $row }
         else                  { push @{ $bad{$prec}{$name} },  $row }
     }
-    close $fh or croak "$results: $!";
     return;
 }
 
