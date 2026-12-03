@@ -3,3 +3,4 @@ I will preserve production code and generated fixtures, and document equivalent 
 I will run focused tests, mutation checks when available, and the project gate before finishing.
 The CodeGraph index has no symbols; direct file reads supply the missing source. Cargo-mutants 27.1.0 is available and the baseline run has started (326 mutants).
 Added the first focused tests: signed-zero tie bits, ordered f32 min/max, logarithm domain behavior, exact packed-bed upper limits, and solver evaluation counts. Focused compilation is running.
+The first five regression tests pass in less than 0.01 seconds. Exact solver roots expose evaluation-count changes; the halving counter appears unreachable because floating-point underflow occurs before 2200 halvings.

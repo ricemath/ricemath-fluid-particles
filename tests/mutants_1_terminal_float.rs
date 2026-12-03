@@ -78,3 +78,34 @@ fn terminal_accepts_root_exactly_at_law_limit() {
     assert_eq!(root, Ok(0.5));
     assert_eq!(calls.get(), 56);
 }
+
+#[test]
+fn terminal_range_check_accepts_exact_force_balance() {
+    // Target = 24, and Cd Re^2 = 96 / 4 = 24 at the limit.
+    assert_eq!(terminal_reynolds_number(18.0_f64, 0.5, |_| Ok(96.0)), Ok(0.5));
+}
+
+#[test]
+fn terminal_exact_midpoint_keeps_upper_endpoint() -> Result<(), Error> {
+    let calls = Cell::new(0);
+    let root = terminal_reynolds_number(9.0_f64, 1.0, |re| {
+        calls.set(calls.get() + 1);
+        // Monotone force balance, with Cd >= 24/Re and exact root 3/8.
+        Ok(Float::max(24.0 / re, 256.0 / 3.0))
+    })?;
+    assert_eq!(root.to_bits(), 0.375_f64.to_bits());
+    assert_eq!(calls.get(), 56);
+    Ok(())
+}
+
+#[test]
+fn terminal_equal_residuals_choose_upper_neighbor() -> Result<(), Error> {
+    // Above Re = 3/8 the law has Cd = 64, so the root is sqrt(3)/4.
+    // Its adjacent floats have equal force residuals; choose the upper one.
+    let expected = 3.0_f64.sqrt() / 4.0;
+    let root = terminal_reynolds_number(9.0_f64, 1.0, |re| {
+        Ok(Float::max(24.0 / re, 64.0))
+    })?;
+    assert_eq!(root.to_bits(), expected.to_bits());
+    Ok(())
+}
