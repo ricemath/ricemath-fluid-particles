@@ -8,3 +8,4 @@ Nine focused tests now pass, including transient series-boundary bits and solver
 Restarted the full requested mutation command with all nine tests present and debug information disabled to reduce rebuild cost. Clippy passes for the new tests; the full gate is now running independently.
 The focused mutation scan covers float operations and packed-bed/transient boundaries. Terminal source locations have moved since the supplied report, so I am matching its operators at their current locations rather than trusting old line numbers.
 Added the lower-residual root case and recorded final closure arguments at an exact midpoint. These distinguish residual operator changes and equality-branch changes even when returned root bits agree. Restarted mutation checks against the final ten tests.
+The equivalent-mutant table and regression mapping are written. The first focused mutation subset has caught six mutants without misses; full-suite build work is still running.
