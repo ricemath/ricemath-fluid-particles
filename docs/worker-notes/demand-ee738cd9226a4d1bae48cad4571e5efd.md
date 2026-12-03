@@ -1,3 +1,0 @@
-- Review failure: `perl -c` of FFI.pm died where FFI::Platypus is not installed. Fix: load Platypus and the record layout lazily on first call (perl/lib/Math/RiceMath/FluidParticles/FFI.pm).
-- The C header exports only 14 of the 27 row functions (the rest are not in capi/); the Perl table binds exactly those. Files outside perl/ may not change, so the others stay open.
-- I could not run perl or the gate in this session (approval needed); change not run.
