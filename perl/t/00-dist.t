@@ -1,6 +1,8 @@
+#!/usr/bin/perl
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use Test2::V0;
 use File::Find ();
 use FindBin ();
@@ -21,17 +23,22 @@ File::Find::find(
     $root
 );
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or die "MANIFEST: $!";
-my %listed = map { s/\s+\z//xms; $_ => 1 } grep { /\S/xms } <$fh>;
-close $fh or die "MANIFEST: $!";
+sub read_lines {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "$path: $!";
+    chomp @lines;
+    return @lines;
+}
+
+my %listed = map { $_ => 1 } grep {/\S/xms} read_lines( File::Spec->catfile( $root, 'MANIFEST' ) );
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file is in MANIFEST' );
 is( [ grep { !$on_disk{$_} } sort keys %listed ],  [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $cfh, '<', $cargo or die "Cargo.toml: $!";
-my ($version) = map { /^version\s*=\s*"([^"]+)"/xms ? $1 : () } <$cfh>;
-close $cfh or die "Cargo.toml: $!";
+my ($version) = map { /^version\s*=\s*"([^"]+)"/xms ? $1 : () } read_lines($cargo);
 
 require Math::RiceMath::FluidParticles;
 is( $Math::RiceMath::FluidParticles::VERSION, $version, 'VERSION equals Cargo.toml' );
