@@ -10,3 +10,4 @@ Gate stopped in Go staticcheck because its default cache is read-only. Re-run un
 Gate rerun with writable cache cleared staticcheck and golangci-lint (0 issues); running Go race tests and subsequent Perl gate checks.
 Go race tests and benchmarks passed; gate is compiling cross-platform targets with the fresh writable cache. Waiting for completion, no source edits since focused replay passed.
 Perltidy initially needed the gate PERL5LIB environment; reran with that environment and applied format-only output to 10-replay.t. Final gate rerun underway.
+Completed: full gate exited 0 with final line GATE GREEN using writable XDG_CACHE_HOME. All 604 Perl tests pass, including 4322 replay rows with equal bits; focused replay elapsed 0.488 s. Only replay helper, replay test formatting, and required notes changed.
