@@ -90,11 +90,6 @@ __END__
 
 Math::RiceMath::FluidParticles::Error - error classes of Math::RiceMath::FluidParticles
 
-=head1 DESCRIPTION
-
-A function that gets a non-zero status from the C library throws an object of the class of
-the kind of the status. All classes inherit from this class and stringify to the message.
-
 =head1 METHODS
 
 =head2 status, kind, kind_name, field, reason, position
