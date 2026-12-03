@@ -5,7 +5,6 @@ use warnings;
 
 use File::Basename ();
 use File::Spec     ();
-use FFI::Platypus 2.00;
 use Math::RiceMath::FluidParticles::Error ();
 
 our $VERSION = '0.1.0';
@@ -32,7 +31,11 @@ sub find_library {
 
 sub _ffi {
     return $ffi if $ffi;
-    my $new = FFI::Platypus->new( api => 2, lib => [ find_library() ] );
+    my $lib = find_library();
+    require FFI::Platypus;
+    FFI::Platypus->VERSION('2.00');
+    Math::RiceMath::FluidParticles::Detail::layout();
+    my $new = FFI::Platypus->new( api => 2, lib => [$lib] );
     $new->type( 'record(Math::RiceMath::FluidParticles::Detail)*' => 'detail_t' );
     return $ffi = $new;
 }
@@ -51,19 +54,25 @@ sub call {
 ## no critic (Modules::ProhibitMultiplePackages) -- keep the internal ABI record with its loader
 package Math::RiceMath::FluidParticles::Detail;
 
-use FFI::Platypus::Record;
+my $laid_out;
 
-record_layout_1(
-    sint32        => 'code',
-    uint32        => 'set',
-    uint64        => 'expected',
-    uint64        => 'found',
-    uint64        => 'index',
-    double        => 'expected_value',
-    double        => 'found_value',
-    'string(32)'  => 'field',
-    'string(128)' => 'reason',
-);
+# The record is declared on first use, so that this file compiles without FFI::Platypus.
+sub layout {
+    return if $laid_out++;
+    require FFI::Platypus::Record;
+    FFI::Platypus::Record::record_layout_1(
+        sint32        => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        double        => 'expected_value',
+        double        => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason',
+    );
+    return;
+}
 
 1;
 
