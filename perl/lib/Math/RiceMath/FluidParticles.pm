@@ -195,6 +195,76 @@ C<(ar)>: the Chitester correlation of the Reynolds number at minimum fluidizatio
 
 C<(ar)>: the Grace correlation of the Reynolds number at minimum fluidization.
 
+=head2 richardson_zaki_exponent, richardson_zaki_exponent_f32
+garside_al_dibouni_exponent, garside_al_dibouni_exponent_f32
+rowe_exponent, rowe_exponent_f32
+hindered_settling_velocity, hindered_settling_velocity_f32
+expanded_bed_voidage, expanded_bed_voidage_f32
+francis_wall_factor, francis_wall_factor_f32
+haberman_sayre_wall_factor, haberman_sayre_wall_factor_f32
+munroe_wall_factor, munroe_wall_factor_f32
+di_felice_wall_factor, di_felice_wall_factor_f32
+
+Hindered settling: C<(re, wall_ratio)>, C<(re)>, C<(re)>, C<(v_terminal, voidage, n)>,
+C<(velocity, v_terminal, n)>, then the wall factors C<(wall_ratio)> and, for Di Felice,
+C<(re, wall_ratio)>.
+
+=head2 particle_reynolds_number, particle_reynolds_number_f32
+packed_bed_reynolds_number, packed_bed_reynolds_number_f32
+archimedes_number, archimedes_number_f32
+dimensionless_diameter, dimensionless_diameter_f32
+dimensionless_velocity, dimensionless_velocity_f32
+stokes_number, stokes_number_f32
+ferguson_church_dimensionless_velocity, ferguson_church_dimensionless_velocity_f32
+
+Dimensionless numbers. The arguments are the names of the Rust functions, in the same order,
+for example C<particle_reynolds_number(velocity, diameter, rho_fluid, mu)>.
+
+=head2 ergun_pressure_gradient, ergun_pressure_gradient_f32
+kta_pressure_gradient, kta_pressure_gradient_f32
+kozeny_carman_pressure_gradient, kozeny_carman_pressure_gradient_f32
+ergun_superficial_velocity, ergun_superficial_velocity_f32
+
+Packed bed: C<(diameter, voidage, velocity, rho_fluid, mu)>; the last one takes C<gradient> in
+the place of C<velocity>.
+
+=head2 stokes_terminal_velocity, stokes_terminal_velocity_f32
+
+C<(diameter, rho_particle, rho_fluid, mu, g)>: the terminal velocity in the Stokes regime.
+
+=head2 terminal_reynolds_number, terminal_reynolds_number_f32
+terminal_velocity, terminal_velocity_f32
+
+C<terminal_reynolds_number(ar, re_max, drag)> and
+C<terminal_velocity(diameter, rho_particle, rho_fluid, mu, g, re_max, drag)>. The last argument
+is a code ref that takes the Reynolds number and returns the drag coefficient. A C<die> in it
+is caught, the library gets NaN, and the same exception is thrown again after the C call.
+
+=head2 hadamard_rybczynski_factor, hadamard_rybczynski_factor_f32
+hadamard_rybczynski_drag_coefficient, hadamard_rybczynski_drag_coefficient_f32
+hadamard_rybczynski_terminal_velocity, hadamard_rybczynski_terminal_velocity_f32
+haider_levenspiel_shape_drag_coefficient, haider_levenspiel_shape_drag_coefficient_f32
+ganser_drag_coefficient, ganser_drag_coefficient_f32
+holzer_sommerfeld_drag_coefficient, holzer_sommerfeld_drag_coefficient_f32
+tran_cong_drag_coefficient, tran_cong_drag_coefficient_f32
+
+Drag of drops and of shaped particles; the arguments are the names of the Rust functions.
+
+=head2 drag_coefficient, drag_coefficient_f32
+settling_velocity, settling_velocity_f32
+
+C<drag_coefficient(law, re)> and
+C<settling_velocity(law, diameter, rho_particle, rho_fluid, mu, g)>. The C<law> is a name
+(C<stokes>, C<oseen>, C<schiller_naumann>, C<clift_gauvin>, C<haider_levenspiel>, C<morrison>,
+C<cheng>, C<khan_richardson>, C<swamee_ojha>, C<rouse>, C<haider_levenspiel_shape>, C<ganser>),
+a code, or C<[name, sphericity]> for the two shape laws.
+
+=head2 stokes_relaxation_time, stokes_relaxation_time_f32
+stokes_transient_velocity, stokes_transient_velocity_f32
+stokes_transient_distance, stokes_transient_distance_f32
+
+C<(diameter, rho_particle, mu)>, C<(time, tau, v0, v_terminal)> and C<(time, tau, v0, v_terminal)>.
+
 =head1 ERRORS
 
 A non-zero C status throws an object of a class below
