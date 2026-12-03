@@ -5,7 +5,7 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Find ();
-use FindBin ();
+use FindBin    ();
 use File::Spec ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
@@ -35,7 +35,7 @@ sub read_lines {
 my %listed = map { $_ => 1 } grep {/\S/xms} read_lines( File::Spec->catfile( $root, 'MANIFEST' ) );
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file is in MANIFEST' );
-is( [ grep { !$on_disk{$_} } sort keys %listed ],  [], 'every MANIFEST line exists' );
+is( [ grep { !$on_disk{$_} } sort keys %listed ], [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
 my ($version) = map { /^version\s*=\s*"([^"]+)"/xms ? $1 : () } read_lines($cargo);
