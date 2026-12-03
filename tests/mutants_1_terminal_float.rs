@@ -145,3 +145,22 @@ fn terminal_smaller_lower_residual_selects_lower_neighbor() -> Result<(), Error>
     assert_eq!(root.to_bits(), expected.to_bits());
     Ok(())
 }
+
+#[test]
+fn terminal_fallback_accepts_exact_force_balance_at_limit() -> Result<(), Error> {
+    // Stokes' exact root is Ar/18. At Ar = 11, the initial bound rounds
+    // one float below 11/18, so the range check must retry at the law limit.
+    let limit = 11.0_f64 / 18.0;
+    let calls = Cell::new(0);
+    let root = terminal_reynolds_number(11.0_f64, limit, |re| {
+        let call = calls.replace(calls.get() + 1);
+        if call == 0 {
+            assert_eq!(re.to_bits() + 1, limit.to_bits());
+        } else if call == 1 {
+            assert_eq!(re.to_bits(), limit.to_bits());
+        }
+        stokes_drag_coefficient(re)
+    })?;
+    assert_eq!(root.to_bits(), limit.to_bits());
+    Ok(())
+}
