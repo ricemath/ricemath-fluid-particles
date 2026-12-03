@@ -6,3 +6,4 @@ Reproduced all four retained perlcritic findings; applied lint fixes in Replay.p
 Focused prove found 244 terminal replay failures despite clean lint: helper prepends a law to callback APIs. Fix argument mapping and hex portability warnings, then repeat prove; gate is running.
 Focused replay now passes all 4322 rows (2162 f64, 2160 f32), zero differences, 0.488 s elapsed. Perlcritic/perltidy pass; unset results variable fails with its name. Full gate proceeding through Rust checks.
 Full gate passed Rust std/no_std tests, C smoke, wasm replay, and 193 Python tests; now checking Go before Perl steps. No gate or binding implementation edits needed.
+Gate stopped in Go staticcheck because its default cache is read-only. Re-run unchanged gate with XDG_CACHE_HOME pointing to target/gate-cache.
