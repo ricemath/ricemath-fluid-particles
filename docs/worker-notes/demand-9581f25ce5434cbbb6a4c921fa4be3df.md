@@ -5,3 +5,4 @@ The CodeGraph index has no symbols; direct file reads supply the missing source.
 Added the first focused tests: signed-zero tie bits, ordered f32 min/max, logarithm domain behavior, exact packed-bed upper limits, and solver evaluation counts. Focused compilation is running.
 The first five regression tests pass in less than 0.01 seconds. Exact solver roots expose evaluation-count changes; the halving counter appears unreachable because floating-point underflow occurs before 2200 halvings.
 Nine focused tests now pass, including transient series-boundary bits and solver midpoint/residual ties. The full mutation scan is slow; I will restart it with the completed tests and use targeted checks to establish the listed mutants independently.
+Restarted the full requested mutation command with all nine tests present and debug information disabled to reduce rebuild cost. Clippy passes for the new tests; the full gate is now running independently.
