@@ -1,0 +1,80 @@
+//! Regression tests for float bits, packed-bed endpoints, and terminal solver decisions.
+
+use core::cell::Cell;
+use ricemath_fluid_particles::{
+    Error, Float, kozeny_carman_pressure_gradient, kta_pressure_gradient,
+    packed_bed_reynolds_number, stokes_drag_coefficient, terminal_reynolds_number,
+};
+
+#[test]
+fn float_order_and_equal_zero_bits() {
+    assert_eq!(Float::min(1.0_f32, 2.0).to_bits(), 1.0_f32.to_bits());
+    assert_eq!(Float::max(2.0_f32, 1.0).to_bits(), 2.0_f32.to_bits());
+    for (left, right) in [(0.0_f32, -0.0_f32), (-0.0, 0.0)] {
+        assert_eq!(Float::min(left, right).to_bits(), right.to_bits());
+        assert_eq!(Float::max(left, right).to_bits(), right.to_bits());
+    }
+    for (left, right) in [(0.0_f64, -0.0_f64), (-0.0, 0.0)] {
+        assert_eq!(Float::min(left, right).to_bits(), right.to_bits());
+        assert_eq!(Float::max(left, right).to_bits(), right.to_bits());
+    }
+}
+
+#[test]
+fn natural_logarithm_has_nonzero_values_and_domain_behavior() {
+    assert_eq!(Float::ln(2.0_f64).to_bits(), core::f64::consts::LN_2.to_bits());
+    assert_eq!(Float::ln(0.0_f64).to_bits(), f64::NEG_INFINITY.to_bits());
+    assert!(Float::ln(-1.0_f64).is_nan());
+}
+
+#[test]
+fn packed_bed_upper_limits_are_inclusive() {
+    // d = mu = rho = 1 gives Re\x27 = velocity / (1 - voidage).
+    let voidage = 0.375_f64;
+    let velocity = 62_500.0;
+    assert_eq!(
+        packed_bed_reynolds_number(velocity, 1.0, 1.0, 1.0, voidage),
+        Ok(100_000.0)
+    );
+    assert!(kta_pressure_gradient(1.0, voidage, velocity, 1.0, 1.0).is_ok());
+    assert!(matches!(
+        kta_pressure_gradient(1.0, voidage, velocity + 1.0, 1.0, 1.0),
+        Err(Error::OutOfRange { name: "velocity", .. })
+    ));
+    assert_eq!(
+        packed_bed_reynolds_number(5.0_f64, 1.0, 1.0, 1.0, 0.5),
+        Ok(10.0)
+    );
+    assert!(kozeny_carman_pressure_gradient(1.0_f64, 0.5, 5.0, 1.0, 1.0).is_ok());
+    assert!(matches!(
+        kozeny_carman_pressure_gradient(1.0_f64, 0.5, 5.0 + f64::EPSILON * 4.0, 1.0, 1.0),
+        Err(Error::OutOfRange { name: "velocity", .. })
+    ));
+}
+
+#[test]
+fn terminal_starts_at_exact_stokes_bound() -> Result<(), Error> {
+    let calls = Cell::new(0);
+    let result = terminal_reynolds_number(9.0_f64, 1.0, |re| {
+        if calls.replace(calls.get() + 1) == 0 {
+            assert_eq!(re.to_bits(), 0.5_f64.to_bits());
+        }
+        stokes_drag_coefficient(re)
+    })?;
+    assert_eq!(result.to_bits(), 0.5_f64.to_bits());
+    // One upper, one lower, 52 midpoint evaluations, then both endpoint residuals.
+    assert_eq!(calls.get(), 56);
+    Ok(())
+}
+
+#[test]
+fn terminal_accepts_root_exactly_at_law_limit() {
+    // Cd = 48 gives the exact positive root Re = 1/2 for Ar = 9.
+    let calls = Cell::new(0);
+    let root = terminal_reynolds_number(9.0_f64, 0.5, |_| {
+        calls.set(calls.get() + 1);
+        Ok(48.0)
+    });
+    assert_eq!(root, Ok(0.5));
+    assert_eq!(calls.get(), 56);
+}
