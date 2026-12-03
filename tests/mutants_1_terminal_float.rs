@@ -23,7 +23,10 @@ fn float_order_and_equal_zero_bits() {
 
 #[test]
 fn natural_logarithm_has_nonzero_values_and_domain_behavior() {
-    assert_eq!(Float::ln(2.0_f64).to_bits(), core::f64::consts::LN_2.to_bits());
+    assert_eq!(
+        Float::ln(2.0_f64).to_bits(),
+        core::f64::consts::LN_2.to_bits()
+    );
     assert_eq!(Float::ln(0.0_f64).to_bits(), f64::NEG_INFINITY.to_bits());
     assert!(Float::ln(-1.0_f64).is_nan());
 }
@@ -40,7 +43,10 @@ fn packed_bed_upper_limits_are_inclusive() {
     assert!(kta_pressure_gradient(1.0, voidage, velocity, 1.0, 1.0).is_ok());
     assert!(matches!(
         kta_pressure_gradient(1.0, voidage, velocity + 1.0, 1.0, 1.0),
-        Err(Error::OutOfRange { name: "velocity", .. })
+        Err(Error::OutOfRange {
+            name: "velocity",
+            ..
+        })
     ));
     assert_eq!(
         packed_bed_reynolds_number(5.0_f64, 1.0, 1.0, 1.0, 0.5),
@@ -49,7 +55,10 @@ fn packed_bed_upper_limits_are_inclusive() {
     assert!(kozeny_carman_pressure_gradient(1.0_f64, 0.5, 5.0, 1.0, 1.0).is_ok());
     assert!(matches!(
         kozeny_carman_pressure_gradient(1.0_f64, 0.5, 5.0 + f64::EPSILON * 4.0, 1.0, 1.0),
-        Err(Error::OutOfRange { name: "velocity", .. })
+        Err(Error::OutOfRange {
+            name: "velocity",
+            ..
+        })
     ));
 }
 
@@ -83,7 +92,10 @@ fn terminal_accepts_root_exactly_at_law_limit() {
 #[test]
 fn terminal_range_check_accepts_exact_force_balance() {
     // Target = 24, and Cd Re^2 = 96 / 4 = 24 at the limit.
-    assert_eq!(terminal_reynolds_number(18.0_f64, 0.5, |_| Ok(96.0)), Ok(0.5));
+    assert_eq!(
+        terminal_reynolds_number(18.0_f64, 0.5, |_| Ok(96.0)),
+        Ok(0.5)
+    );
 }
 
 #[test]
@@ -105,9 +117,7 @@ fn terminal_equal_residuals_choose_upper_neighbor() -> Result<(), Error> {
     // Its adjacent floats have equal force residuals; choose the upper one.
     let lower = 3.0_f64.sqrt() / 4.0;
     let expected = f64::from_bits(lower.to_bits() + 1);
-    let root = terminal_reynolds_number(9.0_f64, 1.0, |re| {
-        Ok(Float::max(24.0 / re, 64.0))
-    })?;
+    let root = terminal_reynolds_number(9.0_f64, 1.0, |re| Ok(Float::max(24.0 / re, 64.0)))?;
     assert_eq!(root.to_bits(), expected.to_bits());
     Ok(())
 }
