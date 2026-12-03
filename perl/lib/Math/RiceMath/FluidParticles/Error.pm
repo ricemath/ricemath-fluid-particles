@@ -10,21 +10,9 @@ our $VERSION = '0.1.0';
 
 my @KIND_NAMES
     = qw(ok invalid_input out_of_range no_value no_convergence null_pointer panic unknown_error);
-my %CLASS_OF = (
-    1 => 'InvalidInput',
-    2 => 'OutOfRange',
-    3 => 'NoValue',
-    4 => 'NoConvergence',
-    5 => 'NullPointer',
-    6 => 'Panic',
-);
-my @NUMBER_FIELDS = (
-    [ 1,  'expected' ],
-    [ 2,  'found' ],
-    [ 4,  'index' ],
-    [ 8,  'expected_value' ],
-    [ 16, 'found_value' ],
-);
+my @CLASSES = qw(UnknownError InvalidInput OutOfRange NoValue NoConvergence NullPointer Panic
+    UnknownError LibraryNotFound);
+my @NUMBER_FIELDS = qw(expected found index expected_value found_value);
 
 for my $name (
     qw(status kind kind_name field reason position expected found index expected_value found_value))
@@ -64,11 +52,11 @@ sub throw_status {
         reason    => _text( $detail->reason ),
     );
     my $mask = $detail->set;
-    for my $pair (@NUMBER_FIELDS) {
-        my ( $bit, $name ) = @{$pair};
-        $arg{$name} = $detail->$name if $mask & $bit;
+    for my $index ( 0 .. $#NUMBER_FIELDS ) {
+        my $name = $NUMBER_FIELDS[$index];
+        $arg{$name} = $detail->$name if $mask & ( 1 << $index );
     }
-    my $target = __PACKAGE__ . q{::} . ( $CLASS_OF{$kind} // 'UnknownError' );
+    my $target = __PACKAGE__ . q{::} . $CLASSES[$kind];
     return $target->throw(%arg);
 }
 
@@ -79,10 +67,7 @@ sub _text {
     return $text;
 }
 
-for my $class (
-    qw(InvalidInput OutOfRange NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound)
-    )
-{
+for my $class (@CLASSES) {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the classes are made from one list
     no strict 'refs';
     @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__);
