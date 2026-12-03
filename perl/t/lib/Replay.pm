@@ -30,36 +30,46 @@ my @PLAIN = qw(
 );
 $KIND{$_} = 'plain' for @PLAIN;
 
-sub function_names { return sort keys %KIND }
+sub function_names {
+    my @names = sort keys %KIND;
+    return @names;
+}
 
 # Reads the result file: returns the list of R rows (array refs of 8 cells) and the END count.
 sub read_results {
     my ($path) = @_;
     open my $in, '<', $path or croak "cannot read $path: $!";
+    my @lines = <$in>;
+    close $in or croak "cannot close $path: $!";
     my ( @rows, $end );
-    while ( my $line = <$in> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'a record follows END' if defined $end;
         if ( $line =~ /^END[ ](\d+)$/xms ) { $end = $1; next }
         my @cell = split /\t/xms, $line, -1;
-        croak "bad fixture record: $line" if @cell != 8 || $cell[0] ne 'R';
+        croak "bad fixture record: $line"  if @cell != 8 || $cell[0] ne 'R';
         croak "unknown precision $cell[1]" if $cell[1] ne 'f64' && $cell[1] ne 'f32';
         push @rows, \@cell;
     }
-    close $in or croak "cannot close $path: $!";
     croak 'no END record' if !defined $end;
     return ( \@rows, $end );
 }
 
-sub hex_to_number { return unpack 'd<', pack 'Q<', hex $_[0] }
+sub hex_to_number {
+    my ($bits) = @_;
+    return unpack 'd<', pack 'Q<', hex $bits;
+}
 
-sub number_to_hex { return sprintf '%016x', unpack 'Q<', pack 'd<', $_[0] }
+sub number_to_hex {
+    my ($number) = @_;
+    return sprintf '%016x', unpack 'Q<', pack 'd<', $number;
+}
 
 # Calls the public sub for one R row. Returns [status, result bits, field] as the Rust side writes them.
 sub replay_row {
     my ($row) = @_;
     my ( undef, $type, $name, undef, $encoded, undef, undef, undef ) = @{$row};
-    my $kind = $KIND{$name} // croak "no Perl function for $name";
+    my $kind   = $KIND{$name} // croak "no Perl function for $name";
     my $suffix = $type eq 'f32' ? '_f32' : q{};
     my $sub    = Math::RiceMath::FluidParticles->can( $name . $suffix )
         // croak "missing public sub $name$suffix";
