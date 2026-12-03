@@ -152,6 +152,45 @@ int32_t rm_fluidparticles_terminal_reynolds_number_f32(rm_fluidparticles_drag_fn
 /* Computes terminal velocity with a C drag callback (m/s). */
 int32_t rm_fluidparticles_terminal_velocity(rm_fluidparticles_drag_fn drag, void *ctx, double diameter, double rho_particle, double rho_fluid, double mu, double g, double re_max, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_terminal_velocity_f32(rm_fluidparticles_drag_fn_f32 drag, void *ctx, float diameter, float rho_particle, float rho_fluid, float mu, float g, float re_max, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Francis wall factor (1). */
+int32_t rm_fluidparticles_francis_wall_factor(double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_francis_wall_factor_f32(float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Haberman-Sayre wall factor (1). */
+int32_t rm_fluidparticles_haberman_sayre_wall_factor(double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_haberman_sayre_wall_factor_f32(float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Munroe wall factor (1). */
+int32_t rm_fluidparticles_munroe_wall_factor(double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_munroe_wall_factor_f32(float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Di Felice wall factor (1). */
+int32_t rm_fluidparticles_di_felice_wall_factor(double re, double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_di_felice_wall_factor_f32(float re, float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the dimensionless diameter (1). */
+int32_t rm_fluidparticles_dimensionless_diameter(double diameter, double rho_particle, double rho_fluid, double mu, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_dimensionless_diameter_f32(float diameter, float rho_particle, float rho_fluid, float mu, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the dimensionless velocity (1). */
+int32_t rm_fluidparticles_dimensionless_velocity(double velocity, double rho_particle, double rho_fluid, double mu, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_dimensionless_velocity_f32(float velocity, float rho_particle, float rho_fluid, float mu, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Stokes number (1). */
+int32_t rm_fluidparticles_stokes_number(double velocity, double diameter, double rho_particle, double mu, double length, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_stokes_number_f32(float velocity, float diameter, float rho_particle, float mu, float length, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Ferguson-Church dimensionless velocity (1). */
+int32_t rm_fluidparticles_ferguson_church_dimensionless_velocity(double d_star, double c1, double c2, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_ferguson_church_dimensionless_velocity_f32(float d_star, float c1, float c2, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Hadamard-Rybczynski factor (1). */
+int32_t rm_fluidparticles_hadamard_rybczynski_factor(double viscosity_ratio, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_hadamard_rybczynski_factor_f32(float viscosity_ratio, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Hadamard-Rybczynski drag coefficient (1). */
+int32_t rm_fluidparticles_hadamard_rybczynski_drag_coefficient(double re, double viscosity_ratio, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_hadamard_rybczynski_drag_coefficient_f32(float re, float viscosity_ratio, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Hadamard-Rybczynski terminal velocity (m/s). */
+int32_t rm_fluidparticles_hadamard_rybczynski_terminal_velocity(double diameter, double rho_particle, double rho_fluid, double mu, double mu_particle, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32(float diameter, float rho_particle, float rho_fluid, float mu, float mu_particle, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Holzer-Sommerfeld drag coefficient (1). */
+int32_t rm_fluidparticles_holzer_sommerfeld_drag_coefficient(double re, double sphericity, double crosswise_sphericity, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32(float re, float sphericity, float crosswise_sphericity, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Tran-Cong drag coefficient (1). */
+int32_t rm_fluidparticles_tran_cong_drag_coefficient(double re, double diameter_ratio, double circularity, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_tran_cong_drag_coefficient_f32(float re, float diameter_ratio, float circularity, float *out, rm_fluidparticles_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

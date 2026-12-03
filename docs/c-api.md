@@ -99,6 +99,19 @@ The table omits the common C prefix, precision suffix, `out` and `detail`.
 | fluidization | grace_minimum_fluidization_reynolds | ar | 1 |
 | law | drag_coefficient | law, sphericity, re | 1 |
 | law | settling_velocity | law, sphericity, diameter, rho_particle, rho_fluid, mu, g | m/s |
+| hindered | francis_wall_factor | wall_ratio | 1 |
+| hindered | haberman_sayre_wall_factor | wall_ratio | 1 |
+| hindered | munroe_wall_factor | wall_ratio | 1 |
+| hindered | di_felice_wall_factor | re, wall_ratio | 1 |
+| numbers | dimensionless_diameter | diameter, rho_particle, rho_fluid, mu, g | 1 |
+| numbers | dimensionless_velocity | velocity, rho_particle, rho_fluid, mu, g | 1 |
+| numbers | stokes_number | velocity, diameter, rho_particle, mu, length | 1 |
+| numbers | ferguson_church_dimensionless_velocity | d_star, c1, c2 | 1 |
+| drag_shape | hadamard_rybczynski_factor | viscosity_ratio | 1 |
+| drag_shape | hadamard_rybczynski_drag_coefficient | re, viscosity_ratio | 1 |
+| drag_shape | hadamard_rybczynski_terminal_velocity | diameter, rho_particle, rho_fluid, mu, mu_particle, g | m/s |
+| drag_shape | holzer_sommerfeld_drag_coefficient | re, sphericity, crosswise_sphericity | 1 |
+| drag_shape | tran_cong_drag_coefficient | re, diameter_ratio, circularity | 1 |
 
 ## Drag laws and callbacks
 
