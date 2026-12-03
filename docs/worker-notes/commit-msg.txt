@@ -1,0 +1,3 @@
+FPART-PERL-2: load FFI::Platypus and the detail record lazily so perl -c passes without it
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
