@@ -71,7 +71,7 @@ def declarations(source: str) -> list[str]:
             args = ", ".join(f"{ctype} {arg}" for arg in arguments.split(", "))
             result.append(f"int32_t {name}{suffix}({prefix[shape]}{args}, {ctype} *out, "
                           "rm_fluidparticles_error_detail *detail);")
-    if sum(line.endswith(";") for line in result) != 75:
+    if sum(line.endswith(";") for line in result) != 101:
         fail(1)
     return result
 

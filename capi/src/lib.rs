@@ -449,6 +449,32 @@ macro_rules! drag_callback {
 drag_callback!("Computes terminal Reynolds number with a C drag callback (1).", rm_fluidparticles_terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number_f32, ricemath_fluid_particles::terminal::terminal_reynolds_number, ar, re_max);
 #[rustfmt::skip]
 drag_callback!("Computes terminal velocity with a C drag callback (m/s).", rm_fluidparticles_terminal_velocity, rm_fluidparticles_terminal_velocity_f32, ricemath_fluid_particles::terminal::terminal_velocity, diameter, rho_particle, rho_fluid, mu, g, re_max);
+#[rustfmt::skip]
+scalar!("Computes the Francis wall factor (1).", rm_fluidparticles_francis_wall_factor, rm_fluidparticles_francis_wall_factor_f32, ricemath_fluid_particles::hindered::francis_wall_factor, wall_ratio);
+#[rustfmt::skip]
+scalar!("Computes the Haberman-Sayre wall factor (1).", rm_fluidparticles_haberman_sayre_wall_factor, rm_fluidparticles_haberman_sayre_wall_factor_f32, ricemath_fluid_particles::hindered::haberman_sayre_wall_factor, wall_ratio);
+#[rustfmt::skip]
+scalar!("Computes the Munroe wall factor (1).", rm_fluidparticles_munroe_wall_factor, rm_fluidparticles_munroe_wall_factor_f32, ricemath_fluid_particles::hindered::munroe_wall_factor, wall_ratio);
+#[rustfmt::skip]
+scalar!("Computes the Di Felice wall factor (1).", rm_fluidparticles_di_felice_wall_factor, rm_fluidparticles_di_felice_wall_factor_f32, ricemath_fluid_particles::hindered::di_felice_wall_factor, re, wall_ratio);
+#[rustfmt::skip]
+scalar!("Computes the dimensionless diameter (1).", rm_fluidparticles_dimensionless_diameter, rm_fluidparticles_dimensionless_diameter_f32, ricemath_fluid_particles::numbers::dimensionless_diameter, diameter, rho_particle, rho_fluid, mu, g);
+#[rustfmt::skip]
+scalar!("Computes the dimensionless velocity (1).", rm_fluidparticles_dimensionless_velocity, rm_fluidparticles_dimensionless_velocity_f32, ricemath_fluid_particles::numbers::dimensionless_velocity, velocity, rho_particle, rho_fluid, mu, g);
+#[rustfmt::skip]
+scalar!("Computes the Stokes number (1).", rm_fluidparticles_stokes_number, rm_fluidparticles_stokes_number_f32, ricemath_fluid_particles::numbers::stokes_number, velocity, diameter, rho_particle, mu, length);
+#[rustfmt::skip]
+scalar!("Computes the Ferguson-Church dimensionless velocity (1).", rm_fluidparticles_ferguson_church_dimensionless_velocity, rm_fluidparticles_ferguson_church_dimensionless_velocity_f32, ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity, d_star, c1, c2);
+#[rustfmt::skip]
+scalar!("Computes the Hadamard-Rybczynski factor (1).", rm_fluidparticles_hadamard_rybczynski_factor, rm_fluidparticles_hadamard_rybczynski_factor_f32, ricemath_fluid_particles::drag_shape::hadamard_rybczynski_factor, viscosity_ratio);
+#[rustfmt::skip]
+scalar!("Computes the Hadamard-Rybczynski drag coefficient (1).", rm_fluidparticles_hadamard_rybczynski_drag_coefficient, rm_fluidparticles_hadamard_rybczynski_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::hadamard_rybczynski_drag_coefficient, re, viscosity_ratio);
+#[rustfmt::skip]
+scalar!("Computes the Hadamard-Rybczynski terminal velocity (m/s).", rm_fluidparticles_hadamard_rybczynski_terminal_velocity, rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32, ricemath_fluid_particles::drag_shape::hadamard_rybczynski_terminal_velocity, diameter, rho_particle, rho_fluid, mu, mu_particle, g);
+#[rustfmt::skip]
+scalar!("Computes the Holzer-Sommerfeld drag coefficient (1).", rm_fluidparticles_holzer_sommerfeld_drag_coefficient, rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::holzer_sommerfeld_drag_coefficient, re, sphericity, crosswise_sphericity);
+#[rustfmt::skip]
+scalar!("Computes the Tran-Cong drag coefficient (1).", rm_fluidparticles_tran_cong_drag_coefficient, rm_fluidparticles_tran_cong_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::tran_cong_drag_coefficient, re, diameter_ratio, circularity);
 
 #[cfg(test)]
 #[rustfmt::skip]
