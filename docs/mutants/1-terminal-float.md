@@ -22,7 +22,7 @@ The table uses current locations, with the original report locations in parenthe
 | `packed_bed.rs:96` | `>` to `>=` | `packed_bed_upper_limits_are_inclusive` |
 | `terminal.rs:81` (77) | `/` to `*` | `terminal_starts_at_exact_stokes_bound` |
 | `terminal.rs:82` (78) | `<` to `<=` | `terminal_starts_at_exact_stokes_bound` |
-| `terminal.rs:84` (80) | `<` to `<=` | `terminal_range_check_accepts_exact_force_balance` |
+| `terminal.rs:84` (80) | `<` to `<=` | `terminal_fallback_accepts_exact_force_balance_at_limit` |
 | `terminal.rs:115` (111) | `||` to `&&` | `terminal_starts_at_exact_stokes_bound` |
 | `terminal.rs:118` (114) | `<` to `<=` | `terminal_exact_midpoint_keeps_upper_endpoint` |
 | `terminal.rs:124` (120) | `-` to `+`, `-` to `/` | `terminal_smaller_lower_residual_selects_lower_neighbor` |
@@ -36,6 +36,6 @@ call counts. Uniform transient motion has the exact displacement speed times tim
 
 ## Validation
 
-The ten regression tests pass in under one second in the focused integration test run.
-Mutation validation uses cargo-mutants 27.1.0 with two workers, following the repository
+The eleven regression tests pass in under one second in the focused integration test run.
+Mutation validation uses cargo-mutants 27.1.0 with at most two compiler tasks, following the repository
 CPU limit; the target selection and mutation order match the work packet.
