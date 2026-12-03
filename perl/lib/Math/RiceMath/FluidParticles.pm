@@ -28,7 +28,108 @@ my @TABLE = (
     [ 'wen_yu_minimum_fluidization_reynolds',    'ar' ],
     [ 'chitester_minimum_fluidization_reynolds', 'ar' ],
     [ 'grace_minimum_fluidization_reynolds',     'ar' ],
+    [ 'richardson_zaki_exponent',                're', 'wall_ratio' ],
+    [ 'garside_al_dibouni_exponent',             're' ],
+    [ 'rowe_exponent',                           're' ],
+    [ 'hindered_settling_velocity',              'v_terminal', 'voidage', 'n' ],
+    [ 'expanded_bed_voidage',                    'velocity', 'v_terminal', 'n' ],
+    [ 'francis_wall_factor',                     'wall_ratio' ],
+    [ 'haberman_sayre_wall_factor',              'wall_ratio' ],
+    [ 'munroe_wall_factor',                      'wall_ratio' ],
+    [ 'di_felice_wall_factor',                   're', 'wall_ratio' ],
+    [ 'particle_reynolds_number',                'velocity', 'diameter', 'rho_fluid', 'mu' ],
+    [   'packed_bed_reynolds_number', 'velocity', 'diameter', 'rho_fluid', 'mu', 'voidage'
+    ],
+    [ 'archimedes_number',            'diameter', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
+    [ 'dimensionless_diameter',       'diameter', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
+    [ 'dimensionless_velocity',       'velocity', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
+    [ 'stokes_number',                'velocity', 'diameter', 'rho_particle', 'mu', 'length' ],
+    [ 'ferguson_church_dimensionless_velocity', 'd_star', 'c1', 'c2' ],
+    [ 'ergun_pressure_gradient',   'diameter', 'voidage', 'velocity', 'rho_fluid', 'mu' ],
+    [ 'kta_pressure_gradient',     'diameter', 'voidage', 'velocity', 'rho_fluid', 'mu' ],
+    [ 'kozeny_carman_pressure_gradient', 'diameter', 'voidage', 'velocity', 'rho_fluid', 'mu' ],
+    [ 'ergun_superficial_velocity', 'diameter', 'voidage', 'gradient', 'rho_fluid', 'mu' ],
+    [ 'stokes_terminal_velocity',   'diameter', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
+    [ 'hadamard_rybczynski_factor', 'viscosity_ratio' ],
+    [ 'hadamard_rybczynski_drag_coefficient', 're', 'viscosity_ratio' ],
+    [   'hadamard_rybczynski_terminal_velocity',
+        'diameter', 'rho_particle', 'rho_fluid', 'mu', 'mu_particle', 'g'
+    ],
+    [ 'haider_levenspiel_shape_drag_coefficient', 're', 'sphericity' ],
+    [ 'ganser_drag_coefficient',                  're', 'sphericity' ],
+    [ 'holzer_sommerfeld_drag_coefficient', 're', 'sphericity', 'crosswise_sphericity' ],
+    [ 'tran_cong_drag_coefficient',         're', 'diameter_ratio', 'circularity' ],
+    [ 'stokes_relaxation_time',             'diameter', 'rho_particle', 'mu' ],
+    [ 'stokes_transient_velocity',          'time', 'tau', 'v0', 'v_terminal' ],
+    [ 'stokes_transient_distance',          'time', 'tau', 'v0', 'v_terminal' ],
 );
+
+# Functions that take a drag law first: the law is a name, a code, or [ name, sphericity ].
+my @LAW_NAME = qw(stokes oseen schiller_naumann clift_gauvin haider_levenspiel morrison cheng
+    khan_richardson swamee_ojha rouse haider_levenspiel_shape ganser);
+my %LAW_CODE = map { $LAW_NAME[$_] => $_ } 0 .. $#LAW_NAME;
+my @LAW      = (
+    [ 'drag_coefficient', 're' ],
+    [ 'settling_velocity', 'diameter', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
+);
+
+# Functions that take a Perl code ref last, as the drag coefficient of the Reynolds number.
+my @CALLBACK = (
+    [ 'terminal_reynolds_number', 'ar', 're_max' ],
+    [ 'terminal_velocity', 'diameter', 'rho_particle', 'rho_fluid', 'mu', 'g', 're_max' ],
+);
+
+sub law_args {
+    my ($law) = @_;
+    my ( $name, $sphericity ) = ref $law eq 'ARRAY' ? @{$law} : ($law);
+    croak 'the law is missing' if !defined $name;
+    my $code = $name =~ /^\d+$/xms ? $name : $LAW_CODE{$name};
+    croak "unknown drag law $name" if !defined $code || $code > $#LAW_NAME;
+    return ( $code, $sphericity // 'NaN' + 0 );
+}
+
+sub define {
+    my ( $name, $sub ) = @_;
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the public subs are made from tables
+    no strict 'refs';
+    *{$name} = $sub;
+    push @EXPORT_OK, $name;
+    return;
+}
+
+for my $row (@LAW) {
+    my ( $name, @arg ) = @{$row};
+    for my $suffix ( q{}, '_f32' ) {
+        my ( $type, $cname ) = ( $suffix ? 'float' : 'double', "rm_fluidparticles_$name$suffix" );
+        define(
+            $name . $suffix,
+            sub {
+                my ( $law, @rest ) = @_;
+                croak "$name$suffix needs the law and " . scalar(@arg) . " arguments (@arg)"
+                    if @rest != @arg;
+                my ( $code, $sphericity ) = law_args($law);
+                return Math::RiceMath::FluidParticles::FFI::call_with( $cname, $type,
+                    [ 'sint32', $type ], [ $code, $sphericity ], @rest );
+            }
+        );
+    }
+}
+
+for my $row (@CALLBACK) {
+    my ( $name, @arg ) = @{$row};
+    for my $suffix ( q{}, '_f32' ) {
+        my ( $type, $cname ) = ( $suffix ? 'float' : 'double', "rm_fluidparticles_$name$suffix" );
+        define(
+            $name . $suffix,
+            sub {
+                my $drag = pop;
+                croak "$name$suffix needs (@arg, drag) and drag a code ref"
+                    if @_ != @arg || ref $drag ne 'CODE';
+                return Math::RiceMath::FluidParticles::FFI::call_drag( $cname, $type, $drag, @_ );
+            }
+        );
+    }
+}
 
 for my $row (@TABLE) {
     my ( $name, @arg ) = @{$row};
