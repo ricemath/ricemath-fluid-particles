@@ -15,6 +15,10 @@ from ._native import (
     rm_fluidparticles_drag_fn_f32,
 )
 
+# A drag callback may raise anything, including KeyboardInterrupt. The exception must not
+# cross the C frame, so it is stored and raised again after the native call returns.
+_ANY_RAISED = BaseException
+
 
 class DragLaw(IntEnum):
     """Stable law codes of the C header."""
@@ -57,7 +61,7 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
                 return math.nan
             try:
                 return float(bound["drag"](re))
-            except BaseException as error:
+            except _ANY_RAISED as error:
                 errors.append(error)
                 return math.nan
 

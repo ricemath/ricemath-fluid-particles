@@ -3,4 +3,7 @@
 MANIFEST
 Makefile.PL
 lib/Math/RiceMath/FluidParticles.pm
+lib/Math/RiceMath/FluidParticles/Error.pm
+lib/Math/RiceMath/FluidParticles/FFI.pm
 t/00-dist.t
+t/02-part2.t
