@@ -37,8 +37,8 @@ sub _ffi {
     Math::RiceMath::FluidParticles::Detail::layout();
     my $new = FFI::Platypus->new( api => 2, lib => [$lib] );
     $new->type( 'record(Math::RiceMath::FluidParticles::Detail)*' => 'detail_t' );
-    $new->type( '(double,opaque)->double' => 'drag_fn' );
-    $new->type( '(float,opaque)->float'   => 'drag_fn_f32' );
+    $new->type( '(double,opaque)->double'                         => 'drag_fn' );
+    $new->type( '(float,opaque)->float'                           => 'drag_fn_f32' );
     return $ffi = $new;
 }
 
@@ -50,9 +50,8 @@ sub call {
 # $before: the C types, and $value: the values, of the leading arguments that are not $type.
 sub call_with {
     my ( $cname, $type, $before, $value, @arg ) = @_;
-    my $fn = $function{$cname} //= _ffi()->function(
-        $cname => [ @{$before}, ($type) x @arg, "${type}*", 'detail_t' ] => 'sint32'
-    );
+    my $fn = $function{$cname} //= _ffi()
+        ->function( $cname => [ @{$before}, ($type) x @arg, "${type}*", 'detail_t' ] => 'sint32' );
     my $detail = Math::RiceMath::FluidParticles::Detail->new;
     my $out    = 0;
     my $status = $fn->call( @{$value}, @arg, \$out, $detail );
@@ -66,8 +65,11 @@ sub call_with {
 sub call_drag {
     my ( $cname, $type, $drag, @arg ) = @_;
     my $fn = $function{$cname} //= _ffi()->function(
-        $cname => [ $type eq 'float' ? 'drag_fn_f32' : 'drag_fn', 'opaque', ($type) x @arg,
-            "${type}*", 'detail_t' ] => 'sint32'
+        $cname => [
+            $type eq 'float' ? 'drag_fn_f32' : 'drag_fn',
+            'opaque', ($type) x @arg,
+            "${type}*", 'detail_t'
+        ] => 'sint32'
     );
     my ( $failed, $saved );
     my $closure = _ffi()->closure(
@@ -82,7 +84,7 @@ sub call_drag {
     my $detail = Math::RiceMath::FluidParticles::Detail->new;
     my $out    = 0;
     my $status = $fn->call( $closure, undef, @arg, \$out, $detail );
-    die $saved if $failed;    ## no critic (ErrorHandling::RequireCarping) -- the saved exception, unchanged
+    die $saved                                                              if $failed;    ## no critic (ErrorHandling::RequireCarping) -- the saved exception, unchanged
     Math::RiceMath::FluidParticles::Error->throw_status( $status, $detail ) if $status;
     return $out;
 }

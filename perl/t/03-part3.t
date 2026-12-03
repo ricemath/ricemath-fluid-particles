@@ -21,7 +21,7 @@ my %module = (
         qw(richardson_zaki_exponent garside_al_dibouni_exponent rowe_exponent
             hindered_settling_velocity expanded_bed_voidage)
     ],
-    numbers => [qw(particle_reynolds_number packed_bed_reynolds_number archimedes_number)],
+    numbers    => [qw(particle_reynolds_number packed_bed_reynolds_number archimedes_number)],
     packed_bed => [
         qw(ergun_pressure_gradient kta_pressure_gradient kozeny_carman_pressure_gradient
             ergun_superficial_velocity)
@@ -29,8 +29,7 @@ my %module = (
     terminal   => [qw(stokes_terminal_velocity terminal_reynolds_number terminal_velocity)],
     drag_shape => [qw(haider_levenspiel_shape_drag_coefficient ganser_drag_coefficient)],
     law        => [qw(drag_coefficient settling_velocity)],
-    transient =>
-        [qw(stokes_relaxation_time stokes_transient_velocity stokes_transient_distance)],
+    transient  => [qw(stokes_relaxation_time stokes_transient_velocity stokes_transient_distance)],
 );
 
 # Functions that the Rust results do not cover yet: they are checked for the error path only.
@@ -100,7 +99,7 @@ for my $mod ( sort keys %module ) {
 my %class = ( 1 => 'InvalidInput', 2 => 'OutOfRange', 3 => 'NoValue' );
 for my $mod ( sort keys %module ) {
     my ($base) = @{ $module{$mod} };
-    my ($row) = grep { ( $_->{status} & 255 ) <= 3 } @{ $bad{f64}{$base} // [] };
+    my ($row)  = grep { ( $_->{status} & 255 ) <= 3 } @{ $bad{f64}{$base} // [] };
     ok( $row, "$mod: an error row for $base" ) or next;
     my $kind = $row->{status} & 255;
     my $err  = dies { run_row( $base, 'f64', $row ) };
@@ -132,7 +131,7 @@ my %arity = (
 for my $base (@no_rows) {
     for my $name ( $base, "${base}_f32" ) {
         my $code = $pkg->can($name) or do { fail("$name exists"); next };
-        my $err = dies { $code->( ( 'NaN' + 0 ) x $arity{$base} ) };
+        my $err  = dies { $code->( ( 'NaN' + 0 ) x $arity{$base} ) };
         isa_ok( $err, ['Math::RiceMath::FluidParticles::Error'], "$name: NaN is refused" );
         like( $err->field, qr/\S/xms, "$name: the C detail names the field" );
     }
@@ -149,8 +148,11 @@ my $got  = dies {
     );
 };
 is( $got, $boom, 'a die in the callback is thrown again unchanged' );
-my $nan_err = dies { $pkg->can('terminal_reynolds_number')->( 1.0, 1.0, sub { return 'NaN' + 0 } ) };
-isa_ok( $nan_err, ['Math::RiceMath::FluidParticles::Error'], 'a NaN from the callback is an error' );
+my $nan_err = dies {
+    $pkg->can('terminal_reynolds_number')->( 1.0, 1.0, sub { return 'NaN' + 0 } )
+};
+isa_ok( $nan_err, ['Math::RiceMath::FluidParticles::Error'],
+    'a NaN from the callback is an error' );
 
 # Every exported name has POD.
 open my $pm, '<', $INC{'Math/RiceMath/FluidParticles.pm'} or croak "pod: $!";
