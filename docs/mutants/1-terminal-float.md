@@ -4,7 +4,7 @@ Previously uncaught: 21; killed by this row: 20; equivalent: 1.
 
 | Location | Mutation | Reason |
 |---|---|---|
-| `src/terminal.rs:101`, `terminal_reynolds_number` (formerly line 97) | `halvings += 1` to `halvings *= 1` | For the sealed f32/f64 types, repeated division of a finite positive `lo` by two reaches zero in at most 2098 iterations, before `MAX_HALVINGS = 2200`, so the counter cannot affect a return or a drag evaluation. |
+| `src/terminal.rs:101`, `terminal_reynolds_number` (formerly line 97) | `halvings += 1` to `halvings *= 1` | For the sealed f32/f64 types, repeated division of a finite positive `lo` by two reaches zero in at most 2099 iterations, before `MAX_HALVINGS = 2200`, so the counter cannot affect a return or a drag evaluation. |
 
 ## Regression coverage
 
