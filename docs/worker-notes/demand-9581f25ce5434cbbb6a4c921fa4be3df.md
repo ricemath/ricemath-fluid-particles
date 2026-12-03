@@ -2,3 +2,4 @@ I will add regression tests for the listed terminal, float, packed-bed, and tran
 I will preserve production code and generated fixtures, and document equivalent mutants with code-based reasons.
 I will run focused tests, mutation checks when available, and the project gate before finishing.
 The CodeGraph index has no symbols; direct file reads supply the missing source. Cargo-mutants 27.1.0 is available and the baseline run has started (326 mutants).
+Added the first focused tests: signed-zero tie bits, ordered f32 min/max, logarithm domain behavior, exact packed-bed upper limits, and solver evaluation counts. Focused compilation is running.
