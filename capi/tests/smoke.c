@@ -56,7 +56,8 @@ static void valid_scalars(void) {
     BOTH(ferguson_church_dimensionless_velocity, (2.0, 18.0, 1.0), (2.0f, 18.0f, 1.0f));
     BOTH(hadamard_rybczynski_factor, (0.5), (0.5f));
     BOTH(hadamard_rybczynski_drag_coefficient, (0.1, 0.5), (0.1f, 0.5f));
-    BOTH(hadamard_rybczynski_terminal_velocity, (1e-04, 2650.0, 1000.0, 0.001, 0.0005, 9.81), (1e-04f, 2650.0f, 1000.0f, 0.001f, 0.0005f, 9.81f));
+    /* Keep the terminal Reynolds number within the creeping-flow range. */
+    BOTH(hadamard_rybczynski_terminal_velocity, (1e-05, 2650.0, 1000.0, 0.001, 0.0005, 9.81), (1e-05f, 2650.0f, 1000.0f, 0.001f, 0.0005f, 9.81f));
     BOTH(holzer_sommerfeld_drag_coefficient, (10.0, 0.8, 0.8), (10.0f, 0.8f, 0.8f));
     BOTH(tran_cong_drag_coefficient, (10.0, 1.0, 0.9), (10.0f, 1.0f, 0.9f));
 #define DRAG(name) BOTH(name##_drag_coefficient, (1e-38), (1.0000000031710769e-30f))
