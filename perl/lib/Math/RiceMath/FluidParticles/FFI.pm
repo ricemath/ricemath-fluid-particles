@@ -37,16 +37,52 @@ sub _ffi {
     Math::RiceMath::FluidParticles::Detail::layout();
     my $new = FFI::Platypus->new( api => 2, lib => [$lib] );
     $new->type( 'record(Math::RiceMath::FluidParticles::Detail)*' => 'detail_t' );
+    $new->type( '(double,opaque)->double' => 'drag_fn' );
+    $new->type( '(float,opaque)->float'   => 'drag_fn_f32' );
     return $ffi = $new;
 }
 
 sub call {
     my ( $cname, $type, @arg ) = @_;
-    my $fn = $function{$cname}
-        //= _ffi()->function( $cname => [ ($type) x @arg, "${type}*", 'detail_t' ] => 'sint32' );
+    return call_with( $cname, $type, [], [], @arg );
+}
+
+# $before: the C types, and $value: the values, of the leading arguments that are not $type.
+sub call_with {
+    my ( $cname, $type, $before, $value, @arg ) = @_;
+    my $fn = $function{$cname} //= _ffi()->function(
+        $cname => [ @{$before}, ($type) x @arg, "${type}*", 'detail_t' ] => 'sint32'
+    );
     my $detail = Math::RiceMath::FluidParticles::Detail->new;
     my $out    = 0;
-    my $status = $fn->call( @arg, \$out, $detail );
+    my $status = $fn->call( @{$value}, @arg, \$out, $detail );
+    Math::RiceMath::FluidParticles::Error->throw_status( $status, $detail ) if $status;
+    return $out;
+}
+
+# Calls a function that takes a drag callback. A die in the Perl code is caught here (it must not
+# unwind through the library): the closure gives NaN, and the saved exception is thrown again
+# unchanged after the C call.
+sub call_drag {
+    my ( $cname, $type, $drag, @arg ) = @_;
+    my $fn = $function{$cname} //= _ffi()->function(
+        $cname => [ $type eq 'float' ? 'drag_fn_f32' : 'drag_fn', 'opaque', ($type) x @arg,
+            "${type}*", 'detail_t' ] => 'sint32'
+    );
+    my ( $failed, $saved );
+    my $closure = _ffi()->closure(
+        sub {
+            my ($re) = @_;
+            my $value = eval { $drag->($re) };
+            return $value if !$@ && defined $value;
+            ( $failed, $saved ) = ( 1, $@ ) if $@ && !$failed;
+            return 'NaN' + 0;
+        }
+    );
+    my $detail = Math::RiceMath::FluidParticles::Detail->new;
+    my $out    = 0;
+    my $status = $fn->call( $closure, undef, @arg, \$out, $detail );
+    die $saved if $failed;    ## no critic (ErrorHandling::RequireCarping) -- the saved exception, unchanged
     Math::RiceMath::FluidParticles::Error->throw_status( $status, $detail ) if $status;
     return $out;
 }
