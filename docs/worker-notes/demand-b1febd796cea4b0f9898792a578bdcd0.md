@@ -1,0 +1,3 @@
+Plan: write perl/lib/.../FFI.pm, Error.pm, extend FluidParticles.pm with a table loop, add perl/t/02-part2.t, edit MANIFEST.
+Finding: capi header exports only 14 of the 27 listed functions (13 are missing: almedeij, ceylan, engelund_hansen, graf, mikhailov_freire, wen_yu_voidage_*, fluidized_bed_pressure_drop, bed_height_at_voidage, richardson/saxena_vogel/babu/thonglimp min fluidization). capi is outside perl/, so only the 14 are bound; the rest are table lines for a later row.
+Finding: perl -M, cargo, perlcritic, perltidy cannot be run here (approval needed / not installed); tests read Rust bits from the gate's fixture_results TSV (RICEMATH_FLUID_PARTICLES_RESULTS), no typed values.
