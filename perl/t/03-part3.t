@@ -140,7 +140,14 @@ for my $base (@no_rows) {
 
 # A callback that dies: the exception comes back unchanged, and the library gets NaN.
 my $boom = { why => 'drag died' };
-my $got  = dies { $pkg->can('terminal_reynolds_number')->( 1.0, 1.0, sub { die $boom } ) };
+my $got  = dies {
+    $pkg->can('terminal_reynolds_number')->(
+        1.0, 1.0,
+        sub {
+            die $boom;    ## no critic (ErrorHandling::RequireCarping) -- test the original exception across the callback boundary
+        }
+    );
+};
 is( $got, $boom, 'a die in the callback is thrown again unchanged' );
 my $nan_err = dies { $pkg->can('terminal_reynolds_number')->( 1.0, 1.0, sub { return 'NaN' + 0 } ) };
 isa_ok( $nan_err, ['Math::RiceMath::FluidParticles::Error'], 'a NaN from the callback is an error' );
