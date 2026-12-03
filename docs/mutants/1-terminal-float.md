@@ -33,3 +33,9 @@ Signed zeros distinguish equal operands by their result bits. Packed-bed inputs 
 representable Reynolds numbers at the upper limits and values above them. Solver tests use
 exact rational roots, an algebraic root with tied endpoint residuals, and observable closure
 call counts. Uniform transient motion has the exact displacement speed times time.
+
+## Validation
+
+The ten regression tests pass in under one second in the focused integration test run.
+Mutation validation uses cargo-mutants 27.1.0 with two workers, following the repository
+CPU limit; the target selection and mutation order match the work packet.
