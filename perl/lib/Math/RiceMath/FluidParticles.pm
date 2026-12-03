@@ -31,37 +31,36 @@ my @TABLE = (
     [ 'richardson_zaki_exponent',                're', 'wall_ratio' ],
     [ 'garside_al_dibouni_exponent',             're' ],
     [ 'rowe_exponent',                           're' ],
-    [ 'hindered_settling_velocity',              'v_terminal', 'voidage', 'n' ],
-    [ 'expanded_bed_voidage',                    'velocity', 'v_terminal', 'n' ],
+    [ 'hindered_settling_velocity',              'v_terminal', 'voidage',    'n' ],
+    [ 'expanded_bed_voidage',                    'velocity',   'v_terminal', 'n' ],
     [ 'francis_wall_factor',                     'wall_ratio' ],
     [ 'haberman_sayre_wall_factor',              'wall_ratio' ],
     [ 'munroe_wall_factor',                      'wall_ratio' ],
-    [ 'di_felice_wall_factor',                   're', 'wall_ratio' ],
+    [ 'di_felice_wall_factor',                   're',       'wall_ratio' ],
     [ 'particle_reynolds_number',                'velocity', 'diameter', 'rho_fluid', 'mu' ],
-    [   'packed_bed_reynolds_number', 'velocity', 'diameter', 'rho_fluid', 'mu', 'voidage'
-    ],
-    [ 'archimedes_number',            'diameter', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
-    [ 'dimensionless_diameter',       'diameter', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
-    [ 'dimensionless_velocity',       'velocity', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
-    [ 'stokes_number',                'velocity', 'diameter', 'rho_particle', 'mu', 'length' ],
+    [ 'packed_bed_reynolds_number', 'velocity', 'diameter',     'rho_fluid',    'mu', 'voidage' ],
+    [ 'archimedes_number',          'diameter', 'rho_particle', 'rho_fluid',    'mu', 'g' ],
+    [ 'dimensionless_diameter',     'diameter', 'rho_particle', 'rho_fluid',    'mu', 'g' ],
+    [ 'dimensionless_velocity',     'velocity', 'rho_particle', 'rho_fluid',    'mu', 'g' ],
+    [ 'stokes_number',              'velocity', 'diameter',     'rho_particle', 'mu', 'length' ],
     [ 'ferguson_church_dimensionless_velocity', 'd_star', 'c1', 'c2' ],
-    [ 'ergun_pressure_gradient',   'diameter', 'voidage', 'velocity', 'rho_fluid', 'mu' ],
-    [ 'kta_pressure_gradient',     'diameter', 'voidage', 'velocity', 'rho_fluid', 'mu' ],
+    [ 'ergun_pressure_gradient',         'diameter', 'voidage', 'velocity', 'rho_fluid', 'mu' ],
+    [ 'kta_pressure_gradient',           'diameter', 'voidage', 'velocity', 'rho_fluid', 'mu' ],
     [ 'kozeny_carman_pressure_gradient', 'diameter', 'voidage', 'velocity', 'rho_fluid', 'mu' ],
-    [ 'ergun_superficial_velocity', 'diameter', 'voidage', 'gradient', 'rho_fluid', 'mu' ],
-    [ 'stokes_terminal_velocity',   'diameter', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
-    [ 'hadamard_rybczynski_factor', 'viscosity_ratio' ],
+    [ 'ergun_superficial_velocity',      'diameter', 'voidage', 'gradient', 'rho_fluid', 'mu' ],
+    [ 'stokes_terminal_velocity',        'diameter', 'rho_particle', 'rho_fluid', 'mu',  'g' ],
+    [ 'hadamard_rybczynski_factor',      'viscosity_ratio' ],
     [ 'hadamard_rybczynski_drag_coefficient', 're', 'viscosity_ratio' ],
     [   'hadamard_rybczynski_terminal_velocity',
         'diameter', 'rho_particle', 'rho_fluid', 'mu', 'mu_particle', 'g'
     ],
     [ 'haider_levenspiel_shape_drag_coefficient', 're', 'sphericity' ],
     [ 'ganser_drag_coefficient',                  're', 'sphericity' ],
-    [ 'holzer_sommerfeld_drag_coefficient', 're', 'sphericity', 'crosswise_sphericity' ],
-    [ 'tran_cong_drag_coefficient',         're', 'diameter_ratio', 'circularity' ],
-    [ 'stokes_relaxation_time',             'diameter', 'rho_particle', 'mu' ],
-    [ 'stokes_transient_velocity',          'time', 'tau', 'v0', 'v_terminal' ],
-    [ 'stokes_transient_distance',          'time', 'tau', 'v0', 'v_terminal' ],
+    [ 'holzer_sommerfeld_drag_coefficient', 're',       'sphericity',     'crosswise_sphericity' ],
+    [ 'tran_cong_drag_coefficient',         're',       'diameter_ratio', 'circularity' ],
+    [ 'stokes_relaxation_time',             'diameter', 'rho_particle',   'mu' ],
+    [ 'stokes_transient_velocity',          'time',     'tau',            'v0', 'v_terminal' ],
+    [ 'stokes_transient_distance',          'time',     'tau',            'v0', 'v_terminal' ],
 );
 
 # Functions that take a drag law first: the law is a name, a code, or [ name, sphericity ].
@@ -69,7 +68,7 @@ my @LAW_NAME = qw(stokes oseen schiller_naumann clift_gauvin haider_levenspiel m
     khan_richardson swamee_ojha rouse haider_levenspiel_shape ganser);
 my %LAW_CODE = map { $LAW_NAME[$_] => $_ } 0 .. $#LAW_NAME;
 my @LAW      = (
-    [ 'drag_coefficient', 're' ],
+    [ 'drag_coefficient',  're' ],
     [ 'settling_velocity', 'diameter', 'rho_particle', 'rho_fluid', 'mu', 'g' ],
 );
 
@@ -108,8 +107,11 @@ for my $row (@LAW) {
                 croak "$name$suffix needs the law and " . scalar(@arg) . " arguments (@arg)"
                     if @rest != @arg;
                 my ( $code, $sphericity ) = law_args($law);
-                return Math::RiceMath::FluidParticles::FFI::call_with( $cname, $type,
-                    [ 'sint32', $type ], [ $code, $sphericity ], @rest );
+                return Math::RiceMath::FluidParticles::FFI::call_with(
+                    $cname, $type,
+                    [ 'sint32', $type ],
+                    [ $code,    $sphericity ], @rest
+                );
             }
         );
     }
