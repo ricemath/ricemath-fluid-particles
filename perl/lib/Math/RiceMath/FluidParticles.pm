@@ -14,20 +14,20 @@ our @EXPORT_OK = ();
 # One line for each public function: name, then the argument names. The C name is
 # rm_fluidparticles_<name>, and <name>_f32 is the single precision twin.
 my @TABLE = (
-    [ 'stokes_drag_coefficient',                       're' ],
-    [ 'oseen_drag_coefficient',                        're' ],
-    [ 'schiller_naumann_drag_coefficient',             're' ],
-    [ 'clift_gauvin_drag_coefficient',                 're' ],
-    [ 'haider_levenspiel_drag_coefficient',            're' ],
-    [ 'morrison_drag_coefficient',                     're' ],
-    [ 'cheng_drag_coefficient',                        're' ],
-    [ 'khan_richardson_drag_coefficient',              're' ],
-    [ 'swamee_ojha_drag_coefficient',                  're' ],
-    [ 'rouse_drag_coefficient',                        're' ],
-    [ 'ergun_minimum_fluidization_reynolds',           'ar', 'voidage', 'sphericity' ],
-    [ 'wen_yu_minimum_fluidization_reynolds',          'ar' ],
-    [ 'chitester_minimum_fluidization_reynolds',       'ar' ],
-    [ 'grace_minimum_fluidization_reynolds',           'ar' ],
+    [ 'stokes_drag_coefficient',                 're' ],
+    [ 'oseen_drag_coefficient',                  're' ],
+    [ 'schiller_naumann_drag_coefficient',       're' ],
+    [ 'clift_gauvin_drag_coefficient',           're' ],
+    [ 'haider_levenspiel_drag_coefficient',      're' ],
+    [ 'morrison_drag_coefficient',               're' ],
+    [ 'cheng_drag_coefficient',                  're' ],
+    [ 'khan_richardson_drag_coefficient',        're' ],
+    [ 'swamee_ojha_drag_coefficient',            're' ],
+    [ 'rouse_drag_coefficient',                  're' ],
+    [ 'ergun_minimum_fluidization_reynolds',     'ar', 'voidage', 'sphericity' ],
+    [ 'wen_yu_minimum_fluidization_reynolds',    'ar' ],
+    [ 'chitester_minimum_fluidization_reynolds', 'ar' ],
+    [ 'grace_minimum_fluidization_reynolds',     'ar' ],
 );
 
 for my $row (@TABLE) {
