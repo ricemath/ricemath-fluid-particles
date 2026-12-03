@@ -3,12 +3,14 @@ package Math::RiceMath::FluidParticles::Error;
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use overload '""' => 'message', fallback => 1;
 
 our $VERSION = '0.1.0';
 
-my @KIND_NAMES = qw(ok invalid_input out_of_range no_value no_convergence null_pointer panic unknown_error);
-my %CLASS_OF   = (
+my @KIND_NAMES
+    = qw(ok invalid_input out_of_range no_value no_convergence null_pointer panic unknown_error);
+my %CLASS_OF = (
     1 => 'InvalidInput',
     2 => 'OutOfRange',
     3 => 'NoValue',
@@ -24,7 +26,8 @@ my @NUMBER_FIELDS = (
     [ 16, 'found_value' ],
 );
 
-for my $name (qw(status kind kind_name field reason position expected found index expected_value found_value))
+for my $name (
+    qw(status kind kind_name field reason position expected found index expected_value found_value))
 {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the accessors are made from one list
     no strict 'refs';
@@ -38,7 +41,7 @@ sub new {
 
 sub throw {
     my ( $class, @arg ) = @_;
-    die $class->new(@arg);
+    croak $class->new(@arg);
 }
 
 sub message {
@@ -60,13 +63,13 @@ sub throw_status {
         field     => _text( $detail->field ),
         reason    => _text( $detail->reason ),
     );
-    my $set = $detail->set;
+    my $mask = $detail->set;
     for my $pair (@NUMBER_FIELDS) {
         my ( $bit, $name ) = @{$pair};
-        $arg{$name} = $detail->$name if $set & $bit;
+        $arg{$name} = $detail->$name if $mask & $bit;
     }
     my $target = __PACKAGE__ . q{::} . ( $CLASS_OF{$kind} // 'UnknownError' );
-    $target->throw(%arg);
+    return $target->throw(%arg);
 }
 
 sub _text {
@@ -76,7 +79,10 @@ sub _text {
     return $text;
 }
 
-for my $class (qw(InvalidInput OutOfRange NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound)) {
+for my $class (
+    qw(InvalidInput OutOfRange NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound)
+    )
+{
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the classes are made from one list
     no strict 'refs';
     @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__);

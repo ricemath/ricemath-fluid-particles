@@ -18,8 +18,9 @@ sub library_candidates {
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
     my $here = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
     my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
-    my $lib  = File::Spec->catfile( $root, 'target', 'release', "libricemath_fluid_particles_capi.$ext" );
-    my $env  = $ENV{RICEMATH_FLUID_PARTICLES_LIB};
+    my $lib  = File::Spec->catfile( $root, 'target', 'release',
+        "libricemath_fluid_particles_capi.$ext" );
+    my $env = $ENV{RICEMATH_FLUID_PARTICLES_LIB};
     return ( ( defined $env && length $env ? $env : () ), $lib );
 }
 
@@ -28,9 +29,10 @@ sub find_library {
     for my $path (@candidate) {
         return $path if -f $path;
     }
-    Math::RiceMath::FluidParticles::Error::LibraryNotFound->throw(
+    return Math::RiceMath::FluidParticles::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason    => 'C library not found; set RICEMATH_FLUID_PARTICLES_LIB or build it at ' . $candidate[-1],
+        reason    => 'C library not found; set RICEMATH_FLUID_PARTICLES_LIB or build it at '
+            . $candidate[-1],
     );
 }
 
@@ -44,7 +46,8 @@ sub _ffi {
 # Calls the C function $cname with $type ('double' or 'float') arguments; returns the result.
 sub call {
     my ( $cname, $type, @arg ) = @_;
-    my $fn = $function{$cname} //= _ffi()->function( $cname => [ ($type) x @arg, "${type}*", 'detail_t' ] => 'sint32' );
+    my $fn = $function{$cname}
+        //= _ffi()->function( $cname => [ ($type) x @arg, "${type}*", 'detail_t' ] => 'sint32' );
     my $detail = Math::RiceMath::FluidParticles::Detail->new;
     my $out    = 0;
     my $status = $fn->call( @arg, \$out, $detail );
@@ -52,18 +55,19 @@ sub call {
     return $out;
 }
 
+## no critic (Modules::ProhibitMultiplePackages) -- keep the internal ABI record with its loader
 package Math::RiceMath::FluidParticles::Detail;
 
 use FFI::Platypus::Record;
 
 record_layout_1(
-    sint32      => 'code',
-    uint32      => 'set',
-    uint64      => 'expected',
-    uint64      => 'found',
-    uint64      => 'index',
-    double      => 'expected_value',
-    double      => 'found_value',
+    sint32        => 'code',
+    uint32        => 'set',
+    uint64        => 'expected',
+    uint64        => 'found',
+    uint64        => 'index',
+    double        => 'expected_value',
+    double        => 'found_value',
     'string(32)'  => 'field',
     'string(128)' => 'reason',
 );
