@@ -9,3 +9,4 @@ Full gate passed Rust std/no_std tests, C smoke, wasm replay, and 193 Python tes
 Gate stopped in Go staticcheck because its default cache is read-only. Re-run unchanged gate with XDG_CACHE_HOME pointing to target/gate-cache.
 Gate rerun with writable cache cleared staticcheck and golangci-lint (0 issues); running Go race tests and subsequent Perl gate checks.
 Go race tests and benchmarks passed; gate is compiling cross-platform targets with the fresh writable cache. Waiting for completion, no source edits since focused replay passed.
+Perltidy initially needed the gate PERL5LIB environment; reran with that environment and applied format-only output to 10-replay.t. Final gate rerun underway.

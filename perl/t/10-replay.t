@@ -34,8 +34,14 @@ for my $row ( @{$rows} ) {
     }
 }
 note $_ for @difference[ 0 .. ( $#difference < 9 ? $#difference : 9 ) ];
-note 'replayed ' . scalar( @{$rows} ) . " lines, f64 " . ( $count{f64} // 0 )
-    . ', f32 ' . ( $count{f32} // 0 ) . ', differences ' . scalar @difference;
+note 'replayed '
+    . scalar( @{$rows} )
+    . " lines, f64 "
+    . ( $count{f64} // 0 )
+    . ', f32 '
+    . ( $count{f32} // 0 )
+    . ', differences '
+    . scalar @difference;
 is( scalar @difference, 0, 'every R line has the same status, bits and detail field' );
 
 # Given the file, when counted, then the R count equals END and every function has a line.
@@ -43,8 +49,15 @@ is( scalar @{$rows}, $end, 'the R count equals END' );
 ok( $end > 0, 'the file is not empty' );
 my @function = function_names();
 is( [ grep { !$seen{$_} } @function ], [], 'every function has a line' );
-is( [ grep { !$seen{$_}{f64} || !$seen{$_}{f32} } @function ], [], 'every function has both precisions' );
-is( [ sort grep { my $n = $_; !grep { $_ eq $n } @function } keys %seen ],
-    [], 'every name in the file is in the table' );
+is( [ grep { !$seen{$_}{f64} || !$seen{$_}{f32} } @function ],
+    [], 'every function has both precisions' );
+is( [   sort grep {
+            my $n = $_;
+            !grep { $_ eq $n } @function
+        } keys %seen
+    ],
+    [],
+    'every name in the file is in the table'
+);
 
 done_testing;
