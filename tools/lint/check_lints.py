@@ -270,6 +270,17 @@ def baseline_pairs(text: str) -> tuple[set[tuple[str, str]], list[str]]:
     return pairs, faults
 
 
+def run_ruff_json(ruff: str, root: pathlib.Path) -> "subprocess.CompletedProcess[str]":
+    """Run ruff over tools and tests with the lint config and return the JSON result.
+
+    The program path comes from shutil.which and the other arguments are fixed text,
+    so no input of a file reaches the command line.
+    """
+    command = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
+               "json", "--exit-zero", "tools", "tests"]
+    return subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)
+
+
 def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     """R5: the ruff baseline holds only its table, and it equals the findings of ruff."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -282,9 +293,7 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     py = [str(p.relative_to(root)) for d in ("tools", "tests") for p in files(root / d, ".py")]
     if not py:
         return faults
-    done = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
-                           "json", "--exit-zero", *py], cwd=root, capture_output=True,
-                          text=True, check=False)
+    done = run_ruff_json(ruff, root)
     try:
         found = {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())),
                   f["code"]) for f in json.loads(done.stdout or "[]")}
