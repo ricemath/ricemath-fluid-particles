@@ -142,4 +142,6 @@ The package `ricemath_fluid_particles` in `python/` binds the C library with cty
 (standard library only), with every function in f64 and f32, replayed bit for bit
 against the fixtures. It is not published; see [docs/python.md](docs/python.md).
 
+The Perl binding in `perl/` uses FFI::Platypus over the C library; it is not on CPAN. See [docs/perl.md](docs/perl.md).
+
 Licence: MIT OR Apache-2.0.
