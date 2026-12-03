@@ -1,5 +1,0 @@
-FPART-PERL-4-FIXTURE-REPLAY-WITH-EQUAL-BITS: Perl replay of the fixture results
-
-Adds perl/t/10-replay.t and perl/t/lib/Replay.pm. Not run here: the sandbox refused perl and prove.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
