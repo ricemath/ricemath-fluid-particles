@@ -1,7 +1,5 @@
 package Math::RiceMath::FluidParticles::FFI;
 
-# Internal: finds the C library and calls its functions with a detail record of their own.
-
 use strict;
 use warnings;
 
@@ -14,25 +12,21 @@ our $VERSION = '0.1.0';
 
 my ( $ffi, %function );
 
-sub library_candidates {
+sub find_library {
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
     my $here = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
     my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
     my $lib  = File::Spec->catfile( $root, 'target', 'release',
         "libricemath_fluid_particles_capi.$ext" );
     my $env = $ENV{RICEMATH_FLUID_PARTICLES_LIB};
-    return ( ( defined $env && length $env ? $env : () ), $lib );
-}
-
-sub find_library {
-    my @candidate = library_candidates();
+    my @candidate = ( ( defined $env && length $env ? $env : () ), $lib );
     for my $path (@candidate) {
         return $path if -f $path;
     }
     return Math::RiceMath::FluidParticles::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
         reason    => 'C library not found; set RICEMATH_FLUID_PARTICLES_LIB or build it at '
-            . $candidate[-1],
+            . join( ' or ', @candidate ),
     );
 }
 
@@ -43,7 +37,6 @@ sub _ffi {
     return $ffi = $new;
 }
 
-# Calls the C function $cname with $type ('double' or 'float') arguments; returns the result.
 sub call {
     my ( $cname, $type, @arg ) = @_;
     my $fn = $function{$cname}
@@ -87,6 +80,6 @@ C<target/release/libricemath_fluid_particles_capi.so> under the repository root)
 C function on first use and throws C<Math::RiceMath::FluidParticles::Error::LibraryNotFound>
 when no library exists.
 
-The subs C<call>, C<find_library> and C<library_candidates> are internal.
+The subs C<call> and C<find_library> are internal.
 
 =cut

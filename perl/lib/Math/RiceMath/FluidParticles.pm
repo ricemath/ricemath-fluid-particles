@@ -55,11 +55,6 @@ __END__
 
 Math::RiceMath::FluidParticles - Perl binding of the ricemath fluid particles C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::FluidParticles qw(stokes_drag_coefficient);
-    my $cd = stokes_drag_coefficient(0.1);
-
 =head1 DESCRIPTION
 
 This module binds the C library of the ricemath fluid particles crate with
