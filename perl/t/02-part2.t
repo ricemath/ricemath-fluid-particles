@@ -96,7 +96,7 @@ for my $mod ( sort keys %module ) {
 open my $pm, '<', $INC{'Math/RiceMath/FluidParticles.pm'} or croak "pod: $!";
 my $text = do { local $/ = undef; <$pm> };
 close $pm or croak "pod: $!";
-my @heads  = $text =~ /^=head2\s+(.*)$/gxm;
+my @heads  = $text =~ /^=head2[^\S\n]+(.*?)(?=\n\n)/gsxm;
 my @export = @Math::RiceMath::FluidParticles::EXPORT_OK;
 ok( @export >= 28, 'names are exported' );
 for my $name (@export) {

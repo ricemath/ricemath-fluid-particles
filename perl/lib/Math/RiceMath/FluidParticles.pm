@@ -65,27 +65,18 @@ repository. Functions that the C library does not export yet are not bound.
 
 =head1 FUNCTIONS
 
-Each drag coefficient below takes C<(re)> and returns the named sphere correlation.
-
 =head2 stokes_drag_coefficient, stokes_drag_coefficient_f32
+oseen_drag_coefficient, oseen_drag_coefficient_f32
+schiller_naumann_drag_coefficient, schiller_naumann_drag_coefficient_f32
+clift_gauvin_drag_coefficient, clift_gauvin_drag_coefficient_f32
+haider_levenspiel_drag_coefficient, haider_levenspiel_drag_coefficient_f32
+morrison_drag_coefficient, morrison_drag_coefficient_f32
+cheng_drag_coefficient, cheng_drag_coefficient_f32
+khan_richardson_drag_coefficient, khan_richardson_drag_coefficient_f32
+swamee_ojha_drag_coefficient, swamee_ojha_drag_coefficient_f32
+rouse_drag_coefficient, rouse_drag_coefficient_f32
 
-=head2 oseen_drag_coefficient, oseen_drag_coefficient_f32
-
-=head2 schiller_naumann_drag_coefficient, schiller_naumann_drag_coefficient_f32
-
-=head2 clift_gauvin_drag_coefficient, clift_gauvin_drag_coefficient_f32
-
-=head2 haider_levenspiel_drag_coefficient, haider_levenspiel_drag_coefficient_f32
-
-=head2 morrison_drag_coefficient, morrison_drag_coefficient_f32
-
-=head2 cheng_drag_coefficient, cheng_drag_coefficient_f32
-
-=head2 khan_richardson_drag_coefficient, khan_richardson_drag_coefficient_f32
-
-=head2 swamee_ojha_drag_coefficient, swamee_ojha_drag_coefficient_f32
-
-=head2 rouse_drag_coefficient, rouse_drag_coefficient_f32
+Each takes C<(re)> and returns the named sphere drag coefficient.
 
 =head2 ergun_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds_f32
 
