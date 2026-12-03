@@ -57,7 +57,7 @@ sub read_results {
 
 sub hex_to_number {
     my ($bits) = @_;
-    return unpack 'd<', pack 'Q<', hex $bits;
+    return unpack 'd<', pack 'L<L<', hex substr( $bits, 8, 8 ), hex substr( $bits, 0, 8 );
 }
 
 sub number_to_hex {
@@ -81,7 +81,9 @@ sub replay_row {
             my $drag_sub = Math::RiceMath::FluidParticles->can( 'drag_coefficient' . $suffix );
             push @arg, sub { return $drag_sub->( $law, $_[0] ) };
         }
-        unshift @arg, $law;
+        else {
+            unshift @arg, $law;
+        }
     }
     my $value = eval { $sub->(@arg) };
     if ( my $error = $@ ) {

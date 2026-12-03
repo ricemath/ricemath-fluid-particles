@@ -4,3 +4,4 @@ Fix retained Perl lint findings without changing fixture values or dependencies.
 Run focused Perl checks, then tools/gate.sh; record replay count and elapsed time.
 Reproduced all four retained perlcritic findings; applied lint fixes in Replay.pm and matched perltidy output. Focused checks and native library build started.
 Focused prove found 244 terminal replay failures despite clean lint: helper prepends a law to callback APIs. Fix argument mapping and hex portability warnings, then repeat prove; gate is running.
+Focused replay now passes all 4322 rows (2162 f64, 2160 f32), zero differences, 0.488 s elapsed. Perlcritic/perltidy pass; unset results variable fails with its name. Full gate proceeding through Rust checks.
