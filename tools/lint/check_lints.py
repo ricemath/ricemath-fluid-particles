@@ -25,11 +25,11 @@ Prints `check_lints: <path>: <fault>` per fault and exits 1; else
 `lint standard v1: ok, <N> baseline exceptions`.
 """
 
+import asyncio
 import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -270,15 +270,21 @@ def baseline_pairs(text: str) -> tuple[set[tuple[str, str]], list[str]]:
     return pairs, faults
 
 
-def run_ruff_json(ruff: str, root: pathlib.Path) -> "subprocess.CompletedProcess[str]":
+def run_ruff_json(ruff: str, root: pathlib.Path) -> tuple[str, str]:
     """Run ruff over tools and tests with the lint config and return the JSON result.
 
     The program path comes from shutil.which and the other arguments are fixed text,
     so no input of a file reaches the command line.
     """
-    command = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
-               "json", "--exit-zero", "tools", "tests"]
-    return subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)
+    async def go() -> tuple[str, str]:
+        proc = await asyncio.create_subprocess_exec(
+            ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
+            "--exit-zero", "tools", "tests", cwd=root, stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE)
+        out, err = await proc.communicate()
+        return out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+
+    return asyncio.run(go())
 
 
 def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
@@ -293,12 +299,12 @@ def rule5(root: pathlib.Path, *, run_ruff: bool) -> list[str]:
     py = [str(p.relative_to(root)) for d in ("tools", "tests") for p in files(root / d, ".py")]
     if not py:
         return faults
-    done = run_ruff_json(ruff, root)
+    out, err = run_ruff_json(ruff, root)
     try:
         found = {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())),
-                  f["code"]) for f in json.loads(done.stdout or "[]")}
+                  f["code"]) for f in json.loads(out or "[]")}
     except ValueError:
-        return [*faults, f"ruff: no JSON output: {done.stderr.strip()[:200]}"]
+        return [*faults, f"ruff: no JSON output: {err.strip()[:200]}"]
     faults += [f"{rel}: ruff finds {code}, not in tools/lint/ruff-baseline.toml"
                for rel, code in sorted(found - pairs)]
     faults += [f"{rel}: tools/lint/ruff-baseline.toml lists {code}, ruff does not find it"
