@@ -57,7 +57,7 @@ def _make(name: str, suffix: str) -> Callable[..., float]:
                 return math.nan
             try:
                 return float(bound["drag"](re))
-            except BaseException as error:
+            except (KeyboardInterrupt, SystemExit, GeneratorExit, Exception) as error:
                 errors.append(error)
                 return math.nan
 
