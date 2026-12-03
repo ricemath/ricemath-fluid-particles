@@ -25,8 +25,8 @@ The table uses current locations, with the original report locations in parenthe
 | `terminal.rs:84` (80) | `<` to `<=` | `terminal_range_check_accepts_exact_force_balance` |
 | `terminal.rs:115` (111) | `||` to `&&` | `terminal_starts_at_exact_stokes_bound` |
 | `terminal.rs:118` (114) | `<` to `<=` | `terminal_exact_midpoint_keeps_upper_endpoint` |
-| `terminal.rs:124` (120) | `-` to `+`, `-` to `/` | `terminal_exact_midpoint_keeps_upper_endpoint`, `terminal_equal_residuals_choose_upper_neighbor` |
-| `terminal.rs:126` (122) | `<` to `<=`, `<` to `==` | `terminal_equal_residuals_choose_upper_neighbor`, `terminal_exact_midpoint_keeps_upper_endpoint` |
+| `terminal.rs:124` (120) | `-` to `+`, `-` to `/` | `terminal_smaller_lower_residual_selects_lower_neighbor` |
+| `terminal.rs:126` (122) | `<` to `<=`, `<` to `==` | `terminal_equal_residuals_choose_upper_neighbor`, `terminal_smaller_lower_residual_selects_lower_neighbor` |
 | `transient.rs:155` (102) | `<` to `<=` | `transient_half_relaxation_time_preserves_uniform_motion` |
 
 Signed zeros distinguish equal operands by their result bits. Packed-bed inputs use exactly
