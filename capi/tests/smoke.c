@@ -46,6 +46,19 @@ static void valid_scalars(void) {
     BOTH(particle_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f));
     BOTH(packed_bed_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001, 0.4), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f, 0.4000000059604645f));
     BOTH(archimedes_number, (1e-06, 2650.0, 1000.0, 0.001, 9.80665), (9.999999974752427e-07f, 2650.0f, 1000.0f, 0.0010000000474974513f, 9.806650161743164f));
+    BOTH(francis_wall_factor, (0.1), (0.1f));
+    BOTH(haberman_sayre_wall_factor, (0.1), (0.1f));
+    BOTH(munroe_wall_factor, (0.1), (0.1f));
+    BOTH(di_felice_wall_factor, (10.0, 0.1), (10.0f, 0.1f));
+    BOTH(dimensionless_diameter, (1e-04, 2650.0, 1000.0, 0.001, 9.81), (1e-04f, 2650.0f, 1000.0f, 0.001f, 9.81f));
+    BOTH(dimensionless_velocity, (0.01, 2650.0, 1000.0, 0.001, 9.81), (0.01f, 2650.0f, 1000.0f, 0.001f, 9.81f));
+    BOTH(stokes_number, (1.0, 1e-04, 2650.0, 1e-05, 0.1), (1.0f, 1e-04f, 2650.0f, 1e-05f, 0.1f));
+    BOTH(ferguson_church_dimensionless_velocity, (2.0, 18.0, 1.0), (2.0f, 18.0f, 1.0f));
+    BOTH(hadamard_rybczynski_factor, (0.5), (0.5f));
+    BOTH(hadamard_rybczynski_drag_coefficient, (0.1, 0.5), (0.1f, 0.5f));
+    BOTH(hadamard_rybczynski_terminal_velocity, (1e-04, 2650.0, 1000.0, 0.001, 0.0005, 9.81), (1e-04f, 2650.0f, 1000.0f, 0.001f, 0.0005f, 9.81f));
+    BOTH(holzer_sommerfeld_drag_coefficient, (10.0, 0.8, 0.8), (10.0f, 0.8f, 0.8f));
+    BOTH(tran_cong_drag_coefficient, (10.0, 1.0, 0.9), (10.0f, 1.0f, 0.9f));
 #define DRAG(name) BOTH(name##_drag_coefficient, (1e-38), (1.0000000031710769e-30f))
     DRAG(stokes); DRAG(oseen); DRAG(schiller_naumann); DRAG(clift_gauvin);
     DRAG(haider_levenspiel); DRAG(morrison); DRAG(cheng); DRAG(khan_richardson);
