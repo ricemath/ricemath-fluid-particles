@@ -389,6 +389,19 @@ scalar!("Computes stokes transient distance (m).", rm_fluidparticles_stokes_tran
 #[rustfmt::skip]
 scalar!("Computes stokes terminal velocity (m/s).", rm_fluidparticles_stokes_terminal_velocity, rm_fluidparticles_stokes_terminal_velocity_f32, ricemath_fluid_particles::terminal::stokes_terminal_velocity, diameter, rho_particle, rho_fluid, mu, g);
 
+#[rustfmt::skip]
+scalar!("Computes the pressure drop across a fluidized bed.", rm_fluidparticles_fluidized_bed_pressure_drop, rm_fluidparticles_fluidized_bed_pressure_drop_f32, ricemath_fluid_particles::fluidization::fluidized_bed_pressure_drop, height, voidage, rho_particle, rho_fluid, g);
+#[rustfmt::skip]
+scalar!("Computes the bed height after expansion.", rm_fluidparticles_bed_height_at_voidage, rm_fluidparticles_bed_height_at_voidage_f32, ricemath_fluid_particles::fluidization::bed_height_at_voidage, height0, voidage0, voidage);
+#[rustfmt::skip]
+scalar!("Computes the Richardson dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_richardson_minimum_fluidization_reynolds, rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::richardson_minimum_fluidization_reynolds, ar);
+#[rustfmt::skip]
+scalar!("Computes the Saxena Vogel dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::saxena_vogel_minimum_fluidization_reynolds, ar);
+#[rustfmt::skip]
+scalar!("Computes the Babu dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds, ar);
+#[rustfmt::skip]
+scalar!("Computes the Thonglimp dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds, ar);
+
 macro_rules! law {
     ($doc:literal, $c64:ident, $c32:ident, $core:path, $($arg:ident),+) => {
         law!(@one $doc, $c64, f64, $core, $($arg),+);
