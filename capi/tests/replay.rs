@@ -562,11 +562,14 @@ fn input_checks() {
 // Given supplemental fixtures, when exported rows are replayed, then both precisions preserve core bits and errors.
 #[test]
 fn replay_added_exports() {
-    fn run<T: Replay>(text: &str, voidage: bool) -> BTreeSet<&str> {
+    fn run<T: Replay>(texts: &[&str]) {
         let mut seen = BTreeSet::new();
-        let mut skipped = 0;
-        let mut replayed = 0;
-        for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let (mut skipped, mut replayed) = (0, 0);
+        for line in texts
+            .iter()
+            .flat_map(|text| text.lines())
+            .filter(|line| !line.starts_with('#'))
+        {
             let mut fields = line.split('\t');
             let function = fields.next().unwrap();
             if !ADDED_FUNCTIONS.contains(&function) {
@@ -574,7 +577,11 @@ fn replay_added_exports() {
                 continue;
             }
             let input = fields.next().unwrap().parse().unwrap();
-            let error = if voidage { "-" } else { fields.next().unwrap() };
+            let error = if function.starts_with("wen_yu_voidage") {
+                "-"
+            } else {
+                fields.next().unwrap()
+            };
             let error = if matches!(error, "InvalidInput" | "OutOfRange") {
                 format!("{error}:re")
             } else {
@@ -587,35 +594,26 @@ fn replay_added_exports() {
                 error: &error,
             };
             assert!(T::dispatch(&row).0, "{function}: {input}");
-            if seen.insert(function) && error == "-" {
+            if error == "-" && seen.insert(function) {
                 T::checks(&row);
             }
             replayed += 1;
         }
-        assert!(replayed > 0);
         println!("supplemental fixtures: {replayed} replayed, {skipped} skipped");
-        seen
+        assert_eq!(seen, ADDED_FUNCTIONS.iter().copied().collect());
     }
     macro_rules! precision {
-        ($ty:ty, $suffix:literal) => {{
-            let mut seen = run::<$ty>(
+        ($ty:ty, $suffix:literal) => {
+            run::<$ty>(&[
                 include_str!(concat!("../../tests/data/drag_more_curve", $suffix, ".tsv")),
-                false,
-            );
-            seen.extend(run::<$ty>(
                 include_str!(concat!(
                     "../../tests/data/drag_more_simple",
                     $suffix,
                     ".tsv"
                 )),
-                false,
-            ));
-            seen.extend(run::<$ty>(
                 include_str!(concat!("../../tests/data/bed_voidage", $suffix, ".tsv")),
-                true,
-            ));
-            assert_eq!(seen, ADDED_FUNCTIONS.iter().copied().collect());
-        }};
+            ]);
+        };
     }
     precision!(f64, "");
     precision!(f32, "_f32");
