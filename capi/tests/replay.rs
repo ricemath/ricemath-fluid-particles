@@ -347,6 +347,9 @@ fn check_inputs<T: Replay>(
 }
 
 macro_rules! dispatch {
+    ({$($original:tt)*} {$($added:tt)*}) => {
+        dispatch!($($original)* $($added)*);
+    };
     ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
         dispatch!(@one f64; $($mode $name, $core, $c64, ($($arg),+);)+);
         dispatch!(@one f32; $($mode $name, $core, $c32, ($($arg),+);)+);
@@ -382,6 +385,7 @@ macro_rules! dispatch {
 
 #[rustfmt::skip]
 dispatch! {
+    { // Keep the original function order used by the WebAssembly metadata test.
     scalar particle_reynolds_number, core_api::numbers::particle_reynolds_number, rm_fluidparticles_particle_reynolds_number, rm_fluidparticles_particle_reynolds_number_f32, (velocity, diameter, rho_fluid, mu);
     scalar packed_bed_reynolds_number, core_api::numbers::packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number_f32, (velocity, diameter, rho_fluid, mu, voidage);
     scalar archimedes_number, core_api::numbers::archimedes_number, rm_fluidparticles_archimedes_number, rm_fluidparticles_archimedes_number_f32, (diameter, rho_particle, rho_fluid, mu, g);
@@ -391,23 +395,16 @@ dispatch! {
     scalar clift_gauvin_drag_coefficient, core_api::drag_curve::clift_gauvin_drag_coefficient, rm_fluidparticles_clift_gauvin_drag_coefficient, rm_fluidparticles_clift_gauvin_drag_coefficient_f32, (re);
     scalar haider_levenspiel_drag_coefficient, core_api::drag_curve::haider_levenspiel_drag_coefficient, rm_fluidparticles_haider_levenspiel_drag_coefficient, rm_fluidparticles_haider_levenspiel_drag_coefficient_f32, (re);
     scalar morrison_drag_coefficient, core_api::drag_curve::morrison_drag_coefficient, rm_fluidparticles_morrison_drag_coefficient, rm_fluidparticles_morrison_drag_coefficient_f32, (re);
-    scalar almedeij_drag_coefficient, core_api::drag_curve::almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient_f32, (re);
-    scalar ceylan_drag_coefficient, core_api::drag_curve::ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient_f32, (re);
     scalar cheng_drag_coefficient, core_api::drag_simple::cheng_drag_coefficient, rm_fluidparticles_cheng_drag_coefficient, rm_fluidparticles_cheng_drag_coefficient_f32, (re);
     scalar khan_richardson_drag_coefficient, core_api::drag_simple::khan_richardson_drag_coefficient, rm_fluidparticles_khan_richardson_drag_coefficient, rm_fluidparticles_khan_richardson_drag_coefficient_f32, (re);
     scalar swamee_ojha_drag_coefficient, core_api::drag_simple::swamee_ojha_drag_coefficient, rm_fluidparticles_swamee_ojha_drag_coefficient, rm_fluidparticles_swamee_ojha_drag_coefficient_f32, (re);
     scalar rouse_drag_coefficient, core_api::drag_simple::rouse_drag_coefficient, rm_fluidparticles_rouse_drag_coefficient, rm_fluidparticles_rouse_drag_coefficient_f32, (re);
-    scalar engelund_hansen_drag_coefficient, core_api::drag_simple::engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient_f32, (re);
-    scalar graf_drag_coefficient, core_api::drag_simple::graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient_f32, (re);
-    scalar mikhailov_freire_drag_coefficient, core_api::drag_simple::mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient_f32, (re);
     scalar haider_levenspiel_shape_drag_coefficient, core_api::drag_shape::haider_levenspiel_shape_drag_coefficient, rm_fluidparticles_haider_levenspiel_shape_drag_coefficient, rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32, (re, sphericity);
     scalar ganser_drag_coefficient, core_api::drag_shape::ganser_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient, rm_fluidparticles_ganser_drag_coefficient_f32, (re, sphericity);
     scalar ergun_minimum_fluidization_reynolds, core_api::fluidization::ergun_minimum_fluidization_reynolds, rm_fluidparticles_ergun_minimum_fluidization_reynolds, rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32, (ar, voidage, sphericity);
     scalar wen_yu_minimum_fluidization_reynolds, core_api::fluidization::wen_yu_minimum_fluidization_reynolds, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32, (ar);
     scalar chitester_minimum_fluidization_reynolds, core_api::fluidization::chitester_minimum_fluidization_reynolds, rm_fluidparticles_chitester_minimum_fluidization_reynolds, rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32, (ar);
     scalar grace_minimum_fluidization_reynolds, core_api::fluidization::grace_minimum_fluidization_reynolds, rm_fluidparticles_grace_minimum_fluidization_reynolds, rm_fluidparticles_grace_minimum_fluidization_reynolds_f32, (ar);
-    scalar wen_yu_voidage_inertial, core_api::fluidization::wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial_f32, (sphericity);
-    scalar wen_yu_voidage_viscous, core_api::fluidization::wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, (sphericity);
     scalar richardson_zaki_exponent, core_api::hindered::richardson_zaki_exponent, rm_fluidparticles_richardson_zaki_exponent, rm_fluidparticles_richardson_zaki_exponent_f32, (re, wall_ratio);
     scalar garside_al_dibouni_exponent, core_api::hindered::garside_al_dibouni_exponent, rm_fluidparticles_garside_al_dibouni_exponent, rm_fluidparticles_garside_al_dibouni_exponent_f32, (re);
     scalar rowe_exponent, core_api::hindered::rowe_exponent, rm_fluidparticles_rowe_exponent, rm_fluidparticles_rowe_exponent_f32, (re);
@@ -425,6 +422,16 @@ dispatch! {
     law settling_velocity, core_api::law::settling_velocity, rm_fluidparticles_settling_velocity, rm_fluidparticles_settling_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
     callback terminal_reynolds_number, core_api::terminal::terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number_f32, (ar);
     callback terminal_velocity, core_api::terminal::terminal_velocity, rm_fluidparticles_terminal_velocity, rm_fluidparticles_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
+    }
+    {
+    scalar almedeij_drag_coefficient, core_api::drag_curve::almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient_f32, (re);
+    scalar ceylan_drag_coefficient, core_api::drag_curve::ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient_f32, (re);
+    scalar engelund_hansen_drag_coefficient, core_api::drag_simple::engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient_f32, (re);
+    scalar graf_drag_coefficient, core_api::drag_simple::graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient_f32, (re);
+    scalar mikhailov_freire_drag_coefficient, core_api::drag_simple::mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient_f32, (re);
+    scalar wen_yu_voidage_inertial, core_api::fluidization::wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial_f32, (sphericity);
+    scalar wen_yu_voidage_viscous, core_api::fluidization::wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, (sphericity);
+    }
 }
 
 const ADDED_FUNCTIONS: &[&str] = &[
@@ -561,42 +568,21 @@ fn input_checks() {
 
 // Given supplemental fixtures, when exported rows are replayed, then both precisions preserve core bits and errors.
 #[test]
+#[rustfmt::skip]
 fn replay_added_exports() {
     fn run<T: Replay>(texts: &[&str]) {
         let mut seen = BTreeSet::new();
         let (mut skipped, mut replayed) = (0, 0);
-        for line in texts
-            .iter()
-            .flat_map(|text| text.lines())
-            .filter(|line| !line.starts_with('#'))
-        {
+        for line in texts.iter().flat_map(|text| text.lines()).filter(|line| !line.starts_with('#')) {
             let mut fields = line.split('\t');
             let function = fields.next().unwrap();
-            if !ADDED_FUNCTIONS.contains(&function) {
-                skipped += 1;
-                continue;
-            }
+            if !ADDED_FUNCTIONS.contains(&function) { skipped += 1; continue; }
             let input = fields.next().unwrap().parse().unwrap();
-            let error = if function.starts_with("wen_yu_voidage") {
-                "-"
-            } else {
-                fields.next().unwrap()
-            };
-            let error = if matches!(error, "InvalidInput" | "OutOfRange") {
-                format!("{error}:re")
-            } else {
-                error.to_owned()
-            };
-            let row = Row {
-                function,
-                variant: "-",
-                args: vec![input],
-                error: &error,
-            };
+            let error = if function.starts_with("wen_yu_voidage") { "-" } else { fields.next().unwrap() };
+            let error = if matches!(error, "InvalidInput" | "OutOfRange") { format!("{error}:re") } else { error.to_owned() };
+            let row = Row { function, variant: "-", args: vec![input], error: &error };
             assert!(T::dispatch(&row).0, "{function}: {input}");
-            if error == "-" && seen.insert(function) {
-                T::checks(&row);
-            }
+            if error == "-" && seen.insert(function) { T::checks(&row); }
             replayed += 1;
         }
         println!("supplemental fixtures: {replayed} replayed, {skipped} skipped");
@@ -606,11 +592,7 @@ fn replay_added_exports() {
         ($ty:ty, $suffix:literal) => {
             run::<$ty>(&[
                 include_str!(concat!("../../tests/data/drag_more_curve", $suffix, ".tsv")),
-                include_str!(concat!(
-                    "../../tests/data/drag_more_simple",
-                    $suffix,
-                    ".tsv"
-                )),
+                include_str!(concat!("../../tests/data/drag_more_simple", $suffix, ".tsv")),
                 include_str!(concat!("../../tests/data/bed_voidage", $suffix, ".tsv")),
             ]);
         };
