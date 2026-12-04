@@ -1,0 +1,101 @@
+/* Given the document, the registered names and exported example must agree. */
+static const char docs_marker[] = "<!-- expected output of the XLL harness example -->";
+
+typedef struct {
+  const char *name;
+  const char *formula;
+  double arguments[4];
+  unsigned type;
+} docs_example;
+
+static unsigned docs_examples(HMODULE module, char output[4][256]) {
+  static const docs_example examples[] = {
+    {"stokes_drag_coefficient", "FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0.5)", {0.5}, xltypeNum},
+    {"particle_reynolds_number", "FLUIDPARTICLES.PARTICLE_REYNOLDS_NUMBER(0.1,0.001,1000,0.001)", {0.1, 0.001, 1000, 0.001}, xltypeNum},
+    {"stokes_transient_velocity", "FLUIDPARTICLES.STOKES_TRANSIENT_VELOCITY(1,1,0,1)", {1, 1, 0, 1}, xltypeNum},
+    {"stokes_drag_coefficient", "FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0)", {0}, xltypeErr},
+  };
+  for (uint64_t i = 0; i < sizeof examples / sizeof examples[0]; ++i) {
+    const docs_example *example = &examples[i];
+    const replay_row *entry = lookup(example->name);
+    char procedure[128] = {0};
+    (void)snprintf(procedure, sizeof procedure, "xll_%s", example->name);
+    FARPROC address = GetProcAddress(module, procedure);
+    if (entry == NULL || address == NULL) { return 1; }
+    const XLOPER12 *value = entry->call(address, example->arguments);
+    if (value == NULL || value->xltype != example->type) { return 1; }
+    if (example->type == xltypeNum) {
+      (void)snprintf(output[i], 256, "%s = %.12g", example->formula, value->val.num);
+    } else {
+      if (value->val.err != xlerrNum) { return 1; }
+      (void)snprintf(output[i], 256, "%s = #NUM!", example->formula);
+    }
+    (void)puts(output[i]);
+  }
+  return 0;
+}
+
+static int docs_line(FILE *file, char *line, int capacity, unsigned *number) {
+  if (fgets(line, capacity, file) == NULL) { return 0; }
+  ++*number;
+  line[strcspn(line, "\r\n")] = '\0';
+  return 1;
+}
+
+static unsigned docs_compare(FILE *file, char output[4][256], unsigned *number) {
+  char line[2048] = {0};
+  for (unsigned i = 0; i < 5; ++i) {
+    const char *expected = i < 4 ? output[i] : "```";
+    const int present = docs_line(file, line, (int)sizeof line, number);
+    if (!present || strcmp(line, expected) != 0) {
+      (void)fprintf(stderr, "docs/excel-xll.md:%u: first differing line\n  document: %s\n  XLL: %s\n",
+                    *number, present ? line : "<end of file>", expected);
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/* Given a missing document or a changed example line, this check fails by line. */
+static unsigned docs(HMODULE module) {
+  char output[4][256] = {{0}};
+  if (docs_examples(module, output) != 0) {
+    (void)fprintf(stderr, "XLL documentation example returned an unexpected type\n");
+    return 1;
+  }
+  FILE *file = fopen("docs/excel-xll.md", "r");
+  if (file == NULL) { (void)fprintf(stderr, "Missing docs/excel-xll.md\n"); return 1; }
+  unsigned seen[sizeof rows / sizeof rows[0]] = {0};
+  char line[2048] = {0};
+  unsigned number = 0;
+  unsigned markers = 0;
+  unsigned differences = 0;
+  while (docs_line(file, line, (int)sizeof line, &number)) {
+    for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+      char cell[128] = {0};
+      (void)snprintf(cell, sizeof cell, "| `%s` |", rows[i].name);
+      if (strncmp(line, cell, strlen(cell)) == 0) { ++seen[i]; }
+    }
+    if (strcmp(line, docs_marker) == 0) {
+      ++markers;
+      if (!docs_line(file, line, (int)sizeof line, &number) || strcmp(line, "```text") != 0) {
+        (void)fprintf(stderr, "docs/excel-xll.md:%u: expected text block after example marker\n", number);
+        ++differences;
+        break;
+      }
+      differences += docs_compare(file, output, &number);
+    }
+  }
+  if (ferror(file) != 0 || markers != 1) {
+    (void)fprintf(stderr, "docs/excel-xll.md: expected one complete example block\n");
+    ++differences;
+  }
+  (void)fclose(file);
+  for (uint64_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+    if (seen[i] != 1) {
+      (void)fprintf(stderr, "docs/excel-xll.md: expected one function table row for %s, found %u\n", rows[i].name, seen[i]);
+      ++differences;
+    }
+  }
+  return differences;
+}
