@@ -3,3 +3,4 @@ I will complete bit parity, error detail, null pointer, replay, and C smoke cove
 I will regenerate the C header and dependent MATLAB outputs, then resolve only stale export expectations.
 I will run the focused C tests and the declared gate and record the final result here.
 The inherited six export pairs and all 122 focused C tests pass; the header was regenerated unchanged. The MATLAB generator rejects --write, so I used its documented no-option write mode; added six API rows and six pinned missing-producer names.
+Both generator checks pass with no generated-file changes required. The gate passed formatting, clippy, lint baselines, C checks and workspace tests; it is now checking no_std and downstream bindings.
