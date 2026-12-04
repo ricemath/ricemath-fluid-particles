@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { FluidParticlesError, load, STATUS } from "../../wasm/js/fluid-particles.js";
@@ -47,7 +48,9 @@ for (const [excel, reference, upper] of cases) {
 }
 
 await test("call maps wrapper kinds and preserves other exceptions", (): void => {
-  for (const kind of Object.values(STATUS).filter((value: number): boolean => value !== STATUS.OK)) {
+  for (const kind of Object.values(STATUS).filter(
+    (value: number): boolean => value !== STATUS.OK,
+  )) {
     const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
     const failure = new FluidParticlesError(kind, "failure", "re", "detail");
     assert.throws(
@@ -107,8 +110,8 @@ await test("Excel gate skips missing tools and preserves package files", async (
   ];
   const contents = async (): Promise<string[]> =>
     Promise.all(
-      files.map(
-        (file: string): Promise<string> => readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+      files.map((file: string): Promise<string> =>
+        readFile(new URL(`../${file}`, import.meta.url), "utf8"),
       ),
     );
   const before = await contents();
@@ -148,7 +151,13 @@ texts.start()
     [directive + " no-console", 1],
     [directive + " no-console -- justified", 0],
   ] as const) {
-    const result = spawnSync("python3", ["-I", "-c", prefix + checker, comment], { encoding: "utf8" });
+    const result: SpawnSyncReturns<string> = spawnSync(
+      "python3",
+      ["-I", "-c", prefix + checker, comment],
+      {
+        encoding: "utf8",
+      },
+    );
     assert.equal(result.status, status, result.stderr);
     if (status === 1) assert.match(result.stdout, /excel\/src\/functions.ts:1:/);
   }
