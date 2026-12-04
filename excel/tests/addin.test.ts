@@ -78,7 +78,15 @@ await test("Given tsc, when built, then the page, metadata, manifest and relativ
   const out = mkdtempSync(join(tmpdir(), "excel-dist-"));
   const result = run(root, "build", out);
   assert.equal(result.status, 0, String(result.stderr));
-  for (const file of ["excel/src/functions.js", "excel/src/engine.js", "excel/src/register.js", "excel/src/functions.html", "excel/generated/functions.json", "wasm/js/fluid-particles.js", "manifest.xml"]) {
+  for (const file of [
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "excel/src/register.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "wasm/js/fluid-particles.js",
+    "manifest.xml",
+  ]) {
     assert.ok(readFileSync(join(out, file)).length, file);
   }
 });
