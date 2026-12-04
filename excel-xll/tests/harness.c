@@ -44,7 +44,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     return xlretSuccess;
   }
   if (function == xlFree && count == 1 && args != NULL) { ++frees; return xlretSuccess; }
-  if (function == xlCoerce && count == 1 && args != NULL && result != NULL) {
+  if (function == xlCoerce && (count == 1 || count == 2) && args != NULL && result != NULL) {
     *result = *args[0];
     return xlretSuccess;
   }
@@ -121,6 +121,9 @@ int main(int argc, char **argv) {
   }
   if (info != NULL) {
     XLOPER12 query = {.val.num = 1, .xltype = xltypeNum};
+    check(text_equal(info(&query), "ricemath fluidparticles"));
+    query.xltype = xltypeInt;
+    query.val.w = 1;
     check(text_equal(info(&query), "ricemath fluidparticles"));
     check(info(NULL)->xltype == xltypeErr);
   }

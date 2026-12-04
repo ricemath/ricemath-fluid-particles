@@ -14,6 +14,7 @@ struct XLOPER12 {
     XCHAR *str;
     int32_t err;
     int32_t xbool;
+    int32_t w;
     struct { XLOPER12 *lparray; int32_t rows; int32_t columns; } array;
     unsigned char padding[24];
   } val;
@@ -31,6 +32,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel operand tag offset");
 #define xltypeMulti 0x0040U
 #define xltypeMissing 0x0080U
 #define xltypeNil 0x0100U
+#define xltypeInt 0x0800U
 #define xlbitXLFree 0x1000U
 #define xlbitDLLFree 0x4000U
 #define xlerrValue 15
