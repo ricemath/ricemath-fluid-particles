@@ -8,3 +8,5 @@ Progress: existing error tests expose missing two-output wrappers; checking fixt
 Implemented generated two-output wrappers, C detail copying, and full R/END replay validation. Existing tests first failed on too many outputs; focused checks and lint are next.
 
 Focused error tests: 4/4 pass. Replay and strict C lint running; reduced helper complexity by extracting argument validation without lint exceptions.
+
+Error behavior and lint pass; full gate started. Owner scope decision pending because the supplied producer covers 36 names while MATLAB exposes 49, and named fixtures also contain unbound APIs.
