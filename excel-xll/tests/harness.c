@@ -113,7 +113,6 @@ static void check_udf(HMODULE module, const row *entry) {
   check_law(dispatch, address, a);
   double expected = 0;
   const int32_t status = dispatch->core(a, &expected);
-  if (status != 0) { (void)fprintf(stderr, "%s: valid-input status %d\n", dispatch->name, status); }
   check(status == 0);
   check(same_result(dispatch->call(address, a), status, number_bits(expected)));
   if (count == 1 && strstr(dispatch->name, "drag_coefficient") != NULL) {
