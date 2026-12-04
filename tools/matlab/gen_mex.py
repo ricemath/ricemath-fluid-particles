@@ -88,7 +88,8 @@ def bound_and_skipped(text: str) -> tuple[Bound, dict[str, str]]:
         if reason:
             skipped[name] = reason
             continue
-        want = [(t.replace("double", "float"), n) for t, n in params]
+        want = [(t.replace("double", "float").replace("rm_fluidparticles_drag_fn",
+                                                         "rm_fluidparticles_drag_fn_f32"), n) for t, n in params]
         if f32.get(name) != want:
             sys.exit(f"gen_mex: {name} has no matching _f32 export")
         bound[name] = ([p for p in params[:-2] if p[1] != "ctx"], doc)
@@ -110,7 +111,7 @@ def c_call(name: str, params: list[Param]) -> str:
         f"static int32_t rm_call_{name}(const double *a, int single, double *out,\n"
         f"                            rm_callback *cb, rm_fluidparticles_error_detail *d)\n"
         "{\n"
-        ("" if callback else "  (void)cb;\n") +
+        + ("" if callback else "  (void)cb;\n") +
         "  if (single != 0) {\n"
         "    float o = 0.0F;\n"
         f"    const int32_t s = {base}_f32({', '.join(narrow)}, &o, d);\n"
