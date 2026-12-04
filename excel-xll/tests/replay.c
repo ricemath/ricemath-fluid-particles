@@ -5,46 +5,39 @@
 #define ARGS_UNARY a[0]
 static const XLOPER12 *call_UNARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double) = NULL;
-  memcpy((void *)&call, (const void *)&address, sizeof call);
-  return call(a[0]);
+  memcpy((void *)&call, (const void *)&address, sizeof call); return call(a[0]);
 }
 #define ARGS_BINARY a[0], a[1]
 static const XLOPER12 *call_BINARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double) = NULL;
-  memcpy((void *)&call, (const void *)&address, sizeof call);
-  return call(a[0], a[1]);
+  memcpy((void *)&call, (const void *)&address, sizeof call); return call(a[0], a[1]);
 }
 #define ARGS_TERNARY a[0], a[1], a[2]
 static const XLOPER12 *call_TERNARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double) = NULL;
-  memcpy((void *)&call, (const void *)&address, sizeof call);
-  return call(a[0], a[1], a[2]);
+  memcpy((void *)&call, (const void *)&address, sizeof call); return call(a[0], a[1], a[2]);
 }
 #define ARGS_QUATERNARY a[0], a[1], a[2], a[3]
 static const XLOPER12 *call_QUATERNARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double) = NULL;
-  memcpy((void *)&call, (const void *)&address, sizeof call);
-  return call(a[0], a[1], a[2], a[3]);
+  memcpy((void *)&call, (const void *)&address, sizeof call); return call(a[0], a[1], a[2], a[3]);
 }
 #define ARGS_QUINARY a[0], a[1], a[2], a[3], a[4]
 static const XLOPER12 *call_QUINARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double, double) = NULL;
-  memcpy((void *)&call, (const void *)&address, sizeof call);
-  return call(a[0], a[1], a[2], a[3], a[4]);
+  memcpy((void *)&call, (const void *)&address, sizeof call); return call(a[0], a[1], a[2], a[3], a[4]);
 }
 #define ARGS_SENARY a[0], a[1], a[2], a[3], a[4], a[5]
 static const XLOPER12 *call_SENARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double, double, double) = NULL;
-  memcpy((void *)&call, (const void *)&address, sizeof call);
-  return call(a[0], a[1], a[2], a[3], a[4], a[5]);
+  memcpy((void *)&call, (const void *)&address, sizeof call); return call(a[0], a[1], a[2], a[3], a[4], a[5]);
 }
 #define ARGS_LAW3 (int32_t)a[0], a[1], a[2]
 #define call_LAW3 call_TERNARY
 #define ARGS_LAW7 (int32_t)a[0], a[1], a[2], a[3], a[4], a[5], a[6]
 static const XLOPER12 *call_LAW7(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double, double, double, double) = NULL;
-  memcpy((void *)&call, (const void *)&address, sizeof call);
-  return call(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+  memcpy((void *)&call, (const void *)&address, sizeof call); return call(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
 }
 #define UDF(name, id, shape, help) \
   static int32_t core_##name(const double *a, double *out) { return rm_fluidparticles_##name(ARGS_##shape, out, NULL); }
