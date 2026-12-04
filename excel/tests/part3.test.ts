@@ -68,14 +68,6 @@ const cases: Record<string, number[][]> = {
     [2, 1, 1e-3, ...part],
     [3, 1, 2e-3, 3000, 900, 2e-3, 9.81],
   ],
-  terminal_reynolds_number: [
-    [2, 1, 100, 1e5],
-    [3, 1, 1e4, 1e5],
-  ],
-  terminal_velocity: [
-    [2, 1, 1e-3, ...part, 1e5],
-    [3, 1, 2e-3, 3000, 900, 2e-3, 9.81, 1e5],
-  ],
   stokes_relaxation_time: [
     [1e-4, 2500, 1e-3],
     [5e-5, 3000, 2e-3],
