@@ -15,7 +15,7 @@ export function number(hex: string): number | undefined {
   return view.getFloat64(0, true);
 }
 
-export async function fixtures(path: URL): Promise<string[][]> {
+export async function fixtures(path: URL | string): Promise<string[][]> {
   return (await readFile(path, "utf8"))
     .split(/\r?\n/)
     .filter((line) => line && !line.startsWith("#"))
@@ -25,16 +25,12 @@ export async function fixtures(path: URL): Promise<string[][]> {
 export async function results(): Promise<string[][]> {
   const path = process.env.RICEMATH_FLUID_PARTICLES_RESULTS;
   assert.ok(path, "RICEMATH_FLUID_PARTICLES_RESULTS must name native results");
-  const lines = (await readFile(path, "utf8")).trim().split(/\r?\n/);
-  const end = lines.pop();
-  assert.equal(end, `END ${String(lines.length)}`);
-  return lines
-    .map((line) => {
-      const cells = line.split("\t");
-      assert.equal(cells.length, 8);
-      assert.equal(cells[0], "R");
-      assert.ok(cells[1] === "f64" || cells[1] === "f32");
-      return cells;
-    })
-    .filter((cells) => cells[1] === "f64");
+  const rows = await fixtures(path);
+  assert.deepEqual(rows.pop(), [`END ${String(rows.length)}`]);
+  for (const row of rows) {
+    assert.equal(row.length, 8);
+    assert.equal(row[0], "R");
+    assert.ok(row[1] === "f64" || row[1] === "f32");
+  }
+  return rows.filter((row) => row[1] === "f64");
 }
