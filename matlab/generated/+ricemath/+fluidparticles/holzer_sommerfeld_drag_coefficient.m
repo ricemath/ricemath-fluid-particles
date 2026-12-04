@@ -1,6 +1,7 @@
 function out = holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphericity)
 %HOLZER_SOMMERFELD_DRAG_COEFFICIENT Computes the Holzer-Sommerfeld drag coefficient (1).
-%   out = ricemath.fluidparticles.holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphericity)
+%   out = ricemath.fluidparticles.holzer_sommerfeld_drag_coefficient(re, sphericity,
+%       crosswise_sphericity)
 %
 %   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept.
 %     re: 1
@@ -8,8 +9,10 @@ function out = holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphe
 %     crosswise_sphericity: 1
 %   Outputs:
 %     out: 1; single when an input is single.
-%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds: invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
+%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:
+%     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('holzer_sommerfeld_drag_coefficient', re, sphericity, crosswise_sphericity);
+out = ricemath_fluidparticles_call('holzer_sommerfeld_drag_coefficient', re, sphericity, ...
+    crosswise_sphericity);
 end
