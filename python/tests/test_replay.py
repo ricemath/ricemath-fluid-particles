@@ -67,13 +67,21 @@ FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., list[object]]]] =
 }
 
 # The expanded wasm stream also covers these functions, not yet bound by Python.
-UNBOUND = set(
-    """almedeij_drag_coefficient ceylan_drag_coefficient engelund_hansen_drag_coefficient
-    graf_drag_coefficient mikhailov_freire_drag_coefficient wen_yu_voidage_inertial
-    wen_yu_voidage_viscous fluidized_bed_pressure_drop bed_height_at_voidage
-    richardson_minimum_fluidization_reynolds saxena_vogel_minimum_fluidization_reynolds
-    babu_minimum_fluidization_reynolds thonglimp_minimum_fluidization_reynolds""".split(),
-)
+UNBOUND = {
+    "almedeij_drag_coefficient",
+    "ceylan_drag_coefficient",
+    "engelund_hansen_drag_coefficient",
+    "graf_drag_coefficient",
+    "mikhailov_freire_drag_coefficient",
+    "wen_yu_voidage_inertial",
+    "wen_yu_voidage_viscous",
+    "fluidized_bed_pressure_drop",
+    "bed_height_at_voidage",
+    "richardson_minimum_fluidization_reynolds",
+    "saxena_vogel_minimum_fluidization_reynolds",
+    "babu_minimum_fluidization_reynolds",
+    "thonglimp_minimum_fluidization_reynolds",
+}
 
 
 def read_fixture_rows() -> tuple[list[list[str]], int]:
