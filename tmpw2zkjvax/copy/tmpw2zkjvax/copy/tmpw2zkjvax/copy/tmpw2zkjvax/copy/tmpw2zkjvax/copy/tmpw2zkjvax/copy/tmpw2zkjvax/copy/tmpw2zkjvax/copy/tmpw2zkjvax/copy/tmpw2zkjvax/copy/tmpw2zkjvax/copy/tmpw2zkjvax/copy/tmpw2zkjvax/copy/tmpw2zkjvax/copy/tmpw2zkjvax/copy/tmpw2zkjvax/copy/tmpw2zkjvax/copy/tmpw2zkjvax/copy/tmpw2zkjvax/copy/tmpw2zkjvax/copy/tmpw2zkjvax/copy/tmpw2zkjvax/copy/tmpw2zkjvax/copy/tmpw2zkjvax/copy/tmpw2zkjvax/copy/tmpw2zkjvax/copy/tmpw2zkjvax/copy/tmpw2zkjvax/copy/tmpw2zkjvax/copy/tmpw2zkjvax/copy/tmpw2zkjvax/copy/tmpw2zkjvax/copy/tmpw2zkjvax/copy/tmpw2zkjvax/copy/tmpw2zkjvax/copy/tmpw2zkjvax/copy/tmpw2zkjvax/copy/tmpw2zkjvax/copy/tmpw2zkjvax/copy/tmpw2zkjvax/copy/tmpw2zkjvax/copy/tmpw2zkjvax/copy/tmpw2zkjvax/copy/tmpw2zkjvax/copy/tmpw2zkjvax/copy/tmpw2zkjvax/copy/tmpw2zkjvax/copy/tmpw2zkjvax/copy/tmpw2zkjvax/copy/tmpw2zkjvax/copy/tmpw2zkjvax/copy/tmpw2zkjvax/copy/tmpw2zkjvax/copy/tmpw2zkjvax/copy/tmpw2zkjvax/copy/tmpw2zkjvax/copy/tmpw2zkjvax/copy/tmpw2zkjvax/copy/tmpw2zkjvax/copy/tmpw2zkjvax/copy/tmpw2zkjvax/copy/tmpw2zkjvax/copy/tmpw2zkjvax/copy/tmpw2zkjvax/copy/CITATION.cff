@@ -1,9 +1,0 @@
-cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
-title: "ricemath-fluid-particles"
-version: 0.1.0
-license: "MIT OR Apache-2.0"
-authors:
-  - family-names: "Rice"
-    given-names: "Kevin J."
-abstract: "Particles in fluids for f32 and f64: drag coefficients of spheres and non-spherical particles, terminal velocity, transient and hindered settling, packed-bed pressure drop and minimum fluidization."
