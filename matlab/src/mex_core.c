@@ -3,7 +3,7 @@
  * Calls: ricemath_fluidparticles_mex('version'), ('functions'), and
  * ricemath_fluidparticles_mex(name, single, a1, ..., an) with real double arrays.
  * A scalar argument is broadcast; the other arguments must share one shape, which the
- * result keeps. A C status becomes the identifier ricemath:fluidparticles:<kind name>. */
+ * result keeps. The second output carries the C status and caller-owned details. */
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -94,13 +94,34 @@ static const rm_entry *find_entry(const char *name)
   return NULL;
 }
 
-static void fail_status(const char *name, int32_t code, const rm_fluidparticles_error_detail *d)
+/* Copy only payloads marked present; integer details retain all 64 bits. */
+static mxArray *error_detail(int32_t status, const rm_fluidparticles_error_detail *d)
 {
-  char id[96];
-  char msg[320];
-  (void)snprintf(id, sizeof id, "ricemath:fluidparticles:%s", rm_fluidparticles_error_kind_name(code));
-  (void)snprintf(msg, sizeof msg, "%s: %.31s: %.127s", name, d->field, d->reason);
-  mexErrMsgIdAndTxt(id, "%s", msg);
+  const char *fields[] = {"status", "kind_name", "code", "set", "field", "reason"};
+  const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+  const uint64_t integers[] = {d->expected, d->found, d->index};
+  const double values[] = {d->expected_value, d->found_value};
+  mxArray *err = mxCreateStructMatrix(1, 1, 6, fields);
+  mxSetField(err, 0, "status", mxCreateDoubleScalar((double)status));
+  mxSetField(err, 0, "kind_name", mxCreateString(rm_fluidparticles_error_kind_name(status)));
+  mxSetField(err, 0, "code", mxCreateDoubleScalar((double)d->code));
+  mxSetField(err, 0, "set", mxCreateDoubleScalar((double)d->set));
+  mxSetField(err, 0, "field", mxCreateString(d->field));
+  mxSetField(err, 0, "reason", mxCreateString(d->reason));
+  for (size_t i = 0U; i < 5U; i++) {
+    if ((d->set & (1U << i)) != 0U) {
+      mxArray *value;
+      if (i < 3U) {
+        value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+        (void)memcpy(mxGetData(value), &integers[i], sizeof integers[i]);
+      } else {
+        value = mxCreateDoubleScalar(values[i - 3U]);
+      }
+      (void)mxAddField(err, numbers[i]);
+      mxSetField(err, 0, numbers[i], value);
+    }
+  }
+  return err;
 }
 
 static int same_dims(const mxArray *x, const mxArray *y)
@@ -134,7 +155,7 @@ static const mxArray *shape_of(const mxArray **args, size_t nargs)
   return (shape == NULL) ? args[0] : shape;
 }
 
-static mxArray *run(const rm_entry *e, const mxArray **args, int single, rm_callback *cb)
+static mxArray *run(const rm_entry *e, const mxArray **args, int single, rm_callback *cb, mxArray **err)
 {
   const mxArray *shape = shape_of(args, e->nargs);
   mxArray *res = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
@@ -156,7 +177,10 @@ static mxArray *run(const rm_entry *e, const mxArray **args, int single, rm_call
     (void)memset(&d, 0, sizeof d);
     const int32_t status = e->call(a, single, &out[j], cb, &d);
     if (status != 0) {
-      fail_status(e->name, status, &d);
+      mxDestroyArray(res);
+      mxDestroyArray(*err);
+      *err = error_detail(status, &d);
+      return mxCreateDoubleMatrix(0, 0, mxREAL);
     }
   }
   return res;
@@ -175,8 +199,8 @@ static mxArray *function_names(void)
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[96];
-  if (nlhs > 1) {
-    mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "at most one output");
+  if (nlhs > 2) {
+    mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "at most two outputs");
   }
   if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, (mwSize)sizeof name) != 0) {
     mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "the first argument is a name");
@@ -206,7 +230,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     cb.handle = mxDuplicateArray(prhs[2]);
   }
-  plhs[0] = run(e, prhs + offset, cb.single, &cb);
+  mxArray *err = mxCreateDoubleMatrix(0, 0, mxREAL);
+  plhs[0] = run(e, prhs + offset, cb.single, &cb, &err);
+  if (nlhs > 1) {
+    plhs[1] = err;
+  } else {
+    mxDestroyArray(err);
+  }
   if (cb.handle != NULL) {
     mxDestroyArray(cb.handle);
   }
