@@ -47,9 +47,7 @@ for (const [excel, reference, upper] of cases) {
 }
 
 await test("call maps wrapper kinds and preserves other exceptions", (): void => {
-  for (const kind of Object.values(STATUS).filter(
-    (value: number): boolean => value !== STATUS.OK,
-  )) {
+  for (const kind of Object.values(STATUS).filter((value: number): boolean => value !== STATUS.OK)) {
     const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
     const failure = new FluidParticlesError(kind, "failure", "re", "detail");
     assert.throws(
