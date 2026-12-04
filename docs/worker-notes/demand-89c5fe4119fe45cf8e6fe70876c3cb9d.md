@@ -5,3 +5,4 @@ I will run the focused C tests and the declared gate and record the final result
 The inherited six export pairs and all 122 focused C tests pass; the header was regenerated unchanged. The MATLAB generator rejects --write, so I used its documented no-option write mode; added six API rows and six pinned missing-producer names.
 Both generator checks pass with no generated-file changes required. The gate passed formatting, clippy, lint baselines, C checks and workspace tests; it is now checking no_std and downstream bindings.
 Core signatures and behavior are unchanged from the named base commit. C99 smoke passed 214 checks; no_std builds, WebAssembly replay and all 193 Python tests passed. No export was skipped and no lint exception or generator fix was needed.
+The first gate run stopped at staticcheck because its default cache directory is read-only in this sandbox. I will rerun the unchanged gate with XDG_CACHE_HOME under target/ so tool caches remain writable.
