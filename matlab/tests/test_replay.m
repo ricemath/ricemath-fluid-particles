@@ -50,7 +50,8 @@ end
 
 function replay_row(cells)
     % Decode arguments independently of the implementation under test.
-    args = cellfun(@hex_value, strsplit(cells{5}, ','), 'UniformOutput', false);
+    assert(~isempty(regexp(cells{5}, '^([0-9a-f]{16},)*[0-9a-f]{16}$', 'once')));
+    args = num2cell(hex2num(char(strsplit(cells{5}, ','))))';
     if strcmp(cells{2}, 'f32')
         args = cellfun(@single, args, 'UniformOutput', false);
     end
@@ -92,13 +93,6 @@ function value = replay_drag(law, shape, re)
         value = ricemath_fluidparticles_mex('drag_coefficient', isa(re, 'single'), ...
                                             double(law), double(shape), double(re));
     end
-end
-
-function value = hex_value(hex)
-    % Hexadecimal text represents f64 bits, including NaN payloads.
-    assert(numel(hex), 16, 'f64 hex length');
-    assert(all(ismember(hex, '0123456789abcdef')), 'f64 hex digits');
-    value = hex2num(hex);
 end
 
 %!test
