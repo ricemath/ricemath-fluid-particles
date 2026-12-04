@@ -65,21 +65,15 @@ NEW_SCALAR(float, _f32, SINGLE, graf_drag_coefficient, 1.0, 27.899999618530273)
 NEW_SCALAR(float, _f32, SINGLE, mikhailov_freire_drag_coefficient, 0.10000000149011612, 245.84768676757812)
 NEW_SCALAR(float, _f32, SINGLE, wen_yu_voidage_inertial, 1.0, 0.4148579239845276)
 NEW_SCALAR(float, _f32, SINGLE, wen_yu_voidage_viscous, 0.9900000095367432, 0.38483232259750366)
+#define TEST_BOTH(name) { test_##name(); test_##name##_f32(); }
 static void new_scalars(void) {
-    test_almedeij_drag_coefficient();
-    test_ceylan_drag_coefficient();
-    test_engelund_hansen_drag_coefficient();
-    test_graf_drag_coefficient();
-    test_mikhailov_freire_drag_coefficient();
-    test_wen_yu_voidage_inertial();
-    test_wen_yu_voidage_viscous();
-    test_almedeij_drag_coefficient_f32();
-    test_ceylan_drag_coefficient_f32();
-    test_engelund_hansen_drag_coefficient_f32();
-    test_graf_drag_coefficient_f32();
-    test_mikhailov_freire_drag_coefficient_f32();
-    test_wen_yu_voidage_inertial_f32();
-    test_wen_yu_voidage_viscous_f32();
+    TEST_BOTH(almedeij_drag_coefficient)
+    TEST_BOTH(ceylan_drag_coefficient)
+    TEST_BOTH(engelund_hansen_drag_coefficient)
+    TEST_BOTH(graf_drag_coefficient)
+    TEST_BOTH(mikhailov_freire_drag_coefficient)
+    TEST_BOTH(wen_yu_voidage_inertial)
+    TEST_BOTH(wen_yu_voidage_viscous)
 }
 static void valid_scalars(void) {
     BOTH(particle_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f));
