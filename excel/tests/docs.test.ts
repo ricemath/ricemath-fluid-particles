@@ -28,7 +28,7 @@ await test("Given the head, when the example runs, then its output and source eq
   );
   assert.equal(result.status, 0, result.stderr);
   compareOutput(outputBlock(document), result.stdout);
-  const source = document.match(/```ts\n([\s\S]*?)```/);
+  const source = /```ts\n([\s\S]*?)```/.exec(document);
   assert.ok(source?.[1], "docs/excel.md: missing TypeScript source block");
   assert.equal(source[1], readFileSync("excel/examples/example.ts", "utf8"));
 });
@@ -41,12 +41,21 @@ await test("Given a changed output line, when compared, then the failure names t
     const changed = [...lines];
     changed[index] = "changed output";
     const altered = document.replace(expected, changed.join("\n") + "\n");
-    assert.throws((): void => compareOutput(outputBlock(altered), expected), {
-      message: new RegExp(`output line ${String(index + 1)}\\b`),
-    });
+    assert.throws(
+      (): void => {
+        compareOutput(outputBlock(altered), expected);
+      },
+      {
+        message: new RegExp(`output line ${String(index + 1)}\\b`),
+      },
+    );
   }
-  assert.throws((): void => outputBlock(""), /missing expected output block/);
-  assert.throws((): void => compareOutput(expected, expected + "extra\n"), /output line/);
+  assert.throws((): void => {
+    outputBlock("");
+  }, /missing expected output block/);
+  assert.throws((): void => {
+    compareOutput(expected, expected + "extra\n");
+  }, /output line/);
 });
 
 await test("Given the document, when checked, then every function id and required section is present", (): void => {
