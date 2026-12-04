@@ -347,8 +347,9 @@ fn check_inputs<T: Replay>(
 }
 
 macro_rules! dispatch {
-    ({$($original:tt)*} {$($added:tt)*}) => {
-        dispatch!($($original)* $($added)*);
+    ({$($original:tt)*} {$($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+}) => {
+        const ADDED_FUNCTIONS: &[&str] = &[$(stringify!($name)),+];
+        dispatch!($($original)* $($mode $name, $core, $c64, $c32, ($($arg),+);)+);
     };
     ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
         dispatch!(@one f64; $($mode $name, $core, $c64, ($($arg),+);)+);
@@ -434,16 +435,6 @@ dispatch! {
     scalar wen_yu_voidage_viscous, core_api::fluidization::wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, (sphericity);
     }
 }
-
-const ADDED_FUNCTIONS: &[&str] = &[
-    "almedeij_drag_coefficient",
-    "ceylan_drag_coefficient",
-    "engelund_hansen_drag_coefficient",
-    "graf_drag_coefficient",
-    "mikhailov_freire_drag_coefficient",
-    "wen_yu_voidage_inertial",
-    "wen_yu_voidage_viscous",
-];
 
 fn replay<T: Replay>(file: &str, text: &str, counts: (usize, usize)) {
     let started = Instant::now();
