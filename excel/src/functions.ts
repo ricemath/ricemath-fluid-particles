@@ -166,8 +166,16 @@ export function wen_yu_voidage_viscous(sphericity: number): number {
  * @param g Acceleration (m/s^2), finite, g > 0.
  * @returns Pressure drop (Pa).
  */
-export function fluidized_bed_pressure_drop(height: number, voidage: number, rho_particle: number, rho_fluid: number, g: number): number {
-  return call(() => engine().f64.fluidizedBedPressureDrop(height, voidage, rho_particle, rho_fluid, g));
+export function fluidized_bed_pressure_drop(
+  height: number,
+  voidage: number,
+  rho_particle: number,
+  rho_fluid: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.fluidizedBedPressureDrop(height, voidage, rho_particle, rho_fluid, g),
+  );
 }
 
 /** Bed height after expansion to a different voidage.
@@ -188,7 +196,11 @@ export function bed_height_at_voidage(height0: number, voidage0: number, voidage
  * @param sphericity Particle sphericity (dimensionless), finite, 0 < sphericity <= 1.
  * @returns Reynolds number (dimensionless).
  */
-export function ergun_minimum_fluidization_reynolds(ar: number, voidage: number, sphericity: number): number {
+export function ergun_minimum_fluidization_reynolds(
+  ar: number,
+  voidage: number,
+  sphericity: number,
+): number {
   return call(() => engine().f64.ergunMinimumFluidizationReynolds(ar, voidage, sphericity));
 }
 

@@ -35,7 +35,14 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
       assert.equal(number(result), undefined, id);
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!";
-      assert.throws(() => fn(...args), (error: unknown): boolean => error instanceof Error && error.message.startsWith(`${code}:`) && (field === "-" || error.message.includes(field)), id);
+      assert.throws(
+        () => fn(...args),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(`${code}:`) &&
+          (field === "-" || error.message.includes(field)),
+        id,
+      );
     }
     seen.add(name);
     replayed++;
@@ -43,7 +50,10 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
   const original = await fixtures(new URL("../../tests/fixtures/values.tsv", import.meta.url));
   assert.equal(original.length - 1, 2162);
-  console.log(`Excel replay: ${replayed} bound f64 rows; ${rows.length - replayed} unbound`, Object.fromEntries(unbound));
+  console.log(
+    `Excel replay: ${replayed} bound f64 rows; ${rows.length - replayed} unbound`,
+    Object.fromEntries(unbound),
+  );
 });
 
 await test("absent result bits are never parsed as hex", (): void => {
