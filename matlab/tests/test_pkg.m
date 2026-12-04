@@ -18,6 +18,18 @@ function test_pkg(folder)
     mex_file = fullfile(root, 'target', 'matlab', 'ricemath_fluidparticles_mex.mex');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
+    contents = fullfile(folder, 'contents');
+    untar(archive, contents);
+    staged = dir(fullfile(contents, 'ricemath-fluidparticles-*'));
+    assert(numel(staged), 1);
+    package = fullfile(contents, staged(1).name);
+    for name = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, name{1})), fileread(fullfile(root, name{1})));
+    end
+    assert(fileread(fullfile(package, 'DESCRIPTION')), ...
+           fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION')));
+    index = fileread(fullfile(package, 'INDEX'));
+    assert(~isempty(strfind(index, 'ricemath.fluidparticles.version')));
     pkg('prefix', fullfile(folder, 'prefix'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
@@ -60,3 +72,19 @@ end
 %!     assert(err.identifier, 'ricemath:package:output_in_tree');
 %! end
 %! assert(caught);
+
+%!test
+%! % Given a missing MEX file, when building, then failure leaves no output folder.
+%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
+%! old_path = path();
+%! cleanup = onCleanup(@() path(old_path));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! folder = tempname();
+%! caught = false;
+%! try
+%!     build_pkg(folder, fullfile(folder, 'missing.mex'));
+%! catch err
+%!     caught = true;
+%!     assert(err.identifier, 'ricemath:package:missing_mex');
+%! end
+%! assert(caught && ~exist(folder, 'dir'));
