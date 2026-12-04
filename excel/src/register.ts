@@ -1,0 +1,78 @@
+import { load } from "../../wasm/js/fluid-particles.js";
+import { setEngine, setErrorFactory } from "./engine.ts";
+import * as functions from "./functions.ts";
+
+declare const Office: { onReady(callback: () => Promise<void>): void };
+declare const CustomFunctions: {
+  associate(id: string, fn: (...args: number[]) => number | number[][]): void;
+  Error: new (code: string, message: string) => Error;
+  ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
+};
+
+export const registrations = {
+  STOKES_DRAG_COEFFICIENT: functions.stokes_drag_coefficient,
+  OSEEN_DRAG_COEFFICIENT: functions.oseen_drag_coefficient,
+  SCHILLER_NAUMANN_DRAG_COEFFICIENT: functions.schiller_naumann_drag_coefficient,
+  CLIFT_GAUVIN_DRAG_COEFFICIENT: functions.clift_gauvin_drag_coefficient,
+  HAIDER_LEVENSPIEL_DRAG_COEFFICIENT: functions.haider_levenspiel_drag_coefficient,
+  MORRISON_DRAG_COEFFICIENT: functions.morrison_drag_coefficient,
+  ALMEDEIJ_DRAG_COEFFICIENT: functions.almedeij_drag_coefficient,
+  CEYLAN_DRAG_COEFFICIENT: functions.ceylan_drag_coefficient,
+  CHENG_DRAG_COEFFICIENT: functions.cheng_drag_coefficient,
+  KHAN_RICHARDSON_DRAG_COEFFICIENT: functions.khan_richardson_drag_coefficient,
+  SWAMEE_OJHA_DRAG_COEFFICIENT: functions.swamee_ojha_drag_coefficient,
+  ROUSE_DRAG_COEFFICIENT: functions.rouse_drag_coefficient,
+  ENGELUND_HANSEN_DRAG_COEFFICIENT: functions.engelund_hansen_drag_coefficient,
+  GRAF_DRAG_COEFFICIENT: functions.graf_drag_coefficient,
+  MIKHAILOV_FREIRE_DRAG_COEFFICIENT: functions.mikhailov_freire_drag_coefficient,
+  WEN_YU_VOIDAGE_INERTIAL: functions.wen_yu_voidage_inertial,
+  WEN_YU_VOIDAGE_VISCOUS: functions.wen_yu_voidage_viscous,
+  FLUIDIZED_BED_PRESSURE_DROP: functions.fluidized_bed_pressure_drop,
+  BED_HEIGHT_AT_VOIDAGE: functions.bed_height_at_voidage,
+  ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS: functions.ergun_minimum_fluidization_reynolds,
+  WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS: functions.wen_yu_minimum_fluidization_reynolds,
+  CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS: functions.chitester_minimum_fluidization_reynolds,
+  GRACE_MINIMUM_FLUIDIZATION_REYNOLDS: functions.grace_minimum_fluidization_reynolds,
+  RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS: functions.richardson_minimum_fluidization_reynolds,
+  SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS: functions.saxena_vogel_minimum_fluidization_reynolds,
+  BABU_MINIMUM_FLUIDIZATION_REYNOLDS: functions.babu_minimum_fluidization_reynolds,
+  THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS: functions.thonglimp_minimum_fluidization_reynolds,
+  RICHARDSON_ZAKI_EXPONENT: functions.richardson_zaki_exponent,
+  GARSIDE_AL_DIBOUNI_EXPONENT: functions.garside_al_dibouni_exponent,
+  ROWE_EXPONENT: functions.rowe_exponent,
+  HINDERED_SETTLING_VELOCITY: functions.hindered_settling_velocity,
+  EXPANDED_BED_VOIDAGE: functions.expanded_bed_voidage,
+  PARTICLE_REYNOLDS_NUMBER: functions.particle_reynolds_number,
+  PACKED_BED_REYNOLDS_NUMBER: functions.packed_bed_reynolds_number,
+  ARCHIMEDES_NUMBER: functions.archimedes_number,
+  ERGUN_PRESSURE_GRADIENT: functions.ergun_pressure_gradient,
+  KTA_PRESSURE_GRADIENT: functions.kta_pressure_gradient,
+  KOZENY_CARMAN_PRESSURE_GRADIENT: functions.kozeny_carman_pressure_gradient,
+  ERGUN_SUPERFICIAL_VELOCITY: functions.ergun_superficial_velocity,
+  STOKES_TERMINAL_VELOCITY: functions.stokes_terminal_velocity,
+  HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT: functions.haider_levenspiel_shape_drag_coefficient,
+  GANSER_DRAG_COEFFICIENT: functions.ganser_drag_coefficient,
+  DRAG_COEFFICIENT: functions.drag_coefficient,
+  SETTLING_VELOCITY: functions.settling_velocity,
+  TERMINAL_REYNOLDS_NUMBER: functions.terminal_reynolds_number,
+  TERMINAL_VELOCITY: functions.terminal_velocity,
+  STOKES_RELAXATION_TIME: functions.stokes_relaxation_time,
+  STOKES_TRANSIENT_VELOCITY: functions.stokes_transient_velocity,
+  STOKES_TRANSIENT_DISTANCE: functions.stokes_transient_distance,
+};
+
+Office.onReady(async (): Promise<void> => {
+  const response = await fetch(new URL("./ricemath_fluid_particles_wasm.wasm", import.meta.url));
+  if (!response.ok)
+    throw new Error(`Cannot load fluid particles module: ${String(response.status)}`);
+  setEngine(await load(await response.arrayBuffer()));
+  setErrorFactory((code, message): Error => {
+    const codes = {
+      "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
+      "#N/A": CustomFunctions.ErrorCode.notAvailable,
+      "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
+    };
+    return new CustomFunctions.Error(codes[code], message);
+  });
+  for (const [id, fn] of Object.entries(registrations)) CustomFunctions.associate(id, fn);
+});
