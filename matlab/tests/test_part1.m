@@ -1,12 +1,12 @@
 function test_part1()
-%TEST_PART1 Tests of the MEX gateway and the generated wrappers (part 1); see the %!test blocks.
-%   test('test_part1')
-%
-%   The expected bits are the results of the Rust core that the gate writes with the example
-%   fixture_results (one run of the Rust functions over the generated fixtures); no value is
-%   typed here. The bit helpers assume a little-endian host.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Tests of the MEX gateway and the generated wrappers (part 1); see the %!test blocks.
+    %   test('test_part1')
+    %
+    %   The expected bits are the results of the Rust core that the gate writes with the example
+    %   fixture_results (one run of the Rust functions over the generated fixtures); no value is
+    %   typed here. The bit helpers assume a little-endian host.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function x = hex_to_double(h)
