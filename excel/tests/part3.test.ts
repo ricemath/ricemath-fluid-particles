@@ -41,8 +41,8 @@ const cases: Record<string, number[][]> = {
     [5e-4, 0.38, 0.02, 900, 2e-3],
   ],
   kozeny_carman_pressure_gradient: [
-    [1e-3, 0.4, 0.1, 1000, 1e-3],
-    [5e-4, 0.45, 0.02, 900, 2e-3],
+    [1e-3, 0.4, 0.001, 1000, 1e-3],
+    [5e-4, 0.45, 0.0005, 900, 2e-3],
   ],
   ergun_superficial_velocity: [
     [1e-3, 0.4, 5000, 1000, 1e-3],
