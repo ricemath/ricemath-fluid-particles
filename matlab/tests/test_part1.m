@@ -1,5 +1,5 @@
 function test_part1()
-    % TEST_PART1 Tests of the MEX gateway and the generated wrappers (part 1); see the %!test blocks.
+    % TEST_PART1 Tests of the MEX gateway and generated wrappers; see the %!test blocks.
     %   test('test_part1')
     %
     %   The expected bits are the results of the Rust core that the gate writes with the example
