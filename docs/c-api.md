@@ -41,7 +41,7 @@ python3 -I tools/gen_capi.py
 
 `rm_fluidparticles_<function>` takes `double`; the same name with `_f32` takes
 `float`. Scalar inputs follow the Rust function order, followed by `out`, then
-an optional `rm_fluidparticles_error_detail *detail`. All 36 functions below
+an optional `rm_fluidparticles_error_detail *detail`. All 56 functions below
 return an `int32_t` status and write the result through `out` on success.
 The three helpers `rm_fluidparticles_error_kind`,
 `rm_fluidparticles_error_kind_name` and `rm_fluidparticles_version` have no detail argument.
@@ -72,10 +72,15 @@ The table omits the common C prefix, precision suffix, `out` and `detail`.
 | drag_curve | clift_gauvin_drag_coefficient | re | 1 |
 | drag_curve | haider_levenspiel_drag_coefficient | re | 1 |
 | drag_curve | morrison_drag_coefficient | re | 1 |
+| drag_curve | almedeij_drag_coefficient | re | 1 |
+| drag_curve | ceylan_drag_coefficient | re | 1 |
 | drag_simple | cheng_drag_coefficient | re | 1 |
 | drag_simple | khan_richardson_drag_coefficient | re | 1 |
 | drag_simple | swamee_ojha_drag_coefficient | re | 1 |
 | drag_simple | rouse_drag_coefficient | re | 1 |
+| drag_simple | engelund_hansen_drag_coefficient | re | 1 |
+| drag_simple | graf_drag_coefficient | re | 1 |
+| drag_simple | mikhailov_freire_drag_coefficient | re | 1 |
 | drag_shape | haider_levenspiel_shape_drag_coefficient | re, sphericity | 1 |
 | drag_shape | ganser_drag_coefficient | re, sphericity | 1 |
 | terminal | terminal_reynolds_number | drag, ctx, ar, re_max | 1 |
@@ -97,6 +102,8 @@ The table omits the common C prefix, precision suffix, `out` and `detail`.
 | fluidization | wen_yu_minimum_fluidization_reynolds | ar | 1 |
 | fluidization | chitester_minimum_fluidization_reynolds | ar | 1 |
 | fluidization | grace_minimum_fluidization_reynolds | ar | 1 |
+| fluidization | wen_yu_voidage_inertial | sphericity | 1 |
+| fluidization | wen_yu_voidage_viscous | sphericity | 1 |
 | law | drag_coefficient | law, sphericity, re | 1 |
 | law | settling_velocity | law, sphericity, diameter, rho_particle, rho_fluid, mu, g | m/s |
 | hindered | francis_wall_factor | wall_ratio | 1 |
