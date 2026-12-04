@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/fluid-particles.js";
@@ -54,6 +55,8 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
+  assert.equal(rows.length, 2332, "every native f64 row is present");
+  assert.equal(replayed, 798, "every bound f64 row is replayed");
   const original = await fixtures(new URL("../../tests/fixtures/values.tsv", import.meta.url));
   assert.equal(original.length - 1, 2162);
   console.log(
@@ -64,4 +67,27 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
 await test("absent result bits are never parsed as hex", (): void => {
   assert.equal(number("-"), undefined);
   assert.throws(() => number("not hex"));
+});
+// Given no results path, when the reader runs, then it fails instead of skipping replay.
+await test("missing native results fails replay", (): void => {
+  const env = { ...process.env };
+  delete env.RICEMATH_FLUID_PARTICLES_RESULTS;
+  const helper = new URL("./lib/fixtures.ts", import.meta.url).href;
+  const child = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", "--input-type=module", "--eval", `
+      import { results } from ${JSON.stringify(helper)};
+      await results();
+    `],
+    { env, encoding: "utf8", timeout: 5000 },
+  );
+  assert.ifError(child.error);
+  assert.equal(child.status, 1);
+  assert.match(child.stderr, /RICEMATH_FLUID_PARTICLES_RESULTS must name native results/);
+});
+// Given IEEE-754 edge values, when encoded and decoded, then their identities survive.
+await test("bit conversion preserves signed zero and nonfinite values", (): void => {
+  for (const value of [0, -0, Number.MIN_VALUE, Number.MAX_VALUE, Infinity, -Infinity, NaN]) {
+    assert.ok(Object.is(number(bits(value)), value));
+  }
 });
