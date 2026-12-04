@@ -15,3 +15,4 @@ Optimized replay completed in 46.99 s: 4322 rows, zero differences, expected cov
 Final wrapper form rechecked: all four error blocks pass in 0.79 s. Latest gate overlapped a generator edit and detected its transient line-length issue; the corrected generator passes ruff and a clean final gate run is started.
 Scope decision remains required: kept the producer, C API, gate and other consumers unchanged. Error implementation and exact replay checker are complete; final coverage cannot pass with the current stream.
 Final review: all four error blocks pass; generator check, ruff, MATLAB style/lint/metrics and strict GCC pass. Replay matches 4322 rows in 46.99 s; catalog completion awaits the recorded owner scope decision.
+Gate progress: Go static analysis passed with workspace-local cache; race checks running. No edits to the C API, gate, fixture files or shared consumers. Owner decision file is present for the fixture coverage boundary.
