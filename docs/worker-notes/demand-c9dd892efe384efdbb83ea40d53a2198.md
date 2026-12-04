@@ -14,3 +14,4 @@ The gate passed default Rust tests and is running no_std and binding checks. No 
 The full gate passed default and no_std Rust tests, doctests, rustdoc and lint checks; remaining cross-target and binding steps are progressing. Focused XLL compilation and both static analyzers pass.
 C smoke/document examples, WebAssembly equal-bit replay and 193 Python binding tests passed in the full gate. Remaining binding checks continue; Wine's sandbox runtime-directory restriction remains the known blocker.
 The full gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/gate-cache; no gate or Go files changed.
+The cache-adjusted full gate is in progress. Implementation and six native document checks remain complete; the task README diff remains exactly one added bullet.
