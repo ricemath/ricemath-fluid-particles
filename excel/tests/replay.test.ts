@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/fluid-particles.js";
@@ -69,26 +68,14 @@ await test("absent result bits are never parsed as hex", (): void => {
   assert.throws(() => number("not hex"));
 });
 // Given no results path, when the reader runs, then it fails instead of skipping replay.
-await test("missing native results fails replay", (): void => {
-  const env = { ...process.env };
-  delete env.RICEMATH_FLUID_PARTICLES_RESULTS;
-  const helper = new URL("./lib/fixtures.ts", import.meta.url).href;
-  const child = spawnSync(
-    process.execPath,
-    [
-      "--experimental-strip-types",
-      "--input-type=module",
-      "--eval",
-      `
-      import { results } from ${JSON.stringify(helper)};
-      await results();
-    `,
-    ],
-    { env, encoding: "utf8", timeout: 5000 },
-  );
-  assert.ifError(child.error);
-  assert.equal(child.status, 1);
-  assert.match(child.stderr, /RICEMATH_FLUID_PARTICLES_RESULTS must name native results/);
+await test("missing native results fails replay", async (context): Promise<void> => {
+  const original = process.env.RICEMATH_FLUID_PARTICLES_RESULTS;
+  context.after((): void => {
+    if (original === undefined) delete process.env.RICEMATH_FLUID_PARTICLES_RESULTS;
+    else process.env.RICEMATH_FLUID_PARTICLES_RESULTS = original;
+  });
+  delete process.env.RICEMATH_FLUID_PARTICLES_RESULTS;
+  await assert.rejects(results, /RICEMATH_FLUID_PARTICLES_RESULTS must name native results/);
 });
 // Given IEEE-754 edge values, when encoded and decoded, then their identities survive.
 await test("bit conversion preserves signed zero and nonfinite values", (): void => {

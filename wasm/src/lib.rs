@@ -2,6 +2,7 @@
 //! A Rust panic is a WebAssembly trap. See docs/wasm.md for memory ownership.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char, c_void};
+#[cfg(test)]
 use ricemath_fluid_particles as core_api;
 use ricemath_fluid_particles::Float;
 use ricemath_fluid_particles_capi::{self as c, RmFluidparticlesErrorDetail as Detail};
@@ -43,13 +44,6 @@ macro_rules! trampoline {
 trampoline!(drag64, f64, rm_fluidparticles_drag_coefficient);
 trampoline!(drag32, f32, rm_fluidparticles_drag_coefficient_f32);
 macro_rules! invoke {
-    (core, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
-        let [$($arg),+] = $args else { return Err(DispatchFault::BadCall("wrong argument count")); };
-        match core_api::fluidization::$c($(<$ty>::from_f64(*$arg)),+) {
-            Ok(value) => { $out = value; 0 }
-            Err(error) => { $detail = c::fault_of(&error, &[$(stringify!($arg)),+]).detail(); $detail.code }
-        }
-    }};
     (scalar, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
         let [$($arg),+] = $args else { return Err(DispatchFault::BadCall("wrong argument count")); };
         // SAFETY: output and detail are separate live, aligned, exclusive locals.
@@ -70,7 +64,6 @@ macro_rules! invoke {
 }
 #[cfg(test)]
 macro_rules! expected {
-    (core, $core:path, $args:ident, ($($arg:ident),+)) => { expected!(scalar, $core, $args, ($($arg),+)) };
     (scalar, $core:path, $args:ident, ($($arg:ident),+)) => {{
         let mut it = $args.iter().copied().map(T::from_f64); $(let $arg = it.next().unwrap();)+ $core($($arg),+) }};
     (law, $core:path, $args:ident, ($($arg:ident),+)) => {{
@@ -152,12 +145,12 @@ dispatch! {
     scalar mikhailov_freire_drag_coefficient, core_api::drag_simple::mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient_f32, (re);
     scalar wen_yu_voidage_inertial, core_api::fluidization::wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial_f32, (sphericity);
     scalar wen_yu_voidage_viscous, core_api::fluidization::wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, (sphericity);
-    core fluidized_bed_pressure_drop, core_api::fluidization::fluidized_bed_pressure_drop, fluidized_bed_pressure_drop, fluidized_bed_pressure_drop, (height, voidage, rho_particle, rho_fluid, g);
-    core bed_height_at_voidage, core_api::fluidization::bed_height_at_voidage, bed_height_at_voidage, bed_height_at_voidage, (height0, voidage0, voidage);
-    core richardson_minimum_fluidization_reynolds, core_api::fluidization::richardson_minimum_fluidization_reynolds, richardson_minimum_fluidization_reynolds, richardson_minimum_fluidization_reynolds, (ar);
-    core saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, saxena_vogel_minimum_fluidization_reynolds, saxena_vogel_minimum_fluidization_reynolds, (ar);
-    core babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, babu_minimum_fluidization_reynolds, babu_minimum_fluidization_reynolds, (ar);
-    core thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, thonglimp_minimum_fluidization_reynolds, thonglimp_minimum_fluidization_reynolds, (ar);
+    scalar fluidized_bed_pressure_drop, core_api::fluidization::fluidized_bed_pressure_drop, rm_fluidparticles_fluidized_bed_pressure_drop, rm_fluidparticles_fluidized_bed_pressure_drop_f32, (height, voidage, rho_particle, rho_fluid, g);
+    scalar bed_height_at_voidage, core_api::fluidization::bed_height_at_voidage, rm_fluidparticles_bed_height_at_voidage, rm_fluidparticles_bed_height_at_voidage_f32, (height0, voidage0, voidage);
+    scalar richardson_minimum_fluidization_reynolds, core_api::fluidization::richardson_minimum_fluidization_reynolds, rm_fluidparticles_richardson_minimum_fluidization_reynolds, rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32, (ar);
+    scalar saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32, (ar);
+    scalar babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds_f32, (ar);
+    scalar thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32, (ar);
 }
 /// Calls one numbered C function, replacing results on success and clearing them on failure.
 /// # Errors
