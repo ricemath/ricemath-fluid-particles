@@ -1,4 +1,4 @@
-function out = ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)
+function varargout = ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)
 %ERGUN_PRESSURE_GRADIENT Computes ergun pressure gradient (Pa/m).
 %   out = ricemath.fluidparticles.ergun_pressure_gradient(diameter, voidage, velocity,
 %       rho_fluid, mu)
@@ -15,6 +15,6 @@ function out = ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, m
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('ergun_pressure_gradient', diameter, voidage, velocity, ...
-    rho_fluid, mu);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('ergun_pressure_gradient', ...
+    diameter, voidage, velocity, rho_fluid, mu);
 end

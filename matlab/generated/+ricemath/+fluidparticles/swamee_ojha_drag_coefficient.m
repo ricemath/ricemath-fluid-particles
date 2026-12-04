@@ -1,4 +1,4 @@
-function out = swamee_ojha_drag_coefficient(re)
+function varargout = swamee_ojha_drag_coefficient(re)
 %SWAMEE_OJHA_DRAG_COEFFICIENT Computes the dimensionless Swamee-Ojha drag coefficient.
 %   out = ricemath.fluidparticles.swamee_ojha_drag_coefficient(re)
 %
@@ -10,5 +10,6 @@ function out = swamee_ojha_drag_coefficient(re)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('swamee_ojha_drag_coefficient', re);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('swamee_ojha_drag_coefficient', ...
+    re);
 end

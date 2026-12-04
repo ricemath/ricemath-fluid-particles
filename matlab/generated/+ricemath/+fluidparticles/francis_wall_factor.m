@@ -1,4 +1,4 @@
-function out = francis_wall_factor(wall_ratio)
+function varargout = francis_wall_factor(wall_ratio)
 %FRANCIS_WALL_FACTOR Computes the Francis wall factor (1).
 %   out = ricemath.fluidparticles.francis_wall_factor(wall_ratio)
 %
@@ -10,5 +10,5 @@ function out = francis_wall_factor(wall_ratio)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('francis_wall_factor', wall_ratio);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('francis_wall_factor', wall_ratio);
 end

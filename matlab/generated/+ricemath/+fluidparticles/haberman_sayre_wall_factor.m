@@ -1,4 +1,4 @@
-function out = haberman_sayre_wall_factor(wall_ratio)
+function varargout = haberman_sayre_wall_factor(wall_ratio)
 %HABERMAN_SAYRE_WALL_FACTOR Computes the Haberman-Sayre wall factor (1).
 %   out = ricemath.fluidparticles.haberman_sayre_wall_factor(wall_ratio)
 %
@@ -10,5 +10,6 @@ function out = haberman_sayre_wall_factor(wall_ratio)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('haberman_sayre_wall_factor', wall_ratio);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('haberman_sayre_wall_factor', ...
+    wall_ratio);
 end

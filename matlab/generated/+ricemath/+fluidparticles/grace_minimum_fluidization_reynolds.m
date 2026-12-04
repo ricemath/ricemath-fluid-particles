@@ -1,4 +1,4 @@
-function out = grace_minimum_fluidization_reynolds(ar)
+function varargout = grace_minimum_fluidization_reynolds(ar)
 %GRACE_MINIMUM_FLUIDIZATION_REYNOLDS Computes grace minimum fluidization reynolds (1).
 %   out = ricemath.fluidparticles.grace_minimum_fluidization_reynolds(ar)
 %
@@ -10,5 +10,6 @@ function out = grace_minimum_fluidization_reynolds(ar)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('grace_minimum_fluidization_reynolds', ar);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('grace_minimum_fluidization_reynolds', ...
+    ar);
 end

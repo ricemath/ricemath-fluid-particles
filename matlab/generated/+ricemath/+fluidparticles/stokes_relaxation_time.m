@@ -1,4 +1,4 @@
-function out = stokes_relaxation_time(diameter, rho_particle, mu)
+function varargout = stokes_relaxation_time(diameter, rho_particle, mu)
 %STOKES_RELAXATION_TIME Computes stokes relaxation time (s).
 %   out = ricemath.fluidparticles.stokes_relaxation_time(diameter, rho_particle, mu)
 %
@@ -12,5 +12,6 @@ function out = stokes_relaxation_time(diameter, rho_particle, mu)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('stokes_relaxation_time', diameter, rho_particle, mu);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('stokes_relaxation_time', ...
+    diameter, rho_particle, mu);
 end

@@ -1,4 +1,4 @@
-function out = clift_gauvin_drag_coefficient(re)
+function varargout = clift_gauvin_drag_coefficient(re)
 %CLIFT_GAUVIN_DRAG_COEFFICIENT Computes the dimensionless Clift-Gauvin drag coefficient.
 %   out = ricemath.fluidparticles.clift_gauvin_drag_coefficient(re)
 %
@@ -10,5 +10,6 @@ function out = clift_gauvin_drag_coefficient(re)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('clift_gauvin_drag_coefficient', re);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('clift_gauvin_drag_coefficient', ...
+    re);
 end

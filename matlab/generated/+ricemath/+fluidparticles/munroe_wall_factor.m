@@ -1,4 +1,4 @@
-function out = munroe_wall_factor(wall_ratio)
+function varargout = munroe_wall_factor(wall_ratio)
 %MUNROE_WALL_FACTOR Computes the Munroe wall factor (1).
 %   out = ricemath.fluidparticles.munroe_wall_factor(wall_ratio)
 %
@@ -10,5 +10,5 @@ function out = munroe_wall_factor(wall_ratio)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('munroe_wall_factor', wall_ratio);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('munroe_wall_factor', wall_ratio);
 end

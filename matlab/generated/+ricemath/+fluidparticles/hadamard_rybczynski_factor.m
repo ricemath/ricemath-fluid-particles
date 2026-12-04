@@ -1,4 +1,4 @@
-function out = hadamard_rybczynski_factor(viscosity_ratio)
+function varargout = hadamard_rybczynski_factor(viscosity_ratio)
 %HADAMARD_RYBCZYNSKI_FACTOR Computes the Hadamard-Rybczynski factor (1).
 %   out = ricemath.fluidparticles.hadamard_rybczynski_factor(viscosity_ratio)
 %
@@ -10,5 +10,6 @@ function out = hadamard_rybczynski_factor(viscosity_ratio)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('hadamard_rybczynski_factor', viscosity_ratio);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('hadamard_rybczynski_factor', ...
+    viscosity_ratio);
 end

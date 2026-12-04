@@ -1,4 +1,4 @@
-function out = kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)
+function varargout = kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)
 %KOZENY_CARMAN_PRESSURE_GRADIENT Computes kozeny carman pressure gradient (Pa/m).
 %   out = ricemath.fluidparticles.kozeny_carman_pressure_gradient(diameter, voidage, velocity,
 %       rho_fluid, mu)
@@ -15,6 +15,6 @@ function out = kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('kozeny_carman_pressure_gradient', diameter, voidage, ...
-    velocity, rho_fluid, mu);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('kozeny_carman_pressure_gradient', ...
+    diameter, voidage, velocity, rho_fluid, mu);
 end

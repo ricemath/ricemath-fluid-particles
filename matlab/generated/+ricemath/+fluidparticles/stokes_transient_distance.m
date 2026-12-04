@@ -1,4 +1,4 @@
-function out = stokes_transient_distance(time, tau, v0, v_terminal)
+function varargout = stokes_transient_distance(time, tau, v0, v_terminal)
 %STOKES_TRANSIENT_DISTANCE Computes stokes transient distance (m).
 %   out = ricemath.fluidparticles.stokes_transient_distance(time, tau, v0, v_terminal)
 %
@@ -13,5 +13,6 @@ function out = stokes_transient_distance(time, tau, v0, v_terminal)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('stokes_transient_distance', time, tau, v0, v_terminal);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('stokes_transient_distance', ...
+    time, tau, v0, v_terminal);
 end
