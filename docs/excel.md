@@ -208,8 +208,8 @@ Run `nice -n 10 tools/gate.sh` from the repository. Its Excel steps are:
 
 - `node excel/tools/addin.mjs functions-json --check` compares generated metadata.
 - `tsc -p excel/tsconfig.json --noEmit` and a strict NodeNext types check of
-  `excel/tests/*.test.ts` check source and tests. Tests import the example's
-  dependencies; the example itself is also checked as shown below.
+  `excel/tests/*.test.ts` check source and tests. The standalone example can be included explicitly in the same NodeNext
+  types check by adding `excel/examples/example.ts` to its file arguments.
 - `eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests`
   applies typescript-eslint strict rules. `prettier --config excel/package.json
   --check excel` checks all add-in files, including the example.
