@@ -41,7 +41,7 @@ python3 -I tools/gen_capi.py
 
 `rm_fluidparticles_<function>` takes `double`; the same name with `_f32` takes
 `float`. Scalar inputs follow the Rust function order, followed by `out`, then
-an optional `rm_fluidparticles_error_detail *detail`. All 56 functions below
+an optional `rm_fluidparticles_error_detail *detail`. All 62 functions below
 return an `int32_t` status and write the result through `out` on success.
 The three helpers `rm_fluidparticles_error_kind`,
 `rm_fluidparticles_error_kind_name` and `rm_fluidparticles_version` have no detail argument.
@@ -104,6 +104,12 @@ The table omits the common C prefix, precision suffix, `out` and `detail`.
 | fluidization | grace_minimum_fluidization_reynolds | ar | 1 |
 | fluidization | wen_yu_voidage_inertial | sphericity | 1 |
 | fluidization | wen_yu_voidage_viscous | sphericity | 1 |
+| fluidization | fluidized_bed_pressure_drop | height, voidage, rho_particle, rho_fluid, g | Pa |
+| fluidization | bed_height_at_voidage | height0, voidage0, voidage | m |
+| fluidization | richardson_minimum_fluidization_reynolds | ar | 1 |
+| fluidization | saxena_vogel_minimum_fluidization_reynolds | ar | 1 |
+| fluidization | babu_minimum_fluidization_reynolds | ar | 1 |
+| fluidization | thonglimp_minimum_fluidization_reynolds | ar | 1 |
 | law | drag_coefficient | law, sphericity, re | 1 |
 | law | settling_velocity | law, sphericity, diameter, rho_particle, rho_fluid, mu, g | m/s |
 | hindered | francis_wall_factor | wall_ratio | 1 |
