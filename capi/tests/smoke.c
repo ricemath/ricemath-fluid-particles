@@ -69,9 +69,9 @@ NEW_SCALAR(float, _f32, SINGLE, wen_yu_voidage_viscous, 0.9900000095367432, 0.38
 #define FLUIDIZATION(type, suffix, name, good, bad, expected, code) \
 static void test_##name##suffix(void) { \
     type out = (type)-17; \
-    check(#name " exact" #suffix, rm_fluidparticles_##name##suffix(UNPACK good, &out, NULL) == 0 && out == expected); \
+    check(#name " exact" #suffix, rm_fluidparticles_##name##suffix(UNPACK good, &out, NULL) == 0 && out == (expected)); \
     out = (type)-17; \
-    check(#name " error" #suffix, rm_fluidparticles_##name##suffix(UNPACK bad, &out, NULL) == code && out == (type)-17); \
+    check(#name " error" #suffix, rm_fluidparticles_##name##suffix(UNPACK bad, &out, NULL) == (code) && out == (type)-17); \
 }
 FLUIDIZATION(double, , fluidized_bed_pressure_drop, (1.0, 0.5, 2000.0, 1000.0, 10.0), (1.0, 0.5, 1000.0, 1000.0, 10.0), 5000.0, 769)
 FLUIDIZATION(double, , bed_height_at_voidage, (2.0, 0.4, 0.4), (2.0, 0.4, 1.0), 2.0, 769)
