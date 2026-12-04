@@ -1,6 +1,7 @@
 /* Given the XLL, opening it registers every UDF; calls preserve C result bits. */
 #include <float.h>
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
