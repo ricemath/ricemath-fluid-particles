@@ -1,25 +1,23 @@
 # Excel Office.js add-in
 
-The add-in exposes drag, settling, packed-bed and fluidization formulas in the
-`FLUIDPARTICLES` namespace, using f64 only and no runtime npm dependency.
+The add-in exposes drag, settling, packed-bed and fluidization formulas in the `FLUIDPARTICLES` namespace,
+using f64 only and no runtime npm dependency.
 
 ## Status
 
-Nothing is published on AppSource or npm. The Office.js chain is complete;
-the native [XLL chain](excel-xll.md), over the C library, follows.
+Nothing is published on AppSource or npm. The Office.js chain is complete; the native [XLL
+chain](excel-xll.md), over the C library, follows.
 
 ## Functions
 
-Enter `=FLUIDPARTICLES.<ID>(...)` with arguments in the order below. Examples use
-English separators (decimal points and commas); local Excel settings may differ.
-All numeric inputs must be finite. Units assume SI; keep units consistent per call.
-Reynolds and Archimedes numbers, drag coefficients, voidages, sphericities and
-exponents are dimensionless. Terminal solves return velocity magnitudes;
-transient and hindered velocities may be signed.
+Enter `=FLUIDPARTICLES.<ID>(...)` with arguments in the order below. Examples use English separators (decimal
+points and commas); local Excel settings may differ. All numeric inputs must be finite. Units assume SI; keep
+units consistent per call. Reynolds and Archimedes numbers, drag coefficients, voidages, sphericities and
+exponents are dimensionless. Terminal solves return velocity magnitudes; transient and hindered velocities may
+be signed.
 
-The Excel name is the namespace followed by the id in
-`excel/generated/functions.json`. Rust names refer to the public core functions;
-the worksheet terminal functions select a law code in place of a callback.
+The Excel name is the namespace followed by the id in `excel/generated/functions.json`. Rust names refer to
+the public core functions; the worksheet terminal functions select a law code in place of a callback.
 
 | Excel name | Arguments in order, units and input bounds | Rust function |
 |---|---|---|
@@ -106,12 +104,12 @@ The `law` argument uses these codes from `wasm/js/fluid-particles.js`:
 | 10 | Haider-Levenspiel shape | 260000 |
 | 11 | Ganser | 100000 |
 
-Codes 0 through 9 ignore sphericity; use 1. Codes 10 and 11 use the shape bounds
-above. A standalone correlation in the function table need not have a law code.
+Codes 0 through 9 ignore sphericity; use 1. Codes 10 and 11 use the shape bounds above. A standalone
+correlation in the function table need not have a law code.
 
-Rust's `terminal_reynolds_number` and `terminal_velocity` accept drag closures;
-the C library also offers callbacks. These have no Excel form: cells use numeric
-law codes. See [wasm](wasm.md) for the ABI and [the Rust API](../README.md) for units.
+Rust's `terminal_reynolds_number` and `terminal_velocity` accept drag closures; the C library also offers
+callbacks. These have no Excel form: cells use numeric law codes. See [wasm](wasm.md) for the ABI and [the
+Rust API](../README.md) for units.
 
 ## Errors
 
@@ -121,35 +119,33 @@ law codes. See [wasm](wasm.md) for the ABI and [the Rust API](../README.md) for 
 | OutOfRange (2), NoConvergence (4) | `#VALUE!` |
 | NullPointer (5), Panic status (6), UnknownError (7), BadCall (100) | `#VALUE!` |
 
-Hover over an error cell to see `field: reason`. An empty reason uses the wrapper's
-code text; an empty field is omitted. No current core error maps to `#N/A`.
-Exceptions other than `FluidParticlesError` pass through unchanged, including
-wasm panic traps (`WebAssembly.RuntimeError`).
+Hover over an error cell to see `field: reason`. An empty reason uses the wrapper's code text; an empty field
+is omitted. No current core error maps to `#N/A`. Exceptions other than `FluidParticlesError` pass through
+unchanged, including wasm panic traps (`WebAssembly.RuntimeError`).
 
-Stokes at Re = 0 gives `#NUM!`; Re = 2 gives `#VALUE!` (outside the range).
-No formula extrapolates or substitutes a value on failure.
+Stokes at Re = 0 gives `#NUM!`; Re = 2 gives `#VALUE!` (outside the range). No formula extrapolates or
+substitutes a value on failure.
 
 ## How it works
 
-The shared runtime page, `excel/src/functions.html`, loads Office.js and `register.js`.
-After `Office.onReady`, registration fetches the adjacent wasm module, calls `load`
-and `setEngine`, installs the `CustomFunctions.Error` factory and associates every id.
-Worksheet functions call `engine().f64` through the error adapter.
+The shared runtime page, `excel/src/functions.html`, loads Office.js and `register.js`. After
+`Office.onReady`, registration fetches the adjacent wasm module, calls `load` and `setEngine`, installs the
+`CustomFunctions.Error` factory and associates every id. Worksheet functions call `engine().f64` through the
+error adapter.
 
-`node excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json`
-from exported JSDoc; `--check` detects drift. The manifest connects the namespace,
-script, runtime page and metadata. The build compiles erasable TypeScript and copies
-these resources, the JavaScript wrapper and the module from `target/wasm/`.
-A missing-module message means the output is not ready for sideloading.
+`node excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json` from exported JSDoc;
+`--check` detects drift. The manifest connects the namespace, script, runtime page and metadata. The build
+compiles erasable TypeScript and copies these resources, the JavaScript wrapper and the module from
+`target/wasm/`. A missing-module message means the output is not ready for sideloading.
 
-The wasm crate calls the C ABI over the Rust core and `libm`. JavaScript passes f64
-values without decimal rounding; only example display uses 12 significant digits.
-Fixture replay checks results bit for bit before display formatting.
+The wasm crate calls the C ABI over the Rust core and `libm`. JavaScript passes f64 values without decimal
+rounding; only example display uses 12 significant digits. Fixture replay checks results bit for bit before
+display formatting.
 
 ## Build and sideload
 
-These are **owner steps**. Use Node 22, TypeScript and the Rust wasm target.
-The gate does not install packages or targets, sideload or publish the add-in.
+These are **owner steps**. Use Node 22, TypeScript and the Rust wasm target. The gate does not install
+packages or targets, sideload or publish the add-in.
 
 1. Build and stage the module from the repository root:
 
@@ -185,8 +181,8 @@ Install host tools outside the repository as an owner step:
 npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
 ```
 
-Put the prefix's `node_modules/.bin` on PATH; `RICEMATH_JS_TOOLS` selects another
-prefix. The gate never runs `npm install`.
+Put the prefix's `node_modules/.bin` on PATH; `RICEMATH_JS_TOOLS` selects another prefix. The gate never runs
+`npm install`.
 
 Run `nice -n 10 tools/gate.sh` from the repository. Its Excel steps are:
 
@@ -206,9 +202,9 @@ Run `nice -n 10 tools/gate.sh` from the repository. Its Excel steps are:
   changed line), exact source, sections and every id. Missing inputs fail.
 - `node excel/tools/addin.mjs build target/excel/dist` builds the add-in.
 
-Use `// eslint-disable-next-line <rule> -- <reason>` on the smallest applicable line
-for ESLint exceptions; this example and its tests need none. Documentation tests
-run offline in less than one minute. The gate must end with `GATE GREEN`.
+Use `// eslint-disable-next-line <rule> -- <reason>` on the smallest applicable line for ESLint exceptions;
+this example and its tests need none. Documentation tests run offline in less than one minute. The gate must
+end with `GATE GREEN`.
 
 ## Example
 
@@ -218,9 +214,8 @@ Run the checked example after staging the wasm module:
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_fluid_particles_wasm.wasm
 ```
 
-Five numeric formulas cover drag, dimensionless numbers, hindered settling, packed
-beds and fluidization. Two errors show hover messages. Output is captured from the
-example, not entered as reference fixture values.
+Five numeric formulas cover drag, dimensionless numbers, hindered settling, packed beds and fluidization. Two
+errors show hover messages. Output is captured from the example, not entered as reference fixture values.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
