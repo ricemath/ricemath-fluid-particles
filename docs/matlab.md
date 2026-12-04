@@ -54,6 +54,8 @@ Inputs are real, full numeric or logical arrays. Scalars broadcast; non-scalars 
 |---|---|---|---|
 | `rm_fluidparticles_almedeij_drag_coefficient` | `almedeij_drag_coefficient(re)` | `re` | out: 1; err: see below |
 | `rm_fluidparticles_archimedes_number` | `archimedes_number(diameter, rho_particle, rho_fluid, mu, g)` | `diameter, rho_particle, rho_fluid, mu, g` | out: see the C header; err: see below |
+| `rm_fluidparticles_babu_minimum_fluidization_reynolds` | `babu_minimum_fluidization_reynolds(ar)` | `ar` | out: 1; err: see below |
+| `rm_fluidparticles_bed_height_at_voidage` | `bed_height_at_voidage(height0, voidage0, voidage)` | `height0, voidage0, voidage` | out: m; err: see below |
 | `rm_fluidparticles_ceylan_drag_coefficient` | `ceylan_drag_coefficient(re)` | `re` | out: 1; err: see below |
 | `rm_fluidparticles_cheng_drag_coefficient` | `cheng_drag_coefficient(re)` | `re` | out: see the C header; err: see below |
 | `rm_fluidparticles_chitester_minimum_fluidization_reynolds` | `chitester_minimum_fluidization_reynolds(ar)` | `ar` | out: 1; err: see below |
@@ -68,6 +70,7 @@ Inputs are real, full numeric or logical arrays. Scalars broadcast; non-scalars 
 | `rm_fluidparticles_ergun_superficial_velocity` | `ergun_superficial_velocity(diameter, voidage, gradient, rho_fluid, mu)` | `diameter, voidage, gradient, rho_fluid, mu` | out: m/s; err: see below |
 | `rm_fluidparticles_expanded_bed_voidage` | `expanded_bed_voidage(velocity, v_terminal, n)` | `velocity, v_terminal, n` | out: 1; err: see below |
 | `rm_fluidparticles_ferguson_church_dimensionless_velocity` | `ferguson_church_dimensionless_velocity(d_star, c1, c2)` | `d_star, c1, c2` | out: 1; err: see below |
+| `rm_fluidparticles_fluidized_bed_pressure_drop` | `fluidized_bed_pressure_drop(height, voidage, rho_particle, rho_fluid, g)` | `height, voidage, rho_particle, rho_fluid, g` | out: Pa; err: see below |
 | `rm_fluidparticles_francis_wall_factor` | `francis_wall_factor(wall_ratio)` | `wall_ratio` | out: 1; err: see below |
 | `rm_fluidparticles_ganser_drag_coefficient` | `ganser_drag_coefficient(re, sphericity)` | `re, sphericity` | out: see the C header; err: see below |
 | `rm_fluidparticles_garside_al_dibouni_exponent` | `garside_al_dibouni_exponent(re)` | `re` | out: 1; err: see below |
@@ -90,9 +93,11 @@ Inputs are real, full numeric or logical arrays. Scalars broadcast; non-scalars 
 | `rm_fluidparticles_oseen_drag_coefficient` | `oseen_drag_coefficient(re)` | `re` | out: see the C header; err: see below |
 | `rm_fluidparticles_packed_bed_reynolds_number` | `packed_bed_reynolds_number(velocity, diameter, rho_fluid, mu, voidage)` | `velocity, diameter, rho_fluid, mu, voidage` | out: see the C header; err: see below |
 | `rm_fluidparticles_particle_reynolds_number` | `particle_reynolds_number(velocity, diameter, rho_fluid, mu)` | `velocity, diameter, rho_fluid, mu` | out: see the C header; err: see below |
+| `rm_fluidparticles_richardson_minimum_fluidization_reynolds` | `richardson_minimum_fluidization_reynolds(ar)` | `ar` | out: 1; err: see below |
 | `rm_fluidparticles_richardson_zaki_exponent` | `richardson_zaki_exponent(re, wall_ratio)` | `re, wall_ratio` | out: 1; err: see below |
 | `rm_fluidparticles_rouse_drag_coefficient` | `rouse_drag_coefficient(re)` | `re` | out: see the C header; err: see below |
 | `rm_fluidparticles_rowe_exponent` | `rowe_exponent(re)` | `re` | out: 1; err: see below |
+| `rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds` | `saxena_vogel_minimum_fluidization_reynolds(ar)` | `ar` | out: 1; err: see below |
 | `rm_fluidparticles_schiller_naumann_drag_coefficient` | `schiller_naumann_drag_coefficient(re)` | `re` | out: see the C header; err: see below |
 | `rm_fluidparticles_settling_velocity` | `settling_velocity(law, sphericity, diameter, rho_particle, rho_fluid, mu, g)` | `law, sphericity, diameter, rho_particle, rho_fluid, mu, g` | out: m/s; err: see below |
 | `rm_fluidparticles_stokes_drag_coefficient` | `stokes_drag_coefficient(re)` | `re` | out: see the C header; err: see below |
@@ -104,6 +109,7 @@ Inputs are real, full numeric or logical arrays. Scalars broadcast; non-scalars 
 | `rm_fluidparticles_swamee_ojha_drag_coefficient` | `swamee_ojha_drag_coefficient(re)` | `re` | out: see the C header; err: see below |
 | `rm_fluidparticles_terminal_reynolds_number` | `terminal_reynolds_number(drag, ar, re_max)` | `drag, ar, re_max` | out: 1; err: see below |
 | `rm_fluidparticles_terminal_velocity` | `terminal_velocity(drag, diameter, rho_particle, rho_fluid, mu, g, re_max)` | `drag, diameter, rho_particle, rho_fluid, mu, g, re_max` | out: m/s; err: see below |
+| `rm_fluidparticles_thonglimp_minimum_fluidization_reynolds` | `thonglimp_minimum_fluidization_reynolds(ar)` | `ar` | out: 1; err: see below |
 | `rm_fluidparticles_tran_cong_drag_coefficient` | `tran_cong_drag_coefficient(re, diameter_ratio, circularity)` | `re, diameter_ratio, circularity` | out: 1; err: see below |
 | `rm_fluidparticles_version` | `version()` | none | char row vector |
 | `rm_fluidparticles_wen_yu_minimum_fluidization_reynolds` | `wen_yu_minimum_fluidization_reynolds(ar)` | `ar` | out: 1; err: see below |
