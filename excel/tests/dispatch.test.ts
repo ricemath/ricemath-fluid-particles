@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import type { TestContext } from "node:test";
 import { FluidParticlesError, load, STATUS } from "../../wasm/js/fluid-particles.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import {
@@ -11,7 +10,7 @@ import {
   clift_gauvin_drag_coefficient,
 } from "../src/functions.ts";
 
-await test("engine rejects access before initialization", (_t: TestContext): void => {
+await test("engine rejects access before initialization", (): void => {
   assert.throws(() => engine(), /engine.*initialized/i);
 });
 
@@ -21,14 +20,18 @@ const wrapper = await load(await readFile(wasmPath));
 setEngine(wrapper);
 
 const cases = [
-  [stokes_drag_coefficient, wrapper.f64.stokesDragCoefficient, 1],
-  [oseen_drag_coefficient, wrapper.f64.oseenDragCoefficient, 5],
-  [schiller_naumann_drag_coefficient, wrapper.f64.schillerNaumannDragCoefficient, 1000],
-  [clift_gauvin_drag_coefficient, wrapper.f64.cliftGauvinDragCoefficient, 3e5],
+  [stokes_drag_coefficient, wrapper.f64.stokesDragCoefficient.bind(wrapper.f64), 1],
+  [oseen_drag_coefficient, wrapper.f64.oseenDragCoefficient.bind(wrapper.f64), 5],
+  [
+    schiller_naumann_drag_coefficient,
+    wrapper.f64.schillerNaumannDragCoefficient.bind(wrapper.f64),
+    1000,
+  ],
+  [clift_gauvin_drag_coefficient, wrapper.f64.cliftGauvinDragCoefficient.bind(wrapper.f64), 3e5],
 ] as const;
 
 for (const [excel, reference, upper] of cases) {
-  await test(`${excel.name} preserves f64 bits and errors`, (_t: TestContext): void => {
+  await test(`${excel.name} preserves f64 bits and errors`, (): void => {
     for (const re of [1e-38, 1e-12, 0.5, upper]) {
       const actual = new Float64Array([excel(re)]);
       const expected = new Float64Array([reference(re)]);
@@ -42,7 +45,7 @@ for (const [excel, reference, upper] of cases) {
   });
 }
 
-await test("call maps wrapper kinds and preserves other exceptions", (_t: TestContext): void => {
+await test("call maps wrapper kinds and preserves other exceptions", (): void => {
   for (const kind of Object.values(STATUS).filter(
     (value: number): boolean => value !== STATUS.OK,
   )) {
@@ -70,7 +73,7 @@ await test("call maps wrapper kinds and preserves other exceptions", (_t: TestCo
   );
 });
 
-await test("error factory receives Excel code and input detail", (_t: TestContext): void => {
+await test("error factory receives Excel code and input detail", (): void => {
   const marker = new Error("custom factory");
   setErrorFactory((code, message): Error => {
     assert.equal(code, "#NUM!");
