@@ -41,10 +41,9 @@ await test("Given a changed output line, when compared, then the failure names t
     const changed = [...lines];
     changed[index] = "changed output";
     const altered = document.replace(expected, changed.join("\n") + "\n");
-    assert.throws(
-      (): void => compareOutput(outputBlock(altered), expected),
-      { message: new RegExp(`output line ${String(index + 1)}\\b`) },
-    );
+    assert.throws((): void => compareOutput(outputBlock(altered), expected), {
+      message: new RegExp(`output line ${String(index + 1)}\\b`),
+    });
   }
   assert.throws((): void => outputBlock(""), /missing expected output block/);
   assert.throws((): void => compareOutput(expected, expected + "extra\n"), /output line/);
@@ -59,8 +58,15 @@ await test("Given the document, when checked, then every function id and require
     assert.ok(document.includes(`\`FLUIDPARTICLES.${id}\``), `missing Excel function ${id}`);
   }
   for (const section of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
-  ]) assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ])
+    assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   assert.match(document, /owner steps/i);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
