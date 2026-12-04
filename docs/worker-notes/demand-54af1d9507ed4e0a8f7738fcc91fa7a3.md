@@ -2,3 +2,5 @@ I will inspect the merged Excel functions and fixture replay against the work pa
 I will complete remaining bindings and the authorized shared replay changes if needed.
 I will run focused checks and the declared gate, keeping the fixture sources unchanged.
 The launcher owns commits; all work will remain in the assigned checkout.
+The merged checkout already contains all 32 Excel functions and the expanded 4662-row shared stream; checking replay coverage and running the gate next.
+Found the remaining authorized MATLAB coverage update: its missing list still included the 13 newly emitted functions. Removed exactly those names; the gate is building dependencies.
