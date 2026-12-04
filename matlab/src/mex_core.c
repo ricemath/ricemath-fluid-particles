@@ -14,11 +14,17 @@
 
 #define RM_MAX_ARGS 12U
 
+typedef struct {
+  mxArray *handle;
+  int single;
+} rm_callback;
+
 typedef int32_t (*rm_call_fn)(const double *a, int single, double *out,
-                              rm_fluidparticles_error_detail *d);
+                              rm_callback *cb, rm_fluidparticles_error_detail *d);
 typedef struct {
   const char *name;
   size_t nargs;
+  int callback;
   rm_call_fn call;
 } rm_entry;
 
@@ -32,6 +38,42 @@ static int32_t rm_to_i32(double x)
     }
   }
   return -1;
+}
+
+/* Only a guarded MATLAB handle is called while the library is on the stack. */
+static double rm_eval_drag(double re, void *ctx)
+{
+  const rm_callback *cb = ctx;
+  mxArray *args[2] = {cb->handle, NULL};
+  mxArray *value = NULL;
+  double result = mxGetNaN();
+  if (cb->single != 0) {
+    const float input = (float)re;
+    args[1] = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    (void)memcpy(mxGetData(args[1]), &input, sizeof input);
+  } else {
+    args[1] = mxCreateDoubleScalar(re);
+  }
+  const int status = mexCallMATLAB(1, &value, 2, args, "feval");
+  if (status == 0 && value != NULL && mxIsDouble(value) && !mxIsComplex(value)
+      && !mxIsSparse(value) && mxGetNumberOfElements(value) == 1U) {
+    result = mxGetScalar(value);
+  }
+  if (value != NULL) {
+    mxDestroyArray(value);
+  }
+  mxDestroyArray(args[1]);
+  return result;
+}
+
+static double rm_drag_f64(double re, void *ctx)
+{
+  return rm_eval_drag(re, ctx);
+}
+
+static float rm_drag_f32(float re, void *ctx)
+{
+  return (float)rm_eval_drag((double)re, ctx);
 }
 
 #include "ricemath_fluidparticles_mex_table.h"
@@ -86,7 +128,7 @@ static const mxArray *shape_of(const mxArray **args, size_t nargs)
   return (shape == NULL) ? args[0] : shape;
 }
 
-static mxArray *run(const rm_entry *e, const mxArray **args, int single)
+static mxArray *run(const rm_entry *e, const mxArray **args, int single, rm_callback *cb)
 {
   const mxArray *shape = shape_of(args, e->nargs);
   mxArray *res = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
@@ -106,7 +148,7 @@ static mxArray *run(const rm_entry *e, const mxArray **args, int single)
       a[k] = in[k][j * stride[k]];
     }
     (void)memset(&d, 0, sizeof d);
-    const int32_t status = e->call(a, single, &out[j], &d);
+    const int32_t status = e->call(a, single, &out[j], cb, &d);
     if (status != 0) {
       fail_status(e->name, status, &d);
     }
@@ -146,9 +188,20 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     mexErrMsgIdAndTxt("ricemath:fluidparticles:unknown_function", "unknown function: %s", name);
     return;
   }
-  if (nrhs < 2 || (size_t)nrhs != e->nargs + 2U || e->nargs > RM_MAX_ARGS) {
+  const size_t offset = (e->callback != 0) ? 3U : 2U;
+  if (nrhs < 2 || (size_t)nrhs != e->nargs + offset || e->nargs > RM_MAX_ARGS) {
     mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "%s takes %u arguments", name,
                       (unsigned)e->nargs);
   }
-  plhs[0] = run(e, prhs + 2, (mxGetScalar(prhs[1]) != 0.0) ? 1 : 0);
+  rm_callback cb = {NULL, (mxGetScalar(prhs[1]) != 0.0) ? 1 : 0};
+  if (e->callback != 0) {
+    if (!mxIsClass(prhs[2], "function_handle")) {
+      mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "drag must be a handle");
+    }
+    cb.handle = mxDuplicateArray(prhs[2]);
+  }
+  plhs[0] = run(e, prhs + offset, cb.single, &cb);
+  if (cb.handle != NULL) {
+    mxDestroyArray(cb.handle);
+  }
 }
