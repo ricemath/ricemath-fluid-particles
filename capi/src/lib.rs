@@ -389,6 +389,19 @@ scalar!("Computes stokes transient distance (m).", rm_fluidparticles_stokes_tran
 #[rustfmt::skip]
 scalar!("Computes stokes terminal velocity (m/s).", rm_fluidparticles_stokes_terminal_velocity, rm_fluidparticles_stokes_terminal_velocity_f32, ricemath_fluid_particles::terminal::stokes_terminal_velocity, diameter, rho_particle, rho_fluid, mu, g);
 
+#[rustfmt::skip]
+scalar!("Computes the pressure drop across a fluidized bed.", rm_fluidparticles_fluidized_bed_pressure_drop, rm_fluidparticles_fluidized_bed_pressure_drop_f32, ricemath_fluid_particles::fluidization::fluidized_bed_pressure_drop, height, voidage, rho_particle, rho_fluid, g);
+#[rustfmt::skip]
+scalar!("Computes the bed height after expansion.", rm_fluidparticles_bed_height_at_voidage, rm_fluidparticles_bed_height_at_voidage_f32, ricemath_fluid_particles::fluidization::bed_height_at_voidage, height0, voidage0, voidage);
+#[rustfmt::skip]
+scalar!("Computes the Richardson dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_richardson_minimum_fluidization_reynolds, rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::richardson_minimum_fluidization_reynolds, ar);
+#[rustfmt::skip]
+scalar!("Computes the Saxena Vogel dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::saxena_vogel_minimum_fluidization_reynolds, ar);
+#[rustfmt::skip]
+scalar!("Computes the Babu dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds, ar);
+#[rustfmt::skip]
+scalar!("Computes the Thonglimp dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds, ar);
+
 macro_rules! law {
     ($doc:literal, $c64:ident, $c32:ident, $core:path, $($arg:ident),+) => {
         law!(@one $doc, $c64, f64, $core, $($arg),+);
@@ -541,6 +554,55 @@ mod tests {
     export_contract_pair!(mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient_f32, drag_simple, 1.0, "re");
     export_contract_pair!(wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial_f32, fluidization, 1.0, "sphericity");
     export_contract_pair!(wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, fluidization, 1.0, "sphericity");
+
+    // Given valid and invalid inputs, when exported, then both precisions preserve the core contract.
+    macro_rules! fluidization_contract {
+        ($test:ident, $ty:ty, $call:ident, $name:ident, ($($valid:expr),+),
+         ($($bad:expr),+), [$($field:literal),+], $code:literal, $error_field:literal, $null:literal) => {
+            #[test]
+            fn $test() {
+                let mut out: $ty = -17.0;
+                let mut detail = dirty_detail();
+                let expected = ricemath_fluid_particles::fluidization::$name::<$ty>($($valid),+).unwrap();
+                // SAFETY: output and detail are separate, aligned, writable storage.
+                assert_eq!(unsafe { $call($($valid),+, &raw mut out, &raw mut detail) }, 0);
+                assert_eq!(out.to_bits(), expected.to_bits());
+                check_detail(&detail, 0, "", "");
+                out = -17.0;
+                let error = ricemath_fluid_particles::fluidization::$name::<$ty>($($bad),+).unwrap_err();
+                let expected_detail = fault_of(&error, &[$($field),+, "out"]).detail();
+                for pointer in [&raw mut detail, core::ptr::null_mut()] {
+                    // SAFETY: output is writable; detail is separate writable storage or null.
+                    assert_eq!(unsafe { $call($($bad),+, &raw mut out, pointer) }, $code);
+                    assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
+                }
+                assert_eq!(detail, expected_detail);
+                check_text(&detail.field, $error_field);
+                // SAFETY: null output is checked; detail is separate writable storage.
+                assert_eq!(unsafe { $call($($valid),+, core::ptr::null_mut(), &raw mut detail) }, $null);
+                check_detail(&detail, $null, "out", "the pointer is null");
+                // SAFETY: null output takes precedence over invalid inputs; detail is writable.
+                assert_eq!(unsafe { $call($($bad),+, core::ptr::null_mut(), &raw mut detail) }, $null);
+                check_detail(&detail, $null, "out", "the pointer is null");
+            }
+        };
+    }
+    macro_rules! fluidization_contract_pair {
+        ($name:ident, $c64:ident, $c32:ident, $valid:tt, $bad:tt, $fields:tt,
+         $code:literal, $field:literal, $null:literal) => {
+            mod $name {
+                use super::*;
+                fluidization_contract!(double, f64, $c64, $name, $valid, $bad, $fields, $code, $field, $null);
+                fluidization_contract!(single, f32, $c32, $name, $valid, $bad, $fields, $code, $field, $null);
+            }
+        };
+    }
+    fluidization_contract_pair!(fluidized_bed_pressure_drop, rm_fluidparticles_fluidized_bed_pressure_drop, rm_fluidparticles_fluidized_bed_pressure_drop_f32, (1.0, 0.4, 2650.0, 1000.0, 9.80665), (1.0, 0.4, 1000.0, 1000.0, 9.80665), ["height", "voidage", "rho_particle", "rho_fluid", "g"], 769, "rho_particle", 1541);
+    fluidization_contract_pair!(bed_height_at_voidage, rm_fluidparticles_bed_height_at_voidage, rm_fluidparticles_bed_height_at_voidage_f32, (2.0, 0.4, 0.6), (2.0, 0.4, 1.0), ["height0", "voidage0", "voidage"], 769, "voidage", 1029);
+    fluidization_contract_pair!(richardson_minimum_fluidization_reynolds, rm_fluidparticles_richardson_minimum_fluidization_reynolds, rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32, (1.0), (-1.0), ["ar"], 257, "ar", 517);
+    fluidization_contract_pair!(saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32, (1.0), (-1.0), ["ar"], 257, "ar", 517);
+    fluidization_contract_pair!(babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds_f32, (1.0), (-1.0), ["ar"], 257, "ar", 517);
+    fluidization_contract_pair!(thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32, (1.0), (-1.0), ["ar"], 257, "ar", 517);
 
     macro_rules! check_parity {
         ($test:ident, $ty:ty, $call:ident, $module:ident, $name:ident, ($($arg:expr),+)) => {
