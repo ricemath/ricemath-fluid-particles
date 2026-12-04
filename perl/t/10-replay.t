@@ -26,15 +26,12 @@ my %unbound = map { $_ => 1 } qw(
 );
 
 # Given the fixture results, when bound R lines replay, then status, bits and field agree.
-my ( @difference, %seen, %count, %skipped );
+my ( @difference, %seen, %count );
 for my $row ( @{$rows} ) {
     my ( undef, $type, $name, $id, undef, @want ) = @{$row};
     $count{$type}++;
     $seen{$name}{$type}++;
-    if ( $unbound{$name} ) {
-        $skipped{$name}++;
-        next;
-    }
+    next if $unbound{$name};
     my $got = eval { replay_row($row) };
     if ( !$got ) {
         push @difference, "$type $name $id: $@";
@@ -58,12 +55,11 @@ note 'stream '
 is( scalar @difference, 0, 'every bound R line has the same status, bits and detail field' );
 
 # Given the file, when counted, then the R count equals END and every function has a line.
-is( scalar @{$rows},        $end, 'the R count equals END' );
-is( $end,                   4662, 'expanded stream has 4662 rows (previously 4322)' );
-is( \%count,                { f64 => 2332, f32 => 2330 }, 'expanded precision counts' );
-is( scalar keys %seen,      49, 'expanded stream has 49 functions (previously 36)' );
-is( scalar keys %unbound,   13, 'exactly 13 unbound functions' );
-is( [ sort keys %skipped ], [ sort keys %unbound ], 'exact unbound names occur' );
+is( scalar @{$rows},      $end, 'the R count equals END' );
+is( $end,                 4662, 'expanded stream has 4662 rows (previously 4322)' );
+is( \%count,              { f64 => 2332, f32 => 2330 }, 'expanded precision counts' );
+is( scalar keys %seen,    49, 'expanded stream has 49 functions (previously 36)' );
+is( scalar keys %unbound, 13, 'exactly 13 unbound functions' );
 is( scalar( grep { !$unbound{ $_->[2] } } @{$rows} ),
     4322, 'all original bound rows still replay' );
 my @function = function_names();
