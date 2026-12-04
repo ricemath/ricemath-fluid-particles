@@ -18,3 +18,5 @@ Strict C compiler and generated-file consistency checks pass. Shared producer st
 Initial full Octave run: 4322 rows, zero status/bit/detail differences; coverage fails on 13 absent bound functions. Elapsed 113.21 s, so callback validation overhead was reduced and a bounded rerun started.
 
 Replay optimization: decode argument hex as one matrix per row; removed timeout-created Octave workspace artifact. All supplied rows previously matched exactly; missing catalog coverage remains blocked on owner scope.
+
+Compressed wrapper output forwarding to respect the 400-line limit. Full gate passed Rust/no_std/C/Python checks, then stopped on the read-only staticcheck cache; rerunning with XDG_CACHE_HOME inside target/. Owner question recorded in NEEDS_OWNER.json.
