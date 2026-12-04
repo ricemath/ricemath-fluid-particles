@@ -17,3 +17,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only. 
 The cache-adjusted full gate is in progress. Implementation and six native document checks remain complete; the task README diff remains exactly one added bullet.
 The cache-adjusted gate has reached Go staticcheck again without earlier failures. Documentation, harness linkage, native mutation checks and final whitespace verification are complete.
 Go analyzers now pass with zero issues, and Go race tests and benchmarks pass. Full gate continues through cross builds and remaining language bindings.
+Waiting for the declared gate's cross builds; no further edits are needed. The known Wine runtime-directory blocker remains documented, and the completed C document checks stay within the 400-line limit.
