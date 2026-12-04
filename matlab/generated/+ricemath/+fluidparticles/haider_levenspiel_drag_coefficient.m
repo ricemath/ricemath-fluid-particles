@@ -1,4 +1,4 @@
-function out = haider_levenspiel_drag_coefficient(re)
+function varargout = haider_levenspiel_drag_coefficient(re)
 %HAIDER_LEVENSPIEL_DRAG_COEFFICIENT Computes the dimensionless Haider-Levenspiel drag coefficient.
 %   out = ricemath.fluidparticles.haider_levenspiel_drag_coefficient(re)
 %
@@ -10,5 +10,6 @@ function out = haider_levenspiel_drag_coefficient(re)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('haider_levenspiel_drag_coefficient', re);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('haider_levenspiel_drag_coefficient', ...
+    re);
 end

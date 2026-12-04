@@ -1,0 +1,11 @@
+Name: ricemath-fluidparticles
+Version: 0.1.0
+Date: 2026-12-04
+Title: Fluid particle correlations through the RiceMath C library
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Description: Drag, settling, packed beds and fluidization in double and single
+ precision through a prebuilt native MEX gateway. Not published.
+Categories: Mechanics
+Depends: octave (>= 8.0.0)
+License: MIT OR Apache-2.0

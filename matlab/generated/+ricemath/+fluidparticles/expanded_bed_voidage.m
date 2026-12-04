@@ -1,4 +1,4 @@
-function out = expanded_bed_voidage(velocity, v_terminal, n)
+function varargout = expanded_bed_voidage(velocity, v_terminal, n)
 %EXPANDED_BED_VOIDAGE Computes expanded bed voidage (1).
 %   out = ricemath.fluidparticles.expanded_bed_voidage(velocity, v_terminal, n)
 %
@@ -12,5 +12,6 @@ function out = expanded_bed_voidage(velocity, v_terminal, n)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('expanded_bed_voidage', velocity, v_terminal, n);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('expanded_bed_voidage', velocity, ...
+    v_terminal, n);
 end
