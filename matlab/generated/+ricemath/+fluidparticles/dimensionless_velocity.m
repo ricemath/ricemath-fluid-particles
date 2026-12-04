@@ -1,4 +1,4 @@
-function out = dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)
+function varargout = dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)
 %DIMENSIONLESS_VELOCITY Computes the dimensionless velocity (1).
 %   out = ricemath.fluidparticles.dimensionless_velocity(velocity, rho_particle, rho_fluid, mu,
 %       g)
@@ -15,6 +15,6 @@ function out = dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('dimensionless_velocity', velocity, rho_particle, rho_fluid, ...
-    mu, g);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('dimensionless_velocity', ...
+    velocity, rho_particle, rho_fluid, mu, g);
 end

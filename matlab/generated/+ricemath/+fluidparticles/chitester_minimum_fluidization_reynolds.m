@@ -1,4 +1,4 @@
-function out = chitester_minimum_fluidization_reynolds(ar)
+function varargout = chitester_minimum_fluidization_reynolds(ar)
 %CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS Computes chitester minimum fluidization reynolds (1).
 %   out = ricemath.fluidparticles.chitester_minimum_fluidization_reynolds(ar)
 %
@@ -10,5 +10,6 @@ function out = chitester_minimum_fluidization_reynolds(ar)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('chitester_minimum_fluidization_reynolds', ar);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('chitester_minimum_fluidization_reynolds', ...
+    ar);
 end

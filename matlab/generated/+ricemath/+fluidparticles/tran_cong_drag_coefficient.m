@@ -1,4 +1,4 @@
-function out = tran_cong_drag_coefficient(re, diameter_ratio, circularity)
+function varargout = tran_cong_drag_coefficient(re, diameter_ratio, circularity)
 %TRAN_CONG_DRAG_COEFFICIENT Computes the Tran-Cong drag coefficient (1).
 %   out = ricemath.fluidparticles.tran_cong_drag_coefficient(re, diameter_ratio, circularity)
 %
@@ -12,6 +12,6 @@ function out = tran_cong_drag_coefficient(re, diameter_ratio, circularity)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('tran_cong_drag_coefficient', re, diameter_ratio, ...
-    circularity);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('tran_cong_drag_coefficient', re, ...
+    diameter_ratio, circularity);
 end

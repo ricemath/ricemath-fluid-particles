@@ -1,4 +1,4 @@
-function out = ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)
+function varargout = ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)
 %ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS Computes ergun minimum fluidization reynolds (1).
 %   out = ricemath.fluidparticles.ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)
 %
@@ -12,6 +12,6 @@ function out = ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('ergun_minimum_fluidization_reynolds', ar, voidage, ...
-    sphericity);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('ergun_minimum_fluidization_reynolds', ...
+    ar, voidage, sphericity);
 end

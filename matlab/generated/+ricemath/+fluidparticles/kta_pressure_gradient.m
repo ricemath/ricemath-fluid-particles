@@ -1,4 +1,4 @@
-function out = kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)
+function varargout = kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)
 %KTA_PRESSURE_GRADIENT Computes kta pressure gradient (Pa/m).
 %   out = ricemath.fluidparticles.kta_pressure_gradient(diameter, voidage, velocity, rho_fluid,
 %       mu)
@@ -15,6 +15,6 @@ function out = kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('kta_pressure_gradient', diameter, voidage, velocity, ...
-    rho_fluid, mu);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('kta_pressure_gradient', ...
+    diameter, voidage, velocity, rho_fluid, mu);
 end

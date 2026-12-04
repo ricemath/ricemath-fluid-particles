@@ -1,4 +1,4 @@
-function out = hindered_settling_velocity(v_terminal, voidage, n)
+function varargout = hindered_settling_velocity(v_terminal, voidage, n)
 %HINDERED_SETTLING_VELOCITY Computes hindered settling velocity (m/s).
 %   out = ricemath.fluidparticles.hindered_settling_velocity(v_terminal, voidage, n)
 %
@@ -12,5 +12,6 @@ function out = hindered_settling_velocity(v_terminal, voidage, n)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('hindered_settling_velocity', v_terminal, voidage, n);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('hindered_settling_velocity', ...
+    v_terminal, voidage, n);
 end

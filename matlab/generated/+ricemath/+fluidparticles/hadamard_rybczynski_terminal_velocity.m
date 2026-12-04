@@ -1,4 +1,4 @@
-function out = hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_fluid, mu, mu_particle, g)
+function varargout = hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_fluid, mu, mu_particle, g)
 %HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY Computes the Hadamard-Rybczynski terminal velocity (m/s).
 %   out = ricemath.fluidparticles.hadamard_rybczynski_terminal_velocity(diameter, rho_particle,
 %       rho_fluid, mu, mu_particle, g)
@@ -16,6 +16,6 @@ function out = hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('hadamard_rybczynski_terminal_velocity', diameter, ...
-    rho_particle, rho_fluid, mu, mu_particle, g);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('hadamard_rybczynski_terminal_velocity', ...
+    diameter, rho_particle, rho_fluid, mu, mu_particle, g);
 end
