@@ -14,3 +14,5 @@ Error behavior and lint pass; full gate started. Owner scope decision pending be
 Full gate first stopped on two Python generator line lengths; fixed both without a lint waiver. Replay runtime is being measured.
 
 Strict C compiler and generated-file consistency checks pass. Shared producer still has 4322 rows; replay coverage intentionally checks all 49 currently bound functions rather than silently skipping absent ones.
+
+Initial full Octave run: 4322 rows, zero status/bit/detail differences; coverage fails on 13 absent bound functions. Elapsed 113.21 s, so callback validation overhead was reduced and a bounded rerun started.
