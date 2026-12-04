@@ -97,9 +97,9 @@ await test("error factory receives Excel code and input detail", (): void => {
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+const prerequisites = gate.slice(gate.indexOf("fail() {"), gate.indexOf("check_workflow_pins() {"));
 
-await test("Excel gate skips missing tools and preserves package files", async (): Promise<void> => {
+await test("Excel gate rejects missing prerequisites and preserves package files", async (): Promise<void> => {
   const files = [
     "package.json",
     "tsconfig.json",
@@ -120,18 +120,15 @@ await test("Excel gate skips missing tools and preserves package files", async (
     [
       "-c",
       `set -eu
-step() { printf '\n== %s\n' "$*"; }
-have() { echo "SKIPPED: $1 is not installed"; return 1; }
-rustup() { return 1; }
-${excelGate}`,
+${prerequisites}
+PATH=/nonexistent
+require_tool tsc`,
     ],
     { encoding: "utf8" },
   );
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /SKIPPED: tsc/);
-  assert.match(result.stdout, /SKIPPED: (?:eslint|typescript-eslint)/);
-  assert.match(result.stdout, /SKIPPED: prettier/);
-  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /required tool tsc is not installed/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   assert.deepEqual(await contents(), before);
 });
 

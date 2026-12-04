@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
+
+const temporaryRoots = [];
+after(() => {
+  for (const root of temporaryRoots) rmSync(root, { recursive: true, force: true });
+});
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = [
@@ -11,11 +16,13 @@ const tools = [
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
   'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
+  'eslint', 'prettier',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function runGate({ missingTool, missingTarget, rustupFails, module, component } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
+  temporaryRoots.push(root);
   const bin = join(root, 'bin');
   mkdirSync(bin);
   mkdirSync(join(root, 'tools'));
@@ -88,7 +95,7 @@ for (const [command, component] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
 }
 
 test('build steps have no missing-tool or missing-target skip paths', () => {
-  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
+  assert.doesNotMatch(gate, /^(?:if |elif |\s*)have(?:_go)?[ (]|\bxll_ready\b/m);
   const builds = gate.slice(gate.indexOf('step "fixtures match'));
   assert.doesNotMatch(builds, /command -v|rustup target list/);
   for (const line of builds.split('\n').filter((line) => line.includes('SKIPPED:'))) {
@@ -106,6 +113,7 @@ for (const [name, content, status] of [
 ]) {
   test(`workflow pins: ${name}`, () => {
     const root = mkdtempSync(join(tmpdir(), 'gate-workflows-'));
+    temporaryRoots.push(root);
     if (content !== null) writeFileSync(join(root, 'ci.yml'), content);
     const result = spawnSync('/bin/bash', ['-c', `${pinHelpers}\ncheck_workflow_pins "$1"`,
       'workflow-test', resolve(root)], { encoding: 'utf8', timeout: 5000 });
