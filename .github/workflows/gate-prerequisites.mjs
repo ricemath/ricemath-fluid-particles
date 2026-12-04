@@ -45,11 +45,23 @@ const tools = [
 ];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
-function runGate({ missingTool, missingTarget, rustupFails, module, component } = {}) {
+function runGate({
+  missingTool,
+  missingTarget,
+  rustupFails,
+  module,
+  component,
+  missingJsModule,
+  validPrerequisites,
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
   temporaryRoots.push(root);
   const bin = join(root, "bin");
   mkdirSync(bin);
+  for (const name of ["@types/node", "typescript-eslint"]) {
+    if (name !== missingJsModule)
+      mkdirSync(join(root, "js-tools/node_modules", name), { recursive: true });
+  }
   mkdirSync(join(root, "tools"));
   writeFileSync(join(root, "tools/gate.sh"), gate);
   const stub = (name, body) => {
@@ -73,7 +85,7 @@ function runGate({ missingTool, missingTarget, rustupFails, module, component } 
   if (missingTool !== "cargo") {
     stub(
       "cargo",
-      component
+      component || validPrerequisites
         ? `
 if [ "$2" = "--version" ]; then
   [ "$1" != "${component}" ]; exit $?
@@ -134,6 +146,18 @@ for (const [command, component] of [
     rejects(runGate({ component: command }), `required Rust component ${component} is missing`);
   });
 }
+
+for (const name of ["@types/node", "typescript-eslint"]) {
+  test(`missing JavaScript module ${name} fails before cargo`, () => {
+    rejects(runGate({ missingJsModule: name }), `required JavaScript module ${name} is missing`);
+  });
+}
+test("available prerequisites reach the build checks", () => {
+  const result = runGate({ validPrerequisites: true });
+  assert.equal(result.status, 73, result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
+});
 
 test("build steps have no missing-tool or missing-target skip paths", () => {
   assert.doesNotMatch(gate, /^(?:if |elif |\s*)have(?:_go)?[ (]|\bxll_ready\b/m);
