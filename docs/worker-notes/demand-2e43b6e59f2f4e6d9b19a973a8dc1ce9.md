@@ -12,3 +12,5 @@ Focused error tests: 4/4 pass. Replay and strict C lint running; reduced helper 
 Error behavior and lint pass; full gate started. Owner scope decision pending because the supplied producer covers 36 names while MATLAB exposes 49, and named fixtures also contain unbound APIs.
 
 Full gate first stopped on two Python generator line lengths; fixed both without a lint waiver. Replay runtime is being measured.
+
+Strict C compiler and generated-file consistency checks pass. Shared producer still has 4322 rows; replay coverage intentionally checks all 49 currently bound functions rather than silently skipping absent ones.
