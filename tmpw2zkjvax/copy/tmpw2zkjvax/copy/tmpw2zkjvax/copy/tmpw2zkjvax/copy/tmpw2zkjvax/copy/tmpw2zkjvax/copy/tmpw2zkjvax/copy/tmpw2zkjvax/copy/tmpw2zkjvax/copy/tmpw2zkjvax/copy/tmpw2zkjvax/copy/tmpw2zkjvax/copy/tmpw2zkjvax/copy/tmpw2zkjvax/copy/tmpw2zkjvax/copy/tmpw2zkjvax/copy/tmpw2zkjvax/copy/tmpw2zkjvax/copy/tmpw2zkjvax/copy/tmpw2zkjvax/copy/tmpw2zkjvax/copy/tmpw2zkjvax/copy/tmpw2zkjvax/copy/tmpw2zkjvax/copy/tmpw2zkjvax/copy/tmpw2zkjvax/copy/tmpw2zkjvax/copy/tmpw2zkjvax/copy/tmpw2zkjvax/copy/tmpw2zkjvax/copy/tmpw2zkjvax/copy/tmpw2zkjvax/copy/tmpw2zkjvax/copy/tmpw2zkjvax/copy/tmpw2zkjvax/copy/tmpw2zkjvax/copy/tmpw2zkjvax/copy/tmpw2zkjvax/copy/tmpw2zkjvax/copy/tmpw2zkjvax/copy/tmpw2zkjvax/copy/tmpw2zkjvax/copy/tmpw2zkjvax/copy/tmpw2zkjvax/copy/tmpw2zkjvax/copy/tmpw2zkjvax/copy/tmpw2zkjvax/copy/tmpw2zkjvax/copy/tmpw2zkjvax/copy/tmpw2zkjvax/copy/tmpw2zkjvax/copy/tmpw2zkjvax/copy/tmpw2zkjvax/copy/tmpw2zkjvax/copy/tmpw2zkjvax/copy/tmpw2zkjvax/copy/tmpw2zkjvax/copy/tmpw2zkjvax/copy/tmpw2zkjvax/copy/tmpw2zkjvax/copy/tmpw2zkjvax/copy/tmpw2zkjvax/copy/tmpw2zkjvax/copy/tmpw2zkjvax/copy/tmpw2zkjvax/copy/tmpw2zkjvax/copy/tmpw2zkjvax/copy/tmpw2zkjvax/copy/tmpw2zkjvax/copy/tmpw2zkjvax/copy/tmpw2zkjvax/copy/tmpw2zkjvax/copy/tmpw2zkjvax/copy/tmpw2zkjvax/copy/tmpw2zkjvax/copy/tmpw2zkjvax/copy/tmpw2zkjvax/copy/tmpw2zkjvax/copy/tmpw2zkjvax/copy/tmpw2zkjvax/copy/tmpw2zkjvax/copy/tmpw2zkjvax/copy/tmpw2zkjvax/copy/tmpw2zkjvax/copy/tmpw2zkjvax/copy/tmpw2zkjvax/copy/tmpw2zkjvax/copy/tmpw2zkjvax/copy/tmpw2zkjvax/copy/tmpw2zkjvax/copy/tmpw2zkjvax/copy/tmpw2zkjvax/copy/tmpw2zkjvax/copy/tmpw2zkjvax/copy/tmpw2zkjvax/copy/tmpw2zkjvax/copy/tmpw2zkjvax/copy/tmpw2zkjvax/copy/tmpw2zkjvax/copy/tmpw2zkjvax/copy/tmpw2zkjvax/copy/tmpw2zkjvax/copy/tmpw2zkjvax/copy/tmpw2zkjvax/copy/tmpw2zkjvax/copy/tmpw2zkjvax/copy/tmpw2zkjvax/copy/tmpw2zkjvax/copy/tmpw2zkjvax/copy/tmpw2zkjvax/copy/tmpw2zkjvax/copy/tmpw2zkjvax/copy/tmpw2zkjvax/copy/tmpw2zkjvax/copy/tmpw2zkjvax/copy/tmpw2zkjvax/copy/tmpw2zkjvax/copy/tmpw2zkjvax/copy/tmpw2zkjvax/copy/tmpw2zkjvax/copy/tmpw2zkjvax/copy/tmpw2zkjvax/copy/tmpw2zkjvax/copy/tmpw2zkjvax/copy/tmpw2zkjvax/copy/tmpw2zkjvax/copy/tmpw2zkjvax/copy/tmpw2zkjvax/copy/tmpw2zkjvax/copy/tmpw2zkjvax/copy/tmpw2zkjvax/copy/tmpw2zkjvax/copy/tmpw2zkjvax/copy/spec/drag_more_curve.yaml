@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: drag_more_curve
+module: drag_curve
+status: implemented
+row: FPART-DRAG-ALMEDEIJ-CEYLAN
+functions: [almedeij_drag_coefficient, ceylan_drag_coefficient]
+signatures: |
+  pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+  pub fn ceylan_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+summary: "the drag coefficient of a sphere by the fits of Almedeij and Ceylan"
+fixture: ../data/drag_more_curve.tsv almedeij_drag_coefficient
+formula: "Almedeij: (1/(1/(p1 + p2) + 1/p3) + p4)^0.1, p1 = (24/Re)^10 + (21 Re^-0.67)^10 + (4 Re^-0.33)^10 + 0.4^10, p2 = 1/((0.148 Re^0.11)^-10 + 0.5^-10), p3 = (1.57e8 Re^-1.625)^10, p4 = 1/((6e-17 Re^2.63)^-10 + 0.2^-10); Ceylan: 1 - 0.5 exp(0.182) + 10.11 Re^(-2/3) exp(0.952 Re^(-1/4)) - 0.03859 Re^(-4/3) exp(1.30 Re^(-1/2)) + 0.037e-4 Re exp(-0.125e-4 Re) - 0.116e-10 Re^2 exp(-0.444e-5 Re)"
+range_note: "re finite and > 0 (else InvalidInput re); above 1e6 OutOfRange re; Ceylan also below 0.1 OutOfRange re; NoValue when the value overflows"
+citations:
+  - source: "Almedeij, J., the drag coefficient of a sphere over a wide range of Reynolds numbers (paper)"
+    locator: "missing"
+    read: none
+  - source: "Ceylan, K., Altunbas, A. and Kelbaliyev, G., a drag correlation of a sphere (paper)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values by the generator)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (checked at 100) from the plain published form, tests/data/drag_more_curve.tsv and its _f32 twin, made by tools/oracle/gen_drag_more_curve.py; the bound is in the file header; the error rows (InvalidInput, OutOfRange)"
+    test: tests/drag_more_curve.rs
+  - route: X
+    what: "fluids drag_sphere with the methods Almedeij and Ceylan, the x column ('-' where fluids overflows), within 1e-6 of o"
+    test: tests/drag_more_curve.rs
+  - route: P
+    what: "Almedeij Cd Re / 24 = 1 within 1e-3 at Re = 1e-6; f32 within 1e-5 of f64 at Re = 1 and 100; both curves fall on 0.1..1e3"
+    test: tests/drag_more_curve.rs
+types: [f32, f64]

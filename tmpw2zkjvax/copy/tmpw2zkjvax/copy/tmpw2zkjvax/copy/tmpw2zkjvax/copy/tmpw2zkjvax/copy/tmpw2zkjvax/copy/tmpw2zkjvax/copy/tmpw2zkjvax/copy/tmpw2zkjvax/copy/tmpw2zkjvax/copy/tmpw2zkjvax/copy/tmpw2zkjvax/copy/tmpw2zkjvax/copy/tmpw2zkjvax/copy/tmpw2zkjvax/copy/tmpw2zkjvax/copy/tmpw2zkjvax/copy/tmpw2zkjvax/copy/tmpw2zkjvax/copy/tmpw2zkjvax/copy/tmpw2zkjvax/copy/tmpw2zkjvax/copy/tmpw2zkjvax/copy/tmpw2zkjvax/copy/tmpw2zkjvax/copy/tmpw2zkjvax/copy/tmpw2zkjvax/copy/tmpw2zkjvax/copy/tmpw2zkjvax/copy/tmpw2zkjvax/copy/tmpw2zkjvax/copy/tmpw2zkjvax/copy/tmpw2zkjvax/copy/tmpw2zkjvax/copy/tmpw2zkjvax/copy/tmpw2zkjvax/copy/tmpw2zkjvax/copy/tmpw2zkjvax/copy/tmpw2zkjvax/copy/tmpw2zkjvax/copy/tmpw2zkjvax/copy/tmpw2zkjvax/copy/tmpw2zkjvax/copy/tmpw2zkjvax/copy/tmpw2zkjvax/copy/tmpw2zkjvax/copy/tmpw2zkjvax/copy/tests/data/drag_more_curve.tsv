@@ -1,0 +1,42 @@
+# Generator: tools/oracle/gen_drag_more_curve.py version 1
+# mpmath 1.4.1; numpy 2.5.5; fluids 1.3.1; date 2026-12-01; O70 digits (checked at 100)
+# Bound: |y-o| <= k eps |o|
+# k: least power of 2 >= 4 times mirror error in eps units, minimum 16
+# X: fluids drag_sphere in float64; '-' on overflow
+# function	a1	error	o	k	x
+almedeij_drag_coefficient	1e-30	-	2.4e+31	16	-
+almedeij_drag_coefficient	1e-12	-	24000000000000.0	16	-
+almedeij_drag_coefficient	1e-06	-	24000000.0	16	-
+almedeij_drag_coefficient	1e-05	-	2400000.0	16	2400000.0000000014
+almedeij_drag_coefficient	0.0001	-	240000.00000000038	16	240000.00000000055
+almedeij_drag_coefficient	0.001	-	24000.000000079486	16	24000.0000000795
+almedeij_drag_coefficient	0.01	-	2400.0000158595826	16	2400.000015859584
+almedeij_drag_coefficient	0.1	-	240.0031642151497	16	240.00316421514978
+almedeij_drag_coefficient	1.0	-	24.56711597419962	16	24.567115974199623
+almedeij_drag_coefficient	10.0	-	4.490645765916072	16	4.490645765916072
+almedeij_drag_coefficient	100.0	-	0.9925057154211039	16	0.9925057154211036
+almedeij_drag_coefficient	1000.0	-	0.43577461890939073	16	0.43577461890939073
+almedeij_drag_coefficient	10000.0	-	0.43018311977387047	16	0.43018311977387047
+almedeij_drag_coefficient	100000.0	-	0.4843393691972122	16	0.4843393691972122
+almedeij_drag_coefficient	1000000.0	-	0.19994639854121438	16	0.19994639854121435
+almedeij_drag_coefficient	300000.0	-	0.19750286405227835	16	0.19750286405227835
+almedeij_drag_coefficient	1000000.0000000001	OutOfRange:re	-	-	-
+almedeij_drag_coefficient	0	InvalidInput:re	-	-	-
+almedeij_drag_coefficient	-1	InvalidInput:re	-	-	-
+almedeij_drag_coefficient	NaN	InvalidInput:re	-	-	-
+almedeij_drag_coefficient	inf	InvalidInput:re	-	-	-
+ceylan_drag_coefficient	0.1	-	204.74186108651577	16	204.74186108651574
+ceylan_drag_coefficient	1.0	-	26.452458467515473	16	26.452458467515473
+ceylan_drag_coefficient	10.0	-	4.117876066861764	16	4.117876066861764
+ceylan_drag_coefficient	100.0	-	1.0345733609768004	16	1.0345733609768004
+ceylan_drag_coefficient	1000.0	-	0.5235809030907934	16	0.5235809030907934
+ceylan_drag_coefficient	10000.0	-	0.4556923128239612	16	0.4556923128239613
+ceylan_drag_coefficient	100000.0	-	0.436740393517548	16	0.43674039351754806
+ceylan_drag_coefficient	1000000.0	-	0.2644157032671897	16	0.2644157032671896
+ceylan_drag_coefficient	300000.0	-	0.15308466447140262	16	0.15308466447140257
+ceylan_drag_coefficient	1000000.0000000001	OutOfRange:re	-	-	-
+ceylan_drag_coefficient	0.09	OutOfRange:re	-	-	-
+ceylan_drag_coefficient	0	InvalidInput:re	-	-	-
+ceylan_drag_coefficient	-1	InvalidInput:re	-	-	-
+ceylan_drag_coefficient	NaN	InvalidInput:re	-	-	-
+ceylan_drag_coefficient	inf	InvalidInput:re	-	-	-

@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: numbers
+module: numbers
+status: implemented
+row: seed
+functions: [particle_reynolds_number, packed_bed_reynolds_number, archimedes_number]
+signatures: |
+  pub fn particle_reynolds_number<T: Float>(velocity: T, diameter: T, rho_fluid: T, mu: T) -> Result<T, Error>
+  pub fn packed_bed_reynolds_number<T: Float>(velocity: T, diameter: T, rho_fluid: T, mu: T, voidage: T) -> Result<T, Error>
+  pub fn archimedes_number<T: Float>(diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+summary: "the particle Reynolds number, the Reynolds number of a packed bed and the Archimedes number"
+fixture: values.tsv particle_reynolds_number
+formula: "Re = rho_f |v| d / mu; Re' = Re / (1 - voidage); Ar = g d^3 rho_f |rho_p - rho_f| / mu^2 computed as g d rho_f drho q q with q = d / mu"
+range_note: "velocity finite; diameter, rho_fluid, rho_particle, mu, g finite and > 0; voidage in (0, 1); NoValue above the largest value of the type"
+citations:
+  - source: "The definitions as the fluid mechanics textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the definition); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route S: exact rational arithmetic (fractions.Fraction)."
+    test: tests/numbers.rs
+  - route: X
+    what: "numpy float64 of the definition, the x column; check as in the fixture header"
+    test: tests/numbers.rs
+  - route: P
+    what: "scaling with the velocity and the diameter (Re) and with d^3 (Ar); Ar = 18 Re at the Stokes terminal velocity; the sign of the velocity is not used; f32 agrees with f64"
+    test: tests/numbers.rs
+types: [f32, f64]

@@ -1,0 +1,39 @@
+# Commonly quoted coefficients; no source paper text was read.
+name: fluidization_more
+module: fluidization
+status: implemented
+row: MINIMUM-FLUIDIZATION-MORE-FITS
+functions: [richardson_minimum_fluidization_reynolds, saxena_vogel_minimum_fluidization_reynolds, babu_minimum_fluidization_reynolds, thonglimp_minimum_fluidization_reynolds]
+signatures: |
+  pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+  pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+  pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+  pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+summary: "minimum fluidization Reynolds numbers by Richardson, Saxena-Vogel, Babu and Thonglimp"
+fixture: ../data/fluidization_more.tsv richardson_minimum_fluidization_reynolds
+formula: "Re = c2 Ar / (sqrt(c1^2 + c2 Ar) + c1); Richardson (25.7, 0.0365), Saxena-Vogel (25.28, 0.0571), Babu (25.25, 0.0651), Thonglimp (31.6, 0.0425)"
+range_note: "Ar finite and >= 0, else InvalidInput named ar; result checked by error::value"
+citations:
+  - source: "Richardson, minimum fluidization correlation (paper; bibliographic details unchecked)"
+    locator: "missing"
+    read: none
+  - source: "Saxena and Vogel, minimum fluidization correlation (paper; bibliographic details unchecked)"
+    locator: "missing"
+    read: none
+  - source: "Babu et al., minimum fluidization correlation (paper; bibliographic details unchecked)"
+    locator: "missing"
+    read: none
+  - source: "Thonglimp et al., minimum fluidization correlation (paper; bibliographic details unchecked)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath stable root at 70 digits checked against direct subtraction at 100 digits (S); generator computes bounds from a numpy typed mirror, minimum k=16; replay_rows checks every row and named error for f64 and f32"
+    test: tests/fluidization_more.rs
+  - route: X
+    what: "numpy float64 textbook form, x column; replay_rows requires |x-o| <= 1e-6 |o| for both types; generator omits x when cancellation exceeds this bound"
+    test: tests/fluidization_more.rs
+  - route: P
+    what: "replay_rows: Re rises with Ar; at 1e-6 tends to c2 Ar/(2 c1) within 1e-9 relative in f64 (8 eps in f32); at 1e10 within 1e-3 relative of sqrt(c2 Ar)-c1; finite at MAX and MIN_POSITIVE; rejects negative infinity"
+    test: tests/fluidization_more.rs
+types: [f32, f64]

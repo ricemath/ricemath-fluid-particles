@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: drag_more_shape
+module: drag_shape
+status: implemented
+row: DRAG-HOLZER-SOMMERFELD-TRAN-CONG
+functions: [holzer_sommerfeld_drag_coefficient, tran_cong_drag_coefficient]
+signatures: |
+  pub fn holzer_sommerfeld_drag_coefficient<T: Float>(re: T, sphericity: T, crosswise_sphericity: T) -> Result<T, Error>
+  pub fn tran_cong_drag_coefficient<T: Float>(re: T, diameter_ratio: T, circularity: T) -> Result<T, Error>
+summary: "the drag coefficient of a non-spherical particle by Holzer-Sommerfeld (two sphericities) and Tran-Cong (area diameter, circularity)"
+fixture: ../data/drag_more_shape.tsv holzer_sommerfeld_drag_coefficient
+formula: "Holzer-Sommerfeld: 8/(Re sqrt(pc)) + 16/(Re sqrt(p)) + 3/(sqrt(Re) p^0.75) + 0.42 10^(0.4 (-log10 p)^0.2)/pc; Tran-Cong: 24 r/Re (1 + 0.15/sqrt(c) (r Re)^0.687) + 0.42 r^2/(sqrt(c) (1 + 42500 (r Re)^-1.16)), r = d_A/d_n"
+range_note: "re finite and > 0 (else InvalidInput re); above 3e5 (Holzer-Sommerfeld) or 1500 (Tran-Cong) OutOfRange re; p, pc, c finite in (0, 1] and r finite > 0 (else InvalidInput with the argument name); NoValue when the value overflows"
+citations:
+  - source: "Holzer, A. and Sommerfeld, M. (2008), New simple correlation formula for the drag coefficient of non-spherical particles (paper)"
+    locator: "missing"
+    read: none
+  - source: "Tran-Cong, S., Gay, M. and Michaelides, E. E. (2004), Drag coefficients of irregularly shaped particles (paper)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values only (numpy float64 of the published form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, tests/data/drag_more_shape.tsv and its _f32 twin, made by tools/oracle/gen_drag_more_shape.py; the bound is in the file header; the error rows (InvalidInput, OutOfRange above each end)"
+    test: tests/drag_more_shape.rs
+  - route: X
+    what: "numpy float64 of the published form, the x column, within 1e-5 of o"
+    test: tests/drag_more_shape.rs
+  - route: P
+    what: "Holzer-Sommerfeld at p = pc = 1 is 24/Re + 3/sqrt(Re) + 0.42; Tran-Cong Cd Re / 24 is within 1e-3 of r at Re = 1e-6; Cd falls with Re below 1e3"
+    test: tests/drag_more_shape.rs
+types: [f32, f64]

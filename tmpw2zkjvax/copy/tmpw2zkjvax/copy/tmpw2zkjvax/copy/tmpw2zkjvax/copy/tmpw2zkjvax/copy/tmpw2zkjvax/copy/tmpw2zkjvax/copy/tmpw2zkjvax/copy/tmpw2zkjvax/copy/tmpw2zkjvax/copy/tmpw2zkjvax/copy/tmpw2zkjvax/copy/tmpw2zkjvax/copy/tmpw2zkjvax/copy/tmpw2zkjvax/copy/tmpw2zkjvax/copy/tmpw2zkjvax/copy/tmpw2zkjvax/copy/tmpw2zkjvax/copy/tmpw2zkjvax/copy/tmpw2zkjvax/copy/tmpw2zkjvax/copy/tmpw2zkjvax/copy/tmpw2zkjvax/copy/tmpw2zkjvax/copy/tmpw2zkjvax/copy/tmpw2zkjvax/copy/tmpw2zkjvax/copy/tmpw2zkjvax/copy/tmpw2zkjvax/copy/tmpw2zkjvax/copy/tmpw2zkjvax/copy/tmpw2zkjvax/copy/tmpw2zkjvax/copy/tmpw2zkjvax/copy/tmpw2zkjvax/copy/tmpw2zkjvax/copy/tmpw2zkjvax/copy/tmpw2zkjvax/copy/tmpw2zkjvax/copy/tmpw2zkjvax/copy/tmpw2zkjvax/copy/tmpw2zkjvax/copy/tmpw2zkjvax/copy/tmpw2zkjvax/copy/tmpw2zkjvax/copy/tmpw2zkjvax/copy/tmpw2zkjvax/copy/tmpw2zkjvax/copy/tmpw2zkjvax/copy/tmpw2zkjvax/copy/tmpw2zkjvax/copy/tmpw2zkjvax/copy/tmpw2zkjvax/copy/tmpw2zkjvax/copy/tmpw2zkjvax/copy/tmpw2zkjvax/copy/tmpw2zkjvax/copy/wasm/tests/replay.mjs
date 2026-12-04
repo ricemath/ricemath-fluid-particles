@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createInterface } from 'node:readline';
+import { load, LAW, FluidParticlesError } from '../js/fluid-particles.js';
+
+// Given native fixture results, when replayed through wasm, then statuses and bits agree.
+try {
+  const module = await WebAssembly.compile(await readFile(process.argv[2]));
+  assert.deepEqual(WebAssembly.Module.imports(module), [], 'module must have no imports');
+  const m = await load(module);
+  const e = m.exports;
+  const scratch = new DataView(new ArrayBuffer(8));
+  function number(hex) {
+    assert.match(hex, /^[0-9a-f]{16}$/, 'f64 bits');
+    scratch.setBigUint64(0, BigInt(`0x${hex}`), true);
+    return scratch.getFloat64(0, true);
+  }
+  function bits(value) {
+    scratch.setFloat64(0, value, true);
+    return scratch.getBigUint64(0, true).toString(16).padStart(16, '0');
+  }
+  function raw(type, name, args) {
+    const address = e.rm_fluidparticles_wasm_args(args.length);
+    new Float64Array(e.memory.buffer, address, args.length).set(args);
+    const id = m.functionNames.indexOf(name);
+    assert.ok(id >= 0, `unknown function ${name}`);
+    const status = (type === 'f64' ? e.rm_fluidparticles_wasm_call : e.rm_fluidparticles_wasm_call_f32)(id);
+    const detail = e.rm_fluidparticles_wasm_detail_ptr();
+    assert.equal(new DataView(e.memory.buffer).getInt32(detail, true), status, 'detail status');
+    const bytes = new Uint8Array(e.memory.buffer, detail + 48, 32);
+    const field = new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
+    const count = e.rm_fluidparticles_wasm_result_len();
+    const result = count === 1 ? new DataView(e.memory.buffer).getBigUint64(e.rm_fluidparticles_wasm_result_ptr(), true).toString(16).padStart(16, '0') : '-';
+    return { status, field, count, result };
+  }
+  const counts = { f64: 0, f32: 0 };
+  const seen = new Set();
+  const differences = [];
+  let end;
+  for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
+    if (line.startsWith('END ')) {
+      assert.equal(end, undefined, 'duplicate END');
+      end = Number(line.slice(4));
+      continue;
+    }
+    const [tag, type, name, row, encoded, status, result, field, extra] = line.split('\t');
+    assert.equal(end, undefined, 'R line after END');
+    assert.equal(tag, 'R', 'row tag');
+    assert.ok(Object.hasOwn(counts, type), `unknown precision ${type}`);
+    assert.equal(extra, undefined, 'row column count');
+    counts[type]++;
+    seen.add(name);
+    try {
+      const actual = raw(type, name, encoded.split(',').map(number));
+      assert.equal(actual.status, Number(status), 'status');
+      assert.equal(actual.count, actual.status === 0 ? 1 : 0, 'result count');
+      if (actual.status === 0) assert.equal(actual.result, result, 'result bits');
+      else assert.equal(actual.field || '-', field, 'detail field');
+    } catch (error) {
+      differences.push(`${type} ${name} ${row}: ${error.message}`);
+    }
+  }
+  const total = counts.f64 + counts.f32;
+  assert.equal(total, end, 'END count');
+  assert.equal(total, 4322, 'fixture count');
+  assert.deepEqual(counts, { f64: 2162, f32: 2160 }, 'precision counts');
+  assert.equal(m.functionNames.length, 36, 'function count');
+  for (const name of m.functionNames) assert.ok(seen.has(name), `no fixture for ${name}`);
+  if (differences.length) {
+    console.error(differences.slice(0, 20).join('\n'));
+    throw new Error(`${differences.length} fixture differences`);
+  }
+  // Given named members in both precisions, when called, then they equal both lower layers.
+  let checks = 0;
+  const cases = [
+    ['stokesDragCoefficient', 'stokes_drag_coefficient', [0.5]],
+    ['archimedesNumber', 'archimedes_number', [1e-4, 2650, 1000, 1e-3, 9.81]],
+    ['ergunPressureGradient', 'ergun_pressure_gradient', [1e-3, 0.4, 0.01, 1000, 1e-3]],
+    ['dragCoefficient', 'drag_coefficient', [LAW.GANSER, 0.7, 10]],
+    ['settlingVelocity', 'settling_velocity', [LAW.SCHILLER_NAUMANN, NaN, 1e-4, 2650, 1000, 1e-3, 9.81]],
+    ['terminalVelocity', 'terminal_velocity', [LAW.SCHILLER_NAUMANN, NaN, 1e-4, 2650, 1000, 1e-3, 9.81, 1000]],
+  ];
+  for (const type of ['f64', 'f32']) {
+    for (const [member, name, args] of cases) {
+      const value = m[type][member](...args);
+      assert.equal(bits(value), bits(m[type].call(name, args)), `${type} ${member} versus call`);
+      const actual = raw(type, name, args);
+      assert.equal(actual.status, 0);
+      assert.equal(actual.count, 1);
+      assert.equal(bits(value), actual.result, `${type} ${member} versus exports`);
+      checks += 2;
+    }
+  }
+  assert.equal(m.f64.stokesDragCoefficient(0.5), 48);
+  assert.throws(() => m.f64.stokesDragCoefficient(2), error => error instanceof FluidParticlesError && error.status === 258 && error.field === 're');
+  const cargo = await readFile(new URL('../../Cargo.toml', import.meta.url), 'utf8');
+  assert.equal(m.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)[1]);
+  checks += 3;
+  console.log(`wasm replay: ${total} fixture rows with equal bits (f64 ${counts.f64}, f32 ${counts.f32}), ${checks} wrapper checks`);
+} catch (error) {
+  console.error(`wasm replay: ${error.message}`);
+  process.exitCode = 1;
+}

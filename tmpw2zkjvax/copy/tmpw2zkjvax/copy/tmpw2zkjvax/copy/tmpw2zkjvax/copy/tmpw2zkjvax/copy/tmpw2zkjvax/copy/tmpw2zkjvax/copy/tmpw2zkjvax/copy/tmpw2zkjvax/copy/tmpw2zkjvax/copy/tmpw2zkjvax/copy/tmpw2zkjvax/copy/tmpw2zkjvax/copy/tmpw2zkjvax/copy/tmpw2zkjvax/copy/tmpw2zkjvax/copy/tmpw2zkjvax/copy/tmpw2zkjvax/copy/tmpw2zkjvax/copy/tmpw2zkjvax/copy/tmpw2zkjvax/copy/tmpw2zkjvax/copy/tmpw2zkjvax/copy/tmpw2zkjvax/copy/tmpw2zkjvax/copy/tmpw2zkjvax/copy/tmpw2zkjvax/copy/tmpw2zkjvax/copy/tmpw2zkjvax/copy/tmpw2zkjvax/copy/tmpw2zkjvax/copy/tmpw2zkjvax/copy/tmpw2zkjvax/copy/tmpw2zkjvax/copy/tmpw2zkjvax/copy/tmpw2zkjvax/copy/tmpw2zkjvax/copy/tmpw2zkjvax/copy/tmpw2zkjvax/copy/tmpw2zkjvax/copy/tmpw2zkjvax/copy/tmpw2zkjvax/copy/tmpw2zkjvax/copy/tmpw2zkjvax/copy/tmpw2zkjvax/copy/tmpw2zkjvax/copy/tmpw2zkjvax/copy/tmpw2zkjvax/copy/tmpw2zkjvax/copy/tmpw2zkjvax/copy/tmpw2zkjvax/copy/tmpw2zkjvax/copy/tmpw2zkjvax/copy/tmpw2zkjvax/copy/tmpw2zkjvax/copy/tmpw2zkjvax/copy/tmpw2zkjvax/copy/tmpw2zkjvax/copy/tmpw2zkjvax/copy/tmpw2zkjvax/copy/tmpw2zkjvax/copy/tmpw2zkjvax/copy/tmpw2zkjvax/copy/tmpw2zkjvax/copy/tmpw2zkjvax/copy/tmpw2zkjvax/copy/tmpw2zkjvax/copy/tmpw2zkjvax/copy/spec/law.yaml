@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: law
+module: law
+status: implemented
+row: DRAG-LAW-DISPATCH
+functions: [drag_coefficient, settling_velocity]
+signatures: |
+  pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error>
+  pub fn settling_velocity<T: Float>(law: DragLaw<T>, diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+summary: "one drag law type for all drag correlations of the crate, the drag coefficient by law and the terminal velocity by law"
+fixture: values.tsv settling_velocity
+formula: "drag_coefficient calls the function of the law; settling_velocity is terminal_velocity with the law and its re_max"
+range_note: "as the function of the law and terminal_velocity; includes EngelundHansen, Graf, MikhailovFreire, Almedeij, HolzerSommerfeld (sphericity, crosswise_sphericity) and TranCong (diameter_ratio, circularity); Ceylan excluded because the settling bracket evaluates below its Re minimum; the variant column names the law (haider_levenspiel_shape/0.7, ganser/0.7 with the sphericity)"
+citations:
+  - source: "The sources of the drag laws: see the specs drag_basic, drag_curve, drag_simple and drag_shape"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route S: the route S of each law; the own bisection at 70 digits for the terminal velocity.; tests/law_more.rs replays tests/data/law_more.tsv and its _f32 twin"
+    test: tests/law.rs
+  - route: X
+    what: "fluids drag_sphere and v_terminal where fluids has the law (g = 9.80665), else numpy or scipy brentq, the x column; check as in the fixture header; tests/law_more.rs replays tests/data/law_more.tsv and its _f32 twin"
+    test: tests/law.rs
+  - route: P
+    what: "drag_coefficient(law, re) equals the function of the law bit for bit; settling_velocity equals terminal_velocity with the law; every variant of DragLaw is in the fixture; f32 agrees with f64; tests/law_more.rs replays tests/data/law_more.tsv and its _f32 twin"
+    test: tests/law.rs
+types: [f32, f64]

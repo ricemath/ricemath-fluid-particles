@@ -1,0 +1,98 @@
+package fluidparticles
+
+import (
+	"fmt"
+	"math"
+	"strings"
+	"testing"
+)
+
+type lawCase[T Float] struct {
+	name    string
+	law     DragLaw[T]
+	direct  func(T) (T, error)
+	maximum T
+}
+
+func lawCases[T Float]() []lawCase[T] {
+	s := fromF64[T](0.7)
+	return []lawCase[T]{
+		{"stokes", NewStokesDragLaw[T](), StokesDragCoefficient[T], 1},
+		{"oseen", NewOseenDragLaw[T](), OseenDragCoefficient[T], 5},
+		{"schiller_naumann", NewSchillerNaumannDragLaw[T](), SchillerNaumannDragCoefficient[T], 1000},
+		{"clift_gauvin", NewCliftGauvinDragLaw[T](), CliftGauvinDragCoefficient[T], 3e5},
+		{"haider_levenspiel", NewHaiderLevenspielDragLaw[T](), HaiderLevenspielDragCoefficient[T], 2.6e5},
+		{"morrison", NewMorrisonDragLaw[T](), MorrisonDragCoefficient[T], 1e6},
+		{"cheng", NewChengDragLaw[T](), ChengDragCoefficient[T], 2e5},
+		{"khan_richardson", NewKhanRichardsonDragLaw[T](), KhanRichardsonDragCoefficient[T], 1e5},
+		{"swamee_ojha", NewSwameeOjhaDragLaw[T](), SwameeOjhaDragCoefficient[T], 1.5e5},
+		{"rouse", NewRouseDragLaw[T](), RouseDragCoefficient[T], 2e5},
+		{"engelund_hansen", NewEngelundHansenDragLaw[T](), EngelundHansenDragCoefficient[T], 2e5},
+		{"graf", NewGrafDragLaw[T](), GrafDragCoefficient[T], 2e5},
+		{"mikhailov_freire", NewMikhailovFreireDragLaw[T](), MikhailovFreireDragCoefficient[T], 118300},
+		{"almedeij", NewAlmedeijDragLaw[T](), AlmedeijDragCoefficient[T], 1e6},
+		{"holzer_sommerfeld", NewHolzerSommerfeldDragLaw(s, s), func(re T) (T, error) { return HolzerSommerfeldDragCoefficient(re, s, s) }, 3e5},
+		{"tran_cong", NewTranCongDragLaw(T(1), s), func(re T) (T, error) { return TranCongDragCoefficient(re, T(1), s) }, 1500},
+		{"haider_levenspiel_shape", NewHaiderLevenspielShapeDragLaw(s), func(re T) (T, error) { return HaiderLevenspielShapeDragCoefficient(re, s) }, 2.6e5},
+		{"ganser", NewGanserDragLaw(s), func(re T) (T, error) { return GanserDragCoefficient(re, s) }, 1e5},
+	}
+}
+
+func fixtureLaw[T Float](t *testing.T, variant string) DragLaw[T] {
+	name, shape, hasShape := strings.Cut(variant, "/")
+	for _, c := range lawCases[T]() {
+		if c.name == name {
+			if hasShape {
+				c.law.Sphericity = T(num(shape))
+			}
+			return c.law
+		}
+	}
+	t.Fatalf("unknown law %s", variant)
+	return DragLaw[T]{}
+}
+
+func sameLawResult[T Float](t *testing.T, a T, ae error, b T, be error) {
+	require(t, math.Float64bits(float64(a)) == math.Float64bits(float64(b)) && fmt.Sprint(ae) == fmt.Sprint(be), a, ae, b, be)
+}
+
+func dispatchEquivalent[T Float](t *testing.T) {
+	for _, c := range lawCases[T]() {
+		require(t, c.law.ReMax() == c.maximum, c.name, c.law.ReMax(), c.maximum)
+		for _, re := range []T{0.01, 1, 100, -1, c.maximum * 2, T(math.NaN()), T(math.Inf(1))} {
+			a, ae := DragCoefficient(c.law, re)
+			b, be := c.direct(re)
+			sameLawResult(t, a, ae, b, be)
+		}
+		for _, d := range []T{1e-5, 1e-4} {
+			a, ae := SettlingVelocity(c.law, d, 2650, 1000, 1e-3, 9.81)
+			b, be := TerminalVelocity(d, 2650, 1000, 1e-3, 9.81, c.maximum, c.direct)
+			sameLawResult(t, a, ae, b, be)
+		}
+	}
+}
+
+func TestDragCoefficientSettlingVelocityDispatchIsBitwiseEquivalent(t *testing.T) {
+	dispatchEquivalent[float64](t)
+	dispatchEquivalent[float32](t)
+}
+
+func TestDragCoefficientNamedErrors(t *testing.T) {
+	for _, c := range []struct {
+		law  DragLaw[float64]
+		re   float64
+		want string
+	}{
+		{NewGanserDragLaw(0.0), -1, "InvalidInput:re"},
+		{NewGanserDragLaw(0.0), 1, "InvalidInput:sphericity"},
+		{NewGanserDragLaw(0.01), 1, "OutOfRange:sphericity"},
+		{NewStokesDragLaw[float64](), 2, "OutOfRange:re"},
+		{NewStokesDragLaw[float64](), math.NaN(), "InvalidInput:re"},
+		{NewGanserDragLaw(math.NaN()), 1, "InvalidInput:sphericity"},
+	} {
+		_, err := DragCoefficient(c.law, c.re)
+		require(t, isError(c.want, err), c, err)
+	}
+	_, err := SettlingVelocity(NewGanserDragLaw(0.0), 1.0, 1000, 1000, 1, 1)
+	require(t, err == nil, err)
+}
