@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the MEX gateway table and the MATLAB wrappers from the C header.
 
 Usage: python3 -I tools/matlab/gen_mex.py [--check | --list | --list-skipped]
@@ -10,6 +9,9 @@ import difflib
 import re
 import sys
 from pathlib import Path
+
+Param = tuple[str, str]
+Bound = dict[str, tuple[list[Param], str]]
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_fluidparticles.h"
@@ -27,16 +29,22 @@ UNITS = {
 }
 KINDS = ("invalid_input", "out_of_range", "no_value", "no_convergence", "null_pointer",
          "panic", "unknown_error")
+WIDTH = 96
 
 
-def split_param(text):
+def split_param(text: str) -> Param:
+    """Split a C parameter into its type and its name."""
     match = re.match(r"^(.*?)(\w+)$", text.strip())
+    if match is None:
+        sys.exit(f"gen_mex: cannot read the parameter {text!r}")
     return match.group(1).strip(), match.group(2)
 
 
-def parse(text):
-    """Return {name: (params, doc)} for every non-f32 function and the set of f32 names."""
-    funcs, f32, doc = {}, {}, ""
+def parse(text: str) -> tuple[dict[str, tuple[list[Param], str]], dict[str, list[Param]]]:
+    """Return the non-f32 functions with their doc line, and the f32 parameter lists."""
+    funcs: dict[str, tuple[list[Param], str]] = {}
+    f32: dict[str, list[Param]] = {}
+    doc = ""
     for line in text.splitlines():
         found = DOC.match(line)
         if found:
@@ -54,21 +62,22 @@ def parse(text):
     return funcs, f32
 
 
-def classify(params):
-    """Return None (not a result function), a skip reason, or an empty string (bound)."""
+def classify(params: list[Param]) -> str | None:
+    """Return None (no result), a skip reason, or an empty string (bound)."""
     if len(params) < 3 or params[-1][0] != "rm_fluidparticles_error_detail *":
         return None
     if params[-2] != ("double *", "out"):
         return None
-    for ctype, _ in params[:-2]:
-        if ctype not in ("double", "int32_t"):
-            return "callback, slice or buffer argument"
+    if any(ctype not in ("double", "int32_t") for ctype, _ in params[:-2]):
+        return "callback, slice or buffer argument"
     return ""
 
 
-def bound_and_skipped(text):
+def bound_and_skipped(text: str) -> tuple[Bound, dict[str, str]]:
+    """Split the header functions into bound ones and skipped ones with the reason."""
     funcs, f32 = parse(text)
-    bound, skipped = {}, {}
+    bound: Bound = {}
+    skipped: dict[str, str] = {}
     for name, (params, doc) in sorted(funcs.items()):
         reason = classify(params)
         if reason is None:
@@ -76,15 +85,15 @@ def bound_and_skipped(text):
         if reason:
             skipped[name] = reason
             continue
-        twin = f32.get(name)
         want = [(t.replace("double", "float"), n) for t, n in params]
-        if twin is None or twin != want:
+        if f32.get(name) != want:
             sys.exit(f"gen_mex: {name} has no matching _f32 export")
         bound[name] = (params[:-2], doc)
     return bound, skipped
 
 
-def c_call(name, params):
+def c_call(name: str, params: list[Param]) -> str:
+    """Return the C function that calls the f64 or the f32 export of one function."""
     wide = [f"a[{i}]" if t == "double" else f"rm_to_i32(a[{i}])" for i, (t, _) in enumerate(params)]
     narrow = [f"(float)a[{i}]" if t == "double" else f"rm_to_i32(a[{i}])"
               for i, (t, _) in enumerate(params)]
@@ -104,7 +113,8 @@ def c_call(name, params):
     )
 
 
-def table(bound):
+def table(bound: Bound) -> str:
+    """Return the gateway table header."""
     parts = [f"/* {BANNER} */\n"]
     parts += [c_call(n, p) for n, (p, _) in bound.items()]
     rows = "".join(f'  {{"{n}", {len(p)}U, rm_call_{n}}},\n' for n, (p, _) in bound.items())
@@ -112,19 +122,21 @@ def table(bound):
     return "\n".join(parts)
 
 
-def copyright_line():
+def copyright_line() -> str:
+    """Return the copyright line of LICENSE-MIT."""
     for line in LICENSE.read_text().splitlines():
         if line.startswith("Copyright"):
             return line
-    sys.exit("gen_mex: no copyright line in LICENSE-MIT")
+    return sys.exit("gen_mex: no copyright line in LICENSE-MIT")
 
 
-def fold(first, items, prefix, cont):
-    """Join items with ', '; start a new line (prefix) before 96 characters."""
-    lines, cur = [], first
+def fold(first: str, items: list[str], prefix: str, *, cont: bool) -> list[str]:
+    """Join items with commas; start a new line (with prefix) before WIDTH characters."""
+    lines: list[str] = []
+    cur = first
     for i, item in enumerate(items):
         piece = item + ("," if i < len(items) - 1 else "")
-        if len(cur) + len(piece) + 1 > 96:
+        if len(cur) + len(piece) + 1 > WIDTH:
             lines.append(cur.rstrip() + (" ..." if cont else ""))
             cur = prefix
         cur += piece + " "
@@ -132,27 +144,28 @@ def fold(first, items, prefix, cont):
     return lines
 
 
-def wrapper(name, params, doc, notice):
+def wrapper(name: str, params: list[Param], doc: str, notice: str) -> str:
+    """Return the text of one wrapper file."""
     args = ", ".join(n for _, n in params)
+    names = [n for _, n in params]
     unit = UNIT.search(doc)
     out_unit = unit.group(1) if unit else "see the C header"
-    lines = [f"function out = {name}({args})", f"%{name.upper()} {(doc or name).rstrip('.')}."]
-    names = [n for _, n in params]
-    usage = fold(f"%   out = ricemath.fluidparticles.{name}(", names, "%       ", False)
+    usage = fold(f"%   out = ricemath.fluidparticles.{name}(", names, "%       ", cont=False)
     usage[-1] += ")"
-    call = fold(f"out = ricemath_fluidparticles_call('{name}', ", names, "    ", True)
+    call = fold(f"out = ricemath_fluidparticles_call('{name}', ", names, "    ", cont=True)
     call[-1] += ");"
-    lines += usage + ["%",
-              "%   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept."]
-    lines += [f"%     {n}: {UNITS.get(n, '1')}" for _, n in params]
-    lines += ["%   Outputs:", f"%     out: {out_unit}; single when an input is single.",
-              "%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:",
-              "%     " + ", ".join(KINDS) + ".", "%", f"%   {notice}"]
-    lines += call + ["end", ""]
+    lines = [f"function out = {name}({args})", f"%{name.upper()} {(doc or name).rstrip('.')}.",
+             *usage, "%",
+             "%   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept.",
+             *[f"%     {n}: {UNITS.get(n, '1')}" for n in names],
+             "%   Outputs:", f"%     out: {out_unit}; single when an input is single.",
+             "%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:",
+             "%     " + ", ".join(KINDS) + ".", "%", f"%   {notice}", *call, "end", ""]
     return "\n".join(lines)
 
 
-def version_wrapper(notice):
+def version_wrapper(notice: str) -> str:
+    """Return the text of the wrapper of the version command."""
     return "\n".join([
         "function out = version()", "%VERSION Version text of the C library.",
         "%   out = ricemath.fluidparticles.version()", "%",
@@ -161,7 +174,8 @@ def version_wrapper(notice):
         "out = ricemath_fluidparticles_mex('version');", "end", ""])
 
 
-def generate():
+def generate() -> tuple[dict[Path, str], Bound, dict[str, str]]:
+    """Return every generated file with its text, the bound and the skipped functions."""
     bound, skipped = bound_and_skipped(HEADER.read_text())
     notice = copyright_line()
     files = {OUT / "ricemath_fluidparticles_mex_table.h": table(bound),
@@ -172,7 +186,8 @@ def generate():
     return files, bound, skipped
 
 
-def check(files):
+def check(files: dict[Path, str]) -> None:
+    """Fail with a diff when a generated file is changed, missing or stale."""
     bad = False
     for path, text in sorted(files.items()):
         have = path.read_text() if path.is_file() else ""
@@ -180,16 +195,18 @@ def check(files):
             bad = True
             rel = str(path.relative_to(ROOT))
             sys.stdout.writelines(difflib.unified_diff(
-                have.splitlines(True), text.splitlines(True), "a/" + rel, "b/" + rel))
+                have.splitlines(keepends=True), text.splitlines(keepends=True),
+                "a/" + rel, "b/" + rel))
     for path in sorted(OUT.rglob("*")) if OUT.is_dir() else []:
         if path.is_file() and path not in files:
             bad = True
             print(f"stale file: {path.relative_to(ROOT)}")
     if bad:
-        sys.exit("gen_mex: matlab/generated/ is not current; run python3 -I tools/matlab/gen_mex.py")
+        sys.exit("gen_mex: matlab/generated/ is not current; rerun tools/matlab/gen_mex.py")
 
 
-def main():
+def main() -> None:
+    """Run the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--list", action="store_true")
