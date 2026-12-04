@@ -41,7 +41,7 @@ static int32_t rm_to_i32(double x)
 }
 
 /* Only a guarded MATLAB handle is called while the library is on the stack. */
-static double rm_eval_drag(double re, void *ctx)
+static double rm_eval_drag(double re, const void *ctx)
 {
   const rm_callback *cb = ctx;
   mxArray *args[2] = {cb->handle, NULL};
