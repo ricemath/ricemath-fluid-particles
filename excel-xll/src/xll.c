@@ -1,5 +1,8 @@
+#include <stdint.h>
 #include <string.h>
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella establishes prerequisite system types.
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "ricemath_fluidparticles.h"
 #include "xll_abi.h"
 
@@ -8,10 +11,10 @@ static excel_callback callback;
 static _Thread_local XLOPER12 result;
 typedef struct { XLOPER12 operand; XCHAR text[256]; } excel_string;
 static void make_string(excel_string *destination, const char *source) {
-  size_t length = 0;
-  while (length < 255 && source[length] != '\0') {
-    destination->text[length + 1] = (XCHAR)(unsigned char)source[length];
-    ++length;
+  size_t length = strlen(source);
+  if (length > 255) { length = 255; }
+  for (size_t index = 0; index < length; ++index) {
+    destination->text[index + 1] = (XCHAR)(unsigned char)source[index];
   }
   destination->text[0] = (XCHAR)length;
   destination->operand.xltype = xltypeStr;
@@ -61,7 +64,7 @@ int WINAPI xlAutoOpen(void) {
   HMODULE host = GetModuleHandleW(NULL);
   FARPROC address = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
   if (address == NULL) { return 0; }
-  memcpy(&callback, &address, sizeof callback);
+  memcpy((void *)&callback, (const void *)&address, sizeof callback);
   XLOPER12 module = {0};
   if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
   int success = 1;
@@ -74,8 +77,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *query);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *query) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *query);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *query) {
   static _Thread_local excel_string description;
   if (query != NULL && query->xltype == xltypeNum && query->val.num == 1) {
     make_string(&description, "ricemath fluidparticles");

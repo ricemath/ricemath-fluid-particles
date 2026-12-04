@@ -1,7 +1,13 @@
 /* Given the XLL, opening it registers every UDF; calls preserve C result bits. */
+#include <float.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella establishes prerequisite system types.
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
+#include <stringapiset.h>
 #include "ricemath_fluidparticles.h"
 #include "xll_abi.h"
 
@@ -10,8 +16,9 @@ static unsigned registrations;
 static unsigned frees;
 static int reject_registration;
 static XCHAR module_name[] = {3, 'x', 'l', 'l'};
-typedef struct { const char *procedure; const char *name; const char *help; unsigned seen; } row;
-#define UDF(name, id, shape, help) {"xll_" #name, "FLUIDPARTICLES." #id, help, 0},
+typedef int32_t (*core_unary)(double, double *, rm_fluidparticles_error_detail *);
+typedef struct { core_unary core; const char *procedure; const char *name; const char *help; unsigned seen; } row;
+#define UDF(name, id, shape, help) {rm_fluidparticles_##name, "xll_" #name, "FLUIDPARTICLES." #id, help, 0},
 static row rows[] = {
 #include "udf_list.h"
 };
@@ -66,34 +73,44 @@ static FARPROC symbol(HMODULE module, const char *name) {
   check(result != NULL);
   return result;
 }
-#define UDF(name, id, shape, help) do { \
-  XLOPER12 *(WINAPI *call)(double) = NULL; \
-  FARPROC address = symbol(module, "xll_" #name); \
-  memcpy(&call, &address, sizeof call); \
-  if (call != NULL) { \
-    double expected = 0; \
-    check(rm_fluidparticles_##name(0.5, &expected, NULL) == 0); \
-    XLOPER12 *actual = call(0.5); \
-    check(actual != NULL && actual->xltype == xltypeNum); \
-    if (actual != NULL) { check(memcmp(&expected, &actual->val.num, sizeof expected) == 0); } \
-    actual = call(0); \
-    check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum); \
-    actual = call(1000001); \
-    check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrValue); \
-  } \
-} while (0);
-int main(void) {
-  HMODULE module = LoadLibraryW(L"target/xll/ricemath_fluidparticles.xll");
+static void check_error(const XLOPER12 *actual, int error) {
+  check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == error);
+}
+static void check_udf(HMODULE module, const row *entry) {
+  XLOPER12 *(WINAPI *call)(double) = NULL;
+  FARPROC address = symbol(module, entry->procedure);
+  memcpy((void *)&call, (const void *)&address, sizeof call);
+  if (call == NULL) { return; }
+  double expected = 0;
+  check(entry->core(0.5, &expected, NULL) == 0);
+  const XLOPER12 *actual = call(0.5);
+  check(actual != NULL && actual->xltype == xltypeNum);
+  if (actual != NULL) {
+    uint64_t expected_bits = 0;
+    uint64_t actual_bits = 0;
+    memcpy(&expected_bits, &expected, sizeof expected_bits);
+    memcpy(&actual_bits, &actual->val.num, sizeof actual_bits);
+    check(expected_bits == actual_bits);
+  }
+  check_error(call(0), xlerrNum);
+  check_error(call(-1), xlerrNum);
+  check_error(call(DBL_MIN), xlerrNum);
+  check_error(call(1000001), xlerrValue);
+}
+int main(int argc, char **argv) {
+  WCHAR path[1024] = {0};
+  if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+  HMODULE module = LoadLibraryW(path);
   if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
   int (WINAPI *open_addin)(void) = NULL;
   int (WINAPI *close_addin)(void) = NULL;
   XLOPER12 *(WINAPI *info)(XLOPER12 *) = NULL;
   FARPROC address = symbol(module, "xlAutoOpen");
-  memcpy(&open_addin, &address, sizeof open_addin);
+  memcpy((void *)&open_addin, (const void *)&address, sizeof open_addin);
   address = symbol(module, "xlAutoClose");
-  memcpy(&close_addin, &address, sizeof close_addin);
+  memcpy((void *)&close_addin, (const void *)&address, sizeof close_addin);
   address = symbol(module, "xlAddInManagerInfo12");
-  memcpy(&info, &address, sizeof info);
+  memcpy((void *)&info, (const void *)&address, sizeof info);
   if (open_addin != NULL) {
     check(open_addin() == 1);
     check(registrations == sizeof rows / sizeof rows[0] && frees == 1);
@@ -106,10 +123,10 @@ int main(void) {
     check(text_equal(info(&query), "ricemath fluidparticles"));
     check(info(NULL)->xltype == xltypeErr);
   }
-#include "udf_list.h"
+  for (size_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check_udf(module, &rows[index]); }
   if (close_addin != NULL) { check(close_addin() == 1); }
   check(FreeLibrary(module) != 0);
-  (void)printf("XLL: %zu UDFs, %u failures\n", sizeof rows / sizeof rows[0], failures);
+  (void)printf("XLL: %u UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
   return failures == 0 ? 0 : 1;
 }
 #undef UDF
