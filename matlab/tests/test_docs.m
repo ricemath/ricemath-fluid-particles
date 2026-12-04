@@ -41,11 +41,4 @@ end
 %! changed = regexprep(document, [marker '\s*```text\n[^\n]*'], ...
 %!                     [marker sprintf('\n```text\nchanged output')]);
 %! assert(~strcmp(changed, document));
-%! caught = false;
-%! try
-%!     test_docs(changed);
-%! catch err
-%!     caught = true;
-%!     assert(~isempty(strfind(err.message, 'example output line 1 differs')));
-%! end
-%! assert(caught);
+%! fail('test_docs(changed)', 'example output line 1 differs');
