@@ -165,15 +165,18 @@ def wrapper(name: str, params: list[Param], doc: str, notice: str) -> str:
     out_unit = unit.group(1) if unit else "see the C header"
     usage = fold(f"%   out = ricemath.fluidparticles.{name}(", names, "%       ", cont=False)
     usage[-1] += ")"
-    call = fold(f"out = ricemath_fluidparticles_call('{name}', ", names, "    ", cont=True)
+    call = fold(f"[out, err] = ricemath_fluidparticles_call('{name}', ", names, "    ", cont=True)
     call[-1] += ");"
-    lines = [f"function out = {name}({args})", f"%{name.upper()} {(doc or name).rstrip('.')}.",
+    lines = [f"function [out, err] = {name}({args})", f"%{name.upper()} {(doc or name).rstrip('.')}.",
              *usage, "%",
              "%   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept.",
              *[f"%     {n}: {UNITS.get(n, '1')}" for n in names],
              "%   Outputs:", f"%     out: {out_unit}; single when an input is single.",
-             "%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:",
-             "%     " + ", ".join(KINDS) + ".", "%", f"%   {notice}", *call, "end", ""]
+             "%     err: empty on success; C status and detail on failure (out is empty).",
+             "%   Errors: one output throws ricemath:fluidparticles:<kind>; kinds:",
+             "%     " + ", ".join(KINDS) + ".", "%", f"%   {notice}", *call, "if nargout < 2 && ~isempty(err)",
+             "    error(['ricemath:fluidparticles:' err.kind_name], '%s', err.message);",
+             "end", "end", ""]
     return "\n".join(lines)
 
 
