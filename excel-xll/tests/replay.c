@@ -39,11 +39,7 @@ static const XLOPER12 *call_SENARY(FARPROC address, const double *a) {
   return call(a[0], a[1], a[2], a[3], a[4], a[5]);
 }
 #define ARGS_LAW3 (int32_t)a[0], a[1], a[2]
-static const XLOPER12 *call_LAW3(FARPROC address, const double *a) {
-  XLOPER12 *(WINAPI *call)(double, double, double) = NULL;
-  memcpy((void *)&call, (const void *)&address, sizeof call);
-  return call(a[0], a[1], a[2]);
-}
+#define call_LAW3 call_TERNARY
 #define ARGS_LAW7 (int32_t)a[0], a[1], a[2], a[3], a[4], a[5], a[6]
 static const XLOPER12 *call_LAW7(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double, double, double, double) = NULL;

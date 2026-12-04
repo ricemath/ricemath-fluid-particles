@@ -11,7 +11,7 @@
 #include <winnls.h>
 #include "xll_abi.h"
 
-#include <../tests/replay.c>
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles one harness translation unit.
 
 static unsigned failures;
 static unsigned registrations;
@@ -79,6 +79,7 @@ static void check_error(const XLOPER12 *actual, int error) {
   check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == error);
 }
 static void check_udf(HMODULE module, const row *entry) {
+  const unsigned before = failures;
   const replay_row *dispatch = lookup(entry->procedure + 4);
   FARPROC address = symbol(module, entry->procedure);
   if (address == NULL || dispatch == NULL) { return; }
@@ -99,6 +100,7 @@ static void check_udf(HMODULE module, const row *entry) {
   if (strcmp(dispatch->name, "drag_coefficient") == 0) { a[0] = 0; a[1] = 1; }
   double expected = 0;
   const int32_t status = dispatch->core(a, &expected);
+  if (status != 0) { (void)fprintf(stderr, "%s: valid-input status %d\n", dispatch->name, status); }
   check(status == 0);
   check(same_result(dispatch->call(address, a), status, number_bits(expected)));
   if (count == 1 && strstr(dispatch->name, "drag_coefficient") != NULL) {
@@ -107,6 +109,7 @@ static void check_udf(HMODULE module, const row *entry) {
     check_error(dispatch->call(address, (double[]){DBL_MIN}), xlerrNum);
     check_error(dispatch->call(address, (double[]){1000001}), xlerrValue);
   }
+  if (failures != before) { (void)fprintf(stderr, "%s: smoke check failed\n", dispatch->name); }
 }
 
 int main(int argc, char **argv) {
