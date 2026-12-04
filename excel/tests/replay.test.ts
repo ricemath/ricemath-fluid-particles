@@ -58,7 +58,7 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
-  const original = await fixtures(new URL("../../../tests/fixtures/values.tsv", import.meta.url));
+  const original = await fixtures(new URL("../../tests/fixtures/values.tsv", import.meta.url));
   assert.equal(original.length - 1, 2162);
   console.log(
     `Excel replay: ${String(replayed)} bound f64 rows; ${String(rows.length - replayed)} unbound`,
