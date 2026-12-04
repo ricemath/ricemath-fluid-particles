@@ -59,32 +59,13 @@ end
 %! test_pkg();
 
 %!test
-%! % Given an output folder in the checkout, when building, then no package is written.
+%! % Given invalid build inputs, when building, then failure leaves no output folder.
 %! root = fileparts(fileparts(fileparts(which('test_pkg'))));
 %! old_path = path();
 %! cleanup = onCleanup(@() path(old_path));
 %! addpath(fullfile(root, 'matlab', 'pkg'));
-%! caught = false;
-%! try
-%!     build_pkg(root, which('ricemath_fluidparticles_mex'));
-%! catch err
-%!     caught = true;
-%!     assert(err.identifier, 'ricemath:package:output_in_tree');
-%! end
-%! assert(caught);
-
-%!test
-%! % Given a missing MEX file, when building, then failure leaves no output folder.
-%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
-%! old_path = path();
-%! cleanup = onCleanup(@() path(old_path));
-%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! fail('build_pkg(root, which(''ricemath_fluidparticles_mex''))', ...
+%!      'output folder must be outside the checkout');
 %! folder = tempname();
-%! caught = false;
-%! try
-%!     build_pkg(folder, fullfile(folder, 'missing.mex'));
-%! catch err
-%!     caught = true;
-%!     assert(err.identifier, 'ricemath:package:missing_mex');
-%! end
-%! assert(caught && ~exist(folder, 'dir'));
+%! fail('build_pkg(folder, fullfile(folder, ''missing.mex''))', 'MEX file does not exist');
+%! assert(~exist(folder, 'dir'));
