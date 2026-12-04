@@ -42,6 +42,29 @@ static type nan_drag##suffix(type re, void *ctx) { (void)re; (void)ctx; return (
 }
 CALLBACKS(double, , DOUBLE) CONTRACT(double, , DOUBLE)
 CALLBACKS(float, _f32, SINGLE) CONTRACT(float, _f32, SINGLE)
+/* Given new scalar exports, valid calls succeed and invalid calls preserve output. */
+#define NEW_SCALAR(type, suffix, literal, name) { \
+    type out = literal(-17.0); \
+    check(#name " valid" #suffix, rm_fluidparticles_##name##suffix(literal(1.0), &out, NULL) == 0 && isfinite(out)); \
+    out = literal(-17.0); \
+    check(#name " error" #suffix, rm_fluidparticles_##name##suffix(literal(0.0), &out, NULL) == 257 && out == literal(-17.0)); \
+}
+#define NEW_SCALARS(type, suffix, literal) \
+    NEW_SCALAR(type, suffix, literal, almedeij_drag_coefficient) \
+    NEW_SCALAR(type, suffix, literal, ceylan_drag_coefficient) \
+    NEW_SCALAR(type, suffix, literal, engelund_hansen_drag_coefficient) \
+    NEW_SCALAR(type, suffix, literal, graf_drag_coefficient) \
+    NEW_SCALAR(type, suffix, literal, mikhailov_freire_drag_coefficient) \
+    NEW_SCALAR(type, suffix, literal, wen_yu_voidage_inertial) \
+    NEW_SCALAR(type, suffix, literal, wen_yu_voidage_viscous)
+static void new_scalars(void) {
+    NEW_SCALARS(double, , DOUBLE)
+    NEW_SCALARS(float, _f32, SINGLE)
+    double out = 0.0;
+    float single = 0.0f;
+    check("Engelund-Hansen exact", rm_fluidparticles_engelund_hansen_drag_coefficient(1.0, &out, NULL) == 0 && out == 24.0 + 1.5);
+    check("Engelund-Hansen exact f32", rm_fluidparticles_engelund_hansen_drag_coefficient_f32(1.0f, &single, NULL) == 0 && single == 24.0f + 1.5f);
+}
 static void valid_scalars(void) {
     BOTH(particle_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f));
     BOTH(packed_bed_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001, 0.4), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f, 0.4000000059604645f));
@@ -116,7 +139,7 @@ static void error_details(void) {
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "out_of_range", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     valid_scalars(); contract(); contract_f32();
-    error_details();
+    error_details(); new_scalars();
     check("error kind", rm_fluidparticles_error_kind(258) == 2);
     check("range name", strcmp(rm_fluidparticles_error_kind_name(258), "out_of_range") == 0);
     for (int32_t i = 0; i < 8; ++i) { check(names[i], strcmp(rm_fluidparticles_error_kind_name(i), names[i]) == 0); }
