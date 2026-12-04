@@ -1,4 +1,4 @@
-function out = wen_yu_voidage_inertial(sphericity)
+function varargout = wen_yu_voidage_inertial(sphericity)
 %WEN_YU_VOIDAGE_INERTIAL Computes the Wen yu voidage inertial dimensionless result (1).
 %   out = ricemath.fluidparticles.wen_yu_voidage_inertial(sphericity)
 %
@@ -10,5 +10,6 @@ function out = wen_yu_voidage_inertial(sphericity)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('wen_yu_voidage_inertial', sphericity);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('wen_yu_voidage_inertial', ...
+    sphericity);
 end
