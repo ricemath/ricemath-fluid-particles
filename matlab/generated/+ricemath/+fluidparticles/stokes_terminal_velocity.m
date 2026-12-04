@@ -1,6 +1,7 @@
 function out = stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)
 %STOKES_TERMINAL_VELOCITY Computes stokes terminal velocity (m/s).
-%   out = ricemath.fluidparticles.stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)
+%   out = ricemath.fluidparticles.stokes_terminal_velocity(diameter, rho_particle, rho_fluid,
+%       mu, g)
 %
 %   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept.
 %     diameter: m
@@ -10,8 +11,10 @@ function out = stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g
 %     g: m/s^2
 %   Outputs:
 %     out: m/s; single when an input is single.
-%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds: invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
+%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:
+%     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('stokes_terminal_velocity', diameter, rho_particle, rho_fluid, mu, g);
+out = ricemath_fluidparticles_call('stokes_terminal_velocity', diameter, rho_particle, ...
+    rho_fluid, mu, g);
 end

@@ -137,14 +137,18 @@ def wrapper(name, params, doc, notice):
     unit = UNIT.search(doc)
     out_unit = unit.group(1) if unit else "see the C header"
     lines = [f"function out = {name}({args})", f"%{name.upper()} {(doc or name).rstrip('.')}."]
-    lines += [f"%   out = ricemath.fluidparticles.{name}({args})", "%",
+    names = [n for _, n in params]
+    usage = fold(f"%   out = ricemath.fluidparticles.{name}(", names, "%       ", False)
+    usage[-1] += ")"
+    call = fold(f"out = ricemath_fluidparticles_call('{name}', ", names, "    ", True)
+    call[-1] += ");"
+    lines += usage + ["%",
               "%   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept."]
     lines += [f"%     {n}: {UNITS.get(n, '1')}" for _, n in params]
     lines += ["%   Outputs:", f"%     out: {out_unit}; single when an input is single.",
-              "%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds: "
-              + ", ".join(KINDS) + ".", "%", f"%   {notice}",
-              f"out = ricemath_fluidparticles_call('{name}'{''.join(', ' + n for _, n in params)});",
-              "end", ""]
+              "%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:",
+              "%     " + ", ".join(KINDS) + ".", "%", f"%   {notice}"]
+    lines += call + ["end", ""]
     return "\n".join(lines)
 
 

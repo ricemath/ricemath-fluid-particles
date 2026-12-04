@@ -8,8 +8,10 @@ function out = ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)
 %     sphericity: 1
 %   Outputs:
 %     out: 1; single when an input is single.
-%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds: invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
+%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:
+%     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('ergun_minimum_fluidization_reynolds', ar, voidage, sphericity);
+out = ricemath_fluidparticles_call('ergun_minimum_fluidization_reynolds', ar, voidage, ...
+    sphericity);
 end

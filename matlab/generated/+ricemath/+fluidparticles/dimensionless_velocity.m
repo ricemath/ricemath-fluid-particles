@@ -1,6 +1,7 @@
 function out = dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)
 %DIMENSIONLESS_VELOCITY Computes the dimensionless velocity (1).
-%   out = ricemath.fluidparticles.dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)
+%   out = ricemath.fluidparticles.dimensionless_velocity(velocity, rho_particle, rho_fluid, mu,
+%       g)
 %
 %   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept.
 %     velocity: m/s
@@ -10,8 +11,10 @@ function out = dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)
 %     g: m/s^2
 %   Outputs:
 %     out: 1; single when an input is single.
-%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds: invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
+%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:
+%     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('dimensionless_velocity', velocity, rho_particle, rho_fluid, mu, g);
+out = ricemath_fluidparticles_call('dimensionless_velocity', velocity, rho_particle, rho_fluid, ...
+    mu, g);
 end
