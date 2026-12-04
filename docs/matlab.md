@@ -2,11 +2,11 @@
 
 ## Status
 
-The `ricemath.fluidparticles` functions bind the Rust core through the C library and one MEX gateway. The binding and Octave package are not published. No File Exchange upload or binary distribution is provided. The gate builds and tests Octave; MATLAB requires an owner's MATLAB licence and is not run by the gate. The project licence is MIT OR Apache-2.0.
+`ricemath.fluidparticles` calls the Rust core through the C library and one MEX gateway. The binding and package are not published. Licence: MIT OR Apache-2.0. The gate tests Octave; MATLAB build and `checkcode` require the owner's licence (D54).
 
 ## Build with Octave
 
-Requires Octave >= 8.0.0, its development tools (`mkoctfile`), a C compiler, Rust/Cargo, and Python 3 for generated-file checks and the package function list. From the repository root, the gate uses these Linux commands:
+Requires Octave >= 8.0.0, `mkoctfile`, a C compiler, Rust/Cargo and Python 3. From the repository root, use the gate's Linux commands:
 
 ```sh
 cargo build --offline --locked -j 2 --release -p ricemath-fluid-particles-capi
@@ -14,28 +14,25 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fluidparticles_mex.mex
 ```
 
-In Octave, still at the repository root:
+Then in Octave at the repository root:
 
 ```octave
 root = pwd();
 addpath(fullfile(root, 'matlab/src'), fullfile(root, 'matlab/generated'), ...
         fullfile(root, 'target/matlab'));
-eval(fileread('matlab/examples/example.m'));
 addpath(fullfile(root, 'matlab/pkg'));
-out_dir = tempname();
-archive = build_pkg(out_dir, fullfile(root, 'target/matlab/ricemath_fluidparticles_mex.mex'));
+archive = build_pkg(tempname(), fullfile(root, 'target/matlab/ricemath_fluidparticles_mex.mex'));
 pkg('install', '-local', archive);
 pkg('load', 'ricemath-fluidparticles');
 ricemath.fluidparticles.stokes_drag_coefficient(0.5)
 ```
 
-`build_pkg(out_dir, mex_file)` stages all files under `out_dir` and returns `ricemath-fluidparticles-0.1.0.tar.gz`. It rejects output folders inside this checkout, including symlinks into it. The archive contains the wrappers, MATLAB helper sources, prebuilt MEX gateway, DESCRIPTION, an INDEX generated from `tools/matlab/gen_mex.py --list`, and both licence files. COPYING supplies the MIT licence; LICENSE-APACHE supplies the alternative Apache-2.0 terms. Staging is removed on success or failure. The archive and output folder remain. Build on the target host: this binary package requires a compatible Octave MEX ABI, operating system and architecture. It does not compile code at install time.
-
-For package-only use in a fresh Octave session, run `pkg load ricemath-fluidparticles`; checkout `addpath` commands are unnecessary. Unload and uninstall with `pkg('unload', 'ricemath-fluidparticles')` and `pkg('uninstall', '-local', 'ricemath-fluidparticles')`. The package test uses a temporary prefix and package list in a child Octave with a temporary configuration directory; it loads only installed wrappers and MEX, then uninstalls and removes its temporary folders with `onCleanup`.
+`build_pkg(out_dir, mex_file)` stages outside the checkout and returns `ricemath-fluidparticles-0.1.0.tar.gz`. It rejects paths and symlinks into the checkout, removes staging, and retains the archive. The package contains helper sources, wrappers, the MEX file, DESCRIPTION, INDEX from `tools/matlab/gen_mex.py --list`, LICENSE-MIT, LICENSE-APACHE and MIT COPYING. Build for the installing host's Octave MEX ABI, OS and architecture; installation does not compile code.
+For installed use, start a fresh Octave session and run `pkg load ricemath-fluidparticles`. Unload and uninstall with `pkg('unload', 'ricemath-fluidparticles')` and `pkg('uninstall', '-local', 'ricemath-fluidparticles')`.
 
 ## Build with MATLAB
 
-Build the C static library with the Cargo command above. With MATLAB at the repository root, the corresponding Linux MEX command is:
+Build the static library and create `target/matlab` as above. In MATLAB at the repository root, use this Linux command; other platforms need native linker flags:
 
 ```octave
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -46,13 +43,12 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Create `target/matlab` first. Other platforms need their native library names and linker flags. Use `addpath` for MATLAB; `build_pkg` and `pkg install` are Octave tools. No MATLAB licence is available to the gate. Per owner decision D54, MATLAB `checkcode` and a native MATLAB build are owner steps; no MATLAB execution result is claimed here.
+MATLAB uses `addpath`; packaging is Octave-only. No MATLAB licence is available to the gate: native MATLAB build and `checkcode` remain untested owner steps (D54).
 
 ## API
 
-Use the prefix `ricemath.fluidparticles.` for every MATLAB call in the table. C names are complete f64 exports; append `_f32` for the single-precision twin. Each numerical function returns an array `out`, not a result struct. `version` returns a character row vector. SI result units appear below; `1` means dimensionless. Arguments use consistent units per call; see [the C API](c-api.md) and `spec/` for their units, input domains and correlation ranges.
-
-Inputs are real, full numeric or logical arrays. Scalars broadcast; all non-scalar inputs must have exactly the same shape, which the result keeps. Empty arrays return empty arrays. Without a `single` input the calculation is f64 and the result is `double`. If any numerical input is `single`, all floating inputs are rounded to f32 before the core call, and the result is `single`. Integer and logical inputs otherwise convert to double. Complex, sparse and non-numeric inputs are rejected.
+Prefix MATLAB calls with `ricemath.fluidparticles.`; append `_f32` to C f64 names for single precision. Numerical results are arrays `out`; `version` returns a char row vector. SI units appear below; `1` means dimensionless. Use consistent units; domains and ranges are in [the C API](c-api.md) and `spec/`.
+Inputs are real, full numeric or logical arrays. Scalars broadcast; non-scalars must share exactly one shape, preserved by the result. Empty arrays return empty arrays. Any `single` input selects f32 for all floating inputs and a `single` result; otherwise inputs (including integer/logical) and results use double. Complex, sparse and non-numeric inputs are rejected.
 
 | C export (f64) | MATLAB call (prefix omitted) | Arguments in order | Result / fields |
 |---|---|---|---|
@@ -141,17 +137,17 @@ The C status helpers `rm_fluidparticles_error_kind` and `rm_fluidparticles_error
 
 ## Bits
 
-The wrapper contains no replacement formulas. Each element calls the Rust core through C, using `libm` for transcendental math. The f64 result is returned unchanged; the f32 result is widened exactly through the gateway then restored to `single`. The gate compares both precisions bit for bit with the native Rust results over the generated fixtures, including callback solves and error codes, fields and reasons. Input conversion follows the precision rules above.
+Each element calls the Rust core through C and `libm`, with no replacement formulas. The gateway preserves f64 bits and widens f32 exactly before restoring `single`. Generated-fixture replay checks both precisions against native Rust results, including callback solves, error codes, fields and reasons.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh` from the checkout. Its last line must be `GATE GREEN`. MATLAB steps check generated files, run `mh_style`, `mh_lint`, and `mh_metric --ci` over `matlab/`, lint the MEX C gateway, build the MEX with `mkoctfile --mex`, and run every `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`. The fixture replay reads the native results supplied through `RICEMATH_FLUID_PARTICLES_RESULTS` by the gate. No fixture is typed by hand. The documentation test compares the script below and its captured output exactly; an output mismatch names the line. It also checks every generated API name. Package tests install, load, call, unload and uninstall in temporary folders.
-
-Generated wrappers come from `tools/matlab/gen_mex.py`; never edit them by hand. For a justified MATLAB lint exception use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` on one line, or `% mh:ignore_style -- <reason>`. The owner runs MATLAB `checkcode` separately (D54).
+Run `nice -n 10 tools/gate.sh`; the last line must be `GATE GREEN`. MATLAB steps check generated files; run miss_hit `mh_style`, `mh_lint` and `mh_metric --ci`; lint the C gateway; build with `mkoctfile --mex`; and run every `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`. Replay uses native results supplied via `RICEMATH_FLUID_PARTICLES_RESULTS`; never type fixtures by hand.
+`test_docs.m` compares the script and output below, names mismatching output lines, and checks every generated API name. `test_pkg.m` installs, loads, calls and uninstalls with temporary prefix, list and configuration folders in a child Octave; `onCleanup` removes temporary folders.
+Generated wrappers come from `tools/matlab/gen_mex.py`; never edit them by hand. Justified exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. MATLAB `checkcode` is an owner step (D54).
 
 ## Example
 
-The checked script is [matlab/examples/example.m](../matlab/examples/example.m). It uses five modules and both output forms, with `%.12g` formatting.
+[matlab/examples/example.m](../matlab/examples/example.m) checks five modules and both output forms with `%.12g` formatting:
 
 ```matlab
 % Example of the MATLAB and Octave binding; units are SI.
