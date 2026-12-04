@@ -347,6 +347,10 @@ fn check_inputs<T: Replay>(
 }
 
 macro_rules! dispatch {
+    ({$($original:tt)*} {$($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+}) => {
+        const ADDED_FUNCTIONS: &[&str] = &[$(stringify!($name)),+];
+        dispatch!($($original)* $($mode $name, $core, $c64, $c32, ($($arg),+);)+);
+    };
     ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
         dispatch!(@one f64; $($mode $name, $core, $c64, ($($arg),+);)+);
         dispatch!(@one f32; $($mode $name, $core, $c32, ($($arg),+);)+);
@@ -380,8 +384,10 @@ macro_rules! dispatch {
     };
 }
 
+// The first group preserves the original order used by the WebAssembly metadata test.
 #[rustfmt::skip]
 dispatch! {
+    {
     scalar particle_reynolds_number, core_api::numbers::particle_reynolds_number, rm_fluidparticles_particle_reynolds_number, rm_fluidparticles_particle_reynolds_number_f32, (velocity, diameter, rho_fluid, mu);
     scalar packed_bed_reynolds_number, core_api::numbers::packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number, rm_fluidparticles_packed_bed_reynolds_number_f32, (velocity, diameter, rho_fluid, mu, voidage);
     scalar archimedes_number, core_api::numbers::archimedes_number, rm_fluidparticles_archimedes_number, rm_fluidparticles_archimedes_number_f32, (diameter, rho_particle, rho_fluid, mu, g);
@@ -418,6 +424,16 @@ dispatch! {
     law settling_velocity, core_api::law::settling_velocity, rm_fluidparticles_settling_velocity, rm_fluidparticles_settling_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
     callback terminal_reynolds_number, core_api::terminal::terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number_f32, (ar);
     callback terminal_velocity, core_api::terminal::terminal_velocity, rm_fluidparticles_terminal_velocity, rm_fluidparticles_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
+    }
+    {
+    scalar almedeij_drag_coefficient, core_api::drag_curve::almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient_f32, (re);
+    scalar ceylan_drag_coefficient, core_api::drag_curve::ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient_f32, (re);
+    scalar engelund_hansen_drag_coefficient, core_api::drag_simple::engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient_f32, (re);
+    scalar graf_drag_coefficient, core_api::drag_simple::graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient_f32, (re);
+    scalar mikhailov_freire_drag_coefficient, core_api::drag_simple::mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient_f32, (re);
+    scalar wen_yu_voidage_inertial, core_api::fluidization::wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial_f32, (sphericity);
+    scalar wen_yu_voidage_viscous, core_api::fluidization::wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, (sphericity);
+    }
 }
 
 fn replay<T: Replay>(file: &str, text: &str, counts: (usize, usize)) {
@@ -470,8 +486,11 @@ fn replay<T: Replay>(file: &str, text: &str, counts: (usize, usize)) {
     );
     assert_eq!((rows, errors), counts, "{file}");
     assert_eq!(callback_errors, 0, "{file}: errors from the law closure");
-    assert_eq!(FUNCTIONS.len(), 36);
-    for function in FUNCTIONS {
+    assert_eq!(FUNCTIONS.len(), 43);
+    for function in FUNCTIONS
+        .iter()
+        .filter(|name| !ADDED_FUNCTIONS.contains(name))
+    {
         assert!(seen.contains(function), "{file}: missing {function}");
     }
 }
@@ -523,11 +542,53 @@ fn input_checks() {
             };
             calls += T::checks(&row);
         }
-        assert_eq!(seen, FUNCTIONS.iter().copied().collect());
+        assert_eq!(
+            seen,
+            FUNCTIONS
+                .iter()
+                .copied()
+                .filter(|name| !ADDED_FUNCTIONS.contains(name))
+                .collect()
+        );
         calls
     }
     let started = Instant::now();
     let calls = run::<f64>(include_str!("../../tests/fixtures/values.tsv"))
         + run::<f32>(include_str!("../../tests/fixtures/values_f32.tsv"));
     println!("input_checks: {calls} C calls, {:?}", started.elapsed());
+}
+
+// Given supplemental fixtures, when exported rows are replayed, then both precisions preserve core bits and errors.
+#[test]
+#[rustfmt::skip]
+fn replay_added_exports() {
+    fn run<T: Replay>(texts: &[&str]) {
+        let mut seen = BTreeSet::new();
+        let (mut skipped, mut replayed) = (0, 0);
+        for line in texts.iter().flat_map(|text| text.lines()).filter(|line| !line.starts_with('#')) {
+            let mut fields = line.split('\t');
+            let function = fields.next().unwrap();
+            if !ADDED_FUNCTIONS.contains(&function) { skipped += 1; continue; }
+            let input = fields.next().unwrap().parse().unwrap();
+            let error = if function.starts_with("wen_yu_voidage") { "-" } else { fields.next().unwrap() };
+            let error = if matches!(error, "InvalidInput" | "OutOfRange") { format!("{error}:re") } else { error.to_owned() };
+            let row = Row { function, variant: "-", args: vec![input], error: &error };
+            assert!(T::dispatch(&row).0, "{function}: {input}");
+            if error == "-" && seen.insert(function) { T::checks(&row); }
+            replayed += 1;
+        }
+        println!("supplemental fixtures: {replayed} replayed, {skipped} skipped");
+        assert_eq!(seen, ADDED_FUNCTIONS.iter().copied().collect());
+    }
+    macro_rules! precision {
+        ($ty:ty, $suffix:literal) => {
+            run::<$ty>(&[
+                include_str!(concat!("../../tests/data/drag_more_curve", $suffix, ".tsv")),
+                include_str!(concat!("../../tests/data/drag_more_simple", $suffix, ".tsv")),
+                include_str!(concat!("../../tests/data/bed_voidage", $suffix, ".tsv")),
+            ]);
+        };
+    }
+    precision!(f64, "");
+    precision!(f32, "_f32");
 }
