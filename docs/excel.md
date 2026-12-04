@@ -156,22 +156,18 @@ packages or targets, sideload or publish the add-in.
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-2. Serve `target/excel/dist` over HTTPS on `localhost:3000`, using a certificate
-   trusted by the Excel host. The manifest's URLs are placeholders for local
-   sideloading, not a deployed service. Keep the complete output tree:
-   `excel/src/functions.html`, `excel/src/register.js`,
-   `excel/src/ricemath_fluid_particles_wasm.wasm`,
-   `excel/generated/functions.json` and `wasm/js/fluid-particles.js` must resolve
-   relative to that server root. The host must support the manifest's
-   `CustomFunctionsRuntime` and `SharedRuntime` requirements.
-3. In Excel, use **Insert > Add-ins > Upload My Add-in** and select
-   `target/excel/dist/manifest.xml`. Wait for runtime initialization, then enter
-   a formula from the example. The exact upload UI depends on the host and tenant.
-4. The online `office-addin-manifest validate target/excel/dist/manifest.xml`
-   command is an owner check with a separately installed validator. It can use
-   the network; the offline gate runs only the repository's local manifest check.
-
-The owner supplies HTTPS hosting, trusted certificates and Office access.
+2. Serve the complete `target/excel/dist` tree over HTTPS on `localhost:3000`.
+   Manifest URLs are local placeholders. The owner supplies a trusted certificate
+   and Office access with `CustomFunctionsRuntime` and `SharedRuntime` support.
+   Keep resource paths relative to the server root: `excel/src/functions.html`,
+   `excel/src/register.js`, `excel/src/ricemath_fluid_particles_wasm.wasm`,
+   `excel/generated/functions.json` and `wasm/js/fluid-particles.js`.
+3. In Excel, select **Insert > Add-ins > Upload My Add-in**, upload
+   `target/excel/dist/manifest.xml`, wait for initialization and enter a formula.
+   The upload UI depends on the host and tenant.
+4. With a separately installed validator, run the online owner check
+   `office-addin-manifest validate target/excel/dist/manifest.xml`.
+   The offline gate uses only the repository's local manifest check.
 
 ## Lint and tests
 
@@ -187,14 +183,12 @@ Put the prefix's `node_modules/.bin` on PATH; `RICEMATH_JS_TOOLS` selects anothe
 Run `nice -n 10 tools/gate.sh` from the repository. Its Excel steps are:
 
 - `node excel/tools/addin.mjs functions-json --check` compares generated metadata.
-- `tsc -p excel/tsconfig.json --noEmit` and a strict NodeNext types check of
-  `excel/tests/*.test.ts` check source and tests. The standalone example can be included explicitly in the same NodeNext
-  types check by adding `excel/examples/example.ts` to its file arguments.
+- `tsc -p excel/tsconfig.json --noEmit` checks source; strict NodeNext checks
+  `excel/tests/*.test.ts`. Add `excel/examples/example.ts` to check the example too.
 - `eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests`
-  applies typescript-eslint strict rules. `prettier --config excel/package.json
-  --check excel` checks all add-in files, including the example.
-- `node excel/tools/addin.mjs check-manifest` checks local resources, XML,
-  namespace and version without an online service.
+  enforces typescript-eslint strict rules.
+- `prettier --config excel/package.json --check excel` checks all add-in files.
+- `node excel/tools/addin.mjs check-manifest` checks local XML, resources, namespace and version.
 - Set `RICEMATH_FLUID_PARTICLES_WASM` to the staged module and
   `RICEMATH_FLUID_PARTICLES_RESULTS` to `target/wasm/fixture_results.tsv`, then run
   `node --experimental-strip-types --test excel/tests/*.test.ts` without Excel.
