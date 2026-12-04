@@ -6,3 +6,5 @@ The merged checkout already contains all 32 Excel functions and the expanded 466
 Found the remaining authorized MATLAB coverage update: its missing list still included the 13 newly emitted functions. Removed exactly those names; the gate is building dependencies.
 The gate has passed fixtures, specs, formatting, clippy and lint checks and is running workspace tests. The only source change needed so far is the authorized MATLAB missing-list correction.
 Confirmed replay fails (does not skip) with the required diagnostic when native results are unset; its bit-conversion and missing-path unit tests pass. Waiting for the gate to produce wasm artifacts for the positive replay.
+Excel strict source type-check passes. The full gate has completed workspace tests and report comparison and is running no_std checks; no product code changes were needed.
+Strict Excel type-check finished successfully; Rust workspace, no_std tests and rustdoc are green. The gate is progressing toward wasm and cross-language replay.
