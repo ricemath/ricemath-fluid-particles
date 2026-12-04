@@ -63,12 +63,11 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
-
 for module in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$module" ] || fail "required JavaScript module $module is missing"
 done
+cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
+cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
