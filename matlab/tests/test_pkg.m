@@ -1,23 +1,26 @@
-function test_pkg()
-    % TEST_PKG Install and exercise a package without checkout paths available.
+function test_pkg(folder)
+    % TEST_PKG Install a package in an isolated Octave process and temporary prefix.
     %   Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(which('test_pkg'))));
-    old_path = path();
-    [old_prefix, old_arch] = pkg('prefix');
-    old_list = pkg('local_list');
-    folder = tempname();
-    mkdir(folder);
-    cleanup = onCleanup(@() restore_package(folder, old_path, old_prefix, old_arch, old_list));
+    if nargin == 0
+        folder = tempname();
+        mkdir(folder);
+        cleanup = onCleanup(@() rmdir(folder, 's'));
+        child = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
+                        strrep(fileparts(which('test_pkg')), '''', ''''''), folder);
+        command = sprintf(['env XDG_CONFIG_HOME=%s octave --no-gui --no-window-system ' ...
+                           '--norc --quiet --eval %s'], quote_path(folder), quote_path(child));
+        [status, output] = system(command);
+        assert(status, 0, output);
+        return
+    end
     addpath(fullfile(root, 'matlab', 'pkg'));
-    mex_file = which('ricemath_fluidparticles_mex');
+    mex_file = fullfile(root, 'target', 'matlab', 'ricemath_fluidparticles_mex.mex');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
     pkg('prefix', fullfile(folder, 'prefix'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
-    rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(mex_file));
-    clear ricemath_fluidparticles_mex;
     pkg('load', 'ricemath-fluidparticles');
     installed = which('ricemath_fluidparticles_mex');
     assert(strncmp(installed, folder, numel(folder)), 'MEX must come from the package');
@@ -26,27 +29,21 @@ function test_pkg()
     [value, err] = ricemath.fluidparticles.stokes_drag_coefficient(single(0.5));
     assert(value, single(24) / single(0.5));
     assert(isa(value, 'single') && isempty(err));
-    assert(ricemath.fluidparticles.version(), ...
-           regexp(fileread(fullfile(root, 'Cargo.toml')), ...
-                  '(?m)^version = "([^"]+)"', 'tokens', 'once'){1});
+    version = regexp(fileread(fullfile(root, 'Cargo.toml')), ...
+                     '(?m)^version = "([^"]+)"', 'tokens', 'once');
+    assert(ricemath.fluidparticles.version(), version{1});
     pkg('unload', 'ricemath-fluidparticles');
     pkg('uninstall', '-local', 'ricemath-fluidparticles');
     assert(isempty(pkg('list', 'ricemath-fluidparticles')));
 end
 
-function restore_package(folder, old_path, old_prefix, old_arch, old_list)
-    % Restore process settings even after a failed assertion or install.
-    clear ricemath_fluidparticles_mex;
-    pkg('prefix', old_prefix, old_arch);
-    pkg('local_list', old_list);
-    path(old_path);
-    if exist(folder, 'dir')
-        rmdir(folder, 's');
-    end
+function quoted = quote_path(value)
+    % Quote one shell argument, including embedded apostrophes.
+    quoted = ['''' strrep(value, '''', '''"''"''') ''''];
 end
 
 %!test
-%! % Given a built archive, when installed locally, then only its installed files serve calls.
+%! % Given a built archive, when installed locally, then its installed files serve calls.
 %! test_pkg();
 
 %!test
