@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/fluid-particles.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, number, results } from "./lib/fixtures.ts";
-
 // Given native results, when bound Excel functions run, then bits and mapped errors agree.
 await test("every bound fixture row preserves bits or Excel error", async (): Promise<void> => {
   const rows = await results();
@@ -62,7 +61,6 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
     Object.fromEntries(unbound),
   );
 });
-
 await test("absent result bits are never parsed as hex", (): void => {
   assert.equal(number("-"), undefined);
   assert.throws(() => number("not hex"));
