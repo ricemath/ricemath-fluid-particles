@@ -10,8 +10,10 @@ assert.ok(wasm, "RICEMATH_FLUID_PARTICLES_WASM must name the module");
 const wrapper = await load(await readFile(wasm));
 setEngine(wrapper);
 setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
-const { call: _call, ...members } = wrapper.f64;
-const f64: Record<string, (...args: number[]) => number> = members;
+const f64: Record<string, (...args: number[]) => number> = {};
+for (const [key, fn] of Object.entries(wrapper.f64)) {
+  if (key !== "call") f64[key] = (...args: number[]): number => (fn as (...a: number[]) => number).apply(wrapper.f64, args);
+}
 const bound: Record<string, (...args: number[]) => number> = functions;
 const part = [2500, 1000, 1e-3, 9.81];
 // Each row: function, two valid argument lists.
