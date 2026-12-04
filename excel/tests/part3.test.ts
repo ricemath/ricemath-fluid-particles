@@ -10,7 +10,8 @@ assert.ok(wasm, "RICEMATH_FLUID_PARTICLES_WASM must name the module");
 const wrapper = await load(await readFile(wasm));
 setEngine(wrapper);
 setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
-const f64: Record<string, (...args: number[]) => number> = { ...wrapper.f64 };
+const { call: _call, ...members } = wrapper.f64;
+const f64: Record<string, (...args: number[]) => number> = members;
 const bound: Record<string, (...args: number[]) => number> = functions;
 const part = [2500, 1000, 1e-3, 9.81];
 // Each row: function, two valid argument lists.
@@ -41,7 +42,7 @@ await test("part 3 functions equal the wrapper members", (): void => {
     const member = f64[camel(name)] ?? assert.fail(`no wrapper member for ${name}`);
     for (const args of inputs) {
       const actual = new Float64Array([fn(...args)]);
-      const expected = new Float64Array([member.call(wrapper.f64, ...args)]);
+      const expected = new Float64Array([member(...args)]);
       assert.deepEqual(new Uint8Array(actual.buffer), new Uint8Array(expected.buffer), name);
     }
   }
