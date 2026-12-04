@@ -433,6 +433,12 @@ dispatch! {
     scalar mikhailov_freire_drag_coefficient, core_api::drag_simple::mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient_f32, (re);
     scalar wen_yu_voidage_inertial, core_api::fluidization::wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial_f32, (sphericity);
     scalar wen_yu_voidage_viscous, core_api::fluidization::wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, (sphericity);
+    scalar fluidized_bed_pressure_drop, core_api::fluidization::fluidized_bed_pressure_drop, rm_fluidparticles_fluidized_bed_pressure_drop, rm_fluidparticles_fluidized_bed_pressure_drop_f32, (height, voidage, rho_particle, rho_fluid, g);
+    scalar bed_height_at_voidage, core_api::fluidization::bed_height_at_voidage, rm_fluidparticles_bed_height_at_voidage, rm_fluidparticles_bed_height_at_voidage_f32, (height0, voidage0, voidage);
+    scalar richardson_minimum_fluidization_reynolds, core_api::fluidization::richardson_minimum_fluidization_reynolds, rm_fluidparticles_richardson_minimum_fluidization_reynolds, rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32, (ar);
+    scalar saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32, (ar);
+    scalar babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds_f32, (ar);
+    scalar thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32, (ar);
     }
 }
 
@@ -486,7 +492,7 @@ fn replay<T: Replay>(file: &str, text: &str, counts: (usize, usize)) {
     );
     assert_eq!((rows, errors), counts, "{file}");
     assert_eq!(callback_errors, 0, "{file}: errors from the law closure");
-    assert_eq!(FUNCTIONS.len(), 43);
+    assert_eq!(FUNCTIONS.len(), seen.len() + ADDED_FUNCTIONS.len());
     for function in FUNCTIONS
         .iter()
         .filter(|name| !ADDED_FUNCTIONS.contains(name))
@@ -569,11 +575,13 @@ fn replay_added_exports() {
             let mut fields = line.split('\t');
             let function = fields.next().unwrap();
             if !ADDED_FUNCTIONS.contains(&function) { skipped += 1; continue; }
-            let input = fields.next().unwrap().parse().unwrap();
-            let error = if function.starts_with("wen_yu_voidage") { "-" } else { fields.next().unwrap() };
+            let bed = matches!(function, "fluidized_bed_pressure_drop" | "bed_height_at_voidage") || function.starts_with("wen_yu_voidage");
+            let count = match function { "fluidized_bed_pressure_drop" => 5, "bed_height_at_voidage" => 3, _ => 1 };
+            let args: Vec<f64> = fields.by_ref().take(count).map(|v| v.parse().unwrap()).collect();
+            let error = if bed { "-" } else { fields.next().unwrap() };
             let error = if matches!(error, "InvalidInput" | "OutOfRange") { format!("{error}:re") } else { error.to_owned() };
-            let row = Row { function, variant: "-", args: vec![input], error: &error };
-            assert!(T::dispatch(&row).0, "{function}: {input}");
+            let row = Row { function, variant: "-", args, error: &error };
+            assert!(T::dispatch(&row).0, "{function}: {:?}", row.args);
             if error == "-" && seen.insert(function) { T::checks(&row); }
             replayed += 1;
         }
@@ -586,6 +594,7 @@ fn replay_added_exports() {
                 include_str!(concat!("../../tests/data/drag_more_curve", $suffix, ".tsv")),
                 include_str!(concat!("../../tests/data/drag_more_simple", $suffix, ".tsv")),
                 include_str!(concat!("../../tests/data/bed_voidage", $suffix, ".tsv")),
+                include_str!(concat!("../../tests/data/fluidization_more", $suffix, ".tsv")),
             ]);
         };
     }
