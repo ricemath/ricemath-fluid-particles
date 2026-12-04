@@ -161,6 +161,24 @@ int32_t rm_fluidparticles_stokes_transient_distance_f32(float time, float tau, f
 /* Computes stokes terminal velocity (m/s). */
 int32_t rm_fluidparticles_stokes_terminal_velocity(double diameter, double rho_particle, double rho_fluid, double mu, double g, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_stokes_terminal_velocity_f32(float diameter, float rho_particle, float rho_fluid, float mu, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the pressure drop across a fluidized bed. */
+int32_t rm_fluidparticles_fluidized_bed_pressure_drop(double height, double voidage, double rho_particle, double rho_fluid, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_fluidized_bed_pressure_drop_f32(float height, float voidage, float rho_particle, float rho_fluid, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the bed height after expansion. */
+int32_t rm_fluidparticles_bed_height_at_voidage(double height0, double voidage0, double voidage, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_bed_height_at_voidage_f32(float height0, float voidage0, float voidage, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Richardson dimensionless minimum fluidization Reynolds number. */
+int32_t rm_fluidparticles_richardson_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Saxena Vogel dimensionless minimum fluidization Reynolds number. */
+int32_t rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Babu dimensionless minimum fluidization Reynolds number. */
+int32_t rm_fluidparticles_babu_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_babu_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Thonglimp dimensionless minimum fluidization Reynolds number. */
+int32_t rm_fluidparticles_thonglimp_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
 /* Computes the selected drag coefficient (1). */
 int32_t rm_fluidparticles_drag_coefficient(int32_t law, double sphericity, double re, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_drag_coefficient_f32(int32_t law, float sphericity, float re, float *out, rm_fluidparticles_error_detail *detail);
