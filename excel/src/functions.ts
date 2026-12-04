@@ -7,7 +7,6 @@ import { call, engine } from "./engine.ts";
 export function stokes_drag_coefficient(re: number): number {
   return call(() => engine().f64.stokesDragCoefficient(re));
 }
-
 /** Drag coefficient of a sphere with Oseen's first correction.
  * @customfunction OSEEN_DRAG_COEFFICIENT
  * @param re Particle Reynolds number (dimensionless), 0 < re <= 5.
@@ -15,7 +14,6 @@ export function stokes_drag_coefficient(re: number): number {
 export function oseen_drag_coefficient(re: number): number {
   return call(() => engine().f64.oseenDragCoefficient(re));
 }
-
 /** Drag coefficient of a sphere using the Schiller-Naumann correlation.
  * @customfunction SCHILLER_NAUMANN_DRAG_COEFFICIENT
  * @param re Particle Reynolds number (dimensionless), 0 < re <= 1000.
@@ -23,7 +21,6 @@ export function oseen_drag_coefficient(re: number): number {
 export function schiller_naumann_drag_coefficient(re: number): number {
   return call(() => engine().f64.schillerNaumannDragCoefficient(re));
 }
-
 /** Drag coefficient of a sphere below the drag crisis using the Clift-Gauvin fit.
  * @customfunction CLIFT_GAUVIN_DRAG_COEFFICIENT
  * @param re Particle Reynolds number (dimensionless), 0 < re <= 300000.
@@ -31,7 +28,6 @@ export function schiller_naumann_drag_coefficient(re: number): number {
 export function clift_gauvin_drag_coefficient(re: number): number {
   return call(() => engine().f64.cliftGauvinDragCoefficient(re));
 }
-
 /** Drag coefficient of a sphere using the haider-levenspiel correlation.
  * @customfunction HAIDER_LEVENSPIEL_DRAG_COEFFICIENT
  * @param re Particle Reynolds number (dimensionless), finite, 0 < re <= 260000.
