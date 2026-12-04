@@ -82,7 +82,8 @@ int WINAPI xlAutoClose(void) { return 1; }
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *query);
 XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *query) {
   static _Thread_local excel_string description;
-  if (query != NULL && query->xltype == xltypeNum && query->val.num == 1) {
+  if (query != NULL && ((query->xltype == xltypeNum && query->val.num == 1) ||
+      (query->xltype == xltypeInt && query->val.w == 1))) {
     make_string(&description, "ricemath fluidparticles");
     return &description.operand;
   }
