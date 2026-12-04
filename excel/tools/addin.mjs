@@ -1,11 +1,20 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
-const fail = (message) => { throw new Error(message); };
+const fail = (message) => {
+  throw new Error(message);
+};
 const assets = {
   "excel/src/functions.html": "src/functions.html",
   "excel/src/register.js": "src/register.ts",
@@ -13,9 +22,13 @@ const assets = {
 };
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(join(root, "src")).filter((f) => f.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(join(root, "src"))
+    .filter((f) => f.endsWith(".ts"))
+    .sort()) {
     const source = read(`src/${file}`);
-    for (const match of source.matchAll(/\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([\s\S]*?)\):\s*([^\{]+)\{/g)) {
+    for (const match of source.matchAll(
+      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([\s\S]*?)\):\s*([^\{]+)\{/g,
+    )) {
       const [, block, name, signature, result] = match;
       const text = block.replace(/^\s*\* ?/gm, "").trim();
       const id = /@customfunction\s+(\w+)/.exec(text)?.[1];
@@ -24,19 +37,26 @@ function metadata() {
       if (!description) fail(`${name}: missing description`);
       const type = (value) => {
         const base = value.trim().replace(/\[\]/g, "");
-        if (!["number", "string", "boolean"].includes(base)) fail(`${name}: unsupported type ${value}`);
+        if (!["number", "string", "boolean"].includes(base))
+          fail(`${name}: unsupported type ${value}`);
         return { type: base, dimensionality: value.includes("[][]") ? "matrix" : "scalar" };
       };
-      const parameters = signature.split(",").filter((p) => p.trim()).map((p) => {
-        const [parameter, value] = p.trim().split(/:\s*/);
-        const description = new RegExp(`@param\\s+${parameter}\\s+([^@]+)`).exec(text)?.[1].trim();
-        if (!description) fail(`${name}: missing @param ${parameter} text`);
-        return { name: parameter, description: description.replace(/\s+/g, " "), ...type(value) };
-      });
+      const parameters = signature
+        .split(",")
+        .filter((p) => p.trim())
+        .map((p) => {
+          const [parameter, value] = p.trim().split(/:\s*/);
+          const description = new RegExp(`@param\\s+${parameter}\\s+([^@]+)`)
+            .exec(text)?.[1]
+            .trim();
+          if (!description) fail(`${name}: missing @param ${parameter} text`);
+          return { name: parameter, description: description.replace(/\s+/g, " "), ...type(value) };
+        });
       functions.push({ id, name: id, description, parameters, result: type(result) });
     }
   }
-  if (new Set(functions.map((f) => f.id)).size !== functions.length) fail("Duplicate custom function id");
+  if (new Set(functions.map((f) => f.id)).size !== functions.length)
+    fail("Duplicate custom function id");
   return { functions };
 }
 function functionsJson(check) {
@@ -52,19 +72,32 @@ function functionsJson(check) {
   const line = lines.findIndex((text, i) => text !== actual[i]);
   if (line < 0 && actual.length === lines.length) return;
   const index = line < 0 ? lines.length : line;
-  const id = lines.slice(0, index + 1).join("\n").match(/"id": "([^"]+)"/g)?.at(-1) ?? "functions.json";
+  const id =
+    lines
+      .slice(0, index + 1)
+      .join("\n")
+      .match(/"id": "([^"]+)"/g)
+      ?.at(-1) ?? "functions.json";
   fail(`${id}: functions.json differs at line ${index + 1}`);
 }
 function checkManifest() {
-  const xml = read("manifest.xml").replace(/<!--[\s\S]*?-->/g, "").replace(/^<\?xml[^?]*\?>\s*/, "");
+  const xml = read("manifest.xml")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^<\?xml[^?]*\?>\s*/, "");
   const stack = [];
   let roots = 0;
   for (const token of xml.match(/<[^>]*>|[^<]+/g) ?? []) {
     if (!token.startsWith("<")) {
-      if ((!stack.length && token.trim()) || /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-f]+;)/i.test(token)) fail("Malformed XML text");
+      if (
+        (!stack.length && token.trim()) ||
+        /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-f]+;)/i.test(token)
+      )
+        fail("Malformed XML text");
       continue;
     }
-    const tag = /^<(\/)?([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>$/.exec(token);
+    const tag = /^<(\/)?([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>$/.exec(
+      token,
+    );
     if (!tag) fail("Malformed XML tag");
     if (tag[1]) {
       if (tag[3].trim() || tag[4] || stack.pop() !== tag[2]) fail("Mismatched XML tag");
@@ -76,18 +109,24 @@ function checkManifest() {
     }
   }
   if (stack.length || roots !== 1 || !xml.trim().endsWith(">")) fail("Malformed XML document");
-  if (!/<Id>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}<\/Id>/i.test(xml)) fail("Manifest Id must be a GUID");
-  if (!/<bt:String id="Namespace" DefaultValue="FLUIDPARTICLES"\s*\/>/.test(xml)) fail("Namespace must be FLUIDPARTICLES");
+  if (!/<Id>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}<\/Id>/i.test(xml))
+    fail("Manifest Id must be a GUID");
+  if (!/<bt:String id="Namespace" DefaultValue="FLUIDPARTICLES"\s*\/>/.test(xml))
+    fail("Namespace must be FLUIDPARTICLES");
   const version = JSON.parse(read("package.json")).version + ".0";
   if (!xml.includes(`<Version>${version}</Version>`)) fail(`Manifest Version must be ${version}`);
-  const urls = [...xml.matchAll(/(?:DefaultValue|Default|SourceLocation)="(https?:[^\"]+)"/g)].map((m) => m[1]);
+  const urls = [...xml.matchAll(/(?:DefaultValue|Default|SourceLocation)="(https?:[^\"]+)"/g)].map(
+    (m) => m[1],
+  );
   for (const url of urls) {
     const path = new URL(url);
     const source = assets[path.pathname.slice(1)];
-    if (path.origin !== "https://localhost:3000" || !source || !existsSync(join(root, source))) fail(`Missing build resource: ${url}`);
+    if (path.origin !== "https://localhost:3000" || !source || !existsSync(join(root, source)))
+      fail(`Missing build resource: ${url}`);
   }
   const ids = new Set([...xml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
-  for (const [, id] of xml.matchAll(/\bresid="([^"]+)"/g)) if (!ids.has(id)) fail(`Missing manifest resource: ${id}`);
+  for (const [, id] of xml.matchAll(/\bresid="([^"]+)"/g))
+    if (!ids.has(id)) fail(`Missing manifest resource: ${id}`);
   if (!urls.length) fail("Manifest has no resources");
 }
 function build(output) {
@@ -95,7 +134,11 @@ function build(output) {
   functionsJson(true);
   checkManifest();
   const out = resolve(output);
-  const result = spawnSync("tsc", ["-p", join(root, "tsconfig.json"), "--rootDir", resolve(root, ".."), "--outDir", out], { stdio: "inherit" });
+  const result = spawnSync(
+    "tsc",
+    ["-p", join(root, "tsconfig.json"), "--rootDir", resolve(root, ".."), "--outDir", out],
+    { stdio: "inherit" },
+  );
   if (result.error || result.status !== 0) fail("TypeScript build failed");
   const copy = (source, destination) => {
     const target = join(out, destination);
@@ -115,7 +158,8 @@ function build(output) {
 try {
   const [command, argument, ...extra] = process.argv.slice(2);
   if (extra.length) fail("Unexpected arguments");
-  if (command === "functions-json" && (!argument || argument === "--check")) functionsJson(argument === "--check");
+  if (command === "functions-json" && (!argument || argument === "--check"))
+    functionsJson(argument === "--check");
   else if (command === "check-manifest" && !argument) checkManifest();
   else if (command === "build") build(argument);
   else fail("Usage: addin.mjs functions-json [--check] | check-manifest | build <out>");
