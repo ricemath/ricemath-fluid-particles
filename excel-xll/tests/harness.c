@@ -1,13 +1,14 @@
 /* Given the XLL, opening it registers every UDF; calls preserve C result bits. */
 #include <float.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella establishes prerequisite system types.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <errhandlingapi.h>
 #include <stringapiset.h>
+#include <winnls.h>
 #include "ricemath_fluidparticles.h"
 #include "xll_abi.h"
 
@@ -98,7 +99,7 @@ static void check_udf(HMODULE module, const row *entry) {
   check_error(call(1000001), xlerrValue);
 }
 int main(int argc, char **argv) {
-  WCHAR path[1024] = {0};
+  wchar_t path[1024] = {0};
   if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
   HMODULE module = LoadLibraryW(path);
   if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }

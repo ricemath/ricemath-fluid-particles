@@ -1,6 +1,5 @@
 #include <stdint.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): Windows umbrella establishes prerequisite system types.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_fluidparticles.h"
@@ -9,6 +8,9 @@
 typedef int (WINAPI *excel_callback)(int, int, XLOPER12 **, XLOPER12 *);
 static excel_callback callback;
 static _Thread_local XLOPER12 result;
+static int Excel12v(int function, XLOPER12 *output, int count, XLOPER12 **arguments) {
+  return callback(function, count, arguments, output);
+}
 typedef struct { XLOPER12 operand; XCHAR text[256]; } excel_string;
 static void make_string(excel_string *destination, const char *source) {
   size_t length = strlen(source);
@@ -57,7 +59,7 @@ static int register_udf(XLOPER12 *module, const registration *entry) {
   }
   arguments[5] = &macro_type;
   XLOPER12 registered = {0};
-  return callback(xlfRegister, 11, arguments, &registered) == xlretSuccess && registered.xltype == xltypeNum;
+  return Excel12v(xlfRegister, &registered, 11, arguments) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
@@ -66,13 +68,13 @@ int WINAPI xlAutoOpen(void) {
   if (address == NULL) { return 0; }
   memcpy((void *)&callback, (const void *)&address, sizeof callback);
   XLOPER12 module = {0};
-  if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
+  if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
   int success = 1;
   for (size_t index = 0; index < sizeof registrations / sizeof registrations[0]; ++index) {
     if (!register_udf(&module, &registrations[index])) { success = 0; break; }
   }
   XLOPER12 *arguments[] = {&module};
-  if (callback(xlFree, 1, arguments, NULL) != xlretSuccess) { success = 0; }
+  if (Excel12v(xlFree, NULL, 1, arguments) != xlretSuccess) { success = 0; }
   return success;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
