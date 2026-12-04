@@ -15,7 +15,14 @@ function run(directory: string, ...args: string[]): ReturnType<typeof spawnSync>
 function sandbox(): string {
   const directory = mkdtempSync(join(tmpdir(), "excel-addin-"));
   for (const folder of ["src", "tools", "generated"]) mkdirSync(join(directory, folder));
-  for (const file of ["tools/addin.mjs", "src/functions.ts", "src/register.ts", "src/functions.html", "manifest.xml", "package.json"]) {
+  for (const file of [
+    "tools/addin.mjs",
+    "src/functions.ts",
+    "src/register.ts",
+    "src/functions.html",
+    "manifest.xml",
+    "package.json",
+  ]) {
     copyFileSync(join(root, file), join(directory, file));
   }
   assert.equal(run(directory, "functions-json").status, 0);
@@ -44,7 +51,10 @@ test("Given changed parameter text, when checked, then it names the function and
   assert.equal(run(directory, "functions-json").status, 0);
   writeFileSync(path, source.replace(/@param re[^\n]+/, "@param re"));
   assert.match(String(run(directory, "functions-json").stderr), /stokes_drag_coefficient/);
-  writeFileSync(path, source.replace("Drag coefficient of a sphere in creeping flow using Stokes' law.", ""));
+  writeFileSync(
+    path,
+    source.replace("Drag coefficient of a sphere in creeping flow using Stokes' law.", ""),
+  );
   assert.match(String(run(directory, "functions-json").stderr), /stokes_drag_coefficient/);
 });
 
@@ -53,7 +63,12 @@ test("Given a manifest, when validated, then wrong namespace, missing resources 
   const directory = sandbox();
   const path = join(directory, "manifest.xml");
   const source = readFileSync(path, "utf8");
-  for (const [from, to] of [["FLUIDPARTICLES", "WRONG"], ["functions.html", "missing.html"], ["</OfficeApp>", "</Broken>"], ["0.1.0.0", "0.2.0.0"]]) {
+  for (const [from, to] of [
+    ["FLUIDPARTICLES", "WRONG"],
+    ["functions.html", "missing.html"],
+    ["</OfficeApp>", "</Broken>"],
+    ["0.1.0.0", "0.2.0.0"],
+  ]) {
     writeFileSync(path, source.replace(from, to));
     assert.equal(run(directory, "check-manifest").status, 1);
   }
