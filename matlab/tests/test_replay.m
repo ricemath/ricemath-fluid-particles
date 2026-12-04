@@ -58,7 +58,7 @@ function replay_row(cells)
     if any(strcmp(name, {'terminal_reynolds_number', 'terminal_velocity'}))
         law = args{1};
         shape = args{2};
-        drag = @(re) ricemath.fluidparticles.drag_coefficient(law, shape, re);
+        drag = @(re) replay_drag(law, shape, re);
         args = [{drag}, args(3:end)];
     end
     [result, err] = feval(['ricemath.fluidparticles.' name], args{:});
@@ -79,6 +79,18 @@ function replay_row(cells)
         end
         assert(err.field, field, 'detail field');
         assert(cells{7}, '-');
+    end
+end
+
+function value = replay_drag(law, shape, re)
+    % The two rational callbacks avoid repeated wrapper validation during bisection.
+    if law == 0
+        value = cast(24, class(re)) ./ re;
+    elseif law == 1
+        value = cast(24, class(re)) ./ re + cast(4.5, class(re));
+    else
+        value = ricemath_fluidparticles_mex('drag_coefficient', isa(re, 'single'), ...
+                                           double(law), double(shape), double(re));
     end
 end
 
