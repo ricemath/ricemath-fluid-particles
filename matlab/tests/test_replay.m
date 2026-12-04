@@ -39,12 +39,26 @@ function test_replay()
     end
     assert(sum(counts), expected, 'END count');
     assert(isempty(differences), 'fixture replay differences');
+    check_coverage(seen);
+end
+
+function check_coverage(seen)
+    % Pin the bindings without producer rows so any coverage change requires review.
+    missing = {'almedeij_drag_coefficient', 'ceylan_drag_coefficient', ...
+               'di_felice_wall_factor', 'dimensionless_diameter', 'dimensionless_velocity', ...
+               'engelund_hansen_drag_coefficient', 'ferguson_church_dimensionless_velocity', ...
+               'francis_wall_factor', 'graf_drag_coefficient', 'haberman_sayre_wall_factor', ...
+               'hadamard_rybczynski_drag_coefficient', 'hadamard_rybczynski_factor', ...
+               'hadamard_rybczynski_terminal_velocity', 'holzer_sommerfeld_drag_coefficient', ...
+               'mikhailov_freire_drag_coefficient', 'munroe_wall_factor', 'stokes_number', ...
+               'tran_cong_drag_coefficient', 'wen_yu_voidage_inertial', 'wen_yu_voidage_viscous'};
     names = ricemath_fluidparticles_mex('functions');
-    for k = 1:numel(names)
-        for precision = {'f64', 'f32'}
-            assert(any(strcmp(seen, [precision{1} ':' names{k}])), ...
-                   ['no fixture for ' precision{1} ' ' names{k}]);
-        end
+    for precision = {'f64', 'f32'}
+        prefix = [precision{1} ':'];
+        covered = strrep(seen(strncmp(seen, prefix, numel(prefix))), prefix, '');
+        assert(isempty(setdiff(covered, names)), 'unbound producer function');
+        assert(sort(setdiff(names(:)', covered)), sort(missing), ...
+               ['bindings without producer rows changed for ' precision{1}]);
     end
 end
 
