@@ -1,22 +1,22 @@
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { test } from 'node:test';
-import type { TestContext } from 'node:test';
-import { FluidParticlesError, load, STATUS } from '../../wasm/js/fluid-particles.js';
-import { call, engine, setEngine, setErrorFactory } from '../src/engine.ts';
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { FluidParticlesError, load, STATUS } from "../../wasm/js/fluid-particles.js";
+import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import {
   stokes_drag_coefficient,
   oseen_drag_coefficient,
   schiller_naumann_drag_coefficient,
   clift_gauvin_drag_coefficient,
-} from '../src/functions.ts';
+} from "../src/functions.ts";
 
-await test('engine rejects access before initialization', (_t: TestContext): void => {
+await test("engine rejects access before initialization", (_t: TestContext): void => {
   assert.throws(() => engine(), /engine.*initialized/i);
 });
 
 const wasmPath = process.env.RICEMATH_FLUID_PARTICLES_WASM;
-assert.ok(wasmPath, 'RICEMATH_FLUID_PARTICLES_WASM must name the wasm module');
+assert.ok(wasmPath, "RICEMATH_FLUID_PARTICLES_WASM must name the wasm module");
 const wrapper = await load(await readFile(wasmPath));
 setEngine(wrapper);
 
@@ -42,23 +42,43 @@ for (const [excel, reference, upper] of cases) {
   });
 }
 
-await test('call maps wrapper kinds and preserves other exceptions', (_t: TestContext): void => {
-  for (const kind of Object.values(STATUS).filter((value: number): boolean => value !== STATUS.OK)) {
-    const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? '#NUM!' : '#VALUE!';
-    const failure = new FluidParticlesError(kind, 'failure', 're', 'detail');
-    assert.throws(() => call((): never => { throw failure; }), new RegExp(`${code}.*re.*detail`));
+await test("call maps wrapper kinds and preserves other exceptions", (_t: TestContext): void => {
+  for (const kind of Object.values(STATUS).filter(
+    (value: number): boolean => value !== STATUS.OK,
+  )) {
+    const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
+    const failure = new FluidParticlesError(kind, "failure", "re", "detail");
+    assert.throws(
+      () =>
+        call((): never => {
+          throw failure;
+        }),
+      new RegExp(`${code}.*re.*detail`),
+    );
   }
-  const failure = new Error('unrelated');
-  assert.throws(() => call((): never => { throw failure; }), (error: unknown): boolean => error === failure);
-  assert.equal(call((): number => 42), 42);
+  const failure = new Error("unrelated");
+  assert.throws(
+    () =>
+      call((): never => {
+        throw failure;
+      }),
+    (error: unknown): boolean => error === failure,
+  );
+  assert.equal(
+    call((): number => 42),
+    42,
+  );
 });
 
-await test('error factory receives Excel code and input detail', (_t: TestContext): void => {
-  const marker = new Error('custom factory');
+await test("error factory receives Excel code and input detail", (_t: TestContext): void => {
+  const marker = new Error("custom factory");
   setErrorFactory((code, message): Error => {
-    assert.equal(code, '#NUM!');
+    assert.equal(code, "#NUM!");
     assert.match(message, /re/);
     return marker;
   });
-  assert.throws(() => stokes_drag_coefficient(0), (error: unknown): boolean => error === marker);
+  assert.throws(
+    () => stokes_drag_coefficient(0),
+    (error: unknown): boolean => error === marker,
+  );
 });
