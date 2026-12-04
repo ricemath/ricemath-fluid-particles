@@ -42,6 +42,39 @@ static type nan_drag##suffix(type re, void *ctx) { (void)re; (void)ctx; return (
 }
 CALLBACKS(double, , DOUBLE) CONTRACT(double, , DOUBLE)
 CALLBACKS(float, _f32, SINGLE) CONTRACT(float, _f32, SINGLE)
+/* Given generated tests/data/drag_more_{curve,simple} and bed_voidage rows,
+ * when called through C, then each export returns an exact value and error code. */
+#define NEW_SCALAR(type, suffix, literal, name, input, expected) \
+static void test_##name##suffix(void) { \
+    type out = literal(-17.0); \
+    check(#name " exact" #suffix, rm_fluidparticles_##name##suffix(literal(input), &out, NULL) == 0 && out == literal(expected)); \
+    out = literal(-17.0); \
+    check(#name " error" #suffix, rm_fluidparticles_##name##suffix(literal(0.0), &out, NULL) == 257 && out == literal(-17.0)); \
+}
+NEW_SCALAR(double, , DOUBLE, almedeij_drag_coefficient, 1.0, 24.56711597419962)
+NEW_SCALAR(double, , DOUBLE, ceylan_drag_coefficient, 1.0, 26.452458467515473)
+NEW_SCALAR(double, , DOUBLE, engelund_hansen_drag_coefficient, 1.0, 25.5)
+NEW_SCALAR(double, , DOUBLE, graf_drag_coefficient, 1.0, 27.9)
+NEW_SCALAR(double, , DOUBLE, mikhailov_freire_drag_coefficient, 1.0, 27.34969383391652)
+NEW_SCALAR(double, , DOUBLE, wen_yu_voidage_inertial, 0.7, 0.467232872835526)
+NEW_SCALAR(double, , DOUBLE, wen_yu_voidage_viscous, 0.99, 0.3848323272690063)
+NEW_SCALAR(float, _f32, SINGLE, almedeij_drag_coefficient, 1.0, 24.567115783691406)
+NEW_SCALAR(float, _f32, SINGLE, ceylan_drag_coefficient, 1.0, 26.45245933532715)
+NEW_SCALAR(float, _f32, SINGLE, engelund_hansen_drag_coefficient, 1.0, 25.5)
+NEW_SCALAR(float, _f32, SINGLE, graf_drag_coefficient, 1.0, 27.899999618530273)
+NEW_SCALAR(float, _f32, SINGLE, mikhailov_freire_drag_coefficient, 0.10000000149011612, 245.84768676757812)
+NEW_SCALAR(float, _f32, SINGLE, wen_yu_voidage_inertial, 1.0, 0.4148579239845276)
+NEW_SCALAR(float, _f32, SINGLE, wen_yu_voidage_viscous, 0.9900000095367432, 0.38483232259750366)
+#define TEST_BOTH(name) { test_##name(); test_##name##_f32(); }
+static void new_scalars(void) {
+    TEST_BOTH(almedeij_drag_coefficient)
+    TEST_BOTH(ceylan_drag_coefficient)
+    TEST_BOTH(engelund_hansen_drag_coefficient)
+    TEST_BOTH(graf_drag_coefficient)
+    TEST_BOTH(mikhailov_freire_drag_coefficient)
+    TEST_BOTH(wen_yu_voidage_inertial)
+    TEST_BOTH(wen_yu_voidage_viscous)
+}
 static void valid_scalars(void) {
     BOTH(particle_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f));
     BOTH(packed_bed_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001, 0.4), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f, 0.4000000059604645f));
@@ -116,7 +149,7 @@ static void error_details(void) {
 int main(void) {
     static const char *const names[] = {"ok", "invalid_input", "out_of_range", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     valid_scalars(); contract(); contract_f32();
-    error_details();
+    error_details(); new_scalars();
     check("error kind", rm_fluidparticles_error_kind(258) == 2);
     check("range name", strcmp(rm_fluidparticles_error_kind_name(258), "out_of_range") == 0);
     for (int32_t i = 0; i < 8; ++i) { check(names[i], strcmp(rm_fluidparticles_error_kind_name(i), names[i]) == 0); }
