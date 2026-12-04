@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
@@ -29,7 +36,7 @@ function sandbox(): string {
   return directory;
 }
 
-await test("Given the JSDoc, when checked, then metadata contains exactly 60 registered ids", (): void => {
+await test("Given the JSDoc, when checked, then metadata and registration match every custom function", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(readFileSync(join(root, "generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
@@ -37,7 +44,9 @@ await test("Given the JSDoc, when checked, then metadata contains exactly 60 reg
   const registration = readFileSync(join(root, "src/register.ts"), "utf8");
   const ids = [...registration.matchAll(/^\s+([A-Z][A-Z_0-9]*): functions\./gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
-  assert.equal(metadata.functions.length, 60);
+  const source = readFileSync(join(root, "src/functions.ts"), "utf8");
+  const declared = [...source.matchAll(/@customfunction\s+(\w+)/g)].map((m) => m[1]);
+  assert.deepEqual(metadata.functions.map((fn) => fn.id).sort(), declared.sort());
 });
 
 await test("Given changed parameter text, when checked, then it names the function and differing line", (): void => {
@@ -89,4 +98,10 @@ await test("Given tsc, when built, then the page, metadata, manifest and relativ
   ]) {
     assert.ok(readFileSync(join(out, file)).length, file);
   }
+  if (existsSync("target/wasm/ricemath_fluid_particles_wasm.wasm"))
+    assert.deepEqual(
+      readFileSync(join(out, "excel/src/ricemath_fluid_particles_wasm.wasm")),
+      readFileSync("target/wasm/ricemath_fluid_particles_wasm.wasm"),
+    );
+  else assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
 });
