@@ -11,7 +11,6 @@ function varargout = kozeny_carman_pressure_gradient(diameter, voidage, velocity
 %     mu: Pa s
 %   Outputs:
 %     out: Pa/m; single when an input is single.
-%     err: [] on success; C status and detail on failure (out is []).
 %   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %

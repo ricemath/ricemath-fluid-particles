@@ -8,7 +8,6 @@ function varargout = ferguson_church_dimensionless_velocity(d_star, c1, c2)
 %     c2: 1
 %   Outputs:
 %     out: 1; single when an input is single.
-%     err: [] on success; C status and detail on failure (out is []).
 %   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
