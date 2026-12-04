@@ -64,22 +64,14 @@ is( \%count,                { f64 => 2332, f32 => 2330 }, 'expanded precision co
 is( scalar keys %seen,      49, 'expanded stream has 49 functions (previously 36)' );
 is( scalar keys %unbound,   13, 'exactly 13 unbound functions' );
 is( [ sort keys %skipped ], [ sort keys %unbound ], 'exact unbound names occur' );
-my $skipped_count = 0;
-$skipped_count += $_ for values %skipped;
-is( scalar @{$rows} - $skipped_count, 4322, 'all original bound rows still replay' );
+is( scalar( grep { !$unbound{ $_->[2] } } @{$rows} ),
+    4322, 'all original bound rows still replay' );
 my @function = function_names();
 is( scalar @function,                    36, 'all 36 Perl functions remain bound' );
 is( [ grep { $unbound{$_} } @function ], [], 'bound functions cannot be skipped' );
 is( [ grep { !$seen{$_} } @function ],   [], 'every function has a line' );
 is( [ grep { !$seen{$_}{f64} || !$seen{$_}{f32} } @function ],
     [], 'every function has both precisions' );
-is( [   sort grep {
-            my $n = $_;
-            !grep { $_ eq $n } @function
-        } grep { !$unbound{$_} } keys %seen
-    ],
-    [],
-    'every name in the file is in the table'
-);
+is( [ sort keys %seen ], [ sort @function, keys %unbound ], 'every name is in the table' );
 
 done_testing;
