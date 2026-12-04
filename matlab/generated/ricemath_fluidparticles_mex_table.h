@@ -26,6 +26,32 @@ static int32_t rm_call_archimedes_number(const double *a, int single, double *ou
   return rm_fluidparticles_archimedes_number(a[0], a[1], a[2], a[3], a[4], out, d);
 }
 
+static int32_t rm_call_babu_minimum_fluidization_reynolds(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_babu_minimum_fluidization_reynolds_f32((float)a[0], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_babu_minimum_fluidization_reynolds(a[0], out, d);
+}
+
+static int32_t rm_call_bed_height_at_voidage(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_bed_height_at_voidage_f32((float)a[0], (float)a[1], (float)a[2], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_bed_height_at_voidage(a[0], a[1], a[2], out, d);
+}
+
 static int32_t rm_call_ceylan_drag_coefficient(const double *a, int single, double *out,
                             rm_callback *cb, rm_fluidparticles_error_detail *d)
 {
@@ -206,6 +232,19 @@ static int32_t rm_call_ferguson_church_dimensionless_velocity(const double *a, i
     return s;
   }
   return rm_fluidparticles_ferguson_church_dimensionless_velocity(a[0], a[1], a[2], out, d);
+}
+
+static int32_t rm_call_fluidized_bed_pressure_drop(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_fluidized_bed_pressure_drop_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_fluidized_bed_pressure_drop(a[0], a[1], a[2], a[3], a[4], out, d);
 }
 
 static int32_t rm_call_francis_wall_factor(const double *a, int single, double *out,
@@ -494,6 +533,19 @@ static int32_t rm_call_particle_reynolds_number(const double *a, int single, dou
   return rm_fluidparticles_particle_reynolds_number(a[0], a[1], a[2], a[3], out, d);
 }
 
+static int32_t rm_call_richardson_minimum_fluidization_reynolds(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32((float)a[0], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_richardson_minimum_fluidization_reynolds(a[0], out, d);
+}
+
 static int32_t rm_call_richardson_zaki_exponent(const double *a, int single, double *out,
                             rm_callback *cb, rm_fluidparticles_error_detail *d)
 {
@@ -531,6 +583,19 @@ static int32_t rm_call_rowe_exponent(const double *a, int single, double *out,
     return s;
   }
   return rm_fluidparticles_rowe_exponent(a[0], out, d);
+}
+
+static int32_t rm_call_saxena_vogel_minimum_fluidization_reynolds(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32((float)a[0], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds(a[0], out, d);
 }
 
 static int32_t rm_call_schiller_naumann_drag_coefficient(const double *a, int single, double *out,
@@ -674,6 +739,19 @@ static int32_t rm_call_terminal_velocity(const double *a, int single, double *ou
   return rm_fluidparticles_terminal_velocity(rm_drag_f64, cb, a[0], a[1], a[2], a[3], a[4], a[5], out, d);
 }
 
+static int32_t rm_call_thonglimp_minimum_fluidization_reynolds(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32((float)a[0], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_thonglimp_minimum_fluidization_reynolds(a[0], out, d);
+}
+
 static int32_t rm_call_tran_cong_drag_coefficient(const double *a, int single, double *out,
                             rm_callback *cb, rm_fluidparticles_error_detail *d)
 {
@@ -729,6 +807,8 @@ static int32_t rm_call_wen_yu_voidage_viscous(const double *a, int single, doubl
 static const rm_entry rm_table[] = {
   {"almedeij_drag_coefficient", 1U, 0, rm_call_almedeij_drag_coefficient},
   {"archimedes_number", 5U, 0, rm_call_archimedes_number},
+  {"babu_minimum_fluidization_reynolds", 1U, 0, rm_call_babu_minimum_fluidization_reynolds},
+  {"bed_height_at_voidage", 3U, 0, rm_call_bed_height_at_voidage},
   {"ceylan_drag_coefficient", 1U, 0, rm_call_ceylan_drag_coefficient},
   {"cheng_drag_coefficient", 1U, 0, rm_call_cheng_drag_coefficient},
   {"chitester_minimum_fluidization_reynolds", 1U, 0, rm_call_chitester_minimum_fluidization_reynolds},
@@ -743,6 +823,7 @@ static const rm_entry rm_table[] = {
   {"ergun_superficial_velocity", 5U, 0, rm_call_ergun_superficial_velocity},
   {"expanded_bed_voidage", 3U, 0, rm_call_expanded_bed_voidage},
   {"ferguson_church_dimensionless_velocity", 3U, 0, rm_call_ferguson_church_dimensionless_velocity},
+  {"fluidized_bed_pressure_drop", 5U, 0, rm_call_fluidized_bed_pressure_drop},
   {"francis_wall_factor", 1U, 0, rm_call_francis_wall_factor},
   {"ganser_drag_coefficient", 2U, 0, rm_call_ganser_drag_coefficient},
   {"garside_al_dibouni_exponent", 1U, 0, rm_call_garside_al_dibouni_exponent},
@@ -765,9 +846,11 @@ static const rm_entry rm_table[] = {
   {"oseen_drag_coefficient", 1U, 0, rm_call_oseen_drag_coefficient},
   {"packed_bed_reynolds_number", 5U, 0, rm_call_packed_bed_reynolds_number},
   {"particle_reynolds_number", 4U, 0, rm_call_particle_reynolds_number},
+  {"richardson_minimum_fluidization_reynolds", 1U, 0, rm_call_richardson_minimum_fluidization_reynolds},
   {"richardson_zaki_exponent", 2U, 0, rm_call_richardson_zaki_exponent},
   {"rouse_drag_coefficient", 1U, 0, rm_call_rouse_drag_coefficient},
   {"rowe_exponent", 1U, 0, rm_call_rowe_exponent},
+  {"saxena_vogel_minimum_fluidization_reynolds", 1U, 0, rm_call_saxena_vogel_minimum_fluidization_reynolds},
   {"schiller_naumann_drag_coefficient", 1U, 0, rm_call_schiller_naumann_drag_coefficient},
   {"settling_velocity", 7U, 0, rm_call_settling_velocity},
   {"stokes_drag_coefficient", 1U, 0, rm_call_stokes_drag_coefficient},
@@ -779,6 +862,7 @@ static const rm_entry rm_table[] = {
   {"swamee_ojha_drag_coefficient", 1U, 0, rm_call_swamee_ojha_drag_coefficient},
   {"terminal_reynolds_number", 2U, 1, rm_call_terminal_reynolds_number},
   {"terminal_velocity", 6U, 1, rm_call_terminal_velocity},
+  {"thonglimp_minimum_fluidization_reynolds", 1U, 0, rm_call_thonglimp_minimum_fluidization_reynolds},
   {"tran_cong_drag_coefficient", 3U, 0, rm_call_tran_cong_drag_coefficient},
   {"wen_yu_minimum_fluidization_reynolds", 1U, 0, rm_call_wen_yu_minimum_fluidization_reynolds},
   {"wen_yu_voidage_inertial", 1U, 0, rm_call_wen_yu_voidage_inertial},
