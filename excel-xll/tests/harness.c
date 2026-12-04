@@ -12,6 +12,8 @@
 #include "ricemath_fluidparticles.h"
 #include "xll_abi.h"
 
+#include "replay.c"
+
 static unsigned failures;
 static unsigned registrations;
 static unsigned frees;
@@ -99,6 +101,7 @@ static void check_udf(HMODULE module, const row *entry) {
   check_error(call(1000001), xlerrValue);
 }
 int main(int argc, char **argv) {
+  failures += coverage();
   XCHAR path[1024] = {0};
   if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
   HMODULE module = LoadLibraryW(path);
@@ -128,6 +131,7 @@ int main(int argc, char **argv) {
     check(info(NULL)->xltype == xltypeErr);
   }
   for (size_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check_udf(module, &rows[index]); }
+  failures += replay(module, argc > 2 ? argv[2] : NULL);
   if (close_addin != NULL) { check(close_addin() == 1); }
   check(FreeLibrary(module) != 0);
   (void)printf("XLL: %u UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
