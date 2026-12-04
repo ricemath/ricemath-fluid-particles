@@ -4,3 +4,5 @@ Write error tests first, run focused Octave checks, then run the declared projec
 Preserve generated provenance and report replay counts and elapsed Octave time.
 
 Progress: existing error tests expose missing two-output wrappers; checking fixture coverage against the generated C catalog before implementation.
+
+Implemented generated two-output wrappers, C detail copying, and full R/END replay validation. Existing tests first failed on too many outputs; focused checks and lint are next.

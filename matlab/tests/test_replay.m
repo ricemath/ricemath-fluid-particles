@@ -1,0 +1,111 @@
+function test_replay()
+    % TEST_REPLAY Replay native result rows through the public wrappers.
+    %   Copyright (c) 2026 Kevin J. Rice
+    path = getenv('RICEMATH_FLUID_PARTICLES_RESULTS');
+    if isempty(path)
+        error('test:results', 'RICEMATH_FLUID_PARTICLES_RESULTS is not set');
+    end
+    lines = strsplit(strtrim(fileread(path)), '\n');
+    counts = [0, 0];
+    seen = {};
+    differences = {};
+    expected = [];
+    for k = 1:numel(lines)
+        line = lines{k};
+        if strncmp(line, 'END ', 4)
+            assert(isempty(expected), 'duplicate END');
+            expected = str2double(line(5:end));
+            continue
+        end
+        assert(isempty(expected), 'row after END');
+        cells = strsplit(line, '\t');
+        assert(numel(cells), 8, 'R column count');
+        assert(cells{1}, 'R');
+        precision = find(strcmp(cells{2}, {'f64', 'f32'}));
+        assert(numel(precision), 1, 'unknown precision');
+        counts(precision) = counts(precision) + 1;
+        seen{end + 1} = [cells{2} ':' cells{3}];
+        try
+            replay_row(cells);
+        catch err
+            differences{end + 1} = sprintf('line %d %s %s: %s', ...
+                                          k, cells{3}, cells{4}, err.message);
+        end
+    end
+    fprintf('MATLAB replay: %d rows (f64 %d, f32 %d), %d differences\n', ...
+            sum(counts), counts(1), counts(2), numel(differences));
+    for k = 1:min(10, numel(differences))
+        fprintf('%s\n', differences{k});
+    end
+    assert(sum(counts), expected, 'END count');
+    assert(isempty(differences), 'fixture replay differences');
+    names = ricemath_fluidparticles_mex('functions');
+    for k = 1:numel(names)
+        for precision = {'f64', 'f32'}
+            assert(any(strcmp(seen, [precision{1} ':' names{k}])), ...
+                   ['no fixture for ' precision{1} ' ' names{k}]);
+        end
+    end
+end
+
+function replay_row(cells)
+    % Decode arguments independently of the implementation under test.
+    args = cellfun(@hex_value, strsplit(cells{5}, ','), 'UniformOutput', false);
+    if strcmp(cells{2}, 'f32')
+        args = cellfun(@single, args, 'UniformOutput', false);
+    end
+    name = cells{3};
+    if any(strcmp(name, {'terminal_reynolds_number', 'terminal_velocity'}))
+        law = args{1};
+        shape = args{2};
+        drag = @(re) ricemath.fluidparticles.drag_coefficient(law, shape, re);
+        args = [{drag}, args(3:end)];
+    end
+    [result, err] = feval(['ricemath.fluidparticles.' name], args{:});
+    status = str2double(cells{6});
+    if status == 0
+        assert(isempty(err));
+        assert(isscalar(result));
+        assert(isa(result, 'single'), strcmp(cells{2}, 'f32'));
+        assert(num2hex(double(result)), cells{7}, 'result bits');
+        assert(cells{8}, '-');
+    else
+        assert(isempty(result));
+        assert(err.status, status);
+        assert(err.code, status);
+        field = cells{8};
+        if strcmp(field, '-')
+            field = '';
+        end
+        assert(err.field, field, 'detail field');
+        assert(cells{7}, '-');
+    end
+end
+
+function value = hex_value(hex)
+    % Hexadecimal text represents f64 bits, including NaN payloads.
+    assert(numel(hex), 16, 'f64 hex length');
+    assert(all(ismember(hex, '0123456789abcdef')), 'f64 hex digits');
+    value = hex2num(hex);
+end
+
+%!test
+%! % Given native fixture results, when replayed, then every bound function agrees.
+%! test_replay();
+
+%!test
+%! % Given no results variable, when replay starts, then the message names it.
+%! name = 'RICEMATH_FLUID_PARTICLES_RESULTS';
+%! saved = getenv(name);
+%! unwind_protect
+%!     setenv(name, '');
+%!     try
+%!         test_replay();
+%!         error('test:missing', 'expected missing results error');
+%!     catch err
+%!         assert(err.identifier, 'test:results');
+%!         assert(~isempty(strfind(err.message, name)));
+%!     end
+%! unwind_protect_cleanup
+%!     setenv(name, saved);
+%! end_unwind_protect
