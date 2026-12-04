@@ -327,10 +327,8 @@ scalar!("Computes the dimensionless Clift-Gauvin drag coefficient.", rm_fluidpar
 scalar!("Computes the dimensionless Haider-Levenspiel drag coefficient.", rm_fluidparticles_haider_levenspiel_drag_coefficient, rm_fluidparticles_haider_levenspiel_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::haider_levenspiel_drag_coefficient, re);
 #[rustfmt::skip]
 scalar!("Computes the dimensionless Morrison drag coefficient.", rm_fluidparticles_morrison_drag_coefficient, rm_fluidparticles_morrison_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::morrison_drag_coefficient, re);
-
 #[rustfmt::skip]
 scalar!("Computes the Almedeij dimensionless result (1).", rm_fluidparticles_almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::almedeij_drag_coefficient, re);
-
 #[rustfmt::skip]
 scalar!("Computes the Ceylan dimensionless result (1).", rm_fluidparticles_ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient_f32, ricemath_fluid_particles::drag_curve::ceylan_drag_coefficient, re);
 #[rustfmt::skip]
@@ -341,13 +339,10 @@ scalar!("Computes the dimensionless Khan-Richardson drag coefficient.", rm_fluid
 scalar!("Computes the dimensionless Swamee-Ojha drag coefficient.", rm_fluidparticles_swamee_ojha_drag_coefficient, rm_fluidparticles_swamee_ojha_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::swamee_ojha_drag_coefficient, re);
 #[rustfmt::skip]
 scalar!("Computes the dimensionless Rouse drag coefficient.", rm_fluidparticles_rouse_drag_coefficient, rm_fluidparticles_rouse_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::rouse_drag_coefficient, re);
-
 #[rustfmt::skip]
 scalar!("Computes the Engelund hansen dimensionless result (1).", rm_fluidparticles_engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::engelund_hansen_drag_coefficient, re);
-
 #[rustfmt::skip]
 scalar!("Computes the Graf dimensionless result (1).", rm_fluidparticles_graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::graf_drag_coefficient, re);
-
 #[rustfmt::skip]
 scalar!("Computes the Mikhailov freire dimensionless result (1).", rm_fluidparticles_mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient_f32, ricemath_fluid_particles::drag_simple::mikhailov_freire_drag_coefficient, re);
 #[rustfmt::skip]
@@ -363,10 +358,8 @@ scalar!("Computes wen yu minimum fluidization reynolds (1).", rm_fluidparticles_
 scalar!("Computes chitester minimum fluidization reynolds (1).", rm_fluidparticles_chitester_minimum_fluidization_reynolds, rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::chitester_minimum_fluidization_reynolds, ar);
 #[rustfmt::skip]
 scalar!("Computes grace minimum fluidization reynolds (1).", rm_fluidparticles_grace_minimum_fluidization_reynolds, rm_fluidparticles_grace_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::grace_minimum_fluidization_reynolds, ar);
-
 #[rustfmt::skip]
 scalar!("Computes the Wen yu voidage inertial dimensionless result (1).", rm_fluidparticles_wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial_f32, ricemath_fluid_particles::fluidization::wen_yu_voidage_inertial, sphericity);
-
 #[rustfmt::skip]
 scalar!("Computes the Wen yu voidage viscous dimensionless result (1).", rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous, sphericity);
 #[rustfmt::skip]
@@ -508,16 +501,13 @@ mod tests {
             // Given scalar input, when C is called, then bits, details and output preservation match the core.
             #[test]
             fn $test() {
-                let mut out: $ty = -17.0;
-                let mut detail = dirty_detail();
+                let mut out: $ty = -17.0; let mut detail = dirty_detail();
                 let expected = ricemath_fluid_particles::$module::$name::<$ty>($valid).unwrap();
                 // SAFETY: output and detail are separate, aligned, writable storage.
                 assert_eq!(unsafe { $call($valid, &raw mut out, &raw mut detail) }, 0);
-                assert_eq!(out.to_bits(), expected.to_bits());
-                check_detail(&detail, 0, "", "");
+                assert_eq!(out.to_bits(), expected.to_bits()); check_detail(&detail, 0, "", "");
                 for input in [0.0, -1.0, <$ty>::NAN, <$ty>::INFINITY] {
-                    out = -17.0;
-                    detail = dirty_detail();
+                    out = -17.0; detail = dirty_detail();
                     let error = ricemath_fluid_particles::$module::$name::<$ty>(input).unwrap_err();
                     let expected_detail = fault_of(&error, &[$field, "out"]).detail();
                     for pointer in [&raw mut detail, core::ptr::null_mut()] {
@@ -525,8 +515,7 @@ mod tests {
                         assert_eq!(unsafe { $call(input, &raw mut out, pointer) }, 257);
                         assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
                     }
-                    assert_eq!(detail, expected_detail);
-                    check_text(&detail.field, $field);
+                    assert_eq!(detail, expected_detail); check_text(&detail.field, $field);
                 }
                 for input in [$valid, <$ty>::NAN] {
                     // SAFETY: null output is checked; detail is separate writable storage.
