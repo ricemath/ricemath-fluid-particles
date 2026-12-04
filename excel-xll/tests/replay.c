@@ -94,7 +94,22 @@ static const replay_row *lookup(const char *name) {
 /* Independent required exports: deleting a UDF row must fail by name. */
 static unsigned coverage(void) {
   static const char *const required[] = {
-    "particle_reynolds_number", "packed_bed_reynolds_number", "archimedes_number", "stokes_drag_coefficient", "oseen_drag_coefficient", "schiller_naumann_drag_coefficient", "clift_gauvin_drag_coefficient", "haider_levenspiel_drag_coefficient", "morrison_drag_coefficient", "cheng_drag_coefficient", "khan_richardson_drag_coefficient", "swamee_ojha_drag_coefficient", "rouse_drag_coefficient", "haider_levenspiel_shape_drag_coefficient", "ganser_drag_coefficient", "ergun_minimum_fluidization_reynolds", "wen_yu_minimum_fluidization_reynolds", "chitester_minimum_fluidization_reynolds", "grace_minimum_fluidization_reynolds", "richardson_zaki_exponent", "garside_al_dibouni_exponent", "rowe_exponent", "hindered_settling_velocity", "expanded_bed_voidage", "ergun_pressure_gradient", "kta_pressure_gradient", "kozeny_carman_pressure_gradient", "ergun_superficial_velocity", "stokes_relaxation_time", "stokes_transient_velocity", "stokes_transient_distance", "stokes_terminal_velocity", "drag_coefficient", "settling_velocity", "francis_wall_factor", "haberman_sayre_wall_factor", "munroe_wall_factor", "di_felice_wall_factor", "dimensionless_diameter", "dimensionless_velocity", "stokes_number", "ferguson_church_dimensionless_velocity", "hadamard_rybczynski_factor", "hadamard_rybczynski_drag_coefficient", "hadamard_rybczynski_terminal_velocity", "holzer_sommerfeld_drag_coefficient", "tran_cong_drag_coefficient",
+    "particle_reynolds_number", "packed_bed_reynolds_number", "archimedes_number",
+    "stokes_drag_coefficient", "oseen_drag_coefficient", "schiller_naumann_drag_coefficient",
+    "clift_gauvin_drag_coefficient", "haider_levenspiel_drag_coefficient", "morrison_drag_coefficient",
+    "cheng_drag_coefficient", "khan_richardson_drag_coefficient", "swamee_ojha_drag_coefficient",
+    "rouse_drag_coefficient", "haider_levenspiel_shape_drag_coefficient", "ganser_drag_coefficient",
+    "ergun_minimum_fluidization_reynolds", "wen_yu_minimum_fluidization_reynolds", "chitester_minimum_fluidization_reynolds",
+    "grace_minimum_fluidization_reynolds", "richardson_zaki_exponent", "garside_al_dibouni_exponent",
+    "rowe_exponent", "hindered_settling_velocity", "expanded_bed_voidage",
+    "ergun_pressure_gradient", "kta_pressure_gradient", "kozeny_carman_pressure_gradient",
+    "ergun_superficial_velocity", "stokes_relaxation_time", "stokes_transient_velocity",
+    "stokes_transient_distance", "stokes_terminal_velocity", "drag_coefficient",
+    "settling_velocity", "francis_wall_factor", "haberman_sayre_wall_factor",
+    "munroe_wall_factor", "di_felice_wall_factor", "dimensionless_diameter",
+    "dimensionless_velocity", "stokes_number", "ferguson_church_dimensionless_velocity",
+    "hadamard_rybczynski_factor", "hadamard_rybczynski_drag_coefficient", "hadamard_rybczynski_terminal_velocity",
+    "holzer_sommerfeld_drag_coefficient", "tran_cong_drag_coefficient",
   };
   unsigned missing = 0;
   for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
@@ -159,7 +174,7 @@ static unsigned replay(HMODULE module, const char *path) {
     if (strncmp(line, "END ", 4) == 0) {
       char *end = NULL;
       end_count = strtoul(line + 4, &end, 10);
-      if (ended || strspn(end, "\r\n") != strlen(end)) { ++differences; }
+      differences += (unsigned)(ended || strspn(end, "\r\n") != strlen(end));
       ended = 1;
       continue;
     }
