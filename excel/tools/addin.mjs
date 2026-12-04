@@ -86,7 +86,9 @@ function checkManifest() {
     .replace(/^<\?xml[^?]*\?>\s*/, "");
   const stack = [];
   let roots = 0;
-  for (const token of xml.match(/<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = xml.match(/<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== xml) fail("Malformed XML document");
+  for (const token of tokens) {
     if (!token.startsWith("<")) {
       if (
         (!stack.length && token.trim()) ||

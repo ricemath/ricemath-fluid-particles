@@ -63,7 +63,8 @@ export const registrations = {
 
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_fluid_particles_wasm.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Cannot load fluid particles module: ${response.status}`);
+  if (!response.ok)
+    throw new Error(`Cannot load fluid particles module: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   setErrorFactory((code, message): Error => {
     const codes = {
