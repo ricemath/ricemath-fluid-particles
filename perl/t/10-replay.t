@@ -44,14 +44,7 @@ for my $row ( @{$rows} ) {
     }
 }
 note $_ for @difference[ 0 .. ( $#difference < 9 ? $#difference : 9 ) ];
-note 'stream '
-    . scalar( @{$rows} )
-    . " lines, f64 "
-    . ( $count{f64} // 0 )
-    . ', f32 '
-    . ( $count{f32} // 0 )
-    . ', differences '
-    . scalar @difference;
+note 'stream ' . scalar( @{$rows} ) . ', differences ' . scalar @difference;
 is( scalar @difference, 0, 'every bound R line has the same status, bits and detail field' );
 
 # Given the file, when counted, then the R count equals END and every function has a line.
