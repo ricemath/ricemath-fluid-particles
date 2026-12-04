@@ -13,3 +13,4 @@ Full-gate validation continues; MATLAB generation, style, lint, metrics, focused
 The full gate remains in the Rust workspace-test build; no failure has been reported. Waiting for the declared gate rather than changing any protected configuration.
 Workspace tests and the validation report passed. The declared gate has advanced to no_std checks and remaining language chains.
 Still waiting for the full declared gate; implementation and focused tests are complete, with no protected-path changes needed.
+Final: implementation and all 14 focused Octave tests are complete; full gate passed no_std validation, then exited 1 compiling the C smoke test because its temporary assembly file could not be written (No space left on device). Sandbox status checks briefly failed for the same reason. Full GATE GREEN requires a rerun with available disk space.
