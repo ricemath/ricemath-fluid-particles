@@ -10,3 +10,4 @@ Rust reference generation completed. Added array/empty-input, invalid callback o
 All 14 Octave blocks pass and all MATLAB/Python lint checks pass. Expanded mismatch and original-exception checks to both wrappers and both precisions while the full gate advances.
 The expanded 14-block MATLAB suite passes in 17.7 seconds. Diff whitespace checks pass; 263 added lines outside generated output stay below the 400-line limit. The full gate is compiling Rust tests.
 Full-gate validation continues; MATLAB generation, style, lint, metrics, focused native build, and all focused tests are green. No implementation changes remain pending.
+The full gate remains in the Rust workspace-test build; no failure has been reported. Waiting for the declared gate rather than changing any protected configuration.
