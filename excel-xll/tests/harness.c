@@ -11,8 +11,7 @@
 #include <winnls.h>
 #include "xll_abi.h"
 
-#define REPLAY_SOURCE "replay.c"
-#include REPLAY_SOURCE
+#include <../tests/replay.c>
 
 static unsigned failures;
 static unsigned registrations;
