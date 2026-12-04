@@ -14,9 +14,9 @@ static int Excel12v(int function, XLOPER12 *output, int count, XLOPER12 **argume
 }
 typedef struct { XLOPER12 operand; XCHAR text[256]; } excel_string;
 static void make_string(excel_string *destination, const char *source) {
-  size_t length = strlen(source);
+  uint64_t length = strlen(source);
   if (length > 255) { length = 255; }
-  for (size_t index = 0; index < length; ++index) {
+  for (uint64_t index = 0; index < length; ++index) {
     destination->text[index + 1] = (XCHAR)(unsigned char)source[index];
   }
   destination->text[0] = (XCHAR)length;
@@ -144,9 +144,9 @@ static int register_udf(XLOPER12 *module, const registration *entry) {
   excel_string strings[9] = {0};
   XLOPER12 macro_type = {.val.num = 1, .xltype = xltypeNum};
   XLOPER12 *arguments[11] = {module};
-  for (size_t index = 0; index < 9; ++index) {
+  for (uint64_t index = 0; index < 9; ++index) {
     make_string(&strings[index], texts[index]);
-    const size_t position = index < 4 ? index + 1 : index + 2;
+    const uint64_t position = index < 4 ? index + 1 : index + 2;
     arguments[position] = &strings[index].operand;
   }
   arguments[5] = &macro_type;
@@ -162,7 +162,7 @@ int WINAPI xlAutoOpen(void) {
   XLOPER12 module = {0};
   if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
   int success = 1;
-  for (size_t index = 0; index < sizeof registrations / sizeof registrations[0]; ++index) {
+  for (uint64_t index = 0; index < sizeof registrations / sizeof registrations[0]; ++index) {
     if (!register_udf(&module, &registrations[index])) { success = 0; break; }
   }
   XLOPER12 *arguments[] = {&module};

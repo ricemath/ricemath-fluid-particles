@@ -1,52 +1,53 @@
 /* Given native R records, replay registered f64 UDFs with exact result bits. */
 #include <stdlib.h>
+#include "ricemath_fluidparticles.h"
 
 #define ARGS_UNARY a[0]
 static const XLOPER12 *call_UNARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double) = NULL;
-  memcpy(&call, &address, sizeof call);
+  memcpy((void *)&call, (const void *)&address, sizeof call);
   return call(a[0]);
 }
 #define ARGS_BINARY a[0], a[1]
 static const XLOPER12 *call_BINARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double) = NULL;
-  memcpy(&call, &address, sizeof call);
+  memcpy((void *)&call, (const void *)&address, sizeof call);
   return call(a[0], a[1]);
 }
 #define ARGS_TERNARY a[0], a[1], a[2]
 static const XLOPER12 *call_TERNARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double) = NULL;
-  memcpy(&call, &address, sizeof call);
+  memcpy((void *)&call, (const void *)&address, sizeof call);
   return call(a[0], a[1], a[2]);
 }
 #define ARGS_QUATERNARY a[0], a[1], a[2], a[3]
 static const XLOPER12 *call_QUATERNARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double) = NULL;
-  memcpy(&call, &address, sizeof call);
+  memcpy((void *)&call, (const void *)&address, sizeof call);
   return call(a[0], a[1], a[2], a[3]);
 }
 #define ARGS_QUINARY a[0], a[1], a[2], a[3], a[4]
 static const XLOPER12 *call_QUINARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double, double) = NULL;
-  memcpy(&call, &address, sizeof call);
+  memcpy((void *)&call, (const void *)&address, sizeof call);
   return call(a[0], a[1], a[2], a[3], a[4]);
 }
 #define ARGS_SENARY a[0], a[1], a[2], a[3], a[4], a[5]
 static const XLOPER12 *call_SENARY(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double, double, double) = NULL;
-  memcpy(&call, &address, sizeof call);
+  memcpy((void *)&call, (const void *)&address, sizeof call);
   return call(a[0], a[1], a[2], a[3], a[4], a[5]);
 }
 #define ARGS_LAW3 (int32_t)a[0], a[1], a[2]
 static const XLOPER12 *call_LAW3(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double) = NULL;
-  memcpy(&call, &address, sizeof call);
+  memcpy((void *)&call, (const void *)&address, sizeof call);
   return call(a[0], a[1], a[2]);
 }
 #define ARGS_LAW7 (int32_t)a[0], a[1], a[2], a[3], a[4], a[5], a[6]
 static const XLOPER12 *call_LAW7(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double, double, double, double) = NULL;
-  memcpy(&call, &address, sizeof call);
+  memcpy((void *)&call, (const void *)&address, sizeof call);
   return call(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
 }
 #define UDF(name, id, shape, help) \
@@ -85,7 +86,7 @@ static int same_result(const XLOPER12 *actual, int32_t status, uint64_t bits) {
   return actual->xltype == xltypeErr && actual->val.err == error;
 }
 static const replay_row *lookup(const char *name) {
-  for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
+  for (uint64_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
     if (strcmp(name, replay_rows[i].name) == 0) { return &replay_rows[i]; }
   }
   return NULL;
@@ -96,7 +97,7 @@ static unsigned coverage(void) {
     "particle_reynolds_number", "packed_bed_reynolds_number", "archimedes_number", "stokes_drag_coefficient", "oseen_drag_coefficient", "schiller_naumann_drag_coefficient", "clift_gauvin_drag_coefficient", "haider_levenspiel_drag_coefficient", "morrison_drag_coefficient", "cheng_drag_coefficient", "khan_richardson_drag_coefficient", "swamee_ojha_drag_coefficient", "rouse_drag_coefficient", "haider_levenspiel_shape_drag_coefficient", "ganser_drag_coefficient", "ergun_minimum_fluidization_reynolds", "wen_yu_minimum_fluidization_reynolds", "chitester_minimum_fluidization_reynolds", "grace_minimum_fluidization_reynolds", "richardson_zaki_exponent", "garside_al_dibouni_exponent", "rowe_exponent", "hindered_settling_velocity", "expanded_bed_voidage", "ergun_pressure_gradient", "kta_pressure_gradient", "kozeny_carman_pressure_gradient", "ergun_superficial_velocity", "stokes_relaxation_time", "stokes_transient_velocity", "stokes_transient_distance", "stokes_terminal_velocity", "drag_coefficient", "settling_velocity", "francis_wall_factor", "haberman_sayre_wall_factor", "munroe_wall_factor", "di_felice_wall_factor", "dimensionless_diameter", "dimensionless_velocity", "stokes_number", "ferguson_church_dimensionless_velocity", "hadamard_rybczynski_factor", "hadamard_rybczynski_drag_coefficient", "hadamard_rybczynski_terminal_velocity", "holzer_sommerfeld_drag_coefficient", "tran_cong_drag_coefficient",
   };
   unsigned missing = 0;
-  for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
+  for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
     if (lookup(required[i]) == NULL) {
       (void)fprintf(stderr, "Missing UDF for rm_fluidparticles_%s\n", required[i]);
       ++missing;
@@ -114,7 +115,7 @@ static int replay_record(HMODULE module, char **cells) {
   const replay_row *entry = lookup(cells[2]);
   if (entry == NULL) { return -1; }
   double args[7] = {0};
-  size_t count = 0;
+  uint64_t count = 0;
   char *context = NULL;
   for (char *v = strtok_s(cells[4], ",", &context); v != NULL; v = strtok_s(NULL, ",", &context)) {
     uint64_t bits = 0;
@@ -134,26 +135,40 @@ static int replay_record(HMODULE module, char **cells) {
   address = GetProcAddress(module, procedure);
   return address != NULL && same_result(entry->call(address, args), (int32_t)status, expected);
 }
+static uint64_t columns(char *line, char **cells) {
+  char *context = NULL;
+  uint64_t count = 0;
+  for (char *v = strtok_s(line, "\t\r\n", &context); v != NULL && count < 9; v = strtok_s(NULL, "\t\r\n", &context)) { cells[count++] = v; }
+  return count;
+}
+static int record_match(HMODULE module, char **cells) {
+  if (strcmp(cells[1], "f32") == 0) { return -2; }
+  return strcmp(cells[1], "f64") == 0 ? replay_record(module, cells) : 0;
+}
 static unsigned replay(HMODULE module, const char *path) {
   FILE *file = path == NULL ? NULL : fopen(path, "r");
   if (file == NULL) { (void)fprintf(stderr, "Missing results file\n"); return 1; }
   char line[2048] = {0};
-  unsigned total = 0, checked = 0, skipped = 0, differences = 0, end_count = 0;
+  unsigned total = 0;
+  unsigned checked = 0;
+  unsigned skipped = 0;
+  unsigned differences = 0;
+  unsigned long end_count = 0;
   int ended = 0;
   while (fgets(line, sizeof line, file) != NULL) {
     if (strncmp(line, "END ", 4) == 0) {
-      if (ended || sscanf(line + 4, "%u", &end_count) != 1) { ++differences; }
+      char *end = NULL;
+      end_count = strtoul(line + 4, &end, 10);
+      if (ended || strspn(end, "\r\n") != strlen(end)) { ++differences; }
       ended = 1;
       continue;
     }
     char *cells[9] = {0};
-    char *context = NULL;
-    size_t count = 0;
-    for (char *v = strtok_s(line, "\t\r\n", &context); v != NULL && count < 9; v = strtok_s(NULL, "\t\r\n", &context)) { cells[count++] = v; }
+    const uint64_t count = columns(line, cells);
     ++total;
     if (ended || count != 8 || strcmp(cells[0], "R") != 0) { ++differences; continue; }
-    if (strcmp(cells[1], "f32") == 0) { continue; }
-    const int match = strcmp(cells[1], "f64") == 0 ? replay_record(module, cells) : 0;
+    const int match = record_match(module, cells);
+    if (match == -2) { continue; }
     if (match < 0) { ++skipped; continue; }
     ++checked;
     if (!match) {
