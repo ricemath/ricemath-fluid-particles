@@ -3,7 +3,8 @@ function [out, err] = ricemath_fluidparticles_call(name, varargin)
     %   out = ricemath_fluidparticles_call(name, a1, ..., an)
     %
     %   Inputs: name is the Rust name; each a is a real numeric or logical array.
-    %   Outputs: out is double; it is single when an input is single (the _f32 export runs).
+    %   Outputs: out is double; single inputs select the _f32 export.
+    %   err is empty on success, or holds status, kind_name, message and C details.
     %   Errors: ricemath:fluidparticles:invalid_argument for a bad argument type, else the
     %   identifier ricemath:fluidparticles:<kind> of the C status.
     %
@@ -16,17 +17,7 @@ function [out, err] = ricemath_fluidparticles_call(name, varargin)
         [drag, check] = ricemath_fluidparticles_guard(varargin{1});
         varargin = varargin(2:end);
     end
-    use_single = false;
-    args = cell(1, numel(varargin));
-    for k = 1:numel(varargin)
-        x = varargin{k};
-        if ~(isnumeric(x) || islogical(x)) || ~isreal(x) || issparse(x)
-            error('ricemath:fluidparticles:invalid_argument', ...
-                  'argument %d must be a real full numeric array', k);
-        end
-        use_single = use_single || isa(x, 'single');
-        args{k} = double(x);
-    end
+    [args, use_single] = prepare_args(varargin);
     if callback
         try
             [out, err] = ricemath_fluidparticles_mex(name, use_single, drag, args{:});
@@ -56,5 +47,20 @@ function message = error_message(err)
         message = sprintf('%s %s: %s', words, err.field, err.reason);
     else
         message = sprintf('%s: %s', words, err.reason);
+    end
+end
+
+function [args, use_single] = prepare_args(inputs)
+    % Select precision and check the arrays before entering the gateway.
+    use_single = false;
+    args = cell(1, numel(inputs));
+    for k = 1:numel(inputs)
+        x = inputs{k};
+        if ~(isnumeric(x) || islogical(x)) || ~isreal(x) || issparse(x)
+            error('ricemath:fluidparticles:invalid_argument', ...
+                  'argument %d must be a real full numeric array', k);
+        end
+        use_single = use_single || isa(x, 'single');
+        args{k} = double(x);
     end
 end

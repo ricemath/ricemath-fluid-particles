@@ -29,7 +29,7 @@ function test_replay()
             replay_row(cells);
         catch err
             differences{end + 1} = sprintf('line %d %s %s: %s', ...
-                                          k, cells{3}, cells{4}, err.message);
+                                           k, cells{3}, cells{4}, err.message);
         end
     end
     fprintf('MATLAB replay: %d rows (f64 %d, f32 %d), %d differences\n', ...
