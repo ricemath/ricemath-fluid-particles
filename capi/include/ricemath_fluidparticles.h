@@ -71,6 +71,12 @@ int32_t rm_fluidparticles_haider_levenspiel_drag_coefficient_f32(float re, float
 /* Computes the dimensionless Morrison drag coefficient. */
 int32_t rm_fluidparticles_morrison_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_morrison_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Almedeij dimensionless result (1). */
+int32_t rm_fluidparticles_almedeij_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_almedeij_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Ceylan dimensionless result (1). */
+int32_t rm_fluidparticles_ceylan_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_ceylan_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
 /* Computes the dimensionless Cheng drag coefficient. */
 int32_t rm_fluidparticles_cheng_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_cheng_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
@@ -83,6 +89,15 @@ int32_t rm_fluidparticles_swamee_ojha_drag_coefficient_f32(float re, float *out,
 /* Computes the dimensionless Rouse drag coefficient. */
 int32_t rm_fluidparticles_rouse_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_rouse_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Engelund hansen dimensionless result (1). */
+int32_t rm_fluidparticles_engelund_hansen_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_engelund_hansen_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Graf dimensionless result (1). */
+int32_t rm_fluidparticles_graf_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_graf_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Mikhailov freire dimensionless result (1). */
+int32_t rm_fluidparticles_mikhailov_freire_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_mikhailov_freire_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
 /* Computes the dimensionless Haider-Levenspiel shape drag coefficient. */
 int32_t rm_fluidparticles_haider_levenspiel_shape_drag_coefficient(double re, double sphericity, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32(float re, float sphericity, float *out, rm_fluidparticles_error_detail *detail);
@@ -101,6 +116,12 @@ int32_t rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32(float ar, 
 /* Computes grace minimum fluidization reynolds (1). */
 int32_t rm_fluidparticles_grace_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_grace_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Wen yu voidage inertial dimensionless result (1). */
+int32_t rm_fluidparticles_wen_yu_voidage_inertial(double sphericity, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_wen_yu_voidage_inertial_f32(float sphericity, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Wen yu voidage viscous dimensionless result (1). */
+int32_t rm_fluidparticles_wen_yu_voidage_viscous(double sphericity, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_wen_yu_voidage_viscous_f32(float sphericity, float *out, rm_fluidparticles_error_detail *detail);
 /* Computes richardson zaki exponent (1). */
 int32_t rm_fluidparticles_richardson_zaki_exponent(double re, double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_richardson_zaki_exponent_f32(float re, float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
