@@ -119,6 +119,19 @@ def copyright_line():
     sys.exit("gen_mex: no copyright line in LICENSE-MIT")
 
 
+def fold(first, items, prefix, cont):
+    """Join items with ', '; start a new line (prefix) before 96 characters."""
+    lines, cur = [], first
+    for i, item in enumerate(items):
+        piece = item + ("," if i < len(items) - 1 else "")
+        if len(cur) + len(piece) + 1 > 96:
+            lines.append(cur.rstrip() + (" ..." if cont else ""))
+            cur = prefix
+        cur += piece + " "
+    lines.append(cur.rstrip())
+    return lines
+
+
 def wrapper(name, params, doc, notice):
     args = ", ".join(n for _, n in params)
     unit = UNIT.search(doc)

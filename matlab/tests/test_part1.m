@@ -39,8 +39,15 @@ end
 %!  root = fullfile(fileparts(which('ricemath_fluidparticles_call')), '..', '..');
 %!endfunction
 
-%! # Given three functions of different modules, when called with the first two fixture
-%! # arguments, then the result bits equal the Rust bits (f64 and f32).
+%!function c = ifelse_single(prec)
+%!  c = 'double';
+%!  if strcmp(prec, 'f32')
+%!    c = 'single';
+%!  end
+%!endfunction
+
+% Given three functions of different modules, when called with the first two fixture
+% arguments, then the result bits equal the Rust bits (f64 and f32).
 %!test
 %! names = {'stokes_drag_coefficient', 'ergun_pressure_gradient', 'richardson_zaki_exponent'};
 %! for i = 1:numel(names)
@@ -59,15 +66,8 @@ end
 %!   end
 %! end
 
-%!function c = ifelse_single(prec)
-%!  c = 'double';
-%!  if strcmp(prec, 'f32')
-%!    c = 'single';
-%!  end
-%!endfunction
-
-%! # Given an array input, when the function is called, then the shape is kept and each
-%! # element equals the scalar call.
+% Given an array input, when the function is called, then the shape is kept and each
+% element equals the scalar call.
 %!test
 %! v = [1 2 3; 4 5 6];
 %! y = ricemath.fluidparticles.particle_reynolds_number(v, 0.5, 1000, 0.25);
@@ -76,10 +76,10 @@ end
 %! z = ricemath.fluidparticles.particle_reynolds_number(v, v, 1000, 0.25);
 %! assert(size(z), [2 3]);
 
-%! # Given arrays of different sizes, when called, then the size error is thrown.
+% Given arrays of different sizes, when called, then the size error is thrown.
 %!error <different size> ricemath.fluidparticles.particle_reynolds_number([1 2], [1 2 3], 1, 1)
 
-%! # Given an invalid input, when called, then the kind identifier is thrown.
+% Given an invalid input, when called, then the kind identifier is thrown.
 %!test
 %! id = '';
 %! try
@@ -89,13 +89,13 @@ end
 %! end
 %! assert(id, 'ricemath:fluidparticles:invalid_input');
 
-%! # Given the C library, when version is called, then it equals the Cargo.toml version.
+% Given the C library, when version is called, then it equals the Cargo.toml version.
 %!test
 %! text = fileread(fullfile(repo_root(), 'Cargo.toml'));
 %! tok = regexp(text, '^version\s*=\s*"([^"]+)"', 'tokens', 'lineanchors', 'once');
 %! assert(ricemath.fluidparticles.version(), tok{1});
 
-%! # Given the bound names of the gateway, when listed, then each has a wrapper file.
+% Given the bound names of the gateway, when listed, then each has a wrapper file.
 %!test
 %! names = ricemath_fluidparticles_mex('functions');
 %! assert(numel(names) > 0);
