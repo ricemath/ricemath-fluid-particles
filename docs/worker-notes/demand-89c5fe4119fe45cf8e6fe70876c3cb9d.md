@@ -9,3 +9,4 @@ The first gate run stopped at staticcheck because its default cache directory is
 The second gate run has passed the Rust and C checks again with a writable cache; downstream checks remain in progress. The only source changes needed in this continuation are MATLAB API documentation and its pinned coverage expectation.
 - 2026-12-04T14:39:40Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-89c5fe4119fe45cf8e6fe70876c3cb9d.md, matlab/tests/test_replay.m.
 Staticcheck now passes with zero issues using the writable cache. Go race tests and benchmarks pass; cross builds and remaining language checks are next.
+Go cross builds completed successfully. Perl syntax, POD, critic, formatting and the first replay/document tests passed; the gate is proceeding to MATLAB/Octave validation.
