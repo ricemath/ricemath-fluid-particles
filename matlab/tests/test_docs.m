@@ -12,7 +12,7 @@ function test_docs(document)
     marker = '<!-- expected output of matlab/examples/example.m -->';
     expected = regexp(document, [marker '\s*```text\n([\s\S]*?)```'], 'tokens', 'once');
     assert(~isempty(expected), 'missing expected output block');
-    actual = evalc('run(script)');
+    actual = evalc('eval(fileread(script))');
     want = strsplit(expected{1}, sprintf('\n'), 'collapsedelimiters', false);
     got = strsplit(actual, sprintf('\n'), 'collapsedelimiters', false);
     assert(numel(want), numel(got), 'example output line count differs');
