@@ -29,7 +29,7 @@ function sandbox(): string {
   return directory;
 }
 
-test("Given the JSDoc, when checked, then metadata contains exactly 60 registered ids", () => {
+await test("Given the JSDoc, when checked, then metadata contains exactly 60 registered ids", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(readFileSync(join(root, "generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
@@ -40,7 +40,7 @@ test("Given the JSDoc, when checked, then metadata contains exactly 60 registere
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
 });
 
-test("Given changed parameter text, when checked, then it names the function and differing line", () => {
+await test("Given changed parameter text, when checked, then it names the function and differing line", (): void => {
   const directory = sandbox();
   const path = join(directory, "src/functions.ts");
   const source = readFileSync(path, "utf8");
@@ -58,7 +58,7 @@ test("Given changed parameter text, when checked, then it names the function and
   assert.match(String(run(directory, "functions-json").stderr), /stokes_drag_coefficient/);
 });
 
-test("Given a manifest, when validated, then wrong namespace, missing resources and malformed XML fail", () => {
+await test("Given a manifest, when validated, then wrong namespace, missing resources and malformed XML fail", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
   const directory = sandbox();
   const path = join(directory, "manifest.xml");
@@ -68,8 +68,17 @@ test("Given a manifest, when validated, then wrong namespace, missing resources 
     ["functions.html", "missing.html"],
     ["</OfficeApp>", "</Broken>"],
     ["0.1.0.0", "0.2.0.0"],
-  ]) {
+  ] as const) {
     writeFileSync(path, source.replace(from, to));
     assert.equal(run(directory, "check-manifest").status, 1);
+  }
+});
+
+await test("Given tsc, when built, then the page, metadata, manifest and relative wrapper are present", (): void => {
+  const out = mkdtempSync(join(tmpdir(), "excel-dist-"));
+  const result = run(root, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const file of ["excel/src/functions.js", "excel/src/engine.js", "excel/src/register.js", "excel/src/functions.html", "excel/generated/functions.json", "wasm/js/fluid-particles.js", "manifest.xml"]) {
+    assert.ok(readFileSync(join(out, file)).length, file);
   }
 });
