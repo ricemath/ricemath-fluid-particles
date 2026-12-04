@@ -42,28 +42,44 @@ static type nan_drag##suffix(type re, void *ctx) { (void)re; (void)ctx; return (
 }
 CALLBACKS(double, , DOUBLE) CONTRACT(double, , DOUBLE)
 CALLBACKS(float, _f32, SINGLE) CONTRACT(float, _f32, SINGLE)
-/* Given new scalar exports, valid calls succeed and invalid calls preserve output. */
-#define NEW_SCALAR(type, suffix, literal, name) { \
+/* Given generated tests/data/drag_more_{curve,simple} and bed_voidage rows,
+ * when called through C, then each export returns an exact value and error code. */
+#define NEW_SCALAR(type, suffix, literal, name, input, expected) \
+static void test_##name##suffix(void) { \
     type out = literal(-17.0); \
-    check(#name " valid" #suffix, rm_fluidparticles_##name##suffix(literal(1.0), &out, NULL) == 0 && isfinite(out)); \
+    check(#name " exact" #suffix, rm_fluidparticles_##name##suffix(literal(input), &out, NULL) == 0 && out == literal(expected)); \
     out = literal(-17.0); \
     check(#name " error" #suffix, rm_fluidparticles_##name##suffix(literal(0.0), &out, NULL) == 257 && out == literal(-17.0)); \
 }
-#define NEW_SCALARS(type, suffix, literal) \
-    NEW_SCALAR(type, suffix, literal, almedeij_drag_coefficient) \
-    NEW_SCALAR(type, suffix, literal, ceylan_drag_coefficient) \
-    NEW_SCALAR(type, suffix, literal, engelund_hansen_drag_coefficient) \
-    NEW_SCALAR(type, suffix, literal, graf_drag_coefficient) \
-    NEW_SCALAR(type, suffix, literal, mikhailov_freire_drag_coefficient) \
-    NEW_SCALAR(type, suffix, literal, wen_yu_voidage_inertial) \
-    NEW_SCALAR(type, suffix, literal, wen_yu_voidage_viscous)
+NEW_SCALAR(double, , DOUBLE, almedeij_drag_coefficient, 1.0, 24.56711597419962)
+NEW_SCALAR(double, , DOUBLE, ceylan_drag_coefficient, 1.0, 26.452458467515473)
+NEW_SCALAR(double, , DOUBLE, engelund_hansen_drag_coefficient, 1.0, 25.5)
+NEW_SCALAR(double, , DOUBLE, graf_drag_coefficient, 1.0, 27.9)
+NEW_SCALAR(double, , DOUBLE, mikhailov_freire_drag_coefficient, 1.0, 27.34969383391652)
+NEW_SCALAR(double, , DOUBLE, wen_yu_voidage_inertial, 0.7, 0.467232872835526)
+NEW_SCALAR(double, , DOUBLE, wen_yu_voidage_viscous, 0.99, 0.3848323272690063)
+NEW_SCALAR(float, _f32, SINGLE, almedeij_drag_coefficient, 1.0, 24.567115783691406)
+NEW_SCALAR(float, _f32, SINGLE, ceylan_drag_coefficient, 1.0, 26.45245933532715)
+NEW_SCALAR(float, _f32, SINGLE, engelund_hansen_drag_coefficient, 1.0, 25.5)
+NEW_SCALAR(float, _f32, SINGLE, graf_drag_coefficient, 1.0, 27.899999618530273)
+NEW_SCALAR(float, _f32, SINGLE, mikhailov_freire_drag_coefficient, 0.10000000149011612, 245.84768676757812)
+NEW_SCALAR(float, _f32, SINGLE, wen_yu_voidage_inertial, 1.0, 0.4148579239845276)
+NEW_SCALAR(float, _f32, SINGLE, wen_yu_voidage_viscous, 0.9900000095367432, 0.38483232259750366)
 static void new_scalars(void) {
-    NEW_SCALARS(double, , DOUBLE)
-    NEW_SCALARS(float, _f32, SINGLE)
-    double out = 0.0;
-    float single = 0.0f;
-    check("Engelund-Hansen exact", rm_fluidparticles_engelund_hansen_drag_coefficient(1.0, &out, NULL) == 0 && out == 24.0 + 1.5);
-    check("Engelund-Hansen exact f32", rm_fluidparticles_engelund_hansen_drag_coefficient_f32(1.0f, &single, NULL) == 0 && single == 24.0f + 1.5f);
+    test_almedeij_drag_coefficient();
+    test_ceylan_drag_coefficient();
+    test_engelund_hansen_drag_coefficient();
+    test_graf_drag_coefficient();
+    test_mikhailov_freire_drag_coefficient();
+    test_wen_yu_voidage_inertial();
+    test_wen_yu_voidage_viscous();
+    test_almedeij_drag_coefficient_f32();
+    test_ceylan_drag_coefficient_f32();
+    test_engelund_hansen_drag_coefficient_f32();
+    test_graf_drag_coefficient_f32();
+    test_mikhailov_freire_drag_coefficient_f32();
+    test_wen_yu_voidage_inertial_f32();
+    test_wen_yu_voidage_viscous_f32();
 }
 static void valid_scalars(void) {
     BOTH(particle_reynolds_number, (-0.5, 0.0001, 1000.0, 0.001), (-0.5f, 9.999999747378752e-05f, 1000.0f, 0.0010000000474974513f));
