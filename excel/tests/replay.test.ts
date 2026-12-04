@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/fluid-particles.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bits, fixtures, number, results } from "./lib/fixtures.ts";
+import { bits, number, results } from "./lib/fixtures.ts";
 // Given native results, when bound Excel functions run, then bits and mapped errors agree.
 await test("every bound fixture row preserves bits or Excel error", async (): Promise<void> => {
   const rows = await results();
@@ -26,24 +26,15 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
     }
     const fn = bound[name];
     assert.ok(fn);
-    const args = encoded.split(",").map((hex): number => {
-      const value = number(hex);
-      assert.ok(value !== undefined);
-      return value;
-    });
+    const args = encoded.split(",").map((hex): number => number(hex) ?? assert.fail("missing argument bits"));
     if (status === "0") assert.equal(bits(fn(...args)), result, id);
     else {
       assert.equal(number(result), undefined, id);
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!";
-      assert.throws(
-        () => fn(...args),
-        (error: unknown): boolean =>
-          error instanceof Error &&
-          error.message.startsWith(`${code}:`) &&
-          (field === "-" || error.message.includes(field)),
-        id,
-      );
+      assert.throws(() => fn(...args), {
+        message: new RegExp(`^${code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:.*${field === "-" ? "" : field}`),
+      }, id);
     }
     seen.add(name);
     replayed++;
@@ -56,16 +47,10 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
   assert.equal(rows.length, 2332, "every native f64 row is present");
   assert.equal(replayed, 798, "every bound f64 row is replayed");
-  const original = await fixtures(new URL("../../tests/fixtures/values.tsv", import.meta.url));
-  assert.equal(original.length - 1, 2162);
   console.log(
     `Excel replay: ${String(replayed)} bound f64 rows; ${String(rows.length - replayed)} unbound`,
     Object.fromEntries(unbound),
   );
-});
-await test("absent result bits are never parsed as hex", (): void => {
-  assert.equal(number("-"), undefined);
-  assert.throws(() => number("not hex"));
 });
 // Given no results path, when the reader runs, then it fails instead of skipping replay.
 await test("missing native results fails replay", async (context): Promise<void> => {
@@ -79,6 +64,8 @@ await test("missing native results fails replay", async (context): Promise<void>
 });
 // Given IEEE-754 edge values, when encoded and decoded, then their identities survive.
 await test("bit conversion preserves signed zero and nonfinite values", (): void => {
+  assert.equal(number("-"), undefined);
+  assert.throws(() => number("not hex"));
   for (const value of [0, -0, Number.MIN_VALUE, Number.MAX_VALUE, Infinity, -Infinity, NaN]) {
     assert.ok(Object.is(number(bits(value)), value));
   }

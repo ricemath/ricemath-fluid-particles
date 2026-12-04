@@ -120,7 +120,7 @@ fn emit<T: Float>(name: &str, variant: &str, error: &str, mut args: Vec<f64>, id
 #[rustfmt::skip]
 fn replay<T: Float>(file: &str, input: &str, precision: &str, expected: usize) -> Result<usize, Failure> {
     let mut lines = input.lines().enumerate().filter(|(_, line)| !line.starts_with('#'));
-    let (_, header) = lines.next().ok_or("missing fixture header")?;
+    let header = if expected > 0 { lines.next().ok_or("missing fixture header")?.1 } else { "" };
     let columns: Vec<_> = header.split('\t').collect();
     let column = |name| columns.iter().position(|s| *s == name).ok_or("missing column");
     let mut count = 0;
@@ -129,31 +129,22 @@ fn replay<T: Float>(file: &str, input: &str, precision: &str, expected: usize) -
         let cells: Vec<_> = text.split('\t').collect();
         let cell = |name| -> Result<&str, Failure> { Ok(*cells.get(column(name)?).ok_or("missing cell")?) };
         let mut args = Vec::new();
-        for label in ["a1", "a2", "a3", "a4", "a5"] {
-            let value = cell(label)?;
-            if value != "-" { args.push(value.parse::<f64>()?); }
-        }
-        failed |= !emit::<T>(cell("function")?, cell("variant")?, cell("error")?, args, &format!("{file}:{}", line + 1), precision)?;
+        let (name, variant, error) = if expected > 0 {
+            for label in ["a1", "a2", "a3", "a4", "a5"] {
+                let value = cell(label)?;
+                if value != "-" { args.push(value.parse::<f64>()?); }
+            }
+            (cell("function")?, cell("variant")?, cell("error")?)
+        } else {
+            let tail = if file.starts_with("bed_voidage") { 2 } else { 4 };
+            args = cells.iter().skip(1).take(cells.len() - 1 - tail).map(|v| v.parse::<f64>()).collect::<Result<Vec<_>, _>>()?;
+            (*cells.first().ok_or("missing function")?, "-", if tail == 2 { "-" } else { *cells.get(cells.len() - 4).ok_or("missing error")? })
+        };
+        failed |= !emit::<T>(name, variant, error, args, &format!("{file}:{}", line + 1), precision)?;
         count += 1;
     }
-    assert_eq!(count, expected, "{precision} fixture row count");
+    if expected > 0 { assert_eq!(count, expected, "{precision} fixture row count"); }
     if failed { return Err(format!("{precision} fixture rows failed").into()); }
-    Ok(count)
-}
-
-#[rustfmt::skip]
-fn supplemental<T: Float>(file: &str, input: &str, precision: &str) -> Result<usize, Failure> {
-    let mut count = 0;
-    for (line, text) in input.lines().enumerate().filter(|(_, s)| !s.is_empty() && !s.starts_with('#')) {
-        let cells: Vec<_> = text.split('\t').collect();
-        let name = *cells.first().ok_or("missing function")?;
-        let bed = file.starts_with("bed_voidage");
-        let tail = if bed { 2 } else { 4 };
-        let args = cells.iter().skip(1).take(cells.len() - 1 - tail).map(|v| v.parse::<f64>()).collect::<Result<Vec<_>, _>>()?;
-        let error = if bed { "-" } else { *cells.get(cells.len() - 4).ok_or("missing error")? };
-        if !emit::<T>(name, "-", error, args, &format!("{file}:{}", line + 1), precision)? { return Err("supplemental fixture mismatch".into()); }
-        count += 1;
-    }
     Ok(count)
 }
 
@@ -163,8 +154,8 @@ fn main() -> Result<(), Failure> {
     let b = replay::<f32>("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), "f32", 2160);
     let mut total = a? + b?;
     macro_rules! pair { ($file:literal) => {
-        total += supplemental::<f64>(concat!($file, ".tsv"), include_str!(concat!("../../tests/data/", $file, ".tsv")), "f64")?;
-        total += supplemental::<f32>(concat!($file, "_f32.tsv"), include_str!(concat!("../../tests/data/", $file, "_f32.tsv")), "f32")?;
+        total += replay::<f64>(concat!($file, ".tsv"), include_str!(concat!("../../tests/data/", $file, ".tsv")), "f64", 0)?;
+        total += replay::<f32>(concat!($file, "_f32.tsv"), include_str!(concat!("../../tests/data/", $file, "_f32.tsv")), "f32", 0)?;
     }; }
     pair!("bed_voidage"); pair!("drag_more_curve"); pair!("drag_more_simple"); pair!("fluidization_more");
     writeln!(io::stdout(), "END {total}")?;
