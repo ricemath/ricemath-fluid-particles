@@ -482,6 +482,56 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
 
+    macro_rules! export_contract {
+        ($test:ident, $ty:ty, $call:ident, $module:ident, $name:ident, $valid:expr, $field:literal) => {
+            // Given scalar input, when C is called, then bits, details and output preservation match the core.
+            #[test]
+            fn $test() {
+                let mut out: $ty = -17.0;
+                let mut detail = dirty_detail();
+                let expected = ricemath_fluid_particles::$module::$name::<$ty>($valid).unwrap();
+                // SAFETY: output and detail are separate, aligned, writable storage.
+                assert_eq!(unsafe { $call($valid, &raw mut out, &raw mut detail) }, 0);
+                assert_eq!(out.to_bits(), expected.to_bits());
+                check_detail(&detail, 0, "", "");
+                for input in [0.0, -1.0, <$ty>::NAN, <$ty>::INFINITY] {
+                    out = -17.0;
+                    detail = dirty_detail();
+                    let error = ricemath_fluid_particles::$module::$name::<$ty>(input).unwrap_err();
+                    let expected_detail = fault_of(&error, &[$field, "out"]).detail();
+                    for pointer in [&raw mut detail, core::ptr::null_mut()] {
+                        // SAFETY: output is writable; detail is separate writable storage or null.
+                        assert_eq!(unsafe { $call(input, &raw mut out, pointer) }, 257);
+                        assert_eq!(out.to_bits(), { let marker: $ty = -17.0; marker.to_bits() });
+                    }
+                    assert_eq!(detail, expected_detail);
+                    check_text(&detail.field, $field);
+                }
+                for input in [$valid, <$ty>::NAN] {
+                    // SAFETY: null output is checked; detail is separate writable storage.
+                    assert_eq!(unsafe { $call(input, core::ptr::null_mut(), &raw mut detail) }, 517);
+                    check_detail(&detail, 517, "out", "the pointer is null");
+                }
+            }
+        };
+    }
+    macro_rules! export_contract_pair {
+        ($name:ident, $c64:ident, $c32:ident, $module:ident, $valid:expr, $field:literal) => {
+            mod $name {
+                use super::*;
+                export_contract!(double, f64, $c64, $module, $name, $valid, $field);
+                export_contract!(single, f32, $c32, $module, $name, $valid, $field);
+            }
+        };
+    }
+    export_contract_pair!(almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient_f32, drag_curve, 1.0, "re");
+    export_contract_pair!(ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient_f32, drag_curve, 1.0, "re");
+    export_contract_pair!(engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient_f32, drag_simple, 1.0, "re");
+    export_contract_pair!(graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient_f32, drag_simple, 1.0, "re");
+    export_contract_pair!(mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient_f32, drag_simple, 1.0, "re");
+    export_contract_pair!(wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial_f32, fluidization, 1.0, "sphericity");
+    export_contract_pair!(wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, fluidization, 1.0, "sphericity");
+
     macro_rules! check_parity {
         ($test:ident, $ty:ty, $call:ident, $module:ident, $name:ident, ($($arg:expr),+)) => {
             #[test]
