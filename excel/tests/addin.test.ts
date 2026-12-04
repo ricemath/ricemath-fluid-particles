@@ -35,7 +35,6 @@ function sandbox(): string {
   assert.equal(run(directory, "functions-json").status, 0);
   return directory;
 }
-
 await test("Given the JSDoc, when checked, then metadata and registration match every custom function", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(readFileSync(join(root, "generated/functions.json"), "utf8")) as {
@@ -48,7 +47,6 @@ await test("Given the JSDoc, when checked, then metadata and registration match 
   const declared = [...source.matchAll(/@customfunction\s+(\w+)/g)].map((m) => m[1]);
   assert.deepEqual(metadata.functions.map((fn) => fn.id).sort(), declared.sort());
 });
-
 await test("Given changed parameter text, when checked, then it names the function and differing line", (): void => {
   const directory = sandbox();
   const path = join(directory, "src/functions.ts");
@@ -66,7 +64,6 @@ await test("Given changed parameter text, when checked, then it names the functi
   );
   assert.match(String(run(directory, "functions-json").stderr), /stokes_drag_coefficient/);
 });
-
 await test("Given a manifest, when validated, then wrong namespace, missing resources and malformed XML fail", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
   const directory = sandbox();
@@ -82,7 +79,6 @@ await test("Given a manifest, when validated, then wrong namespace, missing reso
     assert.equal(run(directory, "check-manifest").status, 1);
   }
 });
-
 await test("Given tsc, when built, then the page, metadata, manifest and relative wrapper are present", (): void => {
   const out = mkdtempSync(join(tmpdir(), "excel-dist-"));
   const result = run(root, "build", out);
