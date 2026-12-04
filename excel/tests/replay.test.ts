@@ -10,9 +10,16 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
   const rows = await results();
   const wasm = process.env.RICEMATH_FLUID_PARTICLES_WASM;
   assert.ok(wasm, "RICEMATH_FLUID_PARTICLES_WASM must name the module");
-  setEngine(await load(await readFile(wasm)));
+  const wrapper = await load(await readFile(wasm));
+  const wasm_f64 = wrapper.f64;
+  setEngine(wrapper);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
-  assert.equal(Object.keys(functions).length, 32, "all requested custom functions exist");
+  const camel = (name: string): string =>
+    name.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+  const bound_members = new Set(Object.keys(functions).map(camel));
+  for (const member of Object.keys(wasm_f64)) {
+    if (member !== "call") assert.ok(bound_members.has(member), `no custom function for ${member}`);
+  }
   const bound: Record<string, (...args: number[]) => number> = functions;
   const seen = new Set<string>();
   let replayed = 0;
@@ -39,12 +46,18 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
   }
   for (const fn of Object.values(bound)) {
     for (const value of [NaN, Infinity, -Infinity]) {
-      assert.throws(() => fn(...Array<number>(fn.length).fill(value)), /#NUM!/, fn.name);
+      // A law code is an enum: a nonfinite code is a wrong value, not a number error.
+      const law = /^(drag_coefficient|settling_velocity|terminal_)/.test(fn.name);
+      assert.throws(
+        () => fn(...Array<number>(fn.length).fill(value)),
+        law ? /#(NUM|VALUE)!/ : /#NUM!/,
+        fn.name,
+      );
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
   assert.equal(rows.length, 2332, "every native f64 row is present");
-  assert.equal(replayed, 798, "every bound f64 row is replayed");
+  assert.equal(replayed, 2332, "every bound f64 row is replayed");
   console.log(
     `Excel replay: ${String(replayed)} bound f64 rows; ${String(rows.length - replayed)} unbound`,
     Object.fromEntries(unbound),
