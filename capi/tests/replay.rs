@@ -427,6 +427,16 @@ dispatch! {
     callback terminal_velocity, core_api::terminal::terminal_velocity, rm_fluidparticles_terminal_velocity, rm_fluidparticles_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
 }
 
+const ADDED_FUNCTIONS: &[&str] = &[
+    "almedeij_drag_coefficient",
+    "ceylan_drag_coefficient",
+    "engelund_hansen_drag_coefficient",
+    "graf_drag_coefficient",
+    "mikhailov_freire_drag_coefficient",
+    "wen_yu_voidage_inertial",
+    "wen_yu_voidage_viscous",
+];
+
 fn replay<T: Replay>(file: &str, text: &str, counts: (usize, usize)) {
     let started = Instant::now();
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
@@ -477,8 +487,11 @@ fn replay<T: Replay>(file: &str, text: &str, counts: (usize, usize)) {
     );
     assert_eq!((rows, errors), counts, "{file}");
     assert_eq!(callback_errors, 0, "{file}: errors from the law closure");
-    assert_eq!(FUNCTIONS.len(), 36);
-    for function in FUNCTIONS {
+    assert_eq!(FUNCTIONS.len(), 43);
+    for function in FUNCTIONS
+        .iter()
+        .filter(|name| !ADDED_FUNCTIONS.contains(name))
+    {
         assert!(seen.contains(function), "{file}: missing {function}");
     }
 }
@@ -530,11 +543,84 @@ fn input_checks() {
             };
             calls += T::checks(&row);
         }
-        assert_eq!(seen, FUNCTIONS.iter().copied().collect());
+        assert_eq!(
+            seen,
+            FUNCTIONS
+                .iter()
+                .copied()
+                .filter(|name| !ADDED_FUNCTIONS.contains(name))
+                .collect()
+        );
         calls
     }
     let started = Instant::now();
     let calls = run::<f64>(include_str!("../../tests/fixtures/values.tsv"))
         + run::<f32>(include_str!("../../tests/fixtures/values_f32.tsv"));
     println!("input_checks: {calls} C calls, {:?}", started.elapsed());
+}
+
+// Given supplemental fixtures, when exported rows are replayed, then both precisions preserve core bits and errors.
+#[test]
+fn replay_added_exports() {
+    fn run<T: Replay>(text: &str, voidage: bool) -> BTreeSet<&str> {
+        let mut seen = BTreeSet::new();
+        let mut skipped = 0;
+        let mut replayed = 0;
+        for line in text.lines().filter(|line| !line.starts_with('#')) {
+            let mut fields = line.split('\t');
+            let function = fields.next().unwrap();
+            if !ADDED_FUNCTIONS.contains(&function) {
+                skipped += 1;
+                continue;
+            }
+            let input = fields.next().unwrap().parse().unwrap();
+            let error = if voidage { "-" } else { fields.next().unwrap() };
+            let error = if matches!(error, "InvalidInput" | "OutOfRange") {
+                format!("{error}:re")
+            } else {
+                error.to_owned()
+            };
+            let row = Row {
+                function,
+                variant: "-",
+                args: vec![input],
+                error: &error,
+            };
+            assert!(T::dispatch(&row).0, "{function}: {input}");
+            if seen.insert(function) && error == "-" {
+                T::checks(&row);
+            }
+            replayed += 1;
+        }
+        assert!(replayed > 0);
+        if voidage {
+            assert!(skipped > 0);
+        } else {
+            assert_eq!(skipped, 0);
+        }
+        seen
+    }
+    macro_rules! precision {
+        ($ty:ty, $suffix:literal) => {{
+            let mut seen = run::<$ty>(
+                include_str!(concat!("../../tests/data/drag_more_curve", $suffix, ".tsv")),
+                false,
+            );
+            seen.extend(run::<$ty>(
+                include_str!(concat!(
+                    "../../tests/data/drag_more_simple",
+                    $suffix,
+                    ".tsv"
+                )),
+                false,
+            ));
+            seen.extend(run::<$ty>(
+                include_str!(concat!("../../tests/data/bed_voidage", $suffix, ".tsv")),
+                true,
+            ));
+            assert_eq!(seen, ADDED_FUNCTIONS.iter().copied().collect());
+        }};
+    }
+    precision!(f64, "");
+    precision!(f32, "_f32");
 }
