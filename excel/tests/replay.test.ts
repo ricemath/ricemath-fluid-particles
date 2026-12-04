@@ -24,23 +24,15 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
       continue;
     }
-    const fn = bound[name];
-    assert.ok(fn);
-    const args = encoded
-      .split(",")
-      .map((hex): number => number(hex) ?? assert.fail("missing argument bits"));
+    const fn = bound[name] ?? assert.fail("missing binding");
+    const args = encoded.split(",").map((hex): number => number(hex) ?? assert.fail("no bits"));
     if (status === "0") assert.equal(bits(fn(...args)), result, id);
     else {
       assert.equal(number(result), undefined, id);
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!";
-      assert.throws(
-        () => fn(...args),
-        {
-          message: new RegExp(`^${code}:.*${field === "-" ? "" : field}`),
-        },
-        id,
-      );
+      const message = new RegExp(`^${code}:.*${field === "-" ? "" : field}`);
+      assert.throws(() => fn(...args), message, id);
     }
     seen.add(name);
     replayed++;
