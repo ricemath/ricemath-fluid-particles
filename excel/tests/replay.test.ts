@@ -24,11 +24,11 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
       continue;
     }
-    const fn = functions[name as keyof typeof functions] as (...args: number[]) => number;
+    const fn = functions[name as keyof typeof functions];
     const args = encoded.split(",").map((hex): number => {
       const value = number(hex);
-      assert.notEqual(value, undefined);
-      return value as number;
+      assert.ok(value !== undefined);
+      return value;
     });
     if (status === "0") assert.equal(bits(fn(...args)), result, id);
     else {
@@ -47,11 +47,21 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
     seen.add(name);
     replayed++;
   }
+  for (const fn of Object.values(functions)) {
+    for (const value of [NaN, Infinity, -Infinity]) {
+      assert.throws(
+        () =>
+          fn(...(Array<number>(fn.length).fill(value) as [number, number, number, number, number])),
+        /#NUM!/,
+        fn.name,
+      );
+    }
+  }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
-  const original = await fixtures(new URL("../../tests/fixtures/values.tsv", import.meta.url));
+  const original = await fixtures(new URL("../../../tests/fixtures/values.tsv", import.meta.url));
   assert.equal(original.length - 1, 2162);
   console.log(
-    `Excel replay: ${replayed} bound f64 rows; ${rows.length - replayed} unbound`,
+    `Excel replay: ${String(replayed)} bound f64 rows; ${String(rows.length - replayed)} unbound`,
     Object.fromEntries(unbound),
   );
 });

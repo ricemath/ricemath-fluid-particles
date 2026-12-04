@@ -27,7 +27,7 @@ export async function results(): Promise<string[][]> {
   assert.ok(path, "RICEMATH_FLUID_PARTICLES_RESULTS must name native results");
   const lines = (await readFile(path, "utf8")).trim().split(/\r?\n/);
   const end = lines.pop();
-  assert.equal(end, `END ${lines.length}`);
+  assert.equal(end, `END ${String(lines.length)}`);
   return lines
     .map((line) => {
       const cells = line.split("\t");
