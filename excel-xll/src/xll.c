@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <math.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_fluidparticles.h"
@@ -23,33 +24,124 @@ static void make_string(excel_string *destination, const char *source) {
   destination->operand.xltype = xltypeStr;
   destination->operand.val.str = destination->text;
 }
-typedef int32_t (*unary_function)(double, double *, rm_fluidparticles_error_detail *);
-static XLOPER12 *unary(unary_function function, double input) {
-  double output = 0;
-  const int32_t status = function(input, &output, NULL);
+static XLOPER12 *finish(int32_t status, double output) {
   const int32_t kind = rm_fluidparticles_error_kind(status);
   result.xltype = status == 0 ? xltypeNum : xltypeErr;
   if (status == 0) { result.val.num = output; }
   else { result.val.err = kind == RM_FLUIDPARTICLES_INVALID_INPUT || kind == RM_FLUIDPARTICLES_NO_VALUE ? xlerrNum : xlerrValue; }
   return &result;
 }
+static int valid_law(double law) { return isfinite(law) && law >= 0 && law <= 11 && law == (double)(int32_t)law; }
+typedef int32_t (*function_UNARY)(double, double *, rm_fluidparticles_error_detail *);
+static XLOPER12 *apply_UNARY(function_UNARY function, double a0) {
+  double output = 0;
+  const int32_t status = function(a0, &output, NULL);
+  return finish(status, output);
+}
 #define UNARY(name) \
-  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double input); \
-  XLOPER12 *WINAPI xll_##name(double input) { return unary(rm_fluidparticles_##name, input); }
+  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0); \
+  XLOPER12 *WINAPI xll_##name(double a0) { return apply_UNARY(rm_fluidparticles_##name, a0); }
+typedef int32_t (*function_BINARY)(double, double, double *, rm_fluidparticles_error_detail *);
+static XLOPER12 *apply_BINARY(function_BINARY function, double a0, double a1) {
+  double output = 0;
+  const int32_t status = function(a0, a1, &output, NULL);
+  return finish(status, output);
+}
+#define BINARY(name) \
+  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1); \
+  XLOPER12 *WINAPI xll_##name(double a0, double a1) { return apply_BINARY(rm_fluidparticles_##name, a0, a1); }
+typedef int32_t (*function_TERNARY)(double, double, double, double *, rm_fluidparticles_error_detail *);
+static XLOPER12 *apply_TERNARY(function_TERNARY function, double a0, double a1, double a2) {
+  double output = 0;
+  const int32_t status = function(a0, a1, a2, &output, NULL);
+  return finish(status, output);
+}
+#define TERNARY(name) \
+  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2); \
+  XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2) { return apply_TERNARY(rm_fluidparticles_##name, a0, a1, a2); }
+typedef int32_t (*function_QUATERNARY)(double, double, double, double, double *, rm_fluidparticles_error_detail *);
+static XLOPER12 *apply_QUATERNARY(function_QUATERNARY function, double a0, double a1, double a2, double a3) {
+  double output = 0;
+  const int32_t status = function(a0, a1, a2, a3, &output, NULL);
+  return finish(status, output);
+}
+#define QUATERNARY(name) \
+  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3); \
+  XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3) { return apply_QUATERNARY(rm_fluidparticles_##name, a0, a1, a2, a3); }
+typedef int32_t (*function_QUINARY)(double, double, double, double, double, double *, rm_fluidparticles_error_detail *);
+static XLOPER12 *apply_QUINARY(function_QUINARY function, double a0, double a1, double a2, double a3, double a4) {
+  double output = 0;
+  const int32_t status = function(a0, a1, a2, a3, a4, &output, NULL);
+  return finish(status, output);
+}
+#define QUINARY(name) \
+  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3, double a4); \
+  XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3, double a4) { return apply_QUINARY(rm_fluidparticles_##name, a0, a1, a2, a3, a4); }
+typedef int32_t (*function_SENARY)(double, double, double, double, double, double, double *, rm_fluidparticles_error_detail *);
+static XLOPER12 *apply_SENARY(function_SENARY function, double a0, double a1, double a2, double a3, double a4, double a5) {
+  double output = 0;
+  const int32_t status = function(a0, a1, a2, a3, a4, a5, &output, NULL);
+  return finish(status, output);
+}
+#define SENARY(name) \
+  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3, double a4, double a5); \
+  XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3, double a4, double a5) { return apply_SENARY(rm_fluidparticles_##name, a0, a1, a2, a3, a4, a5); }
+typedef int32_t (*function_LAW3)(int32_t, double, double, double *, rm_fluidparticles_error_detail *);
+static XLOPER12 *apply_LAW3(function_LAW3 function, double a0, double a1, double a2) {
+  if (!valid_law(a0)) { return finish(RM_FLUIDPARTICLES_INVALID_INPUT, 0); }
+  double output = 0;
+  const int32_t status = function((int32_t)a0, a1, a2, &output, NULL);
+  return finish(status, output);
+}
+#define LAW3(name) \
+  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2); \
+  XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2) { return apply_LAW3(rm_fluidparticles_##name, a0, a1, a2); }
+typedef int32_t (*function_LAW7)(int32_t, double, double, double, double, double, double, double *, rm_fluidparticles_error_detail *);
+static XLOPER12 *apply_LAW7(function_LAW7 function, double a0, double a1, double a2, double a3, double a4, double a5, double a6) {
+  if (!valid_law(a0)) { return finish(RM_FLUIDPARTICLES_INVALID_INPUT, 0); }
+  double output = 0;
+  const int32_t status = function((int32_t)a0, a1, a2, a3, a4, a5, a6, &output, NULL);
+  return finish(status, output);
+}
+#define LAW7(name) \
+  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3, double a4, double a5, double a6); \
+  XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3, double a4, double a5, double a6) { return apply_LAW7(rm_fluidparticles_##name, a0, a1, a2, a3, a4, a5, a6); }
 #define UDF(name, id, shape, help) shape(name)
 #include "udf_list.h"
 #undef UDF
 #undef UNARY
-typedef struct { const char *procedure; const char *name; const char *type; const char *help; } registration;
+#undef BINARY
+#undef TERNARY
+#undef QUATERNARY
+#undef QUINARY
+#undef SENARY
+#undef LAW3
+#undef LAW7
+typedef struct { const char *procedure; const char *name; const char *type; const char *arguments; const char *help; } registration;
 #define TYPE_UNARY "QB$"
-#define UDF(name, id, shape, help) {"xll_" #name, "FLUIDPARTICLES." #id, TYPE_##shape, help},
+#define NAMES_UNARY "re"
+#define TYPE_BINARY "QBB$"
+#define NAMES_BINARY "a,b"
+#define TYPE_TERNARY "QBBB$"
+#define NAMES_TERNARY "a,b,c"
+#define TYPE_QUATERNARY "QBBBB$"
+#define NAMES_QUATERNARY "a,b,c,d"
+#define TYPE_QUINARY "QBBBBB$"
+#define NAMES_QUINARY "a,b,c,d,e"
+#define TYPE_SENARY "QBBBBBB$"
+#define NAMES_SENARY "a,b,c,d,e,f"
+#define TYPE_LAW3 "QBBB$"
+#define NAMES_LAW3 "a,b,c"
+#define TYPE_LAW7 "QBBBBBBB$"
+#define NAMES_LAW7 "a,b,c,d,e,f,g"
+#define UDF(name, id, shape, help) {"xll_" #name, "FLUIDPARTICLES." #id, TYPE_##shape, NAMES_##shape, help},
 static const registration registrations[] = {
 #include "udf_list.h"
 };
 #undef UDF
 static int register_udf(XLOPER12 *module, const registration *entry) {
-  const char *texts[] = {entry->procedure, entry->type, entry->name, "re",
-    "ricemath fluidparticles", "", "", entry->help, "Particle Reynolds number (dimensionless)."};
+  const char *texts[] = {entry->procedure, entry->type, entry->name, entry->arguments,
+    "ricemath fluidparticles", "", "", entry->help, "Inputs follow the C API order; units are given in function help."};
   excel_string strings[9] = {0};
   XLOPER12 macro_type = {.val.num = 1, .xltype = xltypeNum};
   XLOPER12 *arguments[11] = {module};
