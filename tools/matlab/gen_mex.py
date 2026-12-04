@@ -68,7 +68,10 @@ def classify(params: list[Param]) -> str | None:
         return None
     if params[-2] != ("double *", "out"):
         return None
-    if any(ctype not in ("double", "int32_t") for ctype, _ in params[:-2]):
+    inputs = params[:-2]
+    if inputs[:2] == [("rm_fluidparticles_drag_fn", "drag"), ("void *", "ctx")]:
+        inputs = inputs[2:]
+    if any(ctype not in ("double", "int32_t") for ctype, _ in inputs):
         return "callback, slice or buffer argument"
     return ""
 
@@ -88,20 +91,26 @@ def bound_and_skipped(text: str) -> tuple[Bound, dict[str, str]]:
         want = [(t.replace("double", "float"), n) for t, n in params]
         if f32.get(name) != want:
             sys.exit(f"gen_mex: {name} has no matching _f32 export")
-        bound[name] = (params[:-2], doc)
+        bound[name] = ([p for p in params[:-2] if p[1] != "ctx"], doc)
     return bound, skipped
 
 
 def c_call(name: str, params: list[Param]) -> str:
     """Return the C function that calls the f64 or the f32 export of one function."""
+    callback = params[0][0] == "rm_fluidparticles_drag_fn"
+    params = params[1:] if callback else params
     wide = [f"a[{i}]" if t == "double" else f"rm_to_i32(a[{i}])" for i, (t, _) in enumerate(params)]
     narrow = [f"(float)a[{i}]" if t == "double" else f"rm_to_i32(a[{i}])"
               for i, (t, _) in enumerate(params)]
+    if callback:
+        wide = ["rm_drag_f64", "cb", *wide]
+        narrow = ["rm_drag_f32", "cb", *narrow]
     base = f"rm_fluidparticles_{name}"
     return (
         f"static int32_t rm_call_{name}(const double *a, int single, double *out,\n"
-        f"                            rm_fluidparticles_error_detail *d)\n"
+        f"                            rm_callback *cb, rm_fluidparticles_error_detail *d)\n"
         "{\n"
+        ("" if callback else "  (void)cb;\n") +
         "  if (single != 0) {\n"
         "    float o = 0.0F;\n"
         f"    const int32_t s = {base}_f32({', '.join(narrow)}, &o, d);\n"
@@ -117,7 +126,9 @@ def table(bound: Bound) -> str:
     """Return the gateway table header."""
     parts = [f"/* {BANNER} */\n"]
     parts += [c_call(n, p) for n, (p, _) in bound.items()]
-    rows = "".join(f'  {{"{n}", {len(p)}U, rm_call_{n}}},\n' for n, (p, _) in bound.items())
+    rows = "".join(
+        f'  {{"{n}", {len(p) - int(p[0][1] == "drag")}U, '
+        f'{int(p[0][1] == "drag")}, rm_call_{n}}},\n' for n, (p, _) in bound.items())
     parts.append(f"static const rm_entry rm_table[] = {{\n{rows}}};\n")
     return "\n".join(parts)
 
@@ -157,7 +168,8 @@ def wrapper(name: str, params: list[Param], doc: str, notice: str) -> str:
     lines = [f"function out = {name}({args})", f"%{name.upper()} {(doc or name).rstrip('.')}.",
              *usage, "%",
              "%   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept.",
-             *[f"%     {n}: {UNITS.get(n, '1')}" for n in names],
+             *[f"%     {n}: {'function handle returning a real scalar Cd' if n == 'drag' else UNITS.get(n, '1')}"
+               for n in names],
              "%   Outputs:", f"%     out: {out_unit}; single when an input is single.",
              "%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:",
              "%     " + ", ".join(KINDS) + ".", "%", f"%   {notice}", *call, "end", ""]
@@ -216,7 +228,8 @@ def main() -> None:
     if opts.list:
         print("\n".join(bound))
     elif opts.list_skipped:
-        print("\n".join(f"{n}: {r}" for n, r in skipped.items()))
+        for name, reason in skipped.items():
+            print(f"{name}: {reason}")
     elif opts.check:
         check(files)
     else:
