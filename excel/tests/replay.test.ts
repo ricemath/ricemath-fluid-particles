@@ -26,15 +26,21 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
     }
     const fn = bound[name];
     assert.ok(fn);
-    const args = encoded.split(",").map((hex): number => number(hex) ?? assert.fail("missing argument bits"));
+    const args = encoded
+      .split(",")
+      .map((hex): number => number(hex) ?? assert.fail("missing argument bits"));
     if (status === "0") assert.equal(bits(fn(...args)), result, id);
     else {
       assert.equal(number(result), undefined, id);
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!";
-      assert.throws(() => fn(...args), {
-        message: new RegExp(`^${code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:.*${field === "-" ? "" : field}`),
-      }, id);
+      assert.throws(
+        () => fn(...args),
+        {
+          message: new RegExp(`^${code}:.*${field === "-" ? "" : field}`),
+        },
+        id,
+      );
     }
     seen.add(name);
     replayed++;
