@@ -1,0 +1,1269 @@
+{
+  "functions": [
+    {
+      "id": "STOKES_DRAG_COEFFICIENT",
+      "name": "STOKES_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere in creeping flow using Stokes' law.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OSEEN_DRAG_COEFFICIENT",
+      "name": "OSEEN_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere with Oseen's first correction.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCHILLER_NAUMANN_DRAG_COEFFICIENT",
+      "name": "SCHILLER_NAUMANN_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the Schiller-Naumann correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLIFT_GAUVIN_DRAG_COEFFICIENT",
+      "name": "CLIFT_GAUVIN_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere below the drag crisis using the Clift-Gauvin fit.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 300000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAIDER_LEVENSPIEL_DRAG_COEFFICIENT",
+      "name": "HAIDER_LEVENSPIEL_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the haider-levenspiel correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 260000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MORRISON_DRAG_COEFFICIENT",
+      "name": "MORRISON_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the morrison correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALMEDEIJ_DRAG_COEFFICIENT",
+      "name": "ALMEDEIJ_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the almedeij correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CEYLAN_DRAG_COEFFICIENT",
+      "name": "CEYLAN_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the ceylan correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0.1 <= re <= 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHENG_DRAG_COEFFICIENT",
+      "name": "CHENG_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the cheng correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 200000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KHAN_RICHARDSON_DRAG_COEFFICIENT",
+      "name": "KHAN_RICHARDSON_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the khan-richardson correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 100000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SWAMEE_OJHA_DRAG_COEFFICIENT",
+      "name": "SWAMEE_OJHA_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the swamee-ojha correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 150000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROUSE_DRAG_COEFFICIENT",
+      "name": "ROUSE_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the rouse correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 200000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENGELUND_HANSEN_DRAG_COEFFICIENT",
+      "name": "ENGELUND_HANSEN_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the engelund-hansen correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 200000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRAF_DRAG_COEFFICIENT",
+      "name": "GRAF_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the graf correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 200000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIKHAILOV_FREIRE_DRAG_COEFFICIENT",
+      "name": "MIKHAILOV_FREIRE_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a sphere using the mikhailov-freire correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 118300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEN_YU_VOIDAGE_INERTIAL",
+      "name": "WEN_YU_VOIDAGE_INERTIAL",
+      "description": "Wen-Yu inertial-limit minimum-fluidization voidage.",
+      "parameters": [
+        {
+          "name": "sphericity",
+          "description": "Particle sphericity (dimensionless), finite, 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEN_YU_VOIDAGE_VISCOUS",
+      "name": "WEN_YU_VOIDAGE_VISCOUS",
+      "description": "Wen-Yu viscous-limit minimum-fluidization voidage.",
+      "parameters": [
+        {
+          "name": "sphericity",
+          "description": "Particle sphericity (dimensionless), finite, 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUIDIZED_BED_PRESSURE_DROP",
+      "name": "FLUIDIZED_BED_PRESSURE_DROP",
+      "description": "Pressure drop across a fluidized bed.",
+      "parameters": [
+        {
+          "name": "height",
+          "description": "Bed height (m), finite, height > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Fluid volume fraction (dimensionless), finite, 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, rho_particle > rho_fluid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, rho_fluid > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Acceleration (m/s^2), finite, g > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BED_HEIGHT_AT_VOIDAGE",
+      "name": "BED_HEIGHT_AT_VOIDAGE",
+      "description": "Bed height after expansion to a different voidage.",
+      "parameters": [
+        {
+          "name": "height0",
+          "description": "Initial bed height (m), finite, height0 > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage0",
+          "description": "Initial fluid volume fraction (dimensionless), finite, 0 < voidage0 < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Fluid volume fraction (dimensionless), finite, 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "name": "ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "description": "Minimum-fluidization Reynolds number using the ergun fit.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Fluid volume fraction (dimensionless), finite, 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Particle sphericity (dimensionless), finite, 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "name": "WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "description": "Minimum-fluidization Reynolds number using the wen-yu fit.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "name": "CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "description": "Minimum-fluidization Reynolds number using the chitester fit.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRACE_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "name": "GRACE_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "description": "Minimum-fluidization Reynolds number using the grace fit.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "name": "RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "description": "Minimum-fluidization Reynolds number using the richardson fit.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "name": "SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "description": "Minimum-fluidization Reynolds number using the saxena-vogel fit.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BABU_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "name": "BABU_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "description": "Minimum-fluidization Reynolds number using the babu fit.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "name": "THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS",
+      "description": "Minimum-fluidization Reynolds number using the thonglimp fit.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RICHARDSON_ZAKI_EXPONENT",
+      "name": "RICHARDSON_ZAKI_EXPONENT",
+      "description": "Richardson-Zaki hindered-settling exponent.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Terminal Reynolds number (dimensionless), finite, re >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_ratio",
+          "description": "Particle/vessel diameter ratio (dimensionless), finite, 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GARSIDE_AL_DIBOUNI_EXPONENT",
+      "name": "GARSIDE_AL_DIBOUNI_EXPONENT",
+      "description": "Garside-al-dibouni hindered-settling exponent.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Terminal Reynolds number (dimensionless), finite, re >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROWE_EXPONENT",
+      "name": "ROWE_EXPONENT",
+      "description": "Rowe hindered-settling exponent.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Terminal Reynolds number (dimensionless), finite, re >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HINDERED_SETTLING_VELOCITY",
+      "name": "HINDERED_SETTLING_VELOCITY",
+      "description": "Hindered settling velocity retaining the terminal velocity sign.",
+      "parameters": [
+        {
+          "name": "v_terminal",
+          "description": "Signed terminal velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Fluid volume fraction (dimensionless), finite, 0 < voidage <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Exponent (dimensionless), finite, n >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPANDED_BED_VOIDAGE",
+      "name": "EXPANDED_BED_VOIDAGE",
+      "description": "Expanded bed voidage from the hindered-settling relation.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite, 0 <= velocity <= v_terminal.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal",
+          "description": "Terminal velocity (m/s), finite, v_terminal > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Exponent (dimensionless), finite, n > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARTICLE_REYNOLDS_NUMBER",
+      "name": "PARTICLE_REYNOLDS_NUMBER",
+      "description": "Particle Reynolds number from velocity, diameter and fluid properties.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Relative velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PACKED_BED_REYNOLDS_NUMBER",
+      "name": "PACKED_BED_REYNOLDS_NUMBER",
+      "description": "Packed-bed Reynolds number.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ARCHIMEDES_NUMBER",
+      "name": "ARCHIMEDES_NUMBER",
+      "description": "Archimedes number of a particle in a fluid.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERGUN_PRESSURE_GRADIENT",
+      "name": "ERGUN_PRESSURE_GRADIENT",
+      "description": "Pressure gradient of a packed bed from the Ergun equation.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KTA_PRESSURE_GRADIENT",
+      "name": "KTA_PRESSURE_GRADIENT",
+      "description": "Pressure gradient of a packed bed from the KTA equation.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KOZENY_CARMAN_PRESSURE_GRADIENT",
+      "name": "KOZENY_CARMAN_PRESSURE_GRADIENT",
+      "description": "Pressure gradient of a packed bed from the Kozeny-Carman equation.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ERGUN_SUPERFICIAL_VELOCITY",
+      "name": "ERGUN_SUPERFICIAL_VELOCITY",
+      "description": "Superficial velocity of a packed bed for a given Ergun pressure gradient.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Pressure gradient (Pa/m), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STOKES_TERMINAL_VELOCITY",
+      "name": "STOKES_TERMINAL_VELOCITY",
+      "description": "Terminal velocity of a sphere in creeping flow.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT",
+      "name": "HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a non-spherical particle using the haider-levenspiel correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GANSER_DRAG_COEFFICIENT",
+      "name": "GANSER_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a non-spherical particle using the ganser correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRAG_COEFFICIENT",
+      "name": "DRAG_COEFFICIENT",
+      "description": "Drag coefficient from a drag law.",
+      "parameters": [
+        {
+          "name": "law",
+          "description": "Drag law code (number of the LAW table).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTLING_VELOCITY",
+      "name": "SETTLING_VELOCITY",
+      "description": "Settling velocity from a drag law.",
+      "parameters": [
+        {
+          "name": "law",
+          "description": "Drag law code (number of the LAW table).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TERMINAL_REYNOLDS_NUMBER",
+      "name": "TERMINAL_REYNOLDS_NUMBER",
+      "description": "Terminal Reynolds number from a drag law and the Archimedes number.",
+      "parameters": [
+        {
+          "name": "law",
+          "description": "Drag law code (number of the LAW table).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_max",
+          "description": "Upper search bound of the Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TERMINAL_VELOCITY",
+      "name": "TERMINAL_VELOCITY",
+      "description": "Terminal velocity from a drag law.",
+      "parameters": [
+        {
+          "name": "law",
+          "description": "Drag law code (number of the LAW table).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_max",
+          "description": "Upper search bound of the Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STOKES_RELAXATION_TIME",
+      "name": "STOKES_RELAXATION_TIME",
+      "description": "Stokes relaxation time of a particle.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STOKES_TRANSIENT_VELOCITY",
+      "name": "STOKES_TRANSIENT_VELOCITY",
+      "description": "Particle velocity at a time under Stokes drag.",
+      "parameters": [
+        {
+          "name": "time",
+          "description": "Time (s), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Relaxation time (s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal",
+          "description": "Terminal velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STOKES_TRANSIENT_DISTANCE",
+      "name": "STOKES_TRANSIENT_DISTANCE",
+      "description": "Particle travel distance at a time under Stokes drag.",
+      "parameters": [
+        {
+          "name": "time",
+          "description": "Time (s), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Relaxation time (s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal",
+          "description": "Terminal velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
