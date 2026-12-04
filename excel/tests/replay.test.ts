@@ -32,7 +32,7 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!";
       const message = new RegExp(`^${code}:.*${field === "-" ? "" : field}`);
-      assert.throws(() => fn(...args), message, id);
+      assert.throws(() => fn(...args), { message }, id);
     }
     seen.add(name);
     replayed++;
