@@ -79,7 +79,7 @@ Use the prefix `ricemath.fluidparticles.` for every MATLAB call in the table.
 C names are complete f64 exports; append `_f32` for the single-precision twin.
 Each numerical function returns an array `out`, not a result struct. `version`
 returns a character row vector. SI result units appear below; `1` means
- dimensionless. Arguments use consistent units per call; see [the C API](c-api.md)
+dimensionless. Arguments use consistent units per call; see [the C API](c-api.md)
 and `spec/` for their units, input domains and correlation ranges.
 
 Inputs are real, full numeric or logical arrays. Scalars broadcast; all
