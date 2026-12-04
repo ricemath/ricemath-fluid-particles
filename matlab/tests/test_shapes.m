@@ -17,10 +17,14 @@ end
 %!         for j = 1:numel(lines)
 %!             f = strsplit(lines{j}, "\t");
 %!             if numel(f) < 7 || ~strcmp(f{2}, prec{1}) || ~strcmp(f{3}, names{k}) ...
-%!                || ~strcmp(f{6}, '0') || ~strcmp(f{4}, 'stokes')
+%!                || ~strcmp(f{6}, '0') || strcmp(f{7}, '0000000000000000')
 %!                 continue
 %!             end
 %!             args = cellfun(@hex_input, strsplit(f{5}, ','), 'UniformOutput', false);
+%!             if args{1} ~= 0
+%!                 continue
+%!             end
+%!             args = args(3:end);
 %!             if strcmp(prec{1}, 'f32')
 %!                 args = cellfun(@single, args, 'UniformOutput', false);
 %!             end
@@ -57,3 +61,51 @@ end
 %!         assert(strcmp(err.message, 'original callback error'));
 %!     end
 %! end
+
+%!test
+%! % Given arrays or empty inputs, when solved, then shape and scalar broadcasting agree.
+%! r = ricemath.fluidparticles.terminal_reynolds_number(@(x) 24 ./ x, [1; 2; 3], 1);
+%! assert(size(r), [3, 1]);
+%! for k = 1:3
+%!     assert(r(k), ricemath.fluidparticles.terminal_reynolds_number(@(x) 24 ./ x, k, 1));
+%! end
+%! v = ricemath.fluidparticles.terminal_velocity(@(x) 24 ./ x, [1e-5, 2e-5], ...
+%!                                             2650, 1000, 1e-3, 9.81, 1);
+%! assert(size(v), [1, 2]);
+%! z = ricemath.fluidparticles.terminal_reynolds_number(@(x) error('test:empty', 'called'), ...
+%!                                                    zeros(0, 1), 1);
+%! assert(size(z), [0, 1]);
+
+%!test
+%! % Given invalid callback results, when solved, then callback_error is preserved.
+%! for bad = {[1, 2], 1i, [], 'text', sparse(1)}
+%!     for cast = {@double, @single}
+%!         try
+%!             ricemath.fluidparticles.terminal_reynolds_number(@(r) bad{1}, cast{1}(16), 1);
+%!             error('test:missing', 'expected callback error');
+%!         catch err
+%!             assert(strcmp(err.identifier, 'ricemath:fluidparticles:callback_error'));
+%!         end
+%!     end
+%! end
+
+%!test
+%! % Given a nonfinite scalar callback, when solved, then the native no_value survives.
+%! try
+%!     ricemath.fluidparticles.terminal_reynolds_number(@(r) NaN, 16, 1);
+%!     error('test:missing', 'expected native error');
+%! catch err
+%!     assert(strcmp(err.identifier, 'ricemath:fluidparticles:no_value'));
+%! end
+
+%!test
+%! % Given a nested solver call, when its callback fails, then call-local errors survive.
+%! inner = @(r) ricemath.fluidparticles.terminal_reynolds_number(...
+%!     @(x) error('test:nested', 'nested failure'), single(16), 1);
+%! try
+%!     ricemath.fluidparticles.terminal_reynolds_number(inner, 16, 1);
+%!     error('test:missing', 'expected nested error');
+%! catch err
+%!     assert(strcmp(err.identifier, 'test:nested'));
+%! end
+%! assert(ricemath.fluidparticles.terminal_reynolds_number(@(x) 24 ./ x, 16, 1) > 0);
