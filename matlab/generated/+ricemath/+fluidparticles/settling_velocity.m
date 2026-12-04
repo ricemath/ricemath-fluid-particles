@@ -13,7 +13,6 @@ function varargout = settling_velocity(law, sphericity, diameter, rho_particle, 
 %     g: m/s^2
 %   Outputs:
 %     out: m/s; single when an input is single.
-%     err: [] on success; C status and detail on failure (out is []).
 %   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %

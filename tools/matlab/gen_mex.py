@@ -165,7 +165,8 @@ def wrapper(name: str, params: list[Param], doc: str, notice: str) -> str:
     out_unit = unit.group(1) if unit else "see the C header"
     usage = fold(f"%   out = ricemath.fluidparticles.{name}(", names, "%       ", cont=False)
     usage[-1] += ")"
-    call = fold(f"[varargout{{1:max(1, nargout)}}] = ricemath_fluidparticles_call('{name}', ", names, "    ", cont=True)
+    call = fold(f"[varargout{{1:max(1, nargout)}}] = ricemath_fluidparticles_call('{name}', ",
+                names, "    ", cont=True)
     call[-1] += ");"
     lines = [f"function varargout = {name}({args})",
              f"%{name.upper()} {(doc or name).rstrip('.')}.",
@@ -173,7 +174,6 @@ def wrapper(name: str, params: list[Param], doc: str, notice: str) -> str:
              "%   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept.",
              *[f"%     {n}: {UNITS.get(n, '1')}" for n in names],
              "%   Outputs:", f"%     out: {out_unit}; single when an input is single.",
-             "%     err: [] on success; C status and detail on failure (out is []).",
              "%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:",
              "%     " + ", ".join(KINDS) + ".", "%", f"%   {notice}", *call, "end", ""]
     return "\n".join(lines)

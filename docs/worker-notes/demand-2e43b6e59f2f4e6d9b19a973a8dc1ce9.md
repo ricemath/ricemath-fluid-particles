@@ -20,3 +20,9 @@ Initial full Octave run: 4322 rows, zero status/bit/detail differences; coverage
 Replay optimization: decode argument hex as one matrix per row; removed timeout-created Octave workspace artifact. All supplied rows previously matched exactly; missing catalog coverage remains blocked on owner scope.
 
 Compressed wrapper output forwarding to respect the 400-line limit. Full gate passed Rust/no_std/C/Python checks, then stopped on the read-only staticcheck cache; rerunning with XDG_CACHE_HOME inside target/. Owner question recorded in NEEDS_OWNER.json.
+
+Optimized replay completed in 46.99 s: 4322 rows, zero differences, expected coverage failure at f64 di_felice_wall_factor. Awaiting owner authorization to resolve shared-producer/gate scope; no producer or protected consumer edits made.
+
+Final wrapper form rechecked: all four error blocks pass in 0.79 s. Latest gate overlapped a generator edit and detected its transient line-length issue; the corrected generator passes ruff and a clean final gate run is started.
+
+Scope decision remains required: kept the producer, C API, gate and other consumers unchanged. Error implementation and exact replay checker are complete; final coverage cannot pass with the current stream.

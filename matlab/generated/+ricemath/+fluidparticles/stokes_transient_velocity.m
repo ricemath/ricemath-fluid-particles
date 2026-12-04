@@ -9,7 +9,6 @@ function varargout = stokes_transient_velocity(time, tau, v0, v_terminal)
 %     v_terminal: m/s
 %   Outputs:
 %     out: m/s; single when an input is single.
-%     err: [] on success; C status and detail on failure (out is []).
 %   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
