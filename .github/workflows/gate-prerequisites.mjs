@@ -112,6 +112,80 @@ exit 73`
   });
 }
 
+function runReleaseCheck({ citation, zenodo } = {}) {
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+  assert.ok(gate.includes(marker), "gate must validate release files");
+  const start = gate.indexOf(marker);
+  const end = gate.indexOf('\nstep "', start + marker.length);
+  const root = mkdtempSync(join(tmpdir(), "gate-release-"));
+  temporaryRoots.push(root);
+  writeFileSync(
+    join(root, "CITATION.cff"),
+    citation ?? readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8"),
+  );
+  writeFileSync(
+    join(root, ".zenodo.json"),
+    zenodo ?? readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"),
+  );
+  return spawnSync("/bin/bash", ["-eu", "-c", `step() { :; }\n${gate.slice(start, end)}`], {
+    cwd: root,
+    encoding: "utf8",
+    timeout: 5000,
+  });
+}
+
+test("release files: real metadata passes with empty owner fields", () => {
+  const result = runReleaseCheck();
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const field of ["doi", "date-released", "orcid"]) {
+  test(`release files: filled CFF ${field} fails`, () => {
+    const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+    const result = runReleaseCheck({ citation: `${citation}${field}: "filled"\n` });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
+for (const field of ["doi", "publication_date", "orcid", "title", "license"]) {
+  test(`release files: invalid Zenodo ${field} fails`, () => {
+    const metadata = JSON.parse(readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"));
+    if (field === "orcid") metadata.creators.push({ name: "Rice, Kevin J.", orcid: "filled" });
+    else metadata[field] = "filled";
+    const result = runReleaseCheck({ zenodo: JSON.stringify(metadata) });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
+test("release files: malformed JSON fails", () => {
+  const result = runReleaseCheck({ zenodo: "{" });
+  assert.equal(result.status, 1, result.stderr);
+});
+
+test("release files: explicitly empty CFF owner fields pass", () => {
+  const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+  const result = runReleaseCheck({ citation: `${citation}doi: ""\ndate-released: ""\n    orcid: ""\n` });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("CI runs setup, prerequisite tests and gate on push and pull request", () => {
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read\n/);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(workflow, /run: node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(workflow, /run: nice -n 10 tools\/gate\.sh/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  for (const line of workflow.split("\n").filter((line) => line.includes("uses:"))) {
+    assert.match(line, /uses: actions\/[\w-]+@[a-f0-9]{40} # v\d/);
+  }
+});
+
 function rejects(result, message, beforeCargo = true) {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stderr);
