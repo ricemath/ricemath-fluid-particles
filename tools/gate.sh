@@ -75,6 +75,51 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYRELEASE'
+import json
+import pathlib
+import re
+import sys
+
+try:
+    citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+    metadata = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+
+    def scalar(key):
+        values = re.findall(r"^" + re.escape(key) + r":\s*([^\n]+)$", citation, re.M)
+        if len(values) != 1:
+            raise ValueError(f"CITATION.cff must have one {key}")
+        value = values[0].strip()
+        if value.startswith('"'):
+            return json.loads(value)
+        if value.startswith("'") and value.endswith("'"):
+            return value[1:-1].replace("''", "'")
+        return value
+
+    if scalar("cff-version") != "1.2.0":
+        raise ValueError("CITATION.cff cff-version must be 1.2.0")
+    title = scalar("title")
+    if not isinstance(title, str) or not title.strip() or metadata.get("title") != title:
+        raise ValueError("release titles must be nonempty and equal")
+    if scalar("license") != "MIT OR Apache-2.0" or metadata.get("license") != "MIT OR Apache-2.0":
+        raise ValueError("release licenses must be MIT OR Apache-2.0")
+    for key in ("doi", "publication_date"):
+        if metadata.get(key) != "":
+            raise ValueError(f".zenodo.json {key} must be empty")
+    creators = metadata.get("creators")
+    if not isinstance(creators, list) or not creators:
+        raise ValueError(".zenodo.json must have creators")
+    if any(not isinstance(creator, dict) or creator.get("orcid") != "" for creator in creators):
+        raise ValueError(".zenodo.json creator orcid must be empty")
+    for key, value in re.findall(r"^\s*(?:-\s*)?(orcid|doi|date-released):([^\n]*)$", citation, re.M):
+        if value.strip() != '""':
+            raise ValueError(f"CITATION.cff {key} must be absent or an empty quoted string")
+except (OSError, ValueError, AttributeError) as error:
+    print(f"release files: {error}", file=sys.stderr)
+    sys.exit(1)
+PYRELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
