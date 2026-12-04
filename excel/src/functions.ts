@@ -256,7 +256,12 @@ export function expanded_bed_voidage(velocity: number, v_terminal: number, n: nu
  * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
  * @param mu Dynamic viscosity (Pa s), finite, > 0.
  * @returns Reynolds number (dimensionless). */
-export function particle_reynolds_number(velocity: number, diameter: number, rho_fluid: number, mu: number): number {
+export function particle_reynolds_number(
+  velocity: number,
+  diameter: number,
+  rho_fluid: number,
+  mu: number,
+): number {
   return call(() => engine().f64.particleReynoldsNumber(velocity, diameter, rho_fluid, mu));
 }
 /** Packed-bed Reynolds number.
@@ -267,8 +272,16 @@ export function particle_reynolds_number(velocity: number, diameter: number, rho
  * @param mu Dynamic viscosity (Pa s), finite, > 0.
  * @param voidage Bed voidage (dimensionless), 0 < voidage < 1.
  * @returns Reynolds number (dimensionless). */
-export function packed_bed_reynolds_number(velocity: number, diameter: number, rho_fluid: number, mu: number, voidage: number): number {
-  return call(() => engine().f64.packedBedReynoldsNumber(velocity, diameter, rho_fluid, mu, voidage));
+export function packed_bed_reynolds_number(
+  velocity: number,
+  diameter: number,
+  rho_fluid: number,
+  mu: number,
+  voidage: number,
+): number {
+  return call(() =>
+    engine().f64.packedBedReynoldsNumber(velocity, diameter, rho_fluid, mu, voidage),
+  );
 }
 /** Archimedes number of a particle in a fluid.
  * @customfunction ARCHIMEDES_NUMBER
@@ -278,7 +291,13 @@ export function packed_bed_reynolds_number(velocity: number, diameter: number, r
  * @param mu Dynamic viscosity (Pa s), finite, > 0.
  * @param g Gravity (m/s^2), finite, > 0.
  * @returns Archimedes number (dimensionless). */
-export function archimedes_number(diameter: number, rho_particle: number, rho_fluid: number, mu: number, g: number): number {
+export function archimedes_number(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  g: number,
+): number {
   return call(() => engine().f64.archimedesNumber(diameter, rho_particle, rho_fluid, mu, g));
 }
 /** Pressure gradient of a packed bed from the Ergun equation.
@@ -289,7 +308,13 @@ export function archimedes_number(diameter: number, rho_particle: number, rho_fl
  * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
  * @param mu Dynamic viscosity (Pa s), finite, > 0.
  * @returns Pressure gradient (Pa/m). */
-export function ergun_pressure_gradient(diameter: number, voidage: number, velocity: number, rho_fluid: number, mu: number): number {
+export function ergun_pressure_gradient(
+  diameter: number,
+  voidage: number,
+  velocity: number,
+  rho_fluid: number,
+  mu: number,
+): number {
   return call(() => engine().f64.ergunPressureGradient(diameter, voidage, velocity, rho_fluid, mu));
 }
 /** Pressure gradient of a packed bed from the KTA equation.
@@ -300,7 +325,13 @@ export function ergun_pressure_gradient(diameter: number, voidage: number, veloc
  * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
  * @param mu Dynamic viscosity (Pa s), finite, > 0.
  * @returns Pressure gradient (Pa/m). */
-export function kta_pressure_gradient(diameter: number, voidage: number, velocity: number, rho_fluid: number, mu: number): number {
+export function kta_pressure_gradient(
+  diameter: number,
+  voidage: number,
+  velocity: number,
+  rho_fluid: number,
+  mu: number,
+): number {
   return call(() => engine().f64.ktaPressureGradient(diameter, voidage, velocity, rho_fluid, mu));
 }
 /** Pressure gradient of a packed bed from the Kozeny-Carman equation.
@@ -311,8 +342,16 @@ export function kta_pressure_gradient(diameter: number, voidage: number, velocit
  * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
  * @param mu Dynamic viscosity (Pa s), finite, > 0.
  * @returns Pressure gradient (Pa/m). */
-export function kozeny_carman_pressure_gradient(diameter: number, voidage: number, velocity: number, rho_fluid: number, mu: number): number {
-  return call(() => engine().f64.kozenyCarmanPressureGradient(diameter, voidage, velocity, rho_fluid, mu));
+export function kozeny_carman_pressure_gradient(
+  diameter: number,
+  voidage: number,
+  velocity: number,
+  rho_fluid: number,
+  mu: number,
+): number {
+  return call(() =>
+    engine().f64.kozenyCarmanPressureGradient(diameter, voidage, velocity, rho_fluid, mu),
+  );
 }
 /** Superficial velocity of a packed bed for a given Ergun pressure gradient.
  * @customfunction ERGUN_SUPERFICIAL_VELOCITY
@@ -322,8 +361,16 @@ export function kozeny_carman_pressure_gradient(diameter: number, voidage: numbe
  * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
  * @param mu Dynamic viscosity (Pa s), finite, > 0.
  * @returns Velocity (m/s). */
-export function ergun_superficial_velocity(diameter: number, voidage: number, gradient: number, rho_fluid: number, mu: number): number {
-  return call(() => engine().f64.ergunSuperficialVelocity(diameter, voidage, gradient, rho_fluid, mu));
+export function ergun_superficial_velocity(
+  diameter: number,
+  voidage: number,
+  gradient: number,
+  rho_fluid: number,
+  mu: number,
+): number {
+  return call(() =>
+    engine().f64.ergunSuperficialVelocity(diameter, voidage, gradient, rho_fluid, mu),
+  );
 }
 /** Terminal velocity of a sphere in creeping flow.
  * @customfunction STOKES_TERMINAL_VELOCITY
@@ -333,7 +380,13 @@ export function ergun_superficial_velocity(diameter: number, voidage: number, gr
  * @param mu Dynamic viscosity (Pa s), finite, > 0.
  * @param g Gravity (m/s^2), finite, > 0.
  * @returns Velocity (m/s). */
-export function stokes_terminal_velocity(diameter: number, rho_particle: number, rho_fluid: number, mu: number, g: number): number {
+export function stokes_terminal_velocity(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  g: number,
+): number {
   return call(() => engine().f64.stokesTerminalVelocity(diameter, rho_particle, rho_fluid, mu, g));
 }
 /** Drag coefficient of a non-spherical particle using the haider-levenspiel correlation.
@@ -371,8 +424,18 @@ export function drag_coefficient(law: number, sphericity: number, re: number): n
  * @param mu Dynamic viscosity (Pa s), finite, > 0.
  * @param g Gravity (m/s^2), finite, > 0.
  * @returns Velocity (m/s). */
-export function settling_velocity(law: number, sphericity: number, diameter: number, rho_particle: number, rho_fluid: number, mu: number, g: number): number {
-  return call(() => engine().f64.settlingVelocity(law, sphericity, diameter, rho_particle, rho_fluid, mu, g));
+export function settling_velocity(
+  law: number,
+  sphericity: number,
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.settlingVelocity(law, sphericity, diameter, rho_particle, rho_fluid, mu, g),
+  );
 }
 /** Terminal Reynolds number from a drag law and the Archimedes number.
  * @customfunction TERMINAL_REYNOLDS_NUMBER
@@ -381,7 +444,12 @@ export function settling_velocity(law: number, sphericity: number, diameter: num
  * @param ar Archimedes number (dimensionless), finite, > 0.
  * @param re_max Upper search bound of the Reynolds number (dimensionless), finite, > 0.
  * @returns Reynolds number (dimensionless). */
-export function terminal_reynolds_number(law: number, sphericity: number, ar: number, re_max: number): number {
+export function terminal_reynolds_number(
+  law: number,
+  sphericity: number,
+  ar: number,
+  re_max: number,
+): number {
   return call(() => engine().f64.terminalReynoldsNumber(law, sphericity, ar, re_max));
 }
 /** Terminal velocity from a drag law.
@@ -395,8 +463,28 @@ export function terminal_reynolds_number(law: number, sphericity: number, ar: nu
  * @param g Gravity (m/s^2), finite, > 0.
  * @param re_max Upper search bound of the Reynolds number (dimensionless), finite, > 0.
  * @returns Velocity (m/s). */
-export function terminal_velocity(law: number, sphericity: number, diameter: number, rho_particle: number, rho_fluid: number, mu: number, g: number, re_max: number): number {
-  return call(() => engine().f64.terminalVelocity(law, sphericity, diameter, rho_particle, rho_fluid, mu, g, re_max));
+export function terminal_velocity(
+  law: number,
+  sphericity: number,
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  g: number,
+  re_max: number,
+): number {
+  return call(() =>
+    engine().f64.terminalVelocity(
+      law,
+      sphericity,
+      diameter,
+      rho_particle,
+      rho_fluid,
+      mu,
+      g,
+      re_max,
+    ),
+  );
 }
 /** Stokes relaxation time of a particle.
  * @customfunction STOKES_RELAXATION_TIME
@@ -414,7 +502,12 @@ export function stokes_relaxation_time(diameter: number, rho_particle: number, m
  * @param v0 Initial velocity (m/s), finite.
  * @param v_terminal Terminal velocity (m/s), finite.
  * @returns Velocity (m/s). */
-export function stokes_transient_velocity(time: number, tau: number, v0: number, v_terminal: number): number {
+export function stokes_transient_velocity(
+  time: number,
+  tau: number,
+  v0: number,
+  v_terminal: number,
+): number {
   return call(() => engine().f64.stokesTransientVelocity(time, tau, v0, v_terminal));
 }
 /** Particle travel distance at a time under Stokes drag.
@@ -424,6 +517,11 @@ export function stokes_transient_velocity(time: number, tau: number, v0: number,
  * @param v0 Initial velocity (m/s), finite.
  * @param v_terminal Terminal velocity (m/s), finite.
  * @returns Distance (m). */
-export function stokes_transient_distance(time: number, tau: number, v0: number, v_terminal: number): number {
+export function stokes_transient_distance(
+  time: number,
+  tau: number,
+  v0: number,
+  v_terminal: number,
+): number {
   return call(() => engine().f64.stokesTransientDistance(time, tau, v0, v_terminal));
 }
