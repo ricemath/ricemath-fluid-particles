@@ -99,7 +99,7 @@ static void check_udf(HMODULE module, const row *entry) {
   check_error(call(1000001), xlerrValue);
 }
 int main(int argc, char **argv) {
-  wchar_t path[1024] = {0};
+  XCHAR path[1024] = {0};
   if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
   HMODULE module = LoadLibraryW(path);
   if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
