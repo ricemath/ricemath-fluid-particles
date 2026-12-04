@@ -19,9 +19,8 @@ static unsigned registrations;
 static unsigned frees;
 static int reject_registration;
 static XCHAR module_name[] = {3, 'x', 'l', 'l'};
-typedef int32_t (*core_unary)(double, double *, rm_fluidparticles_error_detail *);
-typedef struct { core_unary core; const char *procedure; const char *name; const char *help; unsigned seen; } row;
-#define UDF(name, id, shape, help) {rm_fluidparticles_##name, "xll_" #name, "FLUIDPARTICLES." #id, help, 0},
+typedef struct { const char *procedure; const char *name; const char *help; unsigned seen; } row;
+#define UDF(name, id, shape, help) {"xll_" #name, "FLUIDPARTICLES." #id, help, 0},
 static row rows[] = {
 #include "udf_list.h"
 };
@@ -53,14 +52,15 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
   if (function != xlfRegister || count != 11 || args == NULL || result == NULL) { return 1; }
   ++registrations;
   check(text_equal(args[0], "xll"));
-  check(text_equal(args[2], "QB$"));
-  check(text_equal(args[4], "re") && args[5]->xltype == xltypeNum && args[5]->val.num == 1);
+  check(args[4]->xltype == xltypeStr && args[5]->xltype == xltypeNum && args[5]->val.num == 1);
   check(text_equal(args[6], "ricemath fluidparticles"));
   check(text_equal(args[7], "") && text_equal(args[8], ""));
-  check(text_equal(args[10], "Particle Reynolds number (dimensionless)."));
+  check(text_equal(args[10], "Inputs follow the C API order; units are given in function help."));
   unsigned matched = 0;
   for (size_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) {
     if (text_equal(args[1], rows[index].procedure)) {
+      const replay_row *entry = &replay_rows[index];
+      check(text_equal(args[2], entry->type));
       ++matched;
       ++rows[index].seen;
       check(text_equal(args[3], rows[index].name) && text_equal(args[9], rows[index].help));
@@ -80,26 +80,36 @@ static void check_error(const XLOPER12 *actual, int error) {
   check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == error);
 }
 static void check_udf(HMODULE module, const row *entry) {
-  XLOPER12 *(WINAPI *call)(double) = NULL;
+  const replay_row *dispatch = lookup(entry->procedure + 4);
   FARPROC address = symbol(module, entry->procedure);
-  memcpy((void *)&call, (const void *)&address, sizeof call);
-  if (call == NULL) { return; }
-  double expected = 0;
-  check(entry->core(0.5, &expected, NULL) == 0);
-  const XLOPER12 *actual = call(0.5);
-  check(actual != NULL && actual->xltype == xltypeNum);
-  if (actual != NULL) {
-    uint64_t expected_bits = 0;
-    uint64_t actual_bits = 0;
-    memcpy(&expected_bits, &expected, sizeof expected_bits);
-    memcpy(&actual_bits, &actual->val.num, sizeof actual_bits);
-    check(expected_bits == actual_bits);
+  if (address == NULL || dispatch == NULL) { return; }
+  double a[7] = {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5};
+  const size_t count = strlen(dispatch->type) - 2;
+  if (count == 5 || count == 6) {
+    a[0] = 1e-4; a[1] = 2650; a[2] = 1000; a[3] = 1e-3; a[4] = 9.81;
+    if (strstr(entry->procedure, "pressure_gradient") != NULL || strstr(entry->procedure, "superficial_velocity") != NULL) {
+      a[1] = 0.4; a[2] = 0.01;
+    }
+    if (strstr(entry->procedure, "packed_bed_reynolds") != NULL) {
+      a[0] = 0.01; a[1] = 1e-4; a[4] = 0.4;
+    }
+    if (strstr(entry->procedure, "stokes_number") != NULL) { a[2] = 2650; a[4] = 1; }
+    if (count == 6) { a[4] = 1e-3; a[5] = 9.81; }
   }
-  check_error(call(0), xlerrNum);
-  check_error(call(-1), xlerrNum);
-  check_error(call(DBL_MIN), xlerrNum);
-  check_error(call(1000001), xlerrValue);
+  if (count == 7) { a[0] = 2; a[1] = 1; a[2] = 1e-4; a[3] = 2650; a[4] = 1000; a[5] = 1e-3; a[6] = 9.81; }
+  if (strcmp(dispatch->name, "drag_coefficient") == 0) { a[0] = 0; a[1] = 1; }
+  double expected = 0;
+  const int32_t status = dispatch->core(a, &expected);
+  check(status == 0);
+  check(same_result(dispatch->call(address, a), status, number_bits(expected)));
+  if (count == 1 && strstr(dispatch->name, "drag_coefficient") != NULL) {
+    check_error(dispatch->call(address, (double[]){0}), xlerrNum);
+    check_error(dispatch->call(address, (double[]){-1}), xlerrNum);
+    check_error(dispatch->call(address, (double[]){DBL_MIN}), xlerrNum);
+    check_error(dispatch->call(address, (double[]){1000001}), xlerrValue);
+  }
 }
+
 int main(int argc, char **argv) {
   failures += coverage();
   XCHAR path[1024] = {0};
