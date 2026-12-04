@@ -492,7 +492,7 @@ fn replay<T: Replay>(file: &str, text: &str, counts: (usize, usize)) {
     );
     assert_eq!((rows, errors), counts, "{file}");
     assert_eq!(callback_errors, 0, "{file}: errors from the law closure");
-    assert_eq!(FUNCTIONS.len(), 43);
+    assert_eq!(FUNCTIONS.len(), seen.len() + ADDED_FUNCTIONS.len());
     for function in FUNCTIONS
         .iter()
         .filter(|name| !ADDED_FUNCTIONS.contains(name))
