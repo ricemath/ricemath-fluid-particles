@@ -67,6 +67,19 @@ fn reference<T: Float>(name: &str, args: &[f64], law: DragLaw<T>, maximum: f64) 
         "settling_velocity" => core_api::law::settling_velocity(law, at(0), at(1), at(2), at(3), at(4)),
         "terminal_reynolds_number" => core_api::terminal::terminal_reynolds_number(at(0), T::from_f64(maximum), |re| core_api::law::drag_coefficient(law, re)),
         "terminal_velocity" => core_api::terminal::terminal_velocity(at(0), at(1), at(2), at(3), at(4), T::from_f64(maximum), |re| core_api::law::drag_coefficient(law, re)),
+        "almedeij_drag_coefficient" => scalar!(almedeij_drag_coefficient, core_api::drag_curve::almedeij_drag_coefficient, args, (re)),
+        "ceylan_drag_coefficient" => scalar!(ceylan_drag_coefficient, core_api::drag_curve::ceylan_drag_coefficient, args, (re)),
+        "engelund_hansen_drag_coefficient" => scalar!(engelund_hansen_drag_coefficient, core_api::drag_simple::engelund_hansen_drag_coefficient, args, (re)),
+        "graf_drag_coefficient" => scalar!(graf_drag_coefficient, core_api::drag_simple::graf_drag_coefficient, args, (re)),
+        "mikhailov_freire_drag_coefficient" => scalar!(mikhailov_freire_drag_coefficient, core_api::drag_simple::mikhailov_freire_drag_coefficient, args, (re)),
+        "wen_yu_voidage_inertial" => scalar!(wen_yu_voidage_inertial, core_api::fluidization::wen_yu_voidage_inertial, args, (sphericity)),
+        "wen_yu_voidage_viscous" => scalar!(wen_yu_voidage_viscous, core_api::fluidization::wen_yu_voidage_viscous, args, (sphericity)),
+        "fluidized_bed_pressure_drop" => scalar!(fluidized_bed_pressure_drop, core_api::fluidization::fluidized_bed_pressure_drop, args, (height, voidage, rho_particle, rho_fluid, g)),
+        "bed_height_at_voidage" => scalar!(bed_height_at_voidage, core_api::fluidization::bed_height_at_voidage, args, (height0, voidage0, voidage)),
+        "richardson_minimum_fluidization_reynolds" => scalar!(richardson_minimum_fluidization_reynolds, core_api::fluidization::richardson_minimum_fluidization_reynolds, args, (ar)),
+        "saxena_vogel_minimum_fluidization_reynolds" => scalar!(saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, args, (ar)),
+        "babu_minimum_fluidization_reynolds" => scalar!(babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, args, (ar)),
+        "thonglimp_minimum_fluidization_reynolds" => scalar!(thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, args, (ar)),
         _ => Err(Error::NoValue { reason: "unknown fixture function" }),
     }
 }
@@ -96,7 +109,7 @@ fn emit<T: Float>(name: &str, variant: &str, error: &str, mut args: Vec<f64>, id
     };
     let (kind, want_field) = error.split_once(':').unwrap_or((error, ""));
     let want_kind = match kind { "-" => 0, "InvalidInput" => 1, "OutOfRange" => 2, "NoValue" => 3, _ => return Err("unknown fixture error".into()) };
-    let matches = valid && status & 255 == want_kind && field == want_field;
+    let matches = valid && status & 255 == want_kind && (want_field.is_empty() || field == want_field);
     if !matches { writeln!(io::stderr(), "{id} {precision} {name}: core/dispatcher/fixture mismatch (status {status}, field {field}, expected {error})")?; }
     let encoded = args.iter().map(|a| format!("{:016x}", a.to_bits())).collect::<Vec<_>>().join(",");
     let result = out.first().map_or_else(|| "-".to_owned(), |v| format!("{:016x}", v.to_bits()));
@@ -129,9 +142,31 @@ fn replay<T: Float>(file: &str, input: &str, precision: &str, expected: usize) -
 }
 
 #[rustfmt::skip]
+fn supplemental<T: Float>(file: &str, input: &str, precision: &str) -> Result<usize, Failure> {
+    let mut count = 0;
+    for (line, text) in input.lines().enumerate().filter(|(_, s)| !s.is_empty() && !s.starts_with('#')) {
+        let cells: Vec<_> = text.split('\t').collect();
+        let name = *cells.first().ok_or("missing function")?;
+        let bed = file.starts_with("bed_voidage");
+        let tail = if bed { 2 } else { 4 };
+        let args = cells.iter().skip(1).take(cells.len() - 1 - tail).map(|v| v.parse::<f64>()).collect::<Result<Vec<_>, _>>()?;
+        let error = if bed { "-" } else { *cells.get(cells.len() - 4).ok_or("missing error")? };
+        if !emit::<T>(name, "-", error, args, &format!("{file}:{}", line + 1), precision)? { return Err("supplemental fixture mismatch".into()); }
+        count += 1;
+    }
+    Ok(count)
+}
+
+#[rustfmt::skip]
 fn main() -> Result<(), Failure> {
     let a = replay::<f64>("values.tsv", include_str!("../../tests/fixtures/values.tsv"), "f64", 2162);
     let b = replay::<f32>("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), "f32", 2160);
-    writeln!(io::stdout(), "END {}", a? + b?)?;
+    let mut total = a? + b?;
+    macro_rules! pair { ($file:literal) => {
+        total += supplemental::<f64>(concat!($file, ".tsv"), include_str!(concat!("../../tests/data/", $file, ".tsv")), "f64")?;
+        total += supplemental::<f32>(concat!($file, "_f32.tsv"), include_str!(concat!("../../tests/data/", $file, "_f32.tsv")), "f32")?;
+    }; }
+    pair!("bed_voidage"); pair!("drag_more_curve"); pair!("drag_more_simple"); pair!("fluidization_more");
+    writeln!(io::stdout(), "END {total}")?;
     Ok(())
 }

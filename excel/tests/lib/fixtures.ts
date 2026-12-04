@@ -16,7 +16,10 @@ export function number(hex: string): number | undefined {
 }
 
 export async function fixtures(path: URL): Promise<string[][]> {
-  return (await readFile(path, "utf8")).split(/\r?\n/).filter((line) => line && !line.startsWith("#")).map((line) => line.split("\t"));
+  return (await readFile(path, "utf8"))
+    .split(/\r?\n/)
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => line.split("\t"));
 }
 
 export async function results(): Promise<string[][]> {
@@ -25,11 +28,13 @@ export async function results(): Promise<string[][]> {
   const lines = (await readFile(path, "utf8")).trim().split(/\r?\n/);
   const end = lines.pop();
   assert.equal(end, `END ${lines.length}`);
-  return lines.map((line) => {
-    const cells = line.split("\t");
-    assert.equal(cells.length, 8);
-    assert.equal(cells[0], "R");
-    assert.ok(cells[1] === "f64" || cells[1] === "f32");
-    return cells;
-  }).filter((cells) => cells[1] === "f64");
+  return lines
+    .map((line) => {
+      const cells = line.split("\t");
+      assert.equal(cells.length, 8);
+      assert.equal(cells[0], "R");
+      assert.ok(cells[1] === "f64" || cells[1] === "f32");
+      return cells;
+    })
+    .filter((cells) => cells[1] === "f64");
 }

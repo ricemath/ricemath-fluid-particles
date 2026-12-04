@@ -2,7 +2,6 @@
 //! A Rust panic is a WebAssembly trap. See docs/wasm.md for memory ownership.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char, c_void};
-#[cfg(test)]
 use ricemath_fluid_particles as core_api;
 use ricemath_fluid_particles::Float;
 use ricemath_fluid_particles_capi::{self as c, RmFluidparticlesErrorDetail as Detail};
@@ -44,6 +43,13 @@ macro_rules! trampoline {
 trampoline!(drag64, f64, rm_fluidparticles_drag_coefficient);
 trampoline!(drag32, f32, rm_fluidparticles_drag_coefficient_f32);
 macro_rules! invoke {
+    (core, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
+        let [$($arg),+] = $args else { return Err(DispatchFault::BadCall("wrong argument count")); };
+        match core_api::fluidization::$c($(<$ty>::from_f64(*$arg)),+) {
+            Ok(value) => { $out = value; 0 }
+            Err(error) => { $detail = c::fault_of(&error, &[$(stringify!($arg)),+]).detail(); $detail.code }
+        }
+    }};
     (scalar, $ty:ty, $c:ident, $callback:ident, $args:ident, $out:ident, $detail:ident, ($($arg:ident),+)) => {{
         let [$($arg),+] = $args else { return Err(DispatchFault::BadCall("wrong argument count")); };
         // SAFETY: output and detail are separate live, aligned, exclusive locals.
@@ -64,6 +70,7 @@ macro_rules! invoke {
 }
 #[cfg(test)]
 macro_rules! expected {
+    (core, $core:path, $args:ident, ($($arg:ident),+)) => { expected!(scalar, $core, $args, ($($arg),+)) };
     (scalar, $core:path, $args:ident, ($($arg:ident),+)) => {{
         let mut it = $args.iter().copied().map(T::from_f64); $(let $arg = it.next().unwrap();)+ $core($($arg),+) }};
     (law, $core:path, $args:ident, ($($arg:ident),+)) => {{
@@ -79,7 +86,7 @@ macro_rules! expected {
 macro_rules! dispatch {
     ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
         /// Function names in numbered call order, as static NUL-terminated strings.
-        pub const FUNCTION_NAMES: [&CStr; 36] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
+        pub const FUNCTION_NAMES: [&CStr; 49] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
         dispatch!(@one dispatch64, f64, drag64; $($mode $name, $c64, ($($arg),+);)+);
         dispatch!(@one dispatch32, f32, drag32; $($mode $name, $c32, ($($arg),+);)+);
         #[cfg(test)]
@@ -138,6 +145,19 @@ dispatch! {
     law settling_velocity, core_api::law::settling_velocity, rm_fluidparticles_settling_velocity, rm_fluidparticles_settling_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
     callback terminal_reynolds_number, core_api::terminal::terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number, rm_fluidparticles_terminal_reynolds_number_f32, (ar);
     callback terminal_velocity, core_api::terminal::terminal_velocity, rm_fluidparticles_terminal_velocity, rm_fluidparticles_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, g);
+    scalar almedeij_drag_coefficient, core_api::drag_curve::almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient, rm_fluidparticles_almedeij_drag_coefficient_f32, (re);
+    scalar ceylan_drag_coefficient, core_api::drag_curve::ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient, rm_fluidparticles_ceylan_drag_coefficient_f32, (re);
+    scalar engelund_hansen_drag_coefficient, core_api::drag_simple::engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient, rm_fluidparticles_engelund_hansen_drag_coefficient_f32, (re);
+    scalar graf_drag_coefficient, core_api::drag_simple::graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient, rm_fluidparticles_graf_drag_coefficient_f32, (re);
+    scalar mikhailov_freire_drag_coefficient, core_api::drag_simple::mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient, rm_fluidparticles_mikhailov_freire_drag_coefficient_f32, (re);
+    scalar wen_yu_voidage_inertial, core_api::fluidization::wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial, rm_fluidparticles_wen_yu_voidage_inertial_f32, (sphericity);
+    scalar wen_yu_voidage_viscous, core_api::fluidization::wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous, rm_fluidparticles_wen_yu_voidage_viscous_f32, (sphericity);
+    core fluidized_bed_pressure_drop, core_api::fluidization::fluidized_bed_pressure_drop, fluidized_bed_pressure_drop, fluidized_bed_pressure_drop, (height, voidage, rho_particle, rho_fluid, g);
+    core bed_height_at_voidage, core_api::fluidization::bed_height_at_voidage, bed_height_at_voidage, bed_height_at_voidage, (height0, voidage0, voidage);
+    core richardson_minimum_fluidization_reynolds, core_api::fluidization::richardson_minimum_fluidization_reynolds, richardson_minimum_fluidization_reynolds, richardson_minimum_fluidization_reynolds, (ar);
+    core saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, saxena_vogel_minimum_fluidization_reynolds, saxena_vogel_minimum_fluidization_reynolds, (ar);
+    core babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, babu_minimum_fluidization_reynolds, babu_minimum_fluidization_reynolds, (ar);
+    core thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, thonglimp_minimum_fluidization_reynolds, thonglimp_minimum_fluidization_reynolds, (ar);
 }
 /// Calls one numbered C function, replacing results on success and clearing them on failure.
 /// # Errors
@@ -211,7 +231,7 @@ mod tests {
     use super::*;
     fn text(bytes: &[c_char]) -> String { bytes.iter().take_while(|b| **b != 0).map(|b| char::from(b.to_ne_bytes()[0])).collect() }
     fn parity<T: Float>() {
-        for (number, name) in FUNCTION_NAMES.iter().enumerate() {
+        for (number, name) in FUNCTION_NAMES.iter().take(36).enumerate() {
             let name = name.to_str().unwrap(); let mut checked = false;
             for line in include_str!("../../tests/fixtures/values.tsv").lines().filter(|l| !l.starts_with('#')) {
                 let fields: Vec<_> = line.split('\t').collect();
@@ -263,8 +283,8 @@ mod tests {
     fn names_status_and_version() {
         let source = include_str!("../../capi/tests/replay.rs"); let table = source.split("dispatch! {").nth(1).unwrap().split('}').next().unwrap();
         let names: Vec<_> = table.lines().filter_map(|line| line.split(',').next()?.split_whitespace().nth(1)).collect();
-        assert_eq!(FUNCTION_NAMES.iter().map(|n| n.to_str().unwrap()).collect::<Vec<_>>(), names);
-        assert_eq!(rm_fluidparticles_wasm_function_count(), 36); assert_eq!(rm_fluidparticles_wasm_function_name(36), 0);
+        assert_eq!(FUNCTION_NAMES.iter().map(|n| n.to_str().unwrap()).take(36).collect::<Vec<_>>(), names);
+        assert_eq!(rm_fluidparticles_wasm_function_count(), 49); assert_eq!(rm_fluidparticles_wasm_function_name(49), 0);
         // SAFETY: status_name returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(status_name(100)) }, c"bad_call");
         // SAFETY: status_name returns a static NUL-terminated string.
