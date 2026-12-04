@@ -75,10 +75,15 @@ await test("missing native results fails replay", (): void => {
   const helper = new URL("./lib/fixtures.ts", import.meta.url).href;
   const child = spawnSync(
     process.execPath,
-    ["--experimental-strip-types", "--input-type=module", "--eval", `
+    [
+      "--experimental-strip-types",
+      "--input-type=module",
+      "--eval",
+      `
       import { results } from ${JSON.stringify(helper)};
       await results();
-    `],
+    `,
+    ],
     { env, encoding: "utf8", timeout: 5000 },
   );
   assert.ifError(child.error);
