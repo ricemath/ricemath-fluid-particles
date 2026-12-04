@@ -1,0 +1,155 @@
+/* MEX gateway of ricemath.fluidparticles: one translation unit over the C library.
+ *
+ * Calls: ricemath_fluidparticles_mex('version'), ('functions'), and
+ * ricemath_fluidparticles_mex(name, single, a1, ..., an) with real double arrays.
+ * A scalar argument is broadcast; the other arguments must share one shape, which the
+ * result keeps. A C status becomes the identifier ricemath:fluidparticles:<kind name>. */
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "mex.h"
+#include "ricemath_fluidparticles.h"
+
+#define RM_MAX_ARGS 12U
+
+typedef int32_t (*rm_call_fn)(const double *a, int single, double *out,
+                              rm_fluidparticles_error_detail *d);
+typedef struct {
+  const char *name;
+  size_t nargs;
+  rm_call_fn call;
+} rm_entry;
+
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
+
+/* A code argument: a double that is no int32_t value becomes -1, which the library rejects. */
+static int32_t rm_to_i32(double x)
+{
+  if (x >= -2147483648.0 && x <= 2147483647.0) {
+    const int32_t i = (int32_t)x;
+    if ((double)i == x) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+#include "ricemath_fluidparticles_mex_table.h"
+
+static const rm_entry *find_entry(const char *name)
+{
+  for (size_t i = 0U; i < sizeof rm_table / sizeof rm_table[0]; i++) {
+    if (strcmp(rm_table[i].name, name) == 0) {
+      return &rm_table[i];
+    }
+  }
+  return NULL;
+}
+
+static void fail_status(const char *name, int32_t code, const rm_fluidparticles_error_detail *d)
+{
+  char id[96];
+  char msg[320];
+  (void)snprintf(id, sizeof id, "ricemath:fluidparticles:%s", rm_fluidparticles_error_kind_name(code));
+  (void)snprintf(msg, sizeof msg, "%s: %.31s: %.127s", name, d->field, d->reason);
+  mexErrMsgIdAndTxt(id, "%s", msg);
+}
+
+static int same_dims(const mxArray *x, const mxArray *y)
+{
+  const mwSize nd = mxGetNumberOfDimensions(x);
+  if (nd != mxGetNumberOfDimensions(y)) {
+    return 0;
+  }
+  return memcmp(mxGetDimensions(x), mxGetDimensions(y), (size_t)nd * sizeof(mwSize)) == 0;
+}
+
+/* The argument that gives the result shape: the first array that is not a scalar. */
+static const mxArray *shape_of(const mxArray **args, size_t nargs)
+{
+  const mxArray *shape = NULL;
+  for (size_t i = 0U; i < nargs; i++) {
+    if (!mxIsDouble(args[i]) || mxIsComplex(args[i]) || mxIsSparse(args[i])) {
+      mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument",
+                        "argument %u must be a real full double array", (unsigned)(i + 1U));
+    }
+    if (mxGetNumberOfElements(args[i]) == (mwSize)1) {
+      continue;
+    }
+    if (shape == NULL) {
+      shape = args[i];
+    } else if (!same_dims(shape, args[i])) {
+      mexErrMsgIdAndTxt("ricemath:fluidparticles:size_mismatch",
+                        "argument %u has a different size", (unsigned)(i + 1U));
+    }
+  }
+  return (shape == NULL) ? args[0] : shape;
+}
+
+static mxArray *run(const rm_entry *e, const mxArray **args, int single)
+{
+  const mxArray *shape = shape_of(args, e->nargs);
+  mxArray *res = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
+                                      mxDOUBLE_CLASS, mxREAL);
+  const size_t n = (size_t)mxGetNumberOfElements(shape);
+  double *out = mxGetPr(res);
+  const double *in[RM_MAX_ARGS];
+  size_t stride[RM_MAX_ARGS];
+  for (size_t k = 0U; k < e->nargs; k++) {
+    in[k] = mxGetPr(args[k]);
+    stride[k] = (mxGetNumberOfElements(args[k]) == (mwSize)1) ? 0U : 1U;
+  }
+  for (size_t j = 0U; j < n; j++) {
+    double a[RM_MAX_ARGS];
+    rm_fluidparticles_error_detail d;
+    for (size_t k = 0U; k < e->nargs; k++) {
+      a[k] = in[k][j * stride[k]];
+    }
+    (void)memset(&d, 0, sizeof d);
+    const int32_t status = e->call(a, single, &out[j], &d);
+    if (status != 0) {
+      fail_status(e->name, status, &d);
+    }
+  }
+  return res;
+}
+
+static mxArray *function_names(void)
+{
+  const size_t count = sizeof rm_table / sizeof rm_table[0];
+  mxArray *cells = mxCreateCellMatrix((mwSize)1, (mwSize)count);
+  for (size_t i = 0U; i < count; i++) {
+    mxSetCell(cells, (mwIndex)i, mxCreateString(rm_table[i].name));
+  }
+  return cells;
+}
+
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
+{
+  char name[96];
+  if (nlhs > 1) {
+    mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "at most one output");
+  }
+  if (nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, (mwSize)sizeof name) != 0) {
+    mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "the first argument is a name");
+  }
+  if (strcmp(name, "version") == 0) {
+    plhs[0] = mxCreateString(rm_fluidparticles_version());
+    return;
+  }
+  if (strcmp(name, "functions") == 0) {
+    plhs[0] = function_names();
+    return;
+  }
+  const rm_entry *e = find_entry(name);
+  if (e == NULL) {
+    mexErrMsgIdAndTxt("ricemath:fluidparticles:unknown_function", "unknown function: %s", name);
+  }
+  if (nrhs < 2 || (size_t)nrhs != e->nargs + 2U || e->nargs > RM_MAX_ARGS) {
+    mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "%s takes %u arguments", name,
+                      (unsigned)e->nargs);
+  }
+  plhs[0] = run(e, prhs + 2, (mxGetScalar(prhs[1]) != 0.0) ? 1 : 0);
+}
