@@ -14,6 +14,7 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
   setEngine(await load(await readFile(wasm)));
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
   assert.equal(Object.keys(functions).length, 32, "all requested custom functions exist");
+  const bound: Record<string, (...args: number[]) => number> = functions;
   const seen = new Set<string>();
   let replayed = 0;
   const unbound = new Map<string, number>();
@@ -24,7 +25,8 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
       continue;
     }
-    const fn = functions[name as keyof typeof functions];
+    const fn = bound[name];
+    assert.ok(fn);
     const args = encoded.split(",").map((hex): number => {
       const value = number(hex);
       assert.ok(value !== undefined);
@@ -47,14 +49,9 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
     seen.add(name);
     replayed++;
   }
-  for (const fn of Object.values(functions)) {
+  for (const fn of Object.values(bound)) {
     for (const value of [NaN, Infinity, -Infinity]) {
-      assert.throws(
-        () =>
-          fn(...(Array<number>(fn.length).fill(value) as [number, number, number, number, number])),
-        /#NUM!/,
-        fn.name,
-      );
+      assert.throws(() => fn(...Array<number>(fn.length).fill(value)), /#NUM!/, fn.name);
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
