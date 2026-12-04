@@ -12,3 +12,4 @@ The expanded 14-block MATLAB suite passes in 17.7 seconds. Diff whitespace check
 Full-gate validation continues; MATLAB generation, style, lint, metrics, focused native build, and all focused tests are green. No implementation changes remain pending.
 The full gate remains in the Rust workspace-test build; no failure has been reported. Waiting for the declared gate rather than changing any protected configuration.
 Workspace tests and the validation report passed. The declared gate has advanced to no_std checks and remaining language chains.
+Still waiting for the full declared gate; implementation and focused tests are complete, with no protected-path changes needed.
