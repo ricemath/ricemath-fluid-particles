@@ -1,7 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-#include <math.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_fluidparticles.h"
@@ -31,7 +30,7 @@ static XLOPER12 *finish(int32_t status, double output) {
   else { result.val.err = kind == RM_FLUIDPARTICLES_INVALID_INPUT || kind == RM_FLUIDPARTICLES_NO_VALUE ? xlerrNum : xlerrValue; }
   return &result;
 }
-static int valid_law(double law) { return isfinite(law) && law >= 0 && law <= 11 && law == (double)(int32_t)law; }
+static int valid_law(double law) { return law >= 0 && law <= 11 && law == (double)(int32_t)law; }
 typedef int32_t (*function_UNARY)(double, double *, rm_fluidparticles_error_detail *);
 static XLOPER12 *apply_UNARY(function_UNARY function, double a0) {
   double output = 0;
