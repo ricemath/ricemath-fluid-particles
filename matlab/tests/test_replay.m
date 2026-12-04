@@ -90,7 +90,7 @@ function value = replay_drag(law, shape, re)
         value = cast(24, class(re)) ./ re + cast(4.5, class(re));
     else
         value = ricemath_fluidparticles_mex('drag_coefficient', isa(re, 'single'), ...
-                                           double(law), double(shape), double(re));
+                                            double(law), double(shape), double(re));
     end
 end
 
