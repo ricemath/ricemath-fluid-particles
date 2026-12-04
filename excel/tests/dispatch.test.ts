@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { FluidParticlesError, load, STATUS } from "../../wasm/js/fluid-particles.js";
@@ -92,4 +93,65 @@ await test("error factory receives Excel code and input detail", (): void => {
     () => stokes_drag_coefficient(0),
     (error: unknown): boolean => error === marker,
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+
+await test("Excel gate skips missing tools and preserves package files", async (): Promise<void> => {
+  const files = [
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
+  ];
+  const contents = async (): Promise<string[]> =>
+    Promise.all(
+      files.map(
+        (file: string): Promise<string> => readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+      ),
+    );
+  const before = await contents();
+  const result = spawnSync(
+    "bash",
+    [
+      "-c",
+      `set -eu
+step() { printf '\n== %s\n' "$*"; }
+have() { echo "SKIPPED: $1 is not installed"; return 1; }
+rustup() { return 1; }
+${excelGate}`,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /SKIPPED: tsc/);
+  assert.match(result.stdout, /SKIPPED: (?:eslint|typescript-eslint)/);
+  assert.match(result.stdout, /SKIPPED: prettier/);
+  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.deepEqual(await contents(), before);
+});
+
+await test("Excel gate rejects lint suppressions without a rule or reason", (): void => {
+  const checker = gate.split("<<'PYEXCEL'\n")[1]?.split("\nPYEXCEL")[0];
+  assert.ok(checker);
+  const prefix = `import pathlib, sys
+from unittest.mock import patch
+paths = patch.object(pathlib.Path, "rglob", return_value=[pathlib.Path("excel/src/functions.ts")])
+texts = patch.object(pathlib.Path, "read_text", return_value=sys.argv[1])
+paths.start()
+texts.start()
+`;
+  const directive = "// eslint" + "-disable-next-line";
+  for (const [comment, status] of [
+    [directive, 1],
+    [directive + " no-console", 1],
+    [directive + " no-console -- justified", 0],
+  ] as const) {
+    const result = spawnSync("python3", ["-I", "-c", prefix + checker, comment], { encoding: "utf8" });
+    assert.equal(result.status, status, result.stderr);
+    if (status === 1) assert.match(result.stdout, /excel\/src\/functions.ts:1:/);
+  }
 });
