@@ -38,7 +38,7 @@ const cases: Record<string, number[][]> = {
   ],
   kta_pressure_gradient: [
     [1e-3, 0.4, 0.1, 1000, 1e-3],
-    [5e-4, 0.45, 0.02, 900, 2e-3],
+    [5e-4, 0.38, 0.02, 900, 2e-3],
   ],
   kozeny_carman_pressure_gradient: [
     [1e-3, 0.4, 0.1, 1000, 1e-3],

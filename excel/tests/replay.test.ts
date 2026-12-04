@@ -57,7 +57,7 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
   }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
   assert.equal(rows.length, 2332, "every native f64 row is present");
-  assert.equal(replayed, 798, "every bound f64 row is replayed");
+  assert.equal(replayed, 2332, "every bound f64 row is replayed");
   console.log(
     `Excel replay: ${String(replayed)} bound f64 rows; ${String(rows.length - replayed)} unbound`,
     Object.fromEntries(unbound),
