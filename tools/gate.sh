@@ -96,20 +96,20 @@ python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-elif have gcc; then
+else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
-for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do have node && node --check "$f"; done
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
+if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
-if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -128,11 +128,7 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
-fi
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -140,38 +136,26 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
 mkdir -p target/capi
 step "C library: C99 smoke test"
-if command -v cc >/dev/null 2>&1; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/capi/smoke
-  target/capi/smoke
-else
-  echo "SKIPPED: cc is not installed; C library smoke test"
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/capi/smoke
+target/capi/smoke
 step "C library: no_std static library for thumbv7em-none-eabihf"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo rustc --offline --locked $J --release -p ricemath-fluid-particles-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
-  test -s target/thumbv7em-none-eabihf/release/libricemath_fluid_particles_capi.a
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C static library"
-fi
+cargo rustc --offline --locked $J --release -p ricemath-fluid-particles-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+test -s target/thumbv7em-none-eabihf/release/libricemath_fluid_particles_capi.a
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if command -v cc >/dev/null 2>&1; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/capi/example
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_fluid_particles_capi -lm -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; marker = 0; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/c-api.md > target/capi/example.expected
-  test -s target/capi/example.expected
-  target/capi/example > target/capi/example.out
-  diff -u target/capi/example.expected target/capi/example.out
-  LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
-  diff -u target/capi/example.expected target/capi/example-shared.out
-else
-  echo "SKIPPED: cc is not installed; C library example"
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/capi/example
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_fluid_particles_capi -lm -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/c-api.md > target/capi/example.expected
+test -s target/capi/example.expected
+target/capi/example > target/capi/example.out
+diff -u target/capi/example.expected target/capi/example.out
+LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
+diff -u target/capi/example.expected target/capi/example-shared.out
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 if ! command -v node >/dev/null 2>&1; then
