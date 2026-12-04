@@ -10,3 +10,4 @@ Excel strict source type-check passes. The full gate has completed workspace tes
 Strict Excel type-check finished successfully; Rust workspace, no_std tests and rustdoc are green. The gate is progressing toward wasm and cross-language replay.
 Wasm replay passed all 4662 rows and Python passed 193 tests. The gate stopped because staticcheck attempted to write its cache outside the writable workspace; rerunning with cache directories under /tmp.
 The focused Excel suite passes: 798 bound f64 rows match native bits/errors, 1534 unbound rows are counted, and all 12 Node tests pass. Gate retry uses writable temporary cache paths.
+The full gate retry is still running after the focused Excel success; preserving the existing bindings and shared stream without further changes.
