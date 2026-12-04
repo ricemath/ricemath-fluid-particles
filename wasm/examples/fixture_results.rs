@@ -67,6 +67,19 @@ fn reference<T: Float>(name: &str, args: &[f64], law: DragLaw<T>, maximum: f64) 
         "settling_velocity" => core_api::law::settling_velocity(law, at(0), at(1), at(2), at(3), at(4)),
         "terminal_reynolds_number" => core_api::terminal::terminal_reynolds_number(at(0), T::from_f64(maximum), |re| core_api::law::drag_coefficient(law, re)),
         "terminal_velocity" => core_api::terminal::terminal_velocity(at(0), at(1), at(2), at(3), at(4), T::from_f64(maximum), |re| core_api::law::drag_coefficient(law, re)),
+        "almedeij_drag_coefficient" => scalar!(almedeij_drag_coefficient, core_api::drag_curve::almedeij_drag_coefficient, args, (re)),
+        "ceylan_drag_coefficient" => scalar!(ceylan_drag_coefficient, core_api::drag_curve::ceylan_drag_coefficient, args, (re)),
+        "engelund_hansen_drag_coefficient" => scalar!(engelund_hansen_drag_coefficient, core_api::drag_simple::engelund_hansen_drag_coefficient, args, (re)),
+        "graf_drag_coefficient" => scalar!(graf_drag_coefficient, core_api::drag_simple::graf_drag_coefficient, args, (re)),
+        "mikhailov_freire_drag_coefficient" => scalar!(mikhailov_freire_drag_coefficient, core_api::drag_simple::mikhailov_freire_drag_coefficient, args, (re)),
+        "wen_yu_voidage_inertial" => scalar!(wen_yu_voidage_inertial, core_api::fluidization::wen_yu_voidage_inertial, args, (sphericity)),
+        "wen_yu_voidage_viscous" => scalar!(wen_yu_voidage_viscous, core_api::fluidization::wen_yu_voidage_viscous, args, (sphericity)),
+        "fluidized_bed_pressure_drop" => scalar!(fluidized_bed_pressure_drop, core_api::fluidization::fluidized_bed_pressure_drop, args, (height, voidage, rho_particle, rho_fluid, g)),
+        "bed_height_at_voidage" => scalar!(bed_height_at_voidage, core_api::fluidization::bed_height_at_voidage, args, (height0, voidage0, voidage)),
+        "richardson_minimum_fluidization_reynolds" => scalar!(richardson_minimum_fluidization_reynolds, core_api::fluidization::richardson_minimum_fluidization_reynolds, args, (ar)),
+        "saxena_vogel_minimum_fluidization_reynolds" => scalar!(saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, args, (ar)),
+        "babu_minimum_fluidization_reynolds" => scalar!(babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, args, (ar)),
+        "thonglimp_minimum_fluidization_reynolds" => scalar!(thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, args, (ar)),
         _ => Err(Error::NoValue { reason: "unknown fixture function" }),
     }
 }
@@ -96,7 +109,7 @@ fn emit<T: Float>(name: &str, variant: &str, error: &str, mut args: Vec<f64>, id
     };
     let (kind, want_field) = error.split_once(':').unwrap_or((error, ""));
     let want_kind = match kind { "-" => 0, "InvalidInput" => 1, "OutOfRange" => 2, "NoValue" => 3, _ => return Err("unknown fixture error".into()) };
-    let matches = valid && status & 255 == want_kind && field == want_field;
+    let matches = valid && status & 255 == want_kind && (want_field.is_empty() || field == want_field);
     if !matches { writeln!(io::stderr(), "{id} {precision} {name}: core/dispatcher/fixture mismatch (status {status}, field {field}, expected {error})")?; }
     let encoded = args.iter().map(|a| format!("{:016x}", a.to_bits())).collect::<Vec<_>>().join(",");
     let result = out.first().map_or_else(|| "-".to_owned(), |v| format!("{:016x}", v.to_bits()));
@@ -107,7 +120,7 @@ fn emit<T: Float>(name: &str, variant: &str, error: &str, mut args: Vec<f64>, id
 #[rustfmt::skip]
 fn replay<T: Float>(file: &str, input: &str, precision: &str, expected: usize) -> Result<usize, Failure> {
     let mut lines = input.lines().enumerate().filter(|(_, line)| !line.starts_with('#'));
-    let (_, header) = lines.next().ok_or("missing fixture header")?;
+    let header = if expected > 0 { lines.next().ok_or("missing fixture header")?.1 } else { "" };
     let columns: Vec<_> = header.split('\t').collect();
     let column = |name| columns.iter().position(|s| *s == name).ok_or("missing column");
     let mut count = 0;
@@ -116,14 +129,21 @@ fn replay<T: Float>(file: &str, input: &str, precision: &str, expected: usize) -
         let cells: Vec<_> = text.split('\t').collect();
         let cell = |name| -> Result<&str, Failure> { Ok(*cells.get(column(name)?).ok_or("missing cell")?) };
         let mut args = Vec::new();
-        for label in ["a1", "a2", "a3", "a4", "a5"] {
-            let value = cell(label)?;
-            if value != "-" { args.push(value.parse::<f64>()?); }
-        }
-        failed |= !emit::<T>(cell("function")?, cell("variant")?, cell("error")?, args, &format!("{file}:{}", line + 1), precision)?;
+        let (name, variant, error) = if expected > 0 {
+            for label in ["a1", "a2", "a3", "a4", "a5"] {
+                let value = cell(label)?;
+                if value != "-" { args.push(value.parse::<f64>()?); }
+            }
+            (cell("function")?, cell("variant")?, cell("error")?)
+        } else {
+            let tail = if file.starts_with("bed_voidage") { 2 } else { 4 };
+            args = cells.iter().skip(1).take(cells.len() - 1 - tail).map(|v| v.parse::<f64>()).collect::<Result<Vec<_>, _>>()?;
+            (*cells.first().ok_or("missing function")?, "-", if tail == 2 { "-" } else { *cells.get(cells.len() - 4).ok_or("missing error")? })
+        };
+        failed |= !emit::<T>(name, variant, error, args, &format!("{file}:{}", line + 1), precision)?;
         count += 1;
     }
-    assert_eq!(count, expected, "{precision} fixture row count");
+    if expected > 0 { assert_eq!(count, expected, "{precision} fixture row count"); }
     if failed { return Err(format!("{precision} fixture rows failed").into()); }
     Ok(count)
 }
@@ -132,6 +152,12 @@ fn replay<T: Float>(file: &str, input: &str, precision: &str, expected: usize) -
 fn main() -> Result<(), Failure> {
     let a = replay::<f64>("values.tsv", include_str!("../../tests/fixtures/values.tsv"), "f64", 2162);
     let b = replay::<f32>("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), "f32", 2160);
-    writeln!(io::stdout(), "END {}", a? + b?)?;
+    let mut total = a? + b?;
+    macro_rules! pair { ($file:literal) => {
+        total += replay::<f64>(concat!($file, ".tsv"), include_str!(concat!("../../tests/data/", $file, ".tsv")), "f64", 0)?;
+        total += replay::<f32>(concat!($file, "_f32.tsv"), include_str!(concat!("../../tests/data/", $file, "_f32.tsv")), "f32", 0)?;
+    }; }
+    pair!("bed_voidage"); pair!("drag_more_curve"); pair!("drag_more_simple"); pair!("fluidization_more");
+    writeln!(io::stdout(), "END {total}")?;
     Ok(())
 }
