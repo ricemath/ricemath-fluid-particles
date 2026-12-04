@@ -59,6 +59,14 @@ await test("call maps wrapper kinds and preserves other exceptions", (): void =>
       new RegExp(`${code}.*re.*detail`),
     );
   }
+  const positioned = new FluidParticlesError(STATUS.INVALID_INPUT + 256, "invalid", "re");
+  assert.throws(
+    () =>
+      call((): never => {
+        throw positioned;
+      }),
+    /#NUM!.*re.*invalid/,
+  );
   const failure = new Error("unrelated");
   assert.throws(
     () =>
