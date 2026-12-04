@@ -6,18 +6,18 @@ function [guarded, check] = ricemath_fluidparticles_guard(drag)
     %
     %   Copyright (c) 2026 Kevin J. Rice
     saved = [];
-    guarded = @invoke;
-    check = @finish;
+    guarded = @Invoke;
+    check = @Finish;
 
-    function value = invoke(re)
+    function value = Invoke(re)
         value = NaN;
         if ~isempty(saved)
             return
         end
         try
             result = drag(re);
-            if ~(isnumeric(result) || islogical(result)) || ~isreal(result) ...
-               || ~isscalar(result) || issparse(result)
+            if ~(isnumeric(result) || islogical(result)) || ~isreal(result) || ...
+               ~isscalar(result) || issparse(result)
                 error('ricemath:fluidparticles:callback_error', ...
                       'drag must return a real full numeric scalar');
             end
@@ -27,9 +27,10 @@ function [guarded, check] = ricemath_fluidparticles_guard(drag)
         end
     end
 
-    function finish()
+    function Finish()
         if ~isempty(saved)
             rethrow(saved);
         end
     end
+
 end

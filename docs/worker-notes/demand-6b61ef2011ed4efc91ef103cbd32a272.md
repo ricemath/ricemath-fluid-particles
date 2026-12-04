@@ -5,3 +5,4 @@ Run focused MATLAB checks and the declared gate; record any environment limits.
 The header has callback exports only, no slice/buffer exports; the initial three Octave blocks fail on the missing wrappers as expected.
 Implemented per-call callback guards and generated dispatch support; generation exposed the callback typedef precision mapping, which I am correcting before focused builds.
 Generated both wrappers and built the native library; focused Octave execution is running. Expected-bit checks consume the existing Rust fixture-results run rather than typed fixture values.
+The MEX build succeeds; fixed the generator precision mapping and MATLAB style issues. The Rust fixture-results command hit a transient database lock, so reference comparison awaits its completion.

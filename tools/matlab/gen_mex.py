@@ -26,6 +26,7 @@ UNITS = {
     "diameter": "m", "rho_particle": "kg/m^3", "rho_fluid": "kg/m^3", "mu": "Pa s",
     "g": "m/s^2", "velocity": "m/s", "v_terminal": "m/s", "v0": "m/s", "time": "s",
     "tau": "s", "gradient": "Pa/m", "law": "code, 0 to 11",
+    "drag": "function handle returning a real scalar Cd",
 }
 KINDS = ("invalid_input", "out_of_range", "no_value", "no_convergence", "null_pointer",
          "panic", "unknown_error")
@@ -88,8 +89,8 @@ def bound_and_skipped(text: str) -> tuple[Bound, dict[str, str]]:
         if reason:
             skipped[name] = reason
             continue
-        want = [(t.replace("double", "float").replace("rm_fluidparticles_drag_fn",
-                                                         "rm_fluidparticles_drag_fn_f32"), n) for t, n in params]
+        want = [(t.replace("double", "float").replace(
+            "rm_fluidparticles_drag_fn", "rm_fluidparticles_drag_fn_f32"), n) for t, n in params]
         if f32.get(name) != want:
             sys.exit(f"gen_mex: {name} has no matching _f32 export")
         bound[name] = ([p for p in params[:-2] if p[1] != "ctx"], doc)
@@ -169,8 +170,7 @@ def wrapper(name: str, params: list[Param], doc: str, notice: str) -> str:
     lines = [f"function out = {name}({args})", f"%{name.upper()} {(doc or name).rstrip('.')}.",
              *usage, "%",
              "%   Inputs: real arrays; a scalar is broadcast, the shape of the arrays is kept.",
-             *[f"%     {n}: {'function handle returning a real scalar Cd' if n == 'drag' else UNITS.get(n, '1')}"
-               for n in names],
+             *[f"%     {n}: {UNITS.get(n, '1')}" for n in names],
              "%   Outputs:", f"%     out: {out_unit}; single when an input is single.",
              "%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:",
              "%     " + ", ".join(KINDS) + ".", "%", f"%   {notice}", *call, "end", ""]
