@@ -124,7 +124,9 @@ static void check_udf(HMODULE module, const row *entry) {
   if (failures != before) { (void)fprintf(stderr, "%s: smoke check failed\n", dispatch->name); }
 }
 
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles one harness translation unit.
+#define XLL_DOCS_IMPLEMENTATION "docs.c"
+#include XLL_DOCS_IMPLEMENTATION
+#undef XLL_DOCS_IMPLEMENTATION
 
 int main(int argc, char **argv) {
   failures += coverage();
