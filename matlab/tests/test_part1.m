@@ -103,3 +103,13 @@ end
 %! for i = 1:numel(names)
 %!   assert(exist(fullfile(folder, [names{i} '.m']), 'file'), 2, names{i});
 %! end
+
+% Given an unknown gateway function, when called, then its identifier is thrown.
+%!test
+%! id = '';
+%! try
+%!   ricemath_fluidparticles_mex('unknown');
+%! catch err
+%!   id = err.identifier;
+%! end
+%! assert(id, 'ricemath:fluidparticles:unknown_function');

@@ -146,6 +146,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   const rm_entry *e = find_entry(name);
   if (e == NULL) {
     mexErrMsgIdAndTxt("ricemath:fluidparticles:unknown_function", "unknown function: %s", name);
+    return;
   }
   if (nrhs < 2 || (size_t)nrhs != e->nargs + 2U || e->nargs > RM_MAX_ARGS) {
     mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "%s takes %u arguments", name,
