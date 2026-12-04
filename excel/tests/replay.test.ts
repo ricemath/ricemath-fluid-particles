@@ -10,9 +10,16 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
   const rows = await results();
   const wasm = process.env.RICEMATH_FLUID_PARTICLES_WASM;
   assert.ok(wasm, "RICEMATH_FLUID_PARTICLES_WASM must name the module");
-  setEngine(await load(await readFile(wasm)));
+  const wrapper = await load(await readFile(wasm));
+  const wasm_f64 = wrapper.f64;
+  setEngine(wrapper);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
-  assert.equal(Object.keys(functions).length, 32, "all requested custom functions exist");
+  const camel = (name: string): string =>
+    name.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+  const bound_members = new Set(Object.keys(functions).map(camel));
+  for (const member of Object.keys(wasm_f64)) {
+    if (member !== "call") assert.ok(bound_members.has(member), `no custom function for ${member}`);
+  }
   const bound: Record<string, (...args: number[]) => number> = functions;
   const seen = new Set<string>();
   let replayed = 0;
