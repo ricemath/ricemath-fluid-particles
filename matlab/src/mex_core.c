@@ -17,6 +17,7 @@
 typedef struct {
   mxArray *handle;
   int single;
+  int failed;
 } rm_callback;
 
 typedef int32_t (*rm_call_fn)(const double *a, int single, double *out,
@@ -41,9 +42,12 @@ static int32_t rm_to_i32(double x)
 }
 
 /* Only a guarded MATLAB handle is called while the library is on the stack. */
-static double rm_eval_drag(double re, const void *ctx)
+static double rm_eval_drag(double re, void *ctx)
 {
-  const rm_callback *cb = ctx;
+  rm_callback *cb = ctx;
+  if (cb->failed != 0) {
+    return mxGetNaN();
+  }
   mxArray *args[2] = {cb->handle, NULL};
   mxArray *value = NULL;
   double result = mxGetNaN();
@@ -58,6 +62,8 @@ static double rm_eval_drag(double re, const void *ctx)
   if (status == 0 && value != NULL && mxIsDouble(value) && !mxIsComplex(value)
       && !mxIsSparse(value) && mxGetNumberOfElements(value) == 1U) {
     result = mxGetScalar(value);
+  } else {
+    cb->failed = 1;
   }
   if (value != NULL) {
     mxDestroyArray(value);
@@ -193,7 +199,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "%s takes %u arguments", name,
                       (unsigned)e->nargs);
   }
-  rm_callback cb = {NULL, (mxGetScalar(prhs[1]) != 0.0) ? 1 : 0};
+  rm_callback cb = {NULL, (mxGetScalar(prhs[1]) != 0.0) ? 1 : 0, 0};
   if (e->callback != 0) {
     if (!mxIsClass(prhs[2], "function_handle")) {
       mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "drag must be a handle");
