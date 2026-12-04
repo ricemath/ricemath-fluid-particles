@@ -1,4 +1,4 @@
-function [out, err] = garside_al_dibouni_exponent(re)
+function varargout = garside_al_dibouni_exponent(re)
 %GARSIDE_AL_DIBOUNI_EXPONENT Computes garside al dibouni exponent (1).
 %   out = ricemath.fluidparticles.garside_al_dibouni_exponent(re)
 %
@@ -6,13 +6,10 @@ function [out, err] = garside_al_dibouni_exponent(re)
 %     re: 1
 %   Outputs:
 %     out: 1; single when an input is single.
-%     err: empty on success; C status and detail on failure (out is empty).
-%   Errors: one output throws ricemath:fluidparticles:<kind>; kinds:
+%     err: [] on success; C status and detail on failure (out is []).
+%   Errors: ricemath:fluidparticles:<kind> with the detail text; kinds:
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, err] = ricemath_fluidparticles_call('garside_al_dibouni_exponent', re);
-if nargout < 2 && ~isempty(err)
-    error(['ricemath:fluidparticles:' err.kind_name], '%s', err.message);
-end
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('garside_al_dibouni_exponent', re);
 end
