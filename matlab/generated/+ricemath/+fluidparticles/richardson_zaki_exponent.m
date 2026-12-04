@@ -1,4 +1,4 @@
-function out = richardson_zaki_exponent(re, wall_ratio)
+function varargout = richardson_zaki_exponent(re, wall_ratio)
 %RICHARDSON_ZAKI_EXPONENT Computes richardson zaki exponent (1).
 %   out = ricemath.fluidparticles.richardson_zaki_exponent(re, wall_ratio)
 %
@@ -11,5 +11,6 @@ function out = richardson_zaki_exponent(re, wall_ratio)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('richardson_zaki_exponent', re, wall_ratio);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('richardson_zaki_exponent', re, ...
+    wall_ratio);
 end

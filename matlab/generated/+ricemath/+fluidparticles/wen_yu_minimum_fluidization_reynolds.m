@@ -1,4 +1,4 @@
-function out = wen_yu_minimum_fluidization_reynolds(ar)
+function varargout = wen_yu_minimum_fluidization_reynolds(ar)
 %WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS Computes wen yu minimum fluidization reynolds (1).
 %   out = ricemath.fluidparticles.wen_yu_minimum_fluidization_reynolds(ar)
 %
@@ -10,5 +10,6 @@ function out = wen_yu_minimum_fluidization_reynolds(ar)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('wen_yu_minimum_fluidization_reynolds', ar);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('wen_yu_minimum_fluidization_reynolds', ...
+    ar);
 end

@@ -1,4 +1,4 @@
-function out = drag_coefficient(law, sphericity, re)
+function varargout = drag_coefficient(law, sphericity, re)
 %DRAG_COEFFICIENT Computes the selected drag coefficient (1).
 %   out = ricemath.fluidparticles.drag_coefficient(law, sphericity, re)
 %
@@ -12,5 +12,6 @@ function out = drag_coefficient(law, sphericity, re)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('drag_coefficient', law, sphericity, re);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('drag_coefficient', law, ...
+    sphericity, re);
 end

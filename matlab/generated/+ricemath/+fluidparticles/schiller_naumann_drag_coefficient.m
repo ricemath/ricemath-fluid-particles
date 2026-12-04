@@ -1,4 +1,4 @@
-function out = schiller_naumann_drag_coefficient(re)
+function varargout = schiller_naumann_drag_coefficient(re)
 %SCHILLER_NAUMANN_DRAG_COEFFICIENT Computes the dimensionless Schiller-Naumann drag coefficient.
 %   out = ricemath.fluidparticles.schiller_naumann_drag_coefficient(re)
 %
@@ -10,5 +10,6 @@ function out = schiller_naumann_drag_coefficient(re)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('schiller_naumann_drag_coefficient', re);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('schiller_naumann_drag_coefficient', ...
+    re);
 end

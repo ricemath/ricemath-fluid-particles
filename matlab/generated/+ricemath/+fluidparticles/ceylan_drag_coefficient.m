@@ -1,4 +1,4 @@
-function out = ceylan_drag_coefficient(re)
+function varargout = ceylan_drag_coefficient(re)
 %CEYLAN_DRAG_COEFFICIENT Computes the Ceylan dimensionless result (1).
 %   out = ricemath.fluidparticles.ceylan_drag_coefficient(re)
 %
@@ -10,5 +10,5 @@ function out = ceylan_drag_coefficient(re)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('ceylan_drag_coefficient', re);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('ceylan_drag_coefficient', re);
 end

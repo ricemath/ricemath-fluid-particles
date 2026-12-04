@@ -1,4 +1,4 @@
-function out = terminal_velocity(drag, diameter, rho_particle, rho_fluid, mu, g, re_max)
+function varargout = terminal_velocity(drag, diameter, rho_particle, rho_fluid, mu, g, re_max)
 %TERMINAL_VELOCITY Computes terminal velocity with a C drag callback (m/s).
 %   out = ricemath.fluidparticles.terminal_velocity(drag, diameter, rho_particle, rho_fluid,
 %       mu, g, re_max)
@@ -17,6 +17,6 @@ function out = terminal_velocity(drag, diameter, rho_particle, rho_fluid, mu, g,
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('terminal_velocity', drag, diameter, rho_particle, ...
-    rho_fluid, mu, g, re_max);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('terminal_velocity', drag, ...
+    diameter, rho_particle, rho_fluid, mu, g, re_max);
 end

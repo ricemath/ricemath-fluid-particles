@@ -1,4 +1,4 @@
-function out = haider_levenspiel_shape_drag_coefficient(re, sphericity)
+function varargout = haider_levenspiel_shape_drag_coefficient(re, sphericity)
 %HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT Computes the dimensionless Haider-Levenspiel shape drag coefficient.
 %   out = ricemath.fluidparticles.haider_levenspiel_shape_drag_coefficient(re, sphericity)
 %
@@ -11,5 +11,6 @@ function out = haider_levenspiel_shape_drag_coefficient(re, sphericity)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('haider_levenspiel_shape_drag_coefficient', re, sphericity);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('haider_levenspiel_shape_drag_coefficient', ...
+    re, sphericity);
 end

@@ -1,4 +1,4 @@
-function out = rowe_exponent(re)
+function varargout = rowe_exponent(re)
 %ROWE_EXPONENT Computes rowe exponent (1).
 %   out = ricemath.fluidparticles.rowe_exponent(re)
 %
@@ -10,5 +10,5 @@ function out = rowe_exponent(re)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('rowe_exponent', re);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('rowe_exponent', re);
 end

@@ -1,4 +1,4 @@
-function out = stokes_number(velocity, diameter, rho_particle, mu, length)
+function varargout = stokes_number(velocity, diameter, rho_particle, mu, length)
 %STOKES_NUMBER Computes the Stokes number (1).
 %   out = ricemath.fluidparticles.stokes_number(velocity, diameter, rho_particle, mu, length)
 %
@@ -14,6 +14,6 @@ function out = stokes_number(velocity, diameter, rho_particle, mu, length)
 %     invalid_input, out_of_range, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-out = ricemath_fluidparticles_call('stokes_number', velocity, diameter, rho_particle, mu, ...
-    length);
+[varargout{1:max(1, nargout)}] = ricemath_fluidparticles_call('stokes_number', velocity, ...
+    diameter, rho_particle, mu, length);
 end
