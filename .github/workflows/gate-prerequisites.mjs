@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { after, test } from "node:test";
 
 const temporaryRoots = [];
@@ -53,6 +53,7 @@ function runGate({
   component,
   missingJsModule,
   validPrerequisites,
+  workflow,
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
   temporaryRoots.push(root);
@@ -64,6 +65,11 @@ function runGate({
   }
   mkdirSync(join(root, "tools"));
   writeFileSync(join(root, "tools/gate.sh"), gate);
+  if (workflow !== undefined) {
+    const directory = join(root, ".github/workflows");
+    mkdirSync(directory, { recursive: true });
+    if (workflow !== null) writeFileSync(join(directory, "ci.yml"), workflow);
+  }
   const stub = (name, body) => {
     const path = join(bin, name);
     writeFileSync(path, `#!/bin/bash\n${body}\n`);
@@ -168,26 +174,26 @@ test("build steps have no missing-tool or missing-target skip paths", () => {
   }
 });
 
-const pinHelpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("\nfor tool in "));
 for (const [name, content, status] of [
   ["unpinned action", "    - uses: actions/checkout@v4\n", 1],
-  ["pinned action", `    - uses: actions/checkout@${"a".repeat(40)} # v4\n`, 0],
-  ["nested action", `      uses: owner/repo/path@${"B".repeat(40)} # v1\n`, 0],
+  ["pinned action", `    - uses: actions/checkout@${"a".repeat(40)} # v4\n`, 73],
+  ["nested action", `      uses: owner/repo/path@${"B".repeat(40)} # v1\n`, 73],
   ["missing tag", `    - uses: actions/checkout@${"a".repeat(40)}\n`, 1],
-  ["no workflows", null, 0],
+  ["short hash", `    - uses: actions/checkout@${"a".repeat(39)} # v4\n`, 1],
+  ["non-hex hash", `    - uses: actions/checkout@${"g".repeat(40)} # v4\n`, 1],
+  ["no workflows", null, 73],
+  ["no workflow directory", undefined, 73],
 ]) {
   test(`workflow pins: ${name}`, () => {
-    const root = mkdtempSync(join(tmpdir(), "gate-workflows-"));
-    temporaryRoots.push(root);
-    if (content !== null) writeFileSync(join(root, "ci.yml"), content);
-    const result = spawnSync(
-      "/bin/bash",
-      ["-c", `${pinHelpers}\ncheck_workflow_pins "$1"`, "workflow-test", resolve(root)],
-      { encoding: "utf8", timeout: 5000 },
-    );
+    const result = runGate({ validPrerequisites: true, workflow: content });
     assert.equal(result.error, undefined);
     assert.equal(result.status, status, result.stderr);
-    if (status === 1)
-      assert.match(result.stderr, /workflow action is not pinned by full commit hash/);
+    assert.match(result.stdout, /== workflow actions are pinned by full commit hash/);
+    if (status === 1) {
+      rejects(result, "workflow action is not pinned by full commit hash");
+    } else {
+      assert.match(result.stderr, /unexpected cargo invocation/);
+      assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
+    }
   });
 }
