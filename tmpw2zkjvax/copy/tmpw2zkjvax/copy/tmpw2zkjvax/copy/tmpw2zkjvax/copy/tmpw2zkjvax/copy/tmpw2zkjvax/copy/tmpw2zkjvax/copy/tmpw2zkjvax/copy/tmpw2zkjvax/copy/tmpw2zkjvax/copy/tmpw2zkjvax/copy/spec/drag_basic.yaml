@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: drag_basic
+module: drag_basic
+status: implemented
+row: seed
+functions: [stokes_drag_coefficient, oseen_drag_coefficient, schiller_naumann_drag_coefficient]
+signatures: |
+  pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+  pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+  pub fn schiller_naumann_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+summary: "the drag coefficient of a sphere by Stokes' law, Oseen's correction and the Schiller-Naumann correlation"
+fixture: values.tsv stokes_drag_coefficient
+formula: "Stokes: 24 / Re; Oseen: 24 / Re (1 + 3 Re / 16) = 24 / Re + 4.5; Schiller-Naumann: 24 / Re (1 + 0.15 Re^0.687)"
+range_note: "re finite and > 0 (else InvalidInput re); re above 1 (Stokes), 5 (Oseen), 1000 (Schiller-Naumann) is OutOfRange re (ranges chosen by the crate); NoValue when 24 / re overflows"
+citations:
+  - source: "Stokes, G. G. (1851), on the effect of the internal friction of fluids on the motion of pendulums (paper; Stokes' law)"
+    locator: "missing"
+    read: none
+  - source: "Oseen, C. W. (1910), the first correction to Stokes' law (paper)"
+    locator: "missing"
+    read: none
+  - source: "Schiller, L. and Naumann, A. (1933), the drag correlation of a sphere (paper)"
+    locator: "missing"
+    read: none
+  - source: "fluids (MIT), fluids 1.3.1"
+    locator: "route X values only (called for values; its source was not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree to 1e-45), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (InvalidInput, OutOfRange with its name, NoValue). Route S: exact rational arithmetic (Stokes, Oseen); the published form at 120 digits in exp/log form (Schiller-Naumann)."
+    test: tests/drag_basic.rs
+  - route: X
+    what: "fluids drag_sphere with the Stokes method (Stokes), numpy float64 of the published form (Oseen, Schiller-Naumann), the x column; check as in the fixture header"
+    test: tests/drag_basic.rs
+  - route: P
+    what: "Cd falls with Re (the mono column); Stokes <= Oseen and Stokes <= Schiller-Naumann; both tend to Stokes as Re -> 0; f32 agrees with f64"
+    test: tests/drag_basic.rs
+types: [f32, f64]
