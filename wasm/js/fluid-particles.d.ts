@@ -20,6 +20,19 @@ export declare class FluidParticlesError extends Error {
 export declare function load(source: BufferSource | WebAssembly.Module): Promise<FluidParticles>;
 
 export interface Functions {
+  almedeijDragCoefficient(re: number): number;
+  ceylanDragCoefficient(re: number): number;
+  engelundHansenDragCoefficient(re: number): number;
+  grafDragCoefficient(re: number): number;
+  mikhailovFreireDragCoefficient(re: number): number;
+  wenYuVoidageInertial(sphericity: number): number;
+  wenYuVoidageViscous(sphericity: number): number;
+  fluidizedBedPressureDrop(height: number, voidage: number, rho_particle: number, rho_fluid: number, g: number): number;
+  bedHeightAtVoidage(height0: number, voidage0: number, voidage: number): number;
+  richardsonMinimumFluidizationReynolds(ar: number): number;
+  saxenaVogelMinimumFluidizationReynolds(ar: number): number;
+  babuMinimumFluidizationReynolds(ar: number): number;
+  thonglimpMinimumFluidizationReynolds(ar: number): number;
   call(name: string, args: number[]): number;
   particleReynoldsNumber(velocity: number, diameter: number, rhoFluid: number, mu: number): number;
   packedBedReynoldsNumber(velocity: number, diameter: number, rhoFluid: number, mu: number, voidage: number): number;
