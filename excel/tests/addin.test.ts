@@ -36,8 +36,8 @@ await test("Given the JSDoc, when checked, then metadata contains exactly 60 reg
   };
   const registration = readFileSync(join(root, "src/register.ts"), "utf8");
   const ids = [...registration.matchAll(/^\s+([A-Z][A-Z_0-9]*): functions\./gm)].map((m) => m[1]);
-  assert.equal(metadata.functions.length, 60);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
+  assert.equal(metadata.functions.length, 60);
 });
 
 await test("Given changed parameter text, when checked, then it names the function and differing line", (): void => {
