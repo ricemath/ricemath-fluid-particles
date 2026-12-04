@@ -9,10 +9,9 @@
 #include <errhandlingapi.h>
 #include <stringapiset.h>
 #include <winnls.h>
-#include "ricemath_fluidparticles.h"
 #include "xll_abi.h"
 
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles one harness translation unit.
 
 static unsigned failures;
 static unsigned registrations;
@@ -29,10 +28,10 @@ static void check(int condition) {
   if (!condition) { ++failures; (void)fprintf(stderr, "Check failed\n"); }
 }
 static int text_equal(const XLOPER12 *value, const char *text) {
-  const size_t length = strlen(text);
+  const uint64_t length = strlen(text);
   if (value->xltype != xltypeStr || value->val.str == NULL ||
-      (size_t)value->val.str[0] != length) { return 0; }
-  for (size_t index = 0; index < length; ++index) {
+      (uint64_t)value->val.str[0] != length) { return 0; }
+  for (uint64_t index = 0; index < length; ++index) {
     if (value->val.str[index + 1] != (XCHAR)(unsigned char)text[index]) { return 0; }
   }
   return 1;
@@ -57,7 +56,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
   check(text_equal(args[7], "") && text_equal(args[8], ""));
   check(text_equal(args[10], "Inputs follow the C API order; units are given in function help."));
   unsigned matched = 0;
-  for (size_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) {
+  for (uint64_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) {
     if (text_equal(args[1], rows[index].procedure)) {
       const replay_row *entry = &replay_rows[index];
       check(text_equal(args[2], entry->type));
@@ -84,7 +83,7 @@ static void check_udf(HMODULE module, const row *entry) {
   FARPROC address = symbol(module, entry->procedure);
   if (address == NULL || dispatch == NULL) { return; }
   double a[7] = {0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5};
-  const size_t count = strlen(dispatch->type) - 2;
+  const uint64_t count = strlen(dispatch->type) - 2;
   if (count == 5 || count == 6) {
     a[0] = 1e-4; a[1] = 2650; a[2] = 1000; a[3] = 1e-3; a[4] = 9.81;
     if (strstr(entry->procedure, "pressure_gradient") != NULL || strstr(entry->procedure, "superficial_velocity") != NULL) {
@@ -128,7 +127,7 @@ int main(int argc, char **argv) {
   if (open_addin != NULL) {
     check(open_addin() == 1);
     check(registrations == sizeof rows / sizeof rows[0] && frees == 1);
-    for (size_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check(rows[index].seen == 1); }
+    for (uint64_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check(rows[index].seen == 1); }
     reject_registration = 1;
     check(open_addin() == 0 && frees == 2);
   }
@@ -140,7 +139,7 @@ int main(int argc, char **argv) {
     check(text_equal(info(&query), "ricemath fluidparticles"));
     check(info(NULL)->xltype == xltypeErr);
   }
-  for (size_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check_udf(module, &rows[index]); }
+  for (uint64_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check_udf(module, &rows[index]); }
   failures += replay(module, argc > 2 ? argv[2] : NULL);
   if (close_addin != NULL) { check(close_addin() == 1); }
   check(FreeLibrary(module) != 0);
