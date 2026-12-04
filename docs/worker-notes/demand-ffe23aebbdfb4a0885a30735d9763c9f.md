@@ -10,3 +10,4 @@ All 9 Excel Node tests passed in 1.86 seconds. The full gate stopped at Go stati
 The cache-adjusted rerun passed the earlier checks again and reached staticcheck with a writable cache. The focused Excel tests also confirmed the gate preserves all six package files and reports malformed suppression file/line locations.
 Go static analysis reported zero issues; race tests and single-iteration benchmarks passed. The gate is now cross-building the Go package for its required targets.
 Cross-build validation remains in progress with no failure output; the existing Excel implementation remains unchanged. Waiting for the gate to finish before the final package-integrity check.
+All Go cross-builds passed. Perl syntax, POD and severity-3 lint checks are passing; the gate continues toward MATLAB and Excel validation.
