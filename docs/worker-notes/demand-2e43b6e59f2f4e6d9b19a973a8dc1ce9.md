@@ -1,0 +1,4 @@
+Implement MATLAB two-output error details and complete fixture replay within the authorized language-chain extension.
+Read the plan, binding code, fixture producer and replay format before changing behavior.
+Write error tests first, run focused Octave checks, then run the declared project gate.
+Preserve generated provenance and report replay counts and elapsed Octave time.
