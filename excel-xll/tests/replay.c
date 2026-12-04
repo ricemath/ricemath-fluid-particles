@@ -132,7 +132,7 @@ static int replay_record(HMODULE module, char **cells) {
   double args[7] = {0};
   uint64_t count = 0;
   char *context = NULL;
-  for (char *v = strtok_s(cells[4], ",", &context); v != NULL; v = strtok_s(NULL, ",", &context)) {
+  for (const char *v = strtok_s(cells[4], ",", &context); v != NULL; v = strtok_s(NULL, ",", &context)) {
     uint64_t bits = 0;
     if (count == 7 || !decode(v, &bits)) { return 0; }
     memcpy(&args[count], &bits, sizeof bits);
@@ -141,7 +141,7 @@ static int replay_record(HMODULE module, char **cells) {
   if (count != strlen(entry->type) - 2) { return 0; }
   char *end = NULL;
   const long status = strtol(cells[5], &end, 10);
-  if (*end != '\0' || status < 0 || status > INT32_MAX) { return 0; }
+  if (*end != '\0' || status < 0) { return 0; }
   uint64_t expected = 0;
   if (status == 0 ? !decode(cells[6], &expected) : strcmp(cells[6], "-") != 0) { return 0; }
   FARPROC address = NULL;

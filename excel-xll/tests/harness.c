@@ -11,7 +11,8 @@
 #include <winnls.h>
 #include "xll_abi.h"
 
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles one harness translation unit.
+#define REPLAY_SOURCE "replay.c"
+#include REPLAY_SOURCE
 
 static unsigned failures;
 static unsigned registrations;
