@@ -233,7 +233,7 @@ elif have gcc; then
   M_INC="-I capi/include -I matlab/src -I matlab/generated -isystem $OCT_INC"
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 -U__cplusplus '-D__has_builtin(x)=0' --quiet $M_INC matlab/src/mex_core.c; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -I capi/include -I matlab/src -I matlab/generated -I "$OCT_INC" -i "$OCT_INC" matlab/src/mex_core.c; fi
 fi
 step "MATLAB: mkoctfile --mex build and Octave tests"
 if ! have octave || ! have mkoctfile; then :
