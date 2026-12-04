@@ -65,8 +65,35 @@ NEW_SCALAR(float, _f32, SINGLE, graf_drag_coefficient, 1.0, 27.899999618530273)
 NEW_SCALAR(float, _f32, SINGLE, mikhailov_freire_drag_coefficient, 0.10000000149011612, 245.84768676757812)
 NEW_SCALAR(float, _f32, SINGLE, wen_yu_voidage_inertial, 1.0, 0.4148579239845276)
 NEW_SCALAR(float, _f32, SINGLE, wen_yu_voidage_viscous, 0.9900000095367432, 0.38483232259750366)
+/* Given fluidization inputs, when C is called, then exact values and error codes agree. */
+#define FLUIDIZATION(type, suffix, name, good, bad, expected, code) \
+static void test_##name##suffix(void) { \
+    type out = (type)-17; \
+    check(#name " exact" #suffix, rm_fluidparticles_##name##suffix(UNPACK good, &out, NULL) == 0 && out == expected); \
+    out = (type)-17; \
+    check(#name " error" #suffix, rm_fluidparticles_##name##suffix(UNPACK bad, &out, NULL) == code && out == (type)-17); \
+}
+FLUIDIZATION(double, , fluidized_bed_pressure_drop, (1.0, 0.5, 2000.0, 1000.0, 10.0), (1.0, 0.5, 1000.0, 1000.0, 10.0), 5000.0, 769)
+FLUIDIZATION(double, , bed_height_at_voidage, (2.0, 0.4, 0.4), (2.0, 0.4, 1.0), 2.0, 769)
+FLUIDIZATION(double, , richardson_minimum_fluidization_reynolds, (0.0), (-1.0), 0.0, 257)
+FLUIDIZATION(double, , saxena_vogel_minimum_fluidization_reynolds, (0.0), (-1.0), 0.0, 257)
+FLUIDIZATION(double, , babu_minimum_fluidization_reynolds, (0.0), (-1.0), 0.0, 257)
+FLUIDIZATION(double, , thonglimp_minimum_fluidization_reynolds, (0.0), (-1.0), 0.0, 257)
+FLUIDIZATION(float, _f32, fluidized_bed_pressure_drop, (1.0f, 0.5f, 2000.0f, 1000.0f, 10.0f), (1.0f, 0.5f, 1000.0f, 1000.0f, 10.0f), 5000.0f, 769)
+FLUIDIZATION(float, _f32, bed_height_at_voidage, (2.0f, 0.4f, 0.4f), (2.0f, 0.4f, 1.0f), 2.0f, 769)
+FLUIDIZATION(float, _f32, richardson_minimum_fluidization_reynolds, (0.0f), (-1.0f), 0.0f, 257)
+FLUIDIZATION(float, _f32, saxena_vogel_minimum_fluidization_reynolds, (0.0f), (-1.0f), 0.0f, 257)
+FLUIDIZATION(float, _f32, babu_minimum_fluidization_reynolds, (0.0f), (-1.0f), 0.0f, 257)
+FLUIDIZATION(float, _f32, thonglimp_minimum_fluidization_reynolds, (0.0f), (-1.0f), 0.0f, 257)
 #define TEST_BOTH(name) { test_##name(); test_##name##_f32(); }
 static void new_scalars(void) {
+    TEST_BOTH(fluidized_bed_pressure_drop)
+    TEST_BOTH(bed_height_at_voidage)
+    TEST_BOTH(richardson_minimum_fluidization_reynolds)
+    TEST_BOTH(saxena_vogel_minimum_fluidization_reynolds)
+    TEST_BOTH(babu_minimum_fluidization_reynolds)
+    TEST_BOTH(thonglimp_minimum_fluidization_reynolds)
+
     TEST_BOTH(almedeij_drag_coefficient)
     TEST_BOTH(ceylan_drag_coefficient)
     TEST_BOTH(engelund_hansen_drag_coefficient)
