@@ -46,7 +46,13 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
   }
   for (const fn of Object.values(bound)) {
     for (const value of [NaN, Infinity, -Infinity]) {
-      assert.throws(() => fn(...Array<number>(fn.length).fill(value)), /#NUM!/, fn.name);
+      // A law code is an enum: a nonfinite code is a wrong value, not a number error.
+      const law = /^(drag_coefficient|settling_velocity|terminal_)/.test(fn.name);
+      assert.throws(
+        () => fn(...Array<number>(fn.length).fill(value)),
+        law ? /#(NUM|VALUE)!/ : /#NUM!/,
+        fn.name,
+      );
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
