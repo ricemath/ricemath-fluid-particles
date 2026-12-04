@@ -79,6 +79,16 @@ static FARPROC symbol(HMODULE module, const char *name) {
 static void check_error(const XLOPER12 *actual, int error) {
   check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == error);
 }
+static void check_law(const replay_row *dispatch, FARPROC address, double *a) {
+  if (strcmp(dispatch->name, "drag_coefficient") == 0 || strlen(dispatch->type) == 9) {
+    const double invalid[] = {-1, 0.5, 12, 1e300, NAN, INFINITY};
+    const double saved = a[0];
+    for (uint64_t i = 0; i < sizeof invalid / sizeof invalid[0]; ++i) {
+      a[0] = invalid[i]; check_error(dispatch->call(address, a), xlerrNum);
+    }
+    a[0] = saved;
+  }
+}
 static void check_udf(HMODULE module, const row *entry) {
   const unsigned before = failures;
   const replay_row *dispatch = lookup(entry->procedure + 4);
@@ -91,6 +101,7 @@ static void check_udf(HMODULE module, const row *entry) {
     if (strstr(entry->procedure, "pressure_gradient") != NULL || strstr(entry->procedure, "superficial_velocity") != NULL) {
       a[0] = 1e-3; a[1] = 0.4; a[2] = 1; a[3] = 1000; a[4] = 1e-3;
     }
+    if (strstr(entry->procedure, "kozeny_carman") != NULL) { a[2] = 1e-4; }
     if (strstr(entry->procedure, "packed_bed_reynolds") != NULL) {
       a[0] = 0.01; a[1] = 1e-4; a[4] = 0.4;
     }
@@ -99,14 +110,7 @@ static void check_udf(HMODULE module, const row *entry) {
   }
   if (count == 7) { a[0] = 2; a[1] = 1; a[2] = 1e-4; a[3] = 2650; a[4] = 1000; a[5] = 1e-3; a[6] = 9.81; }
   if (strcmp(dispatch->name, "drag_coefficient") == 0) { a[0] = 0; a[1] = 1; }
-  if (strcmp(dispatch->name, "drag_coefficient") == 0 || count == 7) {
-    const double invalid[] = {-1, 0.5, 12, 1e300, NAN, INFINITY};
-    const double saved = a[0];
-    for (uint64_t i = 0; i < sizeof invalid / sizeof invalid[0]; ++i) {
-      a[0] = invalid[i]; check_error(dispatch->call(address, a), xlerrNum);
-    }
-    a[0] = saved;
-  }
+  check_law(dispatch, address, a);
   double expected = 0;
   const int32_t status = dispatch->core(a, &expected);
   if (status != 0) { (void)fprintf(stderr, "%s: valid-input status %d\n", dispatch->name, status); }
