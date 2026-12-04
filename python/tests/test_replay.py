@@ -66,6 +66,23 @@ FUNCTIONS: dict[str, tuple[Callable[..., float], Callable[..., list[object]]]] =
     "terminal_velocity": (fp.terminal_velocity, _terminal),
 }
 
+# The expanded wasm stream also covers these functions, not yet bound by Python.
+UNBOUND = {
+    "almedeij_drag_coefficient",
+    "ceylan_drag_coefficient",
+    "engelund_hansen_drag_coefficient",
+    "graf_drag_coefficient",
+    "mikhailov_freire_drag_coefficient",
+    "wen_yu_voidage_inertial",
+    "wen_yu_voidage_viscous",
+    "fluidized_bed_pressure_drop",
+    "bed_height_at_voidage",
+    "richardson_minimum_fluidization_reynolds",
+    "saxena_vogel_minimum_fluidization_reynolds",
+    "babu_minimum_fluidization_reynolds",
+    "thonglimp_minimum_fluidization_reynolds",
+}
+
 
 def read_fixture_rows() -> tuple[list[list[str]], int]:
     """Read the native result file, requiring its path and one final END record."""
@@ -121,6 +138,8 @@ def test_fixture_rows_replay() -> None:
     rows, _end = read_fixture_rows()
     differences = []
     for row in rows:
+        if row[2] in UNBOUND:
+            continue
         try:
             compare_row(row)
         except (AssertionError, KeyError, ValueError, TypeError) as error:
@@ -131,11 +150,14 @@ def test_fixture_rows_replay() -> None:
 
 
 def test_every_function_covered() -> None:
-    """Given the file, when counted, then all 36 functions and 4322 R rows occur."""
+    """Given the file, when counted, then 49 functions and 4662 R rows occur."""
     rows, end = read_fixture_rows()
     assert len(FUNCTIONS) == 36
-    assert {row[2] for row in rows} == set(FUNCTIONS)
-    assert len(rows) == end == 4322
-    assert Counter(row[1] for row in rows) == {"f64": 2162, "f32": 2160}
+    assert len(UNBOUND) == 13
+    assert not UNBOUND.intersection(FUNCTIONS)
+    assert {row[2] for row in rows} == set(FUNCTIONS) | UNBOUND
+    assert len(rows) == end == 4662
+    assert Counter(row[1] for row in rows) == {"f64": 2332, "f32": 2330}
     for precision in ("f64", "f32"):
-        assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS)
+        assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS) | UNBOUND
+    assert sum(row[2] not in UNBOUND for row in rows) == 4322

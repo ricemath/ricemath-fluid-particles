@@ -8,7 +8,7 @@ from threading import Barrier
 
 import ricemath_fluid_particles as fp
 from ricemath_fluid_particles._native import LIB
-from test_replay import FUNCTIONS, read_fixture_rows
+from test_replay import FUNCTIONS, UNBOUND, read_fixture_rows
 
 
 def outcome(row: list[str]) -> tuple[object, ...]:
@@ -39,7 +39,9 @@ def test_concurrent_calls_equal_serial_bits() -> None:
     """Given all R rows, when eight threads replay four times, then serial bits agree."""
     started = time.monotonic()
     rows, end = read_fixture_rows()
-    assert len(rows) == end == 4322
+    assert len(rows) == end == 4662
+    rows = [row for row in rows if row[2] not in UNBOUND]
+    assert len(rows) == 4322
     serial = [outcome(row) for row in rows]
     # docs/c-api.md, "Output, panic and thread rules": the C library keeps no state.
     # Each call owns its detail struct; ctypes releases the Python lock during C calls.
