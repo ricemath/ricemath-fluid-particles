@@ -13,3 +13,4 @@ The focused Excel suite passes: 798 bound f64 rows match native bits/errors, 153
 The full gate retry is still running after the focused Excel success; preserving the existing bindings and shared stream without further changes.
 Writable cache settings resolved the environment failure. Go lint reports zero issues and race tests pass; remaining gate steps include Perl, MATLAB, Excel lint and XLL.
 Go cross-builds and Perl syntax, documentation and lint checks passed. The gate is continuing through Perl formatting and replay; no further source fixes have been needed.
+MATLAB style, lint and metrics checks passed; Octave runtime tests are in progress, including the corrected replay coverage list.
