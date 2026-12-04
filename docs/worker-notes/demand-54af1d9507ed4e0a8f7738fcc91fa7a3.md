@@ -12,3 +12,4 @@ Wasm replay passed all 4662 rows and Python passed 193 tests. The gate stopped b
 The focused Excel suite passes: 798 bound f64 rows match native bits/errors, 1534 unbound rows are counted, and all 12 Node tests pass. Gate retry uses writable temporary cache paths.
 The full gate retry is still running after the focused Excel success; preserving the existing bindings and shared stream without further changes.
 Writable cache settings resolved the environment failure. Go lint reports zero issues and race tests pass; remaining gate steps include Perl, MATLAB, Excel lint and XLL.
+Go cross-builds and Perl syntax, documentation and lint checks passed. The gate is continuing through Perl formatting and replay; no further source fixes have been needed.
