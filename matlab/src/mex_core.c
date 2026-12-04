@@ -22,8 +22,6 @@ typedef struct {
   rm_call_fn call;
 } rm_entry;
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
-
 /* A code argument: a double that is no int32_t value becomes -1, which the library rejects. */
 static int32_t rm_to_i32(double x)
 {
@@ -93,7 +91,7 @@ static mxArray *run(const rm_entry *e, const mxArray **args, int single)
   const mxArray *shape = shape_of(args, e->nargs);
   mxArray *res = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                       mxDOUBLE_CLASS, mxREAL);
-  const size_t n = (size_t)mxGetNumberOfElements(shape);
+  const size_t n = mxGetNumberOfElements(shape);
   double *out = mxGetPr(res);
   const double *in[RM_MAX_ARGS];
   size_t stride[RM_MAX_ARGS];
