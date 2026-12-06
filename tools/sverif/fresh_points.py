@@ -131,8 +131,8 @@ def main() -> None:
     specs = {}
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         for name, signature in re.findall(
-            r"pub fn (\w+)<[^\n]+?\((.*?)\) -> Result<T, Error>", path.read_text() ):
-            specs[name] = [p.split(":")[0].strip() for p in re.split(r",\s*", signature) if re.search(r":\s*T$", p)]
+            r"pub fn (\w+)<[^\n]*>\((.*?)\) -> Result<T, Error>", path.read_text() ):
+            specs[name] = re.findall(r"(\w+):\s*T\b", signature)
     old = []
     for path in [*(ROOT / "tests/fixtures").glob("*.tsv"), *(ROOT / "tests/data").glob("*.tsv")]:
         old.extend(
