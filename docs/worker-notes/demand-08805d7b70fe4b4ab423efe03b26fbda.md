@@ -8,3 +8,4 @@ Added the Rust dispatcher for every spec function and started the required faili
 Local cached oracle packages are usable without a download. Wrote a six-point-per-function generator and all-spec Rust replay; next I am checking generated bounds, edge failures, and binding inventories.
 The first focused test failed because generated data was absent, as intended. Cached numpy requires Python 3.13; recreated the task-local venv with that interpreter and compacted the Rust dispatcher to stay within the row line budget.
 Coverage tooling is installed; a library-only baseline measured 29.40% lines (not correctness evidence). Resolved mixed cached Python ABIs by selecting Python 3.14 packages; improving generator lint structure before replaying fresh data.
+Added closure propagation for all four core errors and a coherent-unit/solids-inventory property. Found a concrete extreme-viscosity overflow candidate and added its ignored reproducer; focused replay is now running.
