@@ -24,7 +24,7 @@ def extras( name: str, a: list[float], scalar: Callable, kit: ModuleType, module
     if name.startswith("hadamard"):
         return fluid_value(name, v, c, m, fluid)
     if name.startswith(("wen_yu_voidage", "fluidized_bed", "bed_height")):
-        return bed.evaluate(name, a) if c is bed.mp.mpf else float(bed.evaluate(name, a))
+        return bed.evaluate(name, a)
     for fit, first, second in fits.FITS:
         if name == fit + "_minimum_fluidization_reynolds":
             return c(second) * v[0] / (m.sqrt(c(first) ** 2 + c(second) * v[0]) + c(first))
@@ -114,7 +114,7 @@ def evaluate(name: str, a: list[float], dtype: type, g: ModuleType,
         scale, k = abs(o), 16
         if name.startswith(("wen_yu_voidage", "fluidized_bed", "bed_height")):
             scale = max(scale, 1)
-            x = None  # This module exposes no independent float64 evaluator.
+            x = None  # No independent X evaluator; bed rows keep the spec floor of 16.
     return o, mirror, x, scale, k
 def main() -> None:
     """Write six new input tuples per function and precision, with independent O/X bounds."""
