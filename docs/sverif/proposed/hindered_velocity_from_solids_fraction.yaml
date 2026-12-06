@@ -8,7 +8,7 @@ signatures: |
   pub fn hindered_velocity_from_solids_fraction<T: Float>(v_terminal: T, solids_fraction: T, n: T) -> Result<T, Error>
 summary: "Signed hindered velocity from solids volume fraction instead of voidage."
 fixture: "proposed: generator-owned hindered_velocity_from_solids_fraction.tsv and hindered_velocity_from_solids_fraction_f32.tsv; location requires authorized generator row"
-formula: "velocity = v_terminal (1-solids_fraction)^n. For interior concentration and positive n, use exp(n ln_1p(-solids_fraction)) through libm, preserving small concentration; handle solids_fraction=0, n=0 and v_terminal=0 exactly before exponent products. No new correlation."
+formula: "velocity = v_terminal (1-solids_fraction)^n. For interior concentration and positive n, use exp(n ln_1p(-solids_fraction)) through libm via an explicitly authorized new Float helper row, preserving small concentration; handle solids_fraction=0, n=0 and v_terminal=0 exactly before exponent products. No new correlation."
 range_note: "v_terminal finite with either sign; solids_fraction finite in [0,1); n finite and >= 0, checked in argument order; InvalidInput uses public argument names. Packed solids_fraction=1 is excluded as zero voidage. Return zero for zero terminal speed, terminal speed for zero concentration or zero exponent. Unrepresentable result gives NoValue under the shared value contract."
 citations:
   - source: "spec/hindered.yaml (repository specification; not primary source verification)"

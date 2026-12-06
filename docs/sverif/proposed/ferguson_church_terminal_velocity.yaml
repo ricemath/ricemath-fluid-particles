@@ -25,6 +25,6 @@ validation:
     what: "Given numpy 2.5.5 independently evaluating the dimensional expression, when ferguson_church_velocity_cross_check compares X with O, then the inherited X relative rule passes; unrepresentable X intermediates are documented omissions."
     test: tests/ferguson_church_terminal_velocity.rs
   - route: P
-    what: "Given nonzero density contrast, when ferguson_church_velocity_properties normalizes the result, then it agrees with the existing dimensionless fit within propagated rounding. Test viscous/inertial limits, density-swap symmetry at fixed fluid properties, neutral buoyancy, invalid c1/c2, NaN/infinity and first-invalid errors. Each proposed test must finish under one minute; no Petri change or whole-board read."
+    what: "Given nonzero density contrast, when ferguson_church_velocity_properties normalizes the result, then it agrees with the existing dimensionless fit within propagated rounding. Test viscous/inertial limits, equal absolute density contrast on either side of a fixed fluid density, neutral buoyancy, invalid c1/c2, NaN/infinity and first-invalid errors. Each proposed test must finish under one minute; no Petri change or whole-board read."
     test: tests/ferguson_church_terminal_velocity.rs
 types: [f32, f64]
