@@ -111,7 +111,7 @@ def evaluate(name: str, a: list[float], dtype: type, g: ModuleType,
         o = extras(name, a, mp.mpf, mp, modules)
         mirror = extras(name, a, dtype, np, modules)
         x = extras(name, a, np.float64, np, modules)
-        scale, k = abs(o), 16
+        scale, k = abs(mp.mpf(o)), 16
         if name.startswith(("wen_yu_voidage", "fluidized_bed", "bed_height")):
             scale = max(scale, 1)
             x = None  # No independent X evaluator; bed rows keep the spec floor of 16.
@@ -134,7 +134,7 @@ def main() -> None:
             r"pub fn (\w+)<[^\n]*>\((.*?)\) -> Result<T, Error>", path.read_text() ):
             specs[name] = [p for p in re.findall(r"(\w+):\s*T\b", signature) if p != "re_max"]
     old = []
-    for path in [*(ROOT / "tests/fixtures").glob("*.tsv"), *(ROOT / "tests/data").glob("*.tsv")]:
+    for path in (*(ROOT / "tests/fixtures").glob("*.tsv"), *(ROOT / "tests/data").glob("*.tsv")):
         old.extend(
             line.split("\t") for line in path.read_text().splitlines() if not line.startswith("#")
         )
