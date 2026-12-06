@@ -147,3 +147,37 @@ fn closure_errors_preserve_payloads() {
         );
     }
 }
+#[test]
+#[ignore = "SVERIF F1: finite extreme viscosity contrast must have a finite factor"]
+fn extreme_viscosity_factor() {
+    assert!(common::close(
+        drag_shape::hadamard_rybczynski_factor(f64::MAX).unwrap(),
+        1.0,
+        16.0
+    ));
+    assert!(common::close(
+        drag_shape::hadamard_rybczynski_factor(f32::MAX).unwrap(),
+        1.0,
+        16.0
+    ));
+}
+#[test]
+fn units_and_solids_inventory() {
+    let re = numbers::particle_reynolds_number(-0.731_f64, 0.00137, 1000.0, 0.001).unwrap();
+    assert!(common::close(
+        re,
+        numbers::particle_reynolds_number(73.1, 0.137, 1.0, 0.01).unwrap(),
+        16.0
+    ));
+    let h = fluidization::bed_height_at_voidage(1.731_f64, 0.371, 0.731).unwrap();
+    assert!(common::close(
+        h * (1.0 - 0.731),
+        1.731 * (1.0 - 0.371),
+        16.0
+    ));
+    assert!(common::close(
+        fluidization::fluidized_bed_pressure_drop(h, 0.731, 2650.0, 1000.0, 9.81).unwrap(),
+        fluidization::fluidized_bed_pressure_drop(1.731, 0.371, 2650.0, 1000.0, 9.81).unwrap(),
+        16.0
+    ));
+}

@@ -60,10 +60,10 @@ def wall_value(name: str, v: list, c: Callable, _m: ModuleType, _fluid: ModuleTy
 
 def settling_value(name: str, v: list, c: Callable, m: ModuleType, _fluid: ModuleType) -> object:
     """Evaluate the independent settling value defining relation."""
-    u, b, d, e, *tail = v
+    u, b, d, *rest = v
     if name == "ferguson_church_dimensionless_velocity":
         return u * u / (b + m.sqrt(c("0.75") * d * u**3))
-    g = tail[0]
+    e, g = rest
     if name == "dimensionless_diameter":
         return (g * u**3 * d * abs(b - d) / e**2) ** (c(1) / 3)
     if name == "dimensionless_velocity":
@@ -91,7 +91,7 @@ def cases(name: str, params: list[str], defaults: dict, g: ModuleType) -> tuple:
     if name.endswith("wall_factor") and name != "di_felice_wall_factor":
         base = [0.371]
     candidates = [base[0] * v for v in (0.0000371, 0.1371, 0.731, 1.1731, 1.371, 1.731)]
-    if name.endswith("drag_coefficient") and len(params) <= 3:
+    if name.endswith("drag_coefficient") and len(params) <= 3 and name != "drag_coefficient":
         tag = name.removesuffix("_drag_coefficient")
         top = g.F.RE_MAX.get(
             tag,
@@ -116,6 +116,12 @@ def cases(name: str, params: list[str], defaults: dict, g: ModuleType) -> tuple:
             top * 0.999,
             top * 0.99997,
         ]
+    if params[0] == "sphericity":
+        candidates = [0.1371, 0.371, 0.571, 0.731, 0.931, 0.99997]
+    if name == "drag_coefficient":
+        candidates = [1.371e-12, 0.1371, 0.371, 0.731, 0.999, 0.99997]
+    if name == "kta_pressure_gradient":
+        candidates = [base[0]*v for v in (0.731, 0.9137, 1.1371, 1.371, 1.571, 1.731)]
     return base, candidates
 
 
