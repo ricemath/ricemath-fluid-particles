@@ -5,3 +5,4 @@ I will run focused tests and the configured gate, then record findings and bound
 Read the plan, provenance, all acceptance statements and shared replay bounds; default Python lacks oracle packages, so I am locating a local oracle environment before generating independent points.
 The base gate passed fixture/spec/doc checks and is running binding checks. Fresh generation will reuse oracle definitions, with explicit target rounding and duplicate exclusion against both reference directories.
 Added the Rust dispatcher for every spec function and started the required failing replay test before its generated input exists. Found cached mpmath/fluids; offline installer hit a shared read-only cache lock, so I will use local package paths in the task venv.
+Local cached oracle packages are usable without a download. Wrote a six-point-per-function generator and all-spec Rust replay; next I am checking generated bounds, edge failures, and binding inventories.
