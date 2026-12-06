@@ -1,0 +1,30 @@
+# Draft only: not an implemented API or an approved fixture addition.
+name: drag_coefficient_from_velocity
+module: law
+status: proposed
+row: PROPOSED-DRAG-FROM-VELOCITY
+functions: [drag_coefficient_from_velocity]
+signatures: |
+  pub fn drag_coefficient_from_velocity<T: Float>(law: DragLaw<T>, velocity: T, diameter: T, rho_fluid: T, mu: T) -> Result<T, Error>
+summary: "Drag coefficient using slip velocity and fluid properties rather than a precomputed Reynolds number."
+fixture: "proposed: generator-owned drag_coefficient_from_velocity.tsv and drag_coefficient_from_velocity_f32.tsv; location requires authorized generator row"
+formula: "Re = rho_fluid abs(velocity) diameter/mu; Cd = selected existing DragLaw relation at Re. Compose particle_reynolds_number and drag_coefficient; no new variants or drag-law ranges."
+range_note: "velocity finite; diameter, rho_fluid and mu finite and > 0, scalar checks in that order before law evaluation. InvalidInput uses these public names. Zero speed gives InvalidInput velocity (Cd singular). Derived-law errors retain re and shape-field names from the delegated law; derived nonrepresentable Re or Cd gives NoValue. Range limits stay those of the selected law."
+citations:
+  - source: "spec/numbers.yaml and spec/law.yaml (repository specification; not primary source verification)"
+    locator: "formula, range_note, signatures"
+    read: direct
+  - source: "The sources of the existing drag laws, as listed in spec/drag_basic.yaml, spec/drag_curve.yaml, spec/drag_simple.yaml and spec/drag_shape.yaml; source texts unread"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given each existing law and both types, when velocity_drag_oracle replays 70-digit independently substituted drag relations at target-rounded inputs, then generated bounds and named errors pass through shared replay helpers. Generate bounds from an independent typed mirror and inherited input-conditioning rules, never by fitting crate results."
+    test: tests/drag_coefficient_from_velocity.rs
+  - route: X
+    what: "Given pinned numpy 2.5.5 direct law relations and documented fluids 1.3.1 drag_sphere methods where available, when velocity_drag_cross_check compares X with O, then inherited X bounds hold; unsupported methods are explicit omissions."
+    test: tests/drag_coefficient_from_velocity.rs
+  - route: P
+    what: "Given opposite finite slip velocities, when velocity_drag_properties evaluates the coefficient, then signs give equal results and direct composition agrees bit for bit. Test zero speed, NaN/infinity, invalid properties, shape errors, law range ends and one step above; range errors retain the delegated field. Each proposed test must finish under one minute; no Petri change or whole-board read."
+    test: tests/drag_coefficient_from_velocity.rs
+types: [f32, f64]

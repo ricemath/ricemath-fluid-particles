@@ -1,0 +1,30 @@
+# Draft only: not an implemented API or an approved fixture addition.
+name: wen_yu_minimum_fluidization_velocity
+module: fluidization
+status: proposed
+row: PROPOSED-WEN-YU-VELOCITY
+functions: [wen_yu_minimum_fluidization_velocity]
+signatures: |
+  pub fn wen_yu_minimum_fluidization_velocity<T: Float>(diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+summary: "Dimensional minimum fluidization speed with Wen-Yu from particle and fluid properties."
+fixture: "proposed: generator-owned wen_yu_minimum_fluidization_velocity.tsv and wen_yu_minimum_fluidization_velocity_f32.tsv; location requires authorized generator row"
+formula: "Ar = g diameter^3 rho_fluid (rho_particle-rho_fluid)/mu^2; Re_mf = 0.0408 Ar/(sqrt(33.7^2+0.0408 Ar)+33.7); velocity = Re_mf mu/(rho_fluid diameter). Use stable scaling; do not subtract nearly equal roots."
+range_note: "All physical arguments finite and > 0, validated in public argument order; rho_particle < rho_fluid gives InvalidInput rho_particle after scalar validation, equality gives exact zero. Speed is nonnegative in consistent units. Unrepresentable final result gives NoValue; avoid intermediate overflow or underflow when the result is representable. Density ordering is specific to fluidized beds."
+citations:
+  - source: "spec/fluidization.yaml and spec/numbers.yaml (repository specification; not primary source verification)"
+    locator: "formula, range_note"
+    read: direct
+  - source: "Wen, C. Y. and Yu, Y. H. (1966), A generalized method for predicting the minimum fluidization velocity (paper)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given both types at target-rounded physical inputs, when wen_yu_velocity_oracle replays generated 70-digit roots of the balance in dimensional speed, then bounds and named errors pass, including tiny density contrast and extreme scale. Generate bounds from an independent typed mirror and inherited input-conditioning rules, never by fitting crate results."
+    test: tests/wen_yu_minimum_fluidization_velocity.rs
+  - route: X
+    what: "Given the dimensional balance independently evaluated with numpy 2.5.5 and scipy 1.18.1 brentq, when wen_yu_velocity_cross_check compares its positive root with O, then the inherited X acceptance rule passes; equality is checked separately as zero."
+    test: tests/wen_yu_minimum_fluidization_velocity.rs
+  - route: P
+    what: "Given a positive density contrast, when wen_yu_velocity_properties converts speed back to Re, then it satisfies the Wen-Yu balance. Test neutral buoyancy, density reversal, NaN/infinity, zero diameter, first-invalid name and small-Ar stability; do not use a crate call for O or X. Each proposed test must finish under one minute; no Petri change or whole-board read."
+    test: tests/wen_yu_minimum_fluidization_velocity.rs
+types: [f32, f64]
