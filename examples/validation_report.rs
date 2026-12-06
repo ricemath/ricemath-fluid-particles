@@ -62,7 +62,16 @@ fn entry<T: Float>(
     } else {
         "f32"
     };
-    let r = replay::<T>(name, f)?;
+    let r = replay::<T>(name, &f)?;
+    #[cfg(test)]
+    {
+        let expected = reference::replay::<T, _>(name, f);
+        assert_eq!(r.rows, expected.rows);
+        assert_eq!(r.error_rows, expected.error_rows);
+        assert_eq!(r.x_rows, expected.x_rows);
+        assert_eq!(r.mono_steps, expected.mono_steps);
+        assert_eq!(r.worst.to_bits(), expected.worst.to_bits());
+    }
     Ok(format!(
         "{{\"function\": \"{name}\", \"type\": \"{kind}\", \"rows\": {}, \"error_rows\": {}, \"x_rows\": {}, \"worst\": {:.3e}}}",
         r.rows, r.error_rows, r.x_rows, r.worst
@@ -164,6 +173,10 @@ fn main() -> std::io::Result<()> {
     let path = std::env::args_os()
         .nth(1)
         .ok_or_else(|| IoError::new(ErrorKind::InvalidInput, "usage: validation_report <path>"))?;
+    std::fs::write(path, report()?)
+}
+
+fn report() -> std::io::Result<String> {
     let mut out = Vec::new();
     drag_entries(&mut out)?;
     out.extend(
@@ -180,7 +193,7 @@ fn main() -> std::io::Result<()> {
             .map(<[String; 2]>::from),
     );
     let lines = out.concat().join(",\n");
-    std::fs::write(path, format!("[\n{lines}\n]\n"))
+    Ok(format!("[\n{lines}\n]\n"))
 }
 
 #[test]
@@ -210,24 +223,25 @@ fn report_covers_every_fixture_function_and_type() {
 
 #[test]
 fn given_fixtures_when_replayed_then_report_matches_reference() -> std::io::Result<()> {
-    let actual = replay::<f64>("stokes_drag_coefficient", |_, a| {
-        let [re] = first(a);
-        stokes_drag_coefficient(re)
-    })?;
-    let expected = reference::replay::<f64, _>("stokes_drag_coefficient", |_, a| {
-        let [re] = first(a);
-        stokes_drag_coefficient(re)
-    });
-    assert_eq!(actual.rows, expected.rows);
-    assert_eq!(actual.error_rows, expected.error_rows);
-    assert_eq!(actual.x_rows, expected.x_rows);
-    assert_eq!(actual.mono_steps, expected.mono_steps);
-    assert_eq!(actual.worst.to_bits(), expected.worst.to_bits());
+    assert_eq!(report()?, include_str!("../docs/validation-report.json"));
     Ok(())
 }
 
+#[test]
+fn given_malformed_rows_when_read_then_invalid_data_is_returned() {
+    assert!(Row::read(&["function", "a1"], "stokes").is_err());
+    let row = Row::read(&["function", "a1"], "stokes\tbad").unwrap();
+    assert_eq!(
+        row.field("missing").unwrap_err().kind(),
+        ErrorKind::InvalidData
+    );
+    assert_eq!(row.number("a1").unwrap_err().kind(), ErrorKind::InvalidData);
+}
+
 /// The seed law used by terminal fixtures; unknown names fail before evaluation.
-fn seed_drag<T: Float>(variant: &str) -> (fn(T) -> Result<T, Error>, T) {
+type DragFn<T> = fn(T) -> Result<T, Error>;
+
+fn seed_drag<T: Float>(variant: &str) -> (DragFn<T>, T) {
     use ricemath_fluid_particles::drag_basic::{
         OSEEN_RE_MAX, SCHILLER_NAUMANN_RE_MAX, STOKES_RE_MAX,
     };
@@ -319,7 +333,7 @@ fn value_row<T: Float>(
     if unit > 0.0 {
         report.worst = report.worst.max((y - o).abs() / unit);
     }
-    if !((y - o).abs() <= bound) {
+    if !within((y - o).abs(), bound) {
         failures.push(format!(
             "{at}: route O: got {y:e}, oracle {o:e}, error {:e}, bound {bound:e}",
             (y - o).abs()
@@ -328,7 +342,7 @@ fn value_row<T: Float>(
     if row.field("x")? != "-" {
         let x = row.number("x")?;
         report.x_rows += 1;
-        if !((y - x).abs() <= bound + (x - o).abs()) {
+        if !within((y - x).abs(), bound + (x - o).abs()) {
             failures.push(format!("{at}: route X: got {y:e}, route X {x:e}"));
         }
     }
@@ -343,7 +357,7 @@ fn value_row<T: Float>(
         if let Some(&(py, pb)) = last.get(&key) {
             report.mono_steps += 1;
             let step = if mono == "up" { py - y } else { y - py };
-            if !(step <= 2.0 * bound.max(pb)) {
+            if !within(step, 2.0 * bound.max(pb)) {
                 failures.push(format!("{at}: route P: not {mono}: {py:e} then {y:e}"));
             }
         }
@@ -419,4 +433,8 @@ fn replay<T: Float>(
     );
     let _ = writeln!(std::io::stderr(), "{name} {function}: {report:?}");
     Ok(report)
+}
+
+fn within(error: f64, bound: f64) -> bool {
+    error <= bound
 }
