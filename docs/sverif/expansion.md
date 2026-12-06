@@ -69,6 +69,9 @@ The five convenience candidates have drafts below `proposed/`, in the existing s
 `status: proposed`. Their relations need no new source research; source-text verification remains
 unclaimed just as in the input specs. Draft tests are future Rust test paths and named scenarios,
 not claims of executed tests. Fixture paths are reservations, not files or hand-entered values.
+C5 also requires a separately authorized shared Float log1p helper; it uses the existing libm
+dependency. Core estimates assume coefficients follow each existing function's precision convention;
+the implementation spec must state that convention explicitly (D6.2) before authoring.
 Implementing them needs separately authorized generator/shared API rows because ordinary function
 rows cannot edit those paths. Error precedence, public names and binding scope require owner selection.
 Sibling and adjacent proposals deliberately have no invented formulas or premature draft specs.
