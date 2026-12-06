@@ -23,5 +23,5 @@ DEPENDS_ON: none
 TEXT: Resolve F3 in tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/, capi/tests/, wasm replay tests, go/ tests, python/tests/ and docs/sverif/; inspect binding pending-row evidence before treating absent declarations as defects. No F1 ignored test is enabled here. Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given the current binding declarations, when each present function and error path is inventoried and replayed, then omitted functions and live NoConvergence checks are covered with independent expected results in the named binding test folders.
+1. Given the current binding declarations, when each present function and error path is inventoried and replayed, then omitted functions and live NoConvergence checks are covered with independent expected results in capi/tests/replay.rs, go/cgo/fluidparticlescgo_test.go and python/tests/test_replay.py.
 2. Given each spec endpoint, regime switch and typed extreme, when fresh O/X and property checks run, then adjacent typed inputs and named error payloads are covered in tests/sverif.rs; absent sources remain explicitly SKIPPED.
