@@ -1,3 +1,9 @@
+/* Standalone builds use the same complete translation unit as the gate. */
+#ifndef XLL_TEST_IMPLEMENTATION
+#define XLL_TEST_DRIVER "harness.c"
+#include XLL_TEST_DRIVER
+#undef XLL_TEST_DRIVER
+#else
 /* Given native R records, replay registered f64 UDFs with exact result bits. */
 #include <stdlib.h>
 #include "ricemath_fluidparticles.h"
@@ -186,3 +192,5 @@ static unsigned replay(HMODULE module, const char *path) {
   (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total records)\n", checked, skipped, differences, total);
   return differences;
 }
+
+#endif /* XLL_TEST_IMPLEMENTATION */
