@@ -1,3 +1,9 @@
+/* Standalone builds use the same complete translation unit as the gate. */
+#ifndef XLL_TEST_IMPLEMENTATION
+#define XLL_TEST_DRIVER "harness.c"
+#include XLL_TEST_DRIVER
+#undef XLL_TEST_DRIVER
+#else
 /* Given the document, the registered names and exported example must agree. */
 static const char docs_marker[] = "<!-- expected output of the XLL harness example -->";
 
@@ -99,3 +105,5 @@ static unsigned docs(HMODULE module) {
   }
   return differences;
 }
+
+#endif /* XLL_TEST_IMPLEMENTATION */
