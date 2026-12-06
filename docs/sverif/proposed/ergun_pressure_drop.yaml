@@ -1,0 +1,30 @@
+# Draft only: not an implemented API or an approved fixture addition.
+name: ergun_pressure_drop
+module: packed_bed
+status: proposed
+row: PROPOSED-ERGUN-PRESSURE-DROP
+functions: [ergun_pressure_drop]
+signatures: |
+  pub fn ergun_pressure_drop<T: Float>(diameter: T, voidage: T, velocity: T, rho_fluid: T, mu: T, height: T) -> Result<T, Error>
+summary: "Pressure drop across a uniform packed bed from its height and superficial velocity."
+fixture: "proposed: generator-owned ergun_pressure_drop.tsv and ergun_pressure_drop_f32.tsv; location requires authorized generator row"
+formula: "delta_p = height * [150 mu (1-e)^2 velocity/(e^3 diameter^2) + 1.75 rho_fluid (1-e) velocity^2/(e^3 diameter)]. Evaluate the gradient with the existing Ergun method then multiply; no formula coefficients are new."
+range_note: "Validate diameter, voidage, velocity, rho_fluid, mu as ergun_pressure_gradient, then height finite and >= 0; invalid physical inputs give InvalidInput with the public argument name. Height zero yields zero only after gradient success. Propagate gradient NoValue even at zero height; unrepresentable product gives NoValue. Result is a magnitude in pressure units."
+citations:
+  - source: "spec/packed_bed.yaml (repository specification; not primary source verification)"
+    locator: "formula, range_note, validation"
+    read: direct
+  - source: "Ergun, S. (1952), Fluid flow through packed columns (paper)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given target-rounded inputs for both types, when pressure_drop_oracle replays independently generated 70-digit mpmath values of the full expression, then all outputs and named errors meet generated bounds. Generate bounds from an independent typed mirror and inherited input-conditioning rules, never by fitting crate results."
+    test: tests/ergun_pressure_drop.rs
+  - route: X
+    what: "Given an independently evaluated numpy 2.5.5 float64 full expression, when pressure_drop_cross_check compares it with O, then it meets the inherited route X acceptance rule; unavailable overflow comparisons are reported."
+    test: tests/ergun_pressure_drop.rs
+  - route: P
+    what: "Given valid bed properties, when pressure_drop_properties varies height and speed, then height scaling and increasing pressure with speed hold; zero height/speed return zero. Include NaN/infinity, invalid voidage, negative height, multiple-invalid precedence and product overflow. Each proposed test must finish under one minute; no Petri change or whole-board read."
+    test: tests/ergun_pressure_drop.rs
+types: [f32, f64]
