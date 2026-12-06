@@ -3,3 +3,4 @@ Fix the reported numeric typing and tuple membership lint findings with minimal 
 Run focused verification and the configured gate; record the results and remaining limits.
 Reproduced both reported lint findings; applied two expression changes and started lint and Rust replay checks.
 Pyright, refurb and ruff pass; focused Rust verification passes (5 passed, 1 documented ignored). Regeneration is byte-identical; full gate is running.
+Full gate passed Rust, C, JavaScript, Python and shell lint stages; cargo test is compiling the project test suite.
