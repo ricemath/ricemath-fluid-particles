@@ -41,11 +41,11 @@ static unsigned docs_examples(HMODULE module, char output[4][256]) {
     const XLOPER12 *value = NULL;
     if (example->count == 1) {
       XLOPER12 *(WINAPI *call)(double) = NULL;
-      memcpy(&call, &address, sizeof call);
+      memcpy((void *)&call, (const void *)&address, sizeof call);
       value = call(a[0]);
     } else {
       XLOPER12 *(WINAPI *call)(double, double, double, double) = NULL;
-      memcpy(&call, &address, sizeof call);
+      memcpy((void *)&call, (const void *)&address, sizeof call);
       value = call(a[0], a[1], a[2], a[3]);
     }
     if (value == NULL || value->xltype != example->type) { return 1; }
@@ -63,7 +63,9 @@ static unsigned docs_examples(HMODULE module, char output[4][256]) {
 static int docs_line(FILE *file, char *line, int capacity, unsigned *number) {
   if (fgets(line, capacity, file) == NULL) { return 0; }
   ++*number;
-  line[strcspn(line, "\r\n")] = '\0';
+  const size_t length = strcspn(line, "\r\n");
+  if (length >= (size_t)capacity) { return 0; }
+  line[length] = '\0';
   return 1;
 }
 
