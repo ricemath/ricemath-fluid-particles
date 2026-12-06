@@ -14,7 +14,7 @@ pub enum Fault {
     /// Unknown function, wrong count, or invalid law code.
     BadCall(&'static str),
     /// The C library's complete error detail.
-    C(Detail),
+    C(Box<Detail>),
 }
 #[rustfmt::skip]
 fn detail(code: i32) -> Detail {
@@ -155,10 +155,6 @@ dispatch! {
 /// Calls one numbered C function, replacing results on success and clearing them on failure.
 /// # Errors
 /// Returns `BadCall` for invalid call structure, or the unchanged C error detail.
-#[expect(
-    clippy::result_large_err,
-    reason = "the public call contract preserves the complete 208-byte C detail inline"
-)]
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
@@ -166,7 +162,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     let result = if T::MANTISSA_DIGITS == 24 { dispatch32(function, args, &mut detail) }
         else { dispatch64(function, args, &mut detail) };
     out.push(result.map_err(|e| match e {
-        DispatchFault::BadCall(reason) => Fault::BadCall(reason), DispatchFault::C => Fault::C(detail),
+        DispatchFault::BadCall(reason) => Fault::BadCall(reason), DispatchFault::C => Fault::C(Box::new(detail)),
     })?);
     Ok(())
 }
@@ -185,7 +181,7 @@ fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|state| {
         let mut s = state.borrow_mut(); let State { args, out, detail: d } = &mut *s;
         *d = match call::<T>(function, args, out) {
-            Ok(()) => detail(0), Err(Fault::C(d)) => d,
+            Ok(()) => detail(0), Err(Fault::C(d)) => *d,
             Err(Fault::BadCall(reason)) => {
                 let mut d = detail(RM_FLUIDPARTICLES_WASM_BAD_CALL);
                 for (slot, byte) in d.reason.iter_mut().take(127).zip(reason.bytes()) { *slot = c_char::from_ne_bytes([byte]); }
