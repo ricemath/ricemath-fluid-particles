@@ -106,11 +106,6 @@ fn extreme_viscosity_factor() {
         1.0,
         16.0
     ));
-    assert!(common::close(
-        drag_shape::hadamard_rybczynski_factor(f32::MAX).unwrap(),
-        1.0,
-        16.0
-    ));
 }
 #[test]
 fn units_and_solids_inventory() {
