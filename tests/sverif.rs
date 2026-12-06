@@ -1,0 +1,107 @@
+//! Independent fresh oracle replay and acceptance edge probes.
+mod common;
+use ricemath_fluid_particles::{Error, Float, DragLaw, drag_basic, drag_curve, drag_shape,
+    drag_simple, fluidization, hindered, law, numbers, packed_bed, terminal, transient};
+fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
+    match name {
+        "wen_yu_voidage_inertial" => fluidization::wen_yu_voidage_inertial(a[0]),
+        "wen_yu_voidage_viscous" => fluidization::wen_yu_voidage_viscous(a[0]),
+        "fluidized_bed_pressure_drop" => fluidization::fluidized_bed_pressure_drop(a[0], a[1], a[2], a[3], a[4]),
+        "bed_height_at_voidage" => fluidization::bed_height_at_voidage(a[0], a[1], a[2]),
+        "stokes_drag_coefficient" => drag_basic::stokes_drag_coefficient(a[0]),
+        "oseen_drag_coefficient" => drag_basic::oseen_drag_coefficient(a[0]),
+        "schiller_naumann_drag_coefficient" => drag_basic::schiller_naumann_drag_coefficient(a[0]),
+        "clift_gauvin_drag_coefficient" => drag_curve::clift_gauvin_drag_coefficient(a[0]),
+        "haider_levenspiel_drag_coefficient" => drag_curve::haider_levenspiel_drag_coefficient(a[0]),
+        "morrison_drag_coefficient" => drag_curve::morrison_drag_coefficient(a[0]),
+        "almedeij_drag_coefficient" => drag_curve::almedeij_drag_coefficient(a[0]),
+        "ceylan_drag_coefficient" => drag_curve::ceylan_drag_coefficient(a[0]),
+        "holzer_sommerfeld_drag_coefficient" => drag_shape::holzer_sommerfeld_drag_coefficient(a[0], a[1], a[2]),
+        "tran_cong_drag_coefficient" => drag_shape::tran_cong_drag_coefficient(a[0], a[1], a[2]),
+        "engelund_hansen_drag_coefficient" => drag_simple::engelund_hansen_drag_coefficient(a[0]),
+        "graf_drag_coefficient" => drag_simple::graf_drag_coefficient(a[0]),
+        "mikhailov_freire_drag_coefficient" => drag_simple::mikhailov_freire_drag_coefficient(a[0]),
+        "haider_levenspiel_shape_drag_coefficient" => drag_shape::haider_levenspiel_shape_drag_coefficient(a[0], a[1]),
+        "ganser_drag_coefficient" => drag_shape::ganser_drag_coefficient(a[0], a[1]),
+        "cheng_drag_coefficient" => drag_simple::cheng_drag_coefficient(a[0]),
+        "khan_richardson_drag_coefficient" => drag_simple::khan_richardson_drag_coefficient(a[0]),
+        "swamee_ojha_drag_coefficient" => drag_simple::swamee_ojha_drag_coefficient(a[0]),
+        "rouse_drag_coefficient" => drag_simple::rouse_drag_coefficient(a[0]),
+        "hadamard_rybczynski_factor" => drag_shape::hadamard_rybczynski_factor(a[0]),
+        "hadamard_rybczynski_drag_coefficient" => drag_shape::hadamard_rybczynski_drag_coefficient(a[0], a[1]),
+        "hadamard_rybczynski_terminal_velocity" => drag_shape::hadamard_rybczynski_terminal_velocity(a[0], a[1], a[2], a[3], a[4], a[5]),
+        "ergun_minimum_fluidization_reynolds" => fluidization::ergun_minimum_fluidization_reynolds(a[0], a[1], a[2]),
+        "wen_yu_minimum_fluidization_reynolds" => fluidization::wen_yu_minimum_fluidization_reynolds(a[0]),
+        "chitester_minimum_fluidization_reynolds" => fluidization::chitester_minimum_fluidization_reynolds(a[0]),
+        "grace_minimum_fluidization_reynolds" => fluidization::grace_minimum_fluidization_reynolds(a[0]),
+        "richardson_minimum_fluidization_reynolds" => fluidization::richardson_minimum_fluidization_reynolds(a[0]),
+        "saxena_vogel_minimum_fluidization_reynolds" => fluidization::saxena_vogel_minimum_fluidization_reynolds(a[0]),
+        "babu_minimum_fluidization_reynolds" => fluidization::babu_minimum_fluidization_reynolds(a[0]),
+        "thonglimp_minimum_fluidization_reynolds" => fluidization::thonglimp_minimum_fluidization_reynolds(a[0]),
+        "richardson_zaki_exponent" => hindered::richardson_zaki_exponent(a[0], a[1]),
+        "garside_al_dibouni_exponent" => hindered::garside_al_dibouni_exponent(a[0]),
+        "rowe_exponent" => hindered::rowe_exponent(a[0]),
+        "hindered_settling_velocity" => hindered::hindered_settling_velocity(a[0], a[1], a[2]),
+        "expanded_bed_voidage" => hindered::expanded_bed_voidage(a[0], a[1], a[2]),
+        "drag_coefficient" => law::drag_coefficient(DragLaw::Stokes, a[0]),
+        "settling_velocity" => law::settling_velocity(DragLaw::Stokes, a[0], a[1], a[2], a[3], a[4]),
+        "particle_reynolds_number" => numbers::particle_reynolds_number(a[0], a[1], a[2], a[3]),
+        "packed_bed_reynolds_number" => numbers::packed_bed_reynolds_number(a[0], a[1], a[2], a[3], a[4]),
+        "archimedes_number" => numbers::archimedes_number(a[0], a[1], a[2], a[3], a[4]),
+        "ergun_pressure_gradient" => packed_bed::ergun_pressure_gradient(a[0], a[1], a[2], a[3], a[4]),
+        "kta_pressure_gradient" => packed_bed::kta_pressure_gradient(a[0], a[1], a[2], a[3], a[4]),
+        "kozeny_carman_pressure_gradient" => packed_bed::kozeny_carman_pressure_gradient(a[0], a[1], a[2], a[3], a[4]),
+        "ergun_superficial_velocity" => packed_bed::ergun_superficial_velocity(a[0], a[1], a[2], a[3], a[4]),
+        "dimensionless_diameter" => numbers::dimensionless_diameter(a[0], a[1], a[2], a[3], a[4]),
+        "dimensionless_velocity" => numbers::dimensionless_velocity(a[0], a[1], a[2], a[3], a[4]),
+        "stokes_number" => numbers::stokes_number(a[0], a[1], a[2], a[3], a[4]),
+        "ferguson_church_dimensionless_velocity" => numbers::ferguson_church_dimensionless_velocity(a[0], a[1], a[2]),
+        "stokes_terminal_velocity" => terminal::stokes_terminal_velocity(a[0], a[1], a[2], a[3], a[4]),
+        "stokes_relaxation_time" => transient::stokes_relaxation_time(a[0], a[1], a[2]),
+        "stokes_transient_velocity" => transient::stokes_transient_velocity(a[0], a[1], a[2], a[3]),
+        "stokes_transient_distance" => transient::stokes_transient_distance(a[0], a[1], a[2], a[3]),
+        "francis_wall_factor" => hindered::francis_wall_factor(a[0]),
+        "haberman_sayre_wall_factor" => hindered::haberman_sayre_wall_factor(a[0]),
+        "munroe_wall_factor" => hindered::munroe_wall_factor(a[0]),
+        "di_felice_wall_factor" => hindered::di_felice_wall_factor(a[0], a[1]),
+        "terminal_reynolds_number" => terminal::terminal_reynolds_number(a[0], T::ONE, drag_basic::stokes_drag_coefficient),
+        "terminal_velocity" => terminal::terminal_velocity(a[0], a[1], a[2], a[3], a[4], T::ONE, drag_basic::stokes_drag_coefficient),
+        _ => panic!("unknown function {name}"),
+    }
+}
+fn fresh<T: Float>(precision: &str) {
+    let mut failures = Vec::new();
+    let mut count = 0;
+    for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(2) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[0] != precision { continue; }
+        count += 1;
+        let a: Vec<_> = f[2..8].iter().filter_map(|v| common::opt(v).map(T::from_f64)).collect();
+        let got = call(f[1], &a);
+        let o = common::num(f[8]);
+        let bound = common::num(f[10]) * common::eps::<T>() * common::num(f[9]);
+        match got {
+            Ok(y) => {
+                let y = y.to_f64();
+                if !common::within((y-o).abs(), bound) { failures.push(format!("{line}: got {y:e}, bound {bound:e}")); }
+                if let Some(x) = common::opt(f[11]) {
+                    if !common::within((y-x).abs(), bound + (x-o).abs()) { failures.push(format!("route X {line}: {y:e}")); }
+                }
+            }
+            Err(e) => failures.push(format!("{line}: {e}")),
+        }
+    }
+    assert!(count >= 62 * 3);
+    common::finish(precision, &failures);
+}
+#[test]
+fn fresh_f64() { fresh::<f64>("f64"); }
+#[test]
+fn fresh_f32() { fresh::<f32>("f32"); }
+#[test]
+fn closure_errors_preserve_payloads() {
+    for error in [Error::InvalidInput {name: "closure", reason: "probe"}, Error::OutOfRange {name: "closure", reason: "probe"}, Error::NoValue {reason: "probe"}, Error::NoConvergence {reason: "probe"}] {
+        assert_eq!(terminal::terminal_reynolds_number(1.0_f64, 1.0, |_| Err(error)), Err(error));
+        assert_eq!(terminal::terminal_reynolds_number(1.0_f32, 1.0, |_| Err(error)), Err(error));
+    }
+}
