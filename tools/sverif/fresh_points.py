@@ -34,14 +34,16 @@ def extras(
             return c(second) * v[0] / (m.sqrt(c(first) ** 2 + c(second) * v[0]) + c(first))
     tag = name.removesuffix("_drag_coefficient")
     if tag in simple.METHODS:
-        return simple.oracle(tag, v[0]) if c is bed.mp.mpf else simple.mirror(tag, c, v[0])
-    if tag in curve.CURVES:
+        result = simple.oracle(tag, v[0]) if c is bed.mp.mpf else simple.mirror(tag, c, v[0])
+    elif tag in curve.CURVES:
         plain, mirror, _ = curve.CURVES[tag]
-        return plain(v[0]) if c is bed.mp.mpf else mirror(v[0])
-    return shape.law(name, (m, c), a)
+        result = plain(v[0]) if c is bed.mp.mpf else mirror(v[0])
+    else:
+        result = shape.law(name, (m, c), a)
+    return result
 
 
-def wall_value(name: str, v: list, c: Callable, m: ModuleType, fluid: ModuleType) -> object:
+def wall_value(name: str, v: list, c: Callable, _m: ModuleType, _fluid: ModuleType) -> object:
     """Evaluate the independent wall value defining relation."""
     w = v[-1]
     if name.startswith("francis"):
@@ -56,7 +58,7 @@ def wall_value(name: str, v: list, c: Callable, m: ModuleType, fluid: ModuleType
     return ((1 - w) / (1 - c("0.33") * w)) ** ((c("3.3") + c("0.085") * r) / (1 + c("0.1") * r))
 
 
-def settling_value(name: str, v: list, c: Callable, m: ModuleType, fluid: ModuleType) -> object:
+def settling_value(name: str, v: list, c: Callable, m: ModuleType, _fluid: ModuleType) -> object:
     """Evaluate the independent settling value defining relation."""
     u, b, d, e, *tail = v
     if name == "ferguson_church_dimensionless_velocity":
@@ -69,7 +71,7 @@ def settling_value(name: str, v: list, c: Callable, m: ModuleType, fluid: Module
     return d * b * b * abs(u) / (18 * e * g)
 
 
-def fluid_value(name: str, v: list, c: Callable, m: ModuleType, fluid: ModuleType) -> object:
+def fluid_value(name: str, v: list, c: Callable, _m: ModuleType, fluid: ModuleType) -> object:
     """Evaluate the independent fluid value defining relation."""
     if name.endswith("factor"):
         return fluid.factor(v[0], c)
@@ -77,6 +79,78 @@ def fluid_value(name: str, v: list, c: Callable, m: ModuleType, fluid: ModuleTyp
         return 24 / v[0] * fluid.factor(v[1], c)
     d, rp, rf, mu, mup, g = v
     return g * d * d * abs(rp - rf) / (18 * mu * fluid.factor(mup / mu, c))
+
+
+def cases(name: str, params: list[str], defaults: dict, g: ModuleType) -> tuple:
+    """Select interior and near-range points using spec endpoints."""
+    base = [defaults[p] for p in params]
+    if name in ("kta_pressure_gradient", "kozeny_carman_pressure_gradient"):
+        base = [0.00137, 0.391, 0.000731, 1000, 0.001]
+    if name == "terminal_reynolds_number":
+        base = [1.731]
+    if name.endswith("wall_factor") and name != "di_felice_wall_factor":
+        base = [0.371]
+    candidates = [base[0] * v for v in (0.0000371, 0.1371, 0.731, 1.1731, 1.371, 1.731)]
+    if name.endswith("drag_coefficient") and len(params) <= 3:
+        tag = name.removesuffix("_drag_coefficient")
+        top = g.F.RE_MAX.get(
+            tag,
+            {
+                "almedeij": 1e6,
+                "ceylan": 1e6,
+                "engelund_hansen": 2e5,
+                "graf": 2e5,
+                "mikhailov_freire": 118300,
+                "holzer_sommerfeld": 3e5,
+                "tran_cong": 1500,
+                "hadamard_rybczynski": 1,
+            }[tag]
+            if tag not in g.F.RE_MAX
+            else 1,
+        )
+        candidates = [
+            0.1000371 if tag == "ceylan" else 1.371e-12,
+            0.371,
+            top * 0.1371,
+            top * 0.731,
+            top * 0.999,
+            top * 0.99997,
+        ]
+    return base, candidates
+
+
+def evaluate(name: str, a: list[float], dtype: type, g: ModuleType,
+             modules: list[ModuleType]) -> tuple:
+    """Return the oracle, independent mirror, external value, scale and bound floor."""
+    mp, np = g.mp, g.np
+    if name in g.FUNCS:
+        fn = g.FUNCS[name]
+        variant = (
+            "stokes"
+            if name
+            in (
+                "drag_coefficient",
+                "settling_velocity",
+                "terminal_velocity",
+                "terminal_reynolds_number",
+            )
+            else "-"
+        )
+        am = list(map(mp.mpf, a))
+        o = fn.o(variant, *am)
+        scale = abs(o) if fn.scale is None else fn.scale(variant, *am)
+        mirror = fn.m(dtype, variant, *map(dtype, a))
+        x = fn.x(variant, *a) if fn.x else None
+        k = fn.k_floor
+    else:
+        o = extras(name, a, mp.mpf, mp, modules)
+        mirror = extras(name, a, dtype, np, modules)
+        x = extras(name, a, np.float64, np, modules)
+        scale, k = abs(o), 16
+        if name.startswith(("wen_yu_voidage", "fluidized_bed", "bed_height")):
+            scale = max(scale, 1)
+            x = None  # This module exposes no independent float64 evaluator.
+    return o, mirror, x, scale, k
 
 
 def main() -> None:
@@ -112,7 +186,8 @@ def main() -> None:
             line.split("\t") for line in path.read_text().splitlines() if not line.startswith("#")
         )
     rows = [
-        f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} mpmath {mp.__version__} upstream {g.fluids.__version__}",
+        (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
+         f"mpmath {mp.__version__} upstream {g.fluids.__version__}"),
         "type\tfunction\ta1\ta2\ta3\ta4\ta5\ta6\to\tscale\tk\tx",
     ]
     defaults = g.DEFAULTS | {
@@ -140,39 +215,7 @@ def main() -> None:
 
             g.F.CFG["round"] = cast
             for name, params in specs.items():
-                base = [defaults[p] for p in params]
-                if name in ("kta_pressure_gradient", "kozeny_carman_pressure_gradient"):
-                    base = [0.00137, 0.391, 0.000731, 1000, 0.001]
-                if name == "terminal_reynolds_number":
-                    base = [1.731]
-                if name.endswith("wall_factor") and name != "di_felice_wall_factor":
-                    base = [0.371]
-                candidates = [base[0] * v for v in (0.0000371, 0.1371, 0.731, 1.1731, 1.371, 1.731)]
-                if name.endswith("drag_coefficient") and len(params) <= 3:
-                    tag = name.removesuffix("_drag_coefficient")
-                    top = g.F.RE_MAX.get(
-                        tag,
-                        {
-                            "almedeij": 1e6,
-                            "ceylan": 1e6,
-                            "engelund_hansen": 2e5,
-                            "graf": 2e5,
-                            "mikhailov_freire": 118300,
-                            "holzer_sommerfeld": 3e5,
-                            "tran_cong": 1500,
-                            "hadamard_rybczynski": 1,
-                        }[tag]
-                        if tag not in g.F.RE_MAX
-                        else 1,
-                    )
-                    candidates = [
-                        0.1000371 if tag == "ceylan" else 1.371e-12,
-                        0.371,
-                        top * 0.1371,
-                        top * 0.731,
-                        top * 0.999,
-                        top * 0.99997,
-                    ]
+                base, candidates = cases(name, params, defaults, g)
                 for raw in candidates:
                     a = [cast(raw), *map(cast, base[1:])]
                     texts = [format(v, ".17g") for v in a]
@@ -188,33 +231,7 @@ def main() -> None:
                         )
                         for r in old
                     )
-                    if name in g.FUNCS:
-                        fn = g.FUNCS[name]
-                        variant = (
-                            "stokes"
-                            if name
-                            in (
-                                "drag_coefficient",
-                                "settling_velocity",
-                                "terminal_velocity",
-                                "terminal_reynolds_number",
-                            )
-                            else "-"
-                        )
-                        am = list(map(mp.mpf, a))
-                        o = fn.o(variant, *am)
-                        scale = abs(o) if fn.scale is None else fn.scale(variant, *am)
-                        mirror = fn.m(dtype, variant, *map(dtype, a))
-                        x = fn.x(variant, *a) if fn.x else None
-                        k = fn.k_floor
-                    else:
-                        o = extras(name, a, mp.mpf, mp, modules)
-                        mirror = extras(name, a, dtype, np, modules)
-                        x = extras(name, a, np.float64, np, modules)
-                        scale, k = abs(o), 16
-                        if name.startswith(("wen_yu_voidage", "fluidized_bed", "bed_height")):
-                            scale = max(scale, 1)
-                            x = None  # This module exposes no independent float64 evaluator.
+                    o, mirror, x, scale, k = evaluate(name, a, dtype, g, modules)
                     units = (
                         abs(mp.mpf(float(mirror)) - o) / (float(np.finfo(dtype).eps) * scale)
                         if scale
