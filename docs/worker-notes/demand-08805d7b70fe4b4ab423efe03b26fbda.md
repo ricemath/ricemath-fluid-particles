@@ -5,3 +5,4 @@ Reproduced both reported lint findings; applied two expression changes and start
 Pyright, refurb and ruff pass; focused Rust verification passes (5 passed, 1 documented ignored). Regeneration is byte-identical; full gate is running.
 Full gate passed Rust, C, JavaScript, Python and shell lint stages; cargo test is compiling the project test suite.
 No additional changes needed: verification files total 375 lines outside generated data; gate test compilation continues without reported failures.
+Full gate passed Rust tests/doctests, no_std builds, C smoke, wasm replay, Python tests and Go checks; remaining binding checks are running.
