@@ -4,3 +4,4 @@ Implementation, existing fixtures and oracle modules stay unchanged.
 I will run focused tests and the configured gate, then record findings and bounded follow-ups.
 Read the plan, provenance, all acceptance statements and shared replay bounds; default Python lacks oracle packages, so I am locating a local oracle environment before generating independent points.
 The base gate passed fixture/spec/doc checks and is running binding checks. Fresh generation will reuse oracle definitions, with explicit target rounding and duplicate exclusion against both reference directories.
+Added the Rust dispatcher for every spec function and started the required failing replay test before its generated input exists. Found cached mpmath/fluids; offline installer hit a shared read-only cache lock, so I will use local package paths in the task venv.
