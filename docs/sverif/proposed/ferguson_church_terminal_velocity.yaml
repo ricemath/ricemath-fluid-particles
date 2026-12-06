@@ -1,0 +1,30 @@
+# Draft only: not an implemented API or an approved fixture addition.
+name: ferguson_church_terminal_velocity
+module: terminal
+status: proposed
+row: PROPOSED-FERGUSON-CHURCH-VELOCITY
+functions: [ferguson_church_terminal_velocity]
+signatures: |
+  pub fn ferguson_church_terminal_velocity<T: Float>(diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T, c1: T, c2: T) -> Result<T, Error>
+summary: "Dimensional Ferguson-Church settling speed with explicit caller-supplied coefficients."
+fixture: "proposed: generator-owned ferguson_church_terminal_velocity.tsv and ferguson_church_terminal_velocity_f32.tsv; location requires authorized generator row"
+formula: "drho = abs(rho_particle-rho_fluid); R = drho/rho_fluid; nu = mu/rho_fluid; velocity = R g diameter^2 / (c1 nu + sqrt(0.75 c2 R g diameter^3)). Algebraically equivalent to the existing dimensionless fit. Use binary-scaled products to avoid premature overflow; equal densities return zero without dimensionless_velocity division."
+range_note: "All seven arguments finite and > 0, checked in signature order with InvalidInput public names. Equal densities give exact zero after validation, lighter particles give a rising-speed magnitude. c1 and c2 are explicit typed inputs, no fitted defaults. No invented empirical range; document caller responsibility for applicability of coefficients. Unrepresentable final result gives NoValue."
+citations:
+  - source: "spec/settling_numbers.yaml (repository specification; not primary source verification)"
+    locator: "formula, range_note, signatures"
+    read: direct
+  - source: "Dimensionless definitions and Ferguson-Church explicit settling relation; no source text read (existing spec citation, bibliography unverified)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given both types with target-rounded properties and coefficients, when ferguson_church_velocity_oracle replays generated 70-digit dimensional relations, then bounds and named errors pass, including extreme scaling and nearly equal densities. Generate bounds from an independent typed mirror and inherited input-conditioning rules, never by fitting crate results."
+    test: tests/ferguson_church_terminal_velocity.rs
+  - route: X
+    what: "Given numpy 2.5.5 independently evaluating the dimensional expression, when ferguson_church_velocity_cross_check compares X with O, then the inherited X relative rule passes; unrepresentable X intermediates are documented omissions."
+    test: tests/ferguson_church_terminal_velocity.rs
+  - route: P
+    what: "Given nonzero density contrast, when ferguson_church_velocity_properties normalizes the result, then it agrees with the existing dimensionless fit within propagated rounding. Test viscous/inertial limits, equal absolute density contrast on either side of a fixed fluid density, neutral buoyancy, invalid c1/c2, NaN/infinity and first-invalid errors. Each proposed test must finish under one minute; no Petri change or whole-board read."
+    test: tests/ferguson_church_terminal_velocity.rs
+types: [f32, f64]
