@@ -1,14 +1,9 @@
 //! Writes the validation report (JSON) to the path that is the first argument: for each public
 //! function and for `f64` and `f32`, the counts and the worst route O error of the replay.
 
-#[expect(
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "the test helper is written for tests and panics on a failed row"
-)]
+#[cfg(test)]
 #[path = "../tests/common/mod.rs"]
-mod common;
+mod reference;
 
 use std::io::{Error as IoError, ErrorKind};
 
@@ -63,7 +58,7 @@ fn entry<T: Float>(name: &str, f: impl Fn(&str, &[T]) -> Result<T, Error>) -> St
     } else {
         "f32"
     };
-    let r = common::replay::<T, _>(name, f);
+    let r = reference::replay::<T, _>(name, f);
     format!(
         "{{\"function\": \"{name}\", \"type\": \"{kind}\", \"rows\": {}, \"error_rows\": {}, \"x_rows\": {}, \"worst\": {:.3e}}}",
         r.rows, r.error_rows, r.x_rows, r.worst
@@ -109,12 +104,12 @@ fn drag_entries(out: &mut Vec<[String; 2]>) {
 fn terminal_entries<T: Float>() -> [String; 3] {
     [
         entry::<T>("terminal_reynolds_number", |v, a| {
-            let (drag, re_max) = common::seed_drag::<T>(v);
+            let (drag, re_max) = reference::seed_drag::<T>(v);
             let [x] = first(a);
             terminal_reynolds_number(x, re_max, drag)
         }),
         entry::<T>("terminal_velocity", |v, a| {
-            let (drag, re_max) = common::seed_drag::<T>(v);
+            let (drag, re_max) = reference::seed_drag::<T>(v);
             let [d, rp, rf, mu, g] = first(a);
             terminal_velocity(d, rp, rf, mu, g, re_max, drag)
         }),
@@ -164,7 +159,7 @@ fn main() -> std::io::Result<()> {
         .nth(1)
         .ok_or_else(|| IoError::new(ErrorKind::InvalidInput, "usage: validation_report <path>"))?;
     // The helper of the route P tests has no use in the report: this call is its use here.
-    assert!(common::close(1.0_f64, 1.0, 0.0));
+    assert!(reference::close(1.0_f64, 1.0, 0.0));
     let mut out = Vec::new();
     drag_entries(&mut out);
     out.extend(
@@ -192,8 +187,8 @@ fn report_covers_every_fixture_function_and_type() {
         72
     );
     for (kind, table) in [
-        ("f64", common::Table::read::<f64>()),
-        ("f32", common::Table::read::<f32>()),
+        ("f64", reference::Table::read::<f64>()),
+        ("f32", reference::Table::read::<f32>()),
     ] {
         let column = table.col("function");
         let functions: std::collections::BTreeSet<_> = table
@@ -207,4 +202,18 @@ fn report_covers_every_fixture_function_and_type() {
             assert_eq!(report.matches(&prefix).count(), 1, "{name} {kind}");
         }
     }
+}
+
+#[test]
+fn given_fixtures_when_replayed_then_report_matches_reference() -> std::io::Result<()> {
+    let actual = replay::<f64>("stokes_drag_coefficient", |_, a| {
+        let [re] = first(a);
+        stokes_drag_coefficient(re)
+    })?;
+    let expected = reference::replay::<f64, _>("stokes_drag_coefficient", |_, a| {
+        let [re] = first(a);
+        stokes_drag_coefficient(re)
+    });
+    assert_eq!(actual, expected);
+    Ok(())
 }
