@@ -2,3 +2,4 @@ I will check each release definition against the repository and record concrete 
 I will generate independent fresh oracle points and add Rust replay and edge checks.
 Implementation, existing fixtures and oracle modules stay unchanged.
 I will run focused tests and the configured gate, then record findings and bounded follow-ups.
+Read the plan, provenance, all acceptance statements and shared replay bounds; default Python lacks oracle packages, so I am locating a local oracle environment before generating independent points.
