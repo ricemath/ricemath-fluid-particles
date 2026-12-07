@@ -51,7 +51,7 @@ def outcome(function: Callable[..., float], *args: object) -> tuple[str, object]
         return (type(error).__name__, (fields, type(cause).__name__, cause_fields))
 
 
-def arguments(name: str, value: float, drag: Callable[[float], float]) -> list[object]:
+def arguments(name: str, value: float, drag: Callable[[float], float] | None) -> list[object]:
     """Return one argument list: law codes get `law`, callbacks get `drag`, floats `value`."""
     parameters = inspect.signature(getattr(pyrmfluidparticles, name)).parameters
     special: dict[str, object] = {"law": 2, "drag": drag}

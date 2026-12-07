@@ -24,7 +24,7 @@ def pyo3_library() -> Path:
         ["./cargo", "build", "--offline", "--locked"],
         executable=cargo,
         cwd=ROOT / "python" / "pyo3",
-        env={**os.environ, "CARGO_TARGET_DIR": str(target)},
+        env=os.environ | {"CARGO_TARGET_DIR": str(target)},
         check=True,
         timeout=55,
     )
