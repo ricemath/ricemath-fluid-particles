@@ -5,3 +5,4 @@ Add documentation checks, run focused Rust tests, then run tools/gate.sh.
 Added acceptance checks first for per-function precision/doctests, later implemented inventory, and inertial algebraic output above one; focused tests are compiling.
 The new documentation audit fails as expected on missing Precision sections; documented all function arithmetic paths and converted four prose examples to doctests. Clarified both voidage estimates and later module-only API scope; no numerical code changed.
 Added precision-policy page with per-module D45 discrepancy inventory; corrected unread-source locators without inventing citations. Focused documentation and scope checks rerun; doctests and gate are next.
+A bulk documentation edit accidentally matched constant declarations inside module text examples; corrected those comments and moved re_max precision docs before its attribute. First gate stopped at that doc-section issue; rerunning the gate after correction.
