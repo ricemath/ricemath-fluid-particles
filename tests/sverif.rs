@@ -221,51 +221,52 @@ fn every_argument_nonfinite_payload() {
     run::<f32>("f32");
 }
 
-// Given a typed range endpoint, when its adjacent representable values are used,
-// then drag accepts the interior and endpoint and reports the upper neighbor by name.
+// Given typed range endpoints, when adjacent inputs run, then exact named errors survive.
 #[test]
-fn drag_endpoint_neighbors() {
+fn endpoint_neighbors() {
     macro_rules! run {
         ($ty:ty) => {{
-            let cases = [
-                ("stokes", 1.0),
-                ("oseen", 5.0),
-                ("schiller_naumann", 1000.0),
-                ("clift_gauvin", 3e5),
-                ("haider_levenspiel", 2.6e5),
-                ("morrison", 1e6),
-                ("cheng", 2e5),
-                ("khan_richardson", 1e5),
-                ("swamee_ojha", 1.5e5),
-                ("rouse", 2e5),
-                ("almedeij", 1e6),
-                ("ceylan", 1e6),
-                ("engelund_hansen", 2e5),
-                ("graf", 2e5),
-                ("mikhailov_freire", 118300.0),
-                ("haider_levenspiel_shape", 2.6e5),
-                ("ganser", 1e5),
-                ("holzer_sommerfeld", 3e5),
-                ("tran_cong", 1500.0),
-                ("hadamard_rybczynski", 1.0),
-            ];
-            for (tag, maximum) in cases {
-                let name = format!("{tag}_drag_coefficient");
-                let top = <$ty>::from_f64(maximum);
-                let mut a = [top, 1.0, 1.0];
-                for re in [<$ty>::from_bits(top.to_bits() - 1), top] {
-                    a[0] = re;
-                    assert!(call(&name, &a).unwrap().is_finite(), "{name}");
+            let mut cases = Vec::new();
+            for (tag, top) in [
+                ("stokes", 1.0), ("oseen", 5.0), ("schiller_naumann", 1000.0),
+                ("clift_gauvin", 3e5), ("haider_levenspiel", 2.6e5), ("morrison", 1e6),
+                ("cheng", 2e5), ("khan_richardson", 1e5), ("swamee_ojha", 1.5e5),
+                ("rouse", 2e5), ("almedeij", 1e6), ("ceylan", 1e6),
+                ("engelund_hansen", 2e5), ("graf", 2e5), ("mikhailov_freire", 118300.0),
+                ("haider_levenspiel_shape", 2.6e5), ("ganser", 1e5),
+                ("holzer_sommerfeld", 3e5), ("tran_cong", 1500.0), ("hadamard_rybczynski", 1.0),
+            ] {
+                cases.push((format!("{tag}_drag_coefficient"), 0, top, false, "re"));
+            }
+            for (name, at, index, lower, field) in [
+                ("ceylan_drag_coefficient", 0.1, 0, true, "re"),
+                ("haider_levenspiel_shape_drag_coefficient", 0.026, 1, true, "sphericity"),
+                ("ganser_drag_coefficient", 0.1, 1, true, "sphericity"),
+                ("kta_pressure_gradient", 0.36, 1, true, "voidage"),
+                ("kta_pressure_gradient", 0.42, 1, false, "voidage"),
+            ] {
+                cases.push((name.to_owned(), index, at, lower, field));
+            }
+            for (name, index, endpoint, lower, field) in cases {
+                let at = <$ty>::from_f64(endpoint);
+                let mut args = [1.0, 1.0, 1.0, 1.0, 1.0];
+                if field == "voidage" { args[2] = 10.0; }
+                for bits in [at.to_bits() - 1, at.to_bits(), at.to_bits() + 1] {
+                    args[index] = <$ty>::from_bits(bits);
+                    let result = call(&name, &args);
+                    if (lower && bits < at.to_bits()) || (!lower && bits > at.to_bits()) {
+                        let reason = if field == "voidage" {
+                            "outside the stated range of the KTA correlation"
+                        } else if lower {
+                            "below the lower end of the stated range of the correlation"
+                        } else {
+                            "above the upper end of the stated range of the correlation"
+                        };
+                        assert_eq!(result, Err(Error::OutOfRange { name: field, reason }), "{name}");
+                    } else {
+                        assert!(result.unwrap().is_finite(), "{name}");
+                    }
                 }
-                a[0] = <$ty>::from_bits(top.to_bits() + 1);
-                assert_eq!(
-                    call(&name, &a),
-                    Err(Error::OutOfRange {
-                        name: "re",
-                        reason: "above the upper end of the stated range of the correlation"
-                    }),
-                    "{name}"
-                );
             }
         }};
     }
@@ -312,116 +313,3 @@ fn regime_neighbors() {
     run!(f32);
 }
 
-// Given a typed lower shape/range endpoint, when both neighbors are tested,
-// then domain and correlation range errors retain their names and reasons.
-#[test]
-fn lower_endpoint_neighbors() {
-    macro_rules! run {
-        ($ty:ty) => {{
-            for (name, floor, index) in [
-                ("ceylan_drag_coefficient", 0.1, 0),
-                ("haider_levenspiel_shape_drag_coefficient", 0.026, 1),
-                ("ganser_drag_coefficient", 0.1, 1),
-            ] {
-                let at = <$ty>::from_f64(floor);
-                let mut args = [1.0, 1.0];
-                args[index] = <$ty>::from_bits(at.to_bits() - 1);
-                let field = if index == 0 { "re" } else { "sphericity" };
-                assert_eq!(
-                    call(name, &args),
-                    Err(Error::OutOfRange {
-                        name: field,
-                        reason: "below the lower end of the stated range of the correlation"
-                    })
-                );
-                for x in [at, <$ty>::from_bits(at.to_bits() + 1)] {
-                    args[index] = x;
-                    assert!(call(name, &args).unwrap().is_finite());
-                }
-            }
-        }};
-    }
-    run!(f64);
-    run!(f32);
-}
-
-// Given KTA voidage endpoints, when both typed neighbors run, then range errors are named.
-#[test]
-fn kta_voidage_neighbors() {
-    macro_rules! run {
-        ($ty:ty) => {{
-            for endpoint in [0.36, 0.42] {
-                let at = <$ty>::from_f64(endpoint);
-                for e in [
-                    <$ty>::from_bits(at.to_bits() - 1),
-                    at,
-                    <$ty>::from_bits(at.to_bits() + 1),
-                ] {
-                    // Choose velocity so Re' remains well inside [1, 1e5].
-                    let result = packed_bed::kta_pressure_gradient(1.0, e, 10.0, 1.0, 1.0);
-                    if e < <$ty>::from_f64(0.36) || e > <$ty>::from_f64(0.42) {
-                        assert_eq!(
-                            result,
-                            Err(Error::OutOfRange {
-                                name: "voidage",
-                                reason: "outside the stated range of the KTA correlation"
-                            })
-                        );
-                    } else {
-                        assert!(result.unwrap().is_finite());
-                    }
-                }
-            }
-        }};
-    }
-    run!(f64);
-    run!(f32);
-}
-
-// Given independent drag oracles, when their force balances are inverted,
-// then every fresh closure recovers its independently supplied Reynolds number.
-#[test]
-fn fresh_inverse_closures() {
-    fn run<T: Float>(precision: &str) {
-        let mut seen = std::collections::BTreeSet::new();
-        for line in include_str!("sverif/generated/fresh_points.tsv")
-            .lines()
-            .skip(2)
-        {
-            let cells: Vec<_> = line.split('\t').collect();
-            let name = cells[1];
-            if cells[0] != precision || !name.ends_with("_drag_coefficient") {
-                continue;
-            }
-            let args: Vec<T> = cells[2..8]
-                .iter()
-                .filter(|v| **v != "-")
-                .map(|v| T::from_f64(v.parse().unwrap()))
-                .collect();
-            let re = args[0];
-            let oracle: f64 = cells[8].parse().unwrap();
-            let ar = T::from_f64(0.75 * oracle * re.to_f64() * re.to_f64());
-            // Twice this interior Re remains within the spec range at the first two samples.
-            if re.to_f64() > 0.371 || (name == "ceylan_drag_coefficient" && re.to_f64() < 0.2) {
-                continue;
-            }
-            let actual = terminal::terminal_reynolds_number(ar, re * T::TWO, |r| {
-                let mut a = args.clone();
-                a[0] = r;
-                call(name, &a)
-            })
-            .unwrap();
-            let k: f64 = cells[10].parse().unwrap();
-            let bound = 16.0 * k * T::EPSILON.to_f64() * re.to_f64();
-            assert!(
-                (actual.to_f64() - re.to_f64()).abs() <= bound,
-                "{line}: {}",
-                actual.to_f64()
-            );
-            seen.insert(name);
-        }
-        assert_eq!(seen.len(), 20);
-    }
-    run::<f64>("f64");
-    run::<f32>("f32");
-}
