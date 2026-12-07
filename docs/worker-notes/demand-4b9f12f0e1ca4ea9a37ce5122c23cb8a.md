@@ -7,3 +7,5 @@ The new documentation audit fails as expected on missing Precision sections; doc
 Added precision-policy page with per-module D45 discrepancy inventory; corrected unread-source locators without inventing citations. Focused documentation and scope checks rerun; doctests and gate are next.
 A bulk documentation edit accidentally matched constant declarations inside module text examples; corrected those comments and moved re_max precision docs before its attribute. First gate stopped at that doc-section issue; rerunning the gate after correction.
 Focused tests pass (14 documentation and 8 verification tests). Added a compiled constants example inventory; gate passed prerequisites, spec/doc checks, formatting and clippy and is running binding checks.
+All 66 Rust doctests pass. Compiled constant examples cover every numerical f64 constant and verify their dimensionless documentation; the full gate has reached workspace tests after lint checks.
+Tightened the constants inventory check to require the units/precision comment immediately before each constant; no extra fixture values or dependencies introduced.
