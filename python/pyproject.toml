@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmfluidparticles"
@@ -9,7 +9,7 @@ description = "Particle drag, settling, packed-bed and fluidization correlations
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -27,9 +27,13 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-fluid-particles-rust"
 
-[tool.setuptools]
-packages = ["pyrmfluidparticles"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmfluidparticles = ["_lib/*", "py.typed", "*.pyi"]
+# The wheel holds the abi3 pyo3 module pyrmfluidparticles._native_pyo3 and the ctypes layer
+# (the Python files and the C library of capi/ in pyrmfluidparticles/_lib/). The build copies
+# the C library into _lib/ before maturin runs (tools/gate.sh, .github/workflows/wheels.yml).
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmfluidparticles._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+locked = true
+include = [{ path = "pyrmfluidparticles/_lib/*", format = "wheel" }]
