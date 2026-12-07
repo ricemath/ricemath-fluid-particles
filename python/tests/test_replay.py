@@ -6,7 +6,9 @@ from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
+import pytest
 import ricemath_fluid_particles as fp
+from ricemath_fluid_particles._native import ERROR_DETAIL
 
 
 def _plain(args: list[float], _suffix: str) -> list[object]:
@@ -161,3 +163,43 @@ def test_every_function_covered() -> None:
     for precision in ("f64", "f32"):
         assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS) | UNBOUND
     assert sum(row[2] not in UNBOUND for row in rows) == 4322
+
+
+def test_independent_fresh_points() -> None:
+    """Given present declarations, when fresh O/X rows run, then independent bounds hold."""
+    path = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+    seen: set[tuple[str, str]] = set()
+    for line in path.read_text().splitlines()[2:]:
+        precision, name, *cells = line.split("\t")
+        if name not in FUNCTIONS:
+            # SKIPPED: absent declarations; pending-row evidence is unavailable locally.
+            continue
+        suffix = "_f32" if precision == "f32" else ""
+        args = [float(v) for v in cells[:6] if v != "-"]
+        if name in ("drag_coefficient", "settling_velocity"):
+            args = [fp.DragLaw.STOKES, 1.0, *args]
+        elif name in ("terminal_reynolds_number", "terminal_velocity"):
+            args = [lambda re: 24.0 / re, *args, 1.0]
+        value = getattr(fp, name + suffix)(*args)
+        oracle, scale, k = map(float, cells[6:9])
+        bound = scale * k * (2**-23 if suffix else 2**-52)
+        assert abs(value - oracle) <= bound, (precision, name, args)
+        seen.add((precision, name))
+    assert seen == {(p, name) for p in ("f32", "f64") for name in FUNCTIONS}
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize("name", ["terminal_reynolds_number", "terminal_velocity"])
+def test_live_callback_no_convergence(suffix: str, name: str) -> None:
+    """Given a failing closure, when each inverse calls it, then its exact error survives."""
+    reason = "independent callback convergence probe"
+    error = fp.NoConvergenceError(4, ERROR_DETAIL(code=4, reason=reason.encode()))
+
+    def fail(_re: float) -> float:
+        raise error
+
+    args = (1.0, 1.0) if name.endswith("number") else (0.01, 2.0, 1.0, 1.0, 1.0, 1.0)
+    with pytest.raises(fp.NoConvergenceError) as caught:
+        getattr(fp, name + suffix)(fail, *args)
+    assert caught.value is error
+    assert (error.kind, error.position, error.name, error.reason) == (4, -1, "", reason)
