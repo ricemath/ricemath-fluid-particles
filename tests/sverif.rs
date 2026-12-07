@@ -329,7 +329,7 @@ fn regime_neighbors() {
                     let expected = if re < <$ty>::from_f64(0.2) {
                         4.65
                     } else if re < 1.0 {
-                        4.35 * libm::pow(r, -0.03)
+                        (4.35 + 17.5 * 0.125) * libm::pow(r, -0.03)
                     } else if re < 200.0 {
                         4.45 * libm::pow(r, -0.1)
                     } else if re < 500.0 {
@@ -337,7 +337,7 @@ fn regime_neighbors() {
                     } else {
                         2.39
                     };
-                    let got = hindered::richardson_zaki_exponent(re, 0.0).unwrap();
+                    let got = hindered::richardson_zaki_exponent(re, 0.125).unwrap();
                     assert!(
                         (f64::from(got) - expected).abs()
                             <= 16.0 * f64::from(<$ty>::EPSILON) * expected
