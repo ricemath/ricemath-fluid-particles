@@ -308,22 +308,15 @@ fn public_numerical_functions_have_precision_and_compiled_examples() {
                 docs.push('\n');
             } else if line.starts_with("pub fn ") {
                 count += 1;
-                for section in [
-                    "# Usage",
-                    "# Errors",
-                    "Precision:",
-                    "# Examples",
-                    "# See also",
-                ] {
-                    assert!(
-                        docs.contains(section),
-                        "{}: {line}: missing {section}",
-                        path.display()
-                    );
-                }
+                // The gate's check_fn_docs.py already checks the standard documentation sections.
+                assert!(
+                    docs.contains("Precision:"),
+                    "{}: {line}: precision",
+                    path.display()
+                );
                 assert!(
                     docs.contains("```\n"),
-                    "{}: {line}: missing doctest",
+                    "{}: {line}: doctest",
                     path.display()
                 );
                 docs.clear();

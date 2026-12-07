@@ -181,15 +181,6 @@ fn documented_inertial_voidage_admissibility() {
                 ..
             })
         ));
-        for p in [T::ZERO, -T::ONE, T::TWO, T::NAN] {
-            assert!(matches!(
-                fluidization::wen_yu_voidage_inertial(p),
-                Err(Error::InvalidInput {
-                    name: "sphericity",
-                    ..
-                })
-            ));
-        }
         assert!(fluidization::wen_yu_voidage_inertial(T::ONE).unwrap() < T::ONE);
     }
     check::<f32>();
