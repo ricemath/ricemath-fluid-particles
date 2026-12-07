@@ -69,7 +69,7 @@ fn replay_rows_and_properties() {
 
 #[test]
 fn inertial_voidage_rejection_boundary() {
-    fn check<T: ricemath_fluid_particles::Float>() {
+    fn check<T: Float>() {
         let want = Err(Error::OutOfRange {
             name: "sphericity",
             reason: "the inertial fit gives a voidage of 1 or more below a sphericity of about 0.0714",
