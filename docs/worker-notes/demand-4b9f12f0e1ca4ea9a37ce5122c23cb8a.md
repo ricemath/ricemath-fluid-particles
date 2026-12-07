@@ -15,3 +15,4 @@ Correction: the historical-source comparison is inconclusive because the command
 Gate passed Python binding tests (193 tests) and is running Go lint. Rerunning clippy and focused tests after the final comment wording and constants-audit edits.
 Gate stopped in staticcheck because its default cache is on a read-only filesystem. Rerunning with writable temporary cache/runtime directories; no gate checks will be weakened.
 - 2026-12-07T01:21:56Z launcher: no commit for 60 s; 490 s elapsed. Files changed so far: PLAN.md, docs/guide/index.md, docs/precision-policy.md, docs/worker-notes/demand-4b9f12f0e1ca4ea9a37ce5122c23cb8a.md, spec/bed_voidage.yaml, spec/drag_basic.yaml, spec/drag_curve.yaml, spec/drag_more_curve.yaml, spec/drag_more_shape.yaml, spec/drag_shape.yaml, spec/drag_simple.yaml, spec/fluidization.yaml.
+Monitoring the full gate rerun with writable temporary caches; all implementation and documentation edits are complete, and focused tests/clippy pass.
