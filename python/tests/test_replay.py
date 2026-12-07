@@ -191,25 +191,18 @@ def test_independent_fresh_points() -> None:
     assert seen == {(p, name) for p in ("f32", "f64") for name in FUNCTIONS}
 
 
-def test_live_callback_no_convergence() -> None:
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize("name", ["terminal_reynolds_number", "terminal_velocity"])
+def test_live_callback_no_convergence(suffix: str, name: str) -> None:
     """Given a failing closure, when each inverse calls it, then its exact error survives."""
-    detail = ERROR_DETAIL(code=4, reason=b"independent callback convergence probe")
-    error = fp.NoConvergenceError(4, detail)
+    reason = "independent callback convergence probe"
+    error = fp.NoConvergenceError(4, ERROR_DETAIL(code=4, reason=reason.encode()))
 
     def fail(_re: float) -> float:
         raise error
 
-    for suffix in ("", "_f32"):
-        for name, args in (
-            ("terminal_reynolds_number", (fail, 1.0, 1.0)),
-            ("terminal_velocity", (fail, 0.01, 2.0, 1.0, 1.0, 1.0, 1.0)),
-        ):
-            with pytest.raises(fp.NoConvergenceError) as caught:
-                getattr(fp, name + suffix)(*args)
-            assert caught.value is error
-            assert (error.kind, error.position, error.name, error.reason) == (
-                4,
-                -1,
-                "",
-                "independent callback convergence probe",
-            )
+    args = (1.0, 1.0) if name.endswith("number") else (0.01, 2.0, 1.0, 1.0, 1.0, 1.0)
+    with pytest.raises(fp.NoConvergenceError) as caught:
+        getattr(fp, name + suffix)(fail, *args)
+    assert caught.value is error
+    assert (error.kind, error.position, error.name, error.reason) == (4, -1, "", reason)

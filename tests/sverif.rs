@@ -134,22 +134,14 @@ fn parameters() -> std::collections::BTreeMap<String, Vec<String>> {
     let mut result = std::collections::BTreeMap::new();
     for entry in std::fs::read_dir("spec").unwrap() {
         let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
-        for line in text
-            .lines()
-            .filter(|line| line.trim().starts_with("pub fn "))
-        {
-            let name = line
-                .trim()
-                .strip_prefix("pub fn ")
-                .unwrap()
-                .split('<')
-                .next()
-                .unwrap();
-            let (_, args) = line.split_once('(').unwrap();
+        for line in text.lines() {
+            let Some(signature) = line.trim().strip_prefix("pub fn ") else {
+                continue;
+            };
+            let (name, _) = signature.split_once('<').unwrap();
+            let (_, args) = signature.split_once('(').unwrap();
+            let (args, _) = args.split_once(')').unwrap();
             let args = args
-                .split(')')
-                .next()
-                .unwrap()
                 .split(',')
                 .filter_map(|arg| {
                     let (name, ty) = arg.trim().split_once(": ")?;
@@ -228,19 +220,38 @@ fn endpoint_neighbors() {
         ($ty:ty) => {{
             let mut cases = Vec::new();
             for (tag, top) in [
-                ("stokes", 1.0), ("oseen", 5.0), ("schiller_naumann", 1000.0),
-                ("clift_gauvin", 3e5), ("haider_levenspiel", 2.6e5), ("morrison", 1e6),
-                ("cheng", 2e5), ("khan_richardson", 1e5), ("swamee_ojha", 1.5e5),
-                ("rouse", 2e5), ("almedeij", 1e6), ("ceylan", 1e6),
-                ("engelund_hansen", 2e5), ("graf", 2e5), ("mikhailov_freire", 118300.0),
-                ("haider_levenspiel_shape", 2.6e5), ("ganser", 1e5),
-                ("holzer_sommerfeld", 3e5), ("tran_cong", 1500.0), ("hadamard_rybczynski", 1.0),
+                ("stokes", 1.0),
+                ("oseen", 5.0),
+                ("schiller_naumann", 1000.0),
+                ("clift_gauvin", 3e5),
+                ("haider_levenspiel", 2.6e5),
+                ("morrison", 1e6),
+                ("cheng", 2e5),
+                ("khan_richardson", 1e5),
+                ("swamee_ojha", 1.5e5),
+                ("rouse", 2e5),
+                ("almedeij", 1e6),
+                ("ceylan", 1e6),
+                ("engelund_hansen", 2e5),
+                ("graf", 2e5),
+                ("mikhailov_freire", 118300.0),
+                ("haider_levenspiel_shape", 2.6e5),
+                ("ganser", 1e5),
+                ("holzer_sommerfeld", 3e5),
+                ("tran_cong", 1500.0),
+                ("hadamard_rybczynski", 1.0),
             ] {
                 cases.push((format!("{tag}_drag_coefficient"), 0, top, false, "re"));
             }
             for (name, at, index, lower, field) in [
                 ("ceylan_drag_coefficient", 0.1, 0, true, "re"),
-                ("haider_levenspiel_shape_drag_coefficient", 0.026, 1, true, "sphericity"),
+                (
+                    "haider_levenspiel_shape_drag_coefficient",
+                    0.026,
+                    1,
+                    true,
+                    "sphericity",
+                ),
                 ("ganser_drag_coefficient", 0.1, 1, true, "sphericity"),
                 ("kta_pressure_gradient", 0.36, 1, true, "voidage"),
                 ("kta_pressure_gradient", 0.42, 1, false, "voidage"),
@@ -250,7 +261,9 @@ fn endpoint_neighbors() {
             for (name, index, endpoint, lower, field) in cases {
                 let at = <$ty>::from_f64(endpoint);
                 let mut args = [1.0, 1.0, 1.0, 1.0, 1.0];
-                if field == "voidage" { args[2] = 10.0; }
+                if field == "voidage" {
+                    args[2] = 10.0;
+                }
                 for bits in [at.to_bits() - 1, at.to_bits(), at.to_bits() + 1] {
                     args[index] = <$ty>::from_bits(bits);
                     let result = call(&name, &args);
@@ -262,7 +275,14 @@ fn endpoint_neighbors() {
                         } else {
                             "above the upper end of the stated range of the correlation"
                         };
-                        assert_eq!(result, Err(Error::OutOfRange { name: field, reason }), "{name}");
+                        assert_eq!(
+                            result,
+                            Err(Error::OutOfRange {
+                                name: field,
+                                reason
+                            }),
+                            "{name}"
+                        );
                     } else {
                         assert!(result.unwrap().is_finite(), "{name}");
                     }
@@ -312,4 +332,3 @@ fn regime_neighbors() {
     run!(f64);
     run!(f32);
 }
-
