@@ -102,15 +102,18 @@ C status codes are `kind + 256 * (position + 1)` when the C argument position is
 ## JavaScript wrapper
 
 `wasm/js/fluid-particles.js` is an ES module for Node 22 and browsers. Its four
-exports are `STATUS`, `LAW`, `FluidParticlesError` and `load`. The private package
-includes hand-written declarations in `fluid-particles.d.ts`; it includes no
-`.wasm` file and has no dependencies.
+exports are `STATUS`, `LAW`, `FluidParticlesError`, `WASM_FILE` and `load`. The npm
+package `@ricemath/fluid-particles` includes hand-written declarations in
+`fluid-particles.d.ts` and the module `fluid-particles.wasm` (made by
+`wasm/build-npm.sh`, never committed); it has no dependencies.
 
 `await load(source)` accepts an ArrayBuffer, a typed array (including a Node
 Buffer), or a WebAssembly.Module. It instantiates with `{}` as the import object
 and returns exactly `version`, `exports`, `functionNames`, `f64` and `f32`.
 `exports` is the raw instance exports; `functionNames` is the frozen array read
-from the module. The wrapper makes no network requests.
+from the module. `await load()` with no argument loads the packaged
+`fluid-particles.wasm` next to `fluid-particles.js`: from disk under Node, with
+`fetch` in a browser. With a source, the wrapper makes no network requests.
 
 Both precision objects have `call(name, args)` and the 36 named members below.
 `call` takes a module function name in snake_case and an array of numbers in the
@@ -205,8 +208,8 @@ console.log(m.f64.settlingVelocity(LAW.SCHILLER_NAUMANN, 1,
 - Units are those of the caller: use one consistent set per call, for example
   SI, as in [PLAN.md](../PLAN.md), design point C2.
 - A Rust panic is a `WebAssembly.RuntimeError`.
-- `@ricemath/fluid-particles` in `wasm/js/package.json` is private and not
-  published.
+- `@ricemath/fluid-particles` is published only by `.github/workflows/npm.yml`
+  (tags `npm-v*`, npm trusted publishing); no version is published yet.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal bits
