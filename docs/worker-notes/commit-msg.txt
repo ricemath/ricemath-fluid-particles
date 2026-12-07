@@ -1,0 +1,3 @@
+FPART-SVERIF-FIX-R2-1: round empirical f32 results once (Schiller-Naumann, fluidization fits)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
