@@ -13,3 +13,4 @@ Staticcheck failed on its default read-only cache; rerunning the unchanged gate 
 Gate rerun with local runtime/cache directories remains in progress; no source or signature changes were needed.
 Go and Perl checks passed with local caches; MATLAB and XLL checks remain in the gate.
 MATLAB package tests passed; awaiting the final gate stages. Current change remains 383 net added lines including work notes.
+- 2026-12-07T01:36:59Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: PLAN.md, docs/guide/index.md, docs/precision-policy.md, docs/worker-notes/demand-4b9f12f0e1ca4ea9a37ce5122c23cb8a.md, spec/bed_voidage.yaml, spec/drag_basic.yaml, spec/drag_curve.yaml, spec/drag_more_curve.yaml, spec/drag_more_shape.yaml, spec/drag_shape.yaml, spec/drag_simple.yaml, spec/fluidization.yaml.
