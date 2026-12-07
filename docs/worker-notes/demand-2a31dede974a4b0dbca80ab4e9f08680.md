@@ -7,3 +7,4 @@ Focused SVERIF: 10 passed, zero ignored, 0.07 s. Added a pending D45 regression 
 D45 regression explicitly fails at Re=10 by one f32 bit (1082447241 versus 1082447240); kept ignored under F2. C now independently replays 62 functions; cgo/ctypes fresh tests and live callback errors added, while wasm remains 49.
 - 2026-12-07T02:27:31Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-2a31dede974a4b0dbca80ab4e9f08680.md, tests/sverif.rs.
 Updated the statement table to grade B, closing F1 and documentation checks while preserving D45, physical-admissibility and incomplete-coverage findings. Recomputed O70 for 252 rows/21 functions without fluids; all unchanged bounds pass.
+Wrote six R2 follow-up packets grouped by precision, bed policy, core edges, independent routes, binding validation and local gate. Added an ignored D3.19 regression so the remaining physical criterion has executable evidence.
