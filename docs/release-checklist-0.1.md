@@ -149,15 +149,9 @@ Owner steps for trusted publishing, after the first publish by hand:
 
 Proof (run once, not a gate step):
 
-- `cargo package --allow-dirty --offline`, last line:
-  `Finished dev profile [unoptimized + debuginfo] target(s) in 0.22s`
-- `cargo test --offline` in a copy of `package/ricemath-fluid-particles-0.1.0/` outside the
-  repository, last line: `warning: build failed, waiting for other jobs to finish...` (FAIL).
-  - `tests/sverif.rs` does not compile: it uses `include_str!` on `capi/tests/replay.rs`,
-    `wasm/tests/replay.mjs` and `wasm/examples/fixture_results.rs`. `capi/` and `wasm/` are separate
-    packages, and `cargo package` never packs files of a nested package, so no `include` entry helps.
-  - `tests/lint_standard.rs` fails (2 tests): `cargo package` writes a normalized `Cargo.toml` with no
-    `[workspace]` tables, and `tools/lint/check_lints.py` then reports a lint standard mismatch.
-  - Every other test target and the doc tests pass in the copy.
-  - The fix needs a change of `tests/sverif.rs` and `tests/lint_standard.rs`, which this row may not
-    make. Open point for the owner.
+- Earlier list (with the repository paths as extras): `cargo package --allow-dirty --offline` passed;
+  `cargo test --offline` in the packed copy failed only in `tests/sverif.rs` (no compile) and
+  `tests/lint_standard.rs` (2 tests); every other test target and the doc tests passed.
+- Final list (the `!` entries above): `cargo package --allow-dirty --offline` and `cargo test
+  --offline` in a copy of `package/ricemath-fluid-particles-0.1.0/` outside the repository are not
+  yet run, so their last lines are not recorded. The next run writes them here.
