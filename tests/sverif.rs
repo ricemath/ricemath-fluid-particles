@@ -428,7 +428,10 @@ fn inertial_voidage_is_physically_admissible() {
         for p in [0.01, 0.07] {
             assert!(matches!(
                 fluidization::wen_yu_voidage_inertial(T::from_f64(p)),
-                Err(Error::OutOfRange { name: "sphericity", .. })
+                Err(Error::OutOfRange {
+                    name: "sphericity",
+                    ..
+                })
             ));
         }
     }
