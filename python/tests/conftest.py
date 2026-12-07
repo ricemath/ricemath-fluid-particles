@@ -1,0 +1,40 @@
+"""Shared fixtures: a development build of the pyo3 module pyrmfluidparticles._native_pyo3."""
+
+import importlib
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="session")
+def pyo3_library() -> Path:
+    """Build python/pyo3 offline (debug) and return the shared library."""
+    cargo = os.environ.get(
+        "CARGO", shutil.which("cargo") or str(Path.home() / ".cargo" / "bin" / "cargo")
+    )
+    target = ROOT / "target" / "pyo3"
+    manifest = ROOT / "python" / "pyo3" / "Cargo.toml"
+    subprocess.run(
+        [cargo, "build", "--offline", "--locked", "--manifest-path", str(manifest)]
+        + ["--target-dir", str(target)],
+        cwd=ROOT,
+        check=True,
+        timeout=55,
+    )
+    return target / "debug" / "lib_native_pyo3.so"
+
+
+@pytest.fixture(scope="session")
+def native_pyo3(pyo3_library: Path, tmp_path_factory: pytest.TempPathFactory) -> object:
+    """Install the build into a temporary package path entry and import it."""
+    import pyrmfluidparticles
+
+    folder = tmp_path_factory.mktemp("pyo3")
+    shutil.copyfile(pyo3_library, folder / "_native_pyo3.abi3.so")
+    pyrmfluidparticles.__path__.append(str(folder))
+    return importlib.import_module("pyrmfluidparticles._native_pyo3")
