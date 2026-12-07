@@ -90,9 +90,8 @@ pub const ROUSE_RE_MAX: f64 = 2e5;
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CHENG_RE_MAX)?;
     let stokes = T::from_f64(24.0) / re;
@@ -134,9 +133,8 @@ pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, KHAN_RICHARDSON_RE_MAX)?;
     value(
@@ -179,9 +177,8 @@ pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, SWAMEE_OJHA_RE_MAX)?;
     let u = T::from_f64(24.0) / re;
@@ -223,9 +220,8 @@ pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn rouse_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ROUSE_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(3.0) / re.sqrt() + T::from_f64(0.34))
@@ -270,9 +266,8 @@ pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ENGELUND_HANSEN_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(1.5))
@@ -308,9 +303,8 @@ pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, GRAF_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(7.3) / (T::ONE + re.sqrt()) + T::from_f64(0.25))
@@ -349,9 +343,8 @@ pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MIKHAILOV_FREIRE_RE_MAX)?;
     let a = T::from_f64(1_617_933.0 / 2030.0)

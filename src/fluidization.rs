@@ -68,9 +68,8 @@ use crate::float::Float;
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     let e = (T::from_f64(1.75 * 0.0408) / sphericity).powf(T::from_f64(1.0 / 3.0));
@@ -96,9 +95,8 @@ pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     let p2 = sphericity * sphericity;
@@ -134,9 +132,8 @@ pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn fluidized_bed_pressure_drop<T: Float>(
     height: T,
     voidage: T,
@@ -175,9 +172,8 @@ pub fn fluidized_bed_pressure_drop<T: Float>(
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn bed_height_at_voidage<T: Float>(height0: T, voidage0: T, voidage: T) -> Result<T, Error> {
     check_positive("height0", height0)?;
     check_open_unit("voidage0", voidage0)?;
@@ -232,9 +228,8 @@ fn check_sphericity<T: Float>(sphericity: T) -> Result<(), Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn ergun_minimum_fluidization_reynolds<T: Float>(
     ar: T,
     voidage: T,
@@ -287,9 +282,8 @@ pub fn ergun_minimum_fluidization_reynolds<T: Float>(
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(33.7), T::from_f64(0.0408))
 }
@@ -326,9 +320,8 @@ pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(28.7), T::from_f64(0.0494))
 }
@@ -365,9 +358,8 @@ pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Err
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(27.2), T::from_f64(0.0408))
 }
@@ -403,9 +395,8 @@ fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(25.7), T::from_f64(0.0365))
 }
@@ -436,9 +427,8 @@ pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Er
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(25.28), T::from_f64(0.0571))
 }
@@ -469,9 +459,8 @@ pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, 
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(25.25), T::from_f64(0.0651))
 }
@@ -502,9 +491,8 @@ pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(31.6), T::from_f64(0.0425))
 }

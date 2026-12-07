@@ -82,9 +82,8 @@ use crate::float::Float;
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     check_non_negative("wall_ratio", wall_ratio)?;
@@ -137,9 +136,8 @@ pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Err
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     let a = T::from_f64(0.1) * re.powf(T::from_f64(0.9));
@@ -175,9 +173,8 @@ pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     let b = re.powf(T::from_f64(0.75));
@@ -214,9 +211,8 @@ pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> Result<T, Error> {
     check_finite("v_terminal", v_terminal)?;
     check_positive("voidage", voidage)?;
@@ -260,9 +256,8 @@ pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> 
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn expanded_bed_voidage<T: Float>(velocity: T, v_terminal: T, n: T) -> Result<T, Error> {
     check_non_negative("velocity", velocity)?;
     check_positive("v_terminal", v_terminal)?;
@@ -312,9 +307,8 @@ fn check_wall_ratio<T: Float>(wall_ratio: T) -> Result<(), Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     let base = (T::ONE - wall_ratio) / (T::ONE - T::from_f64(0.475) * wall_ratio);
@@ -350,9 +344,8 @@ pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     let w = wall_ratio;
@@ -388,9 +381,8 @@ pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn munroe_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     value(T::ONE - wall_ratio.powf(T::from_f64(1.5)))
@@ -425,9 +417,8 @@ pub fn munroe_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn di_felice_wall_factor<T: Float>(re: T, wall_ratio: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     check_wall_ratio(wall_ratio)?;
