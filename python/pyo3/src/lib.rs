@@ -437,11 +437,11 @@ drag_callback!(terminal_reynolds_number, terminal_reynolds_number_f32, ricemath_
 #[rustfmt::skip]
 drag_callback!(terminal_velocity, terminal_velocity_f32, ricemath_fluid_particles::terminal::terminal_velocity, diameter, rho_particle, rho_fluid, mu, g, re_max);
 
-/// Adds the table functions to the module `m` and sets `_FUNCTION_NAMES` in the table order.
+/// Adds the table functions to the module `m` and appends their names to the list `names`.
 macro_rules! add_functions {
-    ($m:ident, $($name:ident),+) => {{
+    ($m:ident, $names:ident, $($name:ident),+) => {{
         $($m.add_function(wrap_pyfunction!($name, $m)?)?;)+
-        $m.add("_FUNCTION_NAMES", ($(stringify!($name),)+).into_pyobject($m.py())?)?;
+        $($names.push(stringify!($name));)+
     }};
 }
 
@@ -453,16 +453,18 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", ricemath_fluid_particles::VERSION)?;
     m.add_function(wrap_pyfunction!(raise_for_status, m)?)?;
     m.add_function(wrap_pyfunction!(detached_sleep, m)?)?;
-    add_functions!(m, particle_reynolds_number, particle_reynolds_number_f32, packed_bed_reynolds_number, packed_bed_reynolds_number_f32, archimedes_number, archimedes_number_f32);
-    add_functions!(m, stokes_drag_coefficient, stokes_drag_coefficient_f32, oseen_drag_coefficient, oseen_drag_coefficient_f32, schiller_naumann_drag_coefficient, schiller_naumann_drag_coefficient_f32);
-    add_functions!(m, clift_gauvin_drag_coefficient, clift_gauvin_drag_coefficient_f32, haider_levenspiel_drag_coefficient, haider_levenspiel_drag_coefficient_f32, morrison_drag_coefficient, morrison_drag_coefficient_f32);
-    add_functions!(m, cheng_drag_coefficient, cheng_drag_coefficient_f32, khan_richardson_drag_coefficient, khan_richardson_drag_coefficient_f32, swamee_ojha_drag_coefficient, swamee_ojha_drag_coefficient_f32, rouse_drag_coefficient, rouse_drag_coefficient_f32);
-    add_functions!(m, haider_levenspiel_shape_drag_coefficient, haider_levenspiel_shape_drag_coefficient_f32, ganser_drag_coefficient, ganser_drag_coefficient_f32);
-    add_functions!(m, ergun_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds_f32, wen_yu_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds_f32, chitester_minimum_fluidization_reynolds, chitester_minimum_fluidization_reynolds_f32, grace_minimum_fluidization_reynolds, grace_minimum_fluidization_reynolds_f32);
-    add_functions!(m, richardson_zaki_exponent, richardson_zaki_exponent_f32, garside_al_dibouni_exponent, garside_al_dibouni_exponent_f32, rowe_exponent, rowe_exponent_f32, hindered_settling_velocity, hindered_settling_velocity_f32, expanded_bed_voidage, expanded_bed_voidage_f32);
-    add_functions!(m, ergun_pressure_gradient, ergun_pressure_gradient_f32, kta_pressure_gradient, kta_pressure_gradient_f32, kozeny_carman_pressure_gradient, kozeny_carman_pressure_gradient_f32, ergun_superficial_velocity, ergun_superficial_velocity_f32);
-    add_functions!(m, stokes_relaxation_time, stokes_relaxation_time_f32, stokes_transient_velocity, stokes_transient_velocity_f32, stokes_transient_distance, stokes_transient_distance_f32, stokes_terminal_velocity, stokes_terminal_velocity_f32);
-    add_functions!(m, drag_coefficient, drag_coefficient_f32, settling_velocity, settling_velocity_f32, terminal_reynolds_number, terminal_reynolds_number_f32, terminal_velocity, terminal_velocity_f32);
+    let mut names: Vec<&str> = Vec::new();
+    add_functions!(m, names,particle_reynolds_number, particle_reynolds_number_f32, packed_bed_reynolds_number, packed_bed_reynolds_number_f32, archimedes_number, archimedes_number_f32);
+    add_functions!(m, names,stokes_drag_coefficient, stokes_drag_coefficient_f32, oseen_drag_coefficient, oseen_drag_coefficient_f32, schiller_naumann_drag_coefficient, schiller_naumann_drag_coefficient_f32);
+    add_functions!(m, names,clift_gauvin_drag_coefficient, clift_gauvin_drag_coefficient_f32, haider_levenspiel_drag_coefficient, haider_levenspiel_drag_coefficient_f32, morrison_drag_coefficient, morrison_drag_coefficient_f32);
+    add_functions!(m, names,cheng_drag_coefficient, cheng_drag_coefficient_f32, khan_richardson_drag_coefficient, khan_richardson_drag_coefficient_f32, swamee_ojha_drag_coefficient, swamee_ojha_drag_coefficient_f32, rouse_drag_coefficient, rouse_drag_coefficient_f32);
+    add_functions!(m, names,haider_levenspiel_shape_drag_coefficient, haider_levenspiel_shape_drag_coefficient_f32, ganser_drag_coefficient, ganser_drag_coefficient_f32);
+    add_functions!(m, names,ergun_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds_f32, wen_yu_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds_f32, chitester_minimum_fluidization_reynolds, chitester_minimum_fluidization_reynolds_f32, grace_minimum_fluidization_reynolds, grace_minimum_fluidization_reynolds_f32);
+    add_functions!(m, names,richardson_zaki_exponent, richardson_zaki_exponent_f32, garside_al_dibouni_exponent, garside_al_dibouni_exponent_f32, rowe_exponent, rowe_exponent_f32, hindered_settling_velocity, hindered_settling_velocity_f32, expanded_bed_voidage, expanded_bed_voidage_f32);
+    add_functions!(m, names,ergun_pressure_gradient, ergun_pressure_gradient_f32, kta_pressure_gradient, kta_pressure_gradient_f32, kozeny_carman_pressure_gradient, kozeny_carman_pressure_gradient_f32, ergun_superficial_velocity, ergun_superficial_velocity_f32);
+    add_functions!(m, names,stokes_relaxation_time, stokes_relaxation_time_f32, stokes_transient_velocity, stokes_transient_velocity_f32, stokes_transient_distance, stokes_transient_distance_f32, stokes_terminal_velocity, stokes_terminal_velocity_f32);
+    add_functions!(m, names,drag_coefficient, drag_coefficient_f32, settling_velocity, settling_velocity_f32, terminal_reynolds_number, terminal_reynolds_number_f32, terminal_velocity, terminal_velocity_f32);
+    m.add("_FUNCTION_NAMES", pyo3::types::PyTuple::new(py, names)?)?;
     py.run(TABLE, Some(&m.dict()), None)?;
     Ok(())
 }

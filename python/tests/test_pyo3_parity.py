@@ -64,7 +64,7 @@ def test_every_ctypes_name_exists_in_pyo3(native_pyo3: object) -> None:
 
 def test_signatures_are_equal(native_pyo3: object) -> None:
     """Given each function, f64 and f32, then parameter names, order and defaults are equal."""
-    assert len(CALLABLES) == 70
+    assert len(CALLABLES) == 74
     for name in CALLABLES:
         assert shape(getattr(native_pyo3, name)) == shape(getattr(pyrmfluidparticles, name)), name
 
@@ -166,15 +166,17 @@ def run_import(folder: Path, hide: bool) -> list[str]:
     env = dict(os.environ)
     default = ROOT / "target" / "release" / "libricemath_fluid_particles_capi.so"
     env.setdefault("RICEMATH_FLUID_PARTICLES_LIB", str(default))
-    return subprocess.run(
+    done = subprocess.run(
         [sys.executable, "-I", "-c", code],
         cwd=folder,
         env=env,
-        check=True,
+        check=False,
         capture_output=True,
         text=True,
         timeout=50,
-    ).stdout.split()
+    )
+    assert done.returncode == 0, done.stderr
+    return done.stdout.split()
 
 
 def test_import_falls_back_to_ctypes(pyo3_library: Path, tmp_path: Path) -> None:
