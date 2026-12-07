@@ -46,7 +46,7 @@ def test_pyo3_error_classes_equal_ctypes_error_classes(native_pyo3: object) -> N
 def test_each_status_maps_to_the_same_error_class(native_pyo3: object, status: int) -> None:
     """The Rust error for a status raises the ctypes class and message for that status."""
     with pytest.raises(native_pyo3.FluidParticlesError) as raised:
-        native_pyo3._raise_for_status(status)  # the test helper of the module
+        vars(native_pyo3)["_raise_for_status"](status)  # the test helper of the module
     mine = raised.value
     theirs = ctypes_error(status, mine.name, mine.reason)
     assert type(mine).__name__ == type(theirs).__name__

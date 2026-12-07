@@ -22,7 +22,9 @@ def test_pyo3_package_builds_outside_the_root_workspace(pyo3_library: Path) -> N
     """The package builds, and the root workspace has no pyo3 package."""
     assert pyo3_library.is_file()
     out = subprocess.run(
-        [cargo(), "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        # argv[0] is only the program name (rustup dispatches on its basename); executable= runs it.
+        ["./cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        executable=cargo(),
         cwd=ROOT,
         check=True,
         capture_output=True,

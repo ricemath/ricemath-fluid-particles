@@ -23,7 +23,7 @@ if _pyo3 is not None:
         drag_law_f32,
     )
 
-    _TABLE_FUNCTIONS = {name: getattr(_pyo3, name) for name in _pyo3._FUNCTION_NAMES}
+    _TABLE_FUNCTIONS = {name: getattr(_pyo3, name) for name in vars(_pyo3)["_FUNCTION_NAMES"]}
 else:
     from ._errors import (
         FluidParticlesError,
