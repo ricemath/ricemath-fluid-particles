@@ -87,11 +87,7 @@ pub const ROUSE_RE_MAX: f64 = 2e5;
 ///
 /// - [`rouse_drag_coefficient`]: a shorter explicit fit.
 /// - [`swamee_ojha_drag_coefficient`]: another explicit fit, up to `re = 1.5e5`.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CHENG_RE_MAX)?;
     let stokes = T::from_f64(24.0) / re;
@@ -130,11 +126,7 @@ pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// - [`cheng_drag_coefficient`]: tends to Stokes' law at a small `re`.
 /// - [`schiller_naumann_drag_coefficient`](crate::schiller_naumann_drag_coefficient): correlation up to `re = 1000`.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, KHAN_RICHARDSON_RE_MAX)?;
     value(
@@ -174,11 +166,7 @@ pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// - [`cheng_drag_coefficient`]: another explicit fit, up to `re = 2e5`.
 /// - [`morrison_drag_coefficient`](crate::morrison_drag_coefficient): whole-curve fit up to `re = 1e6`.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, SWAMEE_OJHA_RE_MAX)?;
     let u = T::from_f64(24.0) / re;
@@ -217,11 +205,7 @@ pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// - [`cheng_drag_coefficient`]: another explicit fit with the same range end.
 /// - [`stokes_drag_coefficient`](crate::stokes_drag_coefficient): only the first term, up to `re = 1`.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn rouse_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ROUSE_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(3.0) / re.sqrt() + T::from_f64(0.34))
@@ -263,11 +247,7 @@ pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
 ///
 /// - [`graf_drag_coefficient`]: another explicit fit with the same range end.
 /// - [`rouse_drag_coefficient`]: another explicit fit with the same range end.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ENGELUND_HANSEN_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(1.5))
@@ -300,11 +280,7 @@ pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// - [`engelund_hansen_drag_coefficient`]: a two-term fit with the same range end.
 /// - [`rouse_drag_coefficient`]: another explicit fit with the same range end.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, GRAF_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(7.3) / (T::ONE + re.sqrt()) + T::from_f64(0.25))
@@ -340,11 +316,7 @@ pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// - [`graf_drag_coefficient`]: an explicit fit that tends to Stokes' law.
 /// - [`cheng_drag_coefficient`]: another explicit fit, up to `re = 2e5`.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MIKHAILOV_FREIRE_RE_MAX)?;
     let a = T::from_f64(1_617_933.0 / 2030.0)
