@@ -626,8 +626,16 @@ fn replay_added_exports() {
             replayed += 1;
         }
         println!("supplemental fixtures: {replayed} replayed, {skipped} skipped");
-        assert_eq!(seen.len(), 13);
-        assert!(seen.iter().all(|name| ADDED_FUNCTIONS.contains(name)));
+        let fresh_only = [
+            "francis_wall_factor", "haberman_sayre_wall_factor", "munroe_wall_factor",
+            "di_felice_wall_factor", "dimensionless_diameter", "dimensionless_velocity",
+            "stokes_number", "ferguson_church_dimensionless_velocity",
+            "hadamard_rybczynski_factor", "hadamard_rybczynski_drag_coefficient",
+            "hadamard_rybczynski_terminal_velocity", "holzer_sommerfeld_drag_coefficient",
+            "tran_cong_drag_coefficient",
+        ];
+        assert_eq!(seen, ADDED_FUNCTIONS.iter().copied()
+            .filter(|name| !fresh_only.contains(name)).collect());
     }
     macro_rules! precision {
         ($ty:ty, $suffix:literal) => {
