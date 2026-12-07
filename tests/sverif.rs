@@ -466,9 +466,7 @@ fn bed_rows_keep_independent_x() {
 // Given each present DragLaw, when a root Re is chosen first and the physical inputs are derived
 // from it, then the crate recovers that root: force balance Cd Re^2 = 4/3 Ar and the
 // reconstruction v = Re mu / (rho_f d) both hold within the inverse bounds, for both types.
-#[test]
-fn every_law_inverse_roots_and_velocities() {
-    fn laws<T: Float>() -> Vec<(&'static str, DragLaw<T>)> {
+fn laws<T: Float>() -> Vec<(&'static str, DragLaw<T>)> {
         let p = T::from_f64(0.731);
         vec![
             ("stokes", DragLaw::Stokes),
