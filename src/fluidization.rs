@@ -69,8 +69,9 @@ use crate::float::Float;
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
-    let e = (T::from_f64(1.75 * 0.0408) / sphericity).powf(T::from_f64(1.0 / 3.0));
-    let e = value(e)?;
+    // D45: empirical evaluation in f64, one rounding to T at the result.
+    let e = libm::pow(1.75 * 0.0408 / sphericity.to_f64(), 1.0 / 3.0);
+    let e = value(T::from_f64(e))?;
     if e < T::ONE {
         Ok(e)
     } else {
@@ -270,7 +271,7 @@ pub fn ergun_minimum_fluidization_reynolds<T: Float>(
 /// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
 /// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
 pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
-    fit(ar, T::from_f64(33.7), T::from_f64(0.0408))
+    fit(ar, 33.7, 0.0408)
 }
 
 /// The Chitester fit `Re = sqrt(28.7^2 + 0.0494 Ar) - 28.7`, evaluated without subtraction.
@@ -304,7 +305,7 @@ pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
 /// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
 /// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
 pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
-    fit(ar, T::from_f64(28.7), T::from_f64(0.0494))
+    fit(ar, 28.7, 0.0494)
 }
 
 /// The Grace fit `Re = sqrt(27.2^2 + 0.0408 Ar) - 27.2`, evaluated without subtraction.
@@ -338,12 +339,14 @@ pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Err
 /// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
 /// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
 pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
-    fit(ar, T::from_f64(27.2), T::from_f64(0.0408))
+    fit(ar, 27.2, 0.0408)
 }
 
-fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
+fn fit<T: Float>(ar: T, c1: f64, c2: f64) -> Result<T, Error> {
     check_non_negative("ar", ar)?;
-    value(c2 * ar / ((c1 * c1 + c2 * ar).sqrt() + c1))
+    // D45: empirical evaluation in f64, one rounding to T at the result.
+    let a = ar.to_f64();
+    value(T::from_f64(c2 * a / (libm::sqrt(c1 * c1 + c2 * a) + c1)))
 }
 
 /// The Richardson fit `Re = sqrt(25.7^2 + 0.0365 Ar) - 25.7`, evaluated without subtraction.
@@ -371,7 +374,7 @@ fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
-    fit(ar, T::from_f64(25.7), T::from_f64(0.0365))
+    fit(ar, 25.7, 0.0365)
 }
 
 /// The Saxena-Vogel fit `Re = sqrt(25.28^2 + 0.0571 Ar) - 25.28`, evaluated without subtraction.
@@ -399,7 +402,7 @@ pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Er
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
-    fit(ar, T::from_f64(25.28), T::from_f64(0.0571))
+    fit(ar, 25.28, 0.0571)
 }
 
 /// The Babu et al. fit `Re = sqrt(25.25^2 + 0.0651 Ar) - 25.25`, evaluated without subtraction.
@@ -427,7 +430,7 @@ pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, 
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
-    fit(ar, T::from_f64(25.25), T::from_f64(0.0651))
+    fit(ar, 25.25, 0.0651)
 }
 
 /// The Thonglimp et al. fit `Re = sqrt(31.6^2 + 0.0425 Ar) - 31.6`, evaluated without subtraction.
@@ -455,5 +458,5 @@ pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
-    fit(ar, T::from_f64(31.6), T::from_f64(0.0425))
+    fit(ar, 31.6, 0.0425)
 }
