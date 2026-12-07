@@ -117,3 +117,41 @@ The final clean-checkout list should be reviewed again after that decision.
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/mirror.py`
+
+## crates.io package
+
+Gate step `crates.io package: file list and size`, output line: not yet recorded for the final
+`include` list (see "Proof" below). The line has the form
+`crates.io package: <count> files, archive <bytes> bytes`.
+
+Extra paths of the `include` list in `Cargo.toml` (tuple `EXTRA` of the gate step): none.
+The package holds the crate and the tests of its functions, not the tests of the repository
+(owner decision 2026-12-07). The tests of the crate read only files under `tests/`.
+
+Files left out with a `!` entry at the end of `include`, and why:
+
+- `tests/sverif.rs`: uses `include_str!` on `PLAN.md`, `docs/`, `spec/`, the Go and Python tests and
+  the nested packages `capi/` and `wasm/` (`cargo package` never packs a nested package).
+- `tests/doc_examples.rs`: reads `docs/guide/` and checks README links to repository files.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+- `tests/lint_standard.rs`: reads `tools/lint/ruff.toml` and runs `tools/lint/check_lints.py` on the
+  `[workspace]` tables, which the `Cargo.toml` rewritten by `cargo package` does not have.
+- `examples/validation_report.rs`: uses `include_str!` on `docs/validation-report.json`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-fluid-particles`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-fluid-particles-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: add the environment `crates-io` with required reviewers.
+3. Later versions: set `version` in `Cargo.toml`, merge, push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag and publishes only a version that is
+   not on crates.io.
+
+Proof (run once, not a gate step):
+
+- Earlier list (with the repository paths as extras): `cargo package --allow-dirty --offline` passed;
+  `cargo test --offline` in the packed copy failed only in `tests/sverif.rs` (no compile) and
+  `tests/lint_standard.rs` (2 tests); every other test target and the doc tests passed.
+- Final list (the `!` entries above): `cargo package --allow-dirty --offline` and `cargo test
+  --offline` in a copy of `package/ricemath-fluid-particles-0.1.0/` outside the repository are not
+  yet run, so their last lines are not recorded. The next run writes them here.
