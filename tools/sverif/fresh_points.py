@@ -118,12 +118,11 @@ def evaluate(name: str, a: list[float], dtype: type, g: ModuleType,
     return o, mirror, x, scale, k
 def bed_x(name: str, a: list[float]) -> float:
     """Route X of the bed rows: numpy float64 closed forms; scipy brentq for the viscous root."""
-    import numpy as np
-    from scipy.optimize import brentq
     p = a[0]
     if name.endswith("inertial"):
-        return float(np.cbrt(1.75 * 0.0408 / p))
+        return float(importlib.import_module("numpy").cbrt(1.75 * 0.0408 / p))
     if name.endswith("viscous"):
+        brentq = importlib.import_module("scipy.optimize").brentq
         return float(brentq(lambda e: 150 * (1 - e) * 0.0408 - 2 * 33.7 * p**2 * e**3, 0.0, 2.0,
                             xtol=1e-15, rtol=8.9e-16))
     if name == "fluidized_bed_pressure_drop":
@@ -141,19 +140,15 @@ def fill_bed_x() -> None:
             a = [float(v) for v in f[2:8] if v != "-"]
             x, o, scale = bed_x(f[1], a), float(f[8]), float(f[9])
             f[11] = (format(x, ".17g") if math.isfinite(x) and abs(x - o) <= 1e-6 * scale else "-")
-            line = "\t".join(f)
-        out.append(line)
+            out.append("\t".join(f))
+        else:
+            out.append(line)
     path.write_text("\n".join(out) + "\n")
 def main() -> None:
     """Write six new input tuples per function and precision, with independent O/X bounds."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-src", type=Path)
-    parser.add_argument("--fill-bed-x", action="store_true",
-                        help="only fill the route X column of the bed rows of the committed table")
     opts = parser.parse_args()
-    if opts.fill_bed_x:
-        fill_bed_x()
-        return
     if opts.upstream_src:
         sys.path.insert(0, str(opts.upstream_src))
     g = importlib.import_module("gen_fixtures")
@@ -212,4 +207,5 @@ def _same(text: str, value: float, cast: Callable) -> bool:
     except ValueError:
         return False
 if __name__ == "__main__":
-    main()
+    # `--fill-bed-x` only fills the route X column of the bed rows of the committed table.
+    fill_bed_x() if sys.argv[1:] == ["--fill-bed-x"] else main()

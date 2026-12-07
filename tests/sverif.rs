@@ -467,104 +467,106 @@ fn bed_rows_keep_independent_x() {
 // from it, then the crate recovers that root: force balance Cd Re^2 = 4/3 Ar and the
 // reconstruction v = Re mu / (rho_f d) both hold within the inverse bounds, for both types.
 fn laws<T: Float>() -> Vec<(&'static str, DragLaw<T>)> {
-        let p = T::from_f64(0.731);
-        vec![
-            ("stokes", DragLaw::Stokes),
-            ("oseen", DragLaw::Oseen),
-            ("schiller_naumann", DragLaw::SchillerNaumann),
-            ("clift_gauvin", DragLaw::CliftGauvin),
-            ("haider_levenspiel", DragLaw::HaiderLevenspiel),
-            ("morrison", DragLaw::Morrison),
-            ("cheng", DragLaw::Cheng),
-            ("khan_richardson", DragLaw::KhanRichardson),
-            ("swamee_ojha", DragLaw::SwameeOjha),
-            ("rouse", DragLaw::Rouse),
-            ("engelund_hansen", DragLaw::EngelundHansen),
-            ("graf", DragLaw::Graf),
-            ("mikhailov_freire", DragLaw::MikhailovFreire),
-            ("almedeij", DragLaw::Almedeij),
-            (
-                "holzer_sommerfeld",
-                DragLaw::HolzerSommerfeld {
-                    sphericity: p,
-                    crosswise_sphericity: T::from_f64(0.671),
-                },
-            ),
-            (
-                "tran_cong",
-                DragLaw::TranCong {
-                    diameter_ratio: T::from_f64(1.371),
-                    circularity: p,
-                },
-            ),
-            (
-                "haider_levenspiel_shape",
-                DragLaw::HaiderLevenspielShape { sphericity: p },
-            ),
-            ("ganser", DragLaw::Ganser { sphericity: p }),
-        ]
-    }
-    // True when Cd(Re) Re^2 strictly increases on a fine log grid of (0, re_max], so the root is unique.
-    fn unique_root<T: Float>(law: DragLaw<T>) -> bool {
-        let top = law.re_max().to_f64();
-        let mut last = 0.0;
-        (0..4000).all(|i| {
-            let re = top * libm::pow(10.0, -9.0 + 9.0 * f64::from(i) / 3999.0);
-            let h = law::drag_coefficient(law, T::from_f64(re))
-                .unwrap()
-                .to_f64()
-                * re
-                * re;
-            let up = h > last;
-            last = h;
-            up
-        })
-    }
-    fn check<T: Float>(tol: f64) {
-        let (rho_p, rho_f, mu, g) = (2650.0, 1000.0, 0.001, 9.81);
-        for (name, law) in laws::<T>() {
-            for fraction in [0.0371, 0.371, 0.731] {
-                let re = fraction * law.re_max().to_f64();
-                // Known root: h = Cd(Re) Re^2 fixes the diameter through 4/3 Ar = h.
-                let cd = law::drag_coefficient(law, T::from_f64(re))
-                    .unwrap()
-                    .to_f64();
-                let h = cd * re * re;
-                let d = libm::cbrt(h * 3.0 * mu * mu / (4.0 * g * rho_f * (rho_p - rho_f)));
-                let v = law::settling_velocity(
-                    law,
-                    T::from_f64(d),
-                    T::from_f64(rho_p),
-                    T::from_f64(rho_f),
-                    T::from_f64(mu),
-                    T::from_f64(g),
-                )
+    let p = T::from_f64(0.731);
+    vec![
+        ("stokes", DragLaw::Stokes),
+        ("oseen", DragLaw::Oseen),
+        ("schiller_naumann", DragLaw::SchillerNaumann),
+        ("clift_gauvin", DragLaw::CliftGauvin),
+        ("haider_levenspiel", DragLaw::HaiderLevenspiel),
+        ("morrison", DragLaw::Morrison),
+        ("cheng", DragLaw::Cheng),
+        ("khan_richardson", DragLaw::KhanRichardson),
+        ("swamee_ojha", DragLaw::SwameeOjha),
+        ("rouse", DragLaw::Rouse),
+        ("engelund_hansen", DragLaw::EngelundHansen),
+        ("graf", DragLaw::Graf),
+        ("mikhailov_freire", DragLaw::MikhailovFreire),
+        ("almedeij", DragLaw::Almedeij),
+        (
+            "holzer_sommerfeld",
+            DragLaw::HolzerSommerfeld {
+                sphericity: p,
+                crosswise_sphericity: T::from_f64(0.671),
+            },
+        ),
+        (
+            "tran_cong",
+            DragLaw::TranCong {
+                diameter_ratio: T::from_f64(1.371),
+                circularity: p,
+            },
+        ),
+        (
+            "haider_levenspiel_shape",
+            DragLaw::HaiderLevenspielShape { sphericity: p },
+        ),
+        ("ganser", DragLaw::Ganser { sphericity: p }),
+    ]
+}
+// True when Cd(Re) Re^2 strictly increases on a fine log grid of (0, re_max], so the root is unique.
+fn unique_root<T: Float>(law: DragLaw<T>) -> bool {
+    let top = law.re_max().to_f64();
+    let mut last = 0.0;
+    (0..4000).all(|i| {
+        let re = top * libm::pow(10.0, -9.0 + 9.0 * f64::from(i) / 3999.0);
+        let h = law::drag_coefficient(law, T::from_f64(re))
+            .unwrap()
+            .to_f64()
+            * re
+            * re;
+        let up = h > last;
+        last = h;
+        up
+    })
+}
+fn check<T: Float>(tol: f64) {
+    let (rho_p, rho_f, mu, g) = (2650.0, 1000.0, 0.001, 9.81);
+    for (name, law) in laws::<T>() {
+        for fraction in [0.0371, 0.371, 0.731] {
+            let re = fraction * law.re_max().to_f64();
+            // Known root: h = Cd(Re) Re^2 fixes the diameter through 4/3 Ar = h.
+            let cd = law::drag_coefficient(law, T::from_f64(re))
                 .unwrap()
                 .to_f64();
-                // Velocity reconstruction against the chosen root, using the rounded inputs.
-                let d_t = T::from_f64(d).to_f64();
-                let back = v * rho_f * d_t / mu;
-                // Where Cd Re^2 is not monotone (drag crisis) several roots exist; the force
-                // balance below then proves the returned root and this check is skipped.
-                if unique_root(law) {
-                    assert!(
-                        (back - re).abs() <= tol * re,
-                        "{name} Re {re:e}: reconstructed {back:e}"
-                    );
-                }
-                // Force balance at the returned root with the rounded inputs.
-                let ar43 = 4.0 / 3.0 * g * d_t * d_t * d_t * rho_f * (rho_p - rho_f) / (mu * mu);
-                let cd_back = law::drag_coefficient(law, T::from_f64(back))
-                    .unwrap()
-                    .to_f64();
+            let h = cd * re * re;
+            let d = libm::cbrt(h * 3.0 * mu * mu / (4.0 * g * rho_f * (rho_p - rho_f)));
+            let v = law::settling_velocity(
+                law,
+                T::from_f64(d),
+                T::from_f64(rho_p),
+                T::from_f64(rho_f),
+                T::from_f64(mu),
+                T::from_f64(g),
+            )
+            .unwrap()
+            .to_f64();
+            // Velocity reconstruction against the chosen root, using the rounded inputs.
+            let d_t = T::from_f64(d).to_f64();
+            let back = v * rho_f * d_t / mu;
+            // Where Cd Re^2 is not monotone (drag crisis) several roots exist; the force
+            // balance below then proves the returned root and this check is skipped.
+            if unique_root(law) {
                 assert!(
-                    (cd_back * back * back - ar43).abs() <= 8.0 * tol * ar43,
-                    "{name} Re {re:e}: balance {:e} vs {ar43:e}",
-                    cd_back * back * back
+                    (back - re).abs() <= tol * re,
+                    "{name} Re {re:e}: reconstructed {back:e}"
                 );
             }
+            // Force balance at the returned root with the rounded inputs.
+            let ar43 = 4.0 / 3.0 * g * d_t * d_t * d_t * rho_f * (rho_p - rho_f) / (mu * mu);
+            let cd_back = law::drag_coefficient(law, T::from_f64(back))
+                .unwrap()
+                .to_f64();
+            assert!(
+                (cd_back * back * back - ar43).abs() <= 8.0 * tol * ar43,
+                "{name} Re {re:e}: balance {:e} vs {ar43:e}",
+                cd_back * back * back
+            );
         }
     }
+}
+#[test]
+fn every_law_inverse_roots_and_velocities() {
     check::<f64>(1e-9);
     check::<f32>(2e-3);
 }
