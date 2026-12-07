@@ -18,18 +18,21 @@ underflow to zero. Fixture bounds cover sampled inputs/scales, not physical accu
 ## D45 discrepancies deferred to implementation
 
 D45 targets empirical evaluation in `f64` followed by one rounding for `f32` results.
-Current caller-type empirical paths below do not implement it. A separate implementation
-change must preserve domains, branch boundaries, validation bounds and binding agreement.
+Done (FPART-SVERIF-FIX-R2-1): `drag_basic` Schiller-Naumann, the seven `fluidization`
+minimum-fluidization fits (Wen-Yu, Chitester, Grace, Richardson, Saxena-Vogel, Babu,
+Thonglimp) and the inertial Wen-Yu voidage evaluate in `f64` with `libm`, then round once.
+The caller-type empirical paths below do not implement D45 yet; D2.20 stays open for them.
+A dependent continuation task must name each module in the table below. A change must
+preserve domains, branch boundaries, validation bounds and binding agreement.
 
 | Module | Empirical paths currently evaluated in `T` |
 |---|---|
-| `drag_basic` | Schiller-Naumann (including the 0.687 exponent) |
 | `drag_curve` | Clift-Gauvin, Haider-Levenspiel, Morrison, Almedeij, Ceylan |
 | `drag_simple` | Cheng, Khan-Richardson, Swamee-Ojha, Rouse, Engelund-Hansen, Graf, Mikhailov-Freire |
 | `drag_shape` | Haider-Levenspiel shape polynomials, Ganser factors, Holzer-Sommerfeld, Tran-Cong |
 | `hindered` | Richardson-Zaki branches/thresholds, Garside-Al-Dibouni, Rowe; Francis, Haberman-Sayre, Munroe, Di Felice |
 | `packed_bed` | Ergun, KTA, Kozeny-Carman gradients and Ergun inverse |
-| `fluidization` | Ergun balance; Wen-Yu, Chitester, Grace, Richardson, Saxena-Vogel, Babu, Thonglimp roots; both Wen-Yu voidages |
+| `fluidization` | Ergun balance; the viscous Wen-Yu voidage (128 bisection steps in `T`) |
 | `numbers` | Ferguson-Church coefficients/term combination, despite scaled `f64` products/roots |
 | `law`, `terminal` | Inherit empirical law precision; solver iterations use `T` |
 
