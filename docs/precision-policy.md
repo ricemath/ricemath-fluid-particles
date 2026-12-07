@@ -39,12 +39,13 @@ arithmetic; this does not claim D45 requires widening those definitions or algor
 
 ## Bed voidage admissibility
 
-`fluidization::wen_yu_voidage_inertial(p)` accepts finite `0 < p <= 1` and returns
+`fluidization::wen_yu_voidage_inertial(p)` accepts finite `0 < p <= 1` and computes
 `(1.75 * 0.0408 / p)^(1/3)`. Physical `0 < e < 1` mathematically requires `p > 0.0714`.
-Finite `e >= 1` is not clamped or rejected (for example `p=0.01` in both types).
-Typed rounding matters at the boundary: check the actual result before using it as bed
-voidage; bed height/pressure functions reject it outside `(0,1)`. Changing that policy
-requires a separate implementation row. The viscous estimate uses 128 bisection steps
+A result `e >= 1` (for example `p=0.01` in both types) is rejected with `OutOfRange` named
+`sphericity`; it is never clamped. The test uses the result in the caller type, so typed
+rounding to exactly 1 near the boundary is rejected too. The algebraic range `p > 0` is wider
+than the physical range `p > 0.0714`; only the physical range is returned.
+The viscous estimate uses 128 bisection steps
 in `T`, has no separate admissibility/convergence check, and can round to one for tiny `p`.
 No source paper was read: the spec retains `read: none`, `locator: missing`.
 

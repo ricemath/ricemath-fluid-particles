@@ -175,24 +175,26 @@ fn units_and_solids_inventory() {
 
 #[test]
 fn documented_inertial_voidage_admissibility() {
-    // Given small valid sphericity, when the algebraic fit is called, then no physical clamp is applied.
+    // Given small valid sphericity, when the fit is called, then it is rejected, not clamped.
     fn check<T: Float>() {
-        let e = fluidization::wen_yu_voidage_inertial(T::from_f64(0.01)).unwrap();
-        assert!(e > T::ONE && e.is_finite());
         assert!(matches!(
-            fluidization::bed_height_at_voidage(T::ONE, T::HALF, e),
-            Err(Error::InvalidInput {
-                name: "voidage",
+            fluidization::wen_yu_voidage_inertial(T::from_f64(0.01)),
+            Err(Error::OutOfRange {
+                name: "sphericity",
                 ..
             })
         ));
-        assert!(fluidization::wen_yu_voidage_inertial(T::ONE).unwrap() < T::ONE);
+        let e = fluidization::wen_yu_voidage_inertial(T::ONE).unwrap();
+        assert!(e > T::ZERO && e < T::ONE);
+        assert!(fluidization::bed_height_at_voidage(T::ONE, T::HALF, e).is_ok());
     }
     check::<f32>();
     check::<f64>();
     let spec = include_str!("../spec/bed_voidage.yaml");
     assert!(spec.contains("admissibility_note:"));
-    assert!(spec.contains("not clamped or rejected"));
+    assert!(spec.contains("rejected with OutOfRange"));
+    let doc = include_str!("../docs/precision-policy.md");
+    assert!(doc.contains("rejected with `OutOfRange`"));
 }
 
 #[test]
@@ -417,11 +419,18 @@ fn empirical_f32_rounds_once() {
 // Given D3.19's physical-admissibility criterion, when the accepted fit is used,
 // then its output is a usable bed voidage for both public precisions.
 #[test]
-#[ignore = "F2: D3.19 algebraic fit permits physically inadmissible voidage"]
 fn inertial_voidage_is_physically_admissible() {
     fn check<T: Float>() {
-        let e = fluidization::wen_yu_voidage_inertial(T::from_f64(0.01)).unwrap();
-        assert!(e > T::ZERO && e < T::ONE);
+        for p in [0.0715, 0.1, 0.2, 0.5, 1.0] {
+            let e = fluidization::wen_yu_voidage_inertial(T::from_f64(p)).unwrap();
+            assert!(e > T::ZERO && e < T::ONE, "p={p}");
+        }
+        for p in [0.01, 0.07] {
+            assert!(matches!(
+                fluidization::wen_yu_voidage_inertial(T::from_f64(p)),
+                Err(Error::OutOfRange { name: "sphericity", .. })
+            ));
+        }
     }
     check::<f32>();
     check::<f64>();
