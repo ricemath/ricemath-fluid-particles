@@ -8,3 +8,5 @@ Gate found Markdown list-continuation lint errors; moved compact precision parag
 Clippy now passes; source comparison confirms code and signatures unchanged apart from documentation and blank lines. Gate rerun is in progress.
 Verified source changes directly from the diff: every added/removed source line is documentation or whitespace; whole-blob comparison was unsuitable because the reader truncates large blobs.
 Gate has passed workspace tests and validation-report comparison; no_std, documentation, and binding checks are next.
+Gate passed Rust/no_std/docs, C, wasm, and Python checks; inspecting the remaining binding-stage failure.
+Staticcheck failed on its default read-only cache; rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
