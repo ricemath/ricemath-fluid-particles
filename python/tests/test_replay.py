@@ -7,8 +7,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-import ricemath_fluid_particles as fp
-from ricemath_fluid_particles._native import ERROR_DETAIL
+import pyrmfluidparticles as fp
+from pyrmfluidparticles._native import ERROR_DETAIL
 
 
 def _plain(args: list[float], _suffix: str) -> list[object]:

@@ -8,15 +8,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_fluid_particles as fp
-from ricemath_fluid_particles._native import ERROR_DETAIL
+import pyrmfluidparticles as fp
+from pyrmfluidparticles._native import ERROR_DETAIL
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_surface() -> None:
     """Given the stub, when parsed, then all public signatures and names agree."""
-    tree = ast.parse((ROOT / "python/ricemath_fluid_particles/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmfluidparticles/__init__.pyi").read_text())
     names = set()
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
@@ -39,7 +39,7 @@ def test_missing_library() -> None:
     """Given a missing override, when imported, then the diagnostic names both places."""
     missing = str(ROOT / "target/nonexistent-library")
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_fluid_particles"],
+        [sys.executable, "-c", "import pyrmfluidparticles"],
         env={**os.environ, "RICEMATH_FLUID_PARTICLES_LIB": missing},
         capture_output=True,
         text=True,

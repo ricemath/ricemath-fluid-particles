@@ -6,8 +6,8 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_fluid_particles as fp
-from ricemath_fluid_particles._functions import FUNCTIONS
+import pyrmfluidparticles as fp
+from pyrmfluidparticles._functions import FUNCTIONS
 
 
 def test_examples() -> None:
