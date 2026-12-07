@@ -322,7 +322,8 @@ PYWHEEL
     RICEMATH_FLUID_PARTICLES_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
 else
-  echo "SKIPPED: setuptools or wheel is not installed"
+  # The gate allows no missing-tool skip path (gate-prerequisites.mjs), so a missing module fails.
+  fail "required Python modules setuptools and wheel are missing (wheel step cannot run)"
 fi
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
