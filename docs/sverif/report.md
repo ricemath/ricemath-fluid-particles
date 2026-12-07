@@ -64,3 +64,20 @@ SKIPPED statements D1.25, D2.1, D5.12: `python3 -I -c 'import mpmath'` works (mp
 Still open (grade B, F3): D3.1/D3.18 and D3.2..D3.17 finite extremes and invalid-pair precedence for the other 58 functions, shape lower-domain neighbors, cross-argument domains; D5.2/D5.4/D5.5/D5.6/D5.8/D5.10 binding boundary and error matrices and genuine iteration exhaustion; D7.3 per-binding O/X/P coverage. No failing test reproduces these: they are missing checks. Follow-ups: docs/sverif/followups.md.
 
 SVERIF: B 2026-12-06 83aedbcd4ea0d43030532e3a898ce9144f009b17
+
+## R3-3 shared replay (F3, D7.3)
+
+Row FPART-SVERIF-FIX-R3-3 may change only tests/sverif.rs and this report, so the later suites themselves are not moved. tests/sverif.rs now holds three checks. `row_suite_scan_is_complete` (passes) lists every row-replaying suite of `tests/` and fails when a new suite is not listed. `later_suites_call_common_replay` is **ignored and fails** when run with `--ignored`: nine later suites keep a local replay over `tests/data/` and do not call common::replay: bed_voidage, drag_more_curve, drag_more_shape, drag_more_simple, fluid_sphere, fluidization_more, law_more, settling_numbers, wall_factor. common::replay reads only tests/fixtures/values.tsv (37 functions), and rows may not edit tests/common/, so the fix needs a row that may edit those nine suites and tests/common/. `binding_suites_use_shared_replay` (passes) checks that each binding suite reads the shared generated rows (the binding equivalent of common::replay). `cargo test --offline --locked -j 2 --test sverif`: 22 passed, 1 ignored, 0 failed (0.62 s). No src/ file is changed.
+
+Binding route coverage per function and type. Function sets: S37 = the 37 functions of tests/fixtures/values.tsv; F62 = all 62 functions of tests/sverif/generated/fresh_points.tsv; W49 = the 49 present wasm functions; B36 = the 36 present cgo/ctypes functions. Each cell holds for f64 and for f32 unless it says otherwise.
+
+| Binding (suite) | O | X | P | Errors |
+| --- | --- | --- | --- | --- |
+| Rust core (tests/*.rs) | S37 by common::replay; the other 25 functions by local replays (D7.3 open) and F62 fresh | S37 where the row has x; F62 fresh where x is kept (742 of 744 cells) | S37 mono column by common::replay; the 9 later suites by local properties tests | S37 error rows; NaN/infinity names for F62 (fresh replay); finite extremes for 4 functions only |
+| C (capi/tests/replay.rs) | S37 fixture rows and F62 fresh | F62 fresh where x is kept | not independent: bit equality with Rust only | S37 error rows; input details and success clearing for F62 (independent_all_exports); no full matrix |
+| wasm (wasm/tests/replay.mjs) | W49 fresh, native bits for W49 | W49 fresh where x is kept | not independent: native bit equality only | not demonstrated per function |
+| cgo (go/cgo) | S37 fixture agreement and B36 fresh | B36 fresh where x is kept | not independent: C bit equality only | live callback NoConvergence for the 2 inverse functions; no full matrix |
+| ctypes (python/tests/test_replay.py) | fixture rows (test_fixture_rows_replay) and B36 fresh | B36 fresh where x is kept | not independent: C bit equality only | live callback NoConvergence for the 2 inverse functions; no full matrix |
+| pure Go (go/fluidparticles_test.go) | S37 fixture tables (values.tsv, values_f32.tsv) | fixture x only; no fresh points | not demonstrated | TestErrors and fixture error rows; no full matrix |
+
+D7.3 stays **no** (F3 open, grade B): the nine local Rust replays, independent P for every binding, fresh points for the functions outside W49 (wasm), B36 (cgo/ctypes) and pure Go, and full error matrices are not done.
