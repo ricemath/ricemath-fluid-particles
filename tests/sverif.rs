@@ -425,3 +425,126 @@ fn inertial_voidage_is_physically_admissible() {
     check::<f32>();
     check::<f64>();
 }
+
+// Given fresh bed inputs for both types, when the generated table is replayed, then every bed
+// function keeps independent route X evidence and the crate agrees with it within the spec bound.
+#[test]
+fn bed_rows_keep_independent_x() {
+    fn check<T: Float>(precision: &str) {
+        let mut per_function = std::collections::BTreeMap::new();
+        for line in include_str!("sverif/generated/fresh_points.tsv")
+            .lines()
+            .skip(2)
+        {
+            let f: Vec<_> = line.split('\t').collect();
+            let bed = ["wen_yu_voidage", "fluidized_bed", "bed_height"]
+                .iter()
+                .any(|p| f[1].starts_with(p));
+            if f[0] != precision || !bed {
+                continue;
+            }
+            let x = common::opt(f[11]).unwrap_or_else(|| panic!("no X evidence: {line}"));
+            let a: Vec<_> = f[2..8]
+                .iter()
+                .filter_map(|v| common::opt(v).map(T::from_f64))
+                .collect();
+            let y = call(f[1], &a).unwrap().to_f64();
+            let bound = common::num(f[10]) * common::eps::<T>() * common::num(f[9]);
+            assert!(
+                common::within((y - x).abs(), bound + (x - common::num(f[8])).abs()),
+                "{line}: {y:e}"
+            );
+            *per_function.entry(f[1].to_owned()).or_insert(0) += 1;
+        }
+        assert_eq!(per_function.len(), 4);
+        assert!(per_function.values().all(|n| *n >= 6));
+    }
+    check::<f64>("f64");
+    check::<f32>("f32");
+}
+
+// Given each present DragLaw, when a root Re is chosen first and the physical inputs are derived
+// from it, then the crate recovers that root: force balance Cd Re^2 = 4/3 Ar and the
+// reconstruction v = Re mu / (rho_f d) both hold within the inverse bounds, for both types.
+#[test]
+fn every_law_inverse_roots_and_velocities() {
+    fn laws<T: Float>() -> Vec<(&'static str, DragLaw<T>)> {
+        let p = T::from_f64(0.731);
+        vec![
+            ("stokes", DragLaw::Stokes),
+            ("oseen", DragLaw::Oseen),
+            ("schiller_naumann", DragLaw::SchillerNaumann),
+            ("clift_gauvin", DragLaw::CliftGauvin),
+            ("haider_levenspiel", DragLaw::HaiderLevenspiel),
+            ("morrison", DragLaw::Morrison),
+            ("cheng", DragLaw::Cheng),
+            ("khan_richardson", DragLaw::KhanRichardson),
+            ("swamee_ojha", DragLaw::SwameeOjha),
+            ("rouse", DragLaw::Rouse),
+            ("engelund_hansen", DragLaw::EngelundHansen),
+            ("graf", DragLaw::Graf),
+            ("mikhailov_freire", DragLaw::MikhailovFreire),
+            ("almedeij", DragLaw::Almedeij),
+            (
+                "holzer_sommerfeld",
+                DragLaw::HolzerSommerfeld {
+                    sphericity: p,
+                    crosswise_sphericity: T::from_f64(0.671),
+                },
+            ),
+            (
+                "tran_cong",
+                DragLaw::TranCong {
+                    diameter_ratio: T::from_f64(1.371),
+                    circularity: p,
+                },
+            ),
+            (
+                "haider_levenspiel_shape",
+                DragLaw::HaiderLevenspielShape { sphericity: p },
+            ),
+            ("ganser", DragLaw::Ganser { sphericity: p }),
+        ]
+    }
+    fn check<T: Float>(tol: f64) {
+        let (rho_p, rho_f, mu, g) = (2650.0, 1000.0, 0.001, 9.81);
+        for (name, law) in laws::<T>() {
+            for fraction in [0.0371, 0.371, 0.731] {
+                let re = fraction * law.re_max().to_f64();
+                // Known root: h = Cd(Re) Re^2 fixes the diameter through 4/3 Ar = h.
+                let cd = law::drag_coefficient(law, T::from_f64(re)).unwrap().to_f64();
+                let h = cd * re * re;
+                let d = libm::cbrt(h * 3.0 * mu * mu / (4.0 * g * rho_f * (rho_p - rho_f)));
+                let v = law::settling_velocity(
+                    law,
+                    T::from_f64(d),
+                    T::from_f64(rho_p),
+                    T::from_f64(rho_f),
+                    T::from_f64(mu),
+                    T::from_f64(g),
+                )
+                .unwrap()
+                .to_f64();
+                // Velocity reconstruction against the chosen root, using the rounded inputs.
+                let d_t = T::from_f64(d).to_f64();
+                let back = v * rho_f * d_t / mu;
+                assert!(
+                    (back - re).abs() <= tol * re,
+                    "{name} Re {re:e}: reconstructed {back:e}"
+                );
+                // Force balance at the returned root with the rounded inputs.
+                let ar43 = 4.0 / 3.0 * g * d_t * d_t * d_t * rho_f * (rho_p - rho_f) / (mu * mu);
+                let cd_back = law::drag_coefficient(law, T::from_f64(back))
+                    .unwrap()
+                    .to_f64();
+                assert!(
+                    (cd_back * back * back - ar43).abs() <= 8.0 * tol * ar43,
+                    "{name} Re {re:e}: balance {:e} vs {ar43:e}",
+                    cd_back * back * back
+                );
+            }
+        }
+    }
+    check::<f64>(1e-9);
+    check::<f32>(2e-3);
+}
