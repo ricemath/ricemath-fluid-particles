@@ -167,3 +167,50 @@ fn units_and_solids_inventory() {
         16.0
     ));
 }
+
+#[test]
+fn documented_inertial_voidage_admissibility() {
+    // Given small valid sphericity, when the algebraic fit is called, then no physical clamp is applied.
+    fn check<T: Float>() {
+        let e = fluidization::wen_yu_voidage_inertial(T::from_f64(0.01)).unwrap();
+        assert!(e > T::ONE && e.is_finite());
+        assert!(matches!(
+            fluidization::bed_height_at_voidage(T::ONE, T::HALF, e),
+            Err(Error::InvalidInput { name: "voidage", .. })
+        ));
+        for p in [T::ZERO, -T::ONE, T::TWO, T::NAN] {
+            assert!(matches!(
+                fluidization::wen_yu_voidage_inertial(p),
+                Err(Error::InvalidInput { name: "sphericity", .. })
+            ));
+        }
+        assert!(fluidization::wen_yu_voidage_inertial(T::ONE).unwrap() < T::ONE);
+    }
+    check::<f32>();
+    check::<f64>();
+    let spec = include_str!("../spec/bed_voidage.yaml");
+    assert!(spec.contains("admissibility_note:"));
+    assert!(spec.contains("not clamped or rejected"));
+}
+
+#[test]
+fn documented_later_scope_matches_implemented_specs() {
+    // Given later implemented specs, when reading release scope, then their functions are inventoried.
+    let plan = include_str!("../PLAN.md");
+    for spec in [
+        include_str!("../spec/drag_more_curve.yaml"),
+        include_str!("../spec/drag_more_simple.yaml"),
+        include_str!("../spec/drag_more_shape.yaml"),
+        include_str!("../spec/fluid_sphere.yaml"),
+        include_str!("../spec/fluidization_more.yaml"),
+        include_str!("../spec/wall_factor.yaml"),
+        include_str!("../spec/settling_numbers.yaml"),
+        include_str!("../spec/bed_voidage.yaml"),
+    ] {
+        assert!(spec.contains("status: implemented"));
+        let functions = spec.split_once("functions: [").unwrap().1.split_once(']').unwrap().0;
+        for name in functions.split(',').map(str::trim) {
+            assert!(plan.contains(name), "release scope missing {name}");
+        }
+    }
+}
