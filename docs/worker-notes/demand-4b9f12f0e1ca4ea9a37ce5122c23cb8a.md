@@ -12,3 +12,5 @@ Tightened the constants inventory check to require the units/precision comment i
 Workspace tests and validation-report comparison passed; gate is now checking no_std. Condensed repeated precision wording to keep this row within the 800-line limit; all changes remain documentation-only in src.
 Source comparison against the historical review base finds only the pre-existing fluid-sphere implementation change; this row preserves all other non-comment Rust content. Full workspace/no_std checks continue; final formatting check passes.
 Correction: the historical-source comparison is inconclusive because the command output contains shortened-file markers; it is not evidence of code equality. Edits in this row were confined to comments in src. Gate passed Rust/no_std, rustdoc, C and wasm checks and is continuing through bindings.
+Gate passed Python binding tests (193 tests) and is running Go lint. Rerunning clippy and focused tests after the final comment wording and constants-audit edits.
+Gate stopped in staticcheck because its default cache is on a read-only filesystem. Rerunning with writable temporary cache/runtime directories; no gate checks will be weakened.
