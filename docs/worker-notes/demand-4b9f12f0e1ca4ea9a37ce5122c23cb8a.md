@@ -21,3 +21,5 @@ Writable-cache rerun passed Go staticcheck/golangci-lint, race tests and benchma
 Full gate still running with writable temporary caches; focused tests and final clippy passed. Waiting for remaining cross-build/binding checks before handoff.
 Full gate still running with writable temporary caches; focused tests and final clippy passed. Waiting for remaining cross-build/binding checks before handoff.
 Full gate still running with writable temporary caches; focused tests and final clippy passed. Waiting for remaining cross-build/binding checks before handoff.
+Full gate still running with writable temporary caches; focused tests and final clippy passed. Waiting for remaining cross-build/binding checks before handoff.
+Gate reached the last XLL Wine harness after all prior checks passed, then failed because wineserver creates runtime state under read-only /run/user/1000 despite the writable XDG_RUNTIME_DIR. Checking environment-only options; no repository gate change.
