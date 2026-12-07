@@ -1698,3 +1698,160 @@ warning: called from
     test_pkg at line 35 column 5
 
 test_pkg: 2 of 2 passed, 0 skipped
+MATLAB replay: 4662 rows (f64 2332, f32 2330), 0 differences
+test_replay: 2 of 2 passed, 0 skipped
+test_shapes: 7 of 7 passed, 0 skipped
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given the JSDoc, when checked, then metadata and registration match every custom function
+ok 1 - Given the JSDoc, when checked, then metadata and registration match every custom function
+  ---
+  duration_ms: 86.479218
+  type: 'test'
+  ...
+# Subtest: Given changed parameter text, when checked, then it names the function and differing line
+ok 2 - Given changed parameter text, when checked, then it names the function and differing line
+  ---
+  duration_ms: 358.982036
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when validated, then wrong namespace, missing resources and malformed XML fail
+ok 3 - Given a manifest, when validated, then wrong namespace, missing resources and malformed XML fail
+  ---
+  duration_ms: 425.322486
+  type: 'test'
+  ...
+# Subtest: Given tsc, when built, then the page, metadata, manifest and relative wrapper are present
+ok 4 - Given tsc, when built, then the page, metadata, manifest and relative wrapper are present
+  ---
+  duration_ms: 2945.472118
+  type: 'test'
+  ...
+# Subtest: engine rejects access before initialization
+ok 5 - engine rejects access before initialization
+  ---
+  duration_ms: 3.313551
+  type: 'test'
+  ...
+# Subtest: stokes_drag_coefficient preserves f64 bits and errors
+ok 6 - stokes_drag_coefficient preserves f64 bits and errors
+  ---
+  duration_ms: 4.605984
+  type: 'test'
+  ...
+# Subtest: oseen_drag_coefficient preserves f64 bits and errors
+ok 7 - oseen_drag_coefficient preserves f64 bits and errors
+  ---
+  duration_ms: 1.35185
+  type: 'test'
+  ...
+# Subtest: schiller_naumann_drag_coefficient preserves f64 bits and errors
+ok 8 - schiller_naumann_drag_coefficient preserves f64 bits and errors
+  ---
+  duration_ms: 1.48747
+  type: 'test'
+  ...
+# Subtest: clift_gauvin_drag_coefficient preserves f64 bits and errors
+ok 9 - clift_gauvin_drag_coefficient preserves f64 bits and errors
+  ---
+  duration_ms: 1.291708
+  type: 'test'
+  ...
+# Subtest: call maps wrapper kinds and preserves other exceptions
+ok 10 - call maps wrapper kinds and preserves other exceptions
+  ---
+  duration_ms: 1.827677
+  type: 'test'
+  ...
+# Subtest: error factory receives Excel code and input detail
+ok 11 - error factory receives Excel code and input detail
+  ---
+  duration_ms: 0.704887
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects missing prerequisites and preserves package files
+ok 12 - Excel gate rejects missing prerequisites and preserves package files
+  ---
+  duration_ms: 16.864974
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects lint suppressions without a rule or reason
+ok 13 - Excel gate rejects lint suppressions without a rule or reason
+  ---
+  duration_ms: 439.648684
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then its output and source equal the document
+ok 14 - Given the head, when the example runs, then its output and source equal the document
+  ---
+  duration_ms: 160.895091
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the failure names that line
+ok 15 - Given a changed output line, when compared, then the failure names that line
+  ---
+  duration_ms: 10.534702
+  type: 'test'
+  ...
+# Subtest: Given the document, when checked, then every function id and required section is present
+ok 16 - Given the document, when checked, then every function id and required section is present
+  ---
+  duration_ms: 2.134636
+  type: 'test'
+  ...
+# Subtest: part 3 functions equal the wrapper members
+ok 17 - part 3 functions equal the wrapper members
+  ---
+  duration_ms: 11.935788
+  type: 'test'
+  ...
+# Subtest: part 3 functions map errors
+ok 18 - part 3 functions map errors
+  ---
+  duration_ms: 2.336527
+  type: 'test'
+  ...
+# Excel replay: 2332 bound f64 rows; 0 unbound {}
+# Subtest: every bound fixture row preserves bits or Excel error
+ok 19 - every bound fixture row preserves bits or Excel error
+  ---
+  duration_ms: 96.396395
+  type: 'test'
+  ...
+# Subtest: missing native results fails replay
+ok 20 - missing native results fails replay
+  ---
+  duration_ms: 1.915196
+  type: 'test'
+  ...
+# Subtest: bit conversion preserves signed zero and nonfinite values
+ok 21 - bit conversion preserves signed zero and nonfinite values
+  ---
+  duration_ms: 0.504568
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5565.192897
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
