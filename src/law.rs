@@ -153,6 +153,13 @@ impl<T: Float> DragLaw<T> {
 ///
 /// [`settling_velocity`] solves the force balance; [`DragLaw::re_max`] gives the range;
 /// [`crate::stokes_drag_coefficient`] evaluates one law directly.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Delegated laws or caller closures retain their own precision policy.
 pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error> {
     match law {
         DragLaw::EngelundHansen => drag_simple::engelund_hansen_drag_coefficient(re),
@@ -220,6 +227,13 @@ pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error> {
 ///
 /// [`drag_coefficient`] evaluates Cd; [`crate::terminal_velocity`] accepts a custom closure;
 /// [`crate::stokes_terminal_velocity`] uses a closed form with a Reynolds limit of 1.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Delegated laws or caller closures retain their own precision policy.
 pub fn settling_velocity<T: Float>(
     law: DragLaw<T>,
     diameter: T,

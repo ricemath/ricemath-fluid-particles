@@ -72,6 +72,12 @@ use crate::terminal::stokes_terminal_velocity;
 /// # See also
 ///
 /// [`hadamard_rybczynski_drag_coefficient`], [`hadamard_rybczynski_terminal_velocity`].
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Error> {
     check_non_negative("viscosity_ratio", viscosity_ratio)?;
     // f = (2/3 + kappa)/(1 + kappa); no product with kappa, so it stays finite up to MAX.
@@ -99,6 +105,12 @@ pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Err
 /// # See also
 ///
 /// [`hadamard_rybczynski_factor`], [`crate::stokes_drag_coefficient`].
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
     re: T,
     viscosity_ratio: T,
@@ -130,6 +142,12 @@ pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
 /// # See also
 ///
 /// [`crate::stokes_terminal_velocity`], [`hadamard_rybczynski_drag_coefficient`].
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn hadamard_rybczynski_terminal_velocity<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -221,6 +239,12 @@ fn check_sphericity<T: Float>(sphericity: T, minimum: f64) -> Result<(), Error> 
 ///
 /// - [`ganser_drag_coefficient`]: isometric particles, narrower ranges.
 /// - [`haider_levenspiel_drag_coefficient`](crate::haider_levenspiel_drag_coefficient): the sphere form, no sphericity.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
     re: T,
     sphericity: T,
@@ -273,6 +297,12 @@ pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
 ///
 /// - [`haider_levenspiel_shape_drag_coefficient`]: wider `re` and sphericity ranges.
 /// - [`clift_gauvin_drag_coefficient`](crate::clift_gauvin_drag_coefficient): a fit for a sphere.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Error> {
     check_reynolds(re, GANSER_RE_MAX)?;
     check_sphericity(sphericity, GANSER_SPHERICITY_MIN)?;
@@ -334,6 +364,12 @@ fn check_unit_factor<T: Float>(x: T, name: &'static str) -> Result<(), Error> {
 ///
 /// - [`ganser_drag_coefficient`]: one sphericity, isometric particles.
 /// - [`tran_cong_drag_coefficient`]: area diameter and circularity.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn holzer_sommerfeld_drag_coefficient<T: Float>(
     re: T,
     sphericity: T,
@@ -383,6 +419,12 @@ pub fn holzer_sommerfeld_drag_coefficient<T: Float>(
 ///
 /// - [`holzer_sommerfeld_drag_coefficient`]: two sphericities.
 /// - [`ganser_drag_coefficient`]: one sphericity.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn tran_cong_drag_coefficient<T: Float>(
     re: T,
     diameter_ratio: T,
