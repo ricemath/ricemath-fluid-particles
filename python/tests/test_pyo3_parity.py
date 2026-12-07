@@ -22,6 +22,15 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyrmfluidparticles"
 FIELDS = ("status", "kind", "status_name", "position", "name", "reason")
 CALLABLES = (*pyrmfluidparticles._TABLE_FUNCTIONS, "drag_law", "drag_law_f32")
+# The error classes that a call can raise; the class is the compared outcome.
+OUTCOME_ERRORS = (
+    pyrmfluidparticles.FluidParticlesError,
+    ArithmeticError,
+    LookupError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 
 def shape(function: Callable[..., object]) -> list[tuple[str, object, str]]:
@@ -36,7 +45,7 @@ def outcome(function: Callable[..., float], *args: object) -> tuple[str, object]
     """Return the result, or the error class name with its fields and cause."""
     try:
         return ("value", function(*args))
-    except Exception as error:  # noqa: BLE001 - the class is the compared outcome
+    except OUTCOME_ERRORS as error:
         fields = tuple(getattr(error, field, None) for field in FIELDS)
         cause = error.__cause__
         cause_fields = tuple(getattr(cause, field, None) for field in FIELDS)
