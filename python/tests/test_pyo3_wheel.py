@@ -21,9 +21,11 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     native = importlib.import_module("pyrmfluidparticles._native_pyo3")
     package = Path(fp.__file__).resolve().parent
     assert ROOT / "python" not in package.parents, package
-    assert fp._pyo3 is native
-    assert Path(native.__file__).parent == package
-    assert ".abi3." in Path(native.__file__).name
+    assert vars(fp)["_pyo3"] is native
+    native_file = native.__file__
+    assert native_file is not None
+    assert Path(native_file).parent == package
+    assert ".abi3." in Path(native_file).name
     assert fp.particle_reynolds_number is native.particle_reynolds_number
     assert fp.FluidParticlesError is native.FluidParticlesError
 
