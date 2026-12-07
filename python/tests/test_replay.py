@@ -264,6 +264,8 @@ def test_each_argument_nonfinite_payload() -> None:
                     parameter,
                     "must be finite, greater than 0 and at most 1"
                     if parameter == "sphericity"
+                    and name
+                    in ("haider_levenspiel_shape_drag_coefficient", "ganser_drag_coefficient")
                     else "must be finite",
                 )
             args[index] = saved
