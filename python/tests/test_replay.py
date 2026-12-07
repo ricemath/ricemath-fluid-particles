@@ -6,7 +6,9 @@ from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
+import pytest
 import ricemath_fluid_particles as fp
+from ricemath_fluid_particles._native import ERROR_DETAIL
 
 
 def _plain(args: list[float], _suffix: str) -> list[object]:
@@ -204,10 +206,6 @@ def test_independent_fresh_points() -> None:
 
 def test_live_callback_no_convergence() -> None:
     """Given a failing closure, when each inverse calls it, then its exact error survives."""
-    import pytest
-
-    from ricemath_fluid_particles._native import ERROR_DETAIL
-
     detail = ERROR_DETAIL(code=4, reason=b"independent callback convergence probe")
     error = fp.NoConvergenceError(4, detail)
 
