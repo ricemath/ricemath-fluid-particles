@@ -1598,3 +1598,7 @@ All checks passed!
 198 passed in 2.91s
 
 == Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
