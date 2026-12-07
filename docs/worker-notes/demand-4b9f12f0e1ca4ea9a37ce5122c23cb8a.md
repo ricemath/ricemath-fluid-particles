@@ -18,3 +18,4 @@ Gate stopped in staticcheck because its default cache is on a read-only filesyst
 Monitoring the full gate rerun with writable temporary caches; all implementation and documentation edits are complete, and focused tests/clippy pass.
 Monitoring the full gate rerun with writable temporary caches; all implementation and documentation edits are complete, and focused tests/clippy pass.
 Writable-cache rerun passed Go staticcheck/golangci-lint, race tests and benchmarks; cross builds are in progress. Monitoring resumed after an empty console-output notification interrupted the polling helper, not the gate.
+Full gate still running with writable temporary caches; focused tests and final clippy passed. Waiting for remaining cross-build/binding checks before handoff.
