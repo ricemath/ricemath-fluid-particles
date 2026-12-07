@@ -311,24 +311,18 @@ fn public_numerical_functions_have_precision_and_compiled_examples() {
                 // The gate's check_fn_docs.py already checks the standard documentation sections.
                 assert!(
                     docs.contains("Precision:"),
-                    "{}: {line}: precision",
-                    path.display()
+                    "{line}: missing precision policy"
                 );
-                assert!(
-                    docs.contains("```\n"),
-                    "{}: {line}: doctest",
-                    path.display()
-                );
+                assert!(docs.contains("```\n"), "{line}: missing doctest");
                 docs.clear();
             } else if line.starts_with("pub const ") && line.contains(": f64") {
                 constants += 1;
                 assert!(docs.contains("Dimensionless `f64` value"), "{line}");
                 let name = line
-                    .strip_prefix("pub const ")
+                    .split_whitespace()
+                    .nth(2)
                     .unwrap()
-                    .split(':')
-                    .next()
-                    .unwrap();
+                    .trim_end_matches(':');
                 assert!(include_str!("doc_examples.rs").contains(&format!("::{name},")));
                 docs.clear();
             } else if !line.starts_with("#[") {
