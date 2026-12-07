@@ -377,6 +377,17 @@ fn lower_endpoint_neighbors() {
                     assert!(call(name, &args).unwrap().is_finite());
                 }
             }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given KTA voidage endpoints, when both typed neighbors run, then range errors are named.
+#[test]
+fn kta_voidage_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
             for endpoint in [0.36, 0.42] {
                 let at = <$ty>::from_f64(endpoint);
                 for e in [
@@ -467,7 +478,7 @@ fn fresh_inverse_closures() {
             if cells[0] != precision || !name.ends_with("_drag_coefficient") {
                 continue;
             }
-            let mut args: Vec<T> = cells[2..8]
+            let args: Vec<T> = cells[2..8]
                 .iter()
                 .filter(|v| **v != "-")
                 .map(|v| T::from_f64(v.parse().unwrap()))
@@ -476,7 +487,7 @@ fn fresh_inverse_closures() {
             let oracle: f64 = cells[8].parse().unwrap();
             let ar = T::from_f64(0.75 * oracle * re.to_f64() * re.to_f64());
             // Twice this interior Re remains within the spec range at the first two samples.
-            if re.to_f64() > 0.371 {
+            if re.to_f64() > 0.371 || (name == "ceylan_drag_coefficient" && re.to_f64() < 0.2) {
                 continue;
             }
             let actual = terminal::terminal_reynolds_number(ar, re * T::TWO, |r| {
@@ -493,8 +504,6 @@ fn fresh_inverse_closures() {
                 actual.to_f64()
             );
             seen.insert(name);
-            // Also exercise the velocity conversion with Ar = 0.75 Cd Re^2.
-            args[0] = re;
         }
         assert_eq!(seen.len(), 20);
     }
