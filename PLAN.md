@@ -48,6 +48,28 @@ Adjustments to the plan row (2026-12-01):
    value did not agree with the commonly quoted form in the seed session (Clift's piecewise curve,
    Flemmer-Banks, Carman) is left out until a row reads its source paper.
 
+## Later implemented Rust API
+
+The release 0.1 inventory above is historical. The current Rust API has 62 numerical
+functions. Later implemented specs supersede the historical exclusions for wall
+factors, fluid spheres and the Wen-Yu limiting bed voidages. Random packed-bed
+voidage and orientation-specific settling remain outside that implemented scope.
+Later functions are public through their modules; the original 36 functions are
+re-exported at the crate root. Binding coverage is separate from Rust coverage
+(see `docs/sverif/report.md`); no complete later binding coverage is claimed.
+
+- `spec/drag_more_curve.yaml`: `almedeij_drag_coefficient`, `ceylan_drag_coefficient`.
+- `spec/drag_more_simple.yaml`: `engelund_hansen_drag_coefficient`, `graf_drag_coefficient`, `mikhailov_freire_drag_coefficient`.
+- `spec/drag_more_shape.yaml`: `holzer_sommerfeld_drag_coefficient`, `tran_cong_drag_coefficient`.
+- `spec/fluid_sphere.yaml`: `hadamard_rybczynski_factor`, `hadamard_rybczynski_drag_coefficient`, `hadamard_rybczynski_terminal_velocity`.
+- `spec/fluidization_more.yaml`: `richardson_minimum_fluidization_reynolds`, `saxena_vogel_minimum_fluidization_reynolds`, `babu_minimum_fluidization_reynolds`, `thonglimp_minimum_fluidization_reynolds`.
+- `spec/wall_factor.yaml`: `francis_wall_factor`, `haberman_sayre_wall_factor`, `munroe_wall_factor`, `di_felice_wall_factor`.
+- `spec/settling_numbers.yaml`: `dimensionless_diameter`, `dimensionless_velocity`, `stokes_number`, `ferguson_church_dimensionless_velocity`.
+- `spec/bed_voidage.yaml`: `wen_yu_voidage_inertial`, `wen_yu_voidage_viscous`, `fluidized_bed_pressure_drop`, `bed_height_at_voidage`.
+
+Actual arithmetic precision and the open D45 discrepancies are documented in
+`docs/precision-policy.md`. No numerical policy is changed by this documentation.
+
 ## Design points
 
 | # | Point |

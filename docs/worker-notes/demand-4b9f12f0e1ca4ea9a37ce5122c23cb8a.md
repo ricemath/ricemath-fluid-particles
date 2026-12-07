@@ -3,3 +3,4 @@ Document actual precision behavior and enumerate discrepancies without changing 
 Clarify implemented release scope and inertial voidage admissibility; keep citations honest.
 Add documentation checks, run focused Rust tests, then run tools/gate.sh.
 Added acceptance checks first for per-function precision/doctests, later implemented inventory, and inertial algebraic output above one; focused tests are compiling.
+The new documentation audit fails as expected on missing Precision sections; documented all function arithmetic paths and converted four prose examples to doctests. Clarified both voidage estimates and later module-only API scope; no numerical code changed.
