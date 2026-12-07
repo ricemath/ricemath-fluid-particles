@@ -351,3 +351,66 @@ fn regime_neighbors() {
     run!(f64);
     run!(f32);
 }
+
+// Given a typed lower shape/range endpoint, when both neighbors are tested,
+// then domain and correlation range errors retain their names and reasons.
+#[test]
+fn lower_endpoint_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            for (name, floor, index) in [
+                ("ceylan_drag_coefficient", 0.1, 0),
+                ("haider_levenspiel_shape_drag_coefficient", 0.026, 1),
+                ("ganser_drag_coefficient", 0.1, 1),
+            ] {
+                let at = <$ty>::from_f64(floor);
+                let mut args = [1.0, 1.0];
+                args[index] = <$ty>::from_bits(at.to_bits() - 1);
+                let field = if index == 0 { "re" } else { "sphericity" };
+                assert_eq!(call(name, &args), Err(Error::OutOfRange { name: field,
+                    reason: "below the lower end of the stated range of the correlation" }));
+                for x in [at, <$ty>::from_bits(at.to_bits() + 1)] {
+                    args[index] = x;
+                    assert!(call(name, &args).unwrap().is_finite());
+                }
+            }
+            for endpoint in [0.36, 0.42] {
+                let at = <$ty>::from_f64(endpoint);
+                for e in [<$ty>::from_bits(at.to_bits()-1), at, <$ty>::from_bits(at.to_bits()+1)] {
+                    // Choose velocity so Re' remains well inside [1, 1e5].
+                    let result = packed_bed::kta_pressure_gradient(1.0, e, 10.0, 1.0, 1.0);
+                    if e < <$ty>::from_f64(0.36) || e > <$ty>::from_f64(0.42) {
+                        assert_eq!(result, Err(Error::OutOfRange { name: "voidage",
+                            reason: "outside the stated range of the KTA correlation" }));
+                    } else { assert!(result.unwrap().is_finite()); }
+                }
+            }
+        }};
+    }
+    run!(f64); run!(f32);
+}
+
+// Given finite type extremes and signed zero, when analytic limits are evaluated,
+// then representable values and unrepresentable results have distinct payloads.
+#[test]
+fn typed_extreme_limits() {
+    fn run<T: Float>() {
+        let zero = T::from_f64(-0.0);
+        assert_eq!(numbers::particle_reynolds_number(zero, T::ONE, T::ONE, T::ONE), Ok(T::ZERO));
+        assert_eq!(hindered::munroe_wall_factor(zero), Ok(T::ONE));
+        assert_eq!(terminal::terminal_reynolds_number(zero, T::ONE, |_| panic!("zero Ar must not call drag")), Ok(T::ZERO));
+        assert_eq!(numbers::particle_reynolds_number(T::MAX, T::ONE, T::ONE, T::ONE), Ok(T::MAX));
+        assert_eq!(numbers::particle_reynolds_number(T::MAX, T::TWO, T::ONE, T::ONE), Err(Error::NoValue {
+            reason: "the result is not a finite value of the type",
+        }));
+        assert_eq!(drag_basic::stokes_drag_coefficient(T::MIN_POSITIVE), Err(Error::NoValue {
+            reason: "the result is not a finite value of the type",
+        }));
+        for bad in [T::ZERO, T::from_f64(-1.0)] {
+            assert_eq!(terminal::terminal_reynolds_number(T::ONE, bad, |_| Ok(T::ONE)), Err(Error::InvalidInput {
+                name: "re_max", reason: "must be greater than 0",
+            }));
+        }
+    }
+    run::<f64>(); run::<f32>();
+}
