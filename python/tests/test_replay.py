@@ -4,6 +4,7 @@ import os
 import struct
 from collections import Counter
 from collections.abc import Callable
+from inspect import signature
 from pathlib import Path
 
 import pytest
@@ -226,3 +227,40 @@ def test_live_callback_no_convergence() -> None:
                 "",
                 "independent callback convergence probe",
             )
+
+
+def test_each_argument_nonfinite_payload() -> None:
+    """Given each bound argument, when nonfinite, then its exact named error survives."""
+    path = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+    seen: set[tuple[str, str]] = set()
+    for line in path.read_text().splitlines()[2:]:
+        precision, name, *cells = line.split("\t")
+        if name not in FUNCTIONS or (precision, name) in seen:
+            continue
+        seen.add((precision, name))
+        suffix = "_f32" if precision == "f32" else ""
+        args: list[object] = [float(v) for v in cells[:6] if v != "-"]
+        if name in ("drag_coefficient", "settling_velocity"):
+            args = [fp.DragLaw.STOKES, 1.0, *args]
+        elif name in ("terminal_reynolds_number", "terminal_velocity"):
+            args = [lambda re: 24.0 / re, *args, 1.0]
+        function = getattr(fp, name + suffix)
+        for index, parameter in enumerate(signature(function).parameters):
+            if parameter in ("law", "sphericity", "drag"):
+                # Law selection and ignored sphere shape are exercised by existing binding tests.
+                continue
+            saved = args[index]
+            for bad in (float("nan"), float("inf"), float("-inf")):
+                args[index] = bad
+                with pytest.raises(fp.InvalidInputError) as caught:
+                    function(*args)
+                error = caught.value
+                position = index + (1 if "drag" in signature(function).parameters else 0)
+                assert (error.kind, error.position, error.name, error.reason) == (
+                    1,
+                    position,
+                    parameter,
+                    "must be finite",
+                )
+            args[index] = saved
+    assert len(seen) == 72
