@@ -28,7 +28,7 @@ SVERIF recheck 1, 2026-12-06; base 7733290ac1f513aab3afd69cfc480310d46dfcdc. Gra
 | D7.1, D7.2, D7.4, D7.6 | yes | MANIFEST passes; oracle modules never call the crate. Fresh values are generated before Rust replay; input tuples are rejected against both reference directories after target rounding. Existing scales/bound rules are preserved. replay_guard.rs rejects deliberately incorrect results. |
 | D7.3 | no | F3 open (B): later suites still implement local replay instead of common::replay; fresh bed X and all-law inverse coverage remain absent. C now independently covers all 62 scalar functions; cgo/ctypes improvements do not establish exhaustive O/X/P/error coverage for every binding. |
 | D7.5 | yes | Every omission is explicit. Both ignored SVERIF regressions name open F2 criteria: empirical_f32_rounds_once (D2.20) and inertial_voidage_is_physically_admissible (D3.19). Both fail when explicitly selected. Fresh X remains absent in 48 bed rows and two tiny-gradient Ergun inverse rows; no missing cell is counted as a passing X check. |
-| D7.7 | SKIPPED | PENDING: required checkout-local temporary/cache gate is running; final result will replace this entry. |
+| D7.7 | no | The required local gate reproduces the MATLAB package-test failure: test_pkg at line 19 calls build_pkg under checkout-local TMPDIR, which rejects it with output folder must be outside the checkout. test_pkg reports 1 of 2 passed. Rust/C/wasm/Python/Go/Perl steps reached before this failure pass. Full gate completion is not claimed; see the gate result below. |
 | D7.8 | yes | The predecessor SVERIF-1 dod.md has 117 unique statement rows and 129 lines; its document-only scope belongs to that row. This separately authorized verification row leaves dod.md unchanged. |
 
 F1 (C originally; CLOSED; D3.1, D3.18, D4.9): the representable extreme-viscosity defect is fixed. `cargo test --offline --locked -j 2 --test sverif` passes extreme_viscosity_factor, already enabled by the fix row. Tests cover both MAX factors/drag calls and the f64 terminal rigid limit; independent O70 evaluation of tools/oracle/gen_fluid_sphere.py::factor rounds to 1 for both typed MAX inputs. Residual edge-matrix gaps belong to F3, not the closed defect.
@@ -43,6 +43,6 @@ Independent oracle retry: default `python3 -I` lacks mpmath; the isolated fallba
 
 Validation inventory: 744 stored fresh rows, 62 functions, six points per type/function and 694 retained X cells. Oracle and replay evidence is numerical evidence, not direct paper/coefficient verification. Existing read:none/missing citations remain unchanged. No new coverage percentage is claimed; the prior 97.54% measurement belongs to the original review base.
 
-Gate result pending; this paragraph will be replaced after completion.
+Gate retry: `mkdir -p target/sverif-tmp target/sverif-cache` followed by `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`. The MATLAB package failure above prevents a green result; no GATE GREEN is claimed. This recheck cannot change matlab/ or tools/gate.sh. The R2 local-gate row names the necessary follow-up; later Excel/XLL steps are not counted as verified by this attempt.
 
 SVERIF: B 2026-12-06 7733290ac1f513aab3afd69cfc480310d46dfcdc
