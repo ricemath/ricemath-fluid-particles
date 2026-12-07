@@ -1,8 +1,7 @@
 {
   "name": "@ricemath/fluid-particles",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-fluid-particles WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-fluid-particles WebAssembly module: drag coefficients, settling velocity, Ergun pressure drop and minimum fluidization.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./fluid-particles.js",
@@ -12,5 +11,25 @@
       "types": "./fluid-particles.d.ts",
       "default": "./fluid-particles.js"
     }
+  },
+  "files": [
+    "fluid-particles.js",
+    "fluid-particles.d.ts",
+    "fluid-particles.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-particles-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -44,12 +44,37 @@ export class FluidParticlesError extends Error {
  * }} ModuleExports
  */
 
+/** File name of the module that the npm package holds next to this file. */
+export const WASM_FILE = 'fluid-particles.wasm';
+
 /**
- * Instantiate caller-supplied bytes or a compiled module, without imports or network access.
- * @param {BufferSource | WebAssembly.Module} source
+ * Read the packaged module: from disk under Node (file: URL), else with fetch.
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === 'file:') {
+    /** @type {string} */
+    const fsName = 'node:fs/promises';
+    /** @type {string} */
+    const urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {BufferSource} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate caller-supplied bytes or a compiled module, without imports. With no argument,
+ * instantiate the packaged fluid-particles.wasm next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source]
  * @returns {Promise<import('./fluid-particles.d.ts').FluidParticles>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const instance = source instanceof WebAssembly.Module
     ? await WebAssembly.instantiate(source, {})
     : (await WebAssembly.instantiate(source, {})).instance;
