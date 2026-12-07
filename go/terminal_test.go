@@ -57,11 +57,13 @@ func terminalInputRules[T Float](t *testing.T) {
 
 // exhaust gives Cd Re^2 = 2 > 4 Ar / 3 for Ar = 1 at every Re, so no lower bracket exists and the
 // halving loop runs until the bracket leaves the type: genuine exhaustion, not a callback error.
-func exhaust[T Float](re T) (T, error) { return 2 / (re * re), nil }
+func exhaust[T Float]() func(T) (T, error) {
+	return func(re T) (T, error) { return 2 / (re * re), nil }
+}
 
 func exhaustion[T Float](t *testing.T) {
-	_, e1 := TerminalReynoldsNumber(T(1), T(1), exhaust[T])
-	_, e2 := TerminalVelocity(T(0.01), T(2), T(1), T(1), T(1), T(1), exhaust[T])
+	_, e1 := TerminalReynoldsNumber(T(1), T(1), exhaust[T]())
+	_, e2 := TerminalVelocity(T(0.01), T(2), T(1), T(1), T(1), T(1), exhaust[T]())
 	for _, err := range []error{e1, e2} {
 		require(t, errors.Is(err, ErrNoValue) && !errors.Is(err, ErrNoConvergence), err)
 	}
@@ -83,7 +85,7 @@ func TestInverseIterationExhaustion(t *testing.T) {
 // this failing check is recorded as skipped; src/ is not changed by a tests-only row.
 func TestInverseIterationExhaustionNoConvergence(t *testing.T) {
 	t.Skip("known failing: core terminal_reynolds_number returns NoValue, not NoConvergence, on exhaustion")
-	_, err := TerminalReynoldsNumber(1.0, 1.0, exhaust[float64])
+	_, err := TerminalReynoldsNumber(1.0, 1.0, exhaust[float64]())
 	require(t, errors.Is(err, ErrNoConvergence), err)
 }
 
