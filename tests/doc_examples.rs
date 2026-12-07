@@ -382,27 +382,17 @@ fn public_numerical_constants_have_documented_units_and_examples() {
     let mut documented = 0;
     for entry in std::fs::read_dir(root.join("src")).unwrap() {
         let source = std::fs::read_to_string(entry.unwrap().path()).unwrap();
-        for declaration in source
-            .split(
-                "
-pub const ",
-            )
-            .skip(1)
-        {
-            if declaration.lines().next().unwrap().contains(": f64") {
+        let mut preceding = "";
+        for line in source.lines() {
+            if let Some((name, _)) = line
+                .strip_prefix("pub const ")
+                .and_then(|s| s.split_once(": f64"))
+            {
                 documented += 1;
-            }
-        }
-        for declaration in source
-            .split(
-                "
-pub const ",
-            )
-            .skip(1)
-        {
-            if let Some((name, _)) = declaration.lines().next().unwrap().split_once(": f64") {
+                assert!(preceding.contains("Dimensionless `f64` value"));
                 assert!(include_str!("doc_examples.rs").contains(&format!("::{name},")));
             }
+            preceding = line;
         }
     }
     assert_eq!(documented, constants.len());
