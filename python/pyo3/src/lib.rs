@@ -203,8 +203,8 @@ fn to_py_err(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 /// Raises the exception for `status`. For kinds 1 to 4 it makes the Rust error of that kind
 /// (named by the argument at the position of the status) and maps it; for other kinds it
 /// raises the status directly, as the core crate has no error of that kind.
-#[pyfunction]
-fn _raise_for_status(py: Python<'_>, status: i32) -> PyResult<()> {
+#[pyfunction(name = "_raise_for_status")]
+fn raise_for_status(py: Python<'_>, status: i32) -> PyResult<()> {
     let name = usize::try_from((status >> 8) - 1)
         .ok()
         .and_then(|k| HELPER_INPUTS.get(k).copied())
@@ -239,8 +239,8 @@ where
 }
 
 /// Test helper: sleeps `seconds` on the same GIL-free path as the pure-math functions.
-#[pyfunction]
-fn _detached_sleep(seconds: f64) -> PyResult<()> {
+#[pyfunction(name = "_detached_sleep")]
+fn detached_sleep(seconds: f64) -> PyResult<()> {
     detached(&["seconds"], move || {
         let time = Duration::try_from_secs_f64(seconds).map_err(|_| Error::InvalidInput {
             name: "seconds",
@@ -446,13 +446,13 @@ macro_rules! add_functions {
 }
 
 /// The module `pyrmfluidparticles._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     py.run(CLASSES, Some(&m.dict()), None)?;
     m.add("__version__", ricemath_fluid_particles::VERSION)?;
-    m.add_function(wrap_pyfunction!(_raise_for_status, m)?)?;
-    m.add_function(wrap_pyfunction!(_detached_sleep, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_for_status, m)?)?;
+    m.add_function(wrap_pyfunction!(detached_sleep, m)?)?;
     add_functions!(m, particle_reynolds_number, particle_reynolds_number_f32, packed_bed_reynolds_number, packed_bed_reynolds_number_f32, archimedes_number, archimedes_number_f32);
     add_functions!(m, stokes_drag_coefficient, stokes_drag_coefficient_f32, oseen_drag_coefficient, oseen_drag_coefficient_f32, schiller_naumann_drag_coefficient, schiller_naumann_drag_coefficient_f32);
     add_functions!(m, clift_gauvin_drag_coefficient, clift_gauvin_drag_coefficient_f32, haider_levenspiel_drag_coefficient, haider_levenspiel_drag_coefficient_f32, morrison_drag_coefficient, morrison_drag_coefficient_f32);
