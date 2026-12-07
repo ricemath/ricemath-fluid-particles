@@ -43,6 +43,6 @@ Independent oracle retry: default `python3 -I` lacks mpmath; the isolated fallba
 
 Validation inventory: 744 stored fresh rows, 62 functions, six points per type/function and 694 retained X cells. Oracle and replay evidence is numerical evidence, not direct paper/coefficient verification. Existing read:none/missing citations remain unchanged. No new coverage percentage is claimed; the prior 97.54% measurement belongs to the original review base.
 
-Gate retry: `mkdir -p target/sverif-tmp target/sverif-cache` followed by `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`. The MATLAB package failure above prevents a green result; no GATE GREEN is claimed. This recheck cannot change matlab/ or tools/gate.sh. The R2 local-gate row names the necessary follow-up; later Excel/XLL steps are not counted as verified by this attempt.
+Gate retry: `mkdir -p target/sverif-tmp target/sverif-cache` followed by `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`. The gate exits 1 after the MATLAB suite; numerical MATLAB replay still reports 4662 rows and zero differences. The package failure prevents a green result; no GATE GREEN is claimed. This recheck cannot change matlab/ or tools/gate.sh. The R2 local-gate row names the necessary follow-up; later Excel/XLL steps are not counted as verified by this attempt.
 
 SVERIF: B 2026-12-06 7733290ac1f513aab3afd69cfc480310d46dfcdc
