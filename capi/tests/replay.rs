@@ -690,7 +690,9 @@ fn independent_all_exports() {
                     "{line}"
                 );
             }
-            seen.insert(row.function);
+            if seen.insert(row.function) {
+                T::checks(&row);
+            }
         }
         assert_eq!(seen.len(), 62);
     }
