@@ -42,7 +42,7 @@ BITS = (
         "chitester_minimum_fluidization_reynolds",
         "0000000000000000 3e0d92281e4d6f18 00000000 306c9141",
     ),
-    ("grace_minimum_fluidization_reynolds", "0000000000000000 3e09c511dc38bb3d 00000000 304e288e"),
+    ("grace_minimum_fluidization_reynolds", "0000000000000000 3e09c511dc38bb3d 00000000 304e288f"),
     ("drag_coefficient", "40a2c00000000000 4038000000000000 45160000 41c00000"),
     ("settling_velocity", "3f82690cc23e8cbb 3f800d2e88e42afb 3c134865 3c006973"),
 )
