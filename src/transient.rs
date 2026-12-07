@@ -47,9 +47,8 @@ use crate::float::Float;
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> Result<T, Error> {
     check_positive("diameter", diameter)?;
     check_positive("rho_particle", rho_particle)?;
@@ -97,9 +96,8 @@ pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> 
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn stokes_transient_velocity<T: Float>(
     time: T,
     tau: T,
@@ -155,9 +153,8 @@ pub fn stokes_transient_velocity<T: Float>(
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn stokes_transient_distance<T: Float>(
     time: T,
     tau: T,

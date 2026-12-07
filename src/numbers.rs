@@ -58,9 +58,8 @@ use crate::float::Float;
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn particle_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -106,9 +105,8 @@ pub fn particle_reynolds_number<T: Float>(
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn packed_bed_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -157,9 +155,8 @@ pub fn packed_bed_reynolds_number<T: Float>(
 ///
 /// # Precision
 ///
-/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
-/// bounds are converted with `T::from_f64` before use. Transcendentals use
-/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
+/// transcendentals use matching `libm` functions. No final-only f32 rounding.
 pub fn archimedes_number<T: Float>(
     diameter: T,
     rho_particle: T,

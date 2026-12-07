@@ -9,3 +9,4 @@ A bulk documentation edit accidentally matched constant declarations inside modu
 Focused tests pass (14 documentation and 8 verification tests). Added a compiled constants example inventory; gate passed prerequisites, spec/doc checks, formatting and clippy and is running binding checks.
 All 66 Rust doctests pass. Compiled constant examples cover every numerical f64 constant and verify their dimensionless documentation; the full gate has reached workspace tests after lint checks.
 Tightened the constants inventory check to require the units/precision comment immediately before each constant; no extra fixture values or dependencies introduced.
+Workspace tests and validation-report comparison passed; gate is now checking no_std. Condensed repeated precision wording to keep this row within the 800-line limit; all changes remain documentation-only in src.
