@@ -1,0 +1,68 @@
+"""The maturin wheel: pyo3 module in use, file list, pyproject, wheels workflow and docs."""
+
+import importlib
+import os
+import re
+import tomllib
+import zipfile
+from pathlib import Path
+
+import pyrmfluidparticles as fp
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+WHEEL = os.environ.get("RICEMATH_FLUID_PARTICLES_WHEEL", "")
+installed = pytest.mark.skipif(not WHEEL, reason="runs in the wheel step of tools/gate.sh")
+
+
+@installed
+def test_installed_wheel_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, when imported, then _native_pyo3 is the compiled module in use."""
+    native = importlib.import_module("pyrmfluidparticles._native_pyo3")
+    package = Path(fp.__file__).resolve().parent
+    assert ROOT / "python" not in package.parents, package
+    assert fp._pyo3 is native
+    assert Path(native.__file__).parent == package
+    assert ".abi3." in Path(native.__file__).name
+    assert fp.particle_reynolds_number is native.particle_reynolds_number
+    assert fp.FluidParticlesError is native.FluidParticlesError
+
+
+@installed
+def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
+    """Given the built wheel, when its file list is read, then both layers are present."""
+    names = set(zipfile.ZipFile(WHEEL).namelist())
+    assert "-cp311-abi3-" in Path(WHEEL).name
+    assert any(n.startswith("pyrmfluidparticles/_native_pyo3.") and ".abi3." in n for n in names)
+    for module in ("__init__", "_native", "_functions", "_laws", "_errors"):
+        assert f"pyrmfluidparticles/{module}.py" in names
+    assert any(n.startswith("pyrmfluidparticles/_lib/") and "capi" in n for n in names)
+
+
+def test_pyproject_builds_with_maturin() -> None:
+    """Given python/pyproject.toml, when read, then maturin builds the pyo3 module."""
+    data = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["build-system"]["build-backend"] == "maturin"
+    maturin = data["tool"]["maturin"]
+    assert maturin["bindings"] == "pyo3"
+    assert maturin["module-name"] == "pyrmfluidparticles._native_pyo3"
+
+
+def test_wheels_workflow_has_no_publish_and_no_secret() -> None:
+    """Given wheels.yml, when read, then maturin-action builds for the five platforms."""
+    text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    for runner in ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"):
+        assert f"os: {runner}\n" in text
+    assert "secrets." not in text
+    assert "publish" not in text.replace("No publish step", "")
+    assert "maturin upload" not in text
+    assert "pypa/gh-action-pypi-publish" not in text
+
+
+def test_docs_describe_the_compiled_module() -> None:
+    """Given docs/python.md, when read, then it names the pyo3 module and the overhead note."""
+    text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
+    assert "pyrmfluidparticles._native_pyo3" in text
+    assert "call overhead" in text.lower()
+    assert "ctypes" in text
