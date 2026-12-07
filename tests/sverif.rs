@@ -958,12 +958,36 @@ fn binding_suites_use_shared_replay() {
     let fixtures = "tests/fixtures/values.tsv";
     let fresh = "tests/sverif/generated/fresh_points.tsv";
     let suites: [(&str, &str, &[&str]); 6] = [
-        ("capi replay", include_str!("../capi/tests/replay.rs"), &[fixtures, fresh]),
-        ("cgo", include_str!("../go/cgo/fluidparticlescgo_test.go"), &[fixtures, fresh]),
-        ("pure go", include_str!("../go/fluidparticles_test.go"), &["values.tsv", "values_f32.tsv"]),
-        ("ctypes", include_str!("../python/tests/test_replay.py"), &[fresh]),
-        ("wasm replay", include_str!("../wasm/tests/replay.mjs"), &[fresh]),
-        ("wasm fixtures", include_str!("../wasm/examples/fixture_results.rs"), &[fixtures]),
+        (
+            "capi replay",
+            include_str!("../capi/tests/replay.rs"),
+            &[fixtures, fresh],
+        ),
+        (
+            "cgo",
+            include_str!("../go/cgo/fluidparticlescgo_test.go"),
+            &[fixtures, fresh],
+        ),
+        (
+            "pure go",
+            include_str!("../go/fluidparticles_test.go"),
+            &["values.tsv", "values_f32.tsv"],
+        ),
+        (
+            "ctypes",
+            include_str!("../python/tests/test_replay.py"),
+            &[fresh],
+        ),
+        (
+            "wasm replay",
+            include_str!("../wasm/tests/replay.mjs"),
+            &[fresh],
+        ),
+        (
+            "wasm fixtures",
+            include_str!("../wasm/examples/fixture_results.rs"),
+            &[fixtures],
+        ),
     ];
     for (name, source, markers) in suites {
         for marker in markers {
