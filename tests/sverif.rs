@@ -452,6 +452,42 @@ const MATRIX: [(&str, [f64; 5], &str); 4] = [
     ),
 ];
 
+// Given one argument set to an extreme, when the function runs, then the spec domain decides.
+fn check_extreme<T: Float>(
+    function: &str,
+    base: &[f64],
+    names: &[String],
+    at: usize,
+    kind: char,
+    value: T,
+) {
+    let mut args: Vec<T> = base[..names.len()]
+        .iter()
+        .map(|v| T::from_f64(*v))
+        .collect();
+    args[at] = value;
+    let v = value.to_f64();
+    let invalid = match kind {
+        'P' => v <= 0.0,
+        'N' => v < 0.0,
+        _ => false,
+    };
+    let result = call(function, &args);
+    let label = format!("{function} {} = {v:e}", names[at]);
+    if invalid {
+        assert!(
+            matches!(result, Err(Error::InvalidInput { name, .. }) if name == names[at]),
+            "{label}: {result:?}"
+        );
+    } else {
+        match result {
+            Ok(y) => assert!(y.is_finite(), "{label}"),
+            Err(Error::InvalidInput { .. }) => panic!("{label}: {result:?}"),
+            Err(_) => {}
+        }
+    }
+}
+
 // Given each scalar argument and both types, when negative finite values, signed zeros, the
 // smallest subnormal, MIN_POSITIVE and MAX run, then the spec domain decides the named error.
 #[test]
@@ -459,46 +495,22 @@ fn finite_extreme_matrix() {
     macro_rules! run {
         ($ty:ty) => {{
             let parameters = parameters();
+            let values = [
+                -1.0,
+                -<$ty>::MIN_POSITIVE,
+                -<$ty>::MAX,
+                -0.0,
+                0.0,
+                <$ty>::from_bits(1),
+                <$ty>::MIN_POSITIVE,
+                <$ty>::MAX,
+            ];
             for (function, base, domain) in MATRIX {
                 let names = &parameters[function];
                 assert_eq!(names.len(), domain.len(), "{function}");
                 for (index, kind) in domain.chars().enumerate() {
-                    let values = [
-                        -1.0,
-                        -<$ty>::MIN_POSITIVE,
-                        -<$ty>::MAX,
-                        -0.0,
-                        0.0,
-                        <$ty>::from_bits(1),
-                        <$ty>::MIN_POSITIVE,
-                        <$ty>::MAX,
-                    ];
                     for value in values {
-                        let mut args: Vec<$ty> = base[..names.len()]
-                            .iter()
-                            .map(|v| <$ty>::from_f64(*v))
-                            .collect();
-                        args[index] = value;
-                        let invalid = match kind {
-                            'P' => value <= 0.0,
-                            'N' => value < 0.0,
-                            _ => false,
-                        };
-                        let result = call(function, &args);
-                        let label = format!("{function} {} = {value:e}", names[index]);
-                        if invalid {
-                            assert!(
-                                matches!(result, Err(Error::InvalidInput { name, .. })
-                                    if name == names[index]),
-                                "{label}: {result:?}"
-                            );
-                        } else {
-                            match result {
-                                Ok(y) => assert!(y.is_finite(), "{label}"),
-                                Err(Error::InvalidInput { .. }) => panic!("{label}: {result:?}"),
-                                Err(_) => {}
-                            }
-                        }
+                        check_extreme(function, &base, names, index, kind, value);
                     }
                 }
             }
