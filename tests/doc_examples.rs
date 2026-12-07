@@ -291,3 +291,31 @@ fn guide_minimum_fluidization_reynolds_number_block_1() {
         Err(Error::InvalidInput { .. })
     ));
 }
+
+#[test]
+fn public_numerical_functions_have_precision_and_compiled_examples() {
+    // Given public numerical functions, when audited, then each states precision and has a doctest.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut count = 0;
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        let source = std::fs::read_to_string(&path).unwrap();
+        let mut docs = String::new();
+        for line in source.lines() {
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc);
+                docs.push('\n');
+            } else if line.starts_with("pub fn ") {
+                count += 1;
+                for section in ["# Usage", "# Errors", "# Precision", "# Examples", "# See also"] {
+                    assert!(docs.contains(section), "{}: {line}: missing {section}", path.display());
+                }
+                assert!(docs.contains("```\n"), "{}: {line}: missing doctest", path.display());
+                docs.clear();
+            } else if !line.starts_with("#[") {
+                docs.clear();
+            }
+        }
+    }
+    assert_eq!(count, 62);
+}
