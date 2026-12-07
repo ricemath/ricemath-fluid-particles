@@ -894,6 +894,7 @@ fn shape_upper_neighbors() {
     run!(f64, "f64");
     run!(f32, "f32");
 }
+<<<<<<< HEAD
 
 // Domains of the other functions, in spec argument order: P positive, N non-negative, F any
 // finite, U in (0, 1], O in (0, 1), H in [0, 1), R positive and tied to a partner argument.
@@ -1160,4 +1161,127 @@ fn inertial_voidage_tiny_sphericity_out_of_range() {
     }
     run!(f64);
     run!(f32);
+=======
+/// The test suites in `tests/` that replay generated rows (D7.3). Each suite is listed with its
+/// source, so a new suite with a local replay fails `later_suites_call_common_replay`.
+const ROW_SUITES: [(&str, &str); 23] = [
+    ("bed_voidage", include_str!("bed_voidage.rs")),
+    ("drag_basic", include_str!("drag_basic.rs")),
+    ("drag_curve", include_str!("drag_curve.rs")),
+    ("drag_more_curve", include_str!("drag_more_curve.rs")),
+    ("drag_more_shape", include_str!("drag_more_shape.rs")),
+    ("drag_more_simple", include_str!("drag_more_simple.rs")),
+    ("drag_shape", include_str!("drag_shape.rs")),
+    ("drag_simple", include_str!("drag_simple.rs")),
+    ("fluid_sphere", include_str!("fluid_sphere.rs")),
+    ("fluidization", include_str!("fluidization.rs")),
+    ("fluidization_more", include_str!("fluidization_more.rs")),
+    ("hindered", include_str!("hindered.rs")),
+    ("law", include_str!("law.rs")),
+    ("law_more", include_str!("law_more.rs")),
+    ("numbers", include_str!("numbers.rs")),
+    ("packed_bed", include_str!("packed_bed.rs")),
+    ("replay_guard", include_str!("replay_guard.rs")),
+    ("settling_numbers", include_str!("settling_numbers.rs")),
+    ("terminal", include_str!("terminal.rs")),
+    ("transient", include_str!("transient.rs")),
+    ("wall_factor", include_str!("wall_factor.rs")),
+    ("sverif", include_str!("sverif.rs")),
+    ("fixtures", include_str!("fixtures.rs")),
+];
+/// The suites in `ROW_SUITES` that replay rows with their own code and not with
+/// `common::replay`: a suite that defines a `replay` function or reads `tests/data/`.
+fn local_replay_suites() -> Vec<&'static str> {
+    ROW_SUITES
+        .iter()
+        .filter(|(name, source)| {
+            let rows = source.contains("fn replay") || source.contains("include_str!(\"data/");
+            *name != "sverif" && rows && !source.contains("common::replay")
+        })
+        .map(|(name, _)| *name)
+        .collect()
+}
+/// Given the row suites, when the scan runs, then it finds the known local replays and no
+/// suite in `tests/` is missing from `ROW_SUITES`.
+#[test]
+fn row_suite_scan_is_complete() {
+    let local = local_replay_suites();
+    let known = [
+        "bed_voidage",
+        "drag_more_curve",
+        "drag_more_shape",
+        "drag_more_simple",
+        "fluid_sphere",
+        "fluidization_more",
+        "law_more",
+        "settling_numbers",
+        "wall_factor",
+    ];
+    assert!(local.iter().all(|name| known.contains(name)), "{local:?}");
+    let names: Vec<_> = ROW_SUITES.iter().map(|(name, _)| *name).collect();
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests");
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|e| e == "rs") {
+            let stem = path.file_stem().unwrap().to_str().unwrap().to_owned();
+            let source = std::fs::read_to_string(&path).unwrap();
+            let rows = source.contains("fn replay") || source.contains("data/");
+            assert!(!rows || names.contains(&stem.as_str()), "unlisted: {stem}");
+        }
+    }
+}
+/// D7.3: given each later suite, when it replays rows, then it calls `common::replay`.
+/// Fails: nine later suites keep a local replay over `tests/data/` (this row may not edit
+/// them, and `common::replay` reads only `tests/fixtures/`). Follow-up: docs/sverif/report.md.
+#[test]
+#[ignore = "D7.3 open: later suites keep a local replay; see docs/sverif/report.md"]
+fn later_suites_call_common_replay() {
+    let local = local_replay_suites();
+    assert!(local.is_empty(), "local replay in: {local:?}");
+}
+/// D7.3: given each binding suite, when it replays rows, then it reads the shared generated
+/// rows (the binding equivalent of `common::replay`): the fixtures and, where stated in the
+/// report, the fresh independent points.
+#[test]
+fn binding_suites_use_shared_replay() {
+    let fixtures = "tests/fixtures/values.tsv";
+    let fresh = "tests/sverif/generated/fresh_points.tsv";
+    let suites: [(&str, &str, &[&str]); 6] = [
+        (
+            "capi replay",
+            include_str!("../capi/tests/replay.rs"),
+            &[fixtures, fresh],
+        ),
+        (
+            "cgo",
+            include_str!("../go/cgo/fluidparticlescgo_test.go"),
+            &[fixtures, fresh],
+        ),
+        (
+            "pure go",
+            include_str!("../go/fluidparticles_test.go"),
+            &["values.tsv", "values_f32.tsv"],
+        ),
+        (
+            "ctypes",
+            include_str!("../python/tests/test_replay.py"),
+            &[fresh],
+        ),
+        (
+            "wasm replay",
+            include_str!("../wasm/tests/replay.mjs"),
+            &[fresh],
+        ),
+        (
+            "wasm fixtures",
+            include_str!("../wasm/examples/fixture_results.rs"),
+            &[fixtures],
+        ),
+    ];
+    for (name, source, markers) in suites {
+        for marker in markers {
+            assert!(source.contains(marker), "{name} does not read {marker}");
+        }
+    }
+>>>>>>> origin/dev-001
 }
