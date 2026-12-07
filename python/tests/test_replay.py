@@ -246,7 +246,9 @@ def test_each_argument_nonfinite_payload() -> None:
             args = [lambda re: 24.0 / re, *args, 1.0]
         function = getattr(fp, name + suffix)
         for index, parameter in enumerate(signature(function).parameters):
-            if parameter in ("law", "sphericity", "drag"):
+            if parameter in ("law", "drag") or (
+                parameter == "sphericity" and name in ("drag_coefficient", "settling_velocity")
+            ):
                 # Law selection and ignored sphere shape are exercised by existing binding tests.
                 continue
             saved = args[index]
@@ -260,7 +262,9 @@ def test_each_argument_nonfinite_payload() -> None:
                     1,
                     position,
                     parameter,
-                    "must be finite",
+                    "must be finite, greater than 0 and at most 1"
+                    if parameter == "sphericity"
+                    else "must be finite",
                 )
             args[index] = saved
     assert len(seen) == 72
