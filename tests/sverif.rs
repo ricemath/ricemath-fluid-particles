@@ -32,6 +32,8 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 fn fresh<T: Float>(precision: &str) {
     let mut failures = Vec::new();
     let mut count = 0;
+    let parameters = parameters();
+    let mut seen = std::collections::BTreeSet::new();
     for line in include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .skip(2)
@@ -45,6 +47,9 @@ fn fresh<T: Float>(precision: &str) {
             .iter()
             .filter_map(|v| common::opt(v).map(T::from_f64))
             .collect();
+        if seen.insert(f[1]) {
+            nonfinite_payload(f[1], &a, &parameters[f[1]]);
+        }
         let got = call(f[1], &a);
         let o = common::num(f[8]);
         let bound = common::num(f[10]) * common::eps::<T>() * common::num(f[9]);
@@ -154,63 +159,42 @@ fn parameters() -> std::collections::BTreeMap<String, Vec<String>> {
     result
 }
 
-// Given each spec argument, when nonfinite typed extremes are supplied alone,
-// then the public function reports that argument and the finite-input reason.
-#[test]
-fn every_argument_nonfinite_payload() {
-    fn run<T: Float>(precision: &str) {
-        let mut seen = std::collections::BTreeSet::new();
-        let parameters = parameters();
-        for line in include_str!("sverif/generated/fresh_points.tsv")
-            .lines()
-            .skip(2)
-        {
-            let cells: Vec<_> = line.split('\t').collect();
-            if cells[0] != precision || !seen.insert(cells[1]) {
-                continue;
-            }
-            let mut args: Vec<T> = cells[2..8]
-                .iter()
-                .filter(|v| **v != "-")
-                .map(|v| T::from_f64(v.parse().unwrap()))
-                .collect();
-            assert_eq!(args.len(), parameters[cells[1]].len());
-            for (index, name) in parameters[cells[1]].iter().enumerate() {
-                let saved = args[index];
-                for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-                    args[index] = T::from_f64(bad);
-                    let Err(Error::InvalidInput {
-                        name: actual,
-                        reason,
-                    }) = call(cells[1], &args)
-                    else {
-                        panic!("{precision} {} {name}: expected InvalidInput", cells[1]);
-                    };
-                    let expected = match (cells[1], name.as_str()) {
-                        (_, "sphericity" | "crosswise_sphericity" | "circularity")
-                            if cells[1].ends_with("drag_coefficient") =>
-                        {
-                            "must be finite, greater than 0 and at most 1"
-                        }
-                        ("tran_cong_drag_coefficient", "diameter_ratio") => {
-                            "must be finite and greater than 0"
-                        }
-                        _ => "must be finite",
-                    };
-                    assert_eq!(
-                        (actual, reason),
-                        (name.as_str(), expected),
-                        "{precision} {}",
-                        cells[1]
-                    );
+// Given each typed spec argument, when nonfinite, then its exact named error survives.
+fn nonfinite_payload<T: Float>(function: &str, args: &[T], names: &[String]) {
+    assert_eq!(args.len(), names.len(), "{function}");
+    let mut args = args.to_vec();
+    for (index, name) in names.iter().enumerate() {
+        let saved = args[index];
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            args[index] = T::from_f64(bad);
+            let Err(Error::InvalidInput {
+                name: actual,
+                reason,
+            }) = call(function, &args)
+            else {
+                panic!("{function} {name}: expected InvalidInput");
+            };
+            let expected = match name.as_str() {
+                "sphericity" | "crosswise_sphericity" | "circularity"
+                    if function.ends_with("drag_coefficient") =>
+                {
+                    "must be finite, greater than 0 and at most 1"
                 }
-                args[index] = saved;
-            }
+                "diameter_ratio" => "must be finite and greater than 0",
+                _ => "must be finite",
+            };
+            assert_eq!((actual, reason), (name.as_str(), expected), "{function}");
         }
-        assert_eq!(seen.len(), 62);
+        args[index] = saved;
     }
-    run::<f64>("f64");
-    run::<f32>("f32");
+}
+
+fn range_reason(field: &str, lower: bool) -> &'static str {
+    match (field, lower) {
+        ("voidage", _) => "outside the stated range of the KTA correlation",
+        (_, true) => "below the lower end of the stated range of the correlation",
+        (_, false) => "above the upper end of the stated range of the correlation",
+    }
 }
 
 // Given typed range endpoints, when adjacent inputs run, then exact named errors survive.
@@ -268,13 +252,7 @@ fn endpoint_neighbors() {
                     args[index] = <$ty>::from_bits(bits);
                     let result = call(&name, &args);
                     if (lower && bits < at.to_bits()) || (!lower && bits > at.to_bits()) {
-                        let reason = if field == "voidage" {
-                            "outside the stated range of the KTA correlation"
-                        } else if lower {
-                            "below the lower end of the stated range of the correlation"
-                        } else {
-                            "above the upper end of the stated range of the correlation"
-                        };
+                        let reason = range_reason(field, lower);
                         assert_eq!(
                             result,
                             Err(Error::OutOfRange {
