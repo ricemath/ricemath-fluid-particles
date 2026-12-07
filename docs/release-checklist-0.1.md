@@ -120,22 +120,23 @@ The final clean-checkout list should be reviewed again after that decision.
 
 ## crates.io package
 
-Gate step `crates.io package: file list and size` (2026-12-07, this repository):
+Gate step `crates.io package: file list and size`, output line: not yet recorded for the final
+`include` list (see "Proof" below). The line has the form
+`crates.io package: <count> files, archive <bytes> bytes`.
 
-    crates.io package: 120 files, archive 329682 bytes
+Extra paths of the `include` list in `Cargo.toml` (tuple `EXTRA` of the gate step): none.
+The package holds the crate and the tests of its functions, not the tests of the repository
+(owner decision 2026-12-07). The tests of the crate read only files under `tests/`.
 
-Extra paths of the `include` list in `Cargo.toml` (tuple `EXTRA` of the gate step), and the test that
-reads each:
+Files left out with a `!` entry at the end of `include`, and why:
 
-- `PLAN.md`, `docs/precision-policy.md`, `docs/validation-report.json`, `python/tests/test_replay.py`,
-  `go/fluidparticles_test.go`, `go/cgo/fluidparticlescgo_test.go`: `tests/sverif.rs` (`include_str!`).
-- `docs/guide/*.md` and the link targets `docs/c-api.md`, `docs/excel-xll.md`, `docs/excel.md`,
-  `docs/go.md`, `docs/matlab.md`, `docs/perl.md`, `docs/python.md`, `docs/wasm.md`:
-  `tests/doc_examples.rs` (guide examples and `readme_and_guide_links_resolve_to_repository_files`).
-- `spec/*.yaml`: `tests/sverif.rs` (`include_str!` of eight specs) and the link test of
-  `tests/doc_examples.rs` (the other specs).
-- `tools/lint/ruff.toml`, `tools/lint/check_lints.py`: `tests/lint_standard.rs`.
-- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
+- `tests/sverif.rs`: uses `include_str!` on `PLAN.md`, `docs/`, `spec/`, the Go and Python tests and
+  the nested packages `capi/` and `wasm/` (`cargo package` never packs a nested package).
+- `tests/doc_examples.rs`: reads `docs/guide/` and checks README links to repository files.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`.
+- `tests/lint_standard.rs`: reads `tools/lint/ruff.toml` and runs `tools/lint/check_lints.py` on the
+  `[workspace]` tables, which the `Cargo.toml` rewritten by `cargo package` does not have.
+- `examples/validation_report.rs`: uses `include_str!` on `docs/validation-report.json`.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
