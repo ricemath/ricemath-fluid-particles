@@ -5,6 +5,7 @@ package fluidparticlescgo
 import (
 	"errors"
 	"math"
+	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -263,4 +264,57 @@ func TestCMetadata(t *testing.T) {
 	if Version() != fp.Version || ErrorKind(258) != 2 || ErrorKindName(258) != "out_of_range" {
 		t.Fatal("C version or status decoding differs from the published contract")
 	}
+}
+
+// Given live callback failures, when both inverse APIs run, then NoConvergence survives unchanged.
+func TestLiveNoConvergence(t *testing.T) {
+	want := &fp.NoConvergenceError{Reason: "independent callback convergence probe"}
+	fail64 := func(float64) (float64, error) { return 0, want }
+	fail32 := func(float32) (float32, error) { return 0, want }
+	_, e1 := TerminalReynoldsNumber(1, 1, fail64)
+	_, e2 := TerminalReynoldsNumberF32(1, 1, fail32)
+	_, e3 := TerminalVelocity(0.01, 2, 1, 1, 1, 1, fail64)
+	_, e4 := TerminalVelocityF32(0.01, 2, 1, 1, 1, 1, fail32)
+	for _, err := range []error{e1, e2, e3, e4} {
+		var got *fp.NoConvergenceError
+		if !errors.Is(err, fp.ErrNoConvergence) || !errors.As(err, &got) || got != want {
+			t.Fatalf("callback failure lost: %v", err)
+		}
+	}
+}
+
+// Given present cgo functions, when fresh O/X rows run, then independent bounds hold.
+func TestIndependentFreshPoints(t *testing.T) {
+	data, err := os.ReadFile("../../tests/sverif/generated/fresh_points.tsv")
+	if err != nil { t.Fatal(err) }
+	seen := make(map[string]bool)
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[2:] {
+		cells := strings.Split(line, "\t")
+		fs, ok := functions()[cells[1]]
+		if !ok { continue } // SKIPPED: absent declarations; pending-row evidence unavailable locally.
+		args := make([]float64, 0, 6)
+		for _, v := range cells[2:8] { if v != "-" { args = append(args, number(v)) } }
+		var value float64
+		var callErr error
+		epsilon := 0x1p-52
+		if cells[0] == "f32" {
+			a := make([]float32, len(args))
+			for i, v := range args { a[i] = float32(v) }
+			v, e := evaluate[float32](fs[3], cells[1], "stokes", a)
+			value, callErr, epsilon = float64(v), e, 0x1p-23
+		} else {
+			value, callErr = evaluate[float64](fs[1], cells[1], "stokes", args)
+		}
+		oracle := number(cells[8])
+		bound := number(cells[9])*number(cells[10])*epsilon
+		if callErr != nil || !(math.Abs(value-oracle) <= bound) {
+			t.Fatalf("%s: %g %v, oracle %g bound %g", line, value, callErr, oracle, bound)
+		}
+		if cells[11] != "-" {
+			x := number(cells[11])
+			if !(math.Abs(value-x) <= bound+math.Abs(x-oracle)) { t.Fatalf("route X: %s", line) }
+		}
+		seen[cells[0]+cells[1]] = true
+	}
+	if len(seen) != 2*len(functions()) { t.Fatalf("covered %d typed functions", len(seen)) }
 }
