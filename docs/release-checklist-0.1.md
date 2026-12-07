@@ -117,3 +117,46 @@ The final clean-checkout list should be reviewed again after that decision.
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/mirror.py`
+
+## crates.io package
+
+Gate step `crates.io package: file list and size` (2026-12-07, this repository):
+
+    crates.io package: 120 files, archive 329682 bytes
+
+Extra paths of the `include` list in `Cargo.toml` (tuple `EXTRA` of the gate step), and the test that
+reads each:
+
+- `PLAN.md`, `docs/precision-policy.md`, `docs/validation-report.json`, `python/tests/test_replay.py`,
+  `go/fluidparticles_test.go`, `go/cgo/fluidparticlescgo_test.go`: `tests/sverif.rs` (`include_str!`).
+- `docs/guide/*.md` and the link targets `docs/c-api.md`, `docs/excel-xll.md`, `docs/excel.md`,
+  `docs/go.md`, `docs/matlab.md`, `docs/perl.md`, `docs/python.md`, `docs/wasm.md`:
+  `tests/doc_examples.rs` (guide examples and `readme_and_guide_links_resolve_to_repository_files`).
+- `spec/*.yaml`: `tests/sverif.rs` (`include_str!` of eight specs) and the link test of
+  `tests/doc_examples.rs` (the other specs).
+- `tools/lint/ruff.toml`, `tools/lint/check_lints.py`: `tests/lint_standard.rs`.
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-fluid-particles`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-fluid-particles-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository Settings, Environments: add the environment `crates-io` with required reviewers.
+3. Later versions: set `version` in `Cargo.toml`, merge, push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag and publishes only a version that is
+   not on crates.io.
+
+Proof (run once, not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  `Finished dev profile [unoptimized + debuginfo] target(s) in 0.22s`
+- `cargo test --offline` in a copy of `package/ricemath-fluid-particles-0.1.0/` outside the
+  repository, last line: `warning: build failed, waiting for other jobs to finish...` (FAIL).
+  - `tests/sverif.rs` does not compile: it uses `include_str!` on `capi/tests/replay.rs`,
+    `wasm/tests/replay.mjs` and `wasm/examples/fixture_results.rs`. `capi/` and `wasm/` are separate
+    packages, and `cargo package` never packs files of a nested package, so no `include` entry helps.
+  - `tests/lint_standard.rs` fails (2 tests): `cargo package` writes a normalized `Cargo.toml` with no
+    `[workspace]` tables, and `tools/lint/check_lints.py` then reports a lint standard mismatch.
+  - Every other test target and the doc tests pass in the copy.
+  - The fix needs a change of `tests/sverif.rs` and `tests/lint_standard.rs`, which this row may not
+    make. Open point for the owner.
