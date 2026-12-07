@@ -506,6 +506,18 @@ fn every_law_inverse_roots_and_velocities() {
             ("ganser", DragLaw::Ganser { sphericity: p }),
         ]
     }
+    // True when Cd(Re) Re^2 strictly increases on a fine log grid of (0, re_max], so the root is unique.
+    fn unique_root<T: Float>(law: DragLaw<T>) -> bool {
+        let top = law.re_max().to_f64();
+        let mut last = 0.0;
+        (0..4000).all(|i| {
+            let re = top * libm::pow(10.0, -9.0 + 9.0 * f64::from(i) / 3999.0);
+            let h = law::drag_coefficient(law, T::from_f64(re)).unwrap().to_f64() * re * re;
+            let up = h > last;
+            last = h;
+            up
+        })
+    }
     fn check<T: Float>(tol: f64) {
         let (rho_p, rho_f, mu, g) = (2650.0, 1000.0, 0.001, 9.81);
         for (name, law) in laws::<T>() {
@@ -528,10 +540,14 @@ fn every_law_inverse_roots_and_velocities() {
                 // Velocity reconstruction against the chosen root, using the rounded inputs.
                 let d_t = T::from_f64(d).to_f64();
                 let back = v * rho_f * d_t / mu;
-                assert!(
-                    (back - re).abs() <= tol * re,
-                    "{name} Re {re:e}: reconstructed {back:e}"
-                );
+                // Where Cd Re^2 is not monotone (drag crisis) several roots exist; the force
+                // balance below then proves the returned root and this check is skipped.
+                if unique_root(law) {
+                    assert!(
+                        (back - re).abs() <= tol * re,
+                        "{name} Re {re:e}: reconstructed {back:e}"
+                    );
+                }
                 // Force balance at the returned root with the rounded inputs.
                 let ar43 = 4.0 / 3.0 * g * d_t * d_t * d_t * rho_f * (rho_p - rho_f) / (mu * mu);
                 let cd_back = law::drag_coefficient(law, T::from_f64(back))
