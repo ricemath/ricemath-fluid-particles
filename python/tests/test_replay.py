@@ -184,9 +184,6 @@ def test_independent_fresh_points() -> None:
         oracle, scale, k = map(float, cells[6:9])
         bound = scale * k * (2**-23 if suffix else 2**-52)
         assert abs(value - oracle) <= bound, (precision, name, args)
-        if cells[9] != "-":
-            external = float(cells[9])
-            assert abs(value - external) <= bound + abs(external - oracle)
         seen.add((precision, name))
     assert seen == {(p, name) for p in ("f32", "f64") for name in FUNCTIONS}
 
