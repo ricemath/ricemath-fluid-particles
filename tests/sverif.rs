@@ -99,12 +99,52 @@ fn closure_errors_preserve_payloads() {
     }
 }
 #[test]
-#[ignore = "SVERIF F1: finite extreme viscosity contrast must have a finite factor"]
 fn extreme_viscosity_factor() {
     assert!(common::close(
         drag_shape::hadamard_rybczynski_factor(f64::MAX).unwrap(),
         1.0,
         16.0
+    ));
+    assert!(common::close(
+        drag_shape::hadamard_rybczynski_factor(f32::MAX).unwrap(),
+        1.0_f32,
+        16.0
+    ));
+    // rational oracle 1 - 1/(3 (1+k)) at a moderate contrast
+    let f = drag_shape::hadamard_rybczynski_factor(1.0e6_f64).unwrap();
+    assert!(common::close(f, 1.0 - 1.0 / (3.0 * (1.0 + 1.0e6)), 16.0));
+    assert!(common::close(
+        drag_shape::hadamard_rybczynski_drag_coefficient(0.5_f64, f64::MAX).unwrap(),
+        48.0,
+        16.0
+    ));
+    assert!(common::close(
+        drag_shape::hadamard_rybczynski_drag_coefficient(0.5_f32, f32::MAX).unwrap(),
+        48.0_f32,
+        16.0
+    ));
+    let v = drag_shape::hadamard_rybczynski_terminal_velocity(
+        1e-4_f64,
+        1000.01,
+        1000.0,
+        1e-3,
+        f64::MAX,
+        9.81,
+    )
+    .unwrap();
+    let rigid = terminal::stokes_terminal_velocity(1e-4_f64, 1000.01, 1000.0, 1e-3, 9.81).unwrap();
+    assert!(common::close(v, rigid, 16.0));
+    assert!(matches!(
+        drag_shape::hadamard_rybczynski_factor(-1.0_f64),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        drag_shape::hadamard_rybczynski_factor(f64::INFINITY),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        drag_shape::hadamard_rybczynski_drag_coefficient(2.0_f64, f64::MAX),
+        Err(Error::OutOfRange { .. })
     ));
 }
 #[test]
