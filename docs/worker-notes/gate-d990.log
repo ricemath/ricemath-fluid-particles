@@ -1855,3 +1855,16 @@ ok 21 - bit conversion preserves signed zero and nonfinite values
 
 == XLL: capi static library (windows-gnu)
    Compiling libm v0.2.16
+   Compiling ricemath-fluid-particles v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work)
+   Compiling ricemath-fluid-particles-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.27s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/excel-xll/src/xll.c.
+71651 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/excel-xll/tests/harness.c.
+146989 warnings generated.
+
+== XLL: UDF harness under wine
