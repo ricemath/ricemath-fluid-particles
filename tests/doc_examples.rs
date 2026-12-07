@@ -291,3 +291,91 @@ fn guide_minimum_fluidization_reynolds_number_block_1() {
         Err(Error::InvalidInput { .. })
     ));
 }
+
+#[test]
+fn public_numerical_functions_have_precision_and_compiled_examples() {
+    // Given public numerical functions, when audited, then each states precision and has a doctest.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut count = 0;
+    let mut constants = 0;
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        let source = std::fs::read_to_string(&path).unwrap();
+        let mut docs = String::new();
+        for line in source.lines() {
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc);
+                docs.push('\n');
+            } else if line.starts_with("pub fn ") {
+                count += 1;
+                // The gate's check_fn_docs.py already checks the standard documentation sections.
+                assert!(
+                    docs.contains("Precision:"),
+                    "{line}: missing precision policy"
+                );
+                assert!(docs.contains("```\n"), "{line}: missing doctest");
+                docs.clear();
+            } else if line.starts_with("pub const ") && line.contains(": f64") {
+                constants += 1;
+                assert!(docs.contains("Dimensionless `f64` value"), "{line}");
+                let name = line
+                    .split_whitespace()
+                    .nth(2)
+                    .unwrap()
+                    .trim_end_matches(':');
+                assert!(include_str!("doc_examples.rs").contains(&format!("::{name},")));
+                docs.clear();
+            } else if !line.starts_with("#[") {
+                docs.clear();
+            }
+        }
+    }
+    assert_eq!(count, 62);
+    assert_eq!(constants, 31);
+}
+
+#[test]
+fn public_numerical_constants_have_documented_units_and_examples() {
+    // Given numerical constants, when read as f64 values, then they are finite dimensionless parameters.
+    use ricemath_fluid_particles::{
+        drag_basic, drag_curve, drag_shape, drag_simple, numbers, packed_bed,
+    };
+    let constants = [
+        drag_basic::STOKES_RE_MAX,
+        drag_basic::OSEEN_RE_MAX,
+        drag_basic::SCHILLER_NAUMANN_RE_MAX,
+        drag_curve::CLIFT_GAUVIN_RE_MAX,
+        drag_curve::HAIDER_LEVENSPIEL_RE_MAX,
+        drag_curve::MORRISON_RE_MAX,
+        drag_curve::ALMEDEIJ_RE_MAX,
+        drag_curve::CEYLAN_RE_MIN,
+        drag_curve::CEYLAN_RE_MAX,
+        drag_shape::HAIDER_LEVENSPIEL_SHAPE_RE_MAX,
+        drag_shape::HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN,
+        drag_shape::GANSER_RE_MAX,
+        drag_shape::GANSER_SPHERICITY_MIN,
+        drag_shape::HOLZER_SOMMERFELD_RE_MAX,
+        drag_shape::TRAN_CONG_RE_MAX,
+        drag_simple::CHENG_RE_MAX,
+        drag_simple::KHAN_RICHARDSON_RE_MAX,
+        drag_simple::SWAMEE_OJHA_RE_MAX,
+        drag_simple::ROUSE_RE_MAX,
+        drag_simple::ENGELUND_HANSEN_RE_MAX,
+        drag_simple::GRAF_RE_MAX,
+        drag_simple::MIKHAILOV_FREIRE_RE_MAX,
+        numbers::FERGUSON_CHURCH_C1,
+        numbers::FERGUSON_CHURCH_C2_SMOOTH,
+        numbers::FERGUSON_CHURCH_C2_NATURAL,
+        numbers::FERGUSON_CHURCH_C2_ANGULAR,
+        packed_bed::KTA_VOIDAGE_MIN,
+        packed_bed::KTA_VOIDAGE_MAX,
+        packed_bed::KTA_RE_MIN,
+        packed_bed::KTA_RE_MAX,
+        packed_bed::KOZENY_CARMAN_RE_MAX,
+    ];
+    assert!(
+        constants
+            .iter()
+            .all(|value| value.is_finite() && *value > 0.0)
+    );
+}

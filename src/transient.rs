@@ -39,6 +39,7 @@ use crate::float::Float;
 /// # }
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`stokes_transient_velocity`]: velocity at a time using this relaxation time.
@@ -83,6 +84,7 @@ pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> 
 /// # }
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.
@@ -135,6 +137,7 @@ pub fn stokes_transient_velocity<T: Float>(
 /// # }
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.

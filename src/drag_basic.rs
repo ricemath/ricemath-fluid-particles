@@ -25,10 +25,13 @@ use crate::error::{Error, check_reynolds, value};
 use crate::float::Float;
 
 /// The upper end of the stated range of [`stokes_drag_coefficient`].
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const STOKES_RE_MAX: f64 = 1.0;
 /// The upper end of the stated range of [`oseen_drag_coefficient`].
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const OSEEN_RE_MAX: f64 = 5.0;
 /// The upper end of the stated range of [`schiller_naumann_drag_coefficient`].
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const SCHILLER_NAUMANN_RE_MAX: f64 = 1000.0;
 
 /// The drag coefficient of a sphere in creeping flow (Stokes' law): `Cd = 24 / Re`.
@@ -54,6 +57,7 @@ pub const SCHILLER_NAUMANN_RE_MAX: f64 = 1000.0;
 /// assert!(stokes_drag_coefficient(2.0_f64).is_err());
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`oseen_drag_coefficient`]: adds an inertia correction, up to `re = 5`.
@@ -88,6 +92,7 @@ pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// assert_eq!(oseen_drag_coefficient(4.0_f64), Ok(10.5));
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`stokes_drag_coefficient`]: no inertia term, never larger than this value.
@@ -123,6 +128,7 @@ pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// assert!((cd - 1.091_731_1).abs() < 1e-6);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`stokes_drag_coefficient`]: creeping-flow limit, up to `re = 1`.
