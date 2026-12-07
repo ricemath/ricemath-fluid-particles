@@ -12,8 +12,8 @@ signatures: |
 summary: "Wen-Yu limiting voidages and fluidized bed pressure drop and expansion height"
 fixture: ../data/bed_voidage.tsv wen_yu_voidage_inertial
 formula: "e_inertial=(1.75*0.0408/p)^(1/3); viscous root 150(1-e)*0.0408=2*33.7*p^2*e^3; pressure drop=h(1-e)(rho_particle-rho_fluid)g; expanded height=h0(1-e0)/(1-e)"
-range_note: "sphericity in (0,1]; voidages in (0,1); heights and g positive; rho_particle must exceed rho_fluid"
-admissibility_note: "Inertial voidage is an algebraic estimate: physically 0<e<1 requires p>0.0714. Finite e>=1 for smaller p is not clamped or rejected; callers must check the returned value before using it as bed voidage. Typed rounding near p=0.0714 can give e=1. Viscous voidage uses fixed 128-step typed bisection with no separate admissibility or convergence check; extreme small p can round e to 1. A change to rejection policy is deferred to a separate implementation row."
+range_note: "sphericity in (0,1] (inertial: p>0.0714 only); voidages in (0,1); heights and g positive; rho_particle must exceed rho_fluid"
+admissibility_note: "Inertial voidage is physical only for 0<e<1, that is p>0.0714. A result e>=1 (judged in the caller type, so typed rounding at the boundary counts) is rejected with OutOfRange named sphericity; it is never clamped. The algebraic formula alone is defined for every p>0, but the function does not return it outside the physical interval. Viscous voidage uses fixed 128-step typed bisection with no separate admissibility or convergence check; extreme small p can round e to 1."
 precision_note: "Both types evaluate in caller type T, converting coefficients and exponents from f64 first; constant-only expressions are evaluated in f64 before conversion. No final-only f32 rounding policy is implemented."
 citations:
   - source: "Wen and Yu (1966), minimum fluidization correlation"

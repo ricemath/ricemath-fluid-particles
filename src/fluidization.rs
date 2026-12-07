@@ -48,16 +48,17 @@ use crate::float::Float;
 
 /// Wen-Yu inertial-limit minimum-fluidization voidage.
 ///
-/// Returns the algebraic estimate `e = (1.75 * 0.0408 / sphericity)^(1/3)`.
-/// Physical bed voidage requires `0 < e < 1`, hence mathematically `sphericity > 0.0714`.
-/// Finite results at or above 1 are not clamped or rejected; the caller must check
-/// admissibility before using this estimate as a physical voidage. Near the threshold,
-/// typed rounding can produce exactly 1. A policy change requires a separate implementation row.
+/// Returns `e = (1.75 * 0.0408 / sphericity)^(1/3)`, a physical bed voidage only when `0 < e < 1`,
+/// that is `sphericity > 0.0714` (mathematically). The algebraic formula is defined for every
+/// `sphericity > 0`, but a result `e >= 1` is not a bed voidage, so it is rejected with
+/// `OutOfRange` named `sphericity` and is never clamped. The test is on the result in the caller
+/// type `T`, so typed rounding at the boundary that gives exactly 1 is rejected too.
 ///
 /// # Usage
 /// `sphericity` is dimensionless, finite and in `(0, 1]`; the result is dimensionless.
 /// # Errors
-/// Returns `InvalidInput` named `sphericity`, or `NoValue` if the result is not finite.
+/// Returns `InvalidInput` named `sphericity`, `OutOfRange` named `sphericity` if the result is
+/// not below 1 (not a physical voidage), or `NoValue` if the result is not finite.
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::fluidization::wen_yu_voidage_inertial;
@@ -70,7 +71,15 @@ pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     // D45: empirical evaluation in f64, one rounding to T at the result.
     let e = libm::pow(1.75 * 0.0408 / sphericity.to_f64(), 1.0 / 3.0);
-    value(T::from_f64(e))
+    let e = value(T::from_f64(e))?;
+    if e < T::ONE {
+        Ok(e)
+    } else {
+        Err(Error::OutOfRange {
+            name: "sphericity",
+            reason: "the inertial fit gives a voidage of 1 or more below a sphericity of about 0.0714",
+        })
+    }
 }
 
 /// Wen-Yu viscous-limit minimum-fluidization voidage, solved by bisection.
