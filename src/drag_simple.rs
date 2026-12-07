@@ -45,12 +45,16 @@ use crate::error::{Error, check_reynolds, value};
 use crate::float::Float;
 
 /// The upper end of Cheng's stated Reynolds range, chosen by the crate (C4).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const CHENG_RE_MAX: f64 = 2e5;
 /// The upper end of Khan-Richardson's stated Reynolds range, chosen by the crate (C4).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const KHAN_RICHARDSON_RE_MAX: f64 = 1e5;
 /// The upper end of Swamee-Ojha's stated Reynolds range, chosen by the crate (C4).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const SWAMEE_OJHA_RE_MAX: f64 = 1.5e5;
 /// The upper end of Rouse's stated Reynolds range, chosen by the crate (C4).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const ROUSE_RE_MAX: f64 = 2e5;
 
 /// Cheng's sphere drag coefficient:
@@ -228,10 +232,13 @@ pub fn rouse_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 }
 
 /// The upper end of Engelund-Hansen's stated Reynolds range, chosen by the crate.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const ENGELUND_HANSEN_RE_MAX: f64 = 2e5;
 /// The upper end of Graf's stated Reynolds range, chosen by the crate.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const GRAF_RE_MAX: f64 = 2e5;
 /// The upper end of Mikhailov-Freire's stated Reynolds range, chosen by the crate.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
 
 /// Engelund-Hansen's sphere drag coefficient: `Cd = 24 / re + 1.5`.

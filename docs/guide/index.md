@@ -29,3 +29,7 @@ These task groups follow [the README](../../README.md#what-you-can-compute).
 | Do I need particle Reynolds number, packed-bed Re′, or Archimedes number Ar? | `particle_reynolds_number`, `packed_bed_reynolds_number`, `archimedes_number` | [All function inputs](../../README.md#function-index), [Re′](packed-bed-pressure-drop.md), [Ar](minimum-fluidization-reynolds-number.md) |
 
 Use one consistent unit system per call. Dimensionless inputs have no units; the guide tables show SI for physical inputs. The crate returns magnitudes for terminal speed and rejects inputs outside a correlation's stated range. See [error handling](../../README.md#errors-and-input-rules) and [validation results](../validation-report.json) before choosing a method.
+
+See the [arithmetic precision and admissibility policy](../precision-policy.md) for
+per-type evaluation, the open D45 discrepancies, and Wen-Yu voidage limits.
+Later module APIs are inventoried in the [release scope](../../PLAN.md#later-implemented-rust-api).

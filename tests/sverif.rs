@@ -176,12 +176,18 @@ fn documented_inertial_voidage_admissibility() {
         assert!(e > T::ONE && e.is_finite());
         assert!(matches!(
             fluidization::bed_height_at_voidage(T::ONE, T::HALF, e),
-            Err(Error::InvalidInput { name: "voidage", .. })
+            Err(Error::InvalidInput {
+                name: "voidage",
+                ..
+            })
         ));
         for p in [T::ZERO, -T::ONE, T::TWO, T::NAN] {
             assert!(matches!(
                 fluidization::wen_yu_voidage_inertial(p),
-                Err(Error::InvalidInput { name: "sphericity", .. })
+                Err(Error::InvalidInput {
+                    name: "sphericity",
+                    ..
+                })
             ));
         }
         assert!(fluidization::wen_yu_voidage_inertial(T::ONE).unwrap() < T::ONE);
@@ -208,7 +214,13 @@ fn documented_later_scope_matches_implemented_specs() {
         include_str!("../spec/bed_voidage.yaml"),
     ] {
         assert!(spec.contains("status: implemented"));
-        let functions = spec.split_once("functions: [").unwrap().1.split_once(']').unwrap().0;
+        let functions = spec
+            .split_once("functions: [")
+            .unwrap()
+            .1
+            .split_once(']')
+            .unwrap()
+            .0;
         for name in functions.split(',').map(str::trim) {
             assert!(plan.contains(name), "release scope missing {name}");
         }

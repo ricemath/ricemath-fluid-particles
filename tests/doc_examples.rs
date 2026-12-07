@@ -307,10 +307,24 @@ fn public_numerical_functions_have_precision_and_compiled_examples() {
                 docs.push('\n');
             } else if line.starts_with("pub fn ") {
                 count += 1;
-                for section in ["# Usage", "# Errors", "# Precision", "# Examples", "# See also"] {
-                    assert!(docs.contains(section), "{}: {line}: missing {section}", path.display());
+                for section in [
+                    "# Usage",
+                    "# Errors",
+                    "# Precision",
+                    "# Examples",
+                    "# See also",
+                ] {
+                    assert!(
+                        docs.contains(section),
+                        "{}: {line}: missing {section}",
+                        path.display()
+                    );
                 }
-                assert!(docs.contains("```\n"), "{}: {line}: missing doctest", path.display());
+                assert!(
+                    docs.contains("```\n"),
+                    "{}: {line}: missing doctest",
+                    path.display()
+                );
                 docs.clear();
             } else if !line.starts_with("#[") {
                 docs.clear();

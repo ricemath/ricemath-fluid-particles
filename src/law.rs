@@ -99,6 +99,8 @@ impl<T: Float> DragLaw<T> {
     ///
     /// [`drag_coefficient`] evaluates the law; [`settling_velocity`] uses this bound automatically;
     /// [`crate::terminal_reynolds_number`] accepts it for a custom solve.
+    /// # Precision
+    /// Converts the selected dimensionless `f64` bound to `T`; no formula is evaluated.
     #[must_use]
     pub fn re_max(self) -> T {
         T::from_f64(match self {

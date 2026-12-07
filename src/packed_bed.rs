@@ -33,15 +33,20 @@ use crate::float::Float;
 use crate::numbers::packed_bed_reynolds_number;
 
 /// The lower end of the stated voidage range of [`kta_pressure_gradient`].
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const KTA_VOIDAGE_MIN: f64 = 0.36;
 /// The upper end of the stated voidage range of [`kta_pressure_gradient`].
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const KTA_VOIDAGE_MAX: f64 = 0.42;
 /// The lower end of the stated packed-bed Reynolds number range of [`kta_pressure_gradient`].
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const KTA_RE_MIN: f64 = 1.0;
 /// The upper end of the stated packed-bed Reynolds number range of [`kta_pressure_gradient`].
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const KTA_RE_MAX: f64 = 1e5;
 /// The upper end of the stated packed-bed Reynolds number range of
 /// [`kozeny_carman_pressure_gradient`].
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const KOZENY_CARMAN_RE_MAX: f64 = 10.0;
 
 /// Checks `diameter`, `voidage`, `flow` (`flow_name`), `rho_fluid` and `mu`, in that order.
