@@ -648,21 +648,47 @@ fn replay_added_exports() {
 fn independent_all_exports() {
     fn run<T: Replay>(precision: &str) {
         let mut seen = BTreeSet::new();
-        for line in include_str!("../../tests/sverif/generated/fresh_points.tsv").lines().skip(2) {
+        for line in include_str!("../../tests/sverif/generated/fresh_points.tsv")
+            .lines()
+            .skip(2)
+        {
             let cells: Vec<_> = line.split('\t').collect();
-            if cells[0] != precision { continue; }
-            let row = Row { function: cells[1], variant: "stokes", error: "-",
-                args: cells[2..8].iter().filter(|v| **v != "-").map(|v| v.parse().unwrap()).collect() };
+            if cells[0] != precision {
+                continue;
+            }
+            let row = Row {
+                function: cells[1],
+                variant: "stokes",
+                error: "-",
+                args: cells[2..8]
+                    .iter()
+                    .filter(|v| **v != "-")
+                    .map(|v| v.parse().unwrap())
+                    .collect(),
+            };
             let mut out = T::NAN;
             let mut actual = dirty_detail();
-            assert_eq!(T::independent(&row, &raw mut out, &raw mut actual), 0, "{line}");
+            assert_eq!(
+                T::independent(&row, &raw mut out, &raw mut actual),
+                0,
+                "{line}"
+            );
             assert_eq!(actual, detail(0));
             let oracle: f64 = cells[8].parse().unwrap();
-            let bound = cells[9].parse::<f64>().unwrap() * cells[10].parse::<f64>().unwrap() * T::EPSILON.to_f64();
-            assert!((out.to_f64() - oracle).abs() <= bound, "{line}: {}", out.to_f64());
+            let bound = cells[9].parse::<f64>().unwrap()
+                * cells[10].parse::<f64>().unwrap()
+                * T::EPSILON.to_f64();
+            assert!(
+                (out.to_f64() - oracle).abs() <= bound,
+                "{line}: {}",
+                out.to_f64()
+            );
             if cells[11] != "-" {
                 let external: f64 = cells[11].parse().unwrap();
-                assert!((out.to_f64() - external).abs() <= bound + (external - oracle).abs(), "{line}");
+                assert!(
+                    (out.to_f64() - external).abs() <= bound + (external - oracle).abs(),
+                    "{line}"
+                );
             }
             seen.insert(row.function);
         }

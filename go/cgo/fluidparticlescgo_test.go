@@ -286,35 +286,49 @@ func TestLiveNoConvergence(t *testing.T) {
 // Given present cgo functions, when fresh O/X rows run, then independent bounds hold.
 func TestIndependentFreshPoints(t *testing.T) {
 	data, err := os.ReadFile("../../tests/sverif/generated/fresh_points.tsv")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	seen := make(map[string]bool)
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[2:] {
 		cells := strings.Split(line, "\t")
 		fs, ok := functions()[cells[1]]
-		if !ok { continue } // SKIPPED: absent declarations; pending-row evidence unavailable locally.
+		if !ok {
+			continue
+		} // SKIPPED: absent declarations; pending-row evidence unavailable locally.
 		args := make([]float64, 0, 6)
-		for _, v := range cells[2:8] { if v != "-" { args = append(args, number(v)) } }
+		for _, v := range cells[2:8] {
+			if v != "-" {
+				args = append(args, number(v))
+			}
+		}
 		var value float64
 		var callErr error
 		epsilon := 0x1p-52
 		if cells[0] == "f32" {
 			a := make([]float32, len(args))
-			for i, v := range args { a[i] = float32(v) }
+			for i, v := range args {
+				a[i] = float32(v)
+			}
 			v, e := evaluate[float32](fs[3], cells[1], "stokes", a)
 			value, callErr, epsilon = float64(v), e, 0x1p-23
 		} else {
 			value, callErr = evaluate[float64](fs[1], cells[1], "stokes", args)
 		}
 		oracle := number(cells[8])
-		bound := number(cells[9])*number(cells[10])*epsilon
+		bound := number(cells[9]) * number(cells[10]) * epsilon
 		if callErr != nil || !(math.Abs(value-oracle) <= bound) {
 			t.Fatalf("%s: %g %v, oracle %g bound %g", line, value, callErr, oracle, bound)
 		}
 		if cells[11] != "-" {
 			x := number(cells[11])
-			if !(math.Abs(value-x) <= bound+math.Abs(x-oracle)) { t.Fatalf("route X: %s", line) }
+			if !(math.Abs(value-x) <= bound+math.Abs(x-oracle)) {
+				t.Fatalf("route X: %s", line)
+			}
 		}
 		seen[cells[0]+cells[1]] = true
 	}
-	if len(seen) != 2*len(functions()) { t.Fatalf("covered %d typed functions", len(seen)) }
+	if len(seen) != 2*len(functions()) {
+		t.Fatalf("covered %d typed functions", len(seen))
+	}
 }

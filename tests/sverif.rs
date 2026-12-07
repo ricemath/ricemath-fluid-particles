@@ -157,7 +157,14 @@ fn parameters(name: &str) -> &[&str] {
         "rouse_drag_coefficient" => &["re"],
         "hadamard_rybczynski_factor" => &["viscosity_ratio"],
         "hadamard_rybczynski_drag_coefficient" => &["re", "viscosity_ratio"],
-        "hadamard_rybczynski_terminal_velocity" => &["diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g"],
+        "hadamard_rybczynski_terminal_velocity" => &[
+            "diameter",
+            "rho_particle",
+            "rho_fluid",
+            "mu",
+            "mu_particle",
+            "g",
+        ],
         "ergun_minimum_fluidization_reynolds" => &["ar", "voidage", "sphericity"],
         "wen_yu_minimum_fluidization_reynolds" => &["ar"],
         "chitester_minimum_fluidization_reynolds" => &["ar"],
@@ -178,7 +185,9 @@ fn parameters(name: &str) -> &[&str] {
         "archimedes_number" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
         "ergun_pressure_gradient" => &["diameter", "voidage", "velocity", "rho_fluid", "mu"],
         "kta_pressure_gradient" => &["diameter", "voidage", "velocity", "rho_fluid", "mu"],
-        "kozeny_carman_pressure_gradient" => &["diameter", "voidage", "velocity", "rho_fluid", "mu"],
+        "kozeny_carman_pressure_gradient" => {
+            &["diameter", "voidage", "velocity", "rho_fluid", "mu"]
+        }
         "ergun_superficial_velocity" => &["diameter", "voidage", "gradient", "rho_fluid", "mu"],
         "dimensionless_diameter" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
         "dimensionless_velocity" => &["velocity", "rho_particle", "rho_fluid", "mu", "g"],
@@ -204,26 +213,52 @@ fn parameters(name: &str) -> &[&str] {
 fn every_argument_nonfinite_payload() {
     fn run<T: Float>(precision: &str) {
         let mut seen = std::collections::BTreeSet::new();
-        for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(2) {
+        for line in include_str!("sverif/generated/fresh_points.tsv")
+            .lines()
+            .skip(2)
+        {
             let cells: Vec<_> = line.split('\t').collect();
-            if cells[0] != precision || !seen.insert(cells[1]) { continue; }
-            let mut args: Vec<T> = cells[2..8].iter().filter(|v| **v != "-")
-                .map(|v| T::from_f64(v.parse().unwrap())).collect();
+            if cells[0] != precision || !seen.insert(cells[1]) {
+                continue;
+            }
+            let mut args: Vec<T> = cells[2..8]
+                .iter()
+                .filter(|v| **v != "-")
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect();
             assert_eq!(args.len(), parameters(cells[1]).len());
             for (index, &name) in parameters(cells[1]).iter().enumerate() {
                 let saved = args[index];
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                     args[index] = T::from_f64(bad);
-                    assert_eq!(call(cells[1], &args), Err(Error::InvalidInput {
-                        name, reason: "must be finite",
-                    }), "{precision} {} {name}", cells[1]);
+                    assert_eq!(
+                        call(cells[1], &args),
+                        Err(Error::InvalidInput {
+                            name,
+                            reason: match (cells[1], name) {
+                                (
+                                    "holzer_sommerfeld_drag_coefficient"
+                                    | "tran_cong_drag_coefficient"
+                                    | "haider_levenspiel_shape_drag_coefficient"
+                                    | "ganser_drag_coefficient",
+                                    "sphericity" | "crosswise_sphericity" | "circularity",
+                                ) => "must be finite, greater than 0 and at most 1",
+                                ("tran_cong_drag_coefficient", "diameter_ratio") =>
+                                    "must be finite and greater than 0",
+                                _ => "must be finite",
+                            },
+                        }),
+                        "{precision} {} {name}",
+                        cells[1]
+                    );
                 }
                 args[index] = saved;
             }
         }
         assert_eq!(seen.len(), 62);
     }
-    run::<f64>("f64"); run::<f32>("f32");
+    run::<f64>("f64");
+    run::<f32>("f32");
 }
 
 // Given a typed range endpoint, when its adjacent representable values are used,
@@ -233,13 +268,26 @@ fn drag_endpoint_neighbors() {
     macro_rules! run {
         ($ty:ty) => {{
             let cases = [
-                ("stokes", 1.0), ("oseen", 5.0), ("schiller_naumann", 1000.0),
-                ("clift_gauvin", 3e5), ("haider_levenspiel", 2.6e5), ("morrison", 1e6),
-                ("cheng", 2e5), ("khan_richardson", 1e5), ("swamee_ojha", 1.5e5),
-                ("rouse", 2e5), ("almedeij", 1e6), ("ceylan", 1e6),
-                ("engelund_hansen", 2e5), ("graf", 2e5), ("mikhailov_freire", 118300.0),
-                ("haider_levenspiel_shape", 2.6e5), ("ganser", 1e5),
-                ("holzer_sommerfeld", 3e5), ("tran_cong", 1500.0), ("hadamard_rybczynski", 1.0),
+                ("stokes", 1.0),
+                ("oseen", 5.0),
+                ("schiller_naumann", 1000.0),
+                ("clift_gauvin", 3e5),
+                ("haider_levenspiel", 2.6e5),
+                ("morrison", 1e6),
+                ("cheng", 2e5),
+                ("khan_richardson", 1e5),
+                ("swamee_ojha", 1.5e5),
+                ("rouse", 2e5),
+                ("almedeij", 1e6),
+                ("ceylan", 1e6),
+                ("engelund_hansen", 2e5),
+                ("graf", 2e5),
+                ("mikhailov_freire", 118300.0),
+                ("haider_levenspiel_shape", 2.6e5),
+                ("ganser", 1e5),
+                ("holzer_sommerfeld", 3e5),
+                ("tran_cong", 1500.0),
+                ("hadamard_rybczynski", 1.0),
             ];
             for (tag, maximum) in cases {
                 let name = format!("{tag}_drag_coefficient");
@@ -250,12 +298,19 @@ fn drag_endpoint_neighbors() {
                     assert!(call(&name, &a).unwrap().is_finite(), "{name}");
                 }
                 a[0] = <$ty>::from_bits(top.to_bits() + 1);
-                assert_eq!(call(&name, &a), Err(Error::OutOfRange { name: "re",
-                    reason: "above the upper end of the stated range of the correlation" }), "{name}");
+                assert_eq!(
+                    call(&name, &a),
+                    Err(Error::OutOfRange {
+                        name: "re",
+                        reason: "above the upper end of the stated range of the correlation"
+                    }),
+                    "{name}"
+                );
             }
         }};
     }
-    run!(f64); run!(f32);
+    run!(f64);
+    run!(f32);
 }
 
 // Given each Richardson-Zaki switch, when either typed neighbor is evaluated,
@@ -266,18 +321,33 @@ fn regime_neighbors() {
         ($ty:ty) => {{
             for switch in [0.2, 1.0, 200.0, 500.0] {
                 let at = <$ty>::from_f64(switch);
-                for re in [<$ty>::from_bits(at.to_bits()-1), at, <$ty>::from_bits(at.to_bits()+1)] {
+                for re in [
+                    <$ty>::from_bits(at.to_bits() - 1),
+                    at,
+                    <$ty>::from_bits(at.to_bits() + 1),
+                ] {
                     let r = f64::from(re);
                     // Branch thresholds are rounded to the public input type by contract.
-                    let expected = if re < <$ty>::from_f64(0.2) { 4.65 }
-                        else if re < 1.0 { 4.35 * libm::pow(r, -0.03) }
-                        else if re < 200.0 { 4.45 * libm::pow(r, -0.1) }
-                        else if re < 500.0 { 4.45 * libm::pow(r, -0.1) } else { 2.39 };
+                    let expected = if re < <$ty>::from_f64(0.2) {
+                        4.65
+                    } else if re < 1.0 {
+                        4.35 * libm::pow(r, -0.03)
+                    } else if re < 200.0 {
+                        4.45 * libm::pow(r, -0.1)
+                    } else if re < 500.0 {
+                        4.45 * libm::pow(r, -0.1)
+                    } else {
+                        2.39
+                    };
                     let got = hindered::richardson_zaki_exponent(re, 0.0).unwrap();
-                    assert!((f64::from(got)-expected).abs() <= 16.0*f64::from(<$ty>::EPSILON)*expected);
+                    assert!(
+                        (f64::from(got) - expected).abs()
+                            <= 16.0 * f64::from(<$ty>::EPSILON) * expected
+                    );
                 }
             }
         }};
     }
-    run!(f64); run!(f32);
+    run!(f64);
+    run!(f32);
 }
