@@ -8,3 +8,4 @@ Tests: Rust manifest tests in python/pyo3/tests (project rule: no pytest-bdd), a
 python test in python/tests that compares the classes with _errors.py when the module is built.
 
 - started; read _errors.py, src/error.rs, capi status encoding.
+- 2026-12-07T19:51:35Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-d9f2878ecaa04860aaa65f44d7310acf.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/tests/conftest.py, python/tests/test_pyo3_errors.py, python/tests/test_pyo3_package.py.
