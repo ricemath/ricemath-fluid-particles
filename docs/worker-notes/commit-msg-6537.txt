@@ -1,0 +1,8 @@
+FPART-OWNER-FIX-CRATES-IO-PACKAGE-AND-RELEASE-WORKFLOW: package leaves out repository tests
+
+Per the owner answer of 2026-12-07: the include list keeps the step 1 paths only and leaves out
+tests/sverif.rs, tests/doc_examples.rs, tests/fn_docs.rs, tests/lint_standard.rs and
+examples/validation_report.rs, which read repository files. The gate step tuple EXTRA is empty.
+The checklist names each left-out file and its reason.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
