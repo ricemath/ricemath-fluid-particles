@@ -400,3 +400,16 @@ fn regime_neighbors() {
     run!(f64);
     run!(f32);
 }
+
+// Given D45's published-coefficient policy, when f32 drag is evaluated,
+// then the f64 empirical formula is rounded only at the public result.
+#[test]
+#[ignore = "F2: D2.20 caller-type empirical evaluation remains open"]
+fn empirical_f32_rounds_once() {
+    for re in [0.1371_f32, 0.731, 10.0, 100.0, 999.0] {
+        let r = f64::from(re);
+        let expected = f32::from_f64(24.0 / r * (1.0 + 0.15 * libm::pow(r, 0.687)));
+        let actual = drag_basic::schiller_naumann_drag_coefficient(re).unwrap();
+        assert_eq!(actual.to_bits(), expected.to_bits(), "Re={re}");
+    }
+}

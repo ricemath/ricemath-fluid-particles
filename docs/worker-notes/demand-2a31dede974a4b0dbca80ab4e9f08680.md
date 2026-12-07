@@ -3,3 +3,4 @@ Read the plan, provenance, criteria, report, and follow-ups before judging evide
 Run focused verification and independent oracle checks, then update the report and follow-ups.
 Keep implementation and protected fixtures unchanged; finish with the configured gate.
 Initial audit: viscosity test is enabled; documentation states D45 implementation remains deferred. Default isolated Python lacks mpmath; testing fallback and running focused checks next.
+Focused SVERIF: 10 passed, zero ignored, 0.07 s. Added a pending D45 regression to retain executable evidence for F2; fallback numerical packages exist but fluids is absent. Gate is progressing through lint/build checks.
