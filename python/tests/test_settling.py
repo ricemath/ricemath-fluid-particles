@@ -5,8 +5,8 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmfluidparticles as fp
+import pytest
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])

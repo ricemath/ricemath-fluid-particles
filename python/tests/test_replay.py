@@ -6,8 +6,8 @@ from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
-import pytest
 import pyrmfluidparticles as fp
+import pytest
 from pyrmfluidparticles._native import ERROR_DETAIL
 
 
