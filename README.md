@@ -138,9 +138,10 @@ The wrapper is not published; see [docs/wasm.md](docs/wasm.md) for build instruc
 
 ## Python
 
-The package `ricemath_fluid_particles` in `python/` binds the C library with ctypes
+The package `pyrmfluidparticles` in `python/` binds the C library with ctypes
 (standard library only), with every function in f64 and f32, replayed bit for bit
-against the fixtures. It is not published; see [docs/python.md](docs/python.md).
+against the fixtures; see [docs/python.md](docs/python.md).
+The PyPI package name is `pyrmfluidparticles` (platform wheels with the C library inside).
 The Perl binding in `perl/` uses FFI::Platypus over the C library; it is not on CPAN. See [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions in `ricemath.fluidparticles`; see [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)

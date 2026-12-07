@@ -3,12 +3,31 @@
 ## Status
 
 Parts 1 to 4 are done: the ctypes package and stubs, all functions and callbacks,
-fixture replay, thread tests, and this checked example. The package is not
-published. No wheel is provided.
+fixture replay, thread tests, and this checked example. The package is built as
+platform wheels named `pyrmfluidparticles`, with the C library inside.
+
+## Install
+
+```sh
+pip install pyrmfluidparticles
+```
+
+```python
+import pyrmfluidparticles
+```
+
+The wheel holds the C library in `pyrmfluidparticles/_lib/`. The loader tries
+`RICEMATH_FLUID_PARTICLES_LIB` first (used alone when set), then `_lib/` next to
+`_native.py`, then `target/release/` of a checkout. To build a wheel from the
+checkout (Rust and Cargo required):
+
+```sh
+python3 -m pip wheel --no-deps -w target/wheels python
+```
 
 ## Why ctypes
 
-`python/ricemath_fluid_particles` is pure Python over the C library in `capi/`.
+`python/pyrmfluidparticles` is pure Python over the C library in `capi/`.
 It uses the Python standard library only. Users need a compatible shared library,
 but no compiler to use a library that is already built. Building that library
 from source requires Rust and Cargo. The binding contains no replacement formulas.
@@ -34,7 +53,7 @@ PYTHONPATH=python RICEMATH_FLUID_PARTICLES_LIB=/path/to/libricemath_fluid_partic
 
 ## API
 
-Import with `import ricemath_fluid_particles as fp`. Functions return a Python
+Import with `import pyrmfluidparticles as fp`. Functions return a Python
 `float` or raise an exception. Names without a suffix calculate in f64; `_f32`
 rounds inputs to f32, calculates in f32, and widens the result to a Python float.
 Use consistent units per call. See [the C API](c-api.md) and `spec/` for input

@@ -3,7 +3,7 @@
 import math
 import sys
 
-import ricemath_fluid_particles as fp
+import pyrmfluidparticles as fp
 
 
 def schiller_naumann(re: float) -> float:

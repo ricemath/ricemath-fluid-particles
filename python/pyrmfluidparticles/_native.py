@@ -63,18 +63,38 @@ PROTOTYPES = {
 
 
 def load() -> ct.CDLL:
-    """Load the override or repository release library and declare every C signature."""
+    """Load the override, wheel or repository release library and declare every C signature.
+
+    The order is: ``RICEMATH_FLUID_PARTICLES_LIB`` when set (used alone), else the
+    ``_lib/`` copy inside an installed wheel, else ``target/release/`` of this checkout.
+    """
     filename = {
         "darwin": "libricemath_fluid_particles_capi.dylib",
         "win32": "ricemath_fluid_particles_capi.dll",
     }.get(sys.platform, "libricemath_fluid_particles_capi.so")
-    fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    fallback = here.parents[1] / "target" / "release" / filename
     override = os.environ.get("RICEMATH_FLUID_PARTICLES_LIB")
-    try:
-        library = ct.CDLL(override or str(fallback))
-    except OSError as error:
-        message = f"RICEMATH_FLUID_PARTICLES_LIB={override!r}; fallback={fallback}: {error}"
-        raise LibraryNotFoundError(message) from error
+    if override:
+        candidates = [override]
+    else:
+        candidates = [str(path) for path in (bundled, fallback) if path.is_file()]
+        candidates = candidates or [str(fallback)]
+    library = None
+    errors = []
+    for candidate in candidates:
+        try:
+            library = ct.CDLL(candidate)
+            break
+        except OSError as error:
+            errors.append(f"{candidate}: {error}")
+    if library is None:
+        message = (
+            f"RICEMATH_FLUID_PARTICLES_LIB={override!r}; wheel={bundled}; "
+            f"fallback={fallback}: {'; '.join(errors)}"
+        )
+        raise LibraryNotFoundError(message)
     for name, parameters in PROTOTYPES.items():
         for suffix, scalar, callback in (
             ("", ct.c_double, rm_fluidparticles_drag_fn),

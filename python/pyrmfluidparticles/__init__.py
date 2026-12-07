@@ -24,6 +24,7 @@ __all__ = [
     "drag_law",
     "drag_law_f32",
 ]
-for functions in (FUNCTIONS, SETTLING_FUNCTIONS, LAW_FUNCTIONS):
-    __all__ += list(functions)
-    globals().update(functions)
+_TABLE_FUNCTIONS = {**FUNCTIONS, **SETTLING_FUNCTIONS, **LAW_FUNCTIONS}
+globals().update(_TABLE_FUNCTIONS)
+# The table names exist only at import time; __init__.pyi is the static surface.
+globals()["__all__"] = [*__all__, *_TABLE_FUNCTIONS]
