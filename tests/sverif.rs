@@ -173,7 +173,6 @@ fn units_and_solids_inventory() {
     ));
 }
 
-<<<<<<< HEAD
 #[test]
 fn documented_inertial_voidage_admissibility() {
     // Given small valid sphericity, when the algebraic fit is called, then no physical clamp is applied.
@@ -222,7 +221,8 @@ fn documented_later_scope_matches_implemented_specs() {
             assert!(plan.contains(name), "release scope missing {name}");
         }
     }
-=======
+}
+
 // SKIPPED: pinned catalog/paper sources and pending-row evidence are unavailable locally.
 // Missing binding declarations are not classified as defects without that evidence.
 fn parameters() -> std::collections::BTreeMap<String, Vec<String>> {
@@ -399,5 +399,4 @@ fn regime_neighbors() {
     }
     run!(f64);
     run!(f32);
->>>>>>> origin/dev-001
 }
