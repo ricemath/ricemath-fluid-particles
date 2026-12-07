@@ -109,7 +109,8 @@ try {
     if (!m.functionNames.includes(name)) continue;
     let args = c.slice(2, 8).filter(v => v !== '-').map(Number);
     if (lawFirst.has(name)) args = [LAW.STOKES, NaN, ...args];
-    const value = m[type].call(name, args);
+    if (name === 'terminal_velocity') args.push(1000);
+    let value; try { value = m[type].call(name, args); } catch (e) { throw new Error(`${name} ${args.length}: ${e.message}`); }
     const bound = Number(c[9]) * Number(c[10]) * eps[type];
     assert.ok(Math.abs(value - Number(c[8])) <= bound, `independent ${type} ${name}: ${value} vs ${c[8]} bound ${bound}`);
     independent[type].add(name);
