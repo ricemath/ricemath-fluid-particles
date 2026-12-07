@@ -17,7 +17,10 @@ export declare class FluidParticlesError extends Error {
   reason: string;
   constructor(status: number, code: string, field?: string, reason?: string);
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<FluidParticles>;
+/** File name of the module that the npm package holds next to fluid-particles.js. */
+export declare const WASM_FILE: 'fluid-particles.wasm';
+/** With no argument, loads the packaged fluid-particles.wasm (Node: file read; browser: fetch). */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<FluidParticles>;
 
 export interface Functions {
   almedeijDragCoefficient(re: number): number;
