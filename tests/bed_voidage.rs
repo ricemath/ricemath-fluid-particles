@@ -66,3 +66,19 @@ fn replay_rows_and_properties() {
         })
     ));
 }
+
+#[test]
+fn inertial_voidage_rejection_boundary() {
+    fn check<T: Float>() {
+        let want = Err(Error::OutOfRange {
+            name: "sphericity",
+            reason: "the inertial fit gives a voidage of 1 or more below a sphericity of about 0.0714",
+        });
+        assert_eq!(wen_yu_voidage_inertial(T::from_f64(0.01)), want);
+        assert_eq!(wen_yu_voidage_inertial(T::from_f64(0.0714)), want);
+        let e = wen_yu_voidage_inertial(T::from_f64(0.0715)).unwrap();
+        assert!(e < T::ONE && e > T::from_f64(0.99));
+    }
+    check::<f32>();
+    check::<f64>();
+}
