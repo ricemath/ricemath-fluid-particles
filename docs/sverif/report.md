@@ -50,3 +50,5 @@ R2-5 callback errors: ctypes test_live_callback_no_convergence and cgo TestLiveN
 R2-5 continuation (not done in this row): full public error and success-clearing matrices for capi/tests/replay.rs, go/cgo/fluidparticlescgo_test.go, go/terminal_test.go and python/tests/test_replay.py, per-argument finite-extreme cases, and a genuine iteration-exhaustion case for the inverse APIs in each binding. No SVERIF regression is enabled by this row.
 
 SVERIF: B 2026-12-06 7733290ac1f513aab3afd69cfc480310d46dfcdc
+
+F3/D7.7: matlab/tests/test_pkg.m now picks its temporary folder outside the checkout when TMPDIR is checkout-local (build_pkg rejects in-checkout folders). tools/gate.sh runs the XLL wine harness with a run-local TMPDIR under target/xll/tmp. Gate result: GATE GREEN.
