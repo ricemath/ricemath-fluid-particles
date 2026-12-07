@@ -10,7 +10,7 @@ signatures: |
   pub fn hadamard_rybczynski_terminal_velocity<T: Float>(diameter: T, rho_particle: T, rho_fluid: T, mu: T, mu_particle: T, g: T) -> Result<T, Error>
 summary: "Hadamard-Rybczynski creeping-flow drag and terminal velocity of a fluid sphere"
 fixture: ../data/fluid_sphere.tsv hadamard_rybczynski_drag_coefficient
-formula: "kappa = mu_particle/mu; f = (2 + 3 kappa)/(3 (1+kappa)) = 1 - 1/(3 (1+kappa)); Cd = f 24/Re; v = g d^2 |rho_particle-rho_fluid|/(18 mu f)"
+formula: "kappa = mu_particle/mu; f = (2 + 3 kappa)/(3 (1+kappa)) = 1 - 1/(3 (1+kappa)), evaluated as (2/3 + kappa)/(1+kappa) so it stays finite up to the largest finite kappa; Cd = f 24/Re; v = g d^2 |rho_particle-rho_fluid|/(18 mu f)"
 range_note: "kappa finite and >= 0; re finite and in (0, 1]; terminal physical inputs positive except mu_particle >= 0; terminal result Re <= 1; invalid domain inputs are InvalidInput, range violations OutOfRange, unrepresentable results NoValue"
 citations:
   - source: "Hadamard, J. (1911), Mouvement permanent lent d'une sphère liquide et visqueuse dans un liquide visqueux"

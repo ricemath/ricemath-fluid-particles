@@ -74,10 +74,8 @@ use crate::terminal::stokes_terminal_velocity;
 /// [`hadamard_rybczynski_drag_coefficient`], [`hadamard_rybczynski_terminal_velocity`].
 pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Error> {
     check_non_negative("viscosity_ratio", viscosity_ratio)?;
-    value(
-        (T::TWO + T::from_f64(3.0) * viscosity_ratio)
-            / (T::from_f64(3.0) * (T::ONE + viscosity_ratio)),
-    )
+    // f = (2/3 + kappa)/(1 + kappa); no product with kappa, so it stays finite up to MAX.
+    value((T::TWO / T::from_f64(3.0) + viscosity_ratio) / (T::ONE + viscosity_ratio))
 }
 
 /// Hadamard–Rybczynski drag coefficient: the viscosity factor times Stokes' sphere coefficient.
@@ -146,7 +144,13 @@ pub fn hadamard_rybczynski_terminal_velocity<T: Float>(
     check_positive("mu", mu)?;
     check_non_negative("mu_particle", mu_particle)?;
     check_positive("g", g)?;
-    let factor = hadamard_rybczynski_factor(mu_particle / mu)?;
+    let ratio = mu_particle / mu;
+    // A ratio above the largest finite number is the rigid-sphere limit, factor 1.
+    let factor = if ratio.is_finite() {
+        hadamard_rybczynski_factor(ratio)?
+    } else {
+        T::ONE
+    };
     let stokes_speed = stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)?;
     let speed = stokes_speed / factor;
     let re = rho_fluid * speed * diameter / mu;
