@@ -19,10 +19,12 @@ def pyo3_library() -> Path:
         "CARGO", shutil.which("cargo") or str(Path.home() / ".cargo" / "bin" / "cargo")
     )
     target = ROOT / "target" / "pyo3"
-    manifest = ROOT / "python" / "pyo3" / "Cargo.toml"
     subprocess.run(
-        [cargo, "build", "--offline", "--locked", "--manifest-path", str(manifest), "--target-dir", str(target)],
-        cwd=ROOT,
+        # argv[0] is only the program name (rustup dispatches on its basename); executable= runs it.
+        ["./cargo", "build", "--offline", "--locked"],
+        executable=cargo,
+        cwd=ROOT / "python" / "pyo3",
+        env=os.environ | {"CARGO_TARGET_DIR": str(target)},
         check=True,
         timeout=55,
     )

@@ -21,7 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyrmfluidparticles"
 FIELDS = ("status", "kind", "status_name", "position", "name", "reason")
-CALLABLES = (*pyrmfluidparticles._TABLE_FUNCTIONS, "drag_law", "drag_law_f32")
+CALLABLES = (*vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"], "drag_law", "drag_law_f32")
 # The error classes that a call can raise; the class is the compared outcome.
 OUTCOME_ERRORS = (
     pyrmfluidparticles.FluidParticlesError,
@@ -36,8 +36,7 @@ OUTCOME_ERRORS = (
 def shape(function: Callable[..., object]) -> list[tuple[str, object, str]]:
     """Return the name, kind and default text of each parameter."""
     return [
-        (p.name, p.kind, repr(p.default))
-        for p in inspect.signature(function).parameters.values()
+        (p.name, p.kind, repr(p.default)) for p in inspect.signature(function).parameters.values()
     ]
 
 
@@ -52,7 +51,7 @@ def outcome(function: Callable[..., float], *args: object) -> tuple[str, object]
         return (type(error).__name__, (fields, type(cause).__name__, cause_fields))
 
 
-def arguments(name: str, value: float, drag: Callable[[float], float]) -> list[object]:
+def arguments(name: str, value: float, drag: Callable[[float], float] | None) -> list[object]:
     """Return one argument list: law codes get `law`, callbacks get `drag`, floats `value`."""
     parameters = inspect.signature(getattr(pyrmfluidparticles, name)).parameters
     special: dict[str, object] = {"law": 2, "drag": drag}
@@ -68,7 +67,9 @@ def test_every_ctypes_name_exists_in_pyo3(native_pyo3: object) -> None:
     """Given both layers, when the public names are compared, then pyo3 has each ctypes name."""
     missing = [name for name in pyrmfluidparticles.__all__ if not hasattr(native_pyo3, name)]
     assert missing == []
-    assert list(native_pyo3._FUNCTION_NAMES) == list(pyrmfluidparticles._TABLE_FUNCTIONS)
+    assert list(vars(native_pyo3)["_FUNCTION_NAMES"]) == list(
+        vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"]
+    )
 
 
 def test_signatures_are_equal(native_pyo3: object) -> None:
@@ -82,18 +83,19 @@ def test_signatures_are_equal(native_pyo3: object) -> None:
 def test_same_results_and_error_classes(native_pyo3: object, value: float) -> None:
     """Given inputs that pass or make a C error status, then both layers give the same outcome."""
     errors = 0
-    for name in pyrmfluidparticles._TABLE_FUNCTIONS:
+    for name in vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"]:
         args = arguments(name, value, stokes)
         expected = outcome(getattr(pyrmfluidparticles, name), *args)
         found = outcome(getattr(native_pyo3, name), *args)
         if expected[0] == "value" and math.isnan(expected[1]):
-            assert found[0] == "value" and math.isnan(found[1]), name
+            assert found[0] == "value", name
+            assert math.isnan(found[1]), name
         else:
             assert found == expected, name
         errors += expected[0] != "value"
     if math.isnan(value):
         # NaN is outside the domain of every function, so each one raises.
-        assert errors == len(pyrmfluidparticles._TABLE_FUNCTIONS)
+        assert errors == len(vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"])
 
 
 def test_same_error_classes_for_bad_law_and_failing_callback(native_pyo3: object) -> None:
@@ -103,7 +105,7 @@ def test_same_error_classes_for_bad_law_and_failing_callback(native_pyo3: object
             name = "drag_coefficient" + suffix
             expected = outcome(getattr(pyrmfluidparticles, name), law, -2.0, 10.0)
             assert outcome(getattr(native_pyo3, name), law, -2.0, 10.0) == expected
-        for drag in (lambda re: 1 / 0, lambda re: math.inf, None):
+        for drag in (lambda _re: 1 / 0, lambda _re: math.inf, None):
             for name in ("terminal_reynolds_number", "terminal_velocity"):
                 args = arguments(name + suffix, 1.0, drag)
                 expected = outcome(getattr(pyrmfluidparticles, name + suffix), *args)
@@ -129,7 +131,7 @@ def test_slice_inputs_use_the_buffer_protocol() -> None:
     slice function, this test fails and the pyo3 form must take the buffer protocol.
     """
     allowed = {"float", "pyrmfluidparticles._laws.DragLaw | int", "collections.abc.Callable"}
-    for name in pyrmfluidparticles._TABLE_FUNCTIONS:
+    for name in vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"]:
         for p in inspect.signature(getattr(pyrmfluidparticles, name)).parameters.values():
             text = inspect.formatannotation(p.annotation)
             assert text in allowed or text.startswith("collections.abc.Callable"), (name, text)
@@ -150,7 +152,7 @@ def test_stubs_match_the_module(native_pyo3: object) -> None:
 def test_gil_is_released_around_pure_math(native_pyo3: object) -> None:
     """Given a long GIL-free call, then a second thread runs Python code before it returns."""
     progress = []
-    worker = threading.Thread(target=native_pyo3._detached_sleep, args=(0.3,))
+    worker = threading.Thread(target=vars(native_pyo3)["_detached_sleep"], args=(0.3,))
     started = time.monotonic()
     worker.start()
     while worker.is_alive():
@@ -159,10 +161,10 @@ def test_gil_is_released_around_pure_math(native_pyo3: object) -> None:
     assert time.monotonic() - started >= 0.3
     assert len(progress) > 100
     with pytest.raises(native_pyo3.InvalidInputError, match="seconds"):
-        native_pyo3._detached_sleep(-1.0)
+        vars(native_pyo3)["_detached_sleep"](-1.0)
 
 
-def run_import(folder: Path, hide: bool) -> list[str]:
+def run_import(folder: Path, *, hide: bool) -> list[str]:
     """Import the package copy in `folder` in a new interpreter and name the layer used."""
     code = (
         "import sys\n"
@@ -176,7 +178,8 @@ def run_import(folder: Path, hide: bool) -> list[str]:
     default = ROOT / "target" / "release" / "libricemath_fluid_particles_capi.so"
     env.setdefault("RICEMATH_FLUID_PARTICLES_LIB", str(default))
     done = subprocess.run(
-        [sys.executable, "-I", "-c", code],
+        [sys.executable, "-I", "-"],
+        input=code,
         cwd=folder,
         env=env,
         check=False,

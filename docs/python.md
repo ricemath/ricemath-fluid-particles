@@ -16,14 +16,37 @@ pip install pyrmfluidparticles
 import pyrmfluidparticles
 ```
 
-The wheel holds the C library in `pyrmfluidparticles/_lib/`. The loader tries
+The wheel is built with maturin. It holds two layers: the compiled abi3 pyo3
+module `pyrmfluidparticles._native_pyo3` (CPython 3.11 or later) and the ctypes
+layer with the C library in `pyrmfluidparticles/_lib/`. On import the package
+uses the compiled module `pyrmfluidparticles._native_pyo3`; only when that module
+cannot be imported does it fall back to the ctypes layer. Both layers give the
+same names, signatures and exception classes. The ctypes loader tries
 `RICEMATH_FLUID_PARTICLES_LIB` first (used alone when set), then `_lib/` next to
 `_native.py`, then `target/release/` of a checkout. To build a wheel from the
-checkout (Rust and Cargo required):
+checkout (Rust, Cargo and maturin required), copy the C library into `_lib/` first:
 
 ```sh
-python3 -m pip wheel --no-deps -w target/wheels python
+cargo build --release -p ricemath-fluid-particles-capi
+mkdir -p python/pyrmfluidparticles/_lib
+cp target/release/libricemath_fluid_particles_capi.so python/pyrmfluidparticles/_lib/
+maturin build --release -m python/pyo3/Cargo.toml --out target/wheels
 ```
+
+`tools/python_wheel.sh` (the wheel step of `tools/gate.sh`) does these steps
+offline, installs the wheel in a fresh virtual environment, checks that
+`pyrmfluidparticles._native_pyo3` is the module in use, and replays the fixtures.
+
+### Call overhead: ctypes vs pyo3
+
+A call through ctypes converts each argument, calls the C function and then reads
+an error structure in Python. A call through the pyo3 module converts the arguments
+in Rust and calls the Rust function directly. Measured on 2026-12-07 (Linux x86_64,
+CPython 3.14, the release wheel, `timeit`, best of 5 runs of 200000 calls of
+`particle_reynolds_number(1.0, 0.1, 1e-3, 1e-3)`): about 343 ns a call through
+pyo3 and about 8621 ns a call through ctypes, so the pyo3 module is about 25 times
+faster per call. For a vectorised loop of many calls, use the default pyo3 module.
+The numbers change with the machine; the ratio is the useful part.
 
 ## Why ctypes
 

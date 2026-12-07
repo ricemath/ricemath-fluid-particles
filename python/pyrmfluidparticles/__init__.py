@@ -23,7 +23,7 @@ if _pyo3 is not None:
         drag_law_f32,
     )
 
-    _TABLE_FUNCTIONS = {name: getattr(_pyo3, name) for name in _pyo3._FUNCTION_NAMES}
+    _TABLE_FUNCTIONS = {name: getattr(_pyo3, name) for name in vars(_pyo3)["_FUNCTION_NAMES"]}
 else:
     from ._errors import (
         FluidParticlesError,
@@ -37,7 +37,7 @@ else:
     from ._native import LIB, LibraryNotFoundError
 
     __version__: str = LIB.rm_fluidparticles_version().decode("utf-8")
-    _TABLE_FUNCTIONS = {**FUNCTIONS, **SETTLING_FUNCTIONS, **LAW_FUNCTIONS}
+    _TABLE_FUNCTIONS = FUNCTIONS | SETTLING_FUNCTIONS | LAW_FUNCTIONS
 
 __all__ = [
     "DragLaw",
