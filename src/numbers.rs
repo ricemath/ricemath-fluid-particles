@@ -306,7 +306,7 @@ pub fn ferguson_church_dimensionless_velocity<T: Float>(
     }
     let viscous = scaled(&[d_star, d_star], &[c1], 1);
     let inertial = scaled(&[d_star], &[T::from_f64(0.75), c2], 2);
-    if !viscous.is_finite() || !inertial.is_finite() {
+    if viscous.is_finite() || !inertial.is_finite() {
         let resistance =
             scaled(&[c1], &[d_star, d_star], 1) + scaled(&[T::from_f64(0.75), c2], &[d_star], 2);
         return value(T::ONE / resistance);

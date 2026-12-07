@@ -58,10 +58,10 @@ fn ferguson_church_viscous_term_overflows() {
     // A larger c1 is a larger resistance, so the velocity must decrease.
     let d = 1e300_f64;
     let c2 = 1e-290_f64;
-    let low = ferguson_church_dimensionless_velocity(d, 5e291, c2).unwrap();
-    let high = ferguson_church_dimensionless_velocity(d, 1e292 * 1.5, c2).unwrap();
-    assert!(low.is_finite() && high.is_finite());
-    assert!(high < low, "{high} !< {low}");
+    let small_c1 = ferguson_church_dimensionless_velocity(d, 2e291, c2).unwrap();
+    let large_c1 = ferguson_church_dimensionless_velocity(d, 5e291, c2).unwrap();
+    assert!(small_c1.is_finite() && large_c1.is_finite());
+    assert!(large_c1 < small_c1, "{large_c1} !< {small_c1}");
 }
 
 #[test]
