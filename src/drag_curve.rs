@@ -82,11 +82,11 @@ pub const CEYLAN_RE_MAX: f64 = 1e6;
 /// assert!((cd - 0.463_867_4).abs() < 1e-6);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`haider_levenspiel_drag_coefficient`]: another fit, up to `re = 2.6e5`.
 /// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CLIFT_GAUVIN_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
@@ -123,12 +123,12 @@ pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// assert!((cd - 0.453_456_7).abs() < 1e-6);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`haider_levenspiel_shape_drag_coefficient`](crate::haider_levenspiel_shape_drag_coefficient): takes a sphericity.
 /// - [`clift_gauvin_drag_coefficient`]: another fit, up to `re = 3e5`.
 /// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, HAIDER_LEVENSPIEL_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
@@ -165,11 +165,11 @@ pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// assert!((cd - 0.484_056_3).abs() < 1e-6);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`clift_gauvin_drag_coefficient`]: another fit, up to `re = 3e5`.
 /// - [`haider_levenspiel_drag_coefficient`]: another fit, up to `re = 2.6e5`.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MORRISON_RE_MAX)?;
     let s = T::from_f64(24.0) / re;

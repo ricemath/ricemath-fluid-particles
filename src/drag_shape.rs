@@ -230,11 +230,11 @@ fn check_sphericity<T: Float>(sphericity: T, minimum: f64) -> Result<(), Error> 
 /// assert!(rough > sphere);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`ganser_drag_coefficient`]: isometric particles, narrower ranges.
 /// - [`haider_levenspiel_drag_coefficient`](crate::haider_levenspiel_drag_coefficient): the sphere form, no sphericity.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
     re: T,
     sphericity: T,
@@ -283,11 +283,11 @@ pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
 /// assert!(rough > sphere);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`haider_levenspiel_shape_drag_coefficient`]: wider `re` and sphericity ranges.
 /// - [`clift_gauvin_drag_coefficient`](crate::clift_gauvin_drag_coefficient): a fit for a sphere.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Error> {
     check_reynolds(re, GANSER_RE_MAX)?;
     check_sphericity(sphericity, GANSER_SPHERICITY_MIN)?;
@@ -347,11 +347,11 @@ fn check_unit_factor<T: Float>(x: T, name: &'static str) -> Result<(), Error> {
 /// assert!(rough > sphere);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`ganser_drag_coefficient`]: one sphericity, isometric particles.
 /// - [`tran_cong_drag_coefficient`]: area diameter and circularity.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn holzer_sommerfeld_drag_coefficient<T: Float>(
     re: T,
     sphericity: T,
@@ -397,11 +397,11 @@ pub fn holzer_sommerfeld_drag_coefficient<T: Float>(
 /// assert!(cd > 0.0);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`holzer_sommerfeld_drag_coefficient`]: two sphericities.
 /// - [`ganser_drag_coefficient`]: one sphericity.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn tran_cong_drag_coefficient<T: Float>(
     re: T,
     diameter_ratio: T,

@@ -39,12 +39,12 @@ use crate::float::Float;
 /// # }
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`stokes_transient_velocity`]: velocity at a time using this relaxation time.
 /// - [`stokes_transient_distance`]: signed distance traveled using this relaxation time.
 /// - [`crate::stokes_terminal_velocity`]: steady settling speed from particle and fluid properties.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> Result<T, Error> {
     check_positive("diameter", diameter)?;
     check_positive("rho_particle", rho_particle)?;
@@ -84,12 +84,12 @@ pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> 
 /// # }
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.
 /// - [`stokes_transient_distance`]: integrates the velocity over the elapsed time.
 /// - [`crate::stokes_terminal_velocity`]: computes the steady speed, not the transient velocity.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn stokes_transient_velocity<T: Float>(
     time: T,
     tau: T,
@@ -137,12 +137,12 @@ pub fn stokes_transient_velocity<T: Float>(
 /// # }
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.
 /// - [`stokes_transient_velocity`]: velocity rather than its time integral.
 /// - [`crate::stokes_terminal_velocity`]: the steady speed used as `v_terminal` with a chosen sign.
-/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn stokes_transient_distance<T: Float>(
     time: T,
     tau: T,
