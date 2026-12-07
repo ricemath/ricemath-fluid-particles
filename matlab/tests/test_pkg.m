@@ -3,7 +3,7 @@ function test_pkg(folder)
     %   Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(which('test_pkg'))));
     if nargin == 0
-        folder = tempname();
+        folder = outside_tempname(root);
         mkdir(folder);
         cleanup = onCleanup(@() rmdir(folder, 's'));
         child = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
@@ -49,6 +49,16 @@ function test_pkg(folder)
     assert(isempty(pkg('list', 'ricemath-fluidparticles')));
 end
 
+function folder = outside_tempname(root)
+    % Choose a temporary name; build_pkg refuses folders inside the checkout, so a
+    % checkout-local TMPDIR falls back to the system folder for this one name.
+    folder = tempname();
+    inside = canonicalize_file_name(root);
+    if strncmp(make_absolute_filename(folder), [inside filesep()], numel(inside) + 1)
+        folder = tempname('/tmp');
+    end
+end
+
 function quoted = quote_path(value)
     % Quote one shell argument, including embedded apostrophes.
     quoted = ['''' strrep(value, '''', '''"''"''') ''''];
@@ -66,6 +76,6 @@ end
 %! addpath(fullfile(root, 'matlab', 'pkg'));
 %! fail('build_pkg(root, which(''ricemath_fluidparticles_mex''))', ...
 %!      'output folder must be outside the checkout');
-%! folder = tempname();
+%! folder = outside_tempname(root);
 %! fail('build_pkg(folder, fullfile(folder, ''missing.mex''))', 'MEX file does not exist');
 %! assert(~exist(folder, 'dir'));
