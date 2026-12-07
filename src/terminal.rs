@@ -63,6 +63,13 @@ const MAX_BISECTION_STEPS: u16 = 200;
 ///
 /// [`terminal_velocity`] converts the solution to speed; [`crate::archimedes_number`] computes Ar;
 /// [`crate::drag_coefficient`] supplies built-in laws.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Delegated laws or caller closures retain their own precision policy.
 pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
     ar: T,
     re_max: T,
@@ -163,6 +170,13 @@ pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
 ///
 /// [`terminal_reynolds_number`] returns dimensionless Re; [`crate::settling_velocity`] selects
 /// a built-in law; [`stokes_terminal_velocity`] uses a closed form for Re <= 1.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
+/// Delegated laws or caller closures retain their own precision policy.
 pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
     diameter: T,
     rho_particle: T,
@@ -210,6 +224,12 @@ pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
 ///
 /// [`terminal_velocity`] accepts a custom law; [`crate::settling_velocity`] selects a built-in
 /// law; [`crate::stokes_transient_velocity`] gives speed before terminal conditions.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn stokes_terminal_velocity<T: Float>(
     diameter: T,
     rho_particle: T,

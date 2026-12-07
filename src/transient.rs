@@ -44,6 +44,12 @@ use crate::float::Float;
 /// - [`stokes_transient_velocity`]: velocity at a time using this relaxation time.
 /// - [`stokes_transient_distance`]: signed distance traveled using this relaxation time.
 /// - [`crate::stokes_terminal_velocity`]: steady settling speed from particle and fluid properties.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> Result<T, Error> {
     check_positive("diameter", diameter)?;
     check_positive("rho_particle", rho_particle)?;
@@ -88,6 +94,12 @@ pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> 
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.
 /// - [`stokes_transient_distance`]: integrates the velocity over the elapsed time.
 /// - [`crate::stokes_terminal_velocity`]: computes the steady speed, not the transient velocity.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn stokes_transient_velocity<T: Float>(
     time: T,
     tau: T,
@@ -140,6 +152,12 @@ pub fn stokes_transient_velocity<T: Float>(
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.
 /// - [`stokes_transient_velocity`]: velocity rather than its time integral.
 /// - [`crate::stokes_terminal_velocity`]: the steady speed used as `v_terminal` with a chosen sign.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn stokes_transient_distance<T: Float>(
     time: T,
     tau: T,

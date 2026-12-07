@@ -80,6 +80,12 @@ pub const CEYLAN_RE_MAX: f64 = 1e6;
 ///
 /// - [`haider_levenspiel_drag_coefficient`]: another fit, up to `re = 2.6e5`.
 /// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CLIFT_GAUVIN_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
@@ -121,6 +127,12 @@ pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// - [`haider_levenspiel_shape_drag_coefficient`](crate::haider_levenspiel_shape_drag_coefficient): takes a sphericity.
 /// - [`clift_gauvin_drag_coefficient`]: another fit, up to `re = 3e5`.
 /// - [`morrison_drag_coefficient`]: another fit, up to `re = 1e6`.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, HAIDER_LEVENSPIEL_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
@@ -161,6 +173,12 @@ pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// - [`clift_gauvin_drag_coefficient`]: another fit, up to `re = 3e5`.
 /// - [`haider_levenspiel_drag_coefficient`]: another fit, up to `re = 2.6e5`.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MORRISON_RE_MAX)?;
     let s = T::from_f64(24.0) / re;
@@ -209,6 +227,12 @@ pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
 /// [`Error::OutOfRange`] `"re"` above [`ALMEDEIJ_RE_MAX`]; [`Error::NoValue`] when the
 /// result is not a finite value of the type.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ALMEDEIJ_RE_MAX)?;
     let ten = T::from_f64(10.0);
@@ -270,6 +294,12 @@ pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"re"` for an `re` that is not finite or not greater than 0;
 /// [`Error::OutOfRange`] `"re"` below [`CEYLAN_RE_MIN`] or above [`CEYLAN_RE_MAX`];
 /// [`Error::NoValue`] when the result is not a finite value of the type.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn ceylan_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CEYLAN_RE_MAX)?;
     if re < T::from_f64(CEYLAN_RE_MIN) {

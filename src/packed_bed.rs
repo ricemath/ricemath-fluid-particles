@@ -142,6 +142,12 @@ fn check_kozeny_range<T: Float>(
 ///
 /// [`ergun_superficial_velocity`] inverts this relation; [`kta_pressure_gradient`] is a
 /// pebble-bed alternative; [`kozeny_carman_pressure_gradient`] keeps only viscous resistance.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn ergun_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -193,6 +199,12 @@ pub fn ergun_pressure_gradient<T: Float>(
 /// [`ergun_pressure_gradient`] has no stated Reynolds limit here;
 /// [`kozeny_carman_pressure_gradient`] applies to viscous flow;
 /// [`packed_bed_reynolds_number`] checks the Reynolds-number convention.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn kta_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -248,6 +260,12 @@ pub fn kta_pressure_gradient<T: Float>(
 ///
 /// [`ergun_pressure_gradient`] also includes inertia; [`kta_pressure_gradient`] is a
 /// pebble-bed alternative; [`packed_bed_reynolds_number`] computes the range parameter.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn kozeny_carman_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -294,6 +312,12 @@ pub fn kozeny_carman_pressure_gradient<T: Float>(
 ///
 /// [`ergun_pressure_gradient`] is the forward relation;
 /// [`crate::expanded_bed_voidage`] instead infers the voidage of an expanded bed.
+///
+/// # Precision
+///
+/// Arithmetic uses the caller type `T` (`f32` or `f64`); coefficients and range
+/// bounds are converted with `T::from_f64` before use. Transcendentals use
+/// that type through `libm`. This is not f64 evaluation rounded once to f32.
 pub fn ergun_superficial_velocity<T: Float>(
     diameter: T,
     voidage: T,

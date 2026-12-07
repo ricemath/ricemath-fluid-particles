@@ -17,7 +17,7 @@ citations:
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause), numpy 2.5.5"
-    locator: "route X values only (numpy float64 of the published form); source not read"
+    locator: missing
     read: none
 validation:
   - route: O
