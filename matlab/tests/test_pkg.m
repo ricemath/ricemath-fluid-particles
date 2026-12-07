@@ -76,6 +76,10 @@ end
 %! addpath(fullfile(root, 'matlab', 'pkg'));
 %! fail('build_pkg(root, which(''ricemath_fluidparticles_mex''))', ...
 %!      'output folder must be outside the checkout');
-%! folder = outside_tempname(root);
+%! folder = tempname();
+%! inside = canonicalize_file_name(root);
+%! if strncmp(make_absolute_filename(folder), [inside filesep()], numel(inside) + 1)
+%!   folder = tempname('/tmp');
+%! end
 %! fail('build_pkg(folder, fullfile(folder, ''missing.mex''))', 'MEX file does not exist');
 %! assert(~exist(folder, 'dir'));
