@@ -20,6 +20,7 @@ struct Row<'a> {
 
 trait Replay: Float {
     fn bits(self) -> u64;
+    fn independent(row: &Row<'_>, out: *mut Self, detail: *mut Detail) -> i32;
     fn checks(row: &Row<'_>) -> usize;
     fn dispatch(row: &Row<'_>) -> (bool, bool);
 }
@@ -346,6 +347,22 @@ fn check_inputs<T: Replay>(
     calls
 }
 
+macro_rules! oracle_invoke {
+    (scalar, $ty:ty, $c:ident, $out:ident, $detail:ident, $($arg:ident),+) => {{
+        // SAFETY: the replay owns separate aligned output and detail storage.
+        unsafe { c::$c($($arg,)+ $out, $detail) }
+    }};
+    (law, $ty:ty, $c:ident, $out:ident, $detail:ident, $($arg:ident),+) => {{
+        // SAFETY: the replay owns separate aligned output and detail storage.
+        unsafe { c::$c(0, <$ty>::NAN, $($arg,)+ $out, $detail) }
+    }};
+    (callback, $ty:ty, $c:ident, $out:ident, $detail:ident, $($arg:ident),+) => {{
+        unsafe extern "C" fn analytic_stokes(re: $ty, _: *mut c_void) -> $ty { 24.0 / re }
+        // SAFETY: the callback does not unwind and ignores its null context; storage is live.
+        unsafe { c::$c(Some(analytic_stokes), core::ptr::null_mut(), $($arg,)+ 1.0, $out, $detail) }
+    }};
+}
+
 macro_rules! dispatch {
     ({$($original:tt)*} {$($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+}) => {
         const ADDED_FUNCTIONS: &[&str] = &[$(stringify!($name)),+];
@@ -359,6 +376,16 @@ macro_rules! dispatch {
     (@one $ty:ty; $($mode:ident $name:ident, $core:path, $c:ident, ($($arg:ident),+);)+) => {
         impl Replay for $ty {
             fn bits(self) -> u64 { u64::from(self.to_bits()) }
+            fn independent(row: &Row<'_>, out: *mut Self, detail: *mut Detail) -> i32 {
+                let mut args = row.args.iter().copied().map(Self::from_f64);
+                match row.function {
+                    $(stringify!($name) => {
+                        $(let $arg = args.next().unwrap();)+
+                        oracle_invoke!($mode, $ty, $c, out, detail, $($arg),+)
+                    })+
+                    other => panic!("unknown function {other}"),
+                }
+            }
             fn checks(row: &Row<'_>) -> usize {
                 let mut args = row.args.iter().copied().map(Self::from_f64);
                 match row.function {
@@ -439,6 +466,19 @@ dispatch! {
     scalar saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32, (ar);
     scalar babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds_f32, (ar);
     scalar thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32, (ar);
+    scalar francis_wall_factor, core_api::hindered::francis_wall_factor, rm_fluidparticles_francis_wall_factor, rm_fluidparticles_francis_wall_factor_f32, (wall_ratio);
+    scalar haberman_sayre_wall_factor, core_api::hindered::haberman_sayre_wall_factor, rm_fluidparticles_haberman_sayre_wall_factor, rm_fluidparticles_haberman_sayre_wall_factor_f32, (wall_ratio);
+    scalar munroe_wall_factor, core_api::hindered::munroe_wall_factor, rm_fluidparticles_munroe_wall_factor, rm_fluidparticles_munroe_wall_factor_f32, (wall_ratio);
+    scalar di_felice_wall_factor, core_api::hindered::di_felice_wall_factor, rm_fluidparticles_di_felice_wall_factor, rm_fluidparticles_di_felice_wall_factor_f32, (re, wall_ratio);
+    scalar dimensionless_diameter, core_api::numbers::dimensionless_diameter, rm_fluidparticles_dimensionless_diameter, rm_fluidparticles_dimensionless_diameter_f32, (diameter, rho_particle, rho_fluid, mu, g);
+    scalar dimensionless_velocity, core_api::numbers::dimensionless_velocity, rm_fluidparticles_dimensionless_velocity, rm_fluidparticles_dimensionless_velocity_f32, (velocity, rho_particle, rho_fluid, mu, g);
+    scalar stokes_number, core_api::numbers::stokes_number, rm_fluidparticles_stokes_number, rm_fluidparticles_stokes_number_f32, (velocity, diameter, rho_particle, mu, length);
+    scalar ferguson_church_dimensionless_velocity, core_api::numbers::ferguson_church_dimensionless_velocity, rm_fluidparticles_ferguson_church_dimensionless_velocity, rm_fluidparticles_ferguson_church_dimensionless_velocity_f32, (d_star, c1, c2);
+    scalar hadamard_rybczynski_factor, core_api::drag_shape::hadamard_rybczynski_factor, rm_fluidparticles_hadamard_rybczynski_factor, rm_fluidparticles_hadamard_rybczynski_factor_f32, (viscosity_ratio);
+    scalar hadamard_rybczynski_drag_coefficient, core_api::drag_shape::hadamard_rybczynski_drag_coefficient, rm_fluidparticles_hadamard_rybczynski_drag_coefficient, rm_fluidparticles_hadamard_rybczynski_drag_coefficient_f32, (re, viscosity_ratio);
+    scalar hadamard_rybczynski_terminal_velocity, core_api::drag_shape::hadamard_rybczynski_terminal_velocity, rm_fluidparticles_hadamard_rybczynski_terminal_velocity, rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, mu_particle, g);
+    scalar holzer_sommerfeld_drag_coefficient, core_api::drag_shape::holzer_sommerfeld_drag_coefficient, rm_fluidparticles_holzer_sommerfeld_drag_coefficient, rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32, (re, sphericity, crosswise_sphericity);
+    scalar tran_cong_drag_coefficient, core_api::drag_shape::tran_cong_drag_coefficient, rm_fluidparticles_tran_cong_drag_coefficient, rm_fluidparticles_tran_cong_drag_coefficient_f32, (re, diameter_ratio, circularity);
     }
 }
 
@@ -586,7 +626,16 @@ fn replay_added_exports() {
             replayed += 1;
         }
         println!("supplemental fixtures: {replayed} replayed, {skipped} skipped");
-        assert_eq!(seen, ADDED_FUNCTIONS.iter().copied().collect());
+        let fresh_only = [
+            "francis_wall_factor", "haberman_sayre_wall_factor", "munroe_wall_factor",
+            "di_felice_wall_factor", "dimensionless_diameter", "dimensionless_velocity",
+            "stokes_number", "ferguson_church_dimensionless_velocity",
+            "hadamard_rybczynski_factor", "hadamard_rybczynski_drag_coefficient",
+            "hadamard_rybczynski_terminal_velocity", "holzer_sommerfeld_drag_coefficient",
+            "tran_cong_drag_coefficient",
+        ];
+        assert_eq!(seen, ADDED_FUNCTIONS.iter().copied()
+            .filter(|name| !fresh_only.contains(name)).collect());
     }
     macro_rules! precision {
         ($ty:ty, $suffix:literal) => {
@@ -600,4 +649,54 @@ fn replay_added_exports() {
     }
     precision!(f64, "");
     precision!(f32, "_f32");
+}
+
+// Given all declared scalar functions, when fresh O/X rows cross C, then independent bounds hold.
+#[test]
+fn independent_all_exports() {
+    fn run<T: Replay>(precision: &str) {
+        let mut seen = BTreeSet::new();
+        for line in include_str!("../../tests/sverif/generated/fresh_points.tsv")
+            .lines()
+            .skip(2)
+        {
+            let cells: Vec<_> = line.split('\t').collect();
+            if cells[0] != precision {
+                continue;
+            }
+            let row = Row {
+                function: cells[1],
+                variant: "stokes",
+                error: "-",
+                args: cells[2..8]
+                    .iter()
+                    .filter(|v| **v != "-")
+                    .map(|v| v.parse().unwrap())
+                    .collect(),
+            };
+            let mut out = T::NAN;
+            let mut actual = dirty_detail();
+            assert_eq!(
+                T::independent(&row, &raw mut out, &raw mut actual),
+                0,
+                "{line}"
+            );
+            assert_eq!(actual, detail(0));
+            let oracle: f64 = cells[8].parse().unwrap();
+            let bound = cells[9].parse::<f64>().unwrap()
+                * cells[10].parse::<f64>().unwrap()
+                * T::EPSILON.to_f64();
+            assert!(
+                (out.to_f64() - oracle).abs() <= bound,
+                "{line}: {}",
+                out.to_f64()
+            );
+            if seen.insert(row.function) {
+                T::checks(&row);
+            }
+        }
+        assert_eq!(seen.len(), 62);
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
 }

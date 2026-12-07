@@ -32,6 +32,8 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 fn fresh<T: Float>(precision: &str) {
     let mut failures = Vec::new();
     let mut count = 0;
+    let parameters = parameters();
+    let mut seen = std::collections::BTreeSet::new();
     for line in include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .skip(2)
@@ -45,6 +47,9 @@ fn fresh<T: Float>(precision: &str) {
             .iter()
             .filter_map(|v| common::opt(v).map(T::from_f64))
             .collect();
+        if seen.insert(f[1]) {
+            nonfinite_payload(f[1], &a, &parameters[f[1]]);
+        }
         let got = call(f[1], &a);
         let o = common::num(f[8]);
         let bound = common::num(f[10]) * common::eps::<T>() * common::num(f[9]);
@@ -168,6 +173,7 @@ fn units_and_solids_inventory() {
     ));
 }
 
+<<<<<<< HEAD
 #[test]
 fn documented_inertial_voidage_admissibility() {
     // Given small valid sphericity, when the algebraic fit is called, then no physical clamp is applied.
@@ -216,4 +222,182 @@ fn documented_later_scope_matches_implemented_specs() {
             assert!(plan.contains(name), "release scope missing {name}");
         }
     }
+=======
+// SKIPPED: pinned catalog/paper sources and pending-row evidence are unavailable locally.
+// Missing binding declarations are not classified as defects without that evidence.
+fn parameters() -> std::collections::BTreeMap<String, Vec<String>> {
+    let mut result = std::collections::BTreeMap::new();
+    for entry in std::fs::read_dir("spec").unwrap() {
+        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        for line in text.lines() {
+            let Some(signature) = line.trim().strip_prefix("pub fn ") else {
+                continue;
+            };
+            let (name, _) = signature.split_once('<').unwrap();
+            let (_, args) = signature.rsplit_once(">(").unwrap();
+            let (args, _) = args.split_once(')').unwrap();
+            let args = args
+                .split(',')
+                .filter_map(|arg| {
+                    let (name, ty) = arg.trim().split_once(": ")?;
+                    (ty == "T" && name != "re_max").then(|| name.to_owned())
+                })
+                .collect();
+            result.insert(name.to_owned(), args);
+        }
+    }
+    result
+}
+
+// Given each typed spec argument, when nonfinite, then its exact named error survives.
+fn nonfinite_payload<T: Float>(function: &str, args: &[T], names: &[String]) {
+    assert_eq!(args.len(), names.len(), "{function}");
+    let mut args = args.to_vec();
+    for (index, name) in names.iter().enumerate() {
+        let saved = args[index];
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            args[index] = T::from_f64(bad);
+            let Err(Error::InvalidInput {
+                name: actual,
+                reason,
+            }) = call(function, &args)
+            else {
+                panic!("{function} {name}: expected InvalidInput");
+            };
+            let expected = match name.as_str() {
+                "sphericity" | "crosswise_sphericity" | "circularity"
+                    if function.ends_with("drag_coefficient") =>
+                {
+                    "must be finite, greater than 0 and at most 1"
+                }
+                "diameter_ratio" => "must be finite and greater than 0",
+                _ => "must be finite",
+            };
+            assert_eq!((actual, reason), (name.as_str(), expected), "{function}");
+        }
+        args[index] = saved;
+    }
+}
+
+fn range_reason(field: &str, lower: bool) -> &'static str {
+    match (field, lower) {
+        ("voidage", _) => "outside the stated range of the KTA correlation",
+        (_, true) => "below the lower end of the stated range of the correlation",
+        (_, false) => "above the upper end of the stated range of the correlation",
+    }
+}
+
+// Given typed range endpoints, when adjacent inputs run, then exact named errors survive.
+#[test]
+fn endpoint_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let mut cases = Vec::new();
+            for (tag, top) in [
+                ("stokes", 1.0),
+                ("oseen", 5.0),
+                ("schiller_naumann", 1000.0),
+                ("clift_gauvin", 3e5),
+                ("haider_levenspiel", 2.6e5),
+                ("morrison", 1e6),
+                ("cheng", 2e5),
+                ("khan_richardson", 1e5),
+                ("swamee_ojha", 1.5e5),
+                ("rouse", 2e5),
+                ("almedeij", 1e6),
+                ("ceylan", 1e6),
+                ("engelund_hansen", 2e5),
+                ("graf", 2e5),
+                ("mikhailov_freire", 118300.0),
+                ("haider_levenspiel_shape", 2.6e5),
+                ("ganser", 1e5),
+                ("holzer_sommerfeld", 3e5),
+                ("tran_cong", 1500.0),
+                ("hadamard_rybczynski", 1.0),
+            ] {
+                cases.push((format!("{tag}_drag_coefficient"), 0, top, false, "re"));
+            }
+            for (name, at, index, lower, field) in [
+                ("ceylan_drag_coefficient", 0.1, 0, true, "re"),
+                (
+                    "haider_levenspiel_shape_drag_coefficient",
+                    0.026,
+                    1,
+                    true,
+                    "sphericity",
+                ),
+                ("ganser_drag_coefficient", 0.1, 1, true, "sphericity"),
+                ("kta_pressure_gradient", 0.36, 1, true, "voidage"),
+                ("kta_pressure_gradient", 0.42, 1, false, "voidage"),
+            ] {
+                cases.push((name.to_owned(), index, at, lower, field));
+            }
+            for (name, index, endpoint, lower, field) in cases {
+                let at = <$ty>::from_f64(endpoint);
+                let mut args = [1.0, 1.0, 1.0, 1.0, 1.0];
+                if field == "voidage" {
+                    args[2] = 10.0;
+                }
+                for bits in [at.to_bits() - 1, at.to_bits(), at.to_bits() + 1] {
+                    args[index] = <$ty>::from_bits(bits);
+                    let result = call(&name, &args);
+                    if (lower && bits < at.to_bits()) || (!lower && bits > at.to_bits()) {
+                        let reason = range_reason(field, lower);
+                        assert_eq!(
+                            result,
+                            Err(Error::OutOfRange {
+                                name: field,
+                                reason
+                            }),
+                            "{name}"
+                        );
+                    } else {
+                        assert!(result.unwrap().is_finite(), "{name}");
+                    }
+                }
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given each Richardson-Zaki switch, when either typed neighbor is evaluated,
+// then the independently evaluated spec branch (including equality) determines n.
+#[test]
+fn regime_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            for switch in [0.2, 1.0, 200.0, 500.0] {
+                let at = <$ty>::from_f64(switch);
+                for re in [
+                    <$ty>::from_bits(at.to_bits() - 1),
+                    at,
+                    <$ty>::from_bits(at.to_bits() + 1),
+                ] {
+                    let r = f64::from(re);
+                    // Branch thresholds are rounded to the public input type by contract.
+                    let expected = if re < <$ty>::from_f64(0.2) {
+                        4.65 + 19.5 * 0.125
+                    } else if re < 1.0 {
+                        (4.35 + 17.5 * 0.125) * libm::pow(r, -0.03)
+                    } else if re < 200.0 {
+                        (4.45 + 18.0 * 0.125) * libm::pow(r, -0.1)
+                    } else if re < 500.0 {
+                        4.45 * libm::pow(r, -0.1)
+                    } else {
+                        2.39
+                    };
+                    let got = hindered::richardson_zaki_exponent(re, 0.125).unwrap();
+                    assert!(
+                        (f64::from(got) - expected).abs()
+                            <= 16.0 * f64::from(<$ty>::EPSILON) * expected
+                    );
+                }
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+>>>>>>> origin/dev-001
 }
