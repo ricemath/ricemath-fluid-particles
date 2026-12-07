@@ -21,7 +21,7 @@ import { load, LAW, FluidParticlesError } from '@ricemath/fluid-particles';
 const m = await load(); // reads the packaged fluid-particles.wasm
 console.log(m.version);
 console.log(m.f64.stokesDragCoefficient(0.5)); // 48
-console.log(m.f64.dragCoefficient(LAW.SCHILLER_NAUMANN, 10));
+console.log(m.f64.dragCoefficient(LAW.GANSER, 0.7, 10)); // law, sphericity, Re
 try { m.f64.stokesDragCoefficient(2); } catch (e) {
   if (e instanceof FluidParticlesError) console.log(e.code, e.field);
 }
