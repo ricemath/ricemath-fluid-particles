@@ -1,5 +1,6 @@
 """The pyo3 package python/pyo3: build, manifest, root workspace and source rules."""
 
+import importlib
 import json
 import os
 import shutil
@@ -67,8 +68,6 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
 
 def test_pyo3_module_imports(native_pyo3: object) -> None:
     """The development build imports as pyrmfluidparticles._native_pyo3."""
-    import importlib
-
     module = importlib.import_module("pyrmfluidparticles._native_pyo3")
     assert module is native_pyo3
     assert module.__name__ == "pyrmfluidparticles._native_pyo3"

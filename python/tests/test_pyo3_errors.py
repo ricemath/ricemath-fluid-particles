@@ -36,7 +36,7 @@ def test_pyo3_error_classes_equal_ctypes_error_classes(native_pyo3: object) -> N
         assert ours.__doc__ == theirs.__doc__
         assert ours.__module__ == "pyrmfluidparticles._native_pyo3"
     for status in STATUSES:
-        mine = getattr(native_pyo3, "FluidParticlesError")(status, "re", "r")
+        mine = native_pyo3.FluidParticlesError(status, "re", "r")
         theirs = ctypes_error(status, "re", "r")
         for field in FIELDS:
             assert getattr(mine, field) == getattr(theirs, field), (status, field)

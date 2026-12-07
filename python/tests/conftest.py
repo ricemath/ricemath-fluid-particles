@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+import pyrmfluidparticles
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -20,8 +22,7 @@ def pyo3_library() -> Path:
     target = ROOT / "target" / "pyo3"
     manifest = ROOT / "python" / "pyo3" / "Cargo.toml"
     subprocess.run(
-        [cargo, "build", "--offline", "--locked", "--manifest-path", str(manifest)]
-        + ["--target-dir", str(target)],
+        [cargo, "build", "--offline", "--locked", "--manifest-path", str(manifest), "--target-dir", str(target)],
         cwd=ROOT,
         check=True,
         timeout=55,
@@ -32,8 +33,6 @@ def pyo3_library() -> Path:
 @pytest.fixture(scope="session")
 def native_pyo3(pyo3_library: Path, tmp_path_factory: pytest.TempPathFactory) -> object:
     """Install the build into a temporary package path entry and import it."""
-    import pyrmfluidparticles
-
     folder = tmp_path_factory.mktemp("pyo3")
     shutil.copyfile(pyo3_library, folder / "_native_pyo3.abi3.so")
     pyrmfluidparticles.__path__.append(str(folder))
