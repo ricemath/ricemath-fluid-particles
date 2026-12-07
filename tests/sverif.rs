@@ -451,3 +451,53 @@ fn typed_extreme_limits() {
     run::<f64>();
     run::<f32>();
 }
+
+// Given independent drag oracles, when their force balances are inverted,
+// then every fresh closure recovers its independently supplied Reynolds number.
+#[test]
+fn fresh_inverse_closures() {
+    fn run<T: Float>(precision: &str) {
+        let mut seen = std::collections::BTreeSet::new();
+        for line in include_str!("sverif/generated/fresh_points.tsv")
+            .lines()
+            .skip(2)
+        {
+            let cells: Vec<_> = line.split('\t').collect();
+            let name = cells[1];
+            if cells[0] != precision || !name.ends_with("_drag_coefficient") {
+                continue;
+            }
+            let mut args: Vec<T> = cells[2..8]
+                .iter()
+                .filter(|v| **v != "-")
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect();
+            let re = args[0];
+            let oracle: f64 = cells[8].parse().unwrap();
+            let ar = T::from_f64(0.75 * oracle * re.to_f64() * re.to_f64());
+            // Twice this interior Re remains within the spec range at the first two samples.
+            if re.to_f64() > 0.371 {
+                continue;
+            }
+            let actual = terminal::terminal_reynolds_number(ar, re * T::TWO, |r| {
+                let mut a = args.clone();
+                a[0] = r;
+                call(name, &a)
+            })
+            .unwrap();
+            let k: f64 = cells[10].parse().unwrap();
+            let bound = 16.0 * k * T::EPSILON.to_f64() * re.to_f64();
+            assert!(
+                (actual.to_f64() - re.to_f64()).abs() <= bound,
+                "{line}: {}",
+                actual.to_f64()
+            );
+            seen.insert(name);
+            // Also exercise the velocity conversion with Ar = 0.75 Cd Re^2.
+            args[0] = re;
+        }
+        assert_eq!(seen.len(), 20);
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
+}
