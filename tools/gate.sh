@@ -129,13 +129,7 @@ import tarfile
 import tempfile
 
 # Each path outside src/, tests/ and examples/ that a test reads (Cargo.toml, key include).
-EXTRA = (
-    "PLAN.md", "docs/precision-policy.md", "docs/validation-report.json", "docs/c-api.md",
-    "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md", "docs/perl.md",
-    "docs/python.md", "docs/wasm.md", "docs/guide/*.md", "spec/*.yaml", "tools/lint/ruff.toml",
-    "tools/lint/check_fn_docs.py", "tools/lint/check_lints.py", "python/tests/test_replay.py",
-    "go/fluidparticles_test.go", "go/cgo/fluidparticlescgo_test.go",
-)
+EXTRA = ()
 FILES = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
