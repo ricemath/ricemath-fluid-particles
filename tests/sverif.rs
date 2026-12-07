@@ -644,6 +644,12 @@ fn check_extreme<T: Float>(
             // R marks a relational argument: a pair rule may name it or its partner.
             Err(Error::InvalidInput { name, .. })
                 if kind == 'R' && names.iter().any(|n| n == name) => {}
+            // The terminal spec passes errors of the drag closure through: Stokes names re.
+            Err(Error::InvalidInput { name: "re", .. })
+                if matches!(
+                    function,
+                    "terminal_reynolds_number" | "terminal_velocity" | "settling_velocity"
+                ) => {}
             Err(Error::InvalidInput { .. }) => panic!("{label}: {result:?}"),
             Err(Error::OutOfRange { name, .. }) => {
                 assert!(names.iter().any(|n| n == name), "{label}: {result:?}");
