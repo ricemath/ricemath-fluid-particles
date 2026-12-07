@@ -652,7 +652,9 @@ fn check_extreme<T: Float>(
                 ) => {}
             Err(Error::InvalidInput { .. }) => panic!("{label}: {result:?}"),
             Err(Error::OutOfRange { name, .. }) => {
-                assert!(names.iter().any(|n| n == name), "{label}: {result:?}");
+                // The terminal spec names its internal Archimedes number ar for a root above re_max.
+                let derived = name == "ar" && matches!(function, "terminal_velocity" | "settling_velocity");
+                assert!(derived || names.iter().any(|n| n == name), "{label}: {result:?}");
             }
             Err(_) => {}
         }
