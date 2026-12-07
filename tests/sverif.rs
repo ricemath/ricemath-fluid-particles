@@ -413,3 +413,16 @@ fn empirical_f32_rounds_once() {
         assert_eq!(actual.to_bits(), expected.to_bits(), "Re={re}");
     }
 }
+
+// Given D3.19's physical-admissibility criterion, when the accepted fit is used,
+// then its output is a usable bed voidage for both public precisions.
+#[test]
+#[ignore = "F2: D3.19 algebraic fit permits physically inadmissible voidage"]
+fn inertial_voidage_is_physically_admissible() {
+    fn check<T: Float>() {
+        let e = fluidization::wen_yu_voidage_inertial(T::from_f64(0.01)).unwrap();
+        assert!(e > T::ZERO && e < T::ONE);
+    }
+    check::<f32>();
+    check::<f64>();
+}
