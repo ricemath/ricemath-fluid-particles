@@ -454,7 +454,11 @@ fn typed_extreme_limits() {
                 terminal::terminal_reynolds_number(T::ONE, bad, |_| Ok(T::ONE)),
                 Err(Error::InvalidInput {
                     name: "re_max",
-                    reason: "must be greater than 0",
+                    reason: if bad < T::ZERO {
+                        "must be at least 0"
+                    } else {
+                        "must be greater than 0"
+                    },
                 })
             );
         }
