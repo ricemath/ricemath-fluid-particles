@@ -50,8 +50,8 @@ def test_pyo3_manifest_is_pinned_and_linted() -> None:
     assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     assert manifest["dependencies"]["ricemath-fluid-particles"]["path"] == "../.."
-    assert manifest["lints"] == root["workspace"]["lints"]
-    assert "workspace" not in manifest
+    assert manifest["lints"] == {"workspace": True}
+    assert manifest["workspace"] == {"lints": root["workspace"]["lints"]}
     assert (PACKAGE / "Cargo.lock").is_file()
 
 

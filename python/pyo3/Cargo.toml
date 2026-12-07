@@ -16,9 +16,14 @@ path = "src/lib.rs"
 ricemath-fluid-particles = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
 
-# Lint standard v1: a copy of the root [workspace.lints.*] tables (this package is outside the
-# root workspace, so it states the tables itself).
-[lints.rust]
+[lints]
+workspace = true
+
+# Lint standard v1: a copy of the root [workspace.lints.*] tables. The root workspace excludes
+# this package, so the package is its own workspace root and states the tables itself.
+[workspace]
+
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
@@ -28,7 +33,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"
