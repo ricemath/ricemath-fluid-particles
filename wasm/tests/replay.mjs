@@ -99,7 +99,7 @@ try {
   // Given fresh independent O points, when each present wasm function runs, then the result is within scale*k*eps.
   const fresh = (await readFile(new URL('../../tests/sverif/generated/fresh_points.tsv', import.meta.url), 'utf8')).split('\n').slice(2).filter(Boolean);
   const eps = { f64: Number.EPSILON, f32: 2 ** -23 };
-  const lawFirst = new Set(['drag_coefficient', 'settling_velocity', 'terminal_velocity']);
+  const lawFirst = new Set(['drag_coefficient', 'settling_velocity', 'terminal_velocity', 'terminal_reynolds_number']);
   const independent = { f64: new Set(), f32: new Set() };
   let freshRows = 0;
   for (const line of fresh) {
@@ -109,7 +109,7 @@ try {
     if (!m.functionNames.includes(name)) continue;
     let args = c.slice(2, 8).filter(v => v !== '-').map(Number);
     if (lawFirst.has(name)) args = [LAW.STOKES, NaN, ...args];
-    if (name === 'terminal_velocity') args.push(1000);
+    if (name === 'terminal_velocity' || name === 'terminal_reynolds_number') args.push(1);
     let value; try { value = m[type].call(name, args); } catch (e) { throw new Error(`${name} ${args.length}: ${e.message}`); }
     const bound = Number(c[9]) * Number(c[10]) * eps[type];
     assert.ok(Math.abs(value - Number(c[8])) <= bound, `independent ${type} ${name}: ${value} vs ${c[8]} bound ${bound}`);
