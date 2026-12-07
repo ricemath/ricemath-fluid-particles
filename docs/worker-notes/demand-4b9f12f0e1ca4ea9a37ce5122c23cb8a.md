@@ -10,3 +10,4 @@ Focused tests pass (14 documentation and 8 verification tests). Added a compiled
 All 66 Rust doctests pass. Compiled constant examples cover every numerical f64 constant and verify their dimensionless documentation; the full gate has reached workspace tests after lint checks.
 Tightened the constants inventory check to require the units/precision comment immediately before each constant; no extra fixture values or dependencies introduced.
 Workspace tests and validation-report comparison passed; gate is now checking no_std. Condensed repeated precision wording to keep this row within the 800-line limit; all changes remain documentation-only in src.
+Source comparison against the historical review base finds only the pre-existing fluid-sphere implementation change; this row preserves all other non-comment Rust content. Full workspace/no_std checks continue; final formatting check passes.
