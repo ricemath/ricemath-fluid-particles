@@ -9,6 +9,19 @@ readme = "README.md"
 keywords = ["drag-coefficient", "settling-velocity", "ergun", "fluidization", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fluid-particles-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Extra paths: each is read by a test (see docs/release-checklist-0.1.md, crates.io package).
+    "/PLAN.md", "/docs/precision-policy.md", "/docs/validation-report.json", "/docs/guide/**",
+    "/spec/bed_voidage.yaml", "/spec/drag_more_curve.yaml", "/spec/drag_more_shape.yaml",
+    "/spec/drag_more_simple.yaml", "/spec/fluid_sphere.yaml", "/spec/fluidization_more.yaml",
+    "/spec/settling_numbers.yaml", "/spec/wall_factor.yaml", "/tools/lint/ruff.toml",
+    "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py", "/wasm/tests/replay.mjs",
+    "/wasm/examples/fixture_results.rs", "/capi/tests/replay.rs", "/python/tests/test_replay.py",
+    "/go/fluidparticles_test.go", "/go/cgo/fluidparticlescgo_test.go",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
