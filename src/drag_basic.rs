@@ -136,8 +136,9 @@ pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// - [`drag_coefficient`](crate::drag_coefficient): the same value, with the law chosen at run time.
 pub fn schiller_naumann_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, SCHILLER_NAUMANN_RE_MAX)?;
-    let stokes = T::from_f64(24.0) / re;
-    value(stokes * (T::ONE + T::from_f64(0.15) * re.powf(T::from_f64(0.687))))
+    // D45: empirical evaluation in f64, one rounding to T at the result.
+    let r = re.to_f64();
+    value(T::from_f64(24.0 / r * (1.0 + 0.15 * libm::pow(r, 0.687))))
 }
 
 #[cfg(test)]

@@ -68,8 +68,9 @@ use crate::float::Float;
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
-    let e = (T::from_f64(1.75 * 0.0408) / sphericity).powf(T::from_f64(1.0 / 3.0));
-    value(e)
+    // D45: empirical evaluation in f64, one rounding to T at the result.
+    let e = libm::pow(1.75 * 0.0408 / sphericity.to_f64(), 1.0 / 3.0);
+    value(T::from_f64(e))
 }
 
 /// Wen-Yu viscous-limit minimum-fluidization voidage, solved by bisection.
@@ -332,9 +333,11 @@ pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> 
     fit(ar, T::from_f64(27.2), T::from_f64(0.0408))
 }
 
-fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
+fn fit<T: Float>(ar: T, c1: f64, c2: f64) -> Result<T, Error> {
     check_non_negative("ar", ar)?;
-    value(c2 * ar / ((c1 * c1 + c2 * ar).sqrt() + c1))
+    // D45: empirical evaluation in f64, one rounding to T at the result.
+    let a = ar.to_f64();
+    value(T::from_f64(c2 * a / (libm::sqrt(c1 * c1 + c2 * a) + c1)))
 }
 
 /// The Richardson fit `Re = sqrt(25.7^2 + 0.0365 Ar) - 25.7`, evaluated without subtraction.

@@ -404,7 +404,6 @@ fn regime_neighbors() {
 // Given D45's published-coefficient policy, when f32 drag is evaluated,
 // then the f64 empirical formula is rounded only at the public result.
 #[test]
-#[ignore = "F2: D2.20 caller-type empirical evaluation remains open"]
 fn empirical_f32_rounds_once() {
     for re in [0.1371_f32, 0.731, 10.0, 100.0, 999.0] {
         let r = f64::from(re);
