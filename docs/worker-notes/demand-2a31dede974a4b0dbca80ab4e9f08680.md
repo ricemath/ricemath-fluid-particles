@@ -5,3 +5,4 @@ Keep implementation and protected fixtures unchanged; finish with the configured
 Initial audit: viscosity test is enabled; documentation states D45 implementation remains deferred. Default isolated Python lacks mpmath; testing fallback and running focused checks next.
 Focused SVERIF: 10 passed, zero ignored, 0.07 s. Added a pending D45 regression to retain executable evidence for F2; fallback numerical packages exist but fluids is absent. Gate is progressing through lint/build checks.
 D45 regression explicitly fails at Re=10 by one f32 bit (1082447241 versus 1082447240); kept ignored under F2. C now independently replays 62 functions; cgo/ctypes fresh tests and live callback errors added, while wasm remains 49.
+- 2026-12-07T02:27:31Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-2a31dede974a4b0dbca80ab4e9f08680.md, tests/sverif.rs.
