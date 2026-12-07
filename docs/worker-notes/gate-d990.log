@@ -409,3 +409,31 @@ public function rustdoc sections: ok
     Checking ricemath-fluid-particles v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work)
     Checking ricemath-fluid-particles-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/capi)
     Checking ricemath-fluid-particles-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.70s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok, 3 mutations rejected
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-particles v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work)
+   Compiling ricemath-fluid-particles-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.24s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/capi/examples/example.c.
+3854 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/capi/tests/smoke.c.
+7953 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-particles v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work)
+   Compiling ricemath-fluid-particles-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/capi)
+   Compiling ricemath-fluid-particles-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91486-9a91a8dfaf5545e7a10cc68a9a5bb613/demand-d990b49f2ea246019f3dd4829af2c28a-20261207-002716/work/wasm)
