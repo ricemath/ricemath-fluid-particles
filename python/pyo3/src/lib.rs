@@ -80,8 +80,11 @@ class FluidParticlesError(Exception):
 
     __module__ = "pyrmfluidparticles._native_pyo3"
 
-    def __init__(self, status, name, reason):
+    def __init__(self, status, name, reason=None):
         """Copy the call's error fields into an independent exception."""
+        if reason is None:
+            # The ctypes form (status, detail): detail has the bytes fields field and reason.
+            name, reason = name.field.decode("utf-8"), name.reason.decode("utf-8")
         self.status = status
         self.kind = status & 255
         self.status_name = _KIND_NAMES.get(self.kind, "unknown")
