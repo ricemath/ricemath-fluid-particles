@@ -132,29 +132,32 @@ fn units_and_solids_inventory() {
 // Missing binding declarations are not classified as defects without that evidence.
 fn parameters(name: &str) -> &[&str] {
     match name {
-        "wen_yu_voidage_inertial" => &["sphericity"],
-        "wen_yu_voidage_viscous" => &["sphericity"],
+        "wen_yu_voidage_inertial" | "wen_yu_voidage_viscous" => &["sphericity"],
         "fluidized_bed_pressure_drop" => &["height", "voidage", "rho_particle", "rho_fluid", "g"],
         "bed_height_at_voidage" => &["height0", "voidage0", "voidage"],
-        "stokes_drag_coefficient" => &["re"],
-        "oseen_drag_coefficient" => &["re"],
-        "schiller_naumann_drag_coefficient" => &["re"],
-        "clift_gauvin_drag_coefficient" => &["re"],
-        "haider_levenspiel_drag_coefficient" => &["re"],
-        "morrison_drag_coefficient" => &["re"],
-        "almedeij_drag_coefficient" => &["re"],
-        "ceylan_drag_coefficient" => &["re"],
+        "stokes_drag_coefficient"
+        | "oseen_drag_coefficient"
+        | "schiller_naumann_drag_coefficient"
+        | "clift_gauvin_drag_coefficient"
+        | "haider_levenspiel_drag_coefficient"
+        | "morrison_drag_coefficient"
+        | "almedeij_drag_coefficient"
+        | "ceylan_drag_coefficient"
+        | "engelund_hansen_drag_coefficient"
+        | "graf_drag_coefficient"
+        | "mikhailov_freire_drag_coefficient"
+        | "cheng_drag_coefficient"
+        | "khan_richardson_drag_coefficient"
+        | "swamee_ojha_drag_coefficient"
+        | "rouse_drag_coefficient"
+        | "garside_al_dibouni_exponent"
+        | "rowe_exponent"
+        | "drag_coefficient" => &["re"],
         "holzer_sommerfeld_drag_coefficient" => &["re", "sphericity", "crosswise_sphericity"],
         "tran_cong_drag_coefficient" => &["re", "diameter_ratio", "circularity"],
-        "engelund_hansen_drag_coefficient" => &["re"],
-        "graf_drag_coefficient" => &["re"],
-        "mikhailov_freire_drag_coefficient" => &["re"],
-        "haider_levenspiel_shape_drag_coefficient" => &["re", "sphericity"],
-        "ganser_drag_coefficient" => &["re", "sphericity"],
-        "cheng_drag_coefficient" => &["re"],
-        "khan_richardson_drag_coefficient" => &["re"],
-        "swamee_ojha_drag_coefficient" => &["re"],
-        "rouse_drag_coefficient" => &["re"],
+        "haider_levenspiel_shape_drag_coefficient" | "ganser_drag_coefficient" => {
+            &["re", "sphericity"]
+        }
         "hadamard_rybczynski_factor" => &["viscosity_ratio"],
         "hadamard_rybczynski_drag_coefficient" => &["re", "viscosity_ratio"],
         "hadamard_rybczynski_terminal_velocity" => &[
@@ -166,43 +169,38 @@ fn parameters(name: &str) -> &[&str] {
             "g",
         ],
         "ergun_minimum_fluidization_reynolds" => &["ar", "voidage", "sphericity"],
-        "wen_yu_minimum_fluidization_reynolds" => &["ar"],
-        "chitester_minimum_fluidization_reynolds" => &["ar"],
-        "grace_minimum_fluidization_reynolds" => &["ar"],
-        "richardson_minimum_fluidization_reynolds" => &["ar"],
-        "saxena_vogel_minimum_fluidization_reynolds" => &["ar"],
-        "babu_minimum_fluidization_reynolds" => &["ar"],
-        "thonglimp_minimum_fluidization_reynolds" => &["ar"],
-        "richardson_zaki_exponent" => &["re", "wall_ratio"],
-        "garside_al_dibouni_exponent" => &["re"],
-        "rowe_exponent" => &["re"],
+        "wen_yu_minimum_fluidization_reynolds"
+        | "chitester_minimum_fluidization_reynolds"
+        | "grace_minimum_fluidization_reynolds"
+        | "richardson_minimum_fluidization_reynolds"
+        | "saxena_vogel_minimum_fluidization_reynolds"
+        | "babu_minimum_fluidization_reynolds"
+        | "thonglimp_minimum_fluidization_reynolds"
+        | "terminal_reynolds_number" => &["ar"],
+        "richardson_zaki_exponent" | "di_felice_wall_factor" => &["re", "wall_ratio"],
         "hindered_settling_velocity" => &["v_terminal", "voidage", "n"],
         "expanded_bed_voidage" => &["velocity", "v_terminal", "n"],
-        "drag_coefficient" => &["re"],
-        "settling_velocity" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
+        "settling_velocity"
+        | "archimedes_number"
+        | "dimensionless_diameter"
+        | "terminal_velocity"
+        | "stokes_terminal_velocity" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
         "particle_reynolds_number" => &["velocity", "diameter", "rho_fluid", "mu"],
         "packed_bed_reynolds_number" => &["velocity", "diameter", "rho_fluid", "mu", "voidage"],
-        "archimedes_number" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
-        "ergun_pressure_gradient" => &["diameter", "voidage", "velocity", "rho_fluid", "mu"],
-        "kta_pressure_gradient" => &["diameter", "voidage", "velocity", "rho_fluid", "mu"],
-        "kozeny_carman_pressure_gradient" => {
+        "ergun_pressure_gradient" | "kta_pressure_gradient" | "kozeny_carman_pressure_gradient" => {
             &["diameter", "voidage", "velocity", "rho_fluid", "mu"]
         }
         "ergun_superficial_velocity" => &["diameter", "voidage", "gradient", "rho_fluid", "mu"],
-        "dimensionless_diameter" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
         "dimensionless_velocity" => &["velocity", "rho_particle", "rho_fluid", "mu", "g"],
         "stokes_number" => &["velocity", "diameter", "rho_particle", "mu", "length"],
         "ferguson_church_dimensionless_velocity" => &["d_star", "c1", "c2"],
-        "terminal_reynolds_number" => &["ar"],
-        "terminal_velocity" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
-        "stokes_terminal_velocity" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
         "stokes_relaxation_time" => &["diameter", "rho_particle", "mu"],
-        "stokes_transient_velocity" => &["time", "tau", "v0", "v_terminal"],
-        "stokes_transient_distance" => &["time", "tau", "v0", "v_terminal"],
-        "francis_wall_factor" => &["wall_ratio"],
-        "haberman_sayre_wall_factor" => &["wall_ratio"],
-        "munroe_wall_factor" => &["wall_ratio"],
-        "di_felice_wall_factor" => &["re", "wall_ratio"],
+        "stokes_transient_velocity" | "stokes_transient_distance" => {
+            &["time", "tau", "v0", "v_terminal"]
+        }
+        "francis_wall_factor" | "haberman_sayre_wall_factor" | "munroe_wall_factor" => {
+            &["wall_ratio"]
+        }
         _ => panic!("unknown spec function {name}"),
     }
 }
@@ -367,8 +365,13 @@ fn lower_endpoint_neighbors() {
                 let mut args = [1.0, 1.0];
                 args[index] = <$ty>::from_bits(at.to_bits() - 1);
                 let field = if index == 0 { "re" } else { "sphericity" };
-                assert_eq!(call(name, &args), Err(Error::OutOfRange { name: field,
-                    reason: "below the lower end of the stated range of the correlation" }));
+                assert_eq!(
+                    call(name, &args),
+                    Err(Error::OutOfRange {
+                        name: field,
+                        reason: "below the lower end of the stated range of the correlation"
+                    })
+                );
                 for x in [at, <$ty>::from_bits(at.to_bits() + 1)] {
                     args[index] = x;
                     assert!(call(name, &args).unwrap().is_finite());
@@ -376,18 +379,30 @@ fn lower_endpoint_neighbors() {
             }
             for endpoint in [0.36, 0.42] {
                 let at = <$ty>::from_f64(endpoint);
-                for e in [<$ty>::from_bits(at.to_bits()-1), at, <$ty>::from_bits(at.to_bits()+1)] {
+                for e in [
+                    <$ty>::from_bits(at.to_bits() - 1),
+                    at,
+                    <$ty>::from_bits(at.to_bits() + 1),
+                ] {
                     // Choose velocity so Re' remains well inside [1, 1e5].
                     let result = packed_bed::kta_pressure_gradient(1.0, e, 10.0, 1.0, 1.0);
                     if e < <$ty>::from_f64(0.36) || e > <$ty>::from_f64(0.42) {
-                        assert_eq!(result, Err(Error::OutOfRange { name: "voidage",
-                            reason: "outside the stated range of the KTA correlation" }));
-                    } else { assert!(result.unwrap().is_finite()); }
+                        assert_eq!(
+                            result,
+                            Err(Error::OutOfRange {
+                                name: "voidage",
+                                reason: "outside the stated range of the KTA correlation"
+                            })
+                        );
+                    } else {
+                        assert!(result.unwrap().is_finite());
+                    }
                 }
             }
         }};
     }
-    run!(f64); run!(f32);
+    run!(f64);
+    run!(f32);
 }
 
 // Given finite type extremes and signed zero, when analytic limits are evaluated,
@@ -396,21 +411,43 @@ fn lower_endpoint_neighbors() {
 fn typed_extreme_limits() {
     fn run<T: Float>() {
         let zero = T::from_f64(-0.0);
-        assert_eq!(numbers::particle_reynolds_number(zero, T::ONE, T::ONE, T::ONE), Ok(T::ZERO));
+        assert_eq!(
+            numbers::particle_reynolds_number(zero, T::ONE, T::ONE, T::ONE),
+            Ok(T::ZERO)
+        );
         assert_eq!(hindered::munroe_wall_factor(zero), Ok(T::ONE));
-        assert_eq!(terminal::terminal_reynolds_number(zero, T::ONE, |_| panic!("zero Ar must not call drag")), Ok(T::ZERO));
-        assert_eq!(numbers::particle_reynolds_number(T::MAX, T::ONE, T::ONE, T::ONE), Ok(T::MAX));
-        assert_eq!(numbers::particle_reynolds_number(T::MAX, T::TWO, T::ONE, T::ONE), Err(Error::NoValue {
-            reason: "the result is not a finite value of the type",
-        }));
-        assert_eq!(drag_basic::stokes_drag_coefficient(T::MIN_POSITIVE), Err(Error::NoValue {
-            reason: "the result is not a finite value of the type",
-        }));
+        assert_eq!(
+            terminal::terminal_reynolds_number(zero, T::ONE, |_| panic!(
+                "zero Ar must not call drag"
+            )),
+            Ok(T::ZERO)
+        );
+        assert_eq!(
+            numbers::particle_reynolds_number(T::MAX, T::ONE, T::ONE, T::ONE),
+            Ok(T::MAX)
+        );
+        assert_eq!(
+            numbers::particle_reynolds_number(T::MAX, T::TWO, T::ONE, T::ONE),
+            Err(Error::NoValue {
+                reason: "the result is not a finite value of the type",
+            })
+        );
+        assert_eq!(
+            drag_basic::stokes_drag_coefficient(T::MIN_POSITIVE),
+            Err(Error::NoValue {
+                reason: "the result is not a finite value of the type",
+            })
+        );
         for bad in [T::ZERO, T::from_f64(-1.0)] {
-            assert_eq!(terminal::terminal_reynolds_number(T::ONE, bad, |_| Ok(T::ONE)), Err(Error::InvalidInput {
-                name: "re_max", reason: "must be greater than 0",
-            }));
+            assert_eq!(
+                terminal::terminal_reynolds_number(T::ONE, bad, |_| Ok(T::ONE)),
+                Err(Error::InvalidInput {
+                    name: "re_max",
+                    reason: "must be greater than 0",
+                })
+            );
         }
     }
-    run::<f64>(); run::<f32>();
+    run::<f64>();
+    run::<f32>();
 }
