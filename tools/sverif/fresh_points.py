@@ -114,13 +114,46 @@ def evaluate(name: str, a: list[float], dtype: type, g: ModuleType,
         scale, k = abs(mp.mpf(o)), 16
         if name.startswith(("wen_yu_voidage", "fluidized_bed", "bed_height")):
             scale = max(scale, 1)
-            x = None  # No independent X evaluator; bed rows keep the spec floor of 16.
+            x = bed_x(name, a)  # Independent route X; bed rows keep the spec floor of 16.
     return o, mirror, x, scale, k
+def bed_x(name: str, a: list[float]) -> float:
+    """Route X of the bed rows: numpy float64 closed forms; scipy brentq for the viscous root."""
+    import numpy as np
+    from scipy.optimize import brentq
+    p = a[0]
+    if name.endswith("inertial"):
+        return float(np.cbrt(1.75 * 0.0408 / p))
+    if name.endswith("viscous"):
+        return float(brentq(lambda e: 150 * (1 - e) * 0.0408 - 2 * 33.7 * p**2 * e**3, 0.0, 2.0,
+                            xtol=1e-15, rtol=8.9e-16))
+    if name == "fluidized_bed_pressure_drop":
+        h, e, rp, rf, g = a
+        return float(h * (1 - e) * (rp - rf) * g)
+    h, e0, e = a
+    return float(h * (1 - e0) / (1 - e))
+def fill_bed_x() -> None:
+    """Fill only the x column of the bed rows of the committed table (fluids is not needed)."""
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    out = []
+    for line in path.read_text().splitlines():
+        f = line.split("\t")
+        if len(f) == 12 and f[1].startswith(("wen_yu_voidage", "fluidized_bed", "bed_height")):
+            a = [float(v) for v in f[2:8] if v != "-"]
+            x, o, scale = bed_x(f[1], a), float(f[8]), float(f[9])
+            f[11] = (format(x, ".17g") if math.isfinite(x) and abs(x - o) <= 1e-6 * scale else "-")
+            line = "\t".join(f)
+        out.append(line)
+    path.write_text("\n".join(out) + "\n")
 def main() -> None:
     """Write six new input tuples per function and precision, with independent O/X bounds."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-src", type=Path)
+    parser.add_argument("--fill-bed-x", action="store_true",
+                        help="only fill the route X column of the bed rows of the committed table")
     opts = parser.parse_args()
+    if opts.fill_bed_x:
+        fill_bed_x()
+        return
     if opts.upstream_src:
         sys.path.insert(0, str(opts.upstream_src))
     g = importlib.import_module("gen_fixtures")
