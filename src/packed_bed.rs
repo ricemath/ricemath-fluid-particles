@@ -147,11 +147,7 @@ fn check_kozeny_range<T: Float>(
 ///
 /// [`ergun_superficial_velocity`] inverts this relation; [`kta_pressure_gradient`] is a
 /// pebble-bed alternative; [`kozeny_carman_pressure_gradient`] keeps only viscous resistance.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn ergun_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -203,11 +199,7 @@ pub fn ergun_pressure_gradient<T: Float>(
 /// [`ergun_pressure_gradient`] has no stated Reynolds limit here;
 /// [`kozeny_carman_pressure_gradient`] applies to viscous flow;
 /// [`packed_bed_reynolds_number`] checks the Reynolds-number convention.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn kta_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -263,11 +255,7 @@ pub fn kta_pressure_gradient<T: Float>(
 ///
 /// [`ergun_pressure_gradient`] also includes inertia; [`kta_pressure_gradient`] is a
 /// pebble-bed alternative; [`packed_bed_reynolds_number`] computes the range parameter.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn kozeny_carman_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -314,11 +302,7 @@ pub fn kozeny_carman_pressure_gradient<T: Float>(
 ///
 /// [`ergun_pressure_gradient`] is the forward relation;
 /// [`crate::expanded_bed_voidage`] instead infers the voidage of an expanded bed.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn ergun_superficial_velocity<T: Float>(
     diameter: T,
     voidage: T,

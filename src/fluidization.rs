@@ -65,11 +65,7 @@ use crate::float::Float;
 /// ```
 /// # See also
 /// [`wen_yu_voidage_viscous`] and [`wen_yu_minimum_fluidization_reynolds`].
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     let e = (T::from_f64(1.75 * 0.0408) / sphericity).powf(T::from_f64(1.0 / 3.0));
@@ -92,11 +88,7 @@ pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`wen_yu_voidage_inertial`] and [`wen_yu_minimum_fluidization_reynolds`].
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     let p2 = sphericity * sphericity;
@@ -129,11 +121,7 @@ pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`bed_height_at_voidage`].
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn fluidized_bed_pressure_drop<T: Float>(
     height: T,
     voidage: T,
@@ -169,11 +157,7 @@ pub fn fluidized_bed_pressure_drop<T: Float>(
 /// ```
 /// # See also
 /// [`fluidized_bed_pressure_drop`].
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn bed_height_at_voidage<T: Float>(height0: T, voidage0: T, voidage: T) -> Result<T, Error> {
     check_positive("height0", height0)?;
     check_open_unit("voidage0", voidage0)?;
@@ -225,11 +209,7 @@ fn check_sphericity<T: Float>(sphericity: T) -> Result<(), Error> {
 ///
 /// - [`wen_yu_minimum_fluidization_reynolds`]: fit that needs only `ar`.
 /// - [`ergun_pressure_gradient`](crate::ergun_pressure_gradient): the Ergun pressure gradient of a bed.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn ergun_minimum_fluidization_reynolds<T: Float>(
     ar: T,
     voidage: T,
@@ -279,11 +259,7 @@ pub fn ergun_minimum_fluidization_reynolds<T: Float>(
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
 /// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
 /// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(33.7), T::from_f64(0.0408))
 }
@@ -317,11 +293,7 @@ pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
 /// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
 /// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(28.7), T::from_f64(0.0494))
 }
@@ -355,11 +327,7 @@ pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Err
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
 /// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
 /// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(27.2), T::from_f64(0.0408))
 }
@@ -392,11 +360,7 @@ fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
 ///
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(25.7), T::from_f64(0.0365))
 }
@@ -424,11 +388,7 @@ pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Er
 ///
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(25.28), T::from_f64(0.0571))
 }
@@ -456,11 +416,7 @@ pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, 
 ///
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(25.25), T::from_f64(0.0651))
 }
@@ -488,11 +444,7 @@ pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
 ///
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
-///
-/// # Precision
-///
-/// Arithmetic uses caller type `T`; coefficients/bounds use `T::from_f64`, and
-/// transcendentals use matching `libm` functions. No final-only f32 rounding.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(31.6), T::from_f64(0.0425))
 }

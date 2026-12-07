@@ -297,6 +297,7 @@ fn public_numerical_functions_have_precision_and_compiled_examples() {
     // Given public numerical functions, when audited, then each states precision and has a doctest.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut count = 0;
+    let mut constants = 0;
     for entry in std::fs::read_dir(root.join("src")).unwrap() {
         let path = entry.unwrap().path();
         let source = std::fs::read_to_string(&path).unwrap();
@@ -326,12 +327,24 @@ fn public_numerical_functions_have_precision_and_compiled_examples() {
                     path.display()
                 );
                 docs.clear();
+            } else if line.starts_with("pub const ") && line.contains(": f64") {
+                constants += 1;
+                assert!(docs.contains("Dimensionless `f64` value"), "{line}");
+                let name = line
+                    .strip_prefix("pub const ")
+                    .unwrap()
+                    .split(':')
+                    .next()
+                    .unwrap();
+                assert!(include_str!("doc_examples.rs").contains(&format!("::{name},")));
+                docs.clear();
             } else if !line.starts_with("#[") {
                 docs.clear();
             }
         }
     }
     assert_eq!(count, 62);
+    assert_eq!(constants, 31);
 }
 
 #[test]
@@ -378,22 +391,4 @@ fn public_numerical_constants_have_documented_units_and_examples() {
             .iter()
             .all(|value| value.is_finite() && *value > 0.0)
     );
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut documented = 0;
-    for entry in std::fs::read_dir(root.join("src")).unwrap() {
-        let source = std::fs::read_to_string(entry.unwrap().path()).unwrap();
-        let mut preceding = "";
-        for line in source.lines() {
-            if let Some((name, _)) = line
-                .strip_prefix("pub const ")
-                .and_then(|s| s.split_once(": f64"))
-            {
-                documented += 1;
-                assert!(preceding.contains("Dimensionless `f64` value"));
-                assert!(include_str!("doc_examples.rs").contains(&format!("::{name},")));
-            }
-            preceding = line;
-        }
-    }
-    assert_eq!(documented, constants.len());
 }
