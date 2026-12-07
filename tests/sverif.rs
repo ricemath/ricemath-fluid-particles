@@ -624,8 +624,11 @@ fn check_extreme<T: Float>(
     args[at] = value;
     let v = value.to_f64();
     let invalid = match kind {
-        'P' => v <= 0.0,
+        'P' | 'R' => v <= 0.0,
         'N' => v < 0.0,
+        'U' => v <= 0.0 || v > 1.0,
+        'O' => v <= 0.0 || v >= 1.0,
+        'H' => v < 0.0 || v >= 1.0,
         _ => false,
     };
     let result = call(function, &args);
@@ -638,7 +641,13 @@ fn check_extreme<T: Float>(
     } else {
         match result {
             Ok(y) => assert!(y.is_finite(), "{label}"),
+            // R marks a relational argument: a pair rule may name it or its partner.
+            Err(Error::InvalidInput { name, .. })
+                if kind == 'R' && names.iter().any(|n| n == name) => {}
             Err(Error::InvalidInput { .. }) => panic!("{label}: {result:?}"),
+            Err(Error::OutOfRange { name, .. }) => {
+                assert!(names.iter().any(|n| n == name), "{label}: {result:?}");
+            }
             Err(_) => {}
         }
     }
@@ -872,4 +881,243 @@ fn shape_upper_neighbors() {
     }
     run!(f64, "f64");
     run!(f32, "f32");
+}
+
+// Domains of the other functions, in spec argument order: P positive, N non-negative, F any
+// finite, U in (0, 1], O in (0, 1), H in [0, 1), R positive and tied to a partner argument.
+const DOMAINS: [(&str, &str); 58] = [
+    ("wen_yu_voidage_inertial", "U"),
+    ("wen_yu_voidage_viscous", "U"),
+    ("fluidized_bed_pressure_drop", "PORRP"),
+    ("bed_height_at_voidage", "POO"),
+    ("stokes_drag_coefficient", "P"),
+    ("oseen_drag_coefficient", "P"),
+    ("schiller_naumann_drag_coefficient", "P"),
+    ("clift_gauvin_drag_coefficient", "P"),
+    ("haider_levenspiel_drag_coefficient", "P"),
+    ("morrison_drag_coefficient", "P"),
+    ("almedeij_drag_coefficient", "P"),
+    ("ceylan_drag_coefficient", "P"),
+    ("holzer_sommerfeld_drag_coefficient", "PUU"),
+    ("tran_cong_drag_coefficient", "PPU"),
+    ("engelund_hansen_drag_coefficient", "P"),
+    ("graf_drag_coefficient", "P"),
+    ("mikhailov_freire_drag_coefficient", "P"),
+    ("haider_levenspiel_shape_drag_coefficient", "PU"),
+    ("ganser_drag_coefficient", "PU"),
+    ("cheng_drag_coefficient", "P"),
+    ("khan_richardson_drag_coefficient", "P"),
+    ("swamee_ojha_drag_coefficient", "P"),
+    ("rouse_drag_coefficient", "P"),
+    ("hadamard_rybczynski_factor", "N"),
+    ("hadamard_rybczynski_drag_coefficient", "PN"),
+    ("hadamard_rybczynski_terminal_velocity", "PRRPNP"),
+    ("ergun_minimum_fluidization_reynolds", "NOU"),
+    ("wen_yu_minimum_fluidization_reynolds", "N"),
+    ("chitester_minimum_fluidization_reynolds", "N"),
+    ("grace_minimum_fluidization_reynolds", "N"),
+    ("richardson_minimum_fluidization_reynolds", "N"),
+    ("saxena_vogel_minimum_fluidization_reynolds", "N"),
+    ("babu_minimum_fluidization_reynolds", "N"),
+    ("thonglimp_minimum_fluidization_reynolds", "N"),
+    ("richardson_zaki_exponent", "NH"),
+    ("garside_al_dibouni_exponent", "N"),
+    ("rowe_exponent", "N"),
+    ("hindered_settling_velocity", "FUN"),
+    ("expanded_bed_voidage", "NPP"),
+    ("particle_reynolds_number", "FPPP"),
+    ("packed_bed_reynolds_number", "FPPPO"),
+    ("archimedes_number", "PRRPP"),
+    ("ergun_pressure_gradient", "POFPP"),
+    ("kta_pressure_gradient", "POFPP"),
+    ("kozeny_carman_pressure_gradient", "POFPP"),
+    ("ergun_superficial_velocity", "POFPP"),
+    ("dimensionless_diameter", "PRRPP"),
+    ("dimensionless_velocity", "FRRPP"),
+    ("stokes_number", "FPPPP"),
+    ("ferguson_church_dimensionless_velocity", "NPP"),
+    ("francis_wall_factor", "H"),
+    ("haberman_sayre_wall_factor", "H"),
+    ("munroe_wall_factor", "H"),
+    ("di_felice_wall_factor", "NH"),
+    ("terminal_reynolds_number", "N"),
+    ("terminal_velocity", "PRRPP"),
+    ("drag_coefficient", "P"),
+    ("settling_velocity", "PRRPP"),
+];
+
+// The first f64 fresh point of a function: a valid base for its edge probes.
+fn fresh_base(function: &str) -> Vec<f64> {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(2)
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .find(|f| f[0] == "f64" && f[1] == function)
+        .map(|f| f[2..8].iter().filter_map(|v| common::opt(v)).collect())
+        .unwrap_or_else(|| panic!("no fresh point for {function}"))
+}
+
+// A finite value outside the domain of the kind, if the kind has one.
+fn finite_invalid(kind: char) -> Option<f64> {
+    (kind != 'F').then_some(-1.0)
+}
+
+// Given each of the other 58 functions and every scalar argument in both types, when negative
+// finite values, signed zeros, the smallest subnormal, MIN_POSITIVE and MAX run, then the result
+// is finite or the error names the argument as the spec domain decides.
+#[test]
+fn finite_extreme_matrix_remaining() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let parameters = parameters();
+            let values = [
+                -1.0,
+                -<$ty>::MIN_POSITIVE,
+                -<$ty>::MAX,
+                -0.0,
+                0.0,
+                <$ty>::from_bits(1),
+                <$ty>::MIN_POSITIVE,
+                <$ty>::MAX,
+            ];
+            let mut all: std::collections::BTreeSet<&str> = DOMAINS.iter().map(|d| d.0).collect();
+            all.extend(MATRIX.iter().map(|m| m.0));
+            assert_eq!(all.len(), parameters.len());
+            for (function, domain) in DOMAINS {
+                let names = &parameters[function];
+                assert_eq!(names.len(), domain.len(), "{function}");
+                let base = fresh_base(function);
+                for (index, kind) in domain.chars().enumerate() {
+                    for value in values {
+                        check_extreme(function, &base, names, index, kind, value);
+                    }
+                }
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given two invalid arguments at once in each of the other 58 functions, when each pair runs in
+// both types, then the first invalid argument in spec order is named.
+#[test]
+fn invalid_pair_precedence_remaining() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let parameters = parameters();
+            for (function, domain) in DOMAINS {
+                let names = &parameters[function];
+                let kinds: Vec<char> = domain.chars().collect();
+                let base = fresh_base(function);
+                for i in 0..names.len() {
+                    for j in i + 1..names.len() {
+                        let mut pairs = vec![
+                            (f64::NAN, f64::NAN),
+                            (f64::INFINITY, f64::NEG_INFINITY),
+                            (f64::NEG_INFINITY, f64::NAN),
+                        ];
+                        if let Some(bad) = finite_invalid(kinds[i]) {
+                            pairs.push((bad, f64::NAN));
+                            if let Some(bad_j) = finite_invalid(kinds[j]) {
+                                pairs.push((bad, bad_j));
+                            }
+                        }
+                        for (vi, vj) in pairs {
+                            let mut args: Vec<$ty> =
+                                base.iter().map(|v| <$ty>::from_f64(*v)).collect();
+                            args[i] = <$ty>::from_f64(vi);
+                            args[j] = <$ty>::from_f64(vj);
+                            let result = call(function, &args);
+                            assert!(
+                                matches!(result, Err(Error::InvalidInput { name, .. })
+                                    if name == names[i]),
+                                "{function} {} = {vi} before {} = {vj}: {result:?}",
+                                names[i],
+                                names[j]
+                            );
+                        }
+                    }
+                }
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given the lower shape-domain boundary 0, when signed zeros and the typed positive neighbors
+// run, then zeros give the exact InvalidInput payload and positive neighbors are in the domain:
+// a finite value, NoValue, or OutOfRange of the argument below the stated correlation range.
+#[test]
+fn shape_lower_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let parameters = parameters();
+            let mut checked = 0;
+            for (function, _) in DOMAINS {
+                let names = &parameters[function];
+                for (at, name) in names.iter().enumerate() {
+                    let shape = matches!(
+                        name.as_str(),
+                        "sphericity" | "crosswise_sphericity" | "circularity"
+                    );
+                    if !shape && name != "diameter_ratio" {
+                        continue;
+                    }
+                    let mut args: Vec<$ty> = fresh_base(function)
+                        .iter()
+                        .map(|v| <$ty>::from_f64(*v))
+                        .collect();
+                    let coefficient = function.ends_with("drag_coefficient");
+                    for zero in [-0.0, 0.0] {
+                        args[at] = zero;
+                        let got = call(function, &args);
+                        let Err(Error::InvalidInput {
+                            name: actual,
+                            reason,
+                        }) = got
+                        else {
+                            panic!("{function} {name} = {zero}: {got:?}");
+                        };
+                        assert_eq!(actual, name.as_str(), "{function}");
+                        if name == "diameter_ratio" {
+                            assert_eq!(reason, "must be finite and greater than 0");
+                        } else if coefficient {
+                            assert_eq!(reason, "must be finite, greater than 0 and at most 1");
+                        }
+                    }
+                    let floor = match function {
+                        "haider_levenspiel_shape_drag_coefficient" => 0.026,
+                        "ganser_drag_coefficient" => 0.1,
+                        "wen_yu_voidage_inertial" => 0.0714,
+                        _ => 0.0,
+                    };
+                    for above in [<$ty>::from_bits(1), <$ty>::MIN_POSITIVE] {
+                        args[at] = above;
+                        let got = call(function, &args);
+                        match got {
+                            Ok(y) => assert!(y.is_finite(), "{function} {name}"),
+                            Err(Error::NoValue { .. }) => {}
+                            Err(Error::OutOfRange { name: actual, .. }) if floor > 0.0 => {
+                                assert_eq!(actual, name.as_str(), "{function}");
+                            }
+                            Err(_) => panic!("{function} {name} = {above:e}: {got:?}"),
+                        }
+                        if floor > 0.0 && name == "sphericity" {
+                            assert!(
+                                matches!(got, Err(Error::OutOfRange { .. })
+                                    | Err(Error::InvalidInput { .. })),
+                                "{function} below {floor}: {got:?}"
+                            );
+                        }
+                    }
+                    checked += 1;
+                }
+            }
+            assert!(checked >= 8);
+        }};
+    }
+    run!(f64);
+    run!(f32);
 }
