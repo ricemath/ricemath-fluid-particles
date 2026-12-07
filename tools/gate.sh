@@ -292,39 +292,11 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_PARTICLES_LIB="$PWD/target/release/libricemath_fluid_particles_capi.so" RICEMATH_FLUID_PARTICLES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  WHEEL_RUN="target"
-  mkdir -p target/wheels
-  # pip writes the wheel again under the same name, so a failed build stops the gate here.
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -q -w target/wheels ./python
-  python3 -I - target/wheels <<'PYWHEEL'
-import pathlib
-import sys
-import zipfile
-
-wheels = sorted(pathlib.Path(sys.argv[1]).glob("pyrmfluidparticles-0.1.0-py3-none-*.whl"))
-others = sorted(p.name for p in pathlib.Path(sys.argv[1]).iterdir())
-if len(wheels) != 1 or len(others) != 1:
-    sys.exit(f"wheel: expected exactly one pyrmfluidparticles-0.1.0-py3-none-*.whl, found {others}")
-wheel = wheels[0]
-if wheel.name.endswith("-any.whl"):
-    sys.exit(f"wheel: {wheel.name} is tagged -any, a platform tag is required")
-names = zipfile.ZipFile(wheel).namelist()
-if not [n for n in names if n.startswith("pyrmfluidparticles/_lib/") and "capi" in n]:
-    sys.exit(f"wheel: {wheel.name} holds no C library under pyrmfluidparticles/_lib/")
-print(f"wheel: {wheel.name}")
-PYWHEEL
-  python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install -q --force-reinstall --no-deps --no-index target/wheels/pyrmfluidparticles-0.1.0-py3-none-*.whl
-  # Run from target/ (outside python/) with no override and no import path: the installed wheel is tested.
-  (cd "$WHEEL_RUN" && env -u RICEMATH_FLUID_PARTICLES_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_FLUID_PARTICLES_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-    wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
-else
-  # The gate allows no missing-tool skip path (gate-prerequisites.mjs), so a missing module fails.
-  fail "required Python modules setuptools and wheel are missing (wheel step cannot run)"
-fi
+step "Python: pyo3 module tests (python/pyo3, pyrmfluidparticles._native_pyo3) under pytest"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_PARTICLES_LIB="$PWD/target/release/libricemath_fluid_particles_capi.so" RICEMATH_FLUID_PARTICLES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_package.py python/tests/test_pyo3_parity.py python/tests/test_pyo3_errors.py
+step "Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay"
+# The gate allows no missing-tool skip path (gate-prerequisites.mjs), so a missing maturin fails.
+bash tools/python_wheel.sh
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

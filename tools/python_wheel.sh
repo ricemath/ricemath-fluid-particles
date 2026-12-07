@@ -10,10 +10,11 @@ command -v maturin >/dev/null 2>&1 || {
   printf 'gate: ERROR: required tool maturin is missing (wheel step cannot run)\n' >&2
   exit 1
 }
-test -s target/python/fixture_results.tsv || {
-  printf 'gate: ERROR: target/python/fixture_results.tsv is missing\n' >&2
-  exit 1
-}
+if [ ! -s target/python/fixture_results.tsv ]; then
+  mkdir -p target/python
+  cargo run --offline --locked --quiet -p ricemath-fluid-particles-wasm --example fixture_results \
+    > target/python/fixture_results.tsv
+fi
 
 # The ctypes layer loads the C library from pyrmfluidparticles/_lib/ (git-ignored build copy).
 cargo build --offline --locked --release --quiet -p ricemath-fluid-particles-capi
