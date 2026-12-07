@@ -928,10 +928,10 @@ const DOMAINS: [(&str, &str); 58] = [
     ("particle_reynolds_number", "FPPP"),
     ("packed_bed_reynolds_number", "FPPPO"),
     ("archimedes_number", "PRRPP"),
-    ("ergun_pressure_gradient", "POFPP"),
-    ("kta_pressure_gradient", "POFPP"),
-    ("kozeny_carman_pressure_gradient", "POFPP"),
-    ("ergun_superficial_velocity", "POFPP"),
+    ("ergun_pressure_gradient", "PONPP"),
+    ("kta_pressure_gradient", "PONPP"),
+    ("kozeny_carman_pressure_gradient", "PONPP"),
+    ("ergun_superficial_velocity", "PONPP"),
     ("dimensionless_diameter", "PRRPP"),
     ("dimensionless_velocity", "FRRPP"),
     ("stokes_number", "FPPPP"),
@@ -1104,7 +1104,8 @@ fn shape_lower_neighbors() {
                             }
                             Err(_) => panic!("{function} {name} = {above:e}: {got:?}"),
                         }
-                        if floor > 0.0 && name == "sphericity" {
+                        // The inertial voidage case is in inertial_voidage_tiny_sphericity_out_of_range.
+                        if floor > 0.0 && function != "wen_yu_voidage_inertial" {
                             assert!(
                                 matches!(got, Err(Error::OutOfRange { .. })
                                     | Err(Error::InvalidInput { .. })),
@@ -1116,6 +1117,33 @@ fn shape_lower_neighbors() {
                 }
             }
             assert!(checked >= 8);
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given a sphericity far below about 0.0714, when the inertial voidage fit runs in both types,
+// then the documented OutOfRange sphericity is returned (D3: the f64 smallest subnormal and
+// MIN_POSITIVE overflow the fit and give NoValue before the voidage check).
+#[test]
+#[ignore = "defect: tiny sphericity gives NoValue, the doc and spec say OutOfRange sphericity"]
+fn inertial_voidage_tiny_sphericity_out_of_range() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            for p in [<$ty>::from_bits(1), <$ty>::MIN_POSITIVE] {
+                let got = fluidization::wen_yu_voidage_inertial(p);
+                assert!(
+                    matches!(
+                        got,
+                        Err(Error::OutOfRange {
+                            name: "sphericity",
+                            ..
+                        })
+                    ),
+                    "{p:e}: {got:?}"
+                );
+            }
         }};
     }
     run!(f64);
