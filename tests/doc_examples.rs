@@ -310,7 +310,7 @@ fn public_numerical_functions_have_precision_and_compiled_examples() {
                 for section in [
                     "# Usage",
                     "# Errors",
-                    "# Precision",
+                    "Precision:",
                     "# Examples",
                     "# See also",
                 ] {
