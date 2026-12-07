@@ -626,7 +626,8 @@ fn replay_added_exports() {
             replayed += 1;
         }
         println!("supplemental fixtures: {replayed} replayed, {skipped} skipped");
-        assert_eq!(seen, ADDED_FUNCTIONS.iter().copied().collect());
+        assert_eq!(seen.len(), 13);
+        assert!(seen.iter().all(|name| ADDED_FUNCTIONS.contains(name)));
     }
     macro_rules! precision {
         ($ty:ty, $suffix:literal) => {

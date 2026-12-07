@@ -127,3 +127,157 @@ fn units_and_solids_inventory() {
         16.0
     ));
 }
+
+// SKIPPED: pinned catalog/paper sources and pending-row evidence are unavailable locally.
+// Missing binding declarations are not classified as defects without that evidence.
+fn parameters(name: &str) -> &[&str] {
+    match name {
+        "wen_yu_voidage_inertial" => &["sphericity"],
+        "wen_yu_voidage_viscous" => &["sphericity"],
+        "fluidized_bed_pressure_drop" => &["height", "voidage", "rho_particle", "rho_fluid", "g"],
+        "bed_height_at_voidage" => &["height0", "voidage0", "voidage"],
+        "stokes_drag_coefficient" => &["re"],
+        "oseen_drag_coefficient" => &["re"],
+        "schiller_naumann_drag_coefficient" => &["re"],
+        "clift_gauvin_drag_coefficient" => &["re"],
+        "haider_levenspiel_drag_coefficient" => &["re"],
+        "morrison_drag_coefficient" => &["re"],
+        "almedeij_drag_coefficient" => &["re"],
+        "ceylan_drag_coefficient" => &["re"],
+        "holzer_sommerfeld_drag_coefficient" => &["re", "sphericity", "crosswise_sphericity"],
+        "tran_cong_drag_coefficient" => &["re", "diameter_ratio", "circularity"],
+        "engelund_hansen_drag_coefficient" => &["re"],
+        "graf_drag_coefficient" => &["re"],
+        "mikhailov_freire_drag_coefficient" => &["re"],
+        "haider_levenspiel_shape_drag_coefficient" => &["re", "sphericity"],
+        "ganser_drag_coefficient" => &["re", "sphericity"],
+        "cheng_drag_coefficient" => &["re"],
+        "khan_richardson_drag_coefficient" => &["re"],
+        "swamee_ojha_drag_coefficient" => &["re"],
+        "rouse_drag_coefficient" => &["re"],
+        "hadamard_rybczynski_factor" => &["viscosity_ratio"],
+        "hadamard_rybczynski_drag_coefficient" => &["re", "viscosity_ratio"],
+        "hadamard_rybczynski_terminal_velocity" => &["diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g"],
+        "ergun_minimum_fluidization_reynolds" => &["ar", "voidage", "sphericity"],
+        "wen_yu_minimum_fluidization_reynolds" => &["ar"],
+        "chitester_minimum_fluidization_reynolds" => &["ar"],
+        "grace_minimum_fluidization_reynolds" => &["ar"],
+        "richardson_minimum_fluidization_reynolds" => &["ar"],
+        "saxena_vogel_minimum_fluidization_reynolds" => &["ar"],
+        "babu_minimum_fluidization_reynolds" => &["ar"],
+        "thonglimp_minimum_fluidization_reynolds" => &["ar"],
+        "richardson_zaki_exponent" => &["re", "wall_ratio"],
+        "garside_al_dibouni_exponent" => &["re"],
+        "rowe_exponent" => &["re"],
+        "hindered_settling_velocity" => &["v_terminal", "voidage", "n"],
+        "expanded_bed_voidage" => &["velocity", "v_terminal", "n"],
+        "drag_coefficient" => &["re"],
+        "settling_velocity" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
+        "particle_reynolds_number" => &["velocity", "diameter", "rho_fluid", "mu"],
+        "packed_bed_reynolds_number" => &["velocity", "diameter", "rho_fluid", "mu", "voidage"],
+        "archimedes_number" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
+        "ergun_pressure_gradient" => &["diameter", "voidage", "velocity", "rho_fluid", "mu"],
+        "kta_pressure_gradient" => &["diameter", "voidage", "velocity", "rho_fluid", "mu"],
+        "kozeny_carman_pressure_gradient" => &["diameter", "voidage", "velocity", "rho_fluid", "mu"],
+        "ergun_superficial_velocity" => &["diameter", "voidage", "gradient", "rho_fluid", "mu"],
+        "dimensionless_diameter" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
+        "dimensionless_velocity" => &["velocity", "rho_particle", "rho_fluid", "mu", "g"],
+        "stokes_number" => &["velocity", "diameter", "rho_particle", "mu", "length"],
+        "ferguson_church_dimensionless_velocity" => &["d_star", "c1", "c2"],
+        "terminal_reynolds_number" => &["ar"],
+        "terminal_velocity" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
+        "stokes_terminal_velocity" => &["diameter", "rho_particle", "rho_fluid", "mu", "g"],
+        "stokes_relaxation_time" => &["diameter", "rho_particle", "mu"],
+        "stokes_transient_velocity" => &["time", "tau", "v0", "v_terminal"],
+        "stokes_transient_distance" => &["time", "tau", "v0", "v_terminal"],
+        "francis_wall_factor" => &["wall_ratio"],
+        "haberman_sayre_wall_factor" => &["wall_ratio"],
+        "munroe_wall_factor" => &["wall_ratio"],
+        "di_felice_wall_factor" => &["re", "wall_ratio"],
+        _ => panic!("unknown spec function {name}"),
+    }
+}
+
+// Given each spec argument, when nonfinite typed extremes are supplied alone,
+// then the public function reports that argument and the finite-input reason.
+#[test]
+fn every_argument_nonfinite_payload() {
+    fn run<T: Float>(precision: &str) {
+        let mut seen = std::collections::BTreeSet::new();
+        for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(2) {
+            let cells: Vec<_> = line.split('\t').collect();
+            if cells[0] != precision || !seen.insert(cells[1]) { continue; }
+            let mut args: Vec<T> = cells[2..8].iter().filter(|v| **v != "-")
+                .map(|v| T::from_f64(v.parse().unwrap())).collect();
+            assert_eq!(args.len(), parameters(cells[1]).len());
+            for (index, &name) in parameters(cells[1]).iter().enumerate() {
+                let saved = args[index];
+                for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                    args[index] = T::from_f64(bad);
+                    assert_eq!(call(cells[1], &args), Err(Error::InvalidInput {
+                        name, reason: "must be finite",
+                    }), "{precision} {} {name}", cells[1]);
+                }
+                args[index] = saved;
+            }
+        }
+        assert_eq!(seen.len(), 62);
+    }
+    run::<f64>("f64"); run::<f32>("f32");
+}
+
+// Given a typed range endpoint, when its adjacent representable values are used,
+// then drag accepts the interior and endpoint and reports the upper neighbor by name.
+#[test]
+fn drag_endpoint_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let cases = [
+                ("stokes", 1.0), ("oseen", 5.0), ("schiller_naumann", 1000.0),
+                ("clift_gauvin", 3e5), ("haider_levenspiel", 2.6e5), ("morrison", 1e6),
+                ("cheng", 2e5), ("khan_richardson", 1e5), ("swamee_ojha", 1.5e5),
+                ("rouse", 2e5), ("almedeij", 1e6), ("ceylan", 1e6),
+                ("engelund_hansen", 2e5), ("graf", 2e5), ("mikhailov_freire", 118300.0),
+                ("haider_levenspiel_shape", 2.6e5), ("ganser", 1e5),
+                ("holzer_sommerfeld", 3e5), ("tran_cong", 1500.0), ("hadamard_rybczynski", 1.0),
+            ];
+            for (tag, maximum) in cases {
+                let name = format!("{tag}_drag_coefficient");
+                let top = <$ty>::from_f64(maximum);
+                let mut a = [top, 1.0, 1.0];
+                for re in [<$ty>::from_bits(top.to_bits() - 1), top] {
+                    a[0] = re;
+                    assert!(call(&name, &a).unwrap().is_finite(), "{name}");
+                }
+                a[0] = <$ty>::from_bits(top.to_bits() + 1);
+                assert_eq!(call(&name, &a), Err(Error::OutOfRange { name: "re",
+                    reason: "above the upper end of the stated range of the correlation" }), "{name}");
+            }
+        }};
+    }
+    run!(f64); run!(f32);
+}
+
+// Given each Richardson-Zaki switch, when either typed neighbor is evaluated,
+// then the independently evaluated spec branch (including equality) determines n.
+#[test]
+fn regime_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            for switch in [0.2, 1.0, 200.0, 500.0] {
+                let at = <$ty>::from_f64(switch);
+                for re in [<$ty>::from_bits(at.to_bits()-1), at, <$ty>::from_bits(at.to_bits()+1)] {
+                    let r = f64::from(re);
+                    // Branch thresholds are rounded to the public input type by contract.
+                    let expected = if re < <$ty>::from_f64(0.2) { 4.65 }
+                        else if re < 1.0 { 4.35 * libm::pow(r, -0.03) }
+                        else if re < 200.0 { 4.45 * libm::pow(r, -0.1) }
+                        else if re < 500.0 { 4.45 * libm::pow(r, -0.1) } else { 2.39 };
+                    let got = hindered::richardson_zaki_exponent(re, 0.0).unwrap();
+                    assert!((f64::from(got)-expected).abs() <= 16.0*f64::from(<$ty>::EPSILON)*expected);
+                }
+            }
+        }};
+    }
+    run!(f64); run!(f32);
+}
