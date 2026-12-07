@@ -430,10 +430,26 @@ fn inertial_voidage_is_physically_admissible() {
 // Argument bases for the edge matrix: (function, valid arguments, domain of each argument).
 // The domain comes from the spec text: P positive, N non-negative, F any finite.
 const MATRIX: [(&str, [f64; 5], &str); 4] = [
-    ("stokes_relaxation_time", [1e-4, 2650.0, 1e-3, 0.0, 0.0], "PPP"),
-    ("stokes_terminal_velocity", [1e-4, 2650.0, 1000.0, 1e-3, 9.81], "PPPPP"),
-    ("stokes_transient_velocity", [0.5, 1.0, 0.1, -0.2, 0.0], "NPFF"),
-    ("stokes_transient_distance", [0.5, 1.0, 0.1, -0.2, 0.0], "NPFF"),
+    (
+        "stokes_relaxation_time",
+        [1e-4, 2650.0, 1e-3, 0.0, 0.0],
+        "PPP",
+    ),
+    (
+        "stokes_terminal_velocity",
+        [1e-4, 2650.0, 1000.0, 1e-3, 9.81],
+        "PPPPP",
+    ),
+    (
+        "stokes_transient_velocity",
+        [0.5, 1.0, 0.1, -0.2, 0.0],
+        "NPFF",
+    ),
+    (
+        "stokes_transient_distance",
+        [0.5, 1.0, 0.1, -0.2, 0.0],
+        "NPFF",
+    ),
 ];
 
 // Given each scalar argument and both types, when negative finite values, signed zeros, the
@@ -547,7 +563,13 @@ fn terminal_boundary_neighbors() {
                 if scale > 0.0 {
                     assert!(re > 1.0, "{re}");
                     assert!(
-                        matches!(got, Err(Error::OutOfRange { name: "diameter", .. })),
+                        matches!(
+                            got,
+                            Err(Error::OutOfRange {
+                                name: "diameter",
+                                ..
+                            })
+                        ),
                         "{got:?}"
                     );
                 } else {
@@ -579,7 +601,7 @@ fn transient_branch_neighbors() {
                 let p = -libm::expm1(-t / tau);
                 let velocity = v0 * (1.0 - p) + vt * p;
                 let distance = vt * t + (v0 - vt) * tau * p;
-                let a = [time, 1.0, 0.75, -0.25].map(|v| v as $ty);
+                let a = [time, 1.0, 0.75, -0.25];
                 let got_v = transient::stokes_transient_velocity(a[0], a[1], a[2], a[3]).unwrap();
                 let got_d = transient::stokes_transient_distance(a[0], a[1], a[2], a[3]).unwrap();
                 assert!((f64::from(got_v) - velocity).abs() <= 16.0 * eps, "{t}");
@@ -614,7 +636,13 @@ fn packed_bed_derived_neighbors() {
                     let outside = if lower { re < limit } else { re > limit };
                     if outside {
                         assert!(
-                            matches!(got, Err(Error::OutOfRange { name: "velocity", .. })),
+                            matches!(
+                                got,
+                                Err(Error::OutOfRange {
+                                    name: "velocity",
+                                    ..
+                                })
+                            ),
                             "{function} {scale}: {got:?}"
                         );
                     } else {
@@ -642,13 +670,12 @@ fn shape_upper_neighbors() {
             {
                 let f: Vec<_> = line.split('\t').collect();
                 let names = &parameters[f[1]];
-                if f[0] != $precision
-                    || !f[1].ends_with("drag_coefficient")
-                    || !matches!(
-                        names[0].as_str(),
-                        "sphericity" | "crosswise_sphericity" | "circularity"
-                    )
-                {
+                let Some(at) = names.iter().position(|n| {
+                    matches!(n.as_str(), "sphericity" | "crosswise_sphericity" | "circularity")
+                }) else {
+                    continue;
+                };
+                if f[0] != $precision || !f[1].ends_with("drag_coefficient") {
                     continue;
                 }
                 let mut args: Vec<$ty> = f[2..8]
@@ -656,16 +683,16 @@ fn shape_upper_neighbors() {
                     .filter_map(|v| common::opt(v).map(<$ty>::from_f64))
                     .collect();
                 let one = <$ty>::from_f64(1.0);
-                args[0] = <$ty>::from_bits(one.to_bits() - 1);
+                args[at] = <$ty>::from_bits(one.to_bits() - 1);
                 let below = call(f[1], &args);
-                args[0] = one;
+                args[at] = one;
                 let exact = call(f[1], &args);
-                args[0] = <$ty>::from_bits(one.to_bits() + 1);
+                args[at] = <$ty>::from_bits(one.to_bits() + 1);
                 let above = call(f[1], &args);
                 assert!(below.is_ok() && exact.is_ok(), "{}", f[1]);
                 assert!(
                     matches!(above, Err(Error::InvalidInput { name, reason })
-                        if name == names[0]
+                        if name == names[at]
                             && reason == "must be finite, greater than 0 and at most 1"),
                     "{}: {above:?}",
                     f[1]
