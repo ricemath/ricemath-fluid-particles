@@ -14,3 +14,5 @@ Gate rerun with local runtime/cache directories remains in progress; no source o
 Go and Perl checks passed with local caches; MATLAB and XLL checks remain in the gate.
 MATLAB package tests passed; awaiting the final gate stages. Current change remains 383 net added lines including work notes.
 - 2026-12-07T01:36:59Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: PLAN.md, docs/guide/index.md, docs/precision-policy.md, docs/worker-notes/demand-4b9f12f0e1ca4ea9a37ce5122c23cb8a.md, spec/bed_voidage.yaml, spec/drag_basic.yaml, spec/drag_curve.yaml, spec/drag_more_curve.yaml, spec/drag_more_shape.yaml, spec/drag_shape.yaml, spec/drag_simple.yaml, spec/fluidization.yaml.
+Final gate result: every preceding stage passed, including MATLAB, Excel, and XLL build/lints; Wine harness cannot create /run/user/1000/wine/server-* on the read-only filesystem even with XDG_RUNTIME_DIR set.
+Finished the documentation budget reduction; focused tests and doctests pass, numerical code/signatures remain unchanged. The only incomplete verification is the environment-blocked Wine harness and final GATE GREEN.
