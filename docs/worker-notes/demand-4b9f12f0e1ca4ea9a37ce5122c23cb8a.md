@@ -5,3 +5,5 @@ Found repeated per-function precision paragraphs as the main budget cost; shorte
 Shortened precision documentation and merged constant auditing into the existing source traversal. Doctests pass; corrected the audit to exclude the nonnumeric VERSION constant.
 Focused tests: 23 passed; doctests: 66 passed. Full gate running with a writable XDG runtime directory; removing duplicate standard-section and invalid-input checks to leave budget headroom.
 Gate found Markdown list-continuation lint errors; moved compact precision paragraphs before See also headings, preserving paragraph boundaries without added blank lines.
+Clippy now passes; source comparison confirms code and signatures unchanged apart from documentation and blank lines. Gate rerun is in progress.
+Verified source changes directly from the diff: every added/removed source line is documentation or whitespace; whole-blob comparison was unsuitable because the reader truncates large blobs.
