@@ -27,7 +27,7 @@ def test_surface() -> None:
             names.update(alias.asname or alias.name for alias in node.names)
         elif isinstance(node, ast.AnnAssign):
             names.add(node.target.id)
-    assert set(fp.__all__) == names
+    assert set(vars(fp)["__all__"]) == names
     assert f'version = "{fp.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
     assert ct.sizeof(ERROR_DETAIL) == 208
