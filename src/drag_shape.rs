@@ -55,7 +55,8 @@ use crate::terminal::stokes_terminal_velocity;
 /// # Usage
 ///
 /// `viscosity_ratio` is the internal to external dynamic viscosity ratio, finite and >= 0.
-/// The factor ranges from 2/3 for a bubble to (but not including) 1 for a rigid sphere.
+/// All quantities are dimensionless. The mathematical factor tends from 2/3 to 1;
+/// finite-precision rounding can return exactly 1 at large finite contrast.
 ///
 /// # Errors
 ///
@@ -72,6 +73,7 @@ use crate::terminal::stokes_terminal_velocity;
 /// # See also
 ///
 /// [`hadamard_rybczynski_drag_coefficient`], [`hadamard_rybczynski_terminal_velocity`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Error> {
     check_non_negative("viscosity_ratio", viscosity_ratio)?;
     // f = (2/3 + kappa)/(1 + kappa); no product with kappa, so it stays finite up to MAX.
@@ -82,7 +84,8 @@ pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Err
 ///
 /// # Usage
 ///
-/// `re` is finite in `(0, 1]`; `viscosity_ratio` is finite and >= 0.
+/// All inputs and the result are dimensionless. `re` is finite in `(0, 1]`;
+/// `viscosity_ratio` is finite and >= 0.
 ///
 /// # Errors
 ///
@@ -99,6 +102,7 @@ pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Err
 /// # See also
 ///
 /// [`hadamard_rybczynski_factor`], [`crate::stokes_drag_coefficient`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
     re: T,
     viscosity_ratio: T,
@@ -112,8 +116,12 @@ pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
 ///
 /// # Usage
 ///
-/// Physical inputs use one consistent unit system and are finite and positive; the
-/// viscosity ratio is internal to external dynamic viscosity. The returned speed is a magnitude.
+/// Use consistent units: diameter (m), densities (kg/m^3), external `mu` and internal
+/// `mu_particle` dynamic viscosities (Pa s), and gravity (m/s^2). All are finite;
+/// diameter, densities, `mu` and gravity are positive; `mu_particle` may be zero.
+/// Equal densities give zero. The returned speed is a magnitude (m/s in SI).
+/// The internal/external viscosity ratio is dimensionless; overflow of that ratio
+/// uses the rigid-sphere limit (factor 1).
 ///
 /// # Errors
 ///
@@ -130,6 +138,7 @@ pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
 /// # See also
 ///
 /// [`crate::stokes_terminal_velocity`], [`hadamard_rybczynski_drag_coefficient`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn hadamard_rybczynski_terminal_velocity<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -164,12 +173,16 @@ pub fn hadamard_rybczynski_terminal_velocity<T: Float>(
 }
 
 /// Upper Reynolds number of the Haider-Levenspiel shape range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const HAIDER_LEVENSPIEL_SHAPE_RE_MAX: f64 = 2.6e5;
 /// Lower sphericity of the Haider-Levenspiel shape range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN: f64 = 0.026;
 /// Upper Reynolds number of the Ganser range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const GANSER_RE_MAX: f64 = 1e5;
 /// Lower sphericity of the Ganser range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const GANSER_SPHERICITY_MIN: f64 = 0.1;
 
 /// Checks the physical domain before the stated lower sphericity bound.
@@ -217,6 +230,7 @@ fn check_sphericity<T: Float>(sphericity: T, minimum: f64) -> Result<(), Error> 
 /// assert!(rough > sphere);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`ganser_drag_coefficient`]: isometric particles, narrower ranges.
@@ -269,6 +283,7 @@ pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
 /// assert!(rough > sphere);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`haider_levenspiel_shape_drag_coefficient`]: wider `re` and sphericity ranges.
@@ -289,8 +304,10 @@ pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Erro
 }
 
 /// Upper Reynolds number of the Holzer-Sommerfeld range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const HOLZER_SOMMERFELD_RE_MAX: f64 = 3e5;
 /// Upper Reynolds number of the Tran-Cong range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const TRAN_CONG_RE_MAX: f64 = 1500.0;
 
 /// Checks that a shape factor is finite and in `(0, 1]`.
@@ -330,6 +347,7 @@ fn check_unit_factor<T: Float>(x: T, name: &'static str) -> Result<(), Error> {
 /// assert!(rough > sphere);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`ganser_drag_coefficient`]: one sphericity, isometric particles.
@@ -379,6 +397,7 @@ pub fn holzer_sommerfeld_drag_coefficient<T: Float>(
 /// assert!(cd > 0.0);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`holzer_sommerfeld_drag_coefficient`]: two sphericities.

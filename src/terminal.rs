@@ -63,6 +63,8 @@ const MAX_BISECTION_STEPS: u16 = 200;
 ///
 /// [`terminal_velocity`] converts the solution to speed; [`crate::archimedes_number`] computes Ar;
 /// [`crate::drag_coefficient`] supplies built-in laws.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+/// Delegated laws or caller closures retain their own precision policy.
 pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
     ar: T,
     re_max: T,
@@ -163,6 +165,8 @@ pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
 ///
 /// [`terminal_reynolds_number`] returns dimensionless Re; [`crate::settling_velocity`] selects
 /// a built-in law; [`stokes_terminal_velocity`] uses a closed form for Re <= 1.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+/// Delegated laws or caller closures retain their own precision policy.
 pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
     diameter: T,
     rho_particle: T,
@@ -210,6 +214,7 @@ pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
 ///
 /// [`terminal_velocity`] accepts a custom law; [`crate::settling_velocity`] selects a built-in
 /// law; [`crate::stokes_transient_velocity`] gives speed before terminal conditions.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn stokes_terminal_velocity<T: Float>(
     diameter: T,
     rho_particle: T,

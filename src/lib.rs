@@ -17,8 +17,24 @@
 //! (for example SI: m, m/s, kg/m^3, Pa s, m/s^2, s, Pa/m). Reynolds numbers, the Archimedes
 //! number, drag coefficients, voidage, sphericity and exponents have no unit.
 //!
-//! Every public function, constant and type of the function modules is also re-exported at
-//! the crate root, for example `ricemath_fluid_particles::ganser_drag_coefficient`.
+//! The original 36 numerical functions are re-exported at the crate root. Later
+//! functions are available through their public modules: additional sphere and shape
+//! drag fits, fluid-sphere drag and speed, wall factors, settling numbers and
+//! Ferguson-Church velocity, additional fluidization fits, and bed voidage/pressure/height.
+//! For example, use [`numbers::dimensionless_diameter`] or
+//! [`fluidization::wen_yu_voidage_inertial`]. The current Rust API has 62 numerical functions.
+//!
+//! # Precision
+//!
+//! Most functions calculate in the caller type, converting coefficients and range
+//! bounds with `Float::from_f64` before use. Thus `f32` empirical fits round at
+//! intermediate operations; they do not evaluate the entire formula in `f64` and
+//! round once. The four later settling-number functions in [`numbers`] use scaled
+//! `f64` products and roots before conversion, with remaining operations in `T`.
+//! Each function documents its actual policy; fixture error bounds are per row,
+//! not a promise of correctly rounded results. All transcendental math uses `libm`.
+//! Published coefficients have not been checked against source text (spec citations
+//! retain `read: none` and `locator: missing`).
 //!
 //! ```
 //! use ricemath_fluid_particles::{

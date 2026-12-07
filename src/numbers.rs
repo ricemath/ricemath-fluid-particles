@@ -55,6 +55,7 @@ use crate::float::Float;
 ///
 /// [`packed_bed_reynolds_number`] includes bed voidage; [`archimedes_number`] uses buoyancy;
 /// [`crate::drag_coefficient`] accepts the particle Reynolds number.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn particle_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -97,6 +98,7 @@ pub fn particle_reynolds_number<T: Float>(
 ///
 /// [`particle_reynolds_number`] omits voidage; [`crate::kta_pressure_gradient`] and
 /// [`crate::kozeny_carman_pressure_gradient`] enforce limits on the bed Reynolds number.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn packed_bed_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -142,6 +144,7 @@ pub fn packed_bed_reynolds_number<T: Float>(
 ///
 /// [`particle_reynolds_number`] uses velocity; [`crate::terminal_reynolds_number`] solves from Ar;
 /// [`crate::wen_yu_minimum_fluidization_reynolds`] estimates fluidization Re from Ar.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn archimedes_number<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -160,12 +163,16 @@ pub fn archimedes_number<T: Float>(
 }
 
 /// Ferguson–Church viscous coefficient.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const FERGUSON_CHURCH_C1: f64 = 18.0;
 /// Ferguson–Church inertial coefficient for smooth particles.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const FERGUSON_CHURCH_C2_SMOOTH: f64 = 0.4;
 /// Ferguson–Church inertial coefficient for natural particles.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const FERGUSON_CHURCH_C2_NATURAL: f64 = 1.0;
 /// Ferguson–Church inertial coefficient for angular particles.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const FERGUSON_CHURCH_C2_ANGULAR: f64 = 1.2;
 
 /// Dimensionless diameter `d (g rho_f |rho_p-rho_f| / mu^2)^(1/3)`.
@@ -174,9 +181,14 @@ pub const FERGUSON_CHURCH_C2_ANGULAR: f64 = 1.2;
 /// # Errors
 /// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
 /// # Examples
-/// `dimensionless_diameter(1e-3_f64, 2650.0, 1000.0, 1e-3, 9.81)` returns a positive number.
+/// ```
+/// use ricemath_fluid_particles::numbers::dimensionless_diameter;
+/// let value = dimensionless_diameter(1e-3_f64, 2650.0, 1000.0, 1e-3, 9.81).unwrap();
+/// assert!(value.is_finite() && value > 0.0);
+/// ```
 /// # See also
 /// [`archimedes_number`], [`dimensionless_velocity`].
+/// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
 pub fn dimensionless_diameter<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -202,9 +214,14 @@ pub fn dimensionless_diameter<T: Float>(
 /// Invalid inputs give [`Error::InvalidInput`] with their argument name;
 /// equal densities or an unrepresentable result give [`Error::NoValue`].
 /// # Examples
-/// `dimensionless_velocity(-0.1_f64, 2650.0, 1000.0, 1e-3, 9.81)` returns a positive number.
+/// ```
+/// use ricemath_fluid_particles::numbers::dimensionless_velocity;
+/// let value = dimensionless_velocity(-0.1_f64, 2650.0, 1000.0, 1e-3, 9.81).unwrap();
+/// assert!(value.is_finite() && value > 0.0);
+/// ```
 /// # See also
 /// [`dimensionless_diameter`], [`ferguson_church_dimensionless_velocity`].
+/// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
 pub fn dimensionless_velocity<T: Float>(
     velocity: T,
     rho_particle: T,
@@ -234,9 +251,14 @@ pub fn dimensionless_velocity<T: Float>(
 /// # Errors
 /// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
 /// # Examples
-/// `stokes_number(0.1_f64, 1e-3, 2650.0, 1e-3, 0.01)` returns a positive number.
+/// ```
+/// use ricemath_fluid_particles::numbers::stokes_number;
+/// let value = stokes_number(0.1_f64, 1e-3, 2650.0, 1e-3, 0.01).unwrap();
+/// assert!(value.is_finite() && value > 0.0);
+/// ```
 /// # See also
 /// [`particle_reynolds_number`], [`dimensionless_velocity`].
+/// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
 pub fn stokes_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -262,9 +284,15 @@ pub fn stokes_number<T: Float>(
 /// # Errors
 /// [`Error::InvalidInput`] names invalid inputs; overflow gives [`Error::NoValue`].
 /// # Examples
-/// `ferguson_church_dimensionless_velocity(1.0_f64, 18.0, 1.0)` returns a positive number.
+/// ```
+/// use ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity;
+/// let value = ferguson_church_dimensionless_velocity(1.0_f64, 18.0, 1.0).unwrap();
+/// assert!(value.is_finite() && value > 0.0);
+/// ```
 /// # See also
 /// [`dimensionless_diameter`], [`dimensionless_velocity`], [`FERGUSON_CHURCH_C1`].
+/// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
+/// Ferguson-Church combines the scaled terms in `T`.
 pub fn ferguson_church_dimensionless_velocity<T: Float>(
     d_star: T,
     c1: T,

@@ -48,8 +48,14 @@ use crate::float::Float;
 
 /// Wen-Yu inertial-limit minimum-fluidization voidage.
 ///
+/// Returns the algebraic estimate `e = (1.75 * 0.0408 / sphericity)^(1/3)`.
+/// Physical bed voidage requires `0 < e < 1`, hence mathematically `sphericity > 0.0714`.
+/// Finite results at or above 1 are not clamped or rejected; the caller must check
+/// admissibility before using this estimate as a physical voidage. Near the threshold,
+/// typed rounding can produce exactly 1. A policy change requires a separate implementation row.
+///
 /// # Usage
-/// `sphericity` must be in `(0, 1]`.
+/// `sphericity` is dimensionless, finite and in `(0, 1]`; the result is dimensionless.
 /// # Errors
 /// Returns `InvalidInput` named `sphericity`, or `NoValue` if the result is not finite.
 /// # Examples
@@ -59,6 +65,7 @@ use crate::float::Float;
 /// ```
 /// # See also
 /// [`wen_yu_voidage_viscous`] and [`wen_yu_minimum_fluidization_reynolds`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     let e = (T::from_f64(1.75 * 0.0408) / sphericity).powf(T::from_f64(1.0 / 3.0));
@@ -68,9 +75,11 @@ pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
 /// Wen-Yu viscous-limit minimum-fluidization voidage, solved by bisection.
 ///
 /// # Usage
-/// `sphericity` must be in `(0, 1]`.
+/// `sphericity` is dimensionless, finite and in `(0, 1]`; the result is dimensionless.
 /// # Errors
-/// Returns `InvalidInput` named `sphericity`, or `NoValue` if no voidage in `(0, 1)` exists.
+/// Returns `InvalidInput` named `sphericity`, or `NoValue` if the result is not finite.
+/// The fixed 128-step bisection does not separately check physical admissibility
+/// or convergence; for very small sphericity the rounded result can be 1.
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous;
@@ -79,6 +88,7 @@ pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`wen_yu_voidage_inertial`] and [`wen_yu_minimum_fluidization_reynolds`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     let p2 = sphericity * sphericity;
@@ -99,7 +109,9 @@ pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
 /// Pressure drop across a fluidized bed.
 ///
 /// # Usage
-/// Inputs use consistent units; voidage is in `(0, 1)`.
+/// Height (m), both densities (kg/m^3), and gravity (m/s^2) are finite and positive;
+/// particle density must exceed fluid density. Voidage is dimensionless in `(0, 1)`.
+/// Use consistent units; the result is pressure drop (Pa in SI), not pressure gradient.
 /// # Errors
 /// Returns `InvalidInput` for invalid inputs, or `NoValue` if the computed drop is not finite.
 /// # Examples
@@ -109,6 +121,7 @@ pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`bed_height_at_voidage`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn fluidized_bed_pressure_drop<T: Float>(
     height: T,
     voidage: T,
@@ -133,7 +146,8 @@ pub fn fluidized_bed_pressure_drop<T: Float>(
 /// Bed height after expansion from one voidage to another.
 ///
 /// # Usage
-/// Both voidages are in `(0, 1)` and height is positive.
+/// Both dimensionless voidages are finite in `(0, 1)`; `height0` is finite and positive.
+/// The result has the same length unit as `height0` (for example m); solids volume is conserved.
 /// # Errors
 /// Returns `InvalidInput` for invalid inputs, or `NoValue` if the height is not finite.
 /// # Examples
@@ -143,6 +157,7 @@ pub fn fluidized_bed_pressure_drop<T: Float>(
 /// ```
 /// # See also
 /// [`fluidized_bed_pressure_drop`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn bed_height_at_voidage<T: Float>(height0: T, voidage0: T, voidage: T) -> Result<T, Error> {
     check_positive("height0", height0)?;
     check_open_unit("voidage0", voidage0)?;
@@ -190,6 +205,7 @@ fn check_sphericity<T: Float>(sphericity: T) -> Result<(), Error> {
 /// assert!((re - 1.0).abs() < 1e-14);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`wen_yu_minimum_fluidization_reynolds`]: fit that needs only `ar`.
@@ -238,6 +254,7 @@ pub fn ergun_minimum_fluidization_reynolds<T: Float>(
 /// assert!((re / textbook - 1.0).abs() < 1e-12);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
@@ -271,6 +288,7 @@ pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
 /// assert!((re / textbook - 1.0).abs() < 1e-12);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
@@ -304,6 +322,7 @@ pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Err
 /// assert!((re / textbook - 1.0).abs() < 1e-12);
 /// ```
 ///
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// # See also
 ///
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
@@ -341,6 +360,7 @@ fn fit<T: Float>(ar: T, c1: T, c2: T) -> Result<T, Error> {
 ///
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(25.7), T::from_f64(0.0365))
 }
@@ -368,6 +388,7 @@ pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Er
 ///
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(25.28), T::from_f64(0.0571))
 }
@@ -395,6 +416,7 @@ pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, 
 ///
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(25.25), T::from_f64(0.0651))
 }
@@ -422,6 +444,7 @@ pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
 ///
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, T::from_f64(31.6), T::from_f64(0.0425))
 }

@@ -79,6 +79,7 @@ use crate::float::Float;
 ///
 /// [`rowe_exponent`] and [`garside_al_dibouni_exponent`] omit the wall ratio;
 /// [`hindered_settling_velocity`] applies the exponent to a suspension.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     check_non_negative("wall_ratio", wall_ratio)?;
@@ -128,6 +129,7 @@ pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Err
 ///
 /// [`rowe_exponent`] uses another smooth fit; [`richardson_zaki_exponent`] includes walls;
 /// [`hindered_settling_velocity`] applies the exponent.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     let a = T::from_f64(0.1) * re.powf(T::from_f64(0.9));
@@ -160,6 +162,7 @@ pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// [`garside_al_dibouni_exponent`] uses another smooth fit;
 /// [`richardson_zaki_exponent`] includes walls; [`hindered_settling_velocity`] applies the exponent.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     let b = re.powf(T::from_f64(0.75));
@@ -193,6 +196,7 @@ pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// [`expanded_bed_voidage`] inverts this relation; [`richardson_zaki_exponent`] and
 /// [`rowe_exponent`] estimate `n`; [`crate::settling_velocity`] supplies isolated-particle speed.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> Result<T, Error> {
     check_finite("v_terminal", v_terminal)?;
     check_positive("voidage", voidage)?;
@@ -233,6 +237,7 @@ pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> 
 ///
 /// [`hindered_settling_velocity`] is the forward relation;
 /// [`richardson_zaki_exponent`] and [`rowe_exponent`] estimate `n`.
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn expanded_bed_voidage<T: Float>(velocity: T, v_terminal: T, n: T) -> Result<T, Error> {
     check_non_negative("velocity", velocity)?;
     check_positive("v_terminal", v_terminal)?;
@@ -279,6 +284,7 @@ fn check_wall_ratio<T: Float>(wall_ratio: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`haberman_sayre_wall_factor`], [`munroe_wall_factor`], [`di_felice_wall_factor`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     let base = (T::ONE - wall_ratio) / (T::ONE - T::from_f64(0.475) * wall_ratio);
@@ -311,6 +317,7 @@ pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`francis_wall_factor`], [`munroe_wall_factor`], [`di_felice_wall_factor`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     let w = wall_ratio;
@@ -343,6 +350,7 @@ pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`francis_wall_factor`], [`haberman_sayre_wall_factor`], [`di_felice_wall_factor`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn munroe_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     value(T::ONE - wall_ratio.powf(T::from_f64(1.5)))
@@ -374,6 +382,7 @@ pub fn munroe_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`francis_wall_factor`], [`haberman_sayre_wall_factor`], [`munroe_wall_factor`].
+/// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 pub fn di_felice_wall_factor<T: Float>(re: T, wall_ratio: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     check_wall_ratio(wall_ratio)?;
