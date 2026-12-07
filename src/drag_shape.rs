@@ -55,7 +55,8 @@ use crate::terminal::stokes_terminal_velocity;
 /// # Usage
 ///
 /// `viscosity_ratio` is the internal to external dynamic viscosity ratio, finite and >= 0.
-/// The factor ranges from 2/3 for a bubble to (but not including) 1 for a rigid sphere.
+/// All quantities are dimensionless. The mathematical factor tends from 2/3 to 1;
+/// finite-precision rounding can return exactly 1 at large finite contrast.
 ///
 /// # Errors
 ///
@@ -88,7 +89,8 @@ pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Err
 ///
 /// # Usage
 ///
-/// `re` is finite in `(0, 1]`; `viscosity_ratio` is finite and >= 0.
+/// All inputs and the result are dimensionless. `re` is finite in `(0, 1]`;
+/// `viscosity_ratio` is finite and >= 0.
 ///
 /// # Errors
 ///
@@ -124,8 +126,12 @@ pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
 ///
 /// # Usage
 ///
-/// Physical inputs use one consistent unit system and are finite and positive; the
-/// viscosity ratio is internal to external dynamic viscosity. The returned speed is a magnitude.
+/// Use consistent units: diameter (m), densities (kg/m^3), external `mu` and internal
+/// `mu_particle` dynamic viscosities (Pa s), and gravity (m/s^2). All are finite;
+/// diameter, densities, `mu` and gravity are positive; `mu_particle` may be zero.
+/// Equal densities give zero. The returned speed is a magnitude (m/s in SI).
+/// The internal/external viscosity ratio is dimensionless; overflow of that ratio
+/// uses the rigid-sphere limit (factor 1).
 ///
 /// # Errors
 ///

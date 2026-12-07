@@ -48,8 +48,14 @@ use crate::float::Float;
 
 /// Wen-Yu inertial-limit minimum-fluidization voidage.
 ///
+/// Returns the algebraic estimate `e = (1.75 * 0.0408 / sphericity)^(1/3)`.
+/// Physical bed voidage requires `0 < e < 1`, hence mathematically `sphericity > 0.0714`.
+/// Finite results at or above 1 are not clamped or rejected; the caller must check
+/// admissibility before using this estimate as a physical voidage. Near the threshold,
+/// typed rounding can produce exactly 1. A policy change requires a separate implementation row.
+///
 /// # Usage
-/// `sphericity` must be in `(0, 1]`.
+/// `sphericity` is dimensionless, finite and in `(0, 1]`; the result is dimensionless.
 /// # Errors
 /// Returns `InvalidInput` named `sphericity`, or `NoValue` if the result is not finite.
 /// # Examples
@@ -74,9 +80,11 @@ pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
 /// Wen-Yu viscous-limit minimum-fluidization voidage, solved by bisection.
 ///
 /// # Usage
-/// `sphericity` must be in `(0, 1]`.
+/// `sphericity` is dimensionless, finite and in `(0, 1]`; the result is dimensionless.
 /// # Errors
-/// Returns `InvalidInput` named `sphericity`, or `NoValue` if no voidage in `(0, 1)` exists.
+/// Returns `InvalidInput` named `sphericity`, or `NoValue` if the result is not finite.
+/// The fixed 128-step bisection does not separately check physical admissibility
+/// or convergence; for very small sphericity the rounded result can be 1.
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous;
@@ -111,7 +119,9 @@ pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
 /// Pressure drop across a fluidized bed.
 ///
 /// # Usage
-/// Inputs use consistent units; voidage is in `(0, 1)`.
+/// Height (m), both densities (kg/m^3), and gravity (m/s^2) are finite and positive;
+/// particle density must exceed fluid density. Voidage is dimensionless in `(0, 1)`.
+/// Use consistent units; the result is pressure drop (Pa in SI), not pressure gradient.
 /// # Errors
 /// Returns `InvalidInput` for invalid inputs, or `NoValue` if the computed drop is not finite.
 /// # Examples
@@ -151,7 +161,8 @@ pub fn fluidized_bed_pressure_drop<T: Float>(
 /// Bed height after expansion from one voidage to another.
 ///
 /// # Usage
-/// Both voidages are in `(0, 1)` and height is positive.
+/// Both dimensionless voidages are finite in `(0, 1)`; `height0` is finite and positive.
+/// The result has the same length unit as `height0` (for example m); solids volume is conserved.
 /// # Errors
 /// Returns `InvalidInput` for invalid inputs, or `NoValue` if the height is not finite.
 /// # Examples
