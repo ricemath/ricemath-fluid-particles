@@ -72,4 +72,6 @@ class PlatformWheel(bdist_wheel):
 setup(
     distclass=BinaryDistribution,
     cmdclass={"build_py": BuildPyWithLibrary, "bdist_wheel": PlatformWheel},
+    # Build files go to target/, outside the source folder.
+    options={"build": {"build_base": str(ROOT / "target" / "python-build")}},
 )

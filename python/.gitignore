@@ -1,0 +1,3 @@
+build/
+*.egg-info/
+pyrmfluidparticles/_lib/
