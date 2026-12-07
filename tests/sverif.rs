@@ -426,3 +426,255 @@ fn inertial_voidage_is_physically_admissible() {
     check::<f32>();
     check::<f64>();
 }
+
+// Argument bases for the edge matrix: (function, valid arguments, domain of each argument).
+// The domain comes from the spec text: P positive, N non-negative, F any finite.
+const MATRIX: [(&str, [f64; 5], &str); 4] = [
+    ("stokes_relaxation_time", [1e-4, 2650.0, 1e-3, 0.0, 0.0], "PPP"),
+    ("stokes_terminal_velocity", [1e-4, 2650.0, 1000.0, 1e-3, 9.81], "PPPPP"),
+    ("stokes_transient_velocity", [0.5, 1.0, 0.1, -0.2, 0.0], "NPFF"),
+    ("stokes_transient_distance", [0.5, 1.0, 0.1, -0.2, 0.0], "NPFF"),
+];
+
+// Given each scalar argument and both types, when negative finite values, signed zeros, the
+// smallest subnormal, MIN_POSITIVE and MAX run, then the spec domain decides the named error.
+#[test]
+fn finite_extreme_matrix() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let parameters = parameters();
+            for (function, base, domain) in MATRIX {
+                let names = &parameters[function];
+                assert_eq!(names.len(), domain.len(), "{function}");
+                for (index, kind) in domain.chars().enumerate() {
+                    let values = [
+                        -1.0,
+                        -<$ty>::MIN_POSITIVE,
+                        -<$ty>::MAX,
+                        -0.0,
+                        0.0,
+                        <$ty>::from_bits(1),
+                        <$ty>::MIN_POSITIVE,
+                        <$ty>::MAX,
+                    ];
+                    for value in values {
+                        let mut args: Vec<$ty> = base[..names.len()]
+                            .iter()
+                            .map(|v| <$ty>::from_f64(*v))
+                            .collect();
+                        args[index] = value;
+                        let invalid = match kind {
+                            'P' => value <= 0.0,
+                            'N' => value < 0.0,
+                            _ => false,
+                        };
+                        let result = call(function, &args);
+                        let label = format!("{function} {} = {value:e}", names[index]);
+                        if invalid {
+                            assert!(
+                                matches!(result, Err(Error::InvalidInput { name, .. })
+                                    if name == names[index]),
+                                "{label}: {result:?}"
+                            );
+                        } else {
+                            match result {
+                                Ok(y) => assert!(y.is_finite(), "{label}"),
+                                Err(Error::InvalidInput { .. }) => panic!("{label}: {result:?}"),
+                                Err(_) => {}
+                            }
+                        }
+                    }
+                }
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given two invalid arguments at once, when each pair runs, then the first in argument order is named.
+#[test]
+fn invalid_pair_precedence() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let parameters = parameters();
+            for (function, base, _) in MATRIX {
+                let names = &parameters[function];
+                for i in 0..names.len() {
+                    for j in i + 1..names.len() {
+                        for (vi, vj) in [(f64::NAN, f64::NAN), (f64::INFINITY, f64::NEG_INFINITY)] {
+                            let mut args: Vec<$ty> = base[..names.len()]
+                                .iter()
+                                .map(|v| <$ty>::from_f64(*v))
+                                .collect();
+                            args[i] = <$ty>::from_f64(vi);
+                            args[j] = <$ty>::from_f64(vj);
+                            let result = call(function, &args);
+                            assert!(
+                                matches!(result, Err(Error::InvalidInput { name, .. })
+                                    if name == names[i]),
+                                "{function} {} before {}: {result:?}",
+                                names[i],
+                                names[j]
+                            );
+                        }
+                    }
+                }
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given the Stokes Reynolds limit, when gravity is scaled just below and above the limit in
+// both types, then the independently computed Reynolds number decides the outcome.
+#[test]
+fn terminal_boundary_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let eps = f64::from(<$ty>::EPSILON);
+            let (d, rp, rf, mu) = (1e-4_f64, 2650.0, 1000.0, 1e-3);
+            // v = g d^2 (rp - rf) / (18 mu) and Re = rf v d / mu; solve Re = 1 for g.
+            let g_edge = 18.0 * mu * mu / (rf * d * d * d * (rp - rf));
+            for scale in [-64.0, 64.0] {
+                let g = <$ty>::from_f64(g_edge * (1.0 + scale * eps));
+                let a = [d, rp, rf, mu].map(<$ty>::from_f64);
+                let a64 = a.map(f64::from);
+                let v = f64::from(g) * a64[0] * a64[0] * (a64[1] - a64[2]) / (18.0 * a64[3]);
+                let re = a64[2] * v * a64[0] / a64[3];
+                let got = terminal::stokes_terminal_velocity(a[0], a[1], a[2], a[3], g);
+                if scale > 0.0 {
+                    assert!(re > 1.0, "{re}");
+                    assert!(
+                        matches!(got, Err(Error::OutOfRange { name: "diameter", .. })),
+                        "{got:?}"
+                    );
+                } else {
+                    assert!(re < 1.0, "{re}");
+                    let y = f64::from(got.unwrap());
+                    assert!((y - v).abs() <= 16.0 * eps * v);
+                }
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given the transient series/closed-form switch at time/tau = 1/2, when both typed neighbors run,
+// then both functions match an independent f64 closed form.
+#[test]
+fn transient_branch_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let eps = f64::from(<$ty>::EPSILON);
+            let at = <$ty>::from_f64(0.5);
+            for time in [
+                <$ty>::from_bits(at.to_bits() - 1),
+                at,
+                <$ty>::from_bits(at.to_bits() + 1),
+            ] {
+                let (t, tau, v0, vt) = (f64::from(time), 1.0, 0.75, -0.25);
+                let p = -libm::expm1(-t / tau);
+                let velocity = v0 * (1.0 - p) + vt * p;
+                let distance = vt * t + (v0 - vt) * tau * p;
+                let a = [time, 1.0, 0.75, -0.25].map(|v| v as $ty);
+                let got_v = transient::stokes_transient_velocity(a[0], a[1], a[2], a[3]).unwrap();
+                let got_d = transient::stokes_transient_distance(a[0], a[1], a[2], a[3]).unwrap();
+                assert!((f64::from(got_v) - velocity).abs() <= 16.0 * eps, "{t}");
+                assert!((f64::from(got_d) - distance).abs() <= 16.0 * eps, "{t}");
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given the KTA and Kozeny-Carman Reynolds limits, when velocity is scaled just across each limit
+// in both types, then the independently computed Re' decides OutOfRange.
+#[test]
+fn packed_bed_derived_neighbors() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let eps = f64::from(<$ty>::EPSILON);
+            // Unit diameter, density and viscosity: Re' = v / (1 - voidage).
+            let voidage = 0.4_f64;
+            for (function, limit, lower) in [
+                ("kta_pressure_gradient", 1.0, true),
+                ("kta_pressure_gradient", 1e5, false),
+                ("kozeny_carman_pressure_gradient", 10.0, false),
+            ] {
+                for scale in [-64.0, 64.0] {
+                    let e = <$ty>::from_f64(voidage);
+                    let v = <$ty>::from_f64(limit * (1.0 - f64::from(e)) * (1.0 + scale * eps));
+                    let re = f64::from(v) / (1.0 - f64::from(e));
+                    let one = <$ty>::from_f64(1.0);
+                    let got = call(function, &[one, e, v, one, one]);
+                    let outside = if lower { re < limit } else { re > limit };
+                    if outside {
+                        assert!(
+                            matches!(got, Err(Error::OutOfRange { name: "velocity", .. })),
+                            "{function} {scale}: {got:?}"
+                        );
+                    } else {
+                        assert!(got.unwrap().is_finite(), "{function} {scale}");
+                    }
+                }
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given the upper shape-domain boundary 1, when exact 1 and the typed neighbors run, then
+// 1 and below are accepted and the neighbor above is rejected with the exact payload.
+#[test]
+fn shape_upper_neighbors() {
+    macro_rules! run {
+        ($ty:ty, $precision:literal) => {{
+            let parameters = parameters();
+            let mut checked = 0;
+            for line in include_str!("sverif/generated/fresh_points.tsv")
+                .lines()
+                .skip(2)
+            {
+                let f: Vec<_> = line.split('\t').collect();
+                let names = &parameters[f[1]];
+                if f[0] != $precision
+                    || !f[1].ends_with("drag_coefficient")
+                    || !matches!(
+                        names[0].as_str(),
+                        "sphericity" | "crosswise_sphericity" | "circularity"
+                    )
+                {
+                    continue;
+                }
+                let mut args: Vec<$ty> = f[2..8]
+                    .iter()
+                    .filter_map(|v| common::opt(v).map(<$ty>::from_f64))
+                    .collect();
+                let one = <$ty>::from_f64(1.0);
+                args[0] = <$ty>::from_bits(one.to_bits() - 1);
+                let below = call(f[1], &args);
+                args[0] = one;
+                let exact = call(f[1], &args);
+                args[0] = <$ty>::from_bits(one.to_bits() + 1);
+                let above = call(f[1], &args);
+                assert!(below.is_ok() && exact.is_ok(), "{}", f[1]);
+                assert!(
+                    matches!(above, Err(Error::InvalidInput { name, reason })
+                        if name == names[0]
+                            && reason == "must be finite, greater than 0 and at most 1"),
+                    "{}: {above:?}",
+                    f[1]
+                );
+                checked += 1;
+            }
+            assert!(checked >= 1);
+        }};
+    }
+    run!(f64, "f64");
+    run!(f32, "f32");
+}
