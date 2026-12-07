@@ -1,8 +1,8 @@
 // node --test wasm/tests/package.mjs, after wasm/build-npm.sh.
 // Packs wasm/js with npm pack, installs the tarball offline into a temporary folder under target/,
 // imports @ricemath/fluid-particles from there and checks load() and load(bytes) against the
-// recorded fixture results (FLUID_PARTICLES_RESULTS, else target/wasm/fixture_results.tsv, else
-// generated with the fixture_results example).
+// recorded fixture results (FLUID_PARTICLES_RESULTS, else target/wasm/fixture_results.tsv or
+// target/fixture_results.tsv, else generated with the fixture_results example).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -72,8 +72,9 @@ test('installed package: load() with no argument and load(bytes) agree with the 
   assert.ok(entry.startsWith(installedDir), `resolved from the install: ${entry}`);
   const pkg = await import(pathToFileURL(entry).href);
 
-  let results = process.env.FLUID_PARTICLES_RESULTS || join(root, 'target', 'wasm', 'fixture_results.tsv');
-  if (!existsSync(results)) {
+  let results = [process.env.FLUID_PARTICLES_RESULTS, join(root, 'target', 'wasm', 'fixture_results.tsv'),
+    join(root, 'target', 'fixture_results.tsv')].find(p => p && existsSync(p));
+  if (!results) {
     results = join(tmp, 'fixture_results.tsv');
     const tsv = execFileSync('cargo', ['run', '--offline', '--locked', '--quiet', '-p', 'ricemath-fluid-particles-wasm', '--example', 'fixture_results'],
       { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
