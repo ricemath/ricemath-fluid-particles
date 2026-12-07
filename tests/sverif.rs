@@ -139,7 +139,7 @@ fn parameters() -> std::collections::BTreeMap<String, Vec<String>> {
                 continue;
             };
             let (name, _) = signature.split_once('<').unwrap();
-            let (_, args) = signature.split_once('(').unwrap();
+            let (_, args) = signature.rsplit_once(">(").unwrap();
             let (args, _) = args.split_once(')').unwrap();
             let args = args
                 .split(',')

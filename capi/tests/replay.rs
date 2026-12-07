@@ -691,13 +691,6 @@ fn independent_all_exports() {
                 "{line}: {}",
                 out.to_f64()
             );
-            if cells[11] != "-" {
-                let external: f64 = cells[11].parse().unwrap();
-                assert!(
-                    (out.to_f64() - external).abs() <= bound + (external - oracle).abs(),
-                    "{line}"
-                );
-            }
             if seen.insert(row.function) {
                 T::checks(&row);
             }

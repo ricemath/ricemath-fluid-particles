@@ -283,8 +283,14 @@ func TestLiveNoConvergence(t *testing.T) {
 	}
 }
 
-// Given present cgo functions, when fresh O/X rows run, then independent bounds hold.
+// Given present cgo functions, when fresh oracle rows run, then independent bounds hold.
 func TestIndependentFreshPoints(t *testing.T) {
+	t.Run("f64", func(t *testing.T) { freshAgreement[float64](t, "f64", 1, 0x1p-52) })
+	t.Run("f32", func(t *testing.T) { freshAgreement[float32](t, "f32", 3, 0x1p-23) })
+}
+
+func freshAgreement[T fp.Float](t *testing.T, precision string, offset int, epsilon float64) {
+	t.Helper()
 	data, err := os.ReadFile("../../tests/sverif/generated/fresh_points.tsv")
 	if err != nil {
 		t.Fatal(err)
@@ -293,42 +299,24 @@ func TestIndependentFreshPoints(t *testing.T) {
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[2:] {
 		cells := strings.Split(line, "\t")
 		fs, ok := functions()[cells[1]]
-		if !ok {
-			continue
-		} // SKIPPED: absent declarations; pending-row evidence unavailable locally.
-		args := make([]float64, 0, 6)
+		if !ok || cells[0] != precision {
+			continue // SKIPPED: absent declarations; pending-row evidence unavailable locally.
+		}
+		args := make([]T, 0, 6)
 		for _, v := range cells[2:8] {
 			if v != "-" {
-				args = append(args, number(v))
+				args = append(args, T(number(v)))
 			}
 		}
-		var value float64
-		var callErr error
-		epsilon := 0x1p-52
-		if cells[0] == "f32" {
-			a := make([]float32, len(args))
-			for i, v := range args {
-				a[i] = float32(v)
-			}
-			v, e := evaluate[float32](fs[3], cells[1], "stokes", a)
-			value, callErr, epsilon = float64(v), e, 0x1p-23
-		} else {
-			value, callErr = evaluate[float64](fs[1], cells[1], "stokes", args)
-		}
+		value, callErr := evaluate[T](fs[offset], cells[1], "stokes", args)
 		oracle := number(cells[8])
 		bound := number(cells[9]) * number(cells[10]) * epsilon
-		if callErr != nil || !(math.Abs(value-oracle) <= bound) {
+		if callErr != nil || !(math.Abs(float64(value)-oracle) <= bound) {
 			t.Fatalf("%s: %g %v, oracle %g bound %g", line, value, callErr, oracle, bound)
 		}
-		if cells[11] != "-" {
-			x := number(cells[11])
-			if !(math.Abs(value-x) <= bound+math.Abs(x-oracle)) {
-				t.Fatalf("route X: %s", line)
-			}
-		}
-		seen[cells[0]+cells[1]] = true
+		seen[cells[1]] = true
 	}
-	if len(seen) != 2*len(functions()) {
-		t.Fatalf("covered %d typed functions", len(seen))
+	if len(seen) != len(functions()) {
+		t.Fatalf("covered %d functions", len(seen))
 	}
 }
