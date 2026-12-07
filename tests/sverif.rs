@@ -512,7 +512,11 @@ fn every_law_inverse_roots_and_velocities() {
         let mut last = 0.0;
         (0..4000).all(|i| {
             let re = top * libm::pow(10.0, -9.0 + 9.0 * f64::from(i) / 3999.0);
-            let h = law::drag_coefficient(law, T::from_f64(re)).unwrap().to_f64() * re * re;
+            let h = law::drag_coefficient(law, T::from_f64(re))
+                .unwrap()
+                .to_f64()
+                * re
+                * re;
             let up = h > last;
             last = h;
             up
@@ -524,7 +528,9 @@ fn every_law_inverse_roots_and_velocities() {
             for fraction in [0.0371, 0.371, 0.731] {
                 let re = fraction * law.re_max().to_f64();
                 // Known root: h = Cd(Re) Re^2 fixes the diameter through 4/3 Ar = h.
-                let cd = law::drag_coefficient(law, T::from_f64(re)).unwrap().to_f64();
+                let cd = law::drag_coefficient(law, T::from_f64(re))
+                    .unwrap()
+                    .to_f64();
                 let h = cd * re * re;
                 let d = libm::cbrt(h * 3.0 * mu * mu / (4.0 * g * rho_f * (rho_p - rho_f)));
                 let v = law::settling_velocity(
