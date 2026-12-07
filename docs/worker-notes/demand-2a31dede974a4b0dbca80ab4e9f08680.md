@@ -2,3 +2,4 @@ Recheck the prior SVERIF findings against the merged fixes.
 Read the plan, provenance, criteria, report, and follow-ups before judging evidence.
 Run focused verification and independent oracle checks, then update the report and follow-ups.
 Keep implementation and protected fixtures unchanged; finish with the configured gate.
+Initial audit: viscosity test is enabled; documentation states D45 implementation remains deferred. Default isolated Python lacks mpmath; testing fallback and running focused checks next.
