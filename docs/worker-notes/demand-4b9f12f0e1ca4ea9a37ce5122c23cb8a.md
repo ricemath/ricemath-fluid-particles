@@ -12,3 +12,4 @@ Gate passed Rust/no_std/docs, C, wasm, and Python checks; inspecting the remaini
 Staticcheck failed on its default read-only cache; rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
 Gate rerun with local runtime/cache directories remains in progress; no source or signature changes were needed.
 Go and Perl checks passed with local caches; MATLAB and XLL checks remain in the gate.
+MATLAB package tests passed; awaiting the final gate stages. Current change remains 383 net added lines including work notes.
