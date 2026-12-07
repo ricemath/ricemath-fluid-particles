@@ -1,7 +1,6 @@
 """The pyo3 exception classes are equal to the ctypes classes of _errors.py."""
 
 import pytest
-
 from pyrmfluidparticles import _errors
 from pyrmfluidparticles._native import ERROR_DETAIL
 
@@ -46,8 +45,8 @@ def test_pyo3_error_classes_equal_ctypes_error_classes(native_pyo3: object) -> N
 @pytest.mark.parametrize("status", STATUSES)
 def test_each_status_maps_to_the_same_error_class(native_pyo3: object, status: int) -> None:
     """The Rust error for a status raises the ctypes class and message for that status."""
-    with pytest.raises(getattr(native_pyo3, "FluidParticlesError")) as raised:
-        getattr(native_pyo3, "_raise_for_status")(status)
+    with pytest.raises(native_pyo3.FluidParticlesError) as raised:
+        native_pyo3._raise_for_status(status)  # the test helper of the module
     mine = raised.value
     theirs = ctypes_error(status, mine.name, mine.reason)
     assert type(mine).__name__ == type(theirs).__name__
