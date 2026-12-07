@@ -965,8 +965,10 @@ fn fresh_base(function: &str) -> Vec<f64> {
         .skip(2)
         .map(|line| line.split('\t').collect::<Vec<_>>())
         .find(|f| f[0] == "f64" && f[1] == function)
-        .map(|f| f[2..8].iter().filter_map(|v| common::opt(v)).collect())
-        .unwrap_or_else(|| panic!("no fresh point for {function}"))
+        .map_or_else(
+            || panic!("no fresh point for {function}"),
+            |f| f[2..8].iter().filter_map(|v| common::opt(v)).collect(),
+        )
 }
 
 // A finite value outside the domain of the kind, if the kind has one.
@@ -1058,81 +1060,79 @@ fn invalid_pair_precedence_remaining() {
     run!(f32);
 }
 
+// Signed zeros of a shape argument give the exact InvalidInput payload.
+fn shape_zero<T: Float>(function: &str, args: &mut [T], at: usize, name: &str) {
+    for zero in [-0.0, 0.0] {
+        args[at] = T::from_f64(zero);
+        let got = call(function, args);
+        let Err(Error::InvalidInput {
+            name: actual,
+            reason,
+        }) = got
+        else {
+            panic!("{function} {name} = {zero}: {got:?}");
+        };
+        assert_eq!(actual, name, "{function}");
+        if name == "diameter_ratio" {
+            assert_eq!(reason, "must be finite and greater than 0");
+        } else if function.ends_with("drag_coefficient") {
+            assert_eq!(reason, "must be finite, greater than 0 and at most 1");
+        }
+    }
+}
+
+// A positive neighbor of 0 is in the domain: a finite value, NoValue, or OutOfRange of the
+// argument when the correlation states a range floor above 0.
+fn shape_above<T: Float>(function: &str, args: &mut [T], at: usize, name: &str, above: T) {
+    // The inertial voidage case is in inertial_voidage_tiny_sphericity_out_of_range.
+    let floor = match function {
+        "haider_levenspiel_shape_drag_coefficient" => 0.026,
+        "ganser_drag_coefficient" => 0.1,
+        _ => 0.0,
+    };
+    args[at] = above;
+    let got = call(function, args);
+    match got {
+        Ok(y) if floor == 0.0 => assert!(y.is_finite(), "{function} {name}"),
+        Err(Error::NoValue { .. }) if floor == 0.0 || function == "wen_yu_voidage_inertial" => {}
+        Err(Error::OutOfRange { name: actual, .. })
+            if floor > 0.0 || function == "wen_yu_voidage_inertial" =>
+        {
+            assert_eq!(actual, name, "{function}");
+        }
+        _ => panic!("{function} {name} = {:e}: {got:?}", above.to_f64()),
+    }
+}
+
 // Given the lower shape-domain boundary 0, when signed zeros and the typed positive neighbors
-// run, then zeros give the exact InvalidInput payload and positive neighbors are in the domain:
-// a finite value, NoValue, or OutOfRange of the argument below the stated correlation range.
+// run, then zeros give the exact InvalidInput payload and positive neighbors are in the domain.
+fn shape_lower<T: Float>(neighbors: [T; 2]) {
+    let parameters = parameters();
+    let mut checked = 0;
+    for (function, _) in DOMAINS {
+        for (at, name) in parameters[function].iter().enumerate() {
+            let shape = matches!(
+                name.as_str(),
+                "sphericity" | "crosswise_sphericity" | "circularity" | "diameter_ratio"
+            );
+            if !shape {
+                continue;
+            }
+            let mut args: Vec<T> = fresh_base(function).into_iter().map(T::from_f64).collect();
+            shape_zero(function, &mut args, at, name);
+            for above in neighbors {
+                shape_above(function, &mut args, at, name, above);
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked >= 8);
+}
+
 #[test]
 fn shape_lower_neighbors() {
-    macro_rules! run {
-        ($ty:ty) => {{
-            let parameters = parameters();
-            let mut checked = 0;
-            for (function, _) in DOMAINS {
-                let names = &parameters[function];
-                for (at, name) in names.iter().enumerate() {
-                    let shape = matches!(
-                        name.as_str(),
-                        "sphericity" | "crosswise_sphericity" | "circularity"
-                    );
-                    if !shape && name != "diameter_ratio" {
-                        continue;
-                    }
-                    let mut args: Vec<$ty> = fresh_base(function)
-                        .iter()
-                        .map(|v| <$ty>::from_f64(*v))
-                        .collect();
-                    let coefficient = function.ends_with("drag_coefficient");
-                    for zero in [-0.0, 0.0] {
-                        args[at] = zero;
-                        let got = call(function, &args);
-                        let Err(Error::InvalidInput {
-                            name: actual,
-                            reason,
-                        }) = got
-                        else {
-                            panic!("{function} {name} = {zero}: {got:?}");
-                        };
-                        assert_eq!(actual, name.as_str(), "{function}");
-                        if name == "diameter_ratio" {
-                            assert_eq!(reason, "must be finite and greater than 0");
-                        } else if coefficient {
-                            assert_eq!(reason, "must be finite, greater than 0 and at most 1");
-                        }
-                    }
-                    let floor = match function {
-                        "haider_levenspiel_shape_drag_coefficient" => 0.026,
-                        "ganser_drag_coefficient" => 0.1,
-                        "wen_yu_voidage_inertial" => 0.0714,
-                        _ => 0.0,
-                    };
-                    for above in [<$ty>::from_bits(1), <$ty>::MIN_POSITIVE] {
-                        args[at] = above;
-                        let got = call(function, &args);
-                        match got {
-                            Ok(y) => assert!(y.is_finite(), "{function} {name}"),
-                            Err(Error::NoValue { .. }) => {}
-                            Err(Error::OutOfRange { name: actual, .. }) if floor > 0.0 => {
-                                assert_eq!(actual, name.as_str(), "{function}");
-                            }
-                            Err(_) => panic!("{function} {name} = {above:e}: {got:?}"),
-                        }
-                        // The inertial voidage case is in inertial_voidage_tiny_sphericity_out_of_range.
-                        if floor > 0.0 && function != "wen_yu_voidage_inertial" {
-                            assert!(
-                                matches!(got, Err(Error::OutOfRange { .. })
-                                    | Err(Error::InvalidInput { .. })),
-                                "{function} below {floor}: {got:?}"
-                            );
-                        }
-                    }
-                    checked += 1;
-                }
-            }
-            assert!(checked >= 8);
-        }};
-    }
-    run!(f64);
-    run!(f32);
+    shape_lower([f64::from_bits(1), f64::MIN_POSITIVE]);
+    shape_lower([f32::from_bits(1), f32::MIN_POSITIVE]);
 }
 
 // Given a sphericity far below about 0.0714, when the inertial voidage fit runs in both types,
