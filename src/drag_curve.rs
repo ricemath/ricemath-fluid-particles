@@ -30,23 +30,29 @@ use crate::float::Float;
 /// The upper end of the stated range of [`clift_gauvin_drag_coefficient`] (`Re <= 3e5`).
 ///
 /// The end of the range is a choice of this crate (design point C4 of `PLAN.md`).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const CLIFT_GAUVIN_RE_MAX: f64 = 3e5;
 
 /// The upper end of the stated range of [`haider_levenspiel_drag_coefficient`] (`Re <= 2.6e5`).
 ///
 /// The end of the range is a choice of this crate (design point C4 of `PLAN.md`).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const HAIDER_LEVENSPIEL_RE_MAX: f64 = 2.6e5;
 
 /// The upper end of the stated range of [`morrison_drag_coefficient`] (`Re <= 1e6`).
 ///
 /// The end of the range is a choice of this crate (design point C4 of `PLAN.md`).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const MORRISON_RE_MAX: f64 = 1e6;
 
 /// Upper end of [`almedeij_drag_coefficient`], a choice of this crate (C4 of `PLAN.md`).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const ALMEDEIJ_RE_MAX: f64 = 1e6;
 /// Lower end of [`ceylan_drag_coefficient`], a choice of this crate (C4 of `PLAN.md`).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const CEYLAN_RE_MIN: f64 = 0.1;
 /// Upper end of [`ceylan_drag_coefficient`], a choice of this crate (C4 of `PLAN.md`).
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const CEYLAN_RE_MAX: f64 = 1e6;
 
 /// The drag coefficient of a sphere by the fit of Clift and Gauvin:

@@ -188,12 +188,16 @@ pub fn hadamard_rybczynski_terminal_velocity<T: Float>(
 }
 
 /// Upper Reynolds number of the Haider-Levenspiel shape range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const HAIDER_LEVENSPIEL_SHAPE_RE_MAX: f64 = 2.6e5;
 /// Lower sphericity of the Haider-Levenspiel shape range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN: f64 = 0.026;
 /// Upper Reynolds number of the Ganser range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const GANSER_RE_MAX: f64 = 1e5;
 /// Lower sphericity of the Ganser range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const GANSER_SPHERICITY_MIN: f64 = 0.1;
 
 /// Checks the physical domain before the stated lower sphericity bound.
@@ -325,8 +329,10 @@ pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Erro
 }
 
 /// Upper Reynolds number of the Holzer-Sommerfeld range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const HOLZER_SOMMERFELD_RE_MAX: f64 = 3e5;
 /// Upper Reynolds number of the Tran-Cong range, a crate choice.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const TRAN_CONG_RE_MAX: f64 = 1500.0;
 
 /// Checks that a shape factor is finite and in `(0, 1]`.

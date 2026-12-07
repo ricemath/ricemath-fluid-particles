@@ -178,12 +178,16 @@ pub fn archimedes_number<T: Float>(
 }
 
 /// Ferguson–Church viscous coefficient.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const FERGUSON_CHURCH_C1: f64 = 18.0;
 /// Ferguson–Church inertial coefficient for smooth particles.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const FERGUSON_CHURCH_C2_SMOOTH: f64 = 0.4;
 /// Ferguson–Church inertial coefficient for natural particles.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const FERGUSON_CHURCH_C2_NATURAL: f64 = 1.0;
 /// Ferguson–Church inertial coefficient for angular particles.
+/// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const FERGUSON_CHURCH_C2_ANGULAR: f64 = 1.2;
 
 /// Dimensionless diameter `d (g rho_f |rho_p-rho_f| / mu^2)^(1/3)`.
