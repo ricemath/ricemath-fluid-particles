@@ -188,9 +188,16 @@ def test_independent_fresh_points() -> None:
         seen.add((precision, name))
     assert seen == {(p, name) for p in ("f32", "f64") for name in FUNCTIONS}
     declared = set(fp.__all__) - {
-        "DragLaw", "FluidParticlesError", "InvalidInputError", "LibraryNotFoundError",
-        "NoConvergenceError", "NoValueError", "OutOfRangeError", "__version__",
-        "drag_law", "drag_law_f32",
+        "DragLaw",
+        "FluidParticlesError",
+        "InvalidInputError",
+        "LibraryNotFoundError",
+        "NoConvergenceError",
+        "NoValueError",
+        "OutOfRangeError",
+        "__version__",
+        "drag_law",
+        "drag_law_f32",
     }
     assert declared == set(FUNCTIONS) | {name + "_f32" for name in FUNCTIONS}
 
@@ -216,5 +223,8 @@ def test_live_callback_no_convergence() -> None:
                 getattr(fp, name + suffix)(*args)
             assert caught.value is error
             assert (error.kind, error.position, error.name, error.reason) == (
-                4, -1, "", "independent callback convergence probe",
+                4,
+                -1,
+                "",
+                "independent callback convergence probe",
             )
