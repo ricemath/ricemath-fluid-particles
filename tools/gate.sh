@@ -75,6 +75,65 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
 
+step "wheels.yml publishes on py-v* tags only, through the pypi environment"
+python3 -I - <<'PYWHEELS'
+import pathlib
+import re
+import sys
+
+text = pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+errors = []
+on_block = re.search(r"^on:\n((?:  .*\n|\n)+?)^\S", text + "\n", re.M)
+triggers = on_block.group(1) if on_block else ""
+if 'tags: ["py-v*"]' not in triggers:
+    errors.append("wheels.yml must trigger on tags py-v*")
+if not re.search(r"^  workflow_dispatch:", triggers, re.M):
+    errors.append("wheels.yml must keep workflow_dispatch")
+if re.search(r'"v\*"', text):
+    errors.append("wheels.yml must not trigger on the v* tag")
+jobs = re.split(r"^  (?=[A-Za-z0-9_-]+:\n)", text.split("\njobs:\n", 1)[1], flags=re.M)
+blocks = {}
+for job in jobs:
+    name = job.split(":", 1)[0].strip()
+    if name:
+        blocks[name] = job
+if "publish" not in blocks:
+    errors.append("wheels.yml must have a publish job")
+else:
+    publish = blocks["publish"]
+    needs = re.search(r"^    needs: \[(.*)\]", publish, re.M)
+    build_jobs = [name for name in blocks if name != "publish"]
+    if not needs or not build_jobs:
+        errors.append("publish must need the build jobs")
+    else:
+        for name in [item.strip() for item in needs.group(1).split(",")]:
+            if name not in build_jobs:
+                errors.append(f"publish needs unknown job {name}")
+        if set(build_jobs) - {item.strip() for item in needs.group(1).split(",")}:
+            errors.append("publish must need every build job")
+    if "startsWith(github.ref, 'refs/tags/py-v')" not in publish:
+        errors.append("publish must run only for refs/tags/py-v")
+    if "name: pypi\n      url: https://pypi.org/p/pyrmathfluidparticles\n" not in publish:
+        errors.append("publish must use environment pypi with the pyrmathfluidparticles url")
+    if "pattern: wheels-*" not in publish or "merge-multiple: true" not in publish:
+        errors.append("publish must download the wheels-* artifacts")
+    if "python/pyproject.toml" not in publish or "GITHUB_REF_NAME#py-v" not in publish:
+        errors.append("publish must check the version against the tag")
+    if "pyrmathfluidparticles-*" not in publish:
+        errors.append("publish must check the dist file names")
+    if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+        errors.append("publish must publish with pypa/gh-action-pypi-publish")
+for name, job in blocks.items():
+    if ("id-token: write" in job) != (name == "publish"):
+        errors.append(f"id-token: write is allowed only in publish, found in {name}")
+if "secrets." in text:
+    errors.append("wheels.yml must not use secrets")
+if errors:
+    for error in errors:
+        print(f"wheels.yml: {error}", file=sys.stderr)
+    sys.exit(1)
+PYWHEELS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
