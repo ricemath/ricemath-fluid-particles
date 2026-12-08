@@ -11,8 +11,7 @@ fn position(heading: &str) -> usize {
             *offset += line.len() + 1;
             Some((start, line))
         })
-        .find(|(_, line)| *line == heading)
-        .map(|(start, _)| start)
+        .find_map(|(start, line)| (line == heading).then_some(start))
         .unwrap_or_else(|| panic!("README is missing the heading {heading}"))
 }
 
