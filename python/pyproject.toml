@@ -29,6 +29,10 @@ Homepage = "https://github.com/ricemath/ricemath-fluid-particles"
 Documentation = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-fluid-particles-rust"
 Issues = "https://github.com/ricemath/ricemath-fluid-particles/issues"
+Install = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/CHANGELOG.md"
 
 # The wheel holds the abi3 pyo3 module pyrmathfluidparticles._native_pyo3 and the ctypes layer
 # (the Python files and the C library of capi/ in pyrmathfluidparticles/_lib/). The build copies
