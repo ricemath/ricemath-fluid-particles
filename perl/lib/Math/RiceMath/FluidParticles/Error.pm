@@ -6,7 +6,7 @@ use warnings;
 use Carp qw(croak);
 use overload '""' => 'message', fallback => 1;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 my @KIND_NAMES
     = qw(ok invalid_input out_of_range no_value no_convergence null_pointer panic unknown_error);

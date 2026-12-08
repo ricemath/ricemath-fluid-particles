@@ -3,7 +3,7 @@
 ## Status
 
 `Math::RiceMath::FluidParticles` is a source distribution in `perl/`, version
-0.1.0. It is not on CPAN. It binds 49 functions, each in double precision and
+0.1.1. It is not on CPAN. It binds 49 functions, each in double precision and
 single precision, with fixture replay against the Rust core.
 
 ## Why this route
