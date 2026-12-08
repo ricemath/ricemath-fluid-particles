@@ -19,6 +19,7 @@ Wheels are built for these platforms:
 - Windows x86_64.
 
 A wheel has no runtime dependency.
+For more, read the [install guide](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-notes.md).
 
 ## Example
 
