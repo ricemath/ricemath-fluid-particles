@@ -13,12 +13,12 @@ NAMES = ("python-install.md", "python-wheels.md", "python-notes.md")
 RUN = ("python-install.md", "python-notes.md")
 DOCS = {name: (ROOT / "docs" / name).read_text(encoding="utf-8") for name in NAMES}
 BASE = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/"
-BLOCKS = [
-    pytest.param(code, id=f"{name}-{number}")
+BLOCKS = {
+    f"{name}-{number}": code
     for name in RUN
     for number, code in enumerate(re.findall(r"```python\n(.*?)```", DOCS[name], re.DOTALL))
     if code.split("\n", 1)[0] != "# not run"
-]
+}
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -50,10 +50,10 @@ def test_links_to_the_documents() -> None:
 def test_both_documents_have_python_blocks() -> None:
     """Given the two documents, when searched, then both have blocks to run."""
     for name in RUN:
-        assert any(block.id.startswith(name) for block in BLOCKS)
+        assert any(key.startswith(name) for key in BLOCKS)
 
 
-@pytest.mark.parametrize("code", BLOCKS)
+@pytest.mark.parametrize("code", BLOCKS.values(), ids=BLOCKS.keys())
 def test_python_block_runs(code: str) -> None:
     """Given a python block, when run in the gate environment, then it has no error."""
     result = subprocess.run(
