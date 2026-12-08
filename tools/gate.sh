@@ -52,6 +52,13 @@ check_workflow_pins() {
   fi
 }
 
+check_workflow_runners() {
+  local dir="$1" workflow
+  if [ -d "$dir" ] && grep -n -E 'macos-1[34]([^0-9]|$)' "$dir"/*.yml 2>/dev/null; then
+    fail "workflow names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
+  fi
+}
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
@@ -74,6 +81,9 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
+
+step "workflow files do not name retired macOS runners"
+check_workflow_runners .github/workflows
 
 step "wheels workflow publishes on py-v tags with trusted publishing"
 node --input-type=module <<'WHEELS_PUBLISH'
