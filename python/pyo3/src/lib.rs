@@ -1,7 +1,7 @@
-//! The pyo3 extension module `pyrmfluidparticles._native_pyo3`.
+//! The pyo3 extension module `pyrmathfluidparticles._native_pyo3`.
 //!
 //! The exception classes have the names, bases, fields and status numbers of
-//! `python/pyrmfluidparticles/_errors.py`. A Rust [`Error`] becomes the class that the ctypes
+//! `python/pyrmathfluidparticles/_errors.py`. A Rust [`Error`] becomes the class that the ctypes
 //! layer raises for the same C status: the status is the kind plus 256 times one more than the
 //! position of the named argument, as in `capi/src/lib.rs`.
 
@@ -22,13 +22,13 @@ import math as _math
 class LibraryNotFoundError(OSError):
     """The configured library or repository release library cannot be loaded."""
 
-    __module__ = "pyrmfluidparticles._native_pyo3"
+    __module__ = "pyrmathfluidparticles._native_pyo3"
 
 
 class DragLaw(_enum.IntEnum):
     """Stable law codes of the C header."""
 
-    __module__ = "pyrmfluidparticles._native_pyo3"
+    __module__ = "pyrmathfluidparticles._native_pyo3"
 
     STOKES = 0
     OSEEN = 1
@@ -54,11 +54,11 @@ def drag_law_f32(law, sphericity=_math.nan):
     return lambda re: drag_coefficient_f32(law, sphericity, re)
 
 
-drag_law.__module__ = drag_law_f32.__module__ = "pyrmfluidparticles._native_pyo3"
+drag_law.__module__ = drag_law_f32.__module__ = "pyrmathfluidparticles._native_pyo3"
 "#;
 
 /// The full name of the module.
-const MODULE: &str = "pyrmfluidparticles._native_pyo3";
+const MODULE: &str = "pyrmathfluidparticles._native_pyo3";
 
 /// The exception classes. pyo3 `create_exception!` takes one base only, and these classes have
 /// two (for example `FluidParticlesError` and `ValueError`), so Python source defines them.
@@ -78,7 +78,7 @@ _KIND_NAMES = {
 class FluidParticlesError(Exception):
     """A native error with its kind, argument position, field and reason."""
 
-    __module__ = "pyrmfluidparticles._native_pyo3"
+    __module__ = "pyrmathfluidparticles._native_pyo3"
 
     def __init__(self, status, name, reason=None):
         """Copy the call's error fields into an independent exception."""
@@ -97,25 +97,25 @@ class FluidParticlesError(Exception):
 class InvalidInputError(FluidParticlesError, ValueError):
     """An input is outside its domain."""
 
-    __module__ = "pyrmfluidparticles._native_pyo3"
+    __module__ = "pyrmathfluidparticles._native_pyo3"
 
 
 class OutOfRangeError(FluidParticlesError, ValueError):
     """An input exceeds the correlation range."""
 
-    __module__ = "pyrmfluidparticles._native_pyo3"
+    __module__ = "pyrmathfluidparticles._native_pyo3"
 
 
 class NoValueError(FluidParticlesError, ArithmeticError):
     """No finite result exists."""
 
-    __module__ = "pyrmfluidparticles._native_pyo3"
+    __module__ = "pyrmathfluidparticles._native_pyo3"
 
 
 class NoConvergenceError(FluidParticlesError, ArithmeticError):
     """The solver did not converge."""
 
-    __module__ = "pyrmfluidparticles._native_pyo3"
+    __module__ = "pyrmathfluidparticles._native_pyo3"
 
 
 STATUS_CLASSES = {
@@ -448,7 +448,7 @@ macro_rules! add_functions {
     }};
 }
 
-/// The module `pyrmfluidparticles._native_pyo3`.
+/// The module `pyrmathfluidparticles._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();

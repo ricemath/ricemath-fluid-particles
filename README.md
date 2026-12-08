@@ -149,7 +149,7 @@ They are not yet checked against their papers (`PLAN.md`, design point C8).
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmfluidparticles`, ctypes). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathfluidparticles`, ctypes). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 
