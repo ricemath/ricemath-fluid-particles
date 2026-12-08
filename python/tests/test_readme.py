@@ -1,22 +1,24 @@
 """The PyPI page (python/README.md) is correct for Python users."""
 
 import re
-import subprocess
-import sys
+import runpy
 import tomllib
 from pathlib import Path
+
+import pytest
 
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 
 
-def test_example_prints_the_documented_output() -> None:
+def test_example_prints_the_documented_output(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """Given the first python block, when run, then stdout equals the block after it."""
     code, expected = re.findall(r"```(?:python|text)\n(.*?)```", README, re.DOTALL)[:2]
-    completed = subprocess.run(
-        [sys.executable, "-c", code], check=True, capture_output=True, text=True, timeout=30
-    )
-    assert completed.stdout == expected
+    (tmp_path / "example.py").write_text(code, encoding="utf-8")
+    runpy.run_path(str(tmp_path / "example.py"))
+    assert capsys.readouterr().out == expected
 
 
 def test_readme_text() -> None:
