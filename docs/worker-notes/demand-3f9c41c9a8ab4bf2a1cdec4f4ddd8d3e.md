@@ -14,3 +14,6 @@ Fix only what the gate shows.
 - 2026-12-08T21:13:33Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-3f9c41c9a8ab4bf2a1cdec4f4ddd8d3e.md.
 - 2026-12-08T21:14:34Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-3f9c41c9a8ab4bf2a1cdec4f4ddd8d3e.md.
 - 2026-12-08T21:15:35Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-3f9c41c9a8ab4bf2a1cdec4f4ddd8d3e.md.
+- The direct cargo metadata call was refused (permission). Did not retry. tools/gate.sh ran: last line GATE GREEN.
+- .github/workflows/gate-setup.sh has no content diff (the gate run touched it). Another row owns workflows, so it is not committed.
+- Last: no source change needed. The earlier commit ee0c8329 meets all criteria. Stop.
