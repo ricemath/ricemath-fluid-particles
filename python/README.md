@@ -48,6 +48,8 @@ except fp.OutOfRangeError as error:
 Output:
 
 ```text
+Settling velocity: 0.00796964 m/s
+re: above the upper end of the stated range of the correlation
 ```
 
 ## What you can calculate
