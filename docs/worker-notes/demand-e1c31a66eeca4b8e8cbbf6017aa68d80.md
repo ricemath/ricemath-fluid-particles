@@ -7,3 +7,4 @@ python/pyproject.toml version equals root Cargo.toml version, update docs/python
 
 - Start: grep the tree for 0.1.0.
 - 2026-12-08T20:50:46Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CITATION.cff, Cargo.lock, Cargo.toml, capi/Cargo.toml, docs/matlab.md, docs/perl.md, docs/python-release.md, docs/worker-notes/demand-e1c31a66eeca4b8e8cbbf6017aa68d80.md, excel/manifest.xml, excel/package.json, excel/tests/addin.test.ts, go/fluidparticles.go.
+- 2026-12-08T20:51:46Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: CITATION.cff, Cargo.lock, Cargo.toml, capi/Cargo.toml, docs/matlab.md, docs/perl.md, docs/python-release.md, docs/worker-notes/demand-e1c31a66eeca4b8e8cbbf6017aa68d80.md, excel/manifest.xml, excel/package.json, excel/tests/addin.test.ts, go/fluidparticles.go.
