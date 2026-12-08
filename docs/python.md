@@ -3,12 +3,54 @@
 ## Status
 
 Parts 1 to 4 are done: the ctypes package and stubs, all functions and callbacks,
-fixture replay, thread tests, and this checked example. The package is not
-published. No wheel is provided.
+fixture replay, thread tests, and this checked example. The package is built as
+platform wheels named `pyrmfluidparticles`, with the C library inside.
+
+## Install
+
+```sh
+pip install pyrmfluidparticles
+```
+
+```python
+import pyrmfluidparticles
+```
+
+The wheel is built with maturin. It holds two layers: the compiled abi3 pyo3
+module `pyrmfluidparticles._native_pyo3` (CPython 3.11 or later) and the ctypes
+layer with the C library in `pyrmfluidparticles/_lib/`. On import the package
+uses the compiled module `pyrmfluidparticles._native_pyo3`; only when that module
+cannot be imported does it fall back to the ctypes layer. Both layers give the
+same names, signatures and exception classes. The ctypes loader tries
+`RICEMATH_FLUID_PARTICLES_LIB` first (used alone when set), then `_lib/` next to
+`_native.py`, then `target/release/` of a checkout. To build a wheel from the
+checkout (Rust, Cargo and maturin required), copy the C library into `_lib/` first:
+
+```sh
+cargo build --release -p ricemath-fluid-particles-capi
+mkdir -p python/pyrmfluidparticles/_lib
+cp target/release/libricemath_fluid_particles_capi.so python/pyrmfluidparticles/_lib/
+maturin build --release -m python/pyo3/Cargo.toml --out target/wheels
+```
+
+`tools/python_wheel.sh` (the wheel step of `tools/gate.sh`) does these steps
+offline, installs the wheel in a fresh virtual environment, checks that
+`pyrmfluidparticles._native_pyo3` is the module in use, and replays the fixtures.
+
+### Call overhead: ctypes vs pyo3
+
+A call through ctypes converts each argument, calls the C function and then reads
+an error structure in Python. A call through the pyo3 module converts the arguments
+in Rust and calls the Rust function directly. Measured on 2026-12-07 (Linux x86_64,
+CPython 3.14, the release wheel, `timeit`, best of 5 runs of 200000 calls of
+`particle_reynolds_number(1.0, 0.1, 1e-3, 1e-3)`): about 343 ns a call through
+pyo3 and about 8621 ns a call through ctypes, so the pyo3 module is about 25 times
+faster per call. For a vectorised loop of many calls, use the default pyo3 module.
+The numbers change with the machine; the ratio is the useful part.
 
 ## Why ctypes
 
-`python/ricemath_fluid_particles` is pure Python over the C library in `capi/`.
+`python/pyrmfluidparticles` is pure Python over the C library in `capi/`.
 It uses the Python standard library only. Users need a compatible shared library,
 but no compiler to use a library that is already built. Building that library
 from source requires Rust and Cargo. The binding contains no replacement formulas.
@@ -34,7 +76,7 @@ PYTHONPATH=python RICEMATH_FLUID_PARTICLES_LIB=/path/to/libricemath_fluid_partic
 
 ## API
 
-Import with `import ricemath_fluid_particles as fp`. Functions return a Python
+Import with `import pyrmfluidparticles as fp`. Functions return a Python
 `float` or raise an exception. Names without a suffix calculate in f64; `_f32`
 rounds inputs to f32, calculates in f32, and widens the result to a Python float.
 Use consistent units per call. See [the C API](c-api.md) and `spec/` for input

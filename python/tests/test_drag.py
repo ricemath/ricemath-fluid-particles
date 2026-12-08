@@ -5,9 +5,9 @@ import os
 import struct
 from pathlib import Path
 
+import pyrmfluidparticles as fp
 import pytest
-import ricemath_fluid_particles as fp
-from ricemath_fluid_particles._functions import FUNCTIONS
+from pyrmfluidparticles._functions import FUNCTIONS
 
 
 def test_examples() -> None:

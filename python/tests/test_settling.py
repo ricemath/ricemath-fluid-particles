@@ -5,8 +5,8 @@ import os
 import struct
 from pathlib import Path
 
+import pyrmfluidparticles as fp
 import pytest
-import ricemath_fluid_particles as fp
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
