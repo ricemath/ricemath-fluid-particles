@@ -203,7 +203,7 @@ fn guide_index_covers_readme_task_groups_and_questions() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
-    let groups = readme.split_once("## What you can compute\n").unwrap().1;
+    let groups = readme.split_once("## What you can calculate\n").unwrap().1;
     let groups = groups.split_once("\n## ").unwrap().0;
     for link in groups.split("](").skip(1) {
         let target = link.split_once(')').unwrap().0;
