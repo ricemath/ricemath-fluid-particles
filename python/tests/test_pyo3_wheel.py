@@ -50,16 +50,23 @@ def test_pyproject_builds_with_maturin() -> None:
     assert maturin["module-name"] == "pyrmathfluidparticles._native_pyo3"
 
 
-def test_wheels_workflow_has_no_publish_and_no_secret() -> None:
-    """Given wheels.yml, when read, then maturin-action builds for the five platforms."""
+def test_wheels_workflow_publishes_only_on_py_tag() -> None:
+    """Given wheels.yml, then maturin-action builds five platforms and only the publish job publishes, on a py-v tag, with no secret."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     for runner in ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"):
         assert f"os: {runner}\n" in text
     assert "secrets." not in text
-    assert "publish" not in text.replace("No publish step", "")
     assert "maturin upload" not in text
-    assert "pypa/gh-action-pypi-publish" not in text
+    assert 'tags: ["py-v*"]' in text
+    assert 'tags: ["v*"]' not in text
+    assert text.count("pypa/gh-action-pypi-publish@") == 1
+    publish = text[text.index("\n  publish:") :]
+    assert "pypa/gh-action-pypi-publish@" in publish
+    assert "needs: wheels" in publish
+    assert "if: startsWith(github.ref, 'refs/tags/py-v')" in publish
+    assert "id-token: write" in publish
+    assert text.count("id-token") == 1
 
 
 def test_docs_describe_the_compiled_module() -> None:
