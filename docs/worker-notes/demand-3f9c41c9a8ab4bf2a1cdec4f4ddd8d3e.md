@@ -6,3 +6,4 @@ Plan: an earlier run (ee0c8329) already wrote 0.1.1 in every package and the gat
 Fix only what the gate shows.
 
 - Checked git grep: remaining 0.1.0 lines are CHANGELOG, PLAN.md and release-checklist history. Next: cargo metadata, gate.
+- 2026-12-08T21:08:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-3f9c41c9a8ab4bf2a1cdec4f4ddd8d3e.md.
