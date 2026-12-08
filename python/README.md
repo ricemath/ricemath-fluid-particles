@@ -129,6 +129,7 @@ Each of these errors has the attributes `status`, `kind`, `status_name`, `positi
 `LibraryNotFoundError` (an `OSError`) tells you that the shared library cannot be loaded.
 
 The functions accept `float` and `int` inputs.
+They also accept other numbers that convert to `float`, for example `Fraction`.
 They return a Python `float`.
 A name without a suffix calculates in f64.
 An `_f32` name rounds the inputs to f32 and calculates in f32.
