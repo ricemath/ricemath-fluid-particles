@@ -8,3 +8,4 @@ Fix only what the gate shows.
 - Checked git grep: remaining 0.1.0 lines are CHANGELOG, PLAN.md and release-checklist history. Next: cargo metadata, gate.
 - 2026-12-08T21:08:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-3f9c41c9a8ab4bf2a1cdec4f4ddd8d3e.md.
 - 2026-12-08T21:09:30Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-3f9c41c9a8ab4bf2a1cdec4f4ddd8d3e.md.
+- 2026-12-08T21:10:30Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-3f9c41c9a8ab4bf2a1cdec4f4ddd8d3e.md.
