@@ -1,6 +1,0 @@
-FPART-PYPI-VERSION-0-1-1-IN-THE-WHOLE-TREE: verify version 0.1.1 tree, gate green
-
-The earlier commit ee0c8329 holds the version changes and the gate check.
-This run checked them again and ran tools/gate.sh (GATE GREEN).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
