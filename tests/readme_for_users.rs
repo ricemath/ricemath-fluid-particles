@@ -26,7 +26,10 @@ fn readme_first_line_is_the_crate_name() {
 fn readme_first_paragraph_describes_the_crate() {
     // Given the README, when the paragraph after the title is read, then it says what the crate calculates.
     let intro = README.split("\n\n").nth(1).unwrap();
-    assert!(!intro.starts_with('#'), "the introduction must come before any heading");
+    assert!(
+        !intro.starts_with('#'),
+        "the introduction must come before any heading"
+    );
     assert!(intro.contains("calculates"));
 }
 
@@ -89,9 +92,13 @@ fn readme_other_languages_have_status_and_link() {
         let body = &other[start + heading.len()..];
         let body = body.split_once("\n### ").map_or(body, |(first, _)| first);
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{heading} needs a status"
         );
-        assert!(body.contains(&format!("]({document})")), "{heading} needs a link");
+        assert!(
+            body.contains(&format!("]({document})")),
+            "{heading} needs a link"
+        );
     }
 }
