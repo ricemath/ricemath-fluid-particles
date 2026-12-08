@@ -1,29 +1,35 @@
-# ricemath-fluid-particles: drag coefficient, terminal settling velocity, packed-bed pressure drop and minimum fluidization in Rust
+# ricemath-fluid-particles
 
-Rust crate that computes the drag coefficient of spheres and non-spherical particles (Stokes, Schiller-Naumann, Clift-Gauvin, Haider-Levenspiel, Ganser), terminal settling velocity, hindered settling (Richardson-Zaki), packed-bed pressure gradient (Ergun, KTA, Kozeny-Carman) and minimum fluidization (Wen-Yu, Grace), for `f32` and `f64`.
+This Rust crate calculates how particles move through a fluid and how a fluid flows through a bed of particles.
+It gives the drag coefficient of spheres and of non-spherical particles (Stokes, Schiller-Naumann, Clift-Gauvin, Haider-Levenspiel, Ganser).
+It also gives terminal settling velocity, hindered settling (Richardson-Zaki), packed-bed pressure gradient (Ergun, KTA, Kozeny-Carman) and minimum fluidization (Wen-Yu, Grace).
+It is for engineers and scientists who need these published correlations in Rust code.
 
-## What you can compute
-
-- [Drag coefficient of a sphere from the Reynolds number](docs/guide/drag-coefficient-of-a-sphere.md)
-- [Drag coefficient of a non-spherical particle from its sphericity](docs/guide/drag-coefficient-of-a-non-spherical-particle.md)
-- [Terminal settling velocity of a particle in a fluid](docs/guide/terminal-settling-velocity.md)
-- [Transient settling under Stokes drag (relaxation time, velocity and distance)](docs/guide/transient-settling-under-stokes-drag.md)
-- [Hindered settling and bed expansion (Richardson-Zaki, Garside-Al-Dibouni, Rowe)](docs/guide/hindered-settling-and-bed-expansion.md)
-- [Pressure drop of a packed bed (Ergun, KTA, Kozeny-Carman)](docs/guide/packed-bed-pressure-drop.md)
-- [Minimum fluidization Reynolds number](docs/guide/minimum-fluidization-reynolds-number.md)
+- `no_std` when you disable the default feature `std`.
+- No allocation.
+- No `unsafe` code.
+- Generic over `f32` and `f64`.
+- Same bits on every platform: all transcendental math goes through `libm`.
+- No extrapolation: a correlation outside its stated range returns an error.
 
 ## Install
 
+```sh
+cargo add ricemath-fluid-particles
+```
+
+Or add this line to the `[dependencies]` section of `Cargo.toml`:
+
 ```toml
-[dependencies]
 ricemath-fluid-particles = "0.1"
 ```
 
-The crate is not on crates.io yet (`publish = false` in `Cargo.toml`). Until it is, use a path or git dependency.
+For `no_std`, set `default-features = false` on the dependency.
 
-## Compute the settling velocity of a sand grain in water
+## Example
 
-The crate is unit-neutral: give the inputs of one call in one consistent set of units (here SI).
+This example calculates the settling velocity of a sand grain in water.
+The crate has no fixed units. Use one consistent set of units for the inputs of one call (here SI).
 
 ```rust
 use ricemath_fluid_particles::{DragLaw, settling_velocity};
@@ -40,9 +46,22 @@ let v = settling_velocity(
 assert!(v > 0.0 && v < 0.02);
 ```
 
+## What you can calculate
+
+- [Drag coefficient of a sphere from the Reynolds number](docs/guide/drag-coefficient-of-a-sphere.md)
+- [Drag coefficient of a non-spherical particle from its sphericity](docs/guide/drag-coefficient-of-a-non-spherical-particle.md)
+- [Terminal settling velocity of a particle in a fluid](docs/guide/terminal-settling-velocity.md)
+- [Transient settling under Stokes drag (relaxation time, velocity and distance)](docs/guide/transient-settling-under-stokes-drag.md)
+- [Hindered settling and bed expansion (Richardson-Zaki, Garside-Al-Dibouni, Rowe)](docs/guide/hindered-settling-and-bed-expansion.md)
+- [Pressure drop of a packed bed (Ergun, KTA, Kozeny-Carman)](docs/guide/packed-bed-pressure-drop.md)
+- [Minimum fluidization Reynolds number](docs/guide/minimum-fluidization-reynolds-number.md)
+
 ## Function index
 
-Every public function at the crate root. Reynolds numbers, Archimedes number, drag coefficients, voidage, sphericity and exponents have no unit. SI units are shown. Range notes are from `spec/*.yaml`. Errors per function are in the validation report.
+The table shows each public function at the crate root.
+Reynolds numbers, the Archimedes number, drag coefficients, voidage, sphericity and exponents have no unit.
+The table shows SI units. The range notes come from `spec/*.yaml`.
+The validation report gives the errors of each function.
 
 | Function | Returns | Main inputs | Note |
 |---|---|---|---|
@@ -83,14 +102,14 @@ Every public function at the crate root. Reynolds numbers, Archimedes number, dr
 | `drag_coefficient` | Cd (no unit) | law (DragLaw), Re | Drag coefficient selected by DragLaw; range: Range and sphericity limits of the selected law |
 | `settling_velocity` | velocity (m/s in SI) | law (DragLaw), diameter m, rho_particle, rho_fluid kg/m^3, mu Pa s, g m/s^2 | Terminal velocity selected by DragLaw; range: Positive physical inputs; terminal root within the selected law range |
 
-The root also exports the enum `DragLaw`, the trait `Float`, the type `Error`, the constant `VERSION` and the range constants (for example `STOKES_RE_MAX`, `KTA_VOIDAGE_MIN`).
+The crate root also exports the enum `DragLaw`, the trait `Float`, the type `Error`, the constant `VERSION` and the range constants (for example `STOKES_RE_MAX`, `KTA_VOIDAGE_MIN`).
 
 ## Errors and input rules
 
-Every function returns `Result<T, Error>`. All inputs must be finite.
+Each function returns `Result<T, Error>`. All inputs must be finite.
 
-- `Error::InvalidInput { name, reason }`: an input is not finite, or a positive input is zero or negative, or voidage or sphericity is outside its bound.
-- `Error::OutOfRange { name, reason }`: a correlation is used outside its stated range. The crate never extrapolates.
+- `Error::InvalidInput { name, reason }`: an input is not finite, a positive input is zero or negative, or voidage or sphericity is outside its bound.
+- `Error::OutOfRange { name, reason }`: the input is outside the stated range of the correlation. The crate never extrapolates.
 - `Error::NoValue { reason }`: no value exists, or the result overflows the type.
 - `Error::NoConvergence { reason }`: an inverse solve did not converge.
 
@@ -104,6 +123,8 @@ assert!(matches!(
 ));
 ```
 
+## Number types
+
 All functions are generic over `f32` and `f64`:
 
 ```rust
@@ -113,38 +134,56 @@ assert_eq!(stokes_drag_coefficient(0.25_f32), Ok(96.0_f32));
 assert_eq!(stokes_drag_coefficient(0.25_f64), Ok(96.0_f64));
 ```
 
-The crate is `no_std` without the default feature `std`. It allocates nothing and has no `unsafe` code. All transcendental math goes through `libm`, so results have the same bits on every platform.
-
 ## Accuracy and validation
 
-`docs/validation-report.json` lists 72 rows (36 functions, each for f64 and f32) and 4322 checked fixture rows: 1196 error-case rows and 3027 rows compared with route X (the Python package `fluids`, or numpy and scipy in float64). Route O is mpmath at 70 digits. The report gives, for each function, the largest error in units of `eps * scale`; the largest value over all rows is 39.34 (`khan_richardson_drag_coefficient`, f64). The coefficients of some correlations were written from the commonly quoted forms and are not yet checked against their papers (`PLAN.md`, design point C8).
+The file `docs/validation-report.json` has 72 rows: 36 functions, each for `f64` and `f32`.
+It checks 4322 fixture rows. Of these, 1196 rows are error cases.
+3027 rows are compared with route X: the Python package `fluids`, or numpy and scipy in float64.
+Route O is mpmath at 70 digits.
+For each function, the report gives the largest error in units of `eps * scale`.
+The largest value over all rows is 39.34 (`khan_richardson_drag_coefficient`, `f64`).
+The coefficients of some correlations come from the commonly quoted forms.
+They are not yet checked against their papers (`PLAN.md`, design point C8).
 
-## Citations
+## Other languages
 
-Each spec in `spec/` records its sources. At this release every citation has `read: none` and locator `missing`: no source text was read. Sources cited: Stokes (1851); Oseen (1910); Schiller and Naumann (1933); Rouse (1938); Clift and Gauvin; Haider and Levenspiel (1989); Ganser (1993); Cheng (2009); Khan and Richardson (1987); Swamee and Ojha (1991); Morrison (2013); Richardson and Zaki (1954); Garside and Al-Dibouni (1977); Rowe (1987); Ergun (1952); Kozeny (1927) and Carman (1937); KTA 3102.3 (1981); Wen and Yu (1966); Chitester and others (1984); Grace (1982). Route X values come from `fluids` (MIT), numpy and scipy (BSD-3-Clause); see `PROVENANCE.md`.
+### Python
 
-## C library
+The repository of this crate also contains a binding over the C library for Python (package `pyrmfluidparticles`, ctypes). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-The C library `capi/` gives every function to C with the bits of the Rust result.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It is not published; see [docs/c-api.md](docs/c-api.md).
+### C
 
-A pure Go port of every function is in `go/` (package `fluidparticles`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a C library over the Rust crate (`capi/`). It uses `unsafe` only at the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-## JavaScript and WebAssembly
+### WebAssembly and JavaScript
 
-The WebAssembly module `wasm/` exposes every function through the JavaScript wrapper `wasm/js/`.
-The wrapper is not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`wasm/` and `wasm/js/`). Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
-## Python
+### Go
 
-The package `pyrmfluidparticles` in `python/` binds the C library with ctypes
-(standard library only), with every function in f64 and f32, replayed bit for bit
-against the fixtures; see [docs/python.md](docs/python.md).
-The PyPI package name is `pyrmfluidparticles` (platform wheels with the C library inside).
-The Perl binding in `perl/` uses FFI::Platypus over the C library; it is not on CPAN. See [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions in `ricemath.fluidparticles`; see [docs/matlab.md](docs/matlab.md).
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
+The repository of this crate also contains a complete port for Go (package `fluidparticles` in `go/`, standard library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`perl/`, FFI::Platypus). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly module. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (an XLL for 64-bit Excel for Windows). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (package `ricemath.fluidparticles`). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
+
+Each spec in `spec/` records its sources.
+At this release, each citation has `read: none` and locator `missing`: no source text was read.
+Sources cited: Stokes (1851); Oseen (1910); Schiller and Naumann (1933); Rouse (1938); Clift and Gauvin; Haider and Levenspiel (1989); Ganser (1993); Cheng (2009); Khan and Richardson (1987); Swamee and Ojha (1991); Morrison (2013); Richardson and Zaki (1954); Garside and Al-Dibouni (1977); Rowe (1987); Ergun (1952); Kozeny (1927) and Carman (1937); KTA 3102.3 (1981); Wen and Yu (1966); Chitester and others (1984); Grace (1982).
+Route X values come from `fluids` (MIT), numpy and scipy (BSD-3-Clause). See `PROVENANCE.md`.
 
 Licence: MIT OR Apache-2.0.
