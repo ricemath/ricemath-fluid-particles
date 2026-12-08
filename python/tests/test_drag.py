@@ -5,9 +5,9 @@ import os
 import struct
 from pathlib import Path
 
-import pyrmfluidparticles as fp
+import pyrmathfluidparticles as fp
 import pytest
-from pyrmfluidparticles._functions import FUNCTIONS
+from pyrmathfluidparticles._functions import FUNCTIONS
 
 
 def test_examples() -> None:

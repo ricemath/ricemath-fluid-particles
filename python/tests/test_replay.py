@@ -6,9 +6,9 @@ from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
-import pyrmfluidparticles as fp
+import pyrmathfluidparticles as fp
 import pytest
-from pyrmfluidparticles._native import ERROR_DETAIL
+from pyrmathfluidparticles._native import ERROR_DETAIL
 
 
 def _plain(args: list[float], _suffix: str) -> list[object]:

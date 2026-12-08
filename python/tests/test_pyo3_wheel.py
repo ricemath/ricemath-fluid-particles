@@ -7,7 +7,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmfluidparticles as fp
+import pyrmathfluidparticles as fp
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,7 +18,7 @@ installed = pytest.mark.skipif(not WHEEL, reason="runs in the wheel step of tool
 @installed
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when imported, then _native_pyo3 is the compiled module in use."""
-    native = importlib.import_module("pyrmfluidparticles._native_pyo3")
+    native = importlib.import_module("pyrmathfluidparticles._native_pyo3")
     package = Path(fp.__file__).resolve().parent
     assert ROOT / "python" not in package.parents, package
     assert vars(fp)["_pyo3"] is native
@@ -35,10 +35,10 @@ def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
     """Given the built wheel, when its file list is read, then both layers are present."""
     names = set(zipfile.ZipFile(WHEEL).namelist())
     assert "-cp311-abi3-" in Path(WHEEL).name
-    assert any(n.startswith("pyrmfluidparticles/_native_pyo3.") and ".abi3." in n for n in names)
+    assert any(n.startswith("pyrmathfluidparticles/_native_pyo3.") and ".abi3." in n for n in names)
     for module in ("__init__", "_native", "_functions", "_laws", "_errors"):
-        assert f"pyrmfluidparticles/{module}.py" in names
-    assert any(n.startswith("pyrmfluidparticles/_lib/") and "capi" in n for n in names)
+        assert f"pyrmathfluidparticles/{module}.py" in names
+    assert any(n.startswith("pyrmathfluidparticles/_lib/") and "capi" in n for n in names)
 
 
 def test_pyproject_builds_with_maturin() -> None:
@@ -47,7 +47,7 @@ def test_pyproject_builds_with_maturin() -> None:
     assert data["build-system"]["build-backend"] == "maturin"
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
-    assert maturin["module-name"] == "pyrmfluidparticles._native_pyo3"
+    assert maturin["module-name"] == "pyrmathfluidparticles._native_pyo3"
 
 
 def test_wheels_workflow_has_no_publish_and_no_secret() -> None:
@@ -65,6 +65,6 @@ def test_wheels_workflow_has_no_publish_and_no_secret() -> None:
 def test_docs_describe_the_compiled_module() -> None:
     """Given docs/python.md, when read, then it names the pyo3 module and the overhead note."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
-    assert "pyrmfluidparticles._native_pyo3" in text
+    assert "pyrmathfluidparticles._native_pyo3" in text
     assert "call overhead" in text.lower()
     assert "ctypes" in text

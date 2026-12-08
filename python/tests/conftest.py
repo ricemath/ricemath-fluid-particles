@@ -1,4 +1,4 @@
-"""Shared fixtures: a development build of the pyo3 module pyrmfluidparticles._native_pyo3."""
+"""Shared fixtures: a development build of the pyo3 module pyrmathfluidparticles._native_pyo3."""
 
 import importlib
 import os
@@ -6,7 +6,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import pyrmfluidparticles
+import pyrmathfluidparticles
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,5 +36,5 @@ def native_pyo3(pyo3_library: Path, tmp_path_factory: pytest.TempPathFactory) ->
     """Install the build into a temporary package path entry and import it."""
     folder = tmp_path_factory.mktemp("pyo3")
     shutil.copyfile(pyo3_library, folder / "_native_pyo3.abi3.so")
-    pyrmfluidparticles.__path__.append(str(folder))
-    return importlib.import_module("pyrmfluidparticles._native_pyo3")
+    pyrmathfluidparticles.__path__.append(str(folder))
+    return importlib.import_module("pyrmathfluidparticles._native_pyo3")

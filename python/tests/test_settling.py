@@ -5,7 +5,7 @@ import os
 import struct
 from pathlib import Path
 
-import pyrmfluidparticles as fp
+import pyrmathfluidparticles as fp
 import pytest
 
 

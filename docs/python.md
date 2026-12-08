@@ -4,38 +4,54 @@
 
 Parts 1 to 4 are done: the ctypes package and stubs, all functions and callbacks,
 fixture replay, thread tests, and this checked example. The package is built as
-platform wheels named `pyrmfluidparticles`, with the C library inside.
+platform wheels named `pyrmathfluidparticles`, with the C library inside.
 
 ## Install
 
 ```sh
-pip install pyrmfluidparticles
+pip install pyrmathfluidparticles
 ```
 
 ```python
-import pyrmfluidparticles
+import pyrmathfluidparticles
 ```
 
+The package needs CPython 3.11 or later.
+Wheels are built for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux 2.28).
+- macOS x86_64 and arm64 (macOS 11.0 or later).
+- Windows x86_64.
+
+A wheel has no runtime dependency.
+
 The wheel is built with maturin. It holds two layers: the compiled abi3 pyo3
-module `pyrmfluidparticles._native_pyo3` (CPython 3.11 or later) and the ctypes
-layer with the C library in `pyrmfluidparticles/_lib/`. On import the package
-uses the compiled module `pyrmfluidparticles._native_pyo3`; only when that module
+module `pyrmathfluidparticles._native_pyo3` (CPython 3.11 or later) and the ctypes
+layer with the C library in `pyrmathfluidparticles/_lib/`. On import the package
+uses the compiled module `pyrmathfluidparticles._native_pyo3`; only when that module
 cannot be imported does it fall back to the ctypes layer. Both layers give the
 same names, signatures and exception classes. The ctypes loader tries
 `RICEMATH_FLUID_PARTICLES_LIB` first (used alone when set), then `_lib/` next to
-`_native.py`, then `target/release/` of a checkout. To build a wheel from the
-checkout (Rust, Cargo and maturin required), copy the C library into `_lib/` first:
+`_native.py`, then `target/release/` of a checkout.
+
+### Build from source
+
+You need Rust, Cargo, maturin and Python 3.11 or later.
+Run these commands in the root of a checkout.
+The `cp` command shows the Linux library name.
+On macOS, copy `libricemath_fluid_particles_capi.dylib`.
+On Windows, copy `ricemath_fluid_particles_capi.dll`.
 
 ```sh
 cargo build --release -p ricemath-fluid-particles-capi
-mkdir -p python/pyrmfluidparticles/_lib
-cp target/release/libricemath_fluid_particles_capi.so python/pyrmfluidparticles/_lib/
+mkdir -p python/pyrmathfluidparticles/_lib
+cp target/release/libricemath_fluid_particles_capi.so python/pyrmathfluidparticles/_lib/
 maturin build --release -m python/pyo3/Cargo.toml --out target/wheels
 ```
 
 `tools/python_wheel.sh` (the wheel step of `tools/gate.sh`) does these steps
 offline, installs the wheel in a fresh virtual environment, checks that
-`pyrmfluidparticles._native_pyo3` is the module in use, and replays the fixtures.
+`pyrmathfluidparticles._native_pyo3` is the module in use, and replays the fixtures.
 
 ### Call overhead: ctypes vs pyo3
 
@@ -50,7 +66,7 @@ The numbers change with the machine; the ratio is the useful part.
 
 ## Why ctypes
 
-`python/pyrmfluidparticles` is pure Python over the C library in `capi/`.
+`python/pyrmathfluidparticles` is pure Python over the C library in `capi/`.
 It uses the Python standard library only. Users need a compatible shared library,
 but no compiler to use a library that is already built. Building that library
 from source requires Rust and Cargo. The binding contains no replacement formulas.
@@ -76,7 +92,7 @@ PYTHONPATH=python RICEMATH_FLUID_PARTICLES_LIB=/path/to/libricemath_fluid_partic
 
 ## API
 
-Import with `import pyrmfluidparticles as fp`. Functions return a Python
+Import with `import pyrmathfluidparticles as fp`. Functions return a Python
 `float` or raise an exception. Names without a suffix calculate in f64; `_f32`
 rounds inputs to f32, calculates in f32, and widens the result to a Python float.
 Use consistent units per call. See [the C API](c-api.md) and `spec/` for input

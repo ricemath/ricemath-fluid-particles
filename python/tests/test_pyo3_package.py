@@ -32,7 +32,7 @@ def test_pyo3_package_builds_outside_the_root_workspace(pyo3_library: Path) -> N
         timeout=50,
     ).stdout
     names = {package["name"] for package in json.loads(out)["packages"]}
-    assert "pyrmfluidparticles-pyo3" not in names
+    assert "pyrmathfluidparticles-pyo3" not in names
     assert {"ricemath-fluid-particles", "ricemath-fluid-particles-capi"} <= names
 
 
@@ -69,7 +69,7 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
 
 
 def test_pyo3_module_imports(native_pyo3: object) -> None:
-    """The development build imports as pyrmfluidparticles._native_pyo3."""
-    module = importlib.import_module("pyrmfluidparticles._native_pyo3")
+    """The development build imports as pyrmathfluidparticles._native_pyo3."""
+    module = importlib.import_module("pyrmathfluidparticles._native_pyo3")
     assert module is native_pyo3
-    assert module.__name__ == "pyrmfluidparticles._native_pyo3"
+    assert module.__name__ == "pyrmathfluidparticles._native_pyo3"

@@ -1,8 +1,8 @@
 """The pyo3 exception classes are equal to the ctypes classes of _errors.py."""
 
 import pytest
-from pyrmfluidparticles import _errors
-from pyrmfluidparticles._native import ERROR_DETAIL
+from pyrmathfluidparticles import _errors
+from pyrmathfluidparticles._native import ERROR_DETAIL
 
 NAMES = (
     "FluidParticlesError",
@@ -33,7 +33,7 @@ def test_pyo3_error_classes_equal_ctypes_error_classes(native_pyo3: object) -> N
         assert ours.__name__ == theirs.__name__
         assert [c.__name__ for c in ours.__mro__] == [c.__name__ for c in theirs.__mro__]
         assert ours.__doc__ == theirs.__doc__
-        assert ours.__module__ == "pyrmfluidparticles._native_pyo3"
+        assert ours.__module__ == "pyrmathfluidparticles._native_pyo3"
     for status in STATUSES:
         mine = native_pyo3.FluidParticlesError(status, "re", "r")
         theirs = ctypes_error(status, "re", "r")
