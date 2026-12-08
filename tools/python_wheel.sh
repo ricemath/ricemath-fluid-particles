@@ -31,10 +31,10 @@ import sys
 import zipfile
 
 folder = pathlib.Path(sys.argv[1])
-wheels = sorted(folder.glob("pyrmathfluidparticles-0.1.0-cp311-abi3-*.whl"))
+wheels = sorted(folder.glob("pyrmathfluidparticles-0.1.1-cp311-abi3-*.whl"))
 others = sorted(p.name for p in folder.iterdir())
 if len(wheels) != 1 or len(others) != 1:
-    sys.exit(f"wheel: expected exactly one pyrmathfluidparticles-0.1.0-cp311-abi3-*.whl, found {others}")
+    sys.exit(f"wheel: expected exactly one pyrmathfluidparticles-0.1.1-cp311-abi3-*.whl, found {others}")
 names = set(zipfile.ZipFile(wheels[0]).namelist())
 need = {
     "pyrmathfluidparticles/__init__.py",
@@ -54,8 +54,8 @@ print(f"wheel: {wheels[0].name}")
 PYWHEEL
 
 python3 -m venv --clear --system-site-packages target/wheel-venv
-target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmathfluidparticles-0.1.0-cp311-abi3-*.whl
-WHEEL="$(printf '%s\n' "$ROOT"/target/wheels/pyrmathfluidparticles-0.1.0-cp311-abi3-*.whl)"
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index target/wheels/pyrmathfluidparticles-0.1.1-cp311-abi3-*.whl
+WHEEL="$(printf '%s\n' "$ROOT"/target/wheels/pyrmathfluidparticles-0.1.1-cp311-abi3-*.whl)"
 # Run from target/ (outside python/) with no override and no import path: the installed wheel is tested.
 (cd target && env -u RICEMATH_FLUID_PARTICLES_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
   RICEMATH_FLUID_PARTICLES_RESULTS="$ROOT/target/python/fixture_results.tsv" \
