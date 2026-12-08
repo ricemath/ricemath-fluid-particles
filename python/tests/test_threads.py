@@ -6,8 +6,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
-import pyrmfluidparticles as fp
-from pyrmfluidparticles._native import LIB
+import pyrmathfluidparticles as fp
+from pyrmathfluidparticles._native import LIB
 from test_replay import FUNCTIONS, UNBOUND, read_fixture_rows
 
 

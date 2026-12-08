@@ -1,5 +1,5 @@
-# Build the pyrmfluidparticles platform wheels with maturin: the abi3 pyo3 module
-# pyrmfluidparticles._native_pyo3 and the ctypes layer (C library of capi/ in _lib/).
+# Build the pyrmathfluidparticles platform wheels with maturin: the abi3 pyo3 module
+# pyrmathfluidparticles._native_pyo3 and the ctypes layer (C library of capi/ in _lib/).
 # The wheels are kept as an artifact. No publish step and no secret: an upload to PyPI is a
 # separate owner action.
 name: wheels
@@ -52,14 +52,14 @@ jobs:
         run: |
           mkdir -p target/python
           cargo run --locked --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/python/fixture_results.tsv
-      - name: C library of capi/ into pyrmfluidparticles/_lib/ (macOS and Windows)
+      - name: C library of capi/ into pyrmathfluidparticles/_lib/ (macOS and Windows)
         if: runner.os != 'Linux'
         shell: bash
         run: |
           rustup target add ${{ matrix.target }}
           cargo build --locked --release -p ricemath-fluid-particles-capi --target ${{ matrix.target }}
-          mkdir -p python/pyrmfluidparticles/_lib
-          cp target/${{ matrix.target }}/release/${{ matrix.lib }} python/pyrmfluidparticles/_lib/
+          mkdir -p python/pyrmathfluidparticles/_lib
+          cp target/${{ matrix.target }}/release/${{ matrix.lib }} python/pyrmathfluidparticles/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           command: build
@@ -74,8 +74,8 @@ jobs:
               . "$HOME/.cargo/env"
             fi
             cargo build --manifest-path ../Cargo.toml --locked --release -p ricemath-fluid-particles-capi
-            mkdir -p pyrmfluidparticles/_lib
-            cp ../target/release/${{ matrix.lib }} pyrmfluidparticles/_lib/
+            mkdir -p pyrmathfluidparticles/_lib
+            cp ../target/release/${{ matrix.lib }} pyrmathfluidparticles/_lib/
       - name: Install the wheel in a fresh virtual environment and replay the fixtures
         shell: bash
         run: |

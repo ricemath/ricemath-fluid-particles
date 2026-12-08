@@ -15,16 +15,16 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-import pyrmfluidparticles
+import pyrmathfluidparticles
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "python" / "pyrmfluidparticles"
+PACKAGE = ROOT / "python" / "pyrmathfluidparticles"
 FIELDS = ("status", "kind", "status_name", "position", "name", "reason")
-CALLABLES = (*vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"], "drag_law", "drag_law_f32")
+CALLABLES = (*vars(pyrmathfluidparticles)["_TABLE_FUNCTIONS"], "drag_law", "drag_law_f32")
 # The error classes that a call can raise; the class is the compared outcome.
 OUTCOME_ERRORS = (
-    pyrmfluidparticles.FluidParticlesError,
+    pyrmathfluidparticles.FluidParticlesError,
     ArithmeticError,
     LookupError,
     RuntimeError,
@@ -53,7 +53,7 @@ def outcome(function: Callable[..., float], *args: object) -> tuple[str, object]
 
 def arguments(name: str, value: float, drag: Callable[[float], float] | None) -> list[object]:
     """Return one argument list: law codes get `law`, callbacks get `drag`, floats `value`."""
-    parameters = inspect.signature(getattr(pyrmfluidparticles, name)).parameters
+    parameters = inspect.signature(getattr(pyrmathfluidparticles, name)).parameters
     special: dict[str, object] = {"law": 2, "drag": drag}
     return [special.get(p, value) for p in parameters]
 
@@ -65,10 +65,10 @@ def stokes(re: float) -> float:
 
 def test_every_ctypes_name_exists_in_pyo3(native_pyo3: object) -> None:
     """Given both layers, when the public names are compared, then pyo3 has each ctypes name."""
-    missing = [name for name in pyrmfluidparticles.__all__ if not hasattr(native_pyo3, name)]
+    missing = [name for name in pyrmathfluidparticles.__all__ if not hasattr(native_pyo3, name)]
     assert missing == []
     assert list(vars(native_pyo3)["_FUNCTION_NAMES"]) == list(
-        vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"]
+        vars(pyrmathfluidparticles)["_TABLE_FUNCTIONS"]
     )
 
 
@@ -76,16 +76,16 @@ def test_signatures_are_equal(native_pyo3: object) -> None:
     """Given each function, f64 and f32, then parameter names, order and defaults are equal."""
     assert len(CALLABLES) == 74
     for name in CALLABLES:
-        assert shape(getattr(native_pyo3, name)) == shape(getattr(pyrmfluidparticles, name)), name
+        assert shape(getattr(native_pyo3, name)) == shape(getattr(pyrmathfluidparticles, name)), name
 
 
 @pytest.mark.parametrize("value", [math.nan, -1.0, 0.0, 0.5, 2.0, 1e9])
 def test_same_results_and_error_classes(native_pyo3: object, value: float) -> None:
     """Given inputs that pass or make a C error status, then both layers give the same outcome."""
     errors = 0
-    for name in vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"]:
+    for name in vars(pyrmathfluidparticles)["_TABLE_FUNCTIONS"]:
         args = arguments(name, value, stokes)
-        expected = outcome(getattr(pyrmfluidparticles, name), *args)
+        expected = outcome(getattr(pyrmathfluidparticles, name), *args)
         found = outcome(getattr(native_pyo3, name), *args)
         if expected[0] == "value" and math.isnan(expected[1]):
             assert found[0] == "value", name
@@ -95,20 +95,20 @@ def test_same_results_and_error_classes(native_pyo3: object, value: float) -> No
         errors += expected[0] != "value"
     if math.isnan(value):
         # NaN is outside the domain of every function, so each one raises.
-        assert errors == len(vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"])
+        assert errors == len(vars(pyrmathfluidparticles)["_TABLE_FUNCTIONS"])
 
 
 def test_same_error_classes_for_bad_law_and_failing_callback(native_pyo3: object) -> None:
     """Given a bad law code or a raising callback, then both raise the same class and cause."""
     for suffix in ("", "_f32"):
-        for law in (-1, 12, pyrmfluidparticles.DragLaw.GANSER):
+        for law in (-1, 12, pyrmathfluidparticles.DragLaw.GANSER):
             name = "drag_coefficient" + suffix
-            expected = outcome(getattr(pyrmfluidparticles, name), law, -2.0, 10.0)
+            expected = outcome(getattr(pyrmathfluidparticles, name), law, -2.0, 10.0)
             assert outcome(getattr(native_pyo3, name), law, -2.0, 10.0) == expected
         for drag in (lambda _re: 1 / 0, lambda _re: math.inf, None):
             for name in ("terminal_reynolds_number", "terminal_velocity"):
                 args = arguments(name + suffix, 1.0, drag)
-                expected = outcome(getattr(pyrmfluidparticles, name + suffix), *args)
+                expected = outcome(getattr(pyrmathfluidparticles, name + suffix), *args)
                 assert outcome(getattr(native_pyo3, name + suffix), *args) == expected
     error = outcome(native_pyo3.drag_coefficient, 99, 0.0, 1.0)
     assert error[0] == "InvalidInputError"
@@ -116,12 +116,12 @@ def test_same_error_classes_for_bad_law_and_failing_callback(native_pyo3: object
 
 def test_drag_law_factories_match(native_pyo3: object) -> None:
     """Given the drag law factories, then their callbacks give the ctypes values."""
-    for law in pyrmfluidparticles.DragLaw:
+    for law in pyrmathfluidparticles.DragLaw:
         for factory in ("drag_law", "drag_law_f32"):
-            ctypes_drag = getattr(pyrmfluidparticles, factory)(int(law), 0.8)
+            ctypes_drag = getattr(pyrmathfluidparticles, factory)(int(law), 0.8)
             pyo3_drag = getattr(native_pyo3, factory)(native_pyo3.DragLaw(int(law)), 0.8)
             assert outcome(pyo3_drag, 3.0) == outcome(ctypes_drag, 3.0)
-    assert [m.name for m in native_pyo3.DragLaw] == [m.name for m in pyrmfluidparticles.DragLaw]
+    assert [m.name for m in native_pyo3.DragLaw] == [m.name for m in pyrmathfluidparticles.DragLaw]
 
 
 def test_slice_inputs_use_the_buffer_protocol() -> None:
@@ -130,9 +130,9 @@ def test_slice_inputs_use_the_buffer_protocol() -> None:
     Each parameter is a float, a drag law code or a drag callback. When the ctypes layer gets a
     slice function, this test fails and the pyo3 form must take the buffer protocol.
     """
-    allowed = {"float", "pyrmfluidparticles._laws.DragLaw | int", "collections.abc.Callable"}
-    for name in vars(pyrmfluidparticles)["_TABLE_FUNCTIONS"]:
-        for p in inspect.signature(getattr(pyrmfluidparticles, name)).parameters.values():
+    allowed = {"float", "pyrmathfluidparticles._laws.DragLaw | int", "collections.abc.Callable"}
+    for name in vars(pyrmathfluidparticles)["_TABLE_FUNCTIONS"]:
+        for p in inspect.signature(getattr(pyrmathfluidparticles, name)).parameters.values():
             text = inspect.formatannotation(p.annotation)
             assert text in allowed or text.startswith("collections.abc.Callable"), (name, text)
 
@@ -169,8 +169,8 @@ def run_import(folder: Path, *, hide: bool) -> list[str]:
     code = (
         "import sys\n"
         f"sys.path.insert(0, {str(folder)!r})\n"
-        f"if {hide}: sys.modules['pyrmfluidparticles._native_pyo3'] = None\n"
-        "import pyrmfluidparticles as p\n"
+        f"if {hide}: sys.modules['pyrmathfluidparticles._native_pyo3'] = None\n"
+        "import pyrmathfluidparticles as p\n"
         "pyo3 = p._pyo3 is not None and p.drag_coefficient is p._pyo3.drag_coefficient\n"
         "print(pyo3, p.FluidParticlesError.__module__, p.stokes_drag_coefficient(0.5))\n"
     )
@@ -193,11 +193,11 @@ def run_import(folder: Path, *, hide: bool) -> list[str]:
 
 def test_import_falls_back_to_ctypes(pyo3_library: Path, tmp_path: Path) -> None:
     """Given the pyo3 module, then import uses it; given it is hidden, then ctypes is used."""
-    copy = tmp_path / "pyrmfluidparticles"
+    copy = tmp_path / "pyrmathfluidparticles"
     shutil.copytree(PACKAGE, copy, ignore=shutil.ignore_patterns("__pycache__", "_lib"))
     shutil.copyfile(pyo3_library, copy / "_native_pyo3.abi3.so")
     present = run_import(tmp_path, hide=False)
     hidden = run_import(tmp_path, hide=True)
-    assert present[:2] == ["True", "pyrmfluidparticles._native_pyo3"]
-    assert hidden[:2] == ["False", "pyrmfluidparticles._errors"]
+    assert present[:2] == ["True", "pyrmathfluidparticles._native_pyo3"]
+    assert hidden[:2] == ["False", "pyrmathfluidparticles._errors"]
     assert present[2] == hidden[2] == "48.0"

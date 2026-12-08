@@ -1,5 +1,5 @@
 extend = "ruff.toml"
 
 [lint.per-file-ignores]
-"python/pyrmfluidparticles/_laws.py" = ["PLR0913", "PLR0917", "BLE001"]
-"python/pyrmfluidparticles/__init__.pyi" = ["PLR0913", "PLR0917"]
+"python/pyrmathfluidparticles/_laws.py" = ["PLR0913", "PLR0917", "BLE001"]
+"python/pyrmathfluidparticles/__init__.pyi" = ["PLR0913", "PLR0917"]

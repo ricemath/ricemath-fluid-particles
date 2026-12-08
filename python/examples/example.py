@@ -3,7 +3,7 @@
 import math
 import sys
 
-import pyrmfluidparticles as fp
+import pyrmathfluidparticles as fp
 
 
 def schiller_naumann(re: float) -> float:
