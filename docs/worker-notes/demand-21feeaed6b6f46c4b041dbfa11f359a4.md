@@ -1,4 +1,4 @@
 # Worker notes demand-21feeaed
-- Task: rename pyrmfluidparticles -> pyrmathfluidparticles (paths + content).
-- Plan: run owner's git mv + perl script, add gate step, run tools/gate.sh.
-- Commit after edits.
+- Task: rename Python package prefix to pyrmath (paths and content).
+- Done: git mv folder, perl rewrite of listed files, gate step added before Python lint.
+- First gate run: only my notes file tripped the new step; fixed notes. Re-running gate.
