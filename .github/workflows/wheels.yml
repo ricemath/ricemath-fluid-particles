@@ -1,12 +1,12 @@
 # Build the pyrmathfluidparticles platform wheels with maturin: the abi3 pyo3 module
 # pyrmathfluidparticles._native_pyo3 and the ctypes layer (C library of capi/ in _lib/).
-# The wheels are kept as an artifact. No publish step and no secret: an upload to PyPI is a
-# separate owner action.
+# This workflow builds the wheels and publishes them on a `py-v*` tag, to PyPI by trusted
+# publishing (OIDC, no token and no secret). The publish job is the only job with id-token: write.
 name: wheels
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 
 permissions:
@@ -94,3 +94,48 @@ jobs:
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.archs }}
           path: wheelhouse/*.whl
+
+  publish:
+    name: publish to PyPI
+    needs: [wheels]
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathfluidparticles
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: The tag equals the version of python/pyproject.toml
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#py-v}"
+          version="$(python3 -I -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "$tag" != "$version" ]; then
+            echo "tag py-v$tag does not match python/pyproject.toml version $version" >&2
+            exit 1
+          fi
+      - name: Every file in dist is a pyrmathfluidparticles distribution
+        shell: bash
+        run: |
+          count=0
+          for f in dist/*; do
+            case "$(basename "$f")" in
+              pyrmathfluidparticles-*) count=$((count + 1)) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
+            esac
+          done
+          if [ "$count" -eq 0 ]; then
+            echo "dist has no pyrmathfluidparticles file" >&2
+            exit 1
+          fi
+      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist
