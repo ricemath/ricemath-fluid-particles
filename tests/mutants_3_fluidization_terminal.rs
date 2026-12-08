@@ -41,7 +41,11 @@ fn balance<T: Float>(phi: T, e: T) -> T {
 fn check_bracket<T: Adjacent>(phi: T) -> bool {
     let r = wen_yu_voidage_viscous(phi).unwrap();
     assert!(r > T::ZERO && r < T::ONE, "phi {phi:?}: voidage {r:?}");
-    let (b_down, b_r, b_up) = (balance(phi, r.down()), balance(phi, r), balance(phi, r.up()));
+    let (b_down, b_r, b_up) = (
+        balance(phi, r.down()),
+        balance(phi, r),
+        balance(phi, r.up()),
+    );
     let low_end = b_r >= T::ZERO && b_up < T::ZERO;
     let high_end = b_down >= T::ZERO && b_r < T::ZERO;
     assert!(
@@ -94,7 +98,11 @@ fn lower_bracket_search_stops_at_underflow_before_the_halving_limit() {
         other => panic!("expected the underflow NoValue, got {other:?}"),
     }
     // One call at the first `hi`, then one per lower-bracket test until `lo` is 0.
-    assert!(calls.get() > 1000 && calls.get() < 2200, "drag calls {}", calls.get());
+    assert!(
+        calls.get() > 1000 && calls.get() < 2200,
+        "drag calls {}",
+        calls.get()
+    );
 
     let calls32 = Cell::new(0u32);
     let drag32 = |_re: f32| -> Result<f32, Error> {
@@ -103,5 +111,9 @@ fn lower_bracket_search_stops_at_underflow_before_the_halving_limit() {
     };
     let got32 = terminal_reynolds_number(f32::MAX / 4.0, f32::MAX, drag32);
     assert!(matches!(got32, Err(Error::NoValue { .. })), "{got32:?}");
-    assert!(calls32.get() > 100 && calls32.get() < 2200, "drag calls {}", calls32.get());
+    assert!(
+        calls32.get() > 100 && calls32.get() < 2200,
+        "drag calls {}",
+        calls32.get()
+    );
 }
