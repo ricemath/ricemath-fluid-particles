@@ -16,6 +16,15 @@ pip install pyrmathfluidparticles
 import pyrmathfluidparticles
 ```
 
+The package needs CPython 3.11 or later.
+Wheels are built for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux 2.28).
+- macOS x86_64 and arm64 (macOS 11.0 or later).
+- Windows x86_64.
+
+A wheel has no runtime dependency.
+
 The wheel is built with maturin. It holds two layers: the compiled abi3 pyo3
 module `pyrmathfluidparticles._native_pyo3` (CPython 3.11 or later) and the ctypes
 layer with the C library in `pyrmathfluidparticles/_lib/`. On import the package
@@ -23,8 +32,15 @@ uses the compiled module `pyrmathfluidparticles._native_pyo3`; only when that mo
 cannot be imported does it fall back to the ctypes layer. Both layers give the
 same names, signatures and exception classes. The ctypes loader tries
 `RICEMATH_FLUID_PARTICLES_LIB` first (used alone when set), then `_lib/` next to
-`_native.py`, then `target/release/` of a checkout. To build a wheel from the
-checkout (Rust, Cargo and maturin required), copy the C library into `_lib/` first:
+`_native.py`, then `target/release/` of a checkout.
+
+### Build from source
+
+You need Rust, Cargo, maturin and Python 3.11 or later.
+Run these commands in the root of a checkout.
+The `cp` command shows the Linux library name.
+On macOS, copy `libricemath_fluid_particles_capi.dylib`.
+On Windows, copy `ricemath_fluid_particles_capi.dll`.
 
 ```sh
 cargo build --release -p ricemath-fluid-particles-capi
