@@ -73,7 +73,7 @@ await test("Given a manifest, when validated, then wrong namespace, missing reso
     ["FLUIDPARTICLES", "WRONG"],
     ["functions.html", "missing.html"],
     ["</OfficeApp>", "</Broken>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
   ] as const) {
     writeFileSync(path, source.replace(from, to));
     assert.equal(run(directory, "check-manifest").status, 1);

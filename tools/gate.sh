@@ -52,6 +52,13 @@ check_workflow_pins() {
   fi
 }
 
+check_workflow_runners() {
+  local dir="$1" workflow
+  if [ -d "$dir" ] && grep -n -E 'macos-1[34]([^0-9]|$)' "$dir"/*.yml 2>/dev/null; then
+    fail "workflow names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
+  fi
+}
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
@@ -74,6 +81,9 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
+
+step "workflow files do not name retired macOS runners"
+check_workflow_runners .github/workflows
 
 step "wheels workflow publishes on py-v tags with trusted publishing"
 node --input-type=module <<'WHEELS_PUBLISH'
@@ -144,6 +154,45 @@ except (OSError, ValueError, AttributeError) as error:
     print(f"release files: {error}", file=sys.stderr)
     sys.exit(1)
 PYRELEASE
+
+step "python version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I - <<'PYVERSION'
+import pathlib
+import sys
+import tempfile
+import tomllib
+
+
+def check(root):
+    """Return an error text when the two versions differ, else None."""
+    try:
+        cargo = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
+        python = tomllib.loads((root / "python" / "pyproject.toml").read_text(encoding="utf-8"))
+        crate = cargo["package"]["version"]
+        package = python["project"]["version"]
+    except (OSError, KeyError, tomllib.TOMLDecodeError) as error:
+        return f"cannot read the versions: {error}"
+    if crate != package:
+        return f"python/pyproject.toml version {package} differs from Cargo.toml version {crate}"
+    return None
+
+
+# Self-test: a copy whose pyproject version differs from the crate version must fail.
+with tempfile.TemporaryDirectory() as scratch:
+    copy = pathlib.Path(scratch)
+    (copy / "python").mkdir()
+    (copy / "Cargo.toml").write_text('[package]\nname = "x"\nversion = "1.2.3"\n', encoding="utf-8")
+    (copy / "python" / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "1.2.4"\n', encoding="utf-8")
+    if check(copy) is None:
+        sys.exit("python version: the check accepts different versions")
+    (copy / "python" / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "1.2.3"\n', encoding="utf-8")
+    if check(copy) is not None:
+        sys.exit("python version: the check rejects equal versions")
+
+error = check(pathlib.Path("."))
+if error is not None:
+    sys.exit(f"python version: {error}")
+PYVERSION
 
 step "crates.io package: file list and size"
 python3 -I - <<'PYPACKAGE'

@@ -440,3 +440,24 @@ for (const [name, content, status] of [
     }
   });
 }
+
+test("gate fails when a workflow names a retired macOS runner", () => {
+  const body = gate.match(/^check_workflow_runners\(\) \{[\s\S]*?^\}$/m)?.[0];
+  assert.ok(body, "gate.sh must define check_workflow_runners");
+  const bad = mkdtempSync(join(tmpdir(), "runner-bad-"));
+  const good = mkdtempSync(join(tmpdir(), "runner-good-"));
+  temporaryRoots.push(bad, good);
+  mkdirSync(join(bad, "wf"));
+  mkdirSync(join(good, "wf"));
+  writeFileSync(join(bad, "wf", "a.yml"), "runs-on: macos-14\n");
+  writeFileSync(join(good, "wf", "a.yml"), "runs-on: macos-15\nx: macos-latest\n");
+  const script = [
+    'fail() { echo "gate: ERROR: $*" >&2; exit 1; }',
+    body,
+    'check_workflow_runners "$1"',
+  ].join("\n");
+  const run = (dir) =>
+    spawnSync("bash", ["-c", script, "x", join(dir, "wf")], { encoding: "utf8" });
+  assert.notEqual(run(bad).status, 0);
+  assert.equal(run(good).status, 0);
+});
