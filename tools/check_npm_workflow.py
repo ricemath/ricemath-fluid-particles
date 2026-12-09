@@ -25,78 +25,89 @@ USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)(.*)$")
 PIN = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
 PUBLISH = re.compile(r"\bnpm publish\b")
 TAG_ONLY = re.compile(r"github\.ref_type\s*==\s*'tag'")
-TAG_PREFIX = re.compile(r"startsWith\(\s*github\.ref_name\s*,\s*'npm-v'\s*\)")
 TAG_CHECK = re.compile(r"GITHUB_REF_NAME.*npm-v")
+TAG_LINE = re.compile(r"""tags:\s*\[\s*["']npm-v\*["']\s*\]""")
 VERSION_READ = re.compile(r"wasm/js/package\.json")
 
 
-def split_jobs(lines):
-    """Map job name to (start index, end index) of its block in `lines`."""
-    jobs = {}
+def split_jobs(lines: list[str]) -> dict[str, tuple[int, int]]:
+    """Map each job name to the (first, end) line index of its block."""
+    starts: list[tuple[str, int]] = []
     in_jobs = False
-    current = None
     for index, line in enumerate(lines):
         if TOP.match(line):
             in_jobs = line.startswith("jobs:")
-            if current:
-                jobs[current[0]] = (current[1], index)
-                current = None
             continue
-        if not in_jobs:
-            continue
-        match = JOB.match(line)
+        match = JOB.match(line) if in_jobs else None
         if match:
-            if current:
-                jobs[current[0]] = (current[1], index)
-            current = (match.group(1), index)
-    if current:
-        jobs[current[0]] = (current[1], len(lines))
+            starts.append((match.group(1), index))
+    jobs: dict[str, tuple[int, int]] = {}
+    for position, (name, start) in enumerate(starts):
+        end = starts[position + 1][1] if position + 1 < len(starts) else len(lines)
+        jobs[name] = (start, end)
     return jobs
+
+
+def check_pins(name: str, number: int, line: str) -> list[str]:
+    """Return a problem when the action on this line is not pinned."""
+    match = USES.match(line)
+    if not match:
+        return []
+    ref, comment = match.group(1), match.group(2)
+    if ref.startswith("./"):
+        return []
+    if not PIN.match(ref):
+        return [f"{name}:{number}: action is not pinned by a 40-character sha: {ref}"]
+    if not re.match(r"^\s*#\s*\S", comment):
+        return [f"{name}:{number}: pinned action needs a version comment"]
+    return []
+
+
+def check_publish(name: str, number: int, job: str, block: list[str]) -> list[str]:
+    """Return problems with one job that runs `npm publish` without --dry-run."""
+    problems = []
+    condition = next((ln for ln in block if re.match(r"^    if:", ln)), "")
+    if not TAG_ONLY.search(condition):
+        problems.append(
+            f"{name}:{number}: npm publish without --dry-run can run on "
+            f"workflow_dispatch (job {job} must require github.ref_type == 'tag')"
+        )
+    if not any(re.match(r"^    environment:\s*npm\s*$", ln) for ln in block):
+        problems.append(
+            f"{name}:{number}: publish in job {job} has no `environment: npm`"
+        )
+    return problems
 
 
 def check_text(name: str, text: str) -> list[str]:
     """Return the problems found in one workflow file's text."""
-    problems = []
+    problems: list[str] = []
     lines = text.splitlines()
-    where = lambda number: f"{name}:{number}"  # noqa: E731
-
-    tags = [(i + 1, l) for i, l in enumerate(lines) if re.search(r"^\s*tags:", l)]
-    if not tags:
+    tag_lines = [(i + 1, ln) for i, ln in enumerate(lines) if "tags:" in ln]
+    if not tag_lines:
         problems.append(f"{name}: no tag trigger found")
-    for number, line in tags:
-        if not re.search(r"""tags:\s*\[\s*["']npm-v\*["']\s*\]""", line):
-            problems.append(f"{where(number)}: tag pattern must be npm-v*")
-    if not any(TAG_CHECK.search(l) and "npm-v" in l for l in lines):
-        problems.append(f"{name}: tag/version check is missing (tag must be npm-v + version)")
-    if not any(VERSION_READ.search(l) for l in lines):
-        problems.append(f"{name}: tag/version check does not read wasm/js/package.json")
+    for number, line in tag_lines:
+        if not TAG_LINE.search(line):
+            problems.append(f"{name}:{number}: tag pattern must be npm-v*")
+    if not any(TAG_CHECK.search(ln) for ln in lines):
+        problems.append(f"{name}: tag/version check is missing (npm-v + version)")
+    if not any(VERSION_READ.search(ln) for ln in lines):
+        problems.append(f"{name}: tag/version check must read wasm/js/package.json")
 
     jobs = split_jobs(lines)
     for index, line in enumerate(lines):
         number = index + 1
-        match = USES.match(line)
-        if match:
-            ref, comment = match.group(1), match.group(2)
-            if not ref.startswith("./") and not PIN.match(ref):
-                problems.append(f"{where(number)}: action is not pinned by a 40-character sha: {ref}")
-            elif not re.match(r"^\s*#\s*\S", comment):
-                problems.append(f"{where(number)}: pinned action needs a version comment")
+        problems.extend(check_pins(name, number, line))
         if not PUBLISH.search(line) or "--dry-run" in line:
             continue
-        job = next((n for n, (s, e) in jobs.items() if s <= index < e), None)
-        if job is None:
-            problems.append(f"{where(number)}: npm publish without --dry-run is outside any job")
+        owner = [j for j, (s, e) in jobs.items() if s <= index < e]
+        if not owner:
+            problems.append(f"{name}:{number}: npm publish is outside any job")
             continue
-        start, end = jobs[job]
-        block = lines[start:end]
-        condition = next((l for l in block if re.match(r"^    if:", l)), "")
-        if not TAG_ONLY.search(condition):
-            problems.append(
-                f"{where(number)}: npm publish without --dry-run can run on workflow_dispatch "
-                f"(job {job} must require github.ref_type == 'tag')"
-            )
-        if not any(re.match(r"^    environment:\s*npm\s*$", l) for l in block):
-            problems.append(f"{where(number)}: publish in job {job} has no `environment: npm`")
+        start, end = jobs[owner[0]]
+        problems.extend(
+            check_publish(name, number, owner[0], lines[start:end])
+        )
     return problems
 
 
@@ -125,20 +136,27 @@ jobs:
       - run: npm publish --provenance --access public
 """
 
+DRY_RUN_STEP = (
+    "      - if: github.event_name == 'workflow_dispatch'\n"
+    "        run: npm publish --dry-run --access public"
+)
+REAL_PUBLISH_STEP = "      - run: npm publish --access public"
+
 
 def self_test() -> int:
+    """Run the built-in cases; return 0 when every case gives its answer."""
     cases = {
         "good": (SAMPLE_GOOD, False),
         "dispatch publish": (
-            SAMPLE_GOOD.replace(
-                "      - if: github.event_name == 'workflow_dispatch'\n        run: npm publish --dry-run --access public",
-                "      - run: npm publish --access public",
-            ),
+            SAMPLE_GOOD.replace(DRY_RUN_STEP, REAL_PUBLISH_STEP),
             True,
         ),
         "no environment": (SAMPLE_GOOD.replace("    environment: npm\n", ""), True),
         "bad tag pattern": (SAMPLE_GOOD.replace('tags: ["npm-v*"]', 'tags: ["v*"]'), True),
-        "no tag check": (SAMPLE_GOOD.replace('test "${GITHUB_REF_NAME}" = "npm-v${v}"', "true"), True),
+        "no tag check": (
+            SAMPLE_GOOD.replace('test "${GITHUB_REF_NAME}" = "npm-v${v}"', "true"),
+            True,
+        ),
         "unpinned action": (
             SAMPLE_GOOD.replace("@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2", "@v4"),
             True,
@@ -162,6 +180,7 @@ def self_test() -> int:
 
 
 def main() -> int:
+    """Check the workflow file named on the command line, or run the self-test."""
     parser = argparse.ArgumentParser()
     parser.add_argument("file", nargs="?")
     parser.add_argument("--self-test", action="store_true")
