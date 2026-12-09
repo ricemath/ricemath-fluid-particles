@@ -110,6 +110,10 @@ for (const block of jobs) {
 }
 WHEELS_PUBLISH
 
+step "workflow action pins (offline)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
