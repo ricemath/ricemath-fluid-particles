@@ -1283,3 +1283,77 @@ fn binding_suites_use_shared_replay() {
         }
     }
 }
+
+// Given Reynolds limits that are exact in binary, when each runs at the limit in both types, then
+// the limit itself is admissible (D3.6, D3.7).
+#[test]
+fn packed_bed_exact_limits() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            for (function, voidage, velocity) in [
+                ("kta_pressure_gradient", 0.375, 0.625),
+                ("kta_pressure_gradient", 0.375, 62500.0),
+                ("kozeny_carman_pressure_gradient", 0.5, 5.0),
+            ] {
+                let a: [$ty; 5] = [1.0, voidage, velocity, 1.0, 1.0];
+                let got = call(function, &a);
+                assert!(got.is_ok(), "{function} {velocity}: {got:?}");
+            }
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given the closure Cd = 24/Re, so that Re = Ar/18, when the root is zero, at re_max and above it,
+// or re_max is invalid, then the documented value or error follows in both types (D3.8).
+#[test]
+fn terminal_root_endpoints() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let solve = |ar: $ty, top: $ty| {
+                terminal::terminal_reynolds_number(ar, top, |re: $ty| Ok(24.0 / re))
+            };
+            assert_eq!(solve(0.0, 1.0), Ok(0.0));
+            let root = solve(18.0, 1.0).unwrap();
+            assert!((root - 1.0).abs() <= 4.0 * <$ty>::EPSILON, "{root}");
+            let above = solve(36.0, 1.0);
+            assert!(
+                matches!(above, Err(Error::OutOfRange { name: "ar", .. })),
+                "{above:?}"
+            );
+            let bad = solve(18.0, 0.0);
+            assert!(
+                matches!(bad, Err(Error::InvalidInput { name: "re_max", .. })),
+                "{bad:?}"
+            );
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
+
+// Given the hindered relations at their ends, when voidage is 1, n is 0 or velocity is 0 or the
+// terminal velocity, then the forward and inverse domains differ as the spec says (D3.15).
+#[test]
+fn hindered_endpoints() {
+    macro_rules! run {
+        ($ty:ty) => {{
+            let forward = hindered::hindered_settling_velocity::<$ty>;
+            let inverse = hindered::expanded_bed_voidage::<$ty>;
+            assert_eq!(forward(-2.0, 1.0, 3.0), Ok(-2.0));
+            assert_eq!(forward(2.0, 0.5, 0.0), Ok(2.0));
+            assert_eq!(inverse(0.0, 2.0, 3.0), Ok(0.0));
+            assert_eq!(inverse(2.0, 2.0, 3.0), Ok(1.0));
+            let flat = inverse(1.0, 2.0, 0.0);
+            assert!(
+                matches!(flat, Err(Error::InvalidInput { name: "n", .. })),
+                "{flat:?}"
+            );
+            let carried = inverse(3.0, 2.0, 3.0);
+            assert!(matches!(carried, Err(Error::NoValue { .. })), "{carried:?}");
+        }};
+    }
+    run!(f64);
+    run!(f32);
+}
