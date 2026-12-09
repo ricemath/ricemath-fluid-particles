@@ -144,10 +144,18 @@ func pureEvaluate[T Float](f any, name string, a []T) (T, error) {
 		in = append(in, reflect.ValueOf(law.ReMax()), reflect.ValueOf(drag))
 	}
 	out := reflect.ValueOf(f).Call(in)
-	if out[1].IsNil() {
-		return out[0].Interface().(T), nil
+	value, ok := out[0].Interface().(T)
+	if !ok {
+		panic("result 0 is not of the float type")
 	}
-	return out[0].Interface().(T), out[1].Interface().(error)
+	if out[1].IsNil() {
+		return value, nil
+	}
+	failure, ok := out[1].Interface().(error)
+	if !ok {
+		panic("result 1 is not an error")
+	}
+	return value, failure
 }
 
 func pureFresh[T Float](t *testing.T, precision string, index int, epsilon float64) {

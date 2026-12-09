@@ -70,7 +70,7 @@ func terminalBisect[T Float](lo, hi, target T, h func(T) (T, error)) (T, error) 
 	return value(choose(abs(atLo-target) < abs(atHi-target), lo, hi))
 }
 
-func terminalLowerBracket[T Float](hi, target T, h func(T) (T, error)) (T, T, error) {
+func terminalLowerBracket[T Float](hi, target T, h func(T) (T, error)) (bracketLo, bracketHi T, bracketErr error) {
 	lo := hi / 2
 	for halvings := 0; ; halvings++ {
 		if lo <= 0 {

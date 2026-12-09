@@ -5,7 +5,7 @@ func checkBedInputs[T Float](diameter, voidage, flow, rhoFluid, mu T, flowName s
 }
 
 // ErgunPressureGradient returns (m/e^3)(v/d)(150 mu m/d + 1.75 rho_f v), m=1-e. Use consistent units; SI inputs m, m/s, kg/m^3, Pa s give Pa/m. Errors: InvalidInputError for nonfinite inputs, nonpositive diameter/density/viscosity, voidage outside (0,1), or negative velocity, in argument order; NoValueError for overflow.
-func ErgunPressureGradient[T Float](diameter T, voidage T, velocity T, rhoFluid T, mu T) (T, error) {
+func ErgunPressureGradient[T Float](diameter, voidage, velocity, rhoFluid, mu T) (T, error) {
 	if err := checkBedInputs(diameter, voidage, velocity, rhoFluid, mu, "velocity"); err != nil {
 		return 0, err
 	}
@@ -15,7 +15,7 @@ func ErgunPressureGradient[T Float](diameter T, voidage T, velocity T, rhoFluid 
 }
 
 // KtaPressureGradient returns (160/Re' + 3 Re'^-0.1)(m/e^3)(rho_f v)(v/d), m=1-e. Use consistent units; SI inputs m, m/s, kg/m^3, Pa s give Pa/m. Errors: InvalidInputError as Ergun, in argument order; OutOfRangeError for voidage outside [0.36,0.42], then velocity for Re' outside [1,1e5]; NoValueError for overflow.
-func KtaPressureGradient[T Float](diameter T, voidage T, velocity T, rhoFluid T, mu T) (T, error) {
+func KtaPressureGradient[T Float](diameter, voidage, velocity, rhoFluid, mu T) (T, error) {
 	if err := checkBedInputs(diameter, voidage, velocity, rhoFluid, mu, "velocity"); err != nil {
 		return 0, err
 	}
@@ -35,7 +35,7 @@ func KtaPressureGradient[T Float](diameter T, voidage T, velocity T, rhoFluid T,
 }
 
 // KozenyCarmanPressureGradient returns (m/e^3)(v/d)(180 mu m/d), m=1-e. Use consistent units; SI inputs m, m/s, kg/m^3, Pa s give Pa/m. Errors: InvalidInputError as Ergun, in argument order; OutOfRangeError named velocity for Re' > 10; NoValueError for overflow. Zero velocity gives zero gradient.
-func KozenyCarmanPressureGradient[T Float](diameter T, voidage T, velocity T, rhoFluid T, mu T) (T, error) {
+func KozenyCarmanPressureGradient[T Float](diameter, voidage, velocity, rhoFluid, mu T) (T, error) {
 	if err := checkBedInputs(diameter, voidage, velocity, rhoFluid, mu, "velocity"); err != nil {
 		return 0, err
 	}
@@ -52,7 +52,7 @@ func KozenyCarmanPressureGradient[T Float](diameter T, voidage T, velocity T, rh
 
 // ErgunSuperficialVelocity returns the stable positive root 2(G/b)/(1+sqrt(1+q)),
 // b=150 mu m^2/(e^3 d^2), q=(7 rho_f d/(150 mu m))(G/b), m=1-e. Use consistent units; SI inputs m, Pa/m, kg/m^3, Pa s give m/s. Errors: InvalidInputError for nonfinite inputs, nonpositive diameter/density/viscosity, voidage outside (0,1), or negative gradient, in argument order; NoValueError for overflow.
-func ErgunSuperficialVelocity[T Float](diameter T, voidage T, gradient T, rhoFluid T, mu T) (T, error) {
+func ErgunSuperficialVelocity[T Float](diameter, voidage, gradient, rhoFluid, mu T) (T, error) {
 	if err := checkBedInputs(diameter, voidage, gradient, rhoFluid, mu, "gradient"); err != nil {
 		return 0, err
 	}
