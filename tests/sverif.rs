@@ -894,7 +894,6 @@ fn shape_upper_neighbors() {
     run!(f64, "f64");
     run!(f32, "f32");
 }
-<<<<<<< HEAD
 
 // Domains of the other functions, in spec argument order: P positive, N non-negative, F any
 // finite, U in (0, 1], O in (0, 1), H in [0, 1), R positive and tied to a partner argument.
@@ -1140,7 +1139,6 @@ fn shape_lower_neighbors() {
 // then the documented OutOfRange sphericity is returned (D3: the f64 smallest subnormal and
 // MIN_POSITIVE overflow the fit and give NoValue before the voidage check).
 #[test]
-#[ignore = "defect: tiny sphericity gives NoValue, the doc and spec say OutOfRange sphericity"]
 fn inertial_voidage_tiny_sphericity_out_of_range() {
     macro_rules! run {
         ($ty:ty) => {{
@@ -1161,7 +1159,8 @@ fn inertial_voidage_tiny_sphericity_out_of_range() {
     }
     run!(f64);
     run!(f32);
-=======
+}
+
 /// The test suites in `tests/` that replay generated rows (D7.3). Each suite is listed with its
 /// source, so a new suite with a local replay fails `later_suites_call_common_replay`.
 const ROW_SUITES: [(&str, &str); 23] = [
@@ -1283,5 +1282,4 @@ fn binding_suites_use_shared_replay() {
             assert!(source.contains(marker), "{name} does not read {marker}");
         }
     }
->>>>>>> origin/dev-001
 }

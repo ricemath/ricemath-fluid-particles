@@ -71,15 +71,16 @@ pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     // D45: empirical evaluation in f64, one rounding to T at the result.
     let e = libm::pow(1.75 * 0.0408 / sphericity.to_f64(), 1.0 / 3.0);
-    let e = value(T::from_f64(e))?;
-    if e < T::ONE {
-        Ok(e)
-    } else {
-        Err(Error::OutOfRange {
+    let e = T::from_f64(e);
+    // The range test comes first: a tiny sphericity overflows the fit to infinity, which is a
+    // voidage of 1 or more and not a missing value.
+    if e >= T::ONE {
+        return Err(Error::OutOfRange {
             name: "sphericity",
             reason: "the inertial fit gives a voidage of 1 or more below a sphericity of about 0.0714",
-        })
+        });
     }
+    value(e)
 }
 
 /// Wen-Yu viscous-limit minimum-fluidization voidage, solved by bisection.
