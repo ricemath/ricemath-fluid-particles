@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_fluid_particles as fp
+import pyrmathfluidparticles as fp
 
 ROOT = Path(__file__).resolve().parents[2]
 

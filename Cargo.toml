@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-fluid-particles"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Drag coefficient of spheres and non-spherical particles, terminal settling velocity, hindered settling, packed-bed pressure drop (Ergun) and minimum fluidization; f32 and f64, no_std."
@@ -9,6 +9,14 @@ readme = "README.md"
 keywords = ["drag-coefficient", "settling-velocity", "ergun", "fluidization", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fluid-particles-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Left out: tests of the repository, not of the crate (docs/release-checklist-0.1.md).
+    "!/tests/sverif.rs", "!/tests/doc_examples.rs", "!/tests/fn_docs.rs",
+    "!/tests/lint_standard.rs", "!/examples/validation_report.rs",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
@@ -31,6 +39,7 @@ workspace = true
 # two tables with the standard; a row does not change them.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

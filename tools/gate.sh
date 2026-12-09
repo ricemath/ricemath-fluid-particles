@@ -52,6 +52,13 @@ check_workflow_pins() {
   fi
 }
 
+check_workflow_runners() {
+  local dir="$1" workflow
+  if [ -d "$dir" ] && grep -n -E 'macos-1[34]([^0-9]|$)' "$dir"/*.yml 2>/dev/null; then
+    fail "workflow names a retired macOS runner (macos-13 or macos-14); use macos-15-intel or macos-15"
+  fi
+}
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
@@ -74,6 +81,34 @@ node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
+
+step "workflow files do not name retired macOS runners"
+check_workflow_runners .github/workflows
+
+step "wheels workflow publishes on py-v tags with trusted publishing"
+node --input-type=module <<'WHEELS_PUBLISH'
+import { readFileSync } from 'node:fs';
+const text = readFileSync('.github/workflows/wheels.yml', 'utf8');
+const fail = (why) => { console.error(`gate: ERROR: wheels.yml: ${why}`); process.exitCode = 1; };
+if (!/^\s*tags:\s*\[["']py-v\*["']\]\s*$/m.test(text)) fail("trigger must be tags ['py-v*']");
+if (/["']v\*["']/.test(text)) fail("the v* tag trigger must be removed");
+if (!/^\s*workflow_dispatch:/m.test(text)) fail("workflow_dispatch trigger is missing");
+const jobs = text.split(/^  (?=[a-z][a-z-]*:\s*$)/m).slice(1);
+const publish = jobs.find((j) => j.startsWith('publish:'));
+if (!publish) fail("job publish is missing");
+else {
+  if (!/needs:\s*wheels\b/.test(publish)) fail("publish must need the build job wheels");
+  if (!/startsWith\(github\.ref, 'refs\/tags\/py-v'\)/.test(publish)) fail("publish must run only on refs/tags/py-v");
+  if (!/name:\s*pypi\b/.test(publish) || !/url:\s*https:\/\/pypi\.org\/p\/pyrmathfluidparticles\b/.test(publish)) fail("publish environment must be pypi with the pyrmathfluidparticles url");
+  if (!/python3 .*pyproject\.toml/.test(publish)) fail("publish must check the version in python/pyproject.toml");
+  if (!/pypa\/gh-action-pypi-publish@/.test(publish)) fail("publish must use pypa/gh-action-pypi-publish");
+  if (!/^\s*id-token:\s*write\b/m.test(publish)) fail("publish needs id-token: write");
+}
+for (const block of jobs) {
+  const name = block.split(':')[0];
+  if (name !== 'publish' && /id-token:\s*write/.test(block)) fail(`only publish may hold id-token: write (found in ${name})`);
+}
+WHEELS_PUBLISH
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
@@ -120,6 +155,110 @@ except (OSError, ValueError, AttributeError) as error:
     sys.exit(1)
 PYRELEASE
 
+step "python version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I - <<'PYVERSION'
+import pathlib
+import sys
+import tempfile
+import tomllib
+
+
+def check(root):
+    """Return an error text when the two versions differ, else None."""
+    try:
+        cargo = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
+        python = tomllib.loads((root / "python" / "pyproject.toml").read_text(encoding="utf-8"))
+        crate = cargo["package"]["version"]
+        package = python["project"]["version"]
+    except (OSError, KeyError, tomllib.TOMLDecodeError) as error:
+        return f"cannot read the versions: {error}"
+    if crate != package:
+        return f"python/pyproject.toml version {package} differs from Cargo.toml version {crate}"
+    return None
+
+
+# Self-test: a copy whose pyproject version differs from the crate version must fail.
+with tempfile.TemporaryDirectory() as scratch:
+    copy = pathlib.Path(scratch)
+    (copy / "python").mkdir()
+    (copy / "Cargo.toml").write_text('[package]\nname = "x"\nversion = "1.2.3"\n', encoding="utf-8")
+    (copy / "python" / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "1.2.4"\n', encoding="utf-8")
+    if check(copy) is None:
+        sys.exit("python version: the check accepts different versions")
+    (copy / "python" / "pyproject.toml").write_text('[project]\nname = "x"\nversion = "1.2.3"\n', encoding="utf-8")
+    if check(copy) is not None:
+        sys.exit("python version: the check rejects equal versions")
+
+error = check(pathlib.Path("."))
+if error is not None:
+    sys.exit(f"python version: {error}")
+PYVERSION
+
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+# Each path outside src/, tests/ and examples/ that a test reads (Cargo.toml, key include).
+EXTRA = ()
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    print(f"crates.io package: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def allowed(path):
+    if path in FILES or path.startswith(("src/", "tests/", "examples/")):
+        return True
+    for extra in EXTRA:
+        if "*" not in extra and path == extra:
+            return True
+        folder, _, suffix = extra.partition("*")
+        if "*" in extra and path.startswith(folder) and path.endswith(suffix) \
+                and "/" not in path[len(folder):]:
+            return True
+    return False
+
+
+try:
+    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+except OSError as error:
+    fail(f"cargo package --list failed: {error}")
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path is not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path is missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"the archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -153,6 +292,10 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+old_prefix_hits=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)
+if [ -n "$old_prefix_hits" ]; then printf '%s\n' "$old_prefix_hits"; fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -227,6 +370,11 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_PARTICLES_LIB="$PWD/target/release/libricemath_fluid_particles_capi.so" RICEMATH_FLUID_PARTICLES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: pyo3 module tests (python/pyo3, pyrmathfluidparticles._native_pyo3) under pytest"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_PARTICLES_LIB="$PWD/target/release/libricemath_fluid_particles_capi.so" RICEMATH_FLUID_PARTICLES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_package.py python/tests/test_pyo3_parity.py python/tests/test_pyo3_errors.py
+step "Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay"
+# The gate allows no missing-tool skip path (gate-prerequisites.mjs), so a missing maturin fails.
+bash tools/python_wheel.sh
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

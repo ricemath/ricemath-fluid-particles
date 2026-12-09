@@ -1,0 +1,135 @@
+# Build the pyrmathfluidparticles platform wheels with maturin: the abi3 pyo3 module
+# pyrmathfluidparticles._native_pyo3 and the ctypes layer (C library of capi/ in _lib/).
+# The wheels are built and published on a py-v* tag (PyPI trusted publishing, no token, no secret).
+name: wheels
+
+on:
+  push:
+    tags: ["py-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            archs: x86_64
+            target: x86_64-unknown-linux-gnu
+            lib: libricemath_fluid_particles_capi.so
+          - os: ubuntu-24.04-arm
+            archs: aarch64
+            target: aarch64-unknown-linux-gnu
+            lib: libricemath_fluid_particles_capi.so
+          - os: macos-15-intel
+            archs: x86_64
+            target: x86_64-apple-darwin
+            lib: libricemath_fluid_particles_capi.dylib
+          - os: macos-15
+            archs: arm64
+            target: aarch64-apple-darwin
+            lib: libricemath_fluid_particles_capi.dylib
+          - os: windows-2022
+            archs: AMD64
+            target: x86_64-pc-windows-msvc
+            lib: ricemath_fluid_particles_capi.dll
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Fixture results for the replay test
+        shell: bash
+        run: |
+          mkdir -p target/python
+          cargo run --locked --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/python/fixture_results.tsv
+      - name: C library of capi/ into pyrmathfluidparticles/_lib/ (macOS and Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          rustup target add ${{ matrix.target }}
+          cargo build --locked --release -p ricemath-fluid-particles-capi --target ${{ matrix.target }}
+          mkdir -p python/pyrmathfluidparticles/_lib
+          cp target/${{ matrix.target }}/release/${{ matrix.lib }} python/pyrmathfluidparticles/_lib/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: build
+          target: ${{ matrix.target }}
+          manylinux: "2_28"
+          working-directory: python
+          args: --release --locked --out ../wheelhouse
+          # Inside the manylinux container: build the C library there, so it has the same glibc floor.
+          before-script-linux: |
+            if ! command -v cargo >/dev/null 2>&1; then
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+              . "$HOME/.cargo/env"
+            fi
+            cargo build --manifest-path ../Cargo.toml --locked --release -p ricemath-fluid-particles-capi
+            mkdir -p pyrmathfluidparticles/_lib
+            cp ../target/release/${{ matrix.lib }} pyrmathfluidparticles/_lib/
+      - name: Install the wheel in a fresh virtual environment and replay the fixtures
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ "$RUNNER_OS" = "Windows" ]; then VPY=wheel-venv/Scripts/python; else VPY=wheel-venv/bin/python; fi
+          "$VPY" -m pip install pytest
+          "$VPY" -m pip install --no-deps --no-index wheelhouse/*.whl
+          cd wheelhouse
+          WHEEL="$(ls "$PWD"/*.whl)"
+          env -u RICEMATH_FLUID_PARTICLES_LIB \
+            RICEMATH_FLUID_PARTICLES_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
+            RICEMATH_FLUID_PARTICLES_WHEEL="$WHEEL" \
+            "../$VPY" -m pytest -q -p no:cacheprovider --rootdir . --noconftest \
+            "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl
+
+  publish:
+    name: Publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathfluidparticles
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: Check the version against the tag
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#py-v}"
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml","rb"))["project"]["version"])')
+          if [ "$version" != "$tag" ]; then
+            echo "pyproject version $version does not match tag $tag" >&2
+            exit 1
+          fi
+      - name: Check the file names
+        shell: bash
+        run: |
+          for f in dist/*; do
+            case "$(basename "$f")" in
+              pyrmathfluidparticles-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
+            esac
+          done
+      - name: Publish with trusted publishing
+        uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist

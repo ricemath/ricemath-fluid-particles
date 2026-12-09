@@ -23,7 +23,8 @@ try {
   equalNames(functions, Object.keys(m.f32), 'Functions versus f32');
   equalNames(members('FluidParticles'), Object.keys(m), 'FluidParticles members');
   const pkg = JSON.parse(await readFile(new URL('../js/package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.private, true, 'package private');
+  assert.equal(Object.hasOwn(pkg, 'private'), false, 'package is publishable');
+  assert.ok(pkg.files.includes(wrapper.WASM_FILE), 'package files hold the packaged module');
   assert.equal(pkg.name, '@ricemath/fluid-particles', 'package name');
   assert.equal(pkg.type, 'module', 'package type');
   assert.equal(Object.hasOwn(pkg, 'dependencies'), false, 'package has no dependencies');

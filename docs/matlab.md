@@ -27,7 +27,7 @@ pkg('load', 'ricemath-fluidparticles');
 ricemath.fluidparticles.stokes_drag_coefficient(0.5)
 ```
 
-`build_pkg(out_dir, mex_file)` stages outside the checkout and returns `ricemath-fluidparticles-0.1.0.tar.gz`. It rejects paths and symlinks into the checkout, removes staging, and retains the archive. The package contains helper sources, wrappers, the MEX file, DESCRIPTION, INDEX from `tools/matlab/gen_mex.py --list`, LICENSE-MIT, LICENSE-APACHE and MIT COPYING. Build for the installing host's Octave MEX ABI, OS and architecture; installation does not compile code.
+`build_pkg(out_dir, mex_file)` stages outside the checkout and returns `ricemath-fluidparticles-0.1.1.tar.gz`. It rejects paths and symlinks into the checkout, removes staging, and retains the archive. The package contains helper sources, wrappers, the MEX file, DESCRIPTION, INDEX from `tools/matlab/gen_mex.py --list`, LICENSE-MIT, LICENSE-APACHE and MIT COPYING. Build for the installing host's Octave MEX ABI, OS and architecture; installation does not compile code.
 For installed use, start a fresh Octave session and run `pkg load ricemath-fluidparticles`. Unload and uninstall with `pkg('unload', 'ricemath-fluidparticles')` and `pkg('uninstall', '-local', 'ricemath-fluidparticles')`.
 
 ## Build with MATLAB
