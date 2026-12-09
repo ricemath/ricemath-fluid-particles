@@ -1,5 +1,7 @@
 # Publishes @ricemath/fluid-particles to npm with npm trusted publishing (OIDC): no stored token.
 # The owner registers this workflow as the trusted publisher of the package on npmjs.com.
+# A tag push npm-v<version> publishes, from the GitHub environment npm.
+# A manual run (workflow_dispatch) is a dry run: it never publishes.
 name: npm
 on:
   push:
@@ -8,10 +10,9 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -24,12 +25,15 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - name: npm 11.5.1 or later for trusted publishing
-        run: npm install -g npm@11
+        run: npm install -g npm@11.5.1
       - name: Tag is npm-v plus the version of package.json
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         run: |
           v="$(node -p "require('./wasm/js/package.json').version")"
-          test "${GITHUB_REF_NAME}" = "npm-v${v}"
+          if [ "${GITHUB_REF_NAME}" != "npm-v${v}" ]; then
+            echo "tag ${GITHUB_REF_NAME} does not match npm-v${v} (wasm/js/package.json)" >&2
+            exit 1
+          fi
       - run: bash wasm/build-npm.sh
       - name: Replay the recorded fixture results through the wrapper
         run: |
@@ -39,6 +43,40 @@ jobs:
         run: node --test wasm/tests/package.mjs
         env:
           FLUID_PARTICLES_RESULTS: target/fixture_results.tsv
+      - name: Dry run of the publish (manual run only)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: wasm/js
+        run: npm publish --dry-run --access public
+
+  publish:
+    # Runs only for a tag npm-v*. A manual run never reaches this job.
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Rust with the wasm32-unknown-unknown target
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 or later for trusted publishing
+        run: npm install -g npm@11.5.1
+      - name: Tag is npm-v plus the version of package.json
+        run: |
+          v="$(node -p "require('./wasm/js/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "npm-v${v}" ]; then
+            echo "tag ${GITHUB_REF_NAME} does not match npm-v${v} (wasm/js/package.json)" >&2
+            exit 1
+          fi
+      - run: bash wasm/build-npm.sh
       - name: Publish
         working-directory: wasm/js
-        run: npm publish --access public
+        run: npm publish --provenance --access public
