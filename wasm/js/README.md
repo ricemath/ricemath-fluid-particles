@@ -31,7 +31,7 @@ try { m.f64.stokesDragCoefficient(2); } catch (e) {
 
 ## Documentation
 
-See [docs/wasm.md](https://github.com/ricemath/ricemath-fluid-particles-rust/blob/main/docs/wasm.md)
+See [docs/wasm.md](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/wasm.md)
 for the function list, error statuses and the detail record.
 
 ## Licence
