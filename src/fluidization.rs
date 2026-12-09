@@ -58,7 +58,8 @@ use crate::float::Float;
 /// `sphericity` is dimensionless, finite and in `(0, 1]`; the result is dimensionless.
 /// # Errors
 /// Returns `InvalidInput` named `sphericity`, `OutOfRange` named `sphericity` if the result is
-/// not below 1 (not a physical voidage), or `NoValue` if the result is not finite.
+/// not below 1 (not a physical voidage, an overflow of the fit included), or `NoValue` if the
+/// result is not finite.
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::fluidization::wen_yu_voidage_inertial;

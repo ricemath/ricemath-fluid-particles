@@ -1136,8 +1136,8 @@ fn shape_lower_neighbors() {
 }
 
 // Given a sphericity far below about 0.0714, when the inertial voidage fit runs in both types,
-// then the documented OutOfRange sphericity is returned (D3: the f64 smallest subnormal and
-// MIN_POSITIVE overflow the fit and give NoValue before the voidage check).
+// then the documented OutOfRange sphericity is returned (D3: also where the f64 smallest
+// subnormal and MIN_POSITIVE overflow the fit).
 #[test]
 fn inertial_voidage_tiny_sphericity_out_of_range() {
     macro_rules! run {
