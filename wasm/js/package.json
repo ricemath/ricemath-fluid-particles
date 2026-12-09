@@ -26,9 +26,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-fluid-particles-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-particles.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-fluid-particles/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-fluid-particles/issues"
+  },
+  "keywords": ["drag-coefficient", "settling-velocity", "ergun", "fluidization", "no-std", "webassembly", "wasm"],
   "engines": {
     "node": ">=22"
   }
