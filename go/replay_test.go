@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-particles-rust/go/internal/fixture"
+	"ricemath.com/fluid-particles/internal/fixture"
 )
 
 func num(s string) float64 {
@@ -100,14 +100,17 @@ func valueRow[T Float](s *report, table *fixture.Table, row []string, at string,
 // Load the generated table of the function and normalize the extra table's header.
 func replayData[T Float](t *testing.T, function string) *fixture.Table {
 	extra := strings.HasPrefix(function, "almedeij") || strings.HasPrefix(function, "ceylan")
-	path := "../tests/fixtures/values"
-	if extra {
-		path = "../tests/data/drag_more_curve"
-	}
+	suffix := ""
 	if is32[T]() {
-		path += "_f32"
+		suffix = "_f32"
 	}
-	table, err := fixture.Read(path + ".tsv")
+	var table *fixture.Table
+	var err error
+	if extra {
+		table, err = fixture.Parse(repoFile(t, "tests/data/drag_more_curve"+suffix+".tsv"))
+	} else {
+		table, err = fixture.Read("testdata/fixtures/values" + suffix + ".tsv")
+	}
 	require(t, err == nil, err)
 	if extra {
 		rows := append([][]string{table.Columns}, table.Rows...)

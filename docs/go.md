@@ -18,15 +18,15 @@
 
 ## Use
 
-Use Go 1.24 or newer. Module path: `github.com/ricemath/ricemath-fluid-particles-rust/go`; package: `fluidparticles`. No third-party module is required. Until publication, use a clone with these lines in your application's `go.mod`, adjusting the path:
+Use Go 1.24 or newer. Module path: `ricemath.com/fluid-particles`; package: `fluidparticles`. No third-party module is required. Until publication, use a clone with these lines in your application's `go.mod`, adjusting the path:
 
 ```go.mod
-require github.com/ricemath/ricemath-fluid-particles-rust/go v0.0.0
-replace github.com/ricemath/ricemath-fluid-particles-rust/go => /path/to/ricemath-fluid-particles-rust/go
+require ricemath.com/fluid-particles v0.0.0
+replace ricemath.com/fluid-particles => /path/to/ricemath-fluid-particles-rust/go
 ```
 
 ```go
-import fluidparticles "github.com/ricemath/ricemath-fluid-particles-rust/go"
+import fluidparticles "ricemath.com/fluid-particles"
 ```
 
 `Float` is the type set `~float32 | ~float64`, supporting both precisions and named types with those underlying types. Infer the precision from arguments or specify it, as in `StokesDragCoefficient[float32]`.
@@ -199,7 +199,7 @@ Field: velocity; reason: must be finite
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-fluid-particles-rust/go/cgo` as
+Import `ricemath.com/fluid-particles/cgo` as
 `fluidparticlescgo`. Build the static library first from the repository root:
 
 ```sh

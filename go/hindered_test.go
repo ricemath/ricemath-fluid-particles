@@ -3,11 +3,10 @@ package fluidparticles
 import (
 	"errors"
 	"math"
-	"os"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-particles-rust/go/internal/fixture"
+	"ricemath.com/fluid-particles/internal/fixture"
 )
 
 // Given the generated fixtures, when replayed, then O, X, P and error fields agree.
@@ -53,12 +52,11 @@ func wallFits[T Float]() []struct {
 
 func wallReplay[T Float](t *testing.T) {
 	t.Helper()
-	path := "../tests/data/wall_factor"
+	path := "tests/data/wall_factor"
 	if is32[T]() {
 		path += "_f32"
 	}
-	data, err := os.ReadFile(path + ".tsv")
-	require(t, err == nil, err)
+	data := repoFile(t, path+".tsv")
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {

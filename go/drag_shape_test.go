@@ -2,8 +2,6 @@ package fluidparticles
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -23,7 +21,7 @@ func shapeReplay[T Float](t *testing.T) {
 
 func shapeExtraReplay[T Float](t *testing.T, name string) {
 	suffix := map[bool]string{true: "_f32"}[is32[T]()]
-	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name + suffix + ".tsv"))
+	data, err := repoFile(t, "tests/data/"+name+suffix+".tsv"), error(nil)
 	require(t, err == nil, err)
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
