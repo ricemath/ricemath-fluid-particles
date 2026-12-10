@@ -15,6 +15,17 @@ WHEEL = os.environ.get("RICEMATH_FLUID_PARTICLES_WHEEL", "")
 installed = pytest.mark.skipif(not WHEEL, reason="runs in the wheel step of tools/gate.sh")
 
 
+def is_abi3_module_name(name: str) -> bool:
+    """Return True for the file name of the abi3 pyo3 module, on any platform.
+
+    Linux and macOS: _native_pyo3.abi3.so. Windows abi3 modules carry no tag: _native_pyo3.pyd.
+    """
+    base = name.rsplit("/", 1)[-1]
+    if base == "_native_pyo3.pyd":
+        return True
+    return base.startswith("_native_pyo3.") and ".abi3." in base
+
+
 @installed
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when imported, then _native_pyo3 is the compiled module in use."""
@@ -25,7 +36,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     native_file = native.__file__
     assert native_file is not None
     assert Path(native_file).parent == package
-    assert ".abi3." in Path(native_file).name
+    assert is_abi3_module_name(Path(native_file).name)
     assert fp.particle_reynolds_number is native.particle_reynolds_number
     assert fp.FluidParticlesError is native.FluidParticlesError
 
@@ -35,10 +46,19 @@ def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
     """Given the built wheel, when its file list is read, then both layers are present."""
     names = set(zipfile.ZipFile(WHEEL).namelist())
     assert "-cp311-abi3-" in Path(WHEEL).name
-    assert any(n.startswith("pyrmathfluidparticles/_native_pyo3.") and ".abi3." in n for n in names)
+    assert any(is_abi3_module_name(n) and n.startswith("pyrmathfluidparticles/") for n in names)
     for module in ("__init__", "_native", "_functions", "_laws", "_errors"):
         assert f"pyrmathfluidparticles/{module}.py" in names
     assert any(n.startswith("pyrmathfluidparticles/_lib/") and "capi" in n for n in names)
+
+
+def test_is_abi3_module_name_accepts_only_the_abi3_module() -> None:
+    """Given module file names, when checked, then only the abi3 pyo3 module is accepted."""
+    assert is_abi3_module_name("_native_pyo3.abi3.so")
+    assert is_abi3_module_name("_native_pyo3.pyd")
+    assert not is_abi3_module_name("_native_pyo3.cpython-312-x86_64-linux-gnu.so")
+    assert not is_abi3_module_name("_native_pyo3.cp312-win_amd64.pyd")
+    assert not is_abi3_module_name("_other.pyd")
 
 
 def test_pyproject_builds_with_maturin() -> None:
