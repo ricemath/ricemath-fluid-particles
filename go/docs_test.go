@@ -114,3 +114,118 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		}
 	}
 }
+
+func firstMarkedExample(t *testing.T) (code, output string) {
+	t.Helper()
+	source := readGoDoc(t, "example_test.go")
+	match := regexp.MustCompile("(?s)// docs:start\n(.*?)// docs:end\\s*// Output:\n(.*?)\n}").FindStringSubmatch(source)
+	require(t, match != nil, "no marked example")
+	code = strings.TrimSpace(strings.ReplaceAll(match[1], "\n\t", "\n"))
+	output = strings.TrimPrefix(strings.ReplaceAll(strings.TrimSpace(match[2]), "\n\t// ", "\n"), "// ")
+	return code, output
+}
+
+// Given go/README.md, when its headings are read, then the sections are in order.
+func TestGoReadmeSections(t *testing.T) {
+	readme := readGoDoc(t, "README.md")
+	want := []string{"# fluidparticles", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+	var got []string
+	inFence := false
+	for _, line := range strings.Split(readme, "\n") {
+		if strings.HasPrefix(line, "```") {
+			inFence = !inFence
+		}
+		if !inFence && strings.HasPrefix(line, "#") {
+			got = append(got, line)
+		}
+	}
+	require(t, strings.Join(got, "|") == strings.Join(want, "|"), "README sections", got)
+	badge := "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-particles.svg)](https://pkg.go.dev/ricemath.com/fluid-particles)"
+	require(t, strings.Contains(readme, badge), "badge")
+}
+
+// Given go/README.md, when its example is read, then code and output match the first marked example.
+func TestGoReadmeHoldsTheExample(t *testing.T) {
+	readme := readGoDoc(t, "README.md")
+	code, output := firstMarkedExample(t)
+	goBlock := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindStringSubmatch(readme)
+	require(t, goBlock != nil, "no go block")
+	var body []string
+	inMain := false
+	for _, line := range strings.Split(goBlock[1], "\n") {
+		switch {
+		case strings.HasPrefix(line, "func main"):
+			inMain = true
+		case inMain && line == "}":
+			inMain = false
+		case inMain:
+			body = append(body, strings.TrimPrefix(line, "\t"))
+		}
+	}
+	if got := strings.TrimSpace(strings.Join(body, "\n")); got != code {
+		t.Errorf("README.md go block differs from example_test.go: got %q, want %q", got, code)
+	}
+	textBlock := regexp.MustCompile("(?ms)^```text\n(.*?)^```$").FindStringSubmatch(readme)
+	require(t, textBlock != nil, "no text block")
+	got, want := strings.Split(strings.TrimSpace(textBlock[1]), "\n"), strings.Split(output, "\n")
+	for i := 0; i < max(len(got), len(want)); i++ {
+		g, w := "<missing>", "<missing>"
+		if i < len(got) {
+			g = got[i]
+		}
+		if i < len(want) {
+			w = want[i]
+		}
+		if g != w {
+			t.Fatalf("README.md output line %d: got %q, want %q", i+1, g, w)
+		}
+	}
+}
+
+// Given the Markdown files of go/, when links are read, then each is https or a relative existing file.
+func TestGoMarkdownLinks(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)]+)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, match := range link.FindAllStringSubmatch(readGoDoc(t, name), -1) {
+			target := match[1]
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			_, err := os.Stat(filepath.Clean(strings.SplitN(target, "#", 2)[0]))
+			if err != nil || strings.Contains(target, "://") {
+				t.Errorf("%s: bad link %q", name, target)
+			}
+		}
+	}
+}
+
+// Given go/CHANGELOG.md, when its top entry is read, then it equals Version.
+func TestGoChangelogTopVersion(t *testing.T) {
+	text := readGoDoc(t, "CHANGELOG.md")
+	match := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
+	require(t, match != nil, "no version entry")
+	require(t, match[1] == Version, "top version", match[1], Version)
+	require(t, strings.Contains(text, "go/v<version>"), "tag form")
+}
+
+// Given the files of go/, when read, then none holds a replace line for this module.
+func TestGoNoReplaceText(t *testing.T) {
+	module := "ricemath.com/" + "fluid-particles"
+	old := "github.com/ricemath/ricemath-fluid-particles-" + "rust/go"
+	err := filepath.WalkDir(".", func(path string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || strings.HasPrefix(path, "testdata") {
+			return err
+		}
+		data := readGoDoc(t, path)
+		if strings.Contains(data, old) {
+			t.Errorf("%s names %s", path, old)
+		}
+		for _, line := range strings.Split(data, "\n") {
+			if strings.Contains(line, "replace "+module) {
+				t.Errorf("%s: replace line for %s", path, module)
+			}
+		}
+		return nil
+	})
+	require(t, err == nil, err)
+}

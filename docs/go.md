@@ -1,7 +1,6 @@
 # Pure Go package
 
-`go/` ports every public Rust function to package `fluidparticles`, using only the standard library and no cgo. The module is not published.
-
+`go/` ports every public Rust function to package `fluidparticles`, using only the standard library and no cgo.
 ## Status
 
 | Part | Content | Status |
@@ -18,11 +17,10 @@
 
 ## Use
 
-Use Go 1.24 or newer. Module path: `ricemath.com/fluid-particles`; package: `fluidparticles`. No third-party module is required. Until publication, use a clone with these lines in your application's `go.mod`, adjusting the path:
+Use Go 1.24 or newer. Module path: `ricemath.com/fluid-particles`; package: `fluidparticles`. No third-party module is required. Install it from the module proxy. See [go/README.md](../go/README.md).
 
-```go.mod
-require ricemath.com/fluid-particles v0.0.0
-replace ricemath.com/fluid-particles => /path/to/ricemath-fluid-particles-rust/go
+```sh
+go get ricemath.com/fluid-particles@latest
 ```
 
 ```go
