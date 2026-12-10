@@ -161,7 +161,7 @@ The repository of this crate also contains a binding over the C library for WebA
 
 ### Go
 
-The repository of this crate also contains a complete port for Go (package `fluidparticles` in `go/`, standard library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+The repository of this crate also contains a complete port for Go (package `fluidparticles` in `go/`, standard library only). Status: complete, not yet published. Install it with `go get ricemath.com/fluid-particles@latest`. Package page: https://pkg.go.dev/ricemath.com/fluid-particles. See [docs/go.md](docs/go.md).
 
 ### Perl
 
