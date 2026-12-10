@@ -19,7 +19,7 @@ func readGoDoc(t *testing.T, path string) string {
 // Given the documented examples, when their marked source and output are read,
 // then the Markdown blocks must match, with the document line in each diagnostic.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readGoDoc(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readGoDoc(t, "example_test.go")
 	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindAllStringSubmatch(doc, -1)
 	marked := regexp.MustCompile("(?s)// docs:start\n(.*?)// docs:end\\s*// Output:\n(.*?)\n}").FindAllStringSubmatch(source, -1)
@@ -90,7 +90,7 @@ func TestDocsGoOutputDiagnostics(t *testing.T) {
 
 // Given every Rust port, when the guide is read, then it names all 62 Go functions.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readGoDoc(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	ports := make(map[string]bool)
 	// Reuse the port inventory without maintaining a second function list.
 	inventory := readGoDoc(t, "transient_test.go")

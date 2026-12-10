@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidparticlescgo
 
@@ -12,7 +12,7 @@ import (
 	"runtime/cgo"
 	"unsafe"
 
-	fp "github.com/ricemath/ricemath-fluid-particles-rust/go"
+	fp "ricemath.com/fluid-particles"
 )
 
 type callbackState[T fp.Float] struct {

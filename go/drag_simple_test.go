@@ -2,12 +2,10 @@ package fluidparticles
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-particles-rust/go/internal/fixture"
+	"ricemath.com/fluid-particles/internal/fixture"
 )
 
 func simpleFits[T Float]() []func(T) (T, error) {
@@ -20,7 +18,7 @@ func supplementalTable[T Float](t *testing.T, file string, bed bool) *fixture.Ta
 	if is32[T]() {
 		file += "_f32"
 	}
-	data, err := os.ReadFile(filepath.Clean("../tests/data/" + file + ".tsv"))
+	data, err := repoFile(t, "tests/data/"+file+".tsv"), error(nil)
 	require(t, err == nil, err)
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-particles-rust/go/internal/fixture"
+	"ricemath.com/fluid-particles/internal/fixture"
 )
 
 type numberFunction[T Float] struct {
@@ -42,7 +42,7 @@ func numbersReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	source, err := fixture.Read("../tests/data/settling_numbers" + suffix + ".tsv")
+	source, err := fixture.Parse(repoFile(t, "tests/data/settling_numbers"+suffix+".tsv"))
 	require(t, err == nil, err)
 	table := &fixture.Table{Columns: strings.Fields("function variant a1 a2 a3 a4 a5 error o scale k x mono")}
 	for _, r := range append([][]string{source.Columns}, source.Rows...) {

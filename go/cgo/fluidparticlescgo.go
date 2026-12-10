@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidparticlescgo
 
@@ -59,7 +59,7 @@ import (
 	"fmt"
 	"runtime/cgo"
 
-	fp "github.com/ricemath/ricemath-fluid-particles-rust/go"
+	fp "ricemath.com/fluid-particles"
 )
 
 func statusError(status C.int32_t, detail *C.rm_fluidparticles_error_detail) error {
