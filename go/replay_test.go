@@ -42,7 +42,7 @@ func args[T Float](table *fixture.Table, row []string) []T {
 	return a
 }
 
-func seedDrag[T Float](variant string) (func(T) (T, error), T) {
+func seedDrag[T Float](variant string) (drag func(T) (T, error), reMax T) {
 	i := slices.Index(strings.Fields("stokes oseen schiller_naumann"), variant)
 	return dragFunctions[T]()[i], fromF64[T]([]float64{1, 5, 1000}[i])
 }

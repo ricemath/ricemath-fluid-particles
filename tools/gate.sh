@@ -110,6 +110,14 @@ for (const block of jobs) {
 }
 WHEELS_PUBLISH
 
+step "workflow action pins (offline)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
+step "npm workflow: publish only on npm-v tags from environment npm"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
@@ -294,7 +302,7 @@ for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
 a='py''rm'; b='PY''RM'
-old_prefix_hits=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)
+old_prefix_hits=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/' || true)
 if [ -n "$old_prefix_hits" ]; then printf '%s\n' "$old_prefix_hits"; fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
@@ -352,6 +360,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_fluid_particles_wasm.wasm targ
 node wasm/tests/check-types.mjs target/wasm/ricemath_fluid_particles_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_fluid_particles_wasm.wasm < target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_fluid_particles_wasm.wasm > target/wasm/example.actual

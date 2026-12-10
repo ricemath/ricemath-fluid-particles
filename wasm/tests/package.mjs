@@ -15,7 +15,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const jsDir = join(root, 'wasm', 'js');
 const manifest = JSON.parse(await readFile(join(jsDir, 'package.json'), 'utf8'));
-const cargoVersion = (await readFile(join(root, 'Cargo.toml'), 'utf8')).match(/^version\s*=\s*"([^"]+)"/m)[1];
+const cargoToml = await readFile(join(root, 'Cargo.toml'), 'utf8');
+const cargoVersion = cargoToml.match(/^version\s*=\s*"([^"]+)"/m)[1];
+const cargoRepository = cargoToml.match(/^repository\s*=\s*"([^"]+)"/m)[1];
 const scratch = new DataView(new ArrayBuffer(8));
 /** @param {string} hex */
 function number(hex) { scratch.setBigUint64(0, BigInt(`0x${hex}`), true); return scratch.getFloat64(0, true); }
@@ -49,6 +51,14 @@ test('package.json is publishable and matches Cargo.toml', () => {
   assert.equal(manifest.repository.directory, 'wasm/js');
 });
 
+test('package.json repository, homepage and bugs name the Cargo.toml repository', () => {
+  const repo = cargoRepository;
+  assert.equal(manifest.repository.url, `git+${repo}.git`, `field repository.url must be "git+" + Cargo.toml repository + ".git"`);
+  assert.ok(manifest.homepage.startsWith(repo), `field homepage must start with Cargo.toml repository ${repo}`);
+  assert.ok(manifest.bugs.url.startsWith(repo), `field bugs.url must start with Cargo.toml repository ${repo}`);
+  assert.equal(manifest.version, cargoVersion, 'field version must equal the Cargo.toml version');
+});
+
 test('npm pack lists the .wasm file and nothing outside "files"', () => {
   const out = execFileSync('npm', ['pack', '--json', '--pack-destination', tmp], { cwd: jsDir, encoding: 'utf8' });
   [packed] = JSON.parse(out);
@@ -58,6 +68,15 @@ test('npm pack lists the .wasm file and nothing outside "files"', () => {
   for (const p of paths) assert.ok(allowed.has(p), `unexpected file in tarball: ${p}`);
   assert.deepEqual(paths, [...allowed].sort());
   console.log(`npm pack ${packed.filename}: ${paths.join(', ')}`);
+});
+
+test('no file of the packed tarball names ricemath-fluid-particles-rust', () => {
+  assert.ok(packed.filename, 'npm pack ran');
+  const tarball = join(tmp, packed.filename);
+  for (const f of packed.files) {
+    const text = execFileSync('tar', ['-xzOf', tarball, `package/${f.path}`], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    assert.ok(!text.includes('ricemath-fluid-particles-rust'), `file ${f.path} of the tarball names ricemath-fluid-particles-rust`);
+  }
 });
 
 test('installed package: load() with no argument and load(bytes) agree with the fixture results', async () => {

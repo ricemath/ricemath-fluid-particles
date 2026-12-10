@@ -6,7 +6,7 @@ package fluidparticles
 // 4.45Re^-0.1 below 500, and 2.39 thereafter.
 // Errors: InvalidInputError for nonfinite/negative re or invalid wall_ratio,
 // checked in argument order; NoValueError for a nonfinite result.
-func RichardsonZakiExponent[T Float](re T, wallRatio T) (T, error) {
+func RichardsonZakiExponent[T Float](re, wallRatio T) (T, error) {
 	if err := checkNonNegative("re", re); err != nil {
 		return 0, err
 	}
@@ -55,7 +55,7 @@ func RoweExponent[T Float](re T) (T, error) {
 // vTerminal, preserving its sign. Voidage in (0,1] and n >= 0 are dimensionless.
 // Errors: InvalidInputError for nonfinite v_terminal, invalid voidage or
 // nonfinite/negative n, in argument order; NoValueError for a nonfinite result.
-func HinderedSettlingVelocity[T Float](vTerminal T, voidage T, n T) (T, error) {
+func HinderedSettlingVelocity[T Float](vTerminal, voidage, n T) (T, error) {
 	if err := checkFinite("v_terminal", vTerminal); err != nil {
 		return 0, err
 	}
@@ -75,7 +75,7 @@ func HinderedSettlingVelocity[T Float](vTerminal T, voidage T, n T) (T, error) {
 // Velocity >= 0 and vTerminal > 0 use matching velocity units; n > 0 is dimensionless.
 // Errors: InvalidInputError for nonfinite or out-of-domain arguments, in argument
 // order; NoValueError if velocity exceeds v_terminal or the result is nonfinite.
-func ExpandedBedVoidage[T Float](velocity T, vTerminal T, n T) (T, error) {
+func ExpandedBedVoidage[T Float](velocity, vTerminal, n T) (T, error) {
 	if err := checkNonNegative("velocity", velocity); err != nil {
 		return 0, err
 	}
@@ -143,7 +143,7 @@ func MunroeWallFactor[T Float](wallRatio T) (T, error) {
 // diameter wallRatio in [0,1), using matching diameter units.
 // Errors: InvalidInputError for invalid arguments, in argument order;
 // NoValueError for a nonfinite result.
-func DiFeliceWallFactor[T Float](re T, wallRatio T) (T, error) {
+func DiFeliceWallFactor[T Float](re, wallRatio T) (T, error) {
 	if err := checkNonNegative("re", re); err != nil {
 		return 0, err
 	}

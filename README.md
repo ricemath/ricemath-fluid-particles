@@ -157,7 +157,7 @@ The repository of this crate also contains a C library over the Rust crate (`cap
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`wasm/` and `wasm/js/`). Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`wasm/` and `wasm/js/`). Status: complete, not yet published. Install it from npm: `npm install @ricemath/fluid-particles`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

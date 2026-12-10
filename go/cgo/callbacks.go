@@ -48,12 +48,20 @@ func (s *callbackState[T]) invoke(re T) (out T) {
 func goDrag(re C.double, ctx unsafe.Pointer) C.double {
 	// ctx points to C-owned uintptr_t storage valid for this synchronous callback.
 	handle := cgo.Handle(*(*C.uintptr_t)(ctx))
-	return C.double(handle.Value().(*callbackState[float64]).invoke(float64(re)))
+	state, ok := handle.Value().(*callbackState[float64])
+	if !ok {
+		return C.double(math.NaN())
+	}
+	return C.double(state.invoke(float64(re)))
 }
 
 //export goDragF32
 func goDragF32(re C.float, ctx unsafe.Pointer) C.float {
 	// ctx points to C-owned uintptr_t storage valid for this synchronous callback.
 	handle := cgo.Handle(*(*C.uintptr_t)(ctx))
-	return C.float(handle.Value().(*callbackState[float32]).invoke(float32(re)))
+	state, ok := handle.Value().(*callbackState[float32])
+	if !ok {
+		return C.float(math.NaN())
+	}
+	return C.float(state.invoke(float32(re)))
 }

@@ -76,7 +76,8 @@ def test_signatures_are_equal(native_pyo3: object) -> None:
     """Given each function, f64 and f32, then parameter names, order and defaults are equal."""
     assert len(CALLABLES) == 74
     for name in CALLABLES:
-        assert shape(getattr(native_pyo3, name)) == shape(getattr(pyrmathfluidparticles, name)), name
+        native = shape(getattr(native_pyo3, name))
+        assert native == shape(getattr(pyrmathfluidparticles, name)), name
 
 
 @pytest.mark.parametrize("value", [math.nan, -1.0, 0.0, 0.5, 2.0, 1e9])

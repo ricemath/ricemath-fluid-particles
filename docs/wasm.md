@@ -11,7 +11,15 @@ The `wasm/` crate exposes the 36 C library functions through numbered calls in f
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
-## Build
+## Install from npm
+
+```sh
+npm install @ricemath/fluid-particles
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/fluid-particles
+
+## Build from source
 
 From the repository root, install the target once (an owner step), then build:
 

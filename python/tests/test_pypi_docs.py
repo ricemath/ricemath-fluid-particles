@@ -57,6 +57,11 @@ def test_both_documents_have_python_blocks() -> None:
 def test_python_block_runs(code: str) -> None:
     """Given a python block, when run in the gate environment, then it has no error."""
     result = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, check=False, timeout=20
+        [sys.executable, "-"],
+        input=code,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
     )
     assert result.returncode == 0, result.stderr
