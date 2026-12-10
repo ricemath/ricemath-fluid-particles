@@ -10,6 +10,11 @@
 // No C memory ownership is transferred. Each call has independent error storage.
 // With cgo disabled only this documentation file is built.
 //
+// This package is for tests in a clone of this repository. Build the C library
+// first (cargo build --release of the capi crate, as tools/gate.sh does). Then
+// run "go test -tags ricemath_capi ./cgo/..." in go/. It does not work from the
+// module cache.
+//
 // These functions remain available only in pure Go:
 // AlmedeijDragCoefficient, BabuMinimumFluidizationReynolds.
 // BedHeightAtVoidage, CeylanDragCoefficient.
