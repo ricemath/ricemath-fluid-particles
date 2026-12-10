@@ -15,7 +15,7 @@ func repoFile(t *testing.T, rel string) []byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(filepath.Join(dir, "..", "..", filepath.FromSlash(rel)))
+	data, err := os.ReadFile(filepath.Clean(filepath.Join(dir, "..", "..", filepath.FromSlash(rel))))
 	if err != nil {
 		if os.Getenv("RICEMATH_REPO_TESTS") == "1" {
 			t.Fatalf("%s: missing repository path", rel)

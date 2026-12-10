@@ -1,6 +1,7 @@
 package fluidparticles
 
 import (
+	"io/fs"
 	"regexp"
 	"strings"
 	"testing"
@@ -92,7 +93,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("drag_basic drag_curve drag_shape drag_simple fluidization hindered law numbers packed_bed terminal transient") {
-		data, e := repoFile(t, "src/"+module+".rs"), error(nil)
+		data, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		require(t, e == nil, e)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
