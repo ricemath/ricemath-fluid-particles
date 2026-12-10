@@ -1,19 +1,18 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidparticlescgo
 
 import (
 	"errors"
 	"math"
-	"os"
 	"reflect"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
-	fp "github.com/ricemath/ricemath-fluid-particles-rust/go"
-	"github.com/ricemath/ricemath-fluid-particles-rust/go/internal/fixture"
+	fp "ricemath.com/fluid-particles"
+	"ricemath.com/fluid-particles/internal/fixture"
 )
 
 func functions() map[string][4]any {
@@ -130,7 +129,7 @@ func evaluate[T fp.Float](f any, name, variant string, a []T) (T, error) {
 
 func agreement[T fp.Float](t *testing.T, suffix string, epsilon float64) {
 	t.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values" + suffix + ".tsv")
+	table, err := fixture.Read("../testdata/fixtures/values" + suffix + ".tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -231,7 +230,7 @@ func TestCallbackRecovery(t *testing.T) {
 
 func benchmark(b *testing.B, name string, native bool) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -299,7 +298,7 @@ func TestIndependentFreshPoints(t *testing.T) {
 
 func freshAgreement[T fp.Float](t *testing.T, precision string, offset int, epsilon float64) {
 	t.Helper()
-	data, err := os.ReadFile("../../tests/sverif/generated/fresh_points.tsv")
+	data, err := repoFile(t, "tests/sverif/generated/fresh_points.tsv"), error(nil)
 	if err != nil {
 		t.Fatal(err)
 	}

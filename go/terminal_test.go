@@ -3,7 +3,6 @@ package fluidparticles
 import (
 	"errors"
 	"math"
-	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -159,7 +158,7 @@ func pureEvaluate[T Float](f any, name string, a []T) (T, error) {
 }
 
 func pureFresh[T Float](t *testing.T, precision string, index int, epsilon float64) {
-	data, err := os.ReadFile("../tests/sverif/generated/fresh_points.tsv")
+	data, err := repoFile(t, "tests/sverif/generated/fresh_points.tsv"), error(nil)
 	require(t, err == nil, err)
 	seen := map[string]bool{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[2:] {

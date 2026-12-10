@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-fluid-particles-rust/go
+module ricemath.com/fluid-particles
 
 go 1.24

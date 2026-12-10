@@ -1254,7 +1254,7 @@ fn binding_suites_use_shared_replay() {
         (
             "cgo",
             include_str!("../go/cgo/fluidparticlescgo_test.go"),
-            &[fixtures, fresh],
+            &["testdata/fixtures/values", fresh],
         ),
         (
             "pure go",
