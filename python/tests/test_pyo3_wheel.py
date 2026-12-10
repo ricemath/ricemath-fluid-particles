@@ -51,10 +51,14 @@ def test_pyproject_builds_with_maturin() -> None:
 
 
 def test_wheels_workflow_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, then maturin-action builds five platforms and only the publish job publishes, on a py-v tag, with no secret."""
+    """Given wheels.yml, then maturin-action builds five platforms.
+
+    Only the publish job publishes, on a py-v tag, with no secret.
+    """
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
-    for runner in ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022"):
+    runners = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022")
+    for runner in runners:
         assert f"os: {runner}\n" in text
     assert "secrets." not in text
     assert "maturin upload" not in text

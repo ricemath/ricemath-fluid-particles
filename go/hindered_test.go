@@ -121,8 +121,8 @@ func velocityProperties[T Float](t *testing.T) {
 	negative, err := HinderedSettlingVelocity(fromF64[T](-0.02), fromF64[T](0.5), T(3))
 	require(t, err == nil && math.Float64bits(float64(negative)) == math.Float64bits(-float64(positive)), negative, positive, err)
 	for _, pair := range [][2]T{{0, 0}, {0.01, 1}} {
-		e, err := ExpandedBedVoidage(pair[0], fromF64[T](0.01), T(3))
-		require(t, err == nil && e == pair[1], pair, e, err)
+		e, pairErr := ExpandedBedVoidage(pair[0], fromF64[T](0.01), T(3))
+		require(t, pairErr == nil && e == pair[1], pair, e, pairErr)
 	}
 	v, err := HinderedSettlingVelocity(fromF64[T](-0.02), T(1), T(0))
 	require(t, err == nil && v == fromF64[T](-0.02), v, err)
