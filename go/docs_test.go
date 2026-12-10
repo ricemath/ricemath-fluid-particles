@@ -186,7 +186,8 @@ func TestGoReadmeHoldsTheExample(t *testing.T) {
 func TestGoMarkdownLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, match := range link.FindAllStringSubmatch(readGoDoc(t, name), -1) {
+		prose := regexp.MustCompile("(?ms)^```.*?^```$").ReplaceAllString(readGoDoc(t, name), "")
+		for _, match := range link.FindAllStringSubmatch(prose, -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") {
 				continue
