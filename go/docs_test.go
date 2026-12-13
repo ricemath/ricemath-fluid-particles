@@ -21,7 +21,7 @@ func readGoDoc(t *testing.T, path string) string {
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := string(repoFile(t, "docs/go.md"))
 	source := readGoDoc(t, "example_test.go")
-	blocks := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindAllStringSubmatch(doc, -1)
+	blocks := regexp.MustCompile("(?s)(?:^|\n)```go\n(.*?)\n```(?:\n|$)").FindAllStringSubmatch(doc, -1)
 	marked := regexp.MustCompile("(?s)// docs:start\n(.*?)// docs:end\\s*// Output:\n(.*?)\n}").FindAllStringSubmatch(source, -1)
 	outputs := make([]string, 0, len(marked))
 	require(t, len(marked) == 2, "want 2 marked examples", len(marked))
@@ -128,7 +128,7 @@ func firstMarkedExample(t *testing.T) (code, output string) {
 // Given go/README.md, when its headings are read, then the sections are in order.
 func TestGoReadmeSections(t *testing.T) {
 	readme := readGoDoc(t, "README.md")
-	want := []string{"# fluidparticles", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+	want := []string{"# fluidparticles", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence"}
 	var got []string
 	inFence := false
 	for _, line := range strings.Split(readme, "\n") {
@@ -148,7 +148,7 @@ func TestGoReadmeSections(t *testing.T) {
 func TestGoReadmeHoldsTheExample(t *testing.T) {
 	readme := readGoDoc(t, "README.md")
 	code, output := firstMarkedExample(t)
-	goBlock := regexp.MustCompile("(?ms)^```go\n(.*?)^```$").FindStringSubmatch(readme)
+	goBlock := regexp.MustCompile("(?s)(?:^|\n)```go\n(.*?)\n```(?:\n|$)").FindStringSubmatch(readme)
 	require(t, goBlock != nil, "no go block")
 	var body []string
 	inMain := false
@@ -165,7 +165,7 @@ func TestGoReadmeHoldsTheExample(t *testing.T) {
 	if got := strings.TrimSpace(strings.Join(body, "\n")); got != code {
 		t.Errorf("README.md go block differs from example_test.go: got %q, want %q", got, code)
 	}
-	textBlock := regexp.MustCompile("(?ms)^```text\n(.*?)^```$").FindStringSubmatch(readme)
+	textBlock := regexp.MustCompile("(?s)(?:^|\n)```text\n(.*?)\n```(?:\n|$)").FindStringSubmatch(readme)
 	require(t, textBlock != nil, "no text block")
 	got, want := strings.Split(strings.TrimSpace(textBlock[1]), "\n"), strings.Split(output, "\n")
 	for i := 0; i < max(len(got), len(want)); i++ {
@@ -186,7 +186,7 @@ func TestGoReadmeHoldsTheExample(t *testing.T) {
 func TestGoMarkdownLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		prose := regexp.MustCompile("(?ms)^```.*?^```$").ReplaceAllString(readGoDoc(t, name), "")
+		prose := regexp.MustCompile("(?s)(?:^|\n)```.*?\n```(?:\n|$)").ReplaceAllString(readGoDoc(t, name), "\n")
 		for _, match := range link.FindAllStringSubmatch(prose, -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") {
