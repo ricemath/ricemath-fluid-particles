@@ -170,15 +170,22 @@ func pureFresh[T Float](t *testing.T, precision string, index int, epsilon float
 		args := make([]T, 0, 6)
 		for _, v := range cells[2:8] {
 			if v != "-" {
-				f, _ := strconv.ParseFloat(v, 64)
+				f, parseErr := strconv.ParseFloat(v, 64)
+					require(t, parseErr == nil, line, parseErr)
 				args = append(args, T(f))
 			}
 		}
 		got, callErr := pureEvaluate[T](fs[index], cells[1], args)
-		o, _ := strconv.ParseFloat(cells[8], 64)
-		scale, _ := strconv.ParseFloat(cells[9], 64)
-		k, _ := strconv.ParseFloat(cells[10], 64)
-		x, _ := strconv.ParseFloat(cells[11], 64)
+		var nums [4]float64
+		for j := range nums {
+			var parseErr error
+			if cells[8+j] == "-" {
+				continue // an absent value reads as zero
+			}
+			nums[j], parseErr = strconv.ParseFloat(cells[8+j], 64)
+			require(t, parseErr == nil, line, parseErr)
+		}
+		o, scale, k, x := nums[0], nums[1], nums[2], nums[3]
 		bound := scale * k * epsilon
 		g := float64(got)
 		require(t, callErr == nil && math.Abs(g-o) <= bound && math.Abs(g-x) <= bound+math.Abs(o-x), line, g, callErr)
