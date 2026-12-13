@@ -171,7 +171,7 @@ func pureFresh[T Float](t *testing.T, precision string, index int, epsilon float
 		for _, v := range cells[2:8] {
 			if v != "-" {
 				f, parseErr := strconv.ParseFloat(v, 64)
-					require(t, parseErr == nil, line, parseErr)
+				require(t, parseErr == nil, line, parseErr)
 				args = append(args, T(f))
 			}
 		}
