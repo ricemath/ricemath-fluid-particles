@@ -1,10 +1,7 @@
 """Gate check of the user pages (standard library only): python3 -I tools/check_pages.py.
 
-docs/pages/functions.md must hold a `###` header and an "In plain words" paragraph for each public
-function of the crate root. Each page that has the line `<!-- user-page -->` must hold the
-Languages line, the footer and `## Release notes`, no banned text outside a last `## Technical
-notes` section, and the exact "In plain words" paragraph of each function that it documents.
-Use `--self-test` to run the tests of this check.
+Checks docs/pages/functions.md (a header and plain words for each public function) and each page
+with the line `<!-- user-page -->`. Use `--self-test` to run the tests of this check.
 """
 
 import pathlib
@@ -14,26 +11,22 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/"
 _U = BASE + "docs/pages/under-construction.md#"
-_LANGS = [
-    ("Rust", BASE + "README.md"),
-    ("Go", BASE + "go/README.md"),
-    ("Python", BASE + "python/README.md"),
-    ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
-    ("C", BASE + "docs/c-api.md"),
-    ("R (under construction)", _U + "r"),
-    ("Perl", BASE + "docs/perl.md"),
-    ("Java (under construction)", _U + "java"),
-    ("Ada (under construction)", _U + "ada"),
-    ("Kotlin (under construction)", _U + "kotlin"),
-    ("Fortran (under construction)", _U + "fortran"),
-    ("MATLAB and Octave", BASE + "docs/matlab.md"),
-    ("C# and .NET (under construction)", _U + "csharp"),
-    ("Excel", BASE + "docs/excel.md"),
-    ("PHP (under construction)", _U + "php"),
-    ("Swift (under construction)", _U + "swift"),
-    ("Visual Basic (under construction)", _U + "vb"),
-]
-LANG = "**Languages:** " + " | ".join(f"[{name}]({url})" for name, url in _LANGS)
+_LANGS = (
+    "Rust|README.md|Go|go/README.md|Python|python/README.md|"
+    "JavaScript and TypeScript|wasm/js/README.md|C|docs/c-api.md|R|#r|Perl|docs/perl.md|"
+    "Java|#java|Ada|#ada|Kotlin|#kotlin|Fortran|#fortran|MATLAB and Octave|docs/matlab.md|"
+    "C# and .NET|#csharp|Excel|docs/excel.md|PHP|#php|Swift|#swift|Visual Basic|#vb"
+).split("|")
+
+
+def _link(name: str, tail: str) -> str:
+    """Return one Markdown link of the Languages line."""
+    if tail[0] == "#":
+        return f"[{name} (under construction)]({_U}{tail[1:]})"
+    return f"[{name}]({BASE}{tail})"
+
+
+LANG = "**Languages:** " + " | ".join(map(_link, _LANGS[::2], _LANGS[1::2]))
 FOOT = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -43,18 +36,11 @@ FOOT = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
-]
+BANNED = (
+    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
+    "not yet published|names no overlap"
+).split("|")
+NAMES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
@@ -138,8 +124,14 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | No
     """Return the faults of one page; a page without the user-page line has none."""
     if MARK not in text:
         return []
-    faults = [m for ok, m in ((LANG in text, "the Languages line is missing"),
-                              (FOOT in text, "the footer is missing")) if not ok]
+    faults = [
+        m
+        for ok, m in (
+            (LANG in text, "the Languages line is missing"),
+            (FOOT in text, "the footer is missing"),
+        )
+        if not ok
+    ]
     special = pathlib.PurePath(name).name in SPECIAL
     if not special and "## Release notes" not in text:
         faults.append("## Release notes is missing")
@@ -153,7 +145,7 @@ def run(root: pathlib.Path) -> list[str]:
     fn_text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     faults = ["docs/pages/functions.md: " + x for x in check_functions(fn_text, funcs)]
     plain = sections(fn_text)
-    pages = [root / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+    pages = [root / p for p in NAMES]
     pages += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for page in pages:
         if page.is_file():
@@ -165,11 +157,24 @@ def run(root: pathlib.Path) -> list[str]:
 def self_test() -> None:
     """Run the cases: a good page passes; each fault is found."""
     funcs = ["rafter_length", "slope"]
-    fn = ("### `rafter_length`\n\n**In plain words:** Tells you the length.\n\n**Inputs:**\n\n"
-          "### `slope`\n\n**In plain words:** Gives the slope.\n")
+    fn = (
+        "### `rafter_length`\n\n**In plain words:** Tells you the length.\n\n**Inputs:**\n\n"
+        "### `slope`\n\n**In plain words:** Gives the slope.\n"
+    )
     plain = sections(fn)
-    good = "\n".join([LANG, "## Release notes", "### RafterLength", "",
-                      PLAIN + " Tells you the length.", "", "Not in this language: slope", "", FOOT])
+    good = "\n".join(
+        [
+            LANG,
+            "## Release notes",
+            "### RafterLength",
+            "",
+            PLAIN + " Tells you the length.",
+            "",
+            "Not in this language: slope",
+            "",
+            FOOT,
+        ]
+    )
 
     def bad(text: str) -> bool:
         return bool(check_page("a.md", text, funcs, plain))
