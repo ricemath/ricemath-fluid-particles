@@ -6,6 +6,7 @@ with Ada.Text_IO;
 package body Fixture_Reader
   with SPARK_Mode => On
 is
+   function Split (Text : String; Separator : Character) return Fields;
    function Split (Text : String; Separator : Character) return Fields is
       Result : Fields;
       First  : Positive := Text'First;
@@ -86,10 +87,8 @@ is
       raise Fixture_Error with "fixture: no column " & Name;
    end Column;
 
-   function Field (Data : Table; Row : Fields; Name : String) return String is
-   begin
-      return Row (Column (Data, Name));
-   end Field;
+   function Field (Data : Table; Row : Fields; Name : String) return String
+   is (Row (Column (Data, Name)));
 
    --  Decimal conversion is test arithmetic outside the SPARK proof subset.
    function Number (Text : String) return Optional_Number
@@ -97,17 +96,13 @@ is
    is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
-      if Text = "-" then
-         return (False, Finite, 0.0);
-      elsif Lower = "nan" then
-         return (True, Not_A_Number, 0.0);
-      elsif Lower = "inf" or Lower = "+inf" then
-         return (True, Positive_Infinity, 0.0);
-      elsif Lower = "-inf" then
-         return (True, Negative_Infinity, 0.0);
-      else
-         return (True, Finite, Long_Float'Value (Text));
-      end if;
+      return
+        (case Lower is
+           when "-"            => (False, Finite, 0.0),
+           when "nan"          => (True, Not_A_Number, 0.0),
+           when "inf" | "+inf" => (True, Positive_Infinity, 0.0),
+           when "-inf"         => (True, Negative_Infinity, 0.0),
+           when others         => (True, Finite, Long_Float'Value (Text)));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "fixture: bad number " & Text;

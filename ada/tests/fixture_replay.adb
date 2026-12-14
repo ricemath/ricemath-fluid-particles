@@ -30,12 +30,18 @@ is
                    when No_Value       => Want = "NoValue",
                    when No_Convergence => False));
 
+   procedure Check (State : in out Report; Good : Boolean);
    procedure Check (State : in out Report; Good : Boolean) is
    begin
-      if not Good then
-         State.Failures := State.Failures + 1;
-      end if;
+      State.Failures := State.Failures + Boolean'Pos (not Good);
    end Check;
+
+   procedure Value_Row
+     (Data  : Table;
+      Row   : Fields;
+      Y     : Long_Float;
+      State : in out Report;
+      Last  : in out Groups.Map);
 
    procedure Value_Row
      (Data  : Table;

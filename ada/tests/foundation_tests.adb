@@ -103,6 +103,7 @@ package body Foundation_Tests is
    procedure Fixtures (T : in out Test) is
       pragma Unreferenced (T);
       use Fixture_Reader;
+      procedure Check_File (Name : String; Count : Natural);
       procedure Check_File (Name : String; Count : Natural) is
          Data : constant Table := Read ("tests/fixtures/" & Name);
       begin
@@ -110,14 +111,10 @@ package body Foundation_Tests is
          Assert (Natural (Data.Rows.Length) = Count, Name);
          Assert (Column (Data, "function") = 1, "named column");
       end Check_File;
+      procedure Bad (Text : String; Line : String);
       procedure Bad (Text : String; Line : String) is
       begin
-         declare
-            Data : constant Table := Parse (Text);
-         begin
-            Assert (Data.Rows.Is_Empty, "expected bad row");
-            Assert (False, "expected reader failure");
-         end;
+         Assert (Parse (Text).Rows.Is_Empty and False, "expected bad row");
       exception
          when E : Fixture_Error =>
             Assert
@@ -164,6 +161,7 @@ package body Foundation_Tests is
         Fixture_Reader.Read ("tests/fixtures/" & File_Name);
       R       : Checks.Report;
       Corrupt : Boolean := False;
+      function Oracle (Row : Fixture_Reader.Fields) return N.Result;
       function Oracle (Row : Fixture_Reader.Fields) return N.Result is
          use Fixture_Reader;
          Want  : constant String := Field (Data, Row, "error");
