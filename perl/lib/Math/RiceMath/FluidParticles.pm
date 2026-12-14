@@ -8,7 +8,7 @@ use Exporter 'import';
 use Math::RiceMath::FluidParticles::Error ();
 use Math::RiceMath::FluidParticles::FFI   ();
 
-our $VERSION = 'v0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = ();
 
 # One line for each public function: name, then the argument names. The C name is
