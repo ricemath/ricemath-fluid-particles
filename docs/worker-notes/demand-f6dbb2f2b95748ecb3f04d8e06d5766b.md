@@ -11,3 +11,4 @@ The gate stopped at a read-only staticcheck cache; I am rerunning unchanged code
 The cache-adjusted gate has passed Rust, no_std and C checks again; the candidate inventory remains complete after grouping common reasons.
 Go lint/tests/cross-builds passed. The Git shim truncated the standalone-module tar stream; I am rerunning with /usr/bin first in PATH and the writable cache.
 - 2026-12-14T23:06:12Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-f6dbb2f2b95748ecb3f04d8e06d5766b.md, go/README.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL.
+The system-Git rerun is progressing through bindings; all code and fixture checks remain green and no gate configuration changed.
