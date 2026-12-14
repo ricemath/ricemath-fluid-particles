@@ -42,7 +42,8 @@ sub read_lines {
     return @lines;
 }
 
-my %listed = map { $_ => 1 } grep { /\S/xms && !is_generated($_) } read_lines( File::Spec->catfile( $root, 'MANIFEST' ) );
+my %listed = map { $_ => 1 }
+    grep { /\S/xms && !is_generated($_) } read_lines( File::Spec->catfile( $root, 'MANIFEST' ) );
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file is in MANIFEST' );
 is( [ grep { !$on_disk{$_} } sort keys %listed ], [], 'every MANIFEST line exists' );
