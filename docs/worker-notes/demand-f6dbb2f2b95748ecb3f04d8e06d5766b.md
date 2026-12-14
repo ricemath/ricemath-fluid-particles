@@ -9,3 +9,4 @@ The full gate passed workspace tests and is running no_std checks; the batch con
 Rust, no_std, C, WebAssembly and Python checks passed; remaining binding checks are running with no further code edits.
 The gate stopped at a read-only staticcheck cache; I am rerunning unchanged code with XDG_CACHE_HOME in /tmp.
 The cache-adjusted gate has passed Rust, no_std and C checks again; the candidate inventory remains complete after grouping common reasons.
+Go lint/tests/cross-builds passed. The Git shim truncated the standalone-module tar stream; I am rerunning with /usr/bin first in PATH and the writable cache.
