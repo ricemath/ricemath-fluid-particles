@@ -1,6 +1,8 @@
 # Batch API specification
 
-Status: implemented. Row: FPART-SIMD-1-BATCH-API-SCALAR-KERNELS.
+status: implemented
+
+Row: FPART-SIMD-1-BATCH-API-SCALAR-KERNELS.
 Module: `batch`. Types: `f32`, `f64`.
 
 These slice adapters have no new numerical formula or coefficients. Their scalar
