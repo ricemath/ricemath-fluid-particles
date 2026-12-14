@@ -1,3 +1,4 @@
 Plan: rewrite wasm/js/README.md in the new section order (functions.md words, per-function sections, examples run through the built module).
 Generate the page with a script from functions.md, the d.ts and real outputs; extend wasm/tests/readme.mjs to run every example block.
 - 2026-12-14T09:08:42Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-3acf24bfd82f4affa435f3e77ba9b3f2.md.
+- 2026-12-14T09:09:42Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-3acf24bfd82f4affa435f3e77ba9b3f2.md.
