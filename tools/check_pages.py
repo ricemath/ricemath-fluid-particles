@@ -11,12 +11,13 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/"
 _U = BASE + "docs/pages/under-construction.md#"
-_LANGS = (
+_LANGS = re.split(
+    r"\|",
     "Rust|README.md|Go|go/README.md|Python|python/README.md|"
     "JavaScript and TypeScript|wasm/js/README.md|C|docs/c-api.md|R|#r|Perl|docs/perl.md|"
     "Java|#java|Ada|#ada|Kotlin|#kotlin|Fortran|#fortran|MATLAB and Octave|docs/matlab.md|"
     "C# and .NET|#csharp|Excel|docs/excel.md|PHP|#php|Swift|#swift|Visual Basic|#vb"
-).split("|")
+)
 
 
 def _link(name: str, tail: str) -> str:
@@ -36,10 +37,11 @@ FOOT = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = (
+BANNED = re.split(
+    r"\|",
     "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
     "not yet published|names no overlap"
-).split("|")
+)
 NAMES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
