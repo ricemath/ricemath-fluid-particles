@@ -69,7 +69,7 @@ ADA_TEST_PROJECT
           --timeout=5 ;;
       AUnit)
         nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
-        timeout 50s "$ADA_BUILD_ROOT/tests/bin/run_tests" ;;
+        timeout 50s "$ADA_BUILD_ROOT/tests/bin/run_tests" "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)" ;;
     esac
   done
   after=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
@@ -105,7 +105,7 @@ const version = readFileSync("Cargo.toml", "utf8").match(/^version = "([^"]+)"/m
 const ada = readFileSync("ada/src/ricemath_fluid_particles.ads", "utf8");
 assert.ok(readFileSync("ada/alire.toml", "utf8").includes(`version = "${version}"`));
 assert.ok(ada.includes(`Version : constant String := "${version}";`));
-const actual = new Map([...ada.matchAll(/(\w+)\s*: constant Real :=\s*From_F64 \(([^)]+)\);/g)].map(([, n, v]) => [n.toUpperCase(), Number(v.replaceAll("_", ""))]));
+const actual = new Map([...ada.matchAll(/(\w+)\s*: constant Real :=\s*F64 \(([^)]+)\);/g)].map(([, n, v]) => [n.toUpperCase(), Number(v.replaceAll("_", ""))]));
 const expected = new Map();
 for (const f of readdirSync("src").filter(f => f.endsWith(".rs"))) {
   for (const [, n, v] of readFileSync(`src/${f}`, "utf8").matchAll(/^pub const (\w+): f64 = ([^;]+);/gm)) expected.set(n, Number(v.replaceAll("_", "")));

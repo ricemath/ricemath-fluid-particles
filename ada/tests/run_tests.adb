@@ -3,7 +3,6 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
-
 with Foundation_Tests;
 
 procedure Run_Tests is

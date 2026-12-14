@@ -1,3 +1,4 @@
+with Ada.Command_Line;
 with AUnit.Assertions;         use AUnit.Assertions;
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
@@ -24,7 +25,6 @@ package body Foundation_Tests is
          = "no value: a" & ASCII.LF & "bc",
          "preserve fields");
    end Errors;
-
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
@@ -68,24 +68,11 @@ package body Foundation_Tests is
          (Kta_Re_Min, Real (Long_Float'Value ("1.0"))),
          (Kta_Re_Max, Real (Long_Float'Value ("1e5"))),
          (Kozeny_Carman_Re_Max, Real (Long_Float'Value ("10.0")))];
-   begin
-      --  Given Rust constants, compare stored values in both real types.
-      for Item of Constants loop
-         Assert (Item.Actual = Item.Expected, "Rust binary64 constant");
-      end loop;
-   end Check_Constants;
-
-   generic
-      type Real is digits <>;
-      with package N is new Numerics (Real);
-   procedure Check_Records;
-   procedure Check_Records is
-      use N;
-      Good  : constant Result := (True, 0, 0, Invalid_Input, 2.0);
-      Bad   : constant Result :=
+      Good      : constant Result := (True, 0, 0, Invalid_Input, 2.0);
+      Bad       : constant Result :=
         (False, 2, 1, No_Value, (No_Value, 2, 1, "r"));
-      Shape : constant Drag_Law := (Holzer_Sommerfeld, 0.5, 0.4);
-      Tran  : constant Drag_Law := (Tran_Cong, 1.2, 0.8);
+      Shape     : constant Drag_Law := (Holzer_Sommerfeld, 0.5, 0.4);
+      Tran      : constant Drag_Law := (Tran_Cong, 1.2, 0.8);
    begin
       Assert (Good.Value = 2.0 and then not Bad.Success, "result variants");
       Assert (Display (Bad.Problem) = "no value: r", "result error");
@@ -95,19 +82,18 @@ package body Foundation_Tests is
       Assert
         (Tran.Diameter_Ratio = 1.2 and then Tran.Circularity = 0.8,
          "Tran fields");
-   end Check_Records;
-
+      --  Given Rust constants, compare stored values in both real types.
+      for Item of Constants loop
+         Assert (Item.Actual = Item.Expected, "Rust binary64 constant");
+      end loop;
+   end Check_Constants;
    procedure Constants (T : in out Test) is
       pragma Unreferenced (T);
       procedure Single_Check is new Check_Constants (Float, Single);
       procedure Double_Check is new Check_Constants (Long_Float, Double);
-      procedure Single_Records is new Check_Records (Float, Single);
-      procedure Double_Records is new Check_Records (Long_Float, Double);
    begin
-      Assert (Version = "0.1.1", "Cargo version");
+      Assert (Version = Ada.Command_Line.Argument (1), "Cargo version");
       Single_Check;
       Double_Check;
-      Single_Records;
-      Double_Records;
    end Constants;
 end Foundation_Tests;
