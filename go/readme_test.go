@@ -20,10 +20,8 @@ func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
 
 	root, err := filepath.Abs(".")
 	require(t, err == nil, err)
-	dir := t.TempDir()
 	gomod := "module readmecheck\n\ngo 1.24\n\nrequire ricemath.com/fluid-particles v0.0.0\n\nreplace " + "ricemath.com/" + "fluid-particles => " + root + "\n"
 	require(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o600) == nil, "go.mod")
-
 	// Snippets without a package line run as functions of one program.
 	var program strings.Builder
 	program.WriteString("package main\n\nimport (\n\t\"fmt\"\n\n\tfluidparticles \"ricemath.com/fluid-particles\"\n)\n\n")
@@ -42,20 +40,20 @@ func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
 		wantSnippets = append(wantSnippets, want)
 	}
 	program.WriteString("func main() {\n" + calls.String() + "}\n")
-	runExample(t, dir, "snippets", program.String(), strings.Join(wantSnippets, "\n=====\n")+"\n=====")
+	runExample(t, gomod, "snippets", program.String(), strings.Join(wantSnippets, "\n=====\n")+"\n=====")
 	for i, f := range full {
-		runExample(t, dir, "program"+itoa(i), f[0], f[1])
+		runExample(t, gomod, "program"+itoa(i), f[0], f[1])
 	}
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
 
-func runExample(t *testing.T, dir, name, code, want string) {
+func runExample(t *testing.T, gomod, name, code, want string) {
 	t.Helper()
-	sub := filepath.Join(dir, name)
-	require(t, os.MkdirAll(sub, 0o700) == nil, "mkdir")
-	require(t, os.WriteFile(filepath.Join(sub, "main.go"), []byte(code), 0o600) == nil, "main.go")
-	cmd := exec.Command("go", "run", "./"+name)
+	dir := t.TempDir()
+	require(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o600) == nil, "go.mod")
+	require(t, os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600) == nil, "main.go")
+	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOPROXY=off")
 	out, err := cmd.CombinedOutput()
