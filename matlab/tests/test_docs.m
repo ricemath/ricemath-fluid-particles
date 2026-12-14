@@ -24,7 +24,7 @@ function test_docs(document)
     [status, names] = system(['python3 -I ''' quoted ''' --list']);
     assert(status, 0);
     for name = strsplit(strtrim(names), sprintf('\n'))
-        assert(~isempty(strfind(document, ['`' name{1} '('])), ...
+        assert(~isempty(strfind(document, sprintf('### `%s`', name{1}))), ...
                ['API missing ' name{1}]);
     end
 end
