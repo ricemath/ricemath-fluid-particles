@@ -10,3 +10,5 @@ The README and function page now include complete batch call/input/result/error/
 The restarted gate passed workspace tests and reproduced the committed validation report. It is checking no_std and the remaining language bindings.
 Batch tests passed again in no_std mode with scalar bits and errors preserved. No further code changes are needed so far; the gate continues.
 The gate passed no_std, microcontroller builds, C checks, and WebAssembly fixture replay. It is running the remaining binding tests; no new failure has appeared.
+Python ctypes tests passed (254 passed, 2 skipped), and native-module tests passed (33). The gate is building and testing the wheel before continuing with other bindings.
+The wheel built offline and all 13 fresh-environment tests passed. Go build, vet, and binding checks are in progress.
