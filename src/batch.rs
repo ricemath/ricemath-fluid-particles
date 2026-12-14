@@ -1,7 +1,4 @@
-//! Slice APIs for repeated sphere drag calculations, with scalar lane results.
-//!
-//! Equal lengths are required; length errors leave output unchanged.
-//! Scalar results are independent. No allocation; chunks have at most 64 lanes.
+//! Allocation-free slice APIs: independent scalar results in chunks of at most 64 lanes.
 
 mod kernel;
 
@@ -38,7 +35,6 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the active batch kernel.
-///
 /// # Usage
 /// Identifies the active batch implementation.
 /// # Examples

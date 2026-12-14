@@ -1,7 +1,6 @@
 # Batch API specification
 status: implemented
 Row: FPART-SIMD-1-BATCH-API-SCALAR-KERNELS. Module: `batch`. Types: `f32`, `f64`.
-Scalar specifications define each lane's bits, errors, validation, range and operation order.
 | Public function | Scalar specification | Signature |
 |---|---|---|
 | `stokes_drag_coefficient_batch` | `drag_basic.yaml`, `stokes_drag_coefficient` | `pub fn stokes_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |

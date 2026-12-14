@@ -55,7 +55,7 @@ macro_rules! precision_tests {
                 let inputs: Vec<$ty> = table
                     .rows
                     .iter()
-                    .filter(|row| row[table.col("function")] == name)
+                    .filter(|row| row[table.col("function")] == *name)
                     .map(|row| common::args::<$ty>(&table, row)[0])
                     .collect();
                 // Given each row at every offset, chunk boundaries must preserve bits/errors.

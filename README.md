@@ -1804,8 +1804,6 @@ Licence: MIT OR Apache-2.0.
 
 ## Rust batch functions
 
-Pass Reynolds numbers and an equally long output slice of `Result<T, Error>`. Each lane keeps its scalar bits or error. Unequal lengths return `BatchError` and leave output unchanged.
-
 ### `stokes_drag_coefficient_batch`
 
 - **In plain words:** Calculates Stokes drag for many Reynolds numbers in one call.
