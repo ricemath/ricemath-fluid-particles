@@ -35,76 +35,79 @@ package body Foundation_Tests is
    procedure Check_Constants;
    procedure Check_Constants is
       use N;
-      Good  : constant Result := (True, 0, 0, Invalid_Input, 2.0);
-      Bad   : constant Result :=
+      type Values is array (Positive range <>) of Real;
+      Actual   : constant Values :=
+        (Stokes_Re_Max,
+         Oseen_Re_Max,
+         Schiller_Naumann_Re_Max,
+         Clift_Gauvin_Re_Max,
+         Haider_Levenspiel_Re_Max,
+         Morrison_Re_Max,
+         Almedeij_Re_Max,
+         Ceylan_Re_Min,
+         Ceylan_Re_Max,
+         Haider_Levenspiel_Shape_Re_Max,
+         Haider_Levenspiel_Shape_Sphericity_Min,
+         Ganser_Re_Max,
+         Ganser_Sphericity_Min,
+         Holzer_Sommerfeld_Re_Max,
+         Tran_Cong_Re_Max,
+         Cheng_Re_Max,
+         Khan_Richardson_Re_Max,
+         Swamee_Ojha_Re_Max,
+         Rouse_Re_Max,
+         Engelund_Hansen_Re_Max,
+         Graf_Re_Max,
+         Mikhailov_Freire_Re_Max,
+         Ferguson_Church_C1,
+         Ferguson_Church_C2_Smooth,
+         Ferguson_Church_C2_Natural,
+         Ferguson_Church_C2_Angular,
+         Kta_Voidage_Min,
+         Kta_Voidage_Max,
+         Kta_Re_Min,
+         Kta_Re_Max,
+         Kozeny_Carman_Re_Max);
+      Expected : constant Values :=
+        (Real (Long_Float'Value ("1.0")),
+         Real (Long_Float'Value ("5.0")),
+         Real (Long_Float'Value ("1000.0")),
+         Real (Long_Float'Value ("3e5")),
+         Real (Long_Float'Value ("2.6e5")),
+         Real (Long_Float'Value ("1e6")),
+         Real (Long_Float'Value ("1e6")),
+         Real (Long_Float'Value ("0.1")),
+         Real (Long_Float'Value ("1e6")),
+         Real (Long_Float'Value ("2.6e5")),
+         Real (Long_Float'Value ("0.026")),
+         Real (Long_Float'Value ("1e5")),
+         Real (Long_Float'Value ("0.1")),
+         Real (Long_Float'Value ("3e5")),
+         Real (Long_Float'Value ("1500.0")),
+         Real (Long_Float'Value ("2e5")),
+         Real (Long_Float'Value ("1e5")),
+         Real (Long_Float'Value ("1.5e5")),
+         Real (Long_Float'Value ("2e5")),
+         Real (Long_Float'Value ("2e5")),
+         Real (Long_Float'Value ("2e5")),
+         Real (Long_Float'Value ("118300.0")),
+         Real (Long_Float'Value ("18.0")),
+         Real (Long_Float'Value ("0.4")),
+         Real (Long_Float'Value ("1.0")),
+         Real (Long_Float'Value ("1.2")),
+         Real (Long_Float'Value ("0.36")),
+         Real (Long_Float'Value ("0.42")),
+         Real (Long_Float'Value ("1.0")),
+         Real (Long_Float'Value ("1e5")),
+         Real (Long_Float'Value ("10.0")));
+      Good     : constant Result := (True, 0, 0, Invalid_Input, 2.0);
+      Bad      : constant Result :=
         (False, 2, 1, No_Value, (No_Value, 2, 1, "r"));
-      Shape : constant Drag_Law := (Holzer_Sommerfeld, 0.5, 0.4);
-      Tran  : constant Drag_Law := (Tran_Cong, 1.2, 0.8);
+      Shape    : constant Drag_Law := (Holzer_Sommerfeld, 0.5, 0.4);
+      Tran     : constant Drag_Law := (Tran_Cong, 1.2, 0.8);
    begin
-      --  Given Rust constants, when converted through binary64, then both
-      --  Ada instances have the same values. These are API constants.
-      Assert (Stokes_Re_Max = Real (Long_Float'(1.0)), "STOKES_RE_MAX");
-      Assert (Oseen_Re_Max = Real (Long_Float'(5.0)), "OSEEN_RE_MAX");
-      Assert
-        (Schiller_Naumann_Re_Max = Real (Long_Float'(1000.0)),
-         "SCHILLER_NAUMANN_RE_MAX");
-      Assert
-        (Clift_Gauvin_Re_Max = Real (Long_Float'(3.0e5)),
-         "CLIFT_GAUVIN_RE_MAX");
-      Assert
-        (Haider_Levenspiel_Re_Max = Real (Long_Float'(2.6e5)),
-         "HAIDER_LEVENSPIEL_RE_MAX");
-      Assert (Morrison_Re_Max = Real (Long_Float'(1.0e6)), "MORRISON_RE_MAX");
-      Assert (Almedeij_Re_Max = Real (Long_Float'(1.0e6)), "ALMEDEIJ_RE_MAX");
-      Assert (Ceylan_Re_Min = Real (Long_Float'(0.1)), "CEYLAN_RE_MIN");
-      Assert (Ceylan_Re_Max = Real (Long_Float'(1.0e6)), "CEYLAN_RE_MAX");
-      Assert
-        (Haider_Levenspiel_Shape_Re_Max = Real (Long_Float'(2.6e5)),
-         "HAIDER_LEVENSPIEL_SHAPE_RE_MAX");
-      Assert
-        (Haider_Levenspiel_Shape_Sphericity_Min = Real (Long_Float'(0.026)),
-         "HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN");
-      Assert (Ganser_Re_Max = Real (Long_Float'(1.0e5)), "GANSER_RE_MAX");
-      Assert
-        (Ganser_Sphericity_Min = Real (Long_Float'(0.1)),
-         "GANSER_SPHERICITY_MIN");
-      Assert
-        (Holzer_Sommerfeld_Re_Max = Real (Long_Float'(3.0e5)),
-         "HOLZER_SOMMERFELD_RE_MAX");
-      Assert
-        (Tran_Cong_Re_Max = Real (Long_Float'(1500.0)), "TRAN_CONG_RE_MAX");
-      Assert (Cheng_Re_Max = Real (Long_Float'(2.0e5)), "CHENG_RE_MAX");
-      Assert
-        (Khan_Richardson_Re_Max = Real (Long_Float'(1.0e5)),
-         "KHAN_RICHARDSON_RE_MAX");
-      Assert
-        (Swamee_Ojha_Re_Max = Real (Long_Float'(1.5e5)), "SWAMEE_OJHA_RE_MAX");
-      Assert (Rouse_Re_Max = Real (Long_Float'(2.0e5)), "ROUSE_RE_MAX");
-      Assert
-        (Engelund_Hansen_Re_Max = Real (Long_Float'(2.0e5)),
-         "ENGELUND_HANSEN_RE_MAX");
-      Assert (Graf_Re_Max = Real (Long_Float'(2.0e5)), "GRAF_RE_MAX");
-      Assert
-        (Mikhailov_Freire_Re_Max = Real (Long_Float'(118_300.0)),
-         "MIKHAILOV_FREIRE_RE_MAX");
-      Assert
-        (Ferguson_Church_C1 = Real (Long_Float'(18.0)), "FERGUSON_CHURCH_C1");
-      Assert
-        (Ferguson_Church_C2_Smooth = Real (Long_Float'(0.4)),
-         "FERGUSON_CHURCH_C2_SMOOTH");
-      Assert
-        (Ferguson_Church_C2_Natural = Real (Long_Float'(1.0)),
-         "FERGUSON_CHURCH_C2_NATURAL");
-      Assert
-        (Ferguson_Church_C2_Angular = Real (Long_Float'(1.2)),
-         "FERGUSON_CHURCH_C2_ANGULAR");
-      Assert (Kta_Voidage_Min = Real (Long_Float'(0.36)), "KTA_VOIDAGE_MIN");
-      Assert (Kta_Voidage_Max = Real (Long_Float'(0.42)), "KTA_VOIDAGE_MAX");
-      Assert (Kta_Re_Min = Real (Long_Float'(1.0)), "KTA_RE_MIN");
-      Assert (Kta_Re_Max = Real (Long_Float'(1.0e5)), "KTA_RE_MAX");
-      Assert
-        (Kozeny_Carman_Re_Max = Real (Long_Float'(10.0)),
-         "KOZENY_CARMAN_RE_MAX");
+      --  Given Rust constants, compare stored values in both real types.
+      Assert (Actual = Expected, "Rust constants after binary64 conversion");
       Assert (Good.Value = 2.0 and then not Bad.Success, "result variants");
       Assert (Display (Bad.Problem) = "no value: r", "result error");
       Assert
