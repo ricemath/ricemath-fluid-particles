@@ -32,15 +32,12 @@ macro_rules! precision_tests {
     ($test:ident, $ty:ty) => {
         #[test]
         fn $test() {
-            let names = [
-                "stokes_drag_coefficient",
-                "oseen_drag_coefficient",
-                "rouse_drag_coefficient",
-            ];
+            let names = ["stokes", "oseen", "rouse"];
             let scalars: [Scalar<$ty>; 3] = [stokes, oseen, rouse];
             let batches: [Batch<$ty>; 3] = [stokes_batch, oseen_batch, rouse_batch];
             let table = common::Table::read::<$ty>();
             for ((name, scalar), batch) in names.into_iter().zip(scalars).zip(batches) {
+                let name = &format!("{name}_drag_coefficient");
                 let check = |re: &[$ty]| {
                     let mut out = vec![Ok(-7.0); re.len()];
                     batch(re, &mut out).unwrap();
