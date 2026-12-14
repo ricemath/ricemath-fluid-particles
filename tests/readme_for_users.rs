@@ -23,34 +23,98 @@ fn readme_first_line_is_the_crate_name() {
 
 #[test]
 fn readme_first_paragraph_describes_the_crate() {
-    // Given the README, when the paragraph after the title is read, then it says what the crate calculates.
-    let intro = README.split("\n\n").nth(1).unwrap();
+    // Given the README, when its start is read, then the Languages line and the plain description come before Install.
+    let languages = position("**Languages:**");
+    let install = position("## Install");
+    let intro = README.split("\n\n").nth(2).unwrap();
     assert!(
         !intro.starts_with('#'),
         "the introduction must come before any heading"
     );
     assert!(intro.contains("calculates"));
+    assert!(languages < install && README.find(intro).unwrap() < install);
 }
 
 #[test]
 fn readme_sections_are_in_order() {
-    // Given the README, when the headings are found, then Install, Example and Citations come in this order.
-    let install = position("## Install");
-    let example = position("## Example");
-    let citations = position("## Citations and licence");
-    assert!(install < example && example < citations);
-    if README.lines().any(|line| line == "## Other languages") {
-        assert!(example < position("## Other languages"));
+    // Given the README, when the headings are found, then the sections come in the required order.
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in order {
+        let at = position(heading);
+        assert!(at > last, "{heading} is out of order");
+        last = at;
     }
+    assert!(!README.lines().any(|line| line == "## Other languages"));
 }
 
 #[test]
 fn readme_install_has_cargo_add() {
     // Given the Install section, when it is read, then it has the cargo add command.
     let install = position("## Install");
-    let example = position("## Example");
+    let quick = position("## Quick start");
     let command = README.find("cargo add ricemath-fluid-particles").unwrap();
-    assert!(install < command && command < example);
+    assert!(install < command && command < quick);
+}
+
+#[test]
+fn readme_has_a_section_for_each_function() {
+    // Given the crate root, when each public function is searched, then it has a section with all its parts.
+    let lib = include_str!("../src/lib.rs");
+    let mut names = Vec::new();
+    for statement in lib.split("pub use ").skip(1) {
+        let statement = statement.split(';').next().unwrap();
+        for item in statement.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
+            if item.starts_with(|c: char| c.is_ascii_lowercase()) && item.contains('_') {
+                names.push(item);
+            }
+        }
+    }
+    names.retain(|name| !name.ends_with("_drag") && !name.starts_with("error"));
+    names.retain(|name| !["drag_basic", "drag_curve", "drag_shape", "drag_simple", "packed_bed"].contains(name));
+    assert!(names.len() >= 36, "found {} functions", names.len());
+    for name in names {
+        let heading = format!("### `{name}`\n");
+        let start = README
+            .find(&heading)
+            .unwrap_or_else(|| panic!("no section for {name}"));
+        let body = &README[start..];
+        let body = body[heading.len()..].split("\n### ").next().unwrap();
+        for part in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(body.contains(part), "{name} lacks {part}");
+        }
+    }
+}
+
+#[test]
+fn readme_has_release_notes_footer_and_no_progress_table() {
+    // Given the README, when it is searched, then it has dated release notes, the footer and no banned text.
+    assert!(README.contains("### 0.1.1 (2026-12-08)"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
+    assert!(README.contains("MIT"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    for text in ["not yet published", "factory-progress", "| Status |"] {
+        assert!(!README.contains(text), "README must not contain {text:?}");
+    }
 }
 
 #[test]
@@ -68,36 +132,5 @@ fn readme_has_no_text_about_the_repository_work() {
         "ready for the",
     ] {
         assert!(!README.contains(text), "README must not contain {text:?}");
-    }
-}
-
-#[test]
-fn readme_other_languages_have_status_and_link() {
-    // Given Other languages, when each language header is read, then it has a status and a link to its document.
-    let other = &README[position("## Other languages")..position("## Citations and licence")];
-    for (heading, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let start = other
-            .find(&format!("{heading}\n"))
-            .unwrap_or_else(|| panic!("missing {heading}"));
-        let body = &other[start + heading.len()..];
-        let body = body.split_once("\n### ").map_or(body, |(first, _)| first);
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{heading} needs a status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{heading} needs a link"
-        );
     }
 }
