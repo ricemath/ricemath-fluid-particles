@@ -34,7 +34,8 @@ is( [ Math::RiceMath::FluidParticles::FFI::library_names('linux') ],
 my $found = eval { Math::RiceMath::FluidParticles::FFI::find_library() };
 if ( !$found ) {
     diag 'No native library is installed: the live FFI calls are skipped.';
-    skip_all('native library not found');
+    done_testing;
+    exit 0;
 }
 my $stokes = Math::RiceMath::FluidParticles::stokes_drag_coefficient(0.1);
 is( $stokes, float(240), 'Stokes drag at Re 0.1 is 24 / Re' );
