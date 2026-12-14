@@ -37,7 +37,7 @@ package body Foundation_Tests is
       use N;
       type Values is array (Positive range <>) of Real;
       Actual   : constant Values :=
-        (Stokes_Re_Max,
+        [Stokes_Re_Max,
          Oseen_Re_Max,
          Schiller_Naumann_Re_Max,
          Clift_Gauvin_Re_Max,
@@ -67,9 +67,9 @@ package body Foundation_Tests is
          Kta_Voidage_Max,
          Kta_Re_Min,
          Kta_Re_Max,
-         Kozeny_Carman_Re_Max);
+         Kozeny_Carman_Re_Max];
       Expected : constant Values :=
-        (Real (Long_Float'Value ("1.0")),
+        [Real (Long_Float'Value ("1.0")),
          Real (Long_Float'Value ("5.0")),
          Real (Long_Float'Value ("1000.0")),
          Real (Long_Float'Value ("3e5")),
@@ -99,7 +99,7 @@ package body Foundation_Tests is
          Real (Long_Float'Value ("0.42")),
          Real (Long_Float'Value ("1.0")),
          Real (Long_Float'Value ("1e5")),
-         Real (Long_Float'Value ("10.0")));
+         Real (Long_Float'Value ("10.0"))];
       Good     : constant Result := (True, 0, 0, Invalid_Input, 2.0);
       Bad      : constant Result :=
         (False, 2, 1, No_Value, (No_Value, 2, 1, "r"));
