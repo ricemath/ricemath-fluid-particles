@@ -1804,8 +1804,7 @@ Licence: MIT OR Apache-2.0.
 
 ## Rust batch functions
 
-Pass Reynolds numbers and an equally long output slice of `Result<T, Error>`.
-Each lane keeps its scalar bits or error. Invalid lanes do not stop other lanes.
+Pass Reynolds numbers and an equally long output slice of `Result<T, Error>`. Each lane keeps its scalar bits or error. Invalid lanes do not stop other lanes.
 Unequal lengths return `BatchError::LengthMismatch` and leave output unchanged.
 All three functions call the scalar law in chunks of at most 64 lanes and return `Ok(())`.
 

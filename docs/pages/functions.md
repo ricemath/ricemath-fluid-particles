@@ -673,8 +673,7 @@ These two functions let you pick the drag law with one value of the type `DragLa
 
 ## Rust batch functions
 
-Pass Reynolds numbers and an equally long output slice of `Result<T, Error>`.
-Each lane keeps its scalar bits or error. Invalid lanes do not stop other lanes.
+Pass Reynolds numbers and an equally long output slice of `Result<T, Error>`. Each lane keeps its scalar bits or error. Invalid lanes do not stop other lanes.
 Unequal lengths return `BatchError::LengthMismatch` and leave output unchanged.
 All three functions call the scalar law in chunks of at most 64 lanes and return `Ok(())`.
 

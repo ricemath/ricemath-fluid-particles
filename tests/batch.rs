@@ -64,12 +64,8 @@ macro_rules! precision_tests {
                 // Given each row at every offset, chunk boundaries must preserve bits/errors.
                 for count in [0, 1, 63, 64, 65, 200] {
                     for offset in 0..inputs.len() {
-                        let re: Vec<_> = inputs
-                            .iter()
-                            .cycle()
-                            .skip(offset)
-                            .take(count)
-                            .copied()
+                        let re: Vec<_> = (0..count)
+                            .map(|lane| inputs[(offset + lane) % inputs.len()])
                             .collect();
                         check(&re);
                     }
@@ -88,14 +84,8 @@ macro_rules! precision_tests {
     };
 }
 
-precision_tests!(
-    given_f64_lanes_when_batched_then_scalar_bits_and_errors,
-    f64
-);
-precision_tests!(
-    given_f32_lanes_when_batched_then_scalar_bits_and_errors,
-    f32
-);
+precision_tests!(f64_lanes_match_scalar_bits_and_errors, f64);
+precision_tests!(f32_lanes_match_scalar_bits_and_errors, f32);
 
 #[test]
 fn given_scalar_implementation_when_queried_then_scalar_is_reported() {
