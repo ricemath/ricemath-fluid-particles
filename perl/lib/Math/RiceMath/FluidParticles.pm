@@ -232,41 +232,21 @@ Call form: C<particle_reynolds_number(velocity, diameter, rho_fluid, mu)>. The s
 
 Inputs:
 
-=over 4
+Input C<velocity>: speed of the particle against the fluid (number, unit: m/s). Limits: It must be finite.
 
-=item *
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-C<velocity>: speed of the particle against the fluid (number, unit: m/s). Limits: It must be finite.
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
-
-C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=back
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 Returns: a Perl number. The Reynolds number C<Re> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -282,49 +262,25 @@ Call form: C<packed_bed_reynolds_number(velocity, diameter, rho_fluid, mu, voida
 
 Inputs:
 
-=over 4
+Input C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be finite.
 
-=item *
+Input C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be finite.
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=item *
-
-C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
-
-=back
+Input C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
 Returns: a Perl number. The bed Reynolds number C<Re'> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item *
+Error C<InvalidInput>: C<voidage> is 0 or less, or 1 or more. Correct the input value.
 
-C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
-
-=item *
-
-C<InvalidInput>: C<voidage> is 0 or less, or 1 or more. Correct the input value.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -340,45 +296,23 @@ Call form: C<archimedes_number(diameter, rho_particle, rho_fluid, mu, g)>. The s
 
 Inputs:
 
-=over 4
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=item *
-
-C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
-
-=back
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 Returns: a Perl number. The Archimedes number C<Ar> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -394,45 +328,23 @@ Call form: C<dimensionless_diameter(diameter, rho_particle, rho_fluid, mu, g)>. 
 
 Inputs:
 
-=over 4
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=item *
-
-C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
-
-=back
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 Returns: a Perl number. The dimensionless diameter C<d*> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -448,45 +360,23 @@ Call form: C<dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)>. 
 
 Inputs:
 
-=over 4
+Input C<velocity>: particle speed (number, unit: m/s). Limits: It must be finite.
 
-=item *
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<velocity>: particle speed (number, unit: m/s). Limits: It must be finite.
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=item *
-
-C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
-
-=back
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 Returns: a Perl number. The dimensionless velocity C<w*> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
-
-=item *
-
-C<NoValue>: The two densities are equal, or the result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The two densities are equal, or the result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -502,45 +392,23 @@ Call form: C<stokes_number(velocity, diameter, rho_particle, mu, length)>. The s
 
 Inputs:
 
-=over 4
+Input C<velocity>: particle speed (number, unit: m/s). Limits: It must be finite.
 
-=item *
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-C<velocity>: particle speed (number, unit: m/s). Limits: It must be finite.
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
-
-=item *
-
-C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=item *
-
-C<length>: the size of the obstacle or the pipe (number, unit: m). Limits: It must be more than 0.
-
-=back
+Input C<length>: the size of the obstacle or the pipe (number, unit: m). Limits: It must be more than 0.
 
 Returns: a Perl number. The Stokes number C<St> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -556,37 +424,19 @@ Call form: C<ferguson_church_dimensionless_velocity(d_star, c1, c2)>. The single
 
 Inputs:
 
-=over 4
+Input C<d_star>: the dimensionless diameter (number, unit: no unit). Limits: It must be 0 or more.
 
-=item *
+Input C<c1>: the constant of the viscous term (number, unit: no unit). Limits: It must be more than 0. Use 18 for a sphere.
 
-C<d_star>: the dimensionless diameter (number, unit: no unit). Limits: It must be 0 or more.
-
-=item *
-
-C<c1>: the constant of the viscous term (number, unit: no unit). Limits: It must be more than 0. Use 18 for a sphere.
-
-=item *
-
-C<c2>: the constant of the inertial term (number, unit: no unit). Limits: It must be more than 0. Use 1 for a sphere.
-
-=back
+Input C<c2>: the constant of the inertial term (number, unit: no unit). Limits: It must be more than 0. Use 1 for a sphere.
 
 Returns: a Perl number. The dimensionless settling velocity (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite, C<d_star> is below 0, or C<c1> or C<c2> is 0 or less. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite, C<d_star> is below 0, or C<c1> or C<c2> is 0 or less. Correct the input value.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -602,33 +452,17 @@ Call form: C<stokes_drag_coefficient(re)>. The single precision call is C<stokes
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 1. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 1. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -644,33 +478,17 @@ Call form: C<oseen_drag_coefficient(re)>. The single precision call is C<oseen_d
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 5.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 5.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 5. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 5. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -686,33 +504,17 @@ Call form: C<schiller_naumann_drag_coefficient(re)>. The single precision call i
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1000.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1000.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 1000. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 1000. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -728,33 +530,17 @@ Call form: C<clift_gauvin_drag_coefficient(re)>. The single precision call is C<
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 3e5.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 3e5.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 3e5. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 3e5. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -770,33 +556,17 @@ Call form: C<haider_levenspiel_drag_coefficient(re)>. The single precision call 
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -812,33 +582,17 @@ Call form: C<morrison_drag_coefficient(re)>. The single precision call is C<morr
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e6.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e6.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 1e6. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 1e6. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -854,33 +608,17 @@ Call form: C<cheng_drag_coefficient(re)>. The single precision call is C<cheng_d
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 2e5. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 2e5. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -896,33 +634,17 @@ Call form: C<khan_richardson_drag_coefficient(re)>. The single precision call is
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 1e5. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 1e5. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -938,33 +660,17 @@ Call form: C<swamee_ojha_drag_coefficient(re)>. The single precision call is C<s
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.5e5.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.5e5.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 1.5e5. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 1.5e5. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -980,33 +686,17 @@ Call form: C<rouse_drag_coefficient(re)>. The single precision call is C<rouse_d
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 2e5. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is above 2e5. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -1022,25 +712,13 @@ Call form: C<hadamard_rybczynski_factor(viscosity_ratio)>. The single precision 
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<viscosity_ratio>: viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
-
-=back
+Input C<viscosity_ratio>: viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
 
 Returns: a Perl number. The factor C<f> (no unit), from 2/3 up to less than 1. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<viscosity_ratio> is not finite or is below 0. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<viscosity_ratio> is not finite or is below 0. Correct the input value.
 
 Example:
 
@@ -1056,33 +734,17 @@ Call form: C<hadamard_rybczynski_drag_coefficient(re, viscosity_ratio)>. The sin
 
 Inputs:
 
-=over 4
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
 
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
-
-=item *
-
-C<viscosity_ratio>: viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
-
-=back
+Input C<viscosity_ratio>: viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite, C<re> is 0 or less, or C<viscosity_ratio> is below 0. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite, C<re> is 0 or less, or C<viscosity_ratio> is below 0. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is more than 1. Use an input inside the range of the method, or use another function.
-
-=back
+Error C<OutOfRange>: C<re> is more than 1. Use an input inside the range of the method, or use another function.
 
 Example:
 
@@ -1098,41 +760,21 @@ Call form: C<haider_levenspiel_shape_drag_coefficient(re, sphericity)>. The sing
 
 Inputs:
 
-=over 4
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
 
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
-
-=item *
-
-C<sphericity>: how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.026 and at most 1.
-
-=back
+Input C<sphericity>: how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.026 and at most 1.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
+Error C<OutOfRange>: C<sphericity> is below 0.026. Use an input inside the range of the method, or use another function.
 
-=item *
-
-C<OutOfRange>: C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<OutOfRange>: C<sphericity> is below 0.026. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -1148,41 +790,21 @@ Call form: C<ganser_drag_coefficient(re, sphericity)>. The single precision call
 
 Inputs:
 
-=over 4
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
 
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
-
-=item *
-
-C<sphericity>: how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.1 and at most 1.
-
-=back
+Input C<sphericity>: how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.1 and at most 1.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is above 1e5. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
+Error C<OutOfRange>: C<sphericity> is below 0.1. Use an input inside the range of the method, or use another function.
 
-=item *
-
-C<OutOfRange>: C<re> is above 1e5. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<OutOfRange>: C<sphericity> is below 0.1. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -1198,41 +820,21 @@ Call form: C<holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_spheri
 
 Inputs:
 
-=over 4
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 300000.
 
-=item *
+Input C<sphericity>: how close the particle is to a sphere (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
 
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 300000.
-
-=item *
-
-C<sphericity>: how close the particle is to a sphere (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
-
-=item *
-
-C<crosswise_sphericity>: the same measure for the view across the flow (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
-
-=back
+Input C<crosswise_sphericity>: the same measure for the view across the flow (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite or not in its range. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is more than 300000. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: An input is not finite or not in its range. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is more than 300000. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -1248,41 +850,21 @@ Call form: C<tran_cong_drag_coefficient(re, diameter_ratio, circularity)>. The s
 
 Inputs:
 
-=over 4
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1500.
 
-=item *
+Input C<diameter_ratio>: diameter of the circle with the same area as the shadow, divided by the diameter of the sphere with the same volume (number, unit: no unit). Limits: It must be more than 0.
 
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1500.
-
-=item *
-
-C<diameter_ratio>: diameter of the circle with the same area as the shadow, divided by the diameter of the sphere with the same volume (number, unit: no unit). Limits: It must be more than 0.
-
-=item *
-
-C<circularity>: how round the shadow is (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
-
-=back
+Input C<circularity>: how round the shadow is (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite or not in its range. Correct the input value.
 
-=item *
+Error C<OutOfRange>: C<re> is more than 1500. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: An input is not finite or not in its range. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<re> is more than 1500. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -1298,37 +880,19 @@ Call form: C<terminal_reynolds_number(ar, re_max, drag)>. The single precision c
 
 Inputs:
 
-=over 4
+Input C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
-=item *
+Input C<re_max>: the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be finite and more than 0.
 
-C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
-
-=item *
-
-C<re_max>: the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be finite and more than 0.
-
-=item *
-
-C<drag>: your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
-
-=back
+Input C<drag>: your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
 
 Returns: a Perl number. The Reynolds number at the steady speed (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: C<ar> or C<re_max> is not valid. Correct the input value.
 
-=item *
-
-C<InvalidInput>: C<ar> or C<re_max> is not valid. Correct the input value.
-
-=item *
-
-C<OutOfRange>: The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
-
-=back
+Error C<OutOfRange>: The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
 
 Example:
 
@@ -1344,53 +908,27 @@ Call form: C<terminal_velocity(diameter, rho_particle, rho_fluid, mu, g, re_max,
 
 Inputs:
 
-=over 4
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
-=item *
+Input C<re_max>: the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be more than 0.
 
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=item *
-
-C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
-
-=item *
-
-C<re_max>: the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be more than 0.
-
-=item *
-
-C<drag>: your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
-
-=back
+Input C<drag>: your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
 
 Returns: a Perl number. The steady speed, in m/s. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
-
-=item *
-
-C<OutOfRange>: The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
-
-=back
+Error C<OutOfRange>: The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
 
 Example:
 
@@ -1406,41 +944,21 @@ Call form: C<stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)>
 
 Inputs:
 
-=over 4
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=item *
-
-C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
-
-=back
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 Returns: a Perl number. The steady speed, in m/s. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
 
 Example:
 
@@ -1456,53 +974,27 @@ Call form: C<hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_f
 
 Inputs:
 
-=over 4
+Input C<diameter>: drop diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<rho_particle>: drop density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<diameter>: drop diameter (number, unit: m). Limits: It must be more than 0.
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-C<rho_particle>: drop density (number, unit: kg/m^3). Limits: It must be more than 0.
+Input C<mu_particle>: drop viscosity (number, unit: Pa s). Limits: It must be 0 or more.
 
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=item *
-
-C<mu_particle>: drop viscosity (number, unit: Pa s). Limits: It must be 0 or more.
-
-=item *
-
-C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
-
-=back
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 Returns: a Perl number. The steady speed, in m/s. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite or not in its range. Correct the input value.
 
-=item *
+Error C<OutOfRange>: The Reynolds number of the answer is more than 1. Use an input inside the range of the method, or use another function.
 
-C<InvalidInput>: An input is not finite or not in its range. Correct the input value.
-
-=item *
-
-C<OutOfRange>: The Reynolds number of the answer is more than 1. Use an input inside the range of the method, or use another function.
-
-=item *
-
-C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -1518,33 +1010,17 @@ Call form: C<stokes_relaxation_time(diameter, rho_particle, mu)>. The single pre
 
 Inputs:
 
-=over 4
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
-
-=item *
-
-C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=back
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 Returns: a Perl number. The relaxation time C<tau>, in s. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
 
 Example:
 
@@ -1560,37 +1036,19 @@ Call form: C<stokes_transient_velocity(time, tau, v0, v_terminal)>. The single p
 
 Inputs:
 
-=over 4
+Input C<time>: time since the start (number, unit: s). Limits: It must be 0 or more.
 
-=item *
+Input C<tau>: the relaxation time (number, unit: s). Limits: It must be more than 0.
 
-C<time>: time since the start (number, unit: s). Limits: It must be 0 or more.
+Input C<v0>: the speed at the start (number, unit: m/s). Limits: It must be finite.
 
-=item *
-
-C<tau>: the relaxation time (number, unit: s). Limits: It must be more than 0.
-
-=item *
-
-C<v0>: the speed at the start (number, unit: m/s). Limits: It must be finite.
-
-=item *
-
-C<v_terminal>: the steady speed (number, unit: m/s). Limits: It must be finite.
-
-=back
+Input C<v_terminal>: the steady speed (number, unit: m/s). Limits: It must be finite.
 
 Returns: a Perl number. The speed at C<time>, in m/s. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
 
 Example:
 
@@ -1606,37 +1064,19 @@ Call form: C<stokes_transient_distance(time, tau, v0, v_terminal)>. The single p
 
 Inputs:
 
-=over 4
+Input C<time>: time since the start (number, unit: s). Limits: It must be 0 or more.
 
-=item *
+Input C<tau>: the relaxation time (number, unit: s). Limits: It must be more than 0.
 
-C<time>: time since the start (number, unit: s). Limits: It must be 0 or more.
+Input C<v0>: the speed at the start (number, unit: m/s). Limits: It must be finite.
 
-=item *
-
-C<tau>: the relaxation time (number, unit: s). Limits: It must be more than 0.
-
-=item *
-
-C<v0>: the speed at the start (number, unit: m/s). Limits: It must be finite.
-
-=item *
-
-C<v_terminal>: the steady speed (number, unit: m/s). Limits: It must be finite.
-
-=back
+Input C<v_terminal>: the steady speed (number, unit: m/s). Limits: It must be finite.
 
 Returns: a Perl number. The distance moved, in m. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
 
 Example:
 
@@ -1652,29 +1092,15 @@ Call form: C<richardson_zaki_exponent(re, wall_ratio)>. The single precision cal
 
 Inputs:
 
-=over 4
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
-
-=item *
-
-C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
-
-=back
+Input C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 Returns: a Perl number. The exponent C<n> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<re> or C<wall_ratio> is not finite or is out of its limits. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<re> or C<wall_ratio> is not finite or is out of its limits. Correct the input value.
 
 Example:
 
@@ -1690,25 +1116,13 @@ Call form: C<garside_al_dibouni_exponent(re)>. The single precision call is C<ga
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 Returns: a Perl number. The exponent C<n> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<re> is not finite or is negative. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<re> is not finite or is negative. Correct the input value.
 
 Example:
 
@@ -1724,25 +1138,13 @@ Call form: C<rowe_exponent(re)>. The single precision call is C<rowe_exponent_f3
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 Returns: a Perl number. The exponent C<n> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<re> is not finite or is negative. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<re> is not finite or is negative. Correct the input value.
 
 Example:
 
@@ -1758,33 +1160,17 @@ Call form: C<hindered_settling_velocity(v_terminal, voidage, n)>. The single pre
 
 Inputs:
 
-=over 4
+Input C<v_terminal>: the speed of one particle alone (number, unit: m/s). Limits: It must be finite.
 
-=item *
+Input C<voidage>: the part of the volume that is fluid (number, unit: no unit). Limits: It must be more than 0 and at most 1.
 
-C<v_terminal>: the speed of one particle alone (number, unit: m/s). Limits: It must be finite.
-
-=item *
-
-C<voidage>: the part of the volume that is fluid (number, unit: no unit). Limits: It must be more than 0 and at most 1.
-
-=item *
-
-C<n>: the exponent from one of the exponent functions (number, unit: no unit). Limits: It must be 0 or more.
-
-=back
+Input C<n>: the exponent from one of the exponent functions (number, unit: no unit). Limits: It must be 0 or more.
 
 Returns: a Perl number. The hindered speed, in m/s. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 Example:
 
@@ -1800,37 +1186,19 @@ Call form: C<expanded_bed_voidage(velocity, v_terminal, n)>. The single precisio
 
 Inputs:
 
-=over 4
+Input C<velocity>: the upward fluid speed (number, unit: m/s). Limits: It must be finite and 0 or more.
 
-=item *
+Input C<v_terminal>: the speed of one particle alone (number, unit: m/s). Limits: It must be more than 0.
 
-C<velocity>: the upward fluid speed (number, unit: m/s). Limits: It must be finite and 0 or more.
-
-=item *
-
-C<v_terminal>: the speed of one particle alone (number, unit: m/s). Limits: It must be more than 0.
-
-=item *
-
-C<n>: the exponent (number, unit: no unit). Limits: It must be more than 0.
-
-=back
+Input C<n>: the exponent (number, unit: no unit). Limits: It must be more than 0.
 
 Returns: a Perl number. The voidage (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
-
-=item *
-
-C<NoValue>: C<velocity> is above C<v_terminal>. Use smaller, or less extreme, input values.
-
-=back
+Error C<NoValue>: C<velocity> is above C<v_terminal>. Use smaller, or less extreme, input values.
 
 Example:
 
@@ -1846,25 +1214,13 @@ Call form: C<francis_wall_factor(wall_ratio)>. The single precision call is C<fr
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
-
-=back
+Input C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 Returns: a Perl number. The wall factor (no unit): the speed in the tube divided by the speed in an unbounded fluid. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
 
 Example:
 
@@ -1880,25 +1236,13 @@ Call form: C<haberman_sayre_wall_factor(wall_ratio)>. The single precision call 
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
-
-=back
+Input C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 Returns: a Perl number. The wall factor (no unit): the speed in the tube divided by the speed in an unbounded fluid. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
 
 Example:
 
@@ -1914,25 +1258,13 @@ Call form: C<munroe_wall_factor(wall_ratio)>. The single precision call is C<mun
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
-
-=back
+Input C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 Returns: a Perl number. The wall factor (no unit): the speed in the tube divided by the speed in an unbounded fluid. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
 
 Example:
 
@@ -1948,29 +1280,15 @@ Call form: C<di_felice_wall_factor(re, wall_ratio)>. The single precision call i
 
 Inputs:
 
-=over 4
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be 0 or more.
 
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be 0 or more.
-
-=item *
-
-C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
-
-=back
+Input C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 Returns: a Perl number. The wall factor (no unit): the speed in the tube divided by the speed in an unbounded fluid. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite, C<re> is below 0, or C<wall_ratio> is below 0 or 1 or more. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite, C<re> is below 0, or C<wall_ratio> is below 0 or 1 or more. Correct the input value.
 
 Example:
 
@@ -1986,41 +1304,21 @@ Call form: C<ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)
 
 Inputs:
 
-=over 4
+Input C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
+Input C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
 
-=item *
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
-
-=item *
-
-C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=back
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 Returns: a Perl number. The pressure drop for each metre of bed, in Pa/m. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 Example:
 
@@ -2036,45 +1334,23 @@ Call form: C<kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)>.
 
 Inputs:
 
-=over 4
+Input C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
+Input C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
 
-=item *
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
-
-=item *
-
-C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=back
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 Returns: a Perl number. The pressure drop for each metre of bed, in Pa/m. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
-
-=item *
-
-C<OutOfRange>: C<voidage> is below 0.36 or above 0.42. Use an input inside the range of the method, or use another function.
-
-=back
+Error C<OutOfRange>: C<voidage> is below 0.36 or above 0.42. Use an input inside the range of the method, or use another function.
 
 Example:
 
@@ -2090,41 +1366,21 @@ Call form: C<kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fl
 
 Inputs:
 
-=over 4
+Input C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
+Input C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
 
-=item *
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
-
-=item *
-
-C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=back
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 Returns: a Perl number. The pressure drop for each metre of bed, in Pa/m. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 Example:
 
@@ -2140,41 +1396,21 @@ Call form: C<ergun_superficial_velocity(diameter, voidage, gradient, rho_fluid, 
 
 Inputs:
 
-=over 4
+Input C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-=item *
+Input C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
+Input C<gradient>: the allowed pressure drop for each metre (number, unit: Pa/m). Limits: It must be 0 or more.
 
-=item *
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
-
-=item *
-
-C<gradient>: the allowed pressure drop for each metre (number, unit: Pa/m). Limits: It must be 0 or more.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=back
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 Returns: a Perl number. The speed of the fluid if the bed were empty, in m/s. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 Example:
 
@@ -2190,33 +1426,17 @@ Call form: C<ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)>. The 
 
 Inputs:
 
-=over 4
+Input C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
-=item *
+Input C<voidage>: the empty part of the bed at that point (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
-
-=item *
-
-C<voidage>: the empty part of the bed at that point (number, unit: no unit). Limits: It must be more than 0 and less than 1.
-
-=item *
-
-C<sphericity>: how close the grain is to a sphere (number, unit: no unit). Limits: It must be more than 0 and at most 1.
-
-=back
+Input C<sphericity>: how close the grain is to a sphere (number, unit: no unit). Limits: It must be more than 0 and at most 1.
 
 Returns: a Perl number. The Reynolds number at minimum fluidization (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
-
-=back
+Error C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 Example:
 
@@ -2232,25 +1452,13 @@ Call form: C<wen_yu_minimum_fluidization_reynolds(ar)>. The single precision cal
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
-
-=back
+Input C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 Returns: a Perl number. The Reynolds number at minimum fluidization (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<ar> is not finite or is negative. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<ar> is not finite or is negative. Correct the input value.
 
 Example:
 
@@ -2266,25 +1474,13 @@ Call form: C<chitester_minimum_fluidization_reynolds(ar)>. The single precision 
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
-
-=back
+Input C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 Returns: a Perl number. The Reynolds number at minimum fluidization (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<ar> is not finite or is negative. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<ar> is not finite or is negative. Correct the input value.
 
 Example:
 
@@ -2300,25 +1496,13 @@ Call form: C<grace_minimum_fluidization_reynolds(ar)>. The single precision call
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
-
-=back
+Input C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 Returns: a Perl number. The Reynolds number at minimum fluidization (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
-C<InvalidInput>: C<ar> is not finite or is negative. Correct the input value.
-
-=back
+Error C<InvalidInput>: C<ar> is not finite or is negative. Correct the input value.
 
 Example:
 
@@ -2334,33 +1518,17 @@ Call form: C<drag_coefficient(law, re)>. The single precision call is C<drag_coe
 
 Inputs:
 
-=over 4
+Input C<law>: the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: Some laws carry a sphericity or other shape values.
 
-=item *
-
-C<law>: the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: Some laws carry a sphericity or other shape values.
-
-=item *
-
-C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and in the range of the law.
-
-=back
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and in the range of the law.
 
 Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not valid for the law. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not valid for the law. Correct the input value.
-
-=item *
-
-C<OutOfRange>: An input is outside the range of the law. Use an input inside the range of the method, or use another function.
-
-=back
+Error C<OutOfRange>: An input is outside the range of the law. Use an input inside the range of the method, or use another function.
 
 Example:
 
@@ -2376,49 +1544,25 @@ Call form: C<settling_velocity(law, diameter, rho_particle, rho_fluid, mu, g)>. 
 
 Inputs:
 
-=over 4
+Input C<law>: the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: The law C<Ceylan> is not allowed here.
 
-=item *
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-C<law>: the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: The law C<Ceylan> is not allowed here.
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item *
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item *
-
-C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
-
-=item *
-
-C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
-
-=item *
-
-C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
-
-=back
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 Returns: a Perl number. The steady speed, in m/s. The C<_f32> form gives the f32 result.
 
 Errors thrown:
 
-=over 4
+Error C<InvalidInput>: An input is not valid. Correct the input value.
 
-=item *
-
-C<InvalidInput>: An input is not valid. Correct the input value.
-
-=item *
-
-C<OutOfRange>: The answer is outside the range of the law. Use an input inside the range of the method, or use another function.
-
-=back
+Error C<OutOfRange>: The answer is outside the range of the law. Use an input inside the range of the method, or use another function.
 
 Example:
 
