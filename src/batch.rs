@@ -24,15 +24,14 @@ pub enum BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::LengthMismatch {
-                input_len,
-                output_len,
-            } => write!(
-                f,
-                "batch length mismatch: input {input_len}, output {output_len}"
-            ),
-        }
+        let Self::LengthMismatch {
+            input_len,
+            output_len,
+        } = self;
+        write!(
+            f,
+            "batch length mismatch: input {input_len}, output {output_len}"
+        )
     }
 }
 
@@ -61,11 +60,9 @@ pub const fn batch_kernel() -> &'static str {
 /// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
 /// ```
-/// use ricemath_fluid_particles::stokes_drag_coefficient_batch;
 /// let mut out = [Ok(0.0); 2];
-/// stokes_drag_coefficient_batch(&[0.5_f64, 0.0], &mut out)?;
+/// ricemath_fluid_particles::stokes_drag_coefficient_batch(&[0.5_f64, 0.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(48.0), ricemath_fluid_particles::stokes_drag_coefficient(0.0)]);
-/// # Ok::<(), ricemath_fluid_particles::BatchError>(())
 /// ```
 /// # See also
 /// [`crate::stokes_drag_coefficient`], [`batch_kernel`].
@@ -86,9 +83,8 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0)];
-/// ricemath_fluid_particles::oseen_drag_coefficient_batch(&[4.0_f32], &mut out)?;
+/// ricemath_fluid_particles::oseen_drag_coefficient_batch(&[4.0_f32], &mut out).unwrap();
 /// assert_eq!(out, [Ok(10.5)]);
-/// # Ok::<(), ricemath_fluid_particles::BatchError>(())
 /// ```
 /// # See also
 /// [`crate::oseen_drag_coefficient`], [`batch_kernel`].
@@ -109,9 +105,8 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
 /// # Examples
 /// ```
 /// let mut out = [Ok(0.0)];
-/// ricemath_fluid_particles::rouse_drag_coefficient_batch(&[1.0_f64], &mut out)?;
+/// ricemath_fluid_particles::rouse_drag_coefficient_batch(&[1.0_f64], &mut out).unwrap();
 /// assert_eq!(out, [ricemath_fluid_particles::rouse_drag_coefficient(1.0)]);
-/// # Ok::<(), ricemath_fluid_particles::BatchError>(())
 /// ```
 /// # See also
 /// [`crate::rouse_drag_coefficient`], [`batch_kernel`].

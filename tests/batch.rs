@@ -2,9 +2,10 @@
 mod common;
 
 use ricemath_fluid_particles::{
-    BatchError, Error, batch_kernel, oseen_drag_coefficient, oseen_drag_coefficient_batch,
-    rouse_drag_coefficient, rouse_drag_coefficient_batch, stokes_drag_coefficient,
-    stokes_drag_coefficient_batch,
+    BatchError, Error, batch_kernel, oseen_drag_coefficient as oseen,
+    oseen_drag_coefficient_batch as oseen_batch, rouse_drag_coefficient as rouse,
+    rouse_drag_coefficient_batch as rouse_batch, stokes_drag_coefficient as stokes,
+    stokes_drag_coefficient_batch as stokes_batch,
 };
 
 type Scalar<T> = fn(T) -> Result<T, Error>;
@@ -36,16 +37,8 @@ macro_rules! precision_tests {
                 "oseen_drag_coefficient",
                 "rouse_drag_coefficient",
             ];
-            let scalars: [Scalar<$ty>; 3] = [
-                stokes_drag_coefficient,
-                oseen_drag_coefficient,
-                rouse_drag_coefficient,
-            ];
-            let batches: [Batch<$ty>; 3] = [
-                stokes_drag_coefficient_batch,
-                oseen_drag_coefficient_batch,
-                rouse_drag_coefficient_batch,
-            ];
+            let scalars: [Scalar<$ty>; 3] = [stokes, oseen, rouse];
+            let batches: [Batch<$ty>; 3] = [stokes_batch, oseen_batch, rouse_batch];
             let table = common::Table::read::<$ty>();
             for ((name, scalar), batch) in names.into_iter().zip(scalars).zip(batches) {
                 let check = |re: &[$ty]| {

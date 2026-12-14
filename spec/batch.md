@@ -8,12 +8,10 @@ Scalar specifications define each lane's bits, errors, validation, range and ope
 | `oseen_drag_coefficient_batch` | `drag_basic.yaml`, `oseen_drag_coefficient` | `pub fn oseen_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
 | `rouse_drag_coefficient_batch` | `drag_simple.yaml`, `rouse_drag_coefficient` | `pub fn rouse_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
 | `batch_kernel` | No numerical formula | `pub const fn batch_kernel() -> &'static str` |
-Equal lengths return `Ok(())` and write every lane, including scalar errors.
-Empty slices succeed. Invalid lanes do not stop other lanes. Arithmetic order is unchanged.
+Equal lengths (including empty) return `Ok(())` and write independent scalar results in unchanged arithmetic order.
 Unequal lengths return `BatchError::LengthMismatch { input_len: re.len(), output_len: out.len() }`
 and write nothing. `BatchError` implements `Display` and `core::error::Error`.
-`batch_kernel()` returns `"scalar"`. Borrowed chunks have at most 64 lanes.
-No SIMD feature, allocation, dependency or unsafe code is added. `no_std` works.
+`batch_kernel()` returns `"scalar"`; chunks have at most 64 lanes. No allocation, SIMD, dependency or unsafe code; `no_std` works.
 Validation in `tests/batch.rs` for both `given_f64_lanes_when_batched_then_scalar_bits_and_errors`
 and `given_f32_lanes_when_batched_then_scalar_bits_and_errors`:
 - O: `tests/common::replay` checks all selected rows in `values.tsv` and `values_f32.tsv` against mpmath within existing bounds.
