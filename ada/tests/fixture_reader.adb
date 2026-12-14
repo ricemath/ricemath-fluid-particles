@@ -6,13 +6,13 @@ with Ada.Text_IO;
 package body Fixture_Reader
   with SPARK_Mode => On
 is
-   function Split (Text : String) return Fields;
-   function Split (Text : String) return Fields is
+   function Split (Text : String; Separator : Character) return Fields;
+   function Split (Text : String; Separator : Character) return Fields is
       Result : Fields;
       First  : Positive := Text'First;
    begin
       for I in Text'Range loop
-         if Text (I) = ASCII.HT then
+         if Text (I) = Separator then
             Result.Append (Text (First .. I - 1));
             First := I + 1;
          end if;
@@ -21,51 +21,36 @@ is
       return Result;
    end Split;
 
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
-      use type Ada.Containers.Count_Type;
-   begin
-      if Text'Length > 0 and then Text (Text'First) = '#' then
-         return;
-      end if;
-      declare
-         Row : constant Fields := Split (Text);
-      begin
-         if Data.Columns.Is_Empty then
-            Data.Columns := Row;
-         elsif Row.Length /= Data.Columns.Length then
-            raise Fixture_Error
-              with "fixture line" & Line'Image & ": wrong field count";
-         else
-            Data.Rows.Append (Row);
-         end if;
-      end;
-   end Add_Line;
-
    function Parse (Text : String) return Table is
+      use type Ada.Containers.Count_Type;
       Data  : Table;
-      First : Positive := Text'First;
-      Line  : Positive := 1;
-      procedure Consume (Last : Integer);
-      procedure Consume (Last : Integer) is
-         Stop : Integer := Last;
-      begin
-         if Stop >= First and then Text (Stop) = ASCII.CR then
-            Stop := Stop - 1;
-         end if;
-         Add_Line (Data, Text (First .. Stop), Line);
-      end Consume;
+      Line  : Natural := 0;
+      Lines : constant Fields := Split (Text, ASCII.LF);
    begin
-      for I in Text'Range loop
-         if Text (I) = ASCII.LF then
-            Consume (I - 1);
-            First := I + 1;
-            Line := Line + 1;
-         end if;
+      for Item of Lines loop
+         Line := Line + 1;
+         --  A final newline does not add a row.
+         exit when Line = Natural (Lines.Length) and Item = "";
+         declare
+            Stop : constant Integer :=
+              (if Item'Length > 0 and then Item (Item'Last) = ASCII.CR
+               then Item'Last - 1
+               else Item'Last);
+            Row  : constant Fields :=
+              Split (Item (Item'First .. Stop), ASCII.HT);
+         begin
+            if Item'Length > 0 and then Item (Item'First) = '#' then
+               null;
+            elsif Data.Columns.Is_Empty then
+               Data.Columns := Row;
+            elsif Row.Length /= Data.Columns.Length then
+               raise Fixture_Error
+                 with "fixture line" & Line'Image & ": wrong field count";
+            else
+               Data.Rows.Append (Row);
+            end if;
+         end;
       end loop;
-      if First <= Text'Last then
-         Consume (Text'Last);
-      end if;
       if Data.Columns.Is_Empty then
          raise Fixture_Error with "fixture line" & Line'Image & ": no header";
       end if;

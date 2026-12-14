@@ -17,31 +17,19 @@ is
         Ada.Strings.Hash,
         "=");
 
-   function Within (Error, Bound : Long_Float) return Boolean is
-   begin
-      return Error <= Bound;
-   end Within;
+   function Within (Error, Bound : Long_Float) return Boolean
+   is (Error <= Bound);
 
    function Is_Error (Want : String; Got : N.Result) return Boolean;
-   function Is_Error (Want : String; Got : N.Result) return Boolean is
-   begin
-      if Got.Success then
-         return False;
-      end if;
-      case Got.Kind is
-         when Invalid_Input  =>
-            return Want = "InvalidInput:" & Got.Problem.Name;
-
-         when Out_Of_Range   =>
-            return Want = "OutOfRange:" & Got.Problem.Name;
-
-         when No_Value       =>
-            return Want = "NoValue";
-
-         when No_Convergence =>
-            return False;
-      end case;
-   end Is_Error;
+   function Is_Error (Want : String; Got : N.Result) return Boolean
+   is (not Got.Success
+       and then (case Got.Kind is
+                   when Invalid_Input  =>
+                     Want = "InvalidInput:" & Got.Problem.Name,
+                   when Out_Of_Range   =>
+                     Want = "OutOfRange:" & Got.Problem.Name,
+                   when No_Value       => Want = "NoValue",
+                   when No_Convergence => False));
 
    procedure Check (State : in out Report; Good : Boolean);
    procedure Check (State : in out Report; Good : Boolean) is
