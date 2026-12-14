@@ -8,11 +8,19 @@ This page is for Perl. The module `Math::RiceMath::FluidParticles` has 49 functi
 
 ## Install
 
-The module is not on CPAN. You build it from a checkout of the repository. These steps work today.
+Install the prebuilt C library from the [project releases](https://github.com/ricemath/ricemath-fluid-particles/releases), or install it on your system. Set `RICEMATH_FLUID_PARTICLES_LIB` to its full path when it is not in the default location.
+
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::FluidParticles):
+
+```sh
+cpanm Math::RiceMath::FluidParticles
+```
+
+Build the C library from source only if you do not use a prebuilt or system library. The next steps use Rust and Cargo.
 
 - **Supported versions:** Perl 5.20 or later. The module is version 0.1.1.
 - **Platforms:** Linux and macOS. On Windows, you must supply a compatible DLL yourself (see below).
-- **Needs:** Rust and Cargo (to build the C library), the Perl module `FFI::Platypus` 2.00 or later, and `Test2::V0` (for the tests only).
+- **Needs:** the Perl module `FFI::Platypus` 2.00 or later. Tests also need `Test2::V0`. Building the C library from source needs Rust and Cargo.
 
 From the repository root, build the C library and run the example:
 
