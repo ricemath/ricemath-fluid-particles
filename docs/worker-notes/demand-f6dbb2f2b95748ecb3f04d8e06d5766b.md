@@ -31,3 +31,4 @@ Python and Go checks passed with both environment fixes in place. The gate is ru
 Perl and standalone distribution checks passed again. Octave initial and package tests passed; fixture replay remains in progress.
 Octave completed with 4662 fixture rows and zero differences. Excel checks now use the original TypeScript-capable Node.
 All 22 Excel tests and the add-in build passed. The XLL cross-build passed; its lint and Wine harness checks are in progress.
+The XLL build and lint passed, but Wine could not create its server socket under read-only /run/user/1000. I will use a private writable XDG_RUNTIME_DIR under the task temporary directory and rerun the unchanged gate.
