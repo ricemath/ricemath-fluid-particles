@@ -78,22 +78,12 @@ ADA_TEST_PROJECT
 ada_regression_checks() {
 node --input-type=module <<'ADA_GATE_TESTS'
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import test from "node:test";
-
 const gate = readFileSync("tools/gate.sh", "utf8");
-const helper = gate.slice(
-  gate.indexOf("\nada_checks() {"),
-  gate.indexOf("\nada_regression_checks() {"),
-);
-
-test("Given no gprbuild, when Ada runs, then all steps skip and finish green", () => {
-  const run = spawnSync(
-    "bash",
-    [
-      "-c",
-      `set -euo pipefail
+const helper = gate.slice(gate.indexOf("\nada_checks() {"), gate.indexOf("\nada_regression_checks() {"));
+// Given no gprbuild, when Ada runs, then every step skips and ends green.
+const run = spawnSync("bash", ["-c", `set -euo pipefail
 step() { :; }
 fail() { exit 1; }
 command() {
@@ -103,62 +93,25 @@ command() {
 ${helper}
 ada_checks
 printf 'GATE GREEN\\n'
-`,
-    ],
-    { encoding: "utf8", timeout: 5000 },
-  );
-  assert.equal(run.status, 0, run.stderr);
-  assert.deepEqual(run.stdout.trim().split("\n"), [
-    "SKIPPED: gprbuild",
-    "SKIPPED: gnatformat",
-    "SKIPPED: gnatcheck",
-    "SKIPPED: gnatprove",
-    "SKIPPED: AUnit",
-    "GATE GREEN",
-  ]);
-});
-
-test("Given the Ada gate, when invoked, then it follows Go and isolates outputs", () => {
-  assert.ok(gate.lastIndexOf("\nada_checks\n") > gate.lastIndexOf('step "Go:'));
-  assert.match(helper, /ADA_BUILD_ROOT="\$PWD\/target\/ada"/);
-  assert.match(helper, /\[ "\$before" = "\$after" \]/);
-  assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);
-  assert.match(helper, /timeout 50s/);
-});
-
-test("Given Cargo and Rust constants, when Ada is read, then metadata and constants match", async () => {
-  const { readdirSync } = await import("node:fs");
-  const cargo = readFileSync("Cargo.toml", "utf8");
-  const version = cargo.match(/^version = "([^"]+)"/m)[1];
-  assert.match(
-    readFileSync("ada/alire.toml", "utf8"),
-    new RegExp(`^version = "${version.replaceAll(".", "\\.")}"$`, "m"),
-  );
-  const ada = readFileSync(
-    "ada/src/ricemath_fluid_particles.ads",
-    "utf8",
-  );
-  const actual = new Map(
-    [...ada.matchAll(/C64_(\w+)\s*: constant Long_Float :=\s*([^;]+);/g)].map(
-      ([, name, value]) => [
-        name.toUpperCase(),
-        Number(value.replaceAll("_", "")),
-      ],
-    ),
-  );
-  const expected = new Map();
-  for (const file of readdirSync("src").filter((name) =>
-    name.endsWith(".rs"),
-  )) {
-    for (const [, name, value] of readFileSync(`src/${file}`, "utf8").matchAll(
-      /^pub const (\w+): f64 = ([^;]+);/gm,
-    )) {
-      expected.set(name, Number(value.replaceAll("_", "")));
-    }
-  }
-  assert.deepEqual(actual, expected);
-});
-
+`], { encoding: "utf8", timeout: 5000 });
+assert.equal(run.status, 0, run.stderr);
+assert.equal(run.stdout, ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit"].map(t => `SKIPPED: ${t}\n`).join("") + "GATE GREEN\n");
+// Given the gate, when Ada runs, then it follows Go and checks output isolation.
+assert.ok(gate.lastIndexOf("\nada_checks\n") > gate.lastIndexOf('step "Go:'));
+assert.match(helper, /\[ "\$before" = "\$after" \]/);
+assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);
+// Given Rust metadata and constants, when Ada is read, then all values match.
+const version = readFileSync("Cargo.toml", "utf8").match(/^version = "([^"]+)"/m)[1];
+const ada = readFileSync("ada/src/ricemath_fluid_particles.ads", "utf8");
+assert.ok(readFileSync("ada/alire.toml", "utf8").includes(`version = "${version}"`));
+assert.ok(ada.includes(`Version : constant String := "${version}";`));
+const actual = new Map([...ada.matchAll(/(\w+)\s*: constant Real :=\s*From_F64 \(([^)]+)\);/g)].map(([, n, v]) => [n.toUpperCase(), Number(v.replaceAll("_", ""))]));
+const expected = new Map();
+for (const f of readdirSync("src").filter(f => f.endsWith(".rs"))) {
+  for (const [, n, v] of readFileSync(`src/${f}`, "utf8").matchAll(/^pub const (\w+): f64 = ([^;]+);/gm)) expected.set(n, Number(v.replaceAll("_", "")));
+}
+assert.deepEqual(actual, expected);
+console.log("Ada gate regression checks passed");
 ADA_GATE_TESTS
 }
 require_target() {

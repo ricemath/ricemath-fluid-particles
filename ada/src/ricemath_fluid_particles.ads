@@ -49,118 +49,64 @@ is
          end case;
       end record;
 
-      C64_Stokes_Re_Max                          : constant Long_Float := 1.0;
-      Stokes_Re_Max                              : constant Real :=
-        Real (C64_Stokes_Re_Max);
-      C64_Oseen_Re_Max                           : constant Long_Float := 5.0;
-      Oseen_Re_Max                               : constant Real :=
-        Real (C64_Oseen_Re_Max);
-      C64_Schiller_Naumann_Re_Max                : constant Long_Float :=
-        1000.0;
-      Schiller_Naumann_Re_Max                    : constant Real :=
-        Real (C64_Schiller_Naumann_Re_Max);
-      C64_Clift_Gauvin_Re_Max                    : constant Long_Float :=
-        3.0e5;
-      Clift_Gauvin_Re_Max                        : constant Real :=
-        Real (C64_Clift_Gauvin_Re_Max);
-      C64_Haider_Levenspiel_Re_Max               : constant Long_Float :=
-        2.6e5;
-      Haider_Levenspiel_Re_Max                   : constant Real :=
-        Real (C64_Haider_Levenspiel_Re_Max);
-      C64_Morrison_Re_Max                        : constant Long_Float :=
-        1.0e6;
-      Morrison_Re_Max                            : constant Real :=
-        Real (C64_Morrison_Re_Max);
-      C64_Almedeij_Re_Max                        : constant Long_Float :=
-        1.0e6;
-      Almedeij_Re_Max                            : constant Real :=
-        Real (C64_Almedeij_Re_Max);
-      C64_Ceylan_Re_Min                          : constant Long_Float := 0.1;
-      Ceylan_Re_Min                              : constant Real :=
-        Real (C64_Ceylan_Re_Min);
-      C64_Ceylan_Re_Max                          : constant Long_Float :=
-        1.0e6;
-      Ceylan_Re_Max                              : constant Real :=
-        Real (C64_Ceylan_Re_Max);
-      C64_Haider_Levenspiel_Shape_Re_Max         : constant Long_Float :=
-        2.6e5;
-      Haider_Levenspiel_Shape_Re_Max             : constant Real :=
-        Real (C64_Haider_Levenspiel_Shape_Re_Max);
-      C64_Haider_Levenspiel_Shape_Sphericity_Min : constant Long_Float :=
-        0.026;
-      Haider_Levenspiel_Shape_Sphericity_Min     : constant Real :=
-        Real (C64_Haider_Levenspiel_Shape_Sphericity_Min);
-      C64_Ganser_Re_Max                          : constant Long_Float :=
-        1.0e5;
-      Ganser_Re_Max                              : constant Real :=
-        Real (C64_Ganser_Re_Max);
-      C64_Ganser_Sphericity_Min                  : constant Long_Float := 0.1;
-      Ganser_Sphericity_Min                      : constant Real :=
-        Real (C64_Ganser_Sphericity_Min);
-      C64_Holzer_Sommerfeld_Re_Max               : constant Long_Float :=
-        3.0e5;
-      Holzer_Sommerfeld_Re_Max                   : constant Real :=
-        Real (C64_Holzer_Sommerfeld_Re_Max);
-      C64_Tran_Cong_Re_Max                       : constant Long_Float :=
-        1500.0;
-      Tran_Cong_Re_Max                           : constant Real :=
-        Real (C64_Tran_Cong_Re_Max);
-      C64_Cheng_Re_Max                           : constant Long_Float :=
-        2.0e5;
-      Cheng_Re_Max                               : constant Real :=
-        Real (C64_Cheng_Re_Max);
-      C64_Khan_Richardson_Re_Max                 : constant Long_Float :=
-        1.0e5;
-      Khan_Richardson_Re_Max                     : constant Real :=
-        Real (C64_Khan_Richardson_Re_Max);
-      C64_Swamee_Ojha_Re_Max                     : constant Long_Float :=
-        1.5e5;
-      Swamee_Ojha_Re_Max                         : constant Real :=
-        Real (C64_Swamee_Ojha_Re_Max);
-      C64_Rouse_Re_Max                           : constant Long_Float :=
-        2.0e5;
-      Rouse_Re_Max                               : constant Real :=
-        Real (C64_Rouse_Re_Max);
-      C64_Engelund_Hansen_Re_Max                 : constant Long_Float :=
-        2.0e5;
-      Engelund_Hansen_Re_Max                     : constant Real :=
-        Real (C64_Engelund_Hansen_Re_Max);
-      C64_Graf_Re_Max                            : constant Long_Float :=
-        2.0e5;
-      Graf_Re_Max                                : constant Real :=
-        Real (C64_Graf_Re_Max);
-      C64_Mikhailov_Freire_Re_Max                : constant Long_Float :=
-        118_300.0;
-      Mikhailov_Freire_Re_Max                    : constant Real :=
-        Real (C64_Mikhailov_Freire_Re_Max);
-      C64_Ferguson_Church_C1                     : constant Long_Float := 18.0;
-      Ferguson_Church_C1                         : constant Real :=
-        Real (C64_Ferguson_Church_C1);
-      C64_Ferguson_Church_C2_Smooth              : constant Long_Float := 0.4;
-      Ferguson_Church_C2_Smooth                  : constant Real :=
-        Real (C64_Ferguson_Church_C2_Smooth);
-      C64_Ferguson_Church_C2_Natural             : constant Long_Float := 1.0;
-      Ferguson_Church_C2_Natural                 : constant Real :=
-        Real (C64_Ferguson_Church_C2_Natural);
-      C64_Ferguson_Church_C2_Angular             : constant Long_Float := 1.2;
-      Ferguson_Church_C2_Angular                 : constant Real :=
-        Real (C64_Ferguson_Church_C2_Angular);
-      C64_Kta_Voidage_Min                        : constant Long_Float := 0.36;
-      Kta_Voidage_Min                            : constant Real :=
-        Real (C64_Kta_Voidage_Min);
-      C64_Kta_Voidage_Max                        : constant Long_Float := 0.42;
-      Kta_Voidage_Max                            : constant Real :=
-        Real (C64_Kta_Voidage_Max);
-      C64_Kta_Re_Min                             : constant Long_Float := 1.0;
-      Kta_Re_Min                                 : constant Real :=
-        Real (C64_Kta_Re_Min);
-      C64_Kta_Re_Max                             : constant Long_Float :=
-        1.0e5;
-      Kta_Re_Max                                 : constant Real :=
-        Real (C64_Kta_Re_Max);
-      C64_Kozeny_Carman_Re_Max                   : constant Long_Float := 10.0;
-      Kozeny_Carman_Re_Max                       : constant Real :=
-        Real (C64_Kozeny_Carman_Re_Max);
+      --  The parameter rounds each Rust f64 constant before conversion.
+      function From_F64 (C64 : Long_Float) return Real
+      is (Real (C64));
+
+      Stokes_Re_Max                          : constant Real := From_F64 (1.0);
+      Oseen_Re_Max                           : constant Real := From_F64 (5.0);
+      Schiller_Naumann_Re_Max                : constant Real :=
+        From_F64 (1000.0);
+      Clift_Gauvin_Re_Max                    : constant Real :=
+        From_F64 (3.0e5);
+      Haider_Levenspiel_Re_Max               : constant Real :=
+        From_F64 (2.6e5);
+      Morrison_Re_Max                        : constant Real :=
+        From_F64 (1.0e6);
+      Almedeij_Re_Max                        : constant Real :=
+        From_F64 (1.0e6);
+      Ceylan_Re_Min                          : constant Real := From_F64 (0.1);
+      Ceylan_Re_Max                          : constant Real :=
+        From_F64 (1.0e6);
+      Haider_Levenspiel_Shape_Re_Max         : constant Real :=
+        From_F64 (2.6e5);
+      Haider_Levenspiel_Shape_Sphericity_Min : constant Real :=
+        From_F64 (0.026);
+      Ganser_Re_Max                          : constant Real :=
+        From_F64 (1.0e5);
+      Ganser_Sphericity_Min                  : constant Real := From_F64 (0.1);
+      Holzer_Sommerfeld_Re_Max               : constant Real :=
+        From_F64 (3.0e5);
+      Tran_Cong_Re_Max                       : constant Real :=
+        From_F64 (1500.0);
+      Cheng_Re_Max                           : constant Real :=
+        From_F64 (2.0e5);
+      Khan_Richardson_Re_Max                 : constant Real :=
+        From_F64 (1.0e5);
+      Swamee_Ojha_Re_Max                     : constant Real :=
+        From_F64 (1.5e5);
+      Rouse_Re_Max                           : constant Real :=
+        From_F64 (2.0e5);
+      Engelund_Hansen_Re_Max                 : constant Real :=
+        From_F64 (2.0e5);
+      Graf_Re_Max                            : constant Real :=
+        From_F64 (2.0e5);
+      Mikhailov_Freire_Re_Max                : constant Real :=
+        From_F64 (118_300.0);
+      Ferguson_Church_C1                     : constant Real :=
+        From_F64 (18.0);
+      Ferguson_Church_C2_Smooth              : constant Real := From_F64 (0.4);
+      Ferguson_Church_C2_Natural             : constant Real := From_F64 (1.0);
+      Ferguson_Church_C2_Angular             : constant Real := From_F64 (1.2);
+      Kta_Voidage_Min                        : constant Real :=
+        From_F64 (0.36);
+      Kta_Voidage_Max                        : constant Real :=
+        From_F64 (0.42);
+      Kta_Re_Min                             : constant Real := From_F64 (1.0);
+      Kta_Re_Max                             : constant Real :=
+        From_F64 (1.0e5);
+      Kozeny_Carman_Re_Max                   : constant Real :=
+        From_F64 (10.0);
 
       type Drag_Kind is
         (Stokes,
