@@ -8,3 +8,4 @@ All 27 focused tests pass. Total additions are 396 lines, including documentatio
 The full gate passed workspace tests and is running no_std checks; the batch contract still passes in both precisions.
 Rust, no_std, C, WebAssembly and Python checks passed; remaining binding checks are running with no further code edits.
 The gate stopped at a read-only staticcheck cache; I am rerunning unchanged code with XDG_CACHE_HOME in /tmp.
+The cache-adjusted gate has passed Rust, no_std and C checks again; the candidate inventory remains complete after grouping common reasons.
