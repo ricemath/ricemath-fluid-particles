@@ -1264,7 +1264,6 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 
 The batch functions and `batch_kernel` are in the Rust library only.
-
 Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, batch_kernel
 
 ## Technical notes

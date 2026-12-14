@@ -40,6 +40,7 @@ impl core::error::Error for BatchError {}
 /// The name of the active batch kernel.
 ///
 /// # Usage
+/// Identifies the active batch implementation.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_fluid_particles::batch_kernel(), "scalar");
@@ -55,7 +56,7 @@ pub const fn batch_kernel() -> &'static str {
 ///
 /// # Usage
 /// Uses [`crate::stokes_drag_coefficient`] for each dimensionless `re` (`0 < re <= 1`).
-/// Preserves scalar bits and errors; requires equal lengths.
+/// Precision: preserves scalar bits and errors; requires equal lengths.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
@@ -77,7 +78,7 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
 ///
 /// # Usage
 /// Uses [`crate::oseen_drag_coefficient`] for each dimensionless `re` (`0 < re <= 5`).
-/// Preserves scalar bits and errors; requires equal lengths.
+/// Precision: preserves scalar bits and errors; requires equal lengths.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
@@ -99,7 +100,7 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
 ///
 /// # Usage
 /// Uses [`crate::rouse_drag_coefficient`] for each dimensionless `re` (`0 < re <= 200000`).
-/// Preserves scalar bits and errors; requires equal lengths.
+/// Precision: preserves scalar bits and errors; requires equal lengths.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
