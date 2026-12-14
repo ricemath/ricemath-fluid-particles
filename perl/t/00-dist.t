@@ -66,15 +66,23 @@ if ( -f $workflow ) {
     local $/ = undef;
     my $workflow_text = <$workflow_fh>;
     close $workflow_fh or croak "$workflow: $!";
-    like( $workflow_text, qr/tags:\s*\n\s*-\s*['"]?v\*['"]?\s*,?\s*\n\s*-\s*['"]?perl-v\*['"]?/xms,
-        'the workflow triggers on v* and perl-v* tags' );
-    like( $workflow_text, qr/workflow_dispatch/xms, 'the workflow supports manual test runs' );
+    like(
+        $workflow_text,
+        qr/tags:\s*\[\s*['"]v\*['"]\s*,\s*['"]perl-v\*['"]\s*\]/xms,
+        'the workflow triggers on v* and perl-v* tags'
+    );
+    like( $workflow_text, qr/workflow_dispatch/xms,   'the workflow supports manual test runs' );
     like( $workflow_text, qr/environment:\s*cpan/xms, 'publishing uses the cpan environment' );
-    like( $workflow_text, qr/fastapi\.metacpan\.org\/v1\/release/xms,
-        'publishing checks MetaCPAN for an existing release' );
-    like( $workflow_text,
+    like(
+        $workflow_text,
+        qr/fastapi\.metacpan\.org\/v1\/release/xms,
+        'publishing checks MetaCPAN for an existing release'
+    );
+    like(
+        $workflow_text,
         qr/if:\s*github\.event_name\s*==\s*'push'.*?cpan-upload/xms,
-        'cpan-upload is gated on tag pushes' );
+        'cpan-upload is gated on tag pushes'
+    );
 }
 
 done_testing;
