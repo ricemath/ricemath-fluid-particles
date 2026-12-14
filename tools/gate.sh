@@ -107,7 +107,7 @@ printf 'GATE GREEN\\n'
 });
 
 test("Given the Ada gate, when invoked, then it follows Go and isolates outputs", () => {
-  assert.ok(gate.indexOf("\nada_checks\n") > gate.indexOf('step "Go:'));
+  assert.ok(gate.lastIndexOf("\nada_checks\n") > gate.lastIndexOf('step "Go:'));
   assert.match(helper, /ADA_BUILD_ROOT="\$PWD\/target\/ada"/);
   assert.match(helper, /\[ "\$before" = "\$after" \]/);
   assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);
