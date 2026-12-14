@@ -9,3 +9,4 @@ The README and function page now include complete batch call/input/result/error/
 - 2026-12-14T22:37:29Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: README.md, docs/pages/functions.md, docs/worker-notes/demand-f6dbb2f2b95748ecb3f04d8e06d5766b.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/FluidParticles.pm, perl/lib/Math/RiceMath/FluidParticles/Error.pm, perl/lib/Math/RiceMath/FluidParticles/FFI.pm, perl/t/00-dist.t.
 The restarted gate passed workspace tests and reproduced the committed validation report. It is checking no_std and the remaining language bindings.
 Batch tests passed again in no_std mode with scalar bits and errors preserved. No further code changes are needed so far; the gate continues.
+The gate passed no_std, microcontroller builds, C checks, and WebAssembly fixture replay. It is running the remaining binding tests; no new failure has appeared.
