@@ -115,16 +115,6 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 }
 
-func firstMarkedExample(t *testing.T) (code, output string) {
-	t.Helper()
-	source := readGoDoc(t, "example_test.go")
-	match := regexp.MustCompile("(?s)// docs:start\n(.*?)// docs:end\\s*// Output:\n(.*?)\n}").FindStringSubmatch(source)
-	require(t, match != nil, "no marked example")
-	code = strings.TrimSpace(strings.ReplaceAll(match[1], "\n\t", "\n"))
-	output = strings.TrimPrefix(strings.ReplaceAll(strings.TrimSpace(match[2]), "\n\t// ", "\n"), "// ")
-	return code, output
-}
-
 // Given go/README.md, when its headings are read, then the sections are in order.
 func TestGoReadmeSections(t *testing.T) {
 	readme := readGoDoc(t, "README.md")
