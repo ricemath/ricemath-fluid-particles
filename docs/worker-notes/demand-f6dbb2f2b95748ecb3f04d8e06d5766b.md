@@ -21,3 +21,4 @@ Cross-platform Go builds passed. The standalone module check failed because the 
 The final gate run uses system Git for read-only archive checks. Cached Rust and binding checks are passing again; I am waiting for the complete gate result.
 System Git archive output is valid. The gate has reached the later binding checks again with no repository or test failure.
 The standalone Go module check passed with system Git. Perl syntax and POD checks passed; the gate is checking Perl lint and the remaining MATLAB/Excel paths.
+Perl passed 738 repository tests and standalone package checks. MATLAB style, lint, metrics and gateway lint passed; Octave tests are running before Excel checks.
