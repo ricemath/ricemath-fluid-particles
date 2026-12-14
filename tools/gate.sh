@@ -27,6 +27,18 @@ ada_checks() {
   done
   before=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
   export ADA_BUILD_ROOT="$PWD/target/ada"
+  mkdir -p "$ADA_BUILD_ROOT"
+  cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
+with "aunit";
+with "$PWD/ada/ricemath_fluid_particles.gpr";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests");
+   for Object_Dir use "$ADA_BUILD_ROOT/tests/obj";
+   for Exec_Dir use "$ADA_BUILD_ROOT/tests/bin";
+   for Main use ("run_tests.adb");
+   package Compiler renames Ricemath_Fluid_Particles.Compiler;
+end Tests;
+ADA_TEST_PROJECT
   for tool in gprbuild gnatformat gnatcheck gnatprove AUnit; do
     step "Ada: $tool"
     if [ "$ready" -eq 0 ]; then
@@ -34,7 +46,7 @@ ada_checks() {
       continue
     fi
     if [ "$tool" = AUnit ]; then
-      if ! command -v gprls >/dev/null 2>&1 || ! gprls -P ada/tests/tests.gpr -s >/dev/null 2>&1; then
+      if ! command -v gprls >/dev/null 2>&1 || ! gprls -P "$ADA_BUILD_ROOT/tests.gpr" -s >/dev/null 2>&1; then
         printf 'SKIPPED: %s\n' "$tool"
         continue
       fi
@@ -56,7 +68,7 @@ ada_checks() {
           --level=2 --mode=silver --checks-as-errors=on --warnings=error \
           --timeout=5 ;;
       AUnit)
-        nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+        nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
         timeout 50s "$ADA_BUILD_ROOT/tests/bin/run_tests" ;;
     esac
   done
