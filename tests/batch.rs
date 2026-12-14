@@ -57,10 +57,7 @@ macro_rules! precision_tests {
                     let mut out = vec![Ok(-7.0); re.len()];
                     batch(re, &mut out).unwrap();
                     for (&input, got) in re.iter().zip(out) {
-                        match (scalar(input), got) {
-                            (Ok(want), Ok(actual)) => assert_eq!(actual.to_bits(), want.to_bits()),
-                            (want, actual) => assert_eq!(actual, want),
-                        }
+                        assert_eq!(got.map(<$ty>::to_bits), scalar(input).map(<$ty>::to_bits));
                     }
                 };
                 // Given independent O/X/P rows, batching must retain every route and error.
