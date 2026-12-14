@@ -21,7 +21,7 @@ func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
 	root, err := filepath.Abs(".")
 	require(t, err == nil, err)
 
-	require(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o600) == nil, "go.mod")
+	gomod := "module example.com/run\n\ngo 1.24\n\nrequire ricemath.com/fluid-particles v0.0.0\n\nreplace ricemath.com/fluid-particles => " + root + "\n"
 	// Snippets without a package line run as functions of one program.
 	var program strings.Builder
 	program.WriteString("package main\n\nimport (\n\t\"fmt\"\n\n\tfluidparticles \"ricemath.com/fluid-particles\"\n)\n\n")
