@@ -33,7 +33,7 @@ ada_checks() {
       continue
     fi
     if [ "$tool" = AUnit ]; then
-      if ! command -v gprls >/dev/null 2>&1 || ! gprls -P aunit >/dev/null 2>&1; then
+      if ! command -v gprls >/dev/null 2>&1 || ! gprls -P ada/tests/tests.gpr -s >/dev/null 2>&1; then
         printf 'SKIPPED: %s\n' "$tool"
         continue
       fi
@@ -48,6 +48,7 @@ ada_checks() {
         gnatformat --check --no-project ada/src/*.ad? ada/tests/*.ad? ;;
       gnatcheck)
         nice -n 10 gnatcheck -P ada/ricemath_fluid_particles.gpr -U \
+          -o "$ADA_BUILD_ROOT/gnatcheck.out" \
           -rules -from=ada/gnatcheck.rules ;;
       gnatprove)
         nice -n 10 gnatprove -P ada/ricemath_fluid_particles.gpr -j2 \
