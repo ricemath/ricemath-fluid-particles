@@ -673,47 +673,34 @@ These two functions let you pick the drag law with one value of the type `DragLa
 
 ## Rust batch functions
 
-Pass a slice of Reynolds numbers and an equally long slice of `Result<T, Error>`. Each output has the same bits or error as its scalar call. A wrong length returns `BatchError` and leaves all output unchanged.
+Pass Reynolds numbers and an equally long output slice of `Result<T, Error>`.
+Each lane keeps its scalar bits or error. Invalid lanes do not stop other lanes.
+Unequal lengths return `BatchError::LengthMismatch` and leave output unchanged.
+All three functions call the scalar law in chunks of at most 64 lanes and return `Ok(())`.
 
 ### `stokes_drag_coefficient_batch`
 
-- **In plain words:** Calculates Stokes drag for many Reynolds numbers in one call.
-- **Call:** `stokes_drag_coefficient_batch(re, out)`.
-- **Inputs:** A slice of dimensionless Reynolds numbers, each in `(0, 1]`, and an output slice of the same length.
-- **Result:** `Ok(())`. Each output lane holds its scalar value or error.
-- **Errors:** Unequal lengths return `BatchError::LengthMismatch` and leave the output unchanged. Each lane can hold the errors of `stokes_drag_coefficient`.
-- **Example:** `let mut out = [Ok(0.0)]; stokes_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
-- **Method:** Calls the scalar function for each lane in chunks of at most 64. The result bits stay the same.
+**In plain words:** Calculates Stokes drag for many Reynolds numbers in one call.
+Inputs: dimensionless `re` in `(0, 1]` and `out`. Lane errors follow `stokes_drag_coefficient`.
+Example: `let mut out = [Ok(0.0)]; stokes_drag_coefficient_batch(&[0.5_f64], &mut out)?;`
 
 ### `oseen_drag_coefficient_batch`
 
-- **In plain words:** Calculates Oseen drag for many Reynolds numbers in one call.
-- **Call:** `oseen_drag_coefficient_batch(re, out)`.
-- **Inputs:** A slice of dimensionless Reynolds numbers, each in `(0, 5]`, and an output slice of the same length.
-- **Result:** `Ok(())`. Each output lane holds its scalar value or error.
-- **Errors:** Unequal lengths return `BatchError::LengthMismatch` and leave the output unchanged. Each lane can hold the errors of `oseen_drag_coefficient`.
-- **Example:** `let mut out = [Ok(0.0)]; oseen_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
-- **Method:** Calls the scalar function for each lane in chunks of at most 64. The result bits stay the same.
+**In plain words:** Calculates Oseen drag for many Reynolds numbers in one call.
+Inputs: dimensionless `re` in `(0, 5]` and `out`. Lane errors follow `oseen_drag_coefficient`.
+Example: `let mut out = [Ok(0.0)]; oseen_drag_coefficient_batch(&[0.5_f64], &mut out)?;`
 
 ### `rouse_drag_coefficient_batch`
 
-- **In plain words:** Calculates Rouse drag for many Reynolds numbers in one call.
-- **Call:** `rouse_drag_coefficient_batch(re, out)`.
-- **Inputs:** A slice of dimensionless Reynolds numbers, each in `(0, 200000]`, and an output slice of the same length.
-- **Result:** `Ok(())`. Each output lane holds its scalar value or error.
-- **Errors:** Unequal lengths return `BatchError::LengthMismatch` and leave the output unchanged. Each lane can hold the errors of `rouse_drag_coefficient`.
-- **Example:** `let mut out = [Ok(0.0)]; rouse_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
-- **Method:** Calls the scalar function for each lane in chunks of at most 64. The result bits stay the same.
+**In plain words:** Calculates Rouse drag for many Reynolds numbers in one call.
+Inputs: dimensionless `re` in `(0, 200000]` and `out`. Lane errors follow `rouse_drag_coefficient`.
+Example: `let mut out = [Ok(0.0)]; rouse_drag_coefficient_batch(&[0.5_f64], &mut out)?;`
 
 ### `batch_kernel`
 
-- **In plain words:** Tells you which implementation the batch functions use.
-- **Call:** `batch_kernel()`.
-- **Inputs:** None.
-- **Result:** The string `"scalar"`.
-- **Errors:** None.
-- **Example:** `assert_eq!(batch_kernel(), "scalar");`.
-- **Method:** Returns the name of the scalar implementation.
+**In plain words:** Tells you which implementation the batch functions use.
+Takes no inputs and returns `"scalar"` without errors.
+Example: `assert_eq!(batch_kernel(), "scalar");`
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
