@@ -51,8 +51,16 @@ func itoa(n int) string { return strconv.Itoa(n) }
 func runExample(t *testing.T, gomod, name, code, want string) {
 	t.Helper()
 	dir := t.TempDir()
-	require(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte(gomod), 0o600) == nil, "go.mod")
-	require(t, os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600) == nil, "main.go")
+	root, err := os.OpenRoot(dir)
+	require(t, err == nil, err)
+	defer root.Close()
+	for name, text := range map[string]string{"go.mod": gomod, "main.go": code} {
+		file, err := root.Create(name)
+		require(t, err == nil, err)
+		_, err = file.WriteString(text)
+		require(t, err == nil, err)
+		require(t, file.Close() == nil, name)
+	}
 	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod", "GOPROXY=off")
