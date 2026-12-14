@@ -22,3 +22,5 @@ The final gate run uses system Git for read-only archive checks. Cached Rust and
 System Git archive output is valid. The gate has reached the later binding checks again with no repository or test failure.
 The standalone Go module check passed with system Git. Perl syntax and POD checks passed; the gate is checking Perl lint and the remaining MATLAB/Excel paths.
 Perl passed 738 repository tests and standalone package checks. MATLAB style, lint, metrics and gateway lint passed; Octave tests are running before Excel checks.
+Octave documentation, error, part-one and standalone package tests passed. The remaining Octave cases are still running; no source change is required.
+Octave replay passed all 4662 rows. Excel type/lint/manifest checks passed, but prepending /usr/bin selected Node 22 without TypeScript support. I will retain the original Node and select system Git alone through a temporary PATH entry.
