@@ -65,7 +65,10 @@ await test("Given the document, when checked, then every function id and require
   };
   for (const { id } of metadata.functions) {
     assert.ok(document.includes(`### \`${id}\`\n`), `missing section of Excel function ${id}`);
-    assert.ok(document.includes(`\`=FLUIDPARTICLES.${id}(`), `missing call of Excel function ${id}`);
+    assert.ok(
+      document.includes(`\`=FLUIDPARTICLES.${id}(`),
+      `missing call of Excel function ${id}`,
+    );
   }
   for (const section of [
     "Install",
