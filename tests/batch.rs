@@ -10,6 +10,26 @@ use ricemath_fluid_particles::{
 type Scalar<T> = fn(T) -> Result<T, Error>;
 type Batch<T> = fn(&[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
+// Given either length mismatch, no output lane may change.
+fn length_errors<T: ricemath_fluid_particles::Float>(batch: Batch<T>) {
+    for (input_len, output_len) in [(0, 1), (1, 0), (63, 64), (65, 64), (200, 201), (201, 200)] {
+        let re = vec![T::HALF; input_len];
+        let sentinel = Err(Error::InvalidInput {
+            name: "sentinel",
+            reason: "unchanged",
+        });
+        let mut out = vec![sentinel; output_len];
+        assert_eq!(
+            batch(&re, &mut out),
+            Err(BatchError::LengthMismatch {
+                input_len,
+                output_len,
+            })
+        );
+        assert_eq!(out, vec![sentinel; output_len]);
+    }
+}
+
 macro_rules! precision_tests {
     ($test:ident, $ty:ty) => {
         #[test]
@@ -85,25 +105,7 @@ macro_rules! precision_tests {
                         }
                     }
                 }
-                // Given either length mismatch, no output lane may change.
-                for (input_len, output_len) in
-                    [(0, 1), (1, 0), (63, 64), (65, 64), (200, 201), (201, 200)]
-                {
-                    let re = vec![0.5; input_len];
-                    let sentinel = Err(Error::InvalidInput {
-                        name: "sentinel",
-                        reason: "unchanged",
-                    });
-                    let mut out = vec![sentinel; output_len];
-                    assert_eq!(
-                        batch(&re, &mut out),
-                        Err(BatchError::LengthMismatch {
-                            input_len,
-                            output_len,
-                        })
-                    );
-                    assert_eq!(out, vec![sentinel; output_len]);
-                }
+                length_errors(batch);
             }
         }
     };

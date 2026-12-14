@@ -671,6 +671,33 @@ These two functions let you pick the drag law with one value of the type `DragLa
 
 **Method:** It runs the terminal velocity solver with the drag function of the law.
 
+## Rust batch functions
+
+### `stokes_drag_coefficient_batch`
+
+**In plain words:** Calculates Stokes drag for many Reynolds numbers in one call.
+
+Pass a slice of Reynolds numbers and an equally long slice of `Result<T, Error>`. Each output has the same bits or error as its scalar call. A wrong length returns `BatchError` and leaves all output unchanged.
+
+### `oseen_drag_coefficient_batch`
+
+**In plain words:** Calculates Oseen drag for many Reynolds numbers in one call.
+
+Pass a slice of Reynolds numbers and an equally long slice of `Result<T, Error>`. Each output has the same bits or error as its scalar call. A wrong length returns `BatchError` and leaves all output unchanged.
+
+### `rouse_drag_coefficient_batch`
+
+**In plain words:** Calculates Rouse drag for many Reynolds numbers in one call.
+
+Pass a slice of Reynolds numbers and an equally long slice of `Result<T, Error>`. Each output has the same bits or error as its scalar call. A wrong length returns `BatchError` and leaves all output unchanged.
+
+### `batch_kernel`
+
+**In plain words:** Tells you which implementation the batch functions use.
+
+Returns `"scalar"`.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -1948,6 +1948,10 @@ The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-p
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-fluid-particles/issues).
 
+The batch functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

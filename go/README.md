@@ -1263,6 +1263,10 @@ Newest first. Only the changes that a Go user can see are here. The full list is
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-fluid-particles/issues).
 
 
+The batch functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, batch_kernel
+
 ## Technical notes
 
 This part is for people who maintain the package.

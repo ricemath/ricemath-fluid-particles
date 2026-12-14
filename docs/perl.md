@@ -1767,6 +1767,10 @@ Newest first. This list holds only what a Perl user can see. The [full CHANGELOG
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-fluid-particles/issues).
 
+The batch functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, batch_kernel
+
 ## Technical notes
 
 These notes are for people who work on the module.
