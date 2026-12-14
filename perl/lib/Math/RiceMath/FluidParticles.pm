@@ -234,21 +234,21 @@ Inputs:
 
 =over 4
 
-=item C<velocity>
+=item *
 
-speed of the particle against the fluid (number, unit: m/s). Limits: It must be finite.
+C<velocity>: speed of the particle against the fluid (number, unit: m/s). Limits: It must be finite.
 
-=item C<diameter>
+=item *
 
-particle diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 =back
 
@@ -258,13 +258,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, or a positive input is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -284,25 +284,25 @@ Inputs:
 
 =over 4
 
-=item C<velocity>
+=item *
 
-speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be finite.
+C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be finite.
 
-=item C<diameter>
+=item *
 
-grain diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item C<voidage>
+=item *
 
-the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
 =back
 
@@ -312,17 +312,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, or a positive input is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item C<InvalidInput>
+=item *
 
-C<voidage> is 0 or less, or 1 or more. Correct the input value.
+C<InvalidInput>: C<voidage> is 0 or less, or 1 or more. Correct the input value.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -342,25 +342,25 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-particle diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_particle>
+=item *
 
-particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item C<g>
+=item *
 
-gravity (number, unit: m/s^2). Limits: It must be more than 0.
+C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 =back
 
@@ -370,13 +370,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -396,25 +396,25 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-particle diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_particle>
+=item *
 
-particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item C<g>
+=item *
 
-gravity (number, unit: m/s^2). Limits: It must be more than 0.
+C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 =back
 
@@ -424,13 +424,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, or a positive input is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -450,25 +450,25 @@ Inputs:
 
 =over 4
 
-=item C<velocity>
+=item *
 
-particle speed (number, unit: m/s). Limits: It must be finite.
+C<velocity>: particle speed (number, unit: m/s). Limits: It must be finite.
 
-=item C<rho_particle>
+=item *
 
-particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item C<g>
+=item *
 
-gravity (number, unit: m/s^2). Limits: It must be more than 0.
+C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 =back
 
@@ -478,13 +478,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, or a positive input is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item C<NoValue>
+=item *
 
-The two densities are equal, or the result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The two densities are equal, or the result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -504,25 +504,25 @@ Inputs:
 
 =over 4
 
-=item C<velocity>
+=item *
 
-particle speed (number, unit: m/s). Limits: It must be finite.
+C<velocity>: particle speed (number, unit: m/s). Limits: It must be finite.
 
-=item C<diameter>
+=item *
 
-particle diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_particle>
+=item *
 
-particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item C<length>
+=item *
 
-the size of the obstacle or the pipe (number, unit: m). Limits: It must be more than 0.
+C<length>: the size of the obstacle or the pipe (number, unit: m). Limits: It must be more than 0.
 
 =back
 
@@ -532,13 +532,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, or a positive input is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, or a positive input is 0 or less. Correct the input value.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -558,17 +558,17 @@ Inputs:
 
 =over 4
 
-=item C<d_star>
+=item *
 
-the dimensionless diameter (number, unit: no unit). Limits: It must be 0 or more.
+C<d_star>: the dimensionless diameter (number, unit: no unit). Limits: It must be 0 or more.
 
-=item C<c1>
+=item *
 
-the constant of the viscous term (number, unit: no unit). Limits: It must be more than 0. Use 18 for a sphere.
+C<c1>: the constant of the viscous term (number, unit: no unit). Limits: It must be more than 0. Use 18 for a sphere.
 
-=item C<c2>
+=item *
 
-the constant of the inertial term (number, unit: no unit). Limits: It must be more than 0. Use 1 for a sphere.
+C<c2>: the constant of the inertial term (number, unit: no unit). Limits: It must be more than 0. Use 1 for a sphere.
 
 =back
 
@@ -578,13 +578,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, C<d_star> is below 0, or C<c1> or C<c2> is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, C<d_star> is below 0, or C<c1> or C<c2> is 0 or less. Correct the input value.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -604,9 +604,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.
 
 =back
 
@@ -616,17 +616,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 1. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 1. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -646,9 +646,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 5.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 5.
 
 =back
 
@@ -658,17 +658,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 5. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 5. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -688,9 +688,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1000.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1000.
 
 =back
 
@@ -700,17 +700,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 1000. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 1000. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -730,9 +730,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 3e5.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 3e5.
 
 =back
 
@@ -742,17 +742,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 3e5. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 3e5. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -772,9 +772,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
 
 =back
 
@@ -784,17 +784,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -814,9 +814,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e6.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e6.
 
 =back
 
@@ -826,17 +826,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 1e6. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 1e6. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -856,9 +856,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
 
 =back
 
@@ -868,17 +868,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 2e5. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 2e5. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -898,9 +898,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
 
 =back
 
@@ -910,17 +910,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 1e5. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 1e5. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -940,9 +940,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.5e5.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.5e5.
 
 =back
 
@@ -952,17 +952,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 1.5e5. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 1.5e5. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -982,9 +982,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
 
 =back
 
@@ -994,17 +994,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: C<re> is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 2e5. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 2e5. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -1024,9 +1024,9 @@ Inputs:
 
 =over 4
 
-=item C<viscosity_ratio>
+=item *
 
-viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
+C<viscosity_ratio>: viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
 
 =back
 
@@ -1036,9 +1036,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<viscosity_ratio> is not finite or is below 0. Correct the input value.
+C<InvalidInput>: C<viscosity_ratio> is not finite or is below 0. Correct the input value.
 
 =back
 
@@ -1058,13 +1058,13 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
 
-=item C<viscosity_ratio>
+=item *
 
-viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
+C<viscosity_ratio>: viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
 
 =back
 
@@ -1074,13 +1074,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, C<re> is 0 or less, or C<viscosity_ratio> is below 0. Correct the input value.
+C<InvalidInput>: An input is not finite, C<re> is 0 or less, or C<viscosity_ratio> is below 0. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is more than 1. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is more than 1. Use an input inside the range of the method, or use another function.
 
 =back
 
@@ -1100,13 +1100,13 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
 
-=item C<sphericity>
+=item *
 
-how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.026 and at most 1.
+C<sphericity>: how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.026 and at most 1.
 
 =back
 
@@ -1116,21 +1116,21 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
+C<InvalidInput>: C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
 
-=item C<OutOfRange>
+=item *
 
-C<sphericity> is below 0.026. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<sphericity> is below 0.026. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -1150,13 +1150,13 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
 
-=item C<sphericity>
+=item *
 
-how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.1 and at most 1.
+C<sphericity>: how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.1 and at most 1.
 
 =back
 
@@ -1166,21 +1166,21 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
+C<InvalidInput>: C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is above 1e5. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is above 1e5. Use an input inside the range of the method, or use another function.
 
-=item C<OutOfRange>
+=item *
 
-C<sphericity> is below 0.1. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<sphericity> is below 0.1. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -1200,17 +1200,17 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 300000.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 300000.
 
-=item C<sphericity>
+=item *
 
-how close the particle is to a sphere (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
+C<sphericity>: how close the particle is to a sphere (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
 
-=item C<crosswise_sphericity>
+=item *
 
-the same measure for the view across the flow (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
+C<crosswise_sphericity>: the same measure for the view across the flow (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
 
 =back
 
@@ -1220,17 +1220,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or not in its range. Correct the input value.
+C<InvalidInput>: An input is not finite or not in its range. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is more than 300000. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is more than 300000. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -1250,17 +1250,17 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1500.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1500.
 
-=item C<diameter_ratio>
+=item *
 
-diameter of the circle with the same area as the shadow, divided by the diameter of the sphere with the same volume (number, unit: no unit). Limits: It must be more than 0.
+C<diameter_ratio>: diameter of the circle with the same area as the shadow, divided by the diameter of the sphere with the same volume (number, unit: no unit). Limits: It must be more than 0.
 
-=item C<circularity>
+=item *
 
-how round the shadow is (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
+C<circularity>: how round the shadow is (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
 
 =back
 
@@ -1270,17 +1270,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or not in its range. Correct the input value.
+C<InvalidInput>: An input is not finite or not in its range. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<re> is more than 1500. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<re> is more than 1500. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -1300,17 +1300,17 @@ Inputs:
 
 =over 4
 
-=item C<ar>
+=item *
 
-the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
-=item C<re_max>
+=item *
 
-the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be finite and more than 0.
+C<re_max>: the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be finite and more than 0.
 
-=item C<drag>
+=item *
 
-your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
+C<drag>: your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
 
 =back
 
@@ -1320,13 +1320,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<ar> or C<re_max> is not valid. Correct the input value.
+C<InvalidInput>: C<ar> or C<re_max> is not valid. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
 
 =back
 
@@ -1346,33 +1346,33 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-particle diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_particle>
+=item *
 
-particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item C<g>
+=item *
 
-gravity (number, unit: m/s^2). Limits: It must be more than 0.
+C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
-=item C<re_max>
+=item *
 
-the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be more than 0.
+C<re_max>: the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be more than 0.
 
-=item C<drag>
+=item *
 
-your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
+C<drag>: your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
 
 =back
 
@@ -1382,13 +1382,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
 
 =back
 
@@ -1408,25 +1408,25 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-particle diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_particle>
+=item *
 
-particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item C<g>
+=item *
 
-gravity (number, unit: m/s^2). Limits: It must be more than 0.
+C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 =back
 
@@ -1436,9 +1436,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
 
 =back
 
@@ -1458,29 +1458,29 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-drop diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: drop diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_particle>
+=item *
 
-drop density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_particle>: drop density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item C<mu_particle>
+=item *
 
-drop viscosity (number, unit: Pa s). Limits: It must be 0 or more.
+C<mu_particle>: drop viscosity (number, unit: Pa s). Limits: It must be 0 or more.
 
-=item C<g>
+=item *
 
-gravity (number, unit: m/s^2). Limits: It must be more than 0.
+C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 =back
 
@@ -1490,17 +1490,17 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or not in its range. Correct the input value.
+C<InvalidInput>: An input is not finite or not in its range. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-The Reynolds number of the answer is more than 1. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: The Reynolds number of the answer is more than 1. Use an input inside the range of the method, or use another function.
 
-=item C<NoValue>
+=item *
 
-The result is too large for the number type. Use smaller, or less extreme, input values.
+C<NoValue>: The result is too large for the number type. Use smaller, or less extreme, input values.
 
 =back
 
@@ -1520,17 +1520,17 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-particle diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_particle>
+=item *
 
-particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 =back
 
@@ -1540,9 +1540,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, or is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, or is 0 or less. Correct the input value.
 
 =back
 
@@ -1562,21 +1562,21 @@ Inputs:
 
 =over 4
 
-=item C<time>
+=item *
 
-time since the start (number, unit: s). Limits: It must be 0 or more.
+C<time>: time since the start (number, unit: s). Limits: It must be 0 or more.
 
-=item C<tau>
+=item *
 
-the relaxation time (number, unit: s). Limits: It must be more than 0.
+C<tau>: the relaxation time (number, unit: s). Limits: It must be more than 0.
 
-=item C<v0>
+=item *
 
-the speed at the start (number, unit: m/s). Limits: It must be finite.
+C<v0>: the speed at the start (number, unit: m/s). Limits: It must be finite.
 
-=item C<v_terminal>
+=item *
 
-the steady speed (number, unit: m/s). Limits: It must be finite.
+C<v_terminal>: the steady speed (number, unit: m/s). Limits: It must be finite.
 
 =back
 
@@ -1586,9 +1586,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
 
 =back
 
@@ -1608,21 +1608,21 @@ Inputs:
 
 =over 4
 
-=item C<time>
+=item *
 
-time since the start (number, unit: s). Limits: It must be 0 or more.
+C<time>: time since the start (number, unit: s). Limits: It must be 0 or more.
 
-=item C<tau>
+=item *
 
-the relaxation time (number, unit: s). Limits: It must be more than 0.
+C<tau>: the relaxation time (number, unit: s). Limits: It must be more than 0.
 
-=item C<v0>
+=item *
 
-the speed at the start (number, unit: m/s). Limits: It must be finite.
+C<v0>: the speed at the start (number, unit: m/s). Limits: It must be finite.
 
-=item C<v_terminal>
+=item *
 
-the steady speed (number, unit: m/s). Limits: It must be finite.
+C<v_terminal>: the steady speed (number, unit: m/s). Limits: It must be finite.
 
 =back
 
@@ -1632,9 +1632,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
+C<InvalidInput>: An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
 
 =back
 
@@ -1654,13 +1654,13 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
-=item C<wall_ratio>
+=item *
 
-particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 =back
 
@@ -1670,9 +1670,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> or C<wall_ratio> is not finite or is out of its limits. Correct the input value.
+C<InvalidInput>: C<re> or C<wall_ratio> is not finite or is out of its limits. Correct the input value.
 
 =back
 
@@ -1692,9 +1692,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 =back
 
@@ -1704,9 +1704,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite or is negative. Correct the input value.
+C<InvalidInput>: C<re> is not finite or is negative. Correct the input value.
 
 =back
 
@@ -1726,9 +1726,9 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 =back
 
@@ -1738,9 +1738,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<re> is not finite or is negative. Correct the input value.
+C<InvalidInput>: C<re> is not finite or is negative. Correct the input value.
 
 =back
 
@@ -1760,17 +1760,17 @@ Inputs:
 
 =over 4
 
-=item C<v_terminal>
+=item *
 
-the speed of one particle alone (number, unit: m/s). Limits: It must be finite.
+C<v_terminal>: the speed of one particle alone (number, unit: m/s). Limits: It must be finite.
 
-=item C<voidage>
+=item *
 
-the part of the volume that is fluid (number, unit: no unit). Limits: It must be more than 0 and at most 1.
+C<voidage>: the part of the volume that is fluid (number, unit: no unit). Limits: It must be more than 0 and at most 1.
 
-=item C<n>
+=item *
 
-the exponent from one of the exponent functions (number, unit: no unit). Limits: It must be 0 or more.
+C<n>: the exponent from one of the exponent functions (number, unit: no unit). Limits: It must be 0 or more.
 
 =back
 
@@ -1780,9 +1780,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or is out of its limits. Correct the input value.
+C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 =back
 
@@ -1802,17 +1802,17 @@ Inputs:
 
 =over 4
 
-=item C<velocity>
+=item *
 
-the upward fluid speed (number, unit: m/s). Limits: It must be finite and 0 or more.
+C<velocity>: the upward fluid speed (number, unit: m/s). Limits: It must be finite and 0 or more.
 
-=item C<v_terminal>
+=item *
 
-the speed of one particle alone (number, unit: m/s). Limits: It must be more than 0.
+C<v_terminal>: the speed of one particle alone (number, unit: m/s). Limits: It must be more than 0.
 
-=item C<n>
+=item *
 
-the exponent (number, unit: no unit). Limits: It must be more than 0.
+C<n>: the exponent (number, unit: no unit). Limits: It must be more than 0.
 
 =back
 
@@ -1822,13 +1822,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or is out of its limits. Correct the input value.
+C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
-=item C<NoValue>
+=item *
 
-C<velocity> is above C<v_terminal>. Use smaller, or less extreme, input values.
+C<NoValue>: C<velocity> is above C<v_terminal>. Use smaller, or less extreme, input values.
 
 =back
 
@@ -1848,9 +1848,9 @@ Inputs:
 
 =over 4
 
-=item C<wall_ratio>
+=item *
 
-particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 =back
 
@@ -1860,9 +1860,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
+C<InvalidInput>: C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
 
 =back
 
@@ -1882,9 +1882,9 @@ Inputs:
 
 =over 4
 
-=item C<wall_ratio>
+=item *
 
-particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 =back
 
@@ -1894,9 +1894,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
+C<InvalidInput>: C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
 
 =back
 
@@ -1916,9 +1916,9 @@ Inputs:
 
 =over 4
 
-=item C<wall_ratio>
+=item *
 
-particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 =back
 
@@ -1928,9 +1928,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
+C<InvalidInput>: C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
 
 =back
 
@@ -1950,13 +1950,13 @@ Inputs:
 
 =over 4
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be 0 or more.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be 0 or more.
 
-=item C<wall_ratio>
+=item *
 
-particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+C<wall_ratio>: particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
 
 =back
 
@@ -1966,9 +1966,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite, C<re> is below 0, or C<wall_ratio> is below 0 or 1 or more. Correct the input value.
+C<InvalidInput>: An input is not finite, C<re> is below 0, or C<wall_ratio> is below 0 or 1 or more. Correct the input value.
 
 =back
 
@@ -1988,25 +1988,25 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-grain diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<voidage>
+=item *
 
-the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-=item C<velocity>
+=item *
 
-speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
+C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 =back
 
@@ -2016,9 +2016,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or is out of its limits. Correct the input value.
+C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 =back
 
@@ -2038,25 +2038,25 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-grain diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<voidage>
+=item *
 
-the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-=item C<velocity>
+=item *
 
-speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
+C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 =back
 
@@ -2066,13 +2066,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or is out of its limits. Correct the input value.
+C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-C<voidage> is below 0.36 or above 0.42. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: C<voidage> is below 0.36 or above 0.42. Use an input inside the range of the method, or use another function.
 
 =back
 
@@ -2092,25 +2092,25 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-grain diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<voidage>
+=item *
 
-the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-=item C<velocity>
+=item *
 
-speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
+C<velocity>: speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 =back
 
@@ -2120,9 +2120,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or is out of its limits. Correct the input value.
+C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 =back
 
@@ -2142,25 +2142,25 @@ Inputs:
 
 =over 4
 
-=item C<diameter>
+=item *
 
-grain diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: grain diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<voidage>
+=item *
 
-the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+C<voidage>: the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-=item C<gradient>
+=item *
 
-the allowed pressure drop for each metre (number, unit: Pa/m). Limits: It must be 0 or more.
+C<gradient>: the allowed pressure drop for each metre (number, unit: Pa/m). Limits: It must be 0 or more.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
 =back
 
@@ -2170,9 +2170,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or is out of its limits. Correct the input value.
+C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 =back
 
@@ -2192,17 +2192,17 @@ Inputs:
 
 =over 4
 
-=item C<ar>
+=item *
 
-the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
-=item C<voidage>
+=item *
 
-the empty part of the bed at that point (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+C<voidage>: the empty part of the bed at that point (number, unit: no unit). Limits: It must be more than 0 and less than 1.
 
-=item C<sphericity>
+=item *
 
-how close the grain is to a sphere (number, unit: no unit). Limits: It must be more than 0 and at most 1.
+C<sphericity>: how close the grain is to a sphere (number, unit: no unit). Limits: It must be more than 0 and at most 1.
 
 =back
 
@@ -2212,9 +2212,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not finite or is out of its limits. Correct the input value.
+C<InvalidInput>: An input is not finite or is out of its limits. Correct the input value.
 
 =back
 
@@ -2234,9 +2234,9 @@ Inputs:
 
 =over 4
 
-=item C<ar>
+=item *
 
-the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 =back
 
@@ -2246,9 +2246,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<ar> is not finite or is negative. Correct the input value.
+C<InvalidInput>: C<ar> is not finite or is negative. Correct the input value.
 
 =back
 
@@ -2268,9 +2268,9 @@ Inputs:
 
 =over 4
 
-=item C<ar>
+=item *
 
-the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 =back
 
@@ -2280,9 +2280,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<ar> is not finite or is negative. Correct the input value.
+C<InvalidInput>: C<ar> is not finite or is negative. Correct the input value.
 
 =back
 
@@ -2302,9 +2302,9 @@ Inputs:
 
 =over 4
 
-=item C<ar>
+=item *
 
-the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
 
 =back
 
@@ -2314,9 +2314,9 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-C<ar> is not finite or is negative. Correct the input value.
+C<InvalidInput>: C<ar> is not finite or is negative. Correct the input value.
 
 =back
 
@@ -2336,13 +2336,13 @@ Inputs:
 
 =over 4
 
-=item C<law>
+=item *
 
-the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: Some laws carry a sphericity or other shape values.
+C<law>: the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: Some laws carry a sphericity or other shape values.
 
-=item C<re>
+=item *
 
-the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and in the range of the law.
+C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and in the range of the law.
 
 =back
 
@@ -2352,13 +2352,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not valid for the law. Correct the input value.
+C<InvalidInput>: An input is not valid for the law. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-An input is outside the range of the law. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: An input is outside the range of the law. Use an input inside the range of the method, or use another function.
 
 =back
 
@@ -2378,29 +2378,29 @@ Inputs:
 
 =over 4
 
-=item C<law>
+=item *
 
-the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: The law C<Ceylan> is not allowed here.
+C<law>: the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: The law C<Ceylan> is not allowed here.
 
-=item C<diameter>
+=item *
 
-particle diameter (number, unit: m). Limits: It must be more than 0.
+C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
-=item C<rho_particle>
+=item *
 
-particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<rho_fluid>
+=item *
 
-fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
 
-=item C<mu>
+=item *
 
-fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
 
-=item C<g>
+=item *
 
-gravity (number, unit: m/s^2). Limits: It must be more than 0.
+C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
 
 =back
 
@@ -2410,13 +2410,13 @@ Errors thrown:
 
 =over 4
 
-=item C<InvalidInput>
+=item *
 
-An input is not valid. Correct the input value.
+C<InvalidInput>: An input is not valid. Correct the input value.
 
-=item C<OutOfRange>
+=item *
 
-The answer is outside the range of the law. Use an input inside the range of the method, or use another function.
+C<OutOfRange>: The answer is outside the range of the law. Use an input inside the range of the method, or use another function.
 
 =back
 
