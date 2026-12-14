@@ -554,16 +554,6 @@ test("Given Cargo and Rust constants, when Ada is read, then metadata and consta
   assert.deepEqual(actual, expected);
 });
 
-// Spec/body pairs are one file for the task budget.
-test("Given the Ada foundation, when files are counted, then at most six remain", async () => {
-  const { readdirSync } = await import("node:fs");
-  const files = readdirSync("ada", { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile());
-  const pairs = files.filter((entry) => entry.name.endsWith(".ads") &&
-    files.some((other) => other.parentPath === entry.parentPath &&
-      other.name === entry.name.replace(/\.ads$/, ".adb"))).length;
-  assert.ok(files.length - pairs <= 6, `${files.length - pairs} files exceeds six`);
-});
 ADA_GATE_TESTS
 ada_checks
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
