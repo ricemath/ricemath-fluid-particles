@@ -4,7 +4,7 @@ use std::path::Path;
 
 fn read(rel: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    fs::read_to_string(root.join(rel)).expect("file is readable")
+    fs::read_to_string(root.join(rel)).unwrap_or_else(|e| panic!("cannot read {rel}: {e}"))
 }
 
 /// Returns every problem found in a workflow text. An empty list means the text is good.
@@ -59,14 +59,14 @@ fn workflow_is_good() {
 #[test]
 fn workflow_check_catches_dispatch_release() {
     let wf = read(".github/workflows/c-release.yml").replace("github.event_name == 'push' && ", "");
-    assert!(!problems(&wf).is_empty());
+    assert!(problems(&wf).first().is_some(), "check must fail");
 }
 
 #[test]
 fn workflow_check_catches_removed_pin() {
     let wf = read(".github/workflows/c-release.yml")
         .replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7");
-    assert!(!problems(&wf).is_empty());
+    assert!(problems(&wf).first().is_some(), "check must fail");
 }
 
 #[test]
