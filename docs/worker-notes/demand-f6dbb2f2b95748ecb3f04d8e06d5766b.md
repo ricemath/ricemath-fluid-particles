@@ -32,3 +32,5 @@ Perl and standalone distribution checks passed again. Octave initial and package
 Octave completed with 4662 fixture rows and zero differences. Excel checks now use the original TypeScript-capable Node.
 All 22 Excel tests and the add-in build passed. The XLL cross-build passed; its lint and Wine harness checks are in progress.
 The XLL build and lint passed, but Wine could not create its server socket under read-only /run/user/1000. I will use a private writable XDG_RUNTIME_DIR under the task temporary directory and rerun the unchanged gate.
+Final: batch and documentation work is complete. The gate passed all checks through XLL build/lint, but Wine's harness cannot start because /run/user/1000/wine is read-only; a writable XDG_RUNTIME_DIR did not change its path. The factory must run excel-xll/tests/harness.c under Wine. No GATE GREEN result is claimed.
+Commit-message rationale: Stokes uses division, Oseen adds fixed arithmetic, and Rouse adds a square root with the same single-input layout. The selection table in spec/batch.md gives the reason for every one of the 62 scalar candidates; include it by reference in the launcher commit message.
