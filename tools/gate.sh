@@ -21,7 +21,7 @@ require_tool() {
 
 # Ada tools are optional. Existing language prerequisites remain required.
 ada_checks() {
-  local tool ready=1 before after
+  local tool available ready=1 before after
   for tool in gprbuild gnatmake; do
     if ! command -v "$tool" >/dev/null 2>&1; then ready=0; fi
   done
@@ -41,16 +41,10 @@ end Tests;
 ADA_TEST_PROJECT
   for tool in gprbuild gnatformat gnatcheck gnatprove AUnit; do
     step "Ada: $tool"
-    if [ "$ready" -eq 0 ]; then
-      printf 'SKIPPED: %s\n' "$tool"
-      continue
-    fi
-    if [ "$tool" = AUnit ]; then
-      if ! command -v gprls >/dev/null 2>&1 || ! gprls -P "$ADA_BUILD_ROOT/tests.gpr" -s >/dev/null 2>&1; then
-        printf 'SKIPPED: %s\n' "$tool"
-        continue
-      fi
-    elif ! command -v "$tool" >/dev/null 2>&1; then
+    available=$tool
+    if [ "$tool" = AUnit ]; then available=gprls; fi
+    if [ "$ready" -eq 0 ] || ! command -v "$available" >/dev/null 2>&1 ||
+       { [ "$tool" = AUnit ] && ! gprls -P "$ADA_BUILD_ROOT/tests.gpr" -s >/dev/null 2>&1; }; then
       printf 'SKIPPED: %s\n' "$tool"
       continue
     fi
