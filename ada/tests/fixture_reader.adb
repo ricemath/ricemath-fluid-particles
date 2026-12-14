@@ -13,11 +13,11 @@ is
    begin
       for I in Text'Range loop
          if Text (I) = ASCII.HT then
-            Result.Append ("" & Text (First .. I - 1));
+            Result.Append (Text (First .. I - 1));
             First := I + 1;
          end if;
       end loop;
-      Result.Append ("" & Text (First .. Text'Last));
+      Result.Append (Text (First .. Text'Last));
       return Result;
    end Split;
 

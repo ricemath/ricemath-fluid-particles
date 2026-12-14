@@ -155,15 +155,19 @@ package body Foundation_Tests is
       Bad ("a" & Tab & "b" & ASCII.LF & "x", "2");
       Bad ("a" & ASCII.LF & "x" & Tab, "2");
    end Fixtures;
-   procedure Replay (T : in out Test) is
-      pragma Unreferenced (T);
-      package Checks is new Fixture_Replay (Long_Float, Double);
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+      File_Name : String;
+   procedure Check_Replay;
+   procedure Check_Replay is
+      package Checks is new Fixture_Replay (Real, N);
       Data    : constant Fixture_Reader.Table :=
-        Fixture_Reader.Read ("tests/fixtures/values.tsv");
+        Fixture_Reader.Read ("tests/fixtures/" & File_Name);
       R       : Checks.Report;
       Corrupt : Boolean := False;
-      function Oracle (Row : Fixture_Reader.Fields) return Double.Result;
-      function Oracle (Row : Fixture_Reader.Fields) return Double.Result is
+      function Oracle (Row : Fixture_Reader.Fields) return N.Result;
+      function Oracle (Row : Fixture_Reader.Fields) return N.Result is
          use Fixture_Reader;
          Want  : constant String := Field (Data, Row, "error");
          Colon : constant Natural := Ada.Strings.Fixed.Index (Want, ":");
@@ -176,7 +180,7 @@ package body Foundation_Tests is
                Invalid_Input,
                (if Corrupt
                 then 0.0
-                else Number (Field (Data, Row, "o")).Value));
+                else Real (Number (Field (Data, Row, "o")).Value)));
          elsif Colon > 0 then
             declare
                Name : constant String := Want (Colon + 1 .. Want'Last);
@@ -212,5 +216,15 @@ package body Foundation_Tests is
       --  Given a bound, when crossed, then the comparison rejects the value.
       Assert (Checks.Within (1.0, 1.0), "inclusive bound");
       Assert (not Checks.Within (1.0, 0.0), "zero bound");
+   end Check_Replay;
+   procedure Replay (T : in out Test) is
+      pragma Unreferenced (T);
+      procedure Single_Check is new
+        Check_Replay (Float, Single, "values_f32.tsv");
+      procedure Double_Check is new
+        Check_Replay (Long_Float, Double, "values.tsv");
+   begin
+      Single_Check;
+      Double_Check;
    end Replay;
 end Foundation_Tests;
