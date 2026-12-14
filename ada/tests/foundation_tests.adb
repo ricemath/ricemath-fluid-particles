@@ -158,9 +158,10 @@ package body Foundation_Tests is
    procedure Replay (T : in out Test) is
       pragma Unreferenced (T);
       package Checks is new Fixture_Replay (Long_Float, Double);
-      Data : constant Fixture_Reader.Table :=
+      Data    : constant Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
-      R    : Checks.Report;
+      R       : Checks.Report;
+      Corrupt : Boolean := False;
       function Oracle (Row : Fixture_Reader.Fields) return Double.Result;
       function Oracle (Row : Fixture_Reader.Fields) return Double.Result is
          use Fixture_Reader;
@@ -173,7 +174,9 @@ package body Foundation_Tests is
                0,
                0,
                Invalid_Input,
-               Number (Field (Data, Row, "o")).Value);
+               (if Corrupt
+                then 0.0
+                else Number (Field (Data, Row, "o")).Value));
          elsif Colon > 0 then
             declare
                Name : constant String := Want (Colon + 1 .. Want'Last);
@@ -200,6 +203,12 @@ package body Foundation_Tests is
       R := Checks.Run (Data, "stokes_drag_coefficient", Oracle'Access);
       Assert (R.Rows > R.Error_Rows and R.X_Rows > 0, "replay counts");
       Assert (R.Mono_Steps > 0 and R.Failures = 0, "replay checks");
+      --  Given wrong values, when replayed, then the report has failures.
+      Corrupt := True;
+      R := Checks.Run (Data, "stokes_drag_coefficient", Oracle'Access);
+      Assert (R.Failures > 0, "reject wrong values");
+      R := Checks.Run (Data, "absent", Oracle'Access);
+      Assert (R.Failures = 1, "reject missing function");
       --  Given a bound, when crossed, then the comparison rejects the value.
       Assert (Checks.Within (1.0, 1.0), "inclusive bound");
       Assert (not Checks.Within (1.0, 0.0), "zero bound");
