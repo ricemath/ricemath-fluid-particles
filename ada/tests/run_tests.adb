@@ -4,6 +4,7 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 with Foundation_Tests;
+
 procedure Run_Tests is
    use AUnit.Test_Suites;
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
@@ -11,8 +12,10 @@ procedure Run_Tests is
    function Suite return Access_Test_Suite is
       S : constant Access_Test_Suite := new Test_Suite;
    begin
-      S.Add_Test (Caller.Create ("Rust error text", Foundation_Tests.Errors'Access));
-      S.Add_Test (Caller.Create ("Both real types", Foundation_Tests.Constants'Access));
+      S.Add_Test
+        (Caller.Create ("Rust error text", Foundation_Tests.Errors'Access));
+      S.Add_Test
+        (Caller.Create ("Both real types", Foundation_Tests.Constants'Access));
       return S;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
