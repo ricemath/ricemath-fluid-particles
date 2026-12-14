@@ -28,3 +28,4 @@ Octave replay passed all 4662 rows. Excel type/lint/manifest checks passed, but 
 The unchanged gate is running with only Git redirected to the system executable; the original TypeScript-capable Node remains selected. No implementation changes are outstanding.
 The final environment-adjusted gate passed Rust, C and WebAssembly again and continues through the cached Python/Go checks. Source and fixtures remain unchanged.
 Python and Go checks passed with both environment fixes in place. The gate is running Perl and MATLAB before the final Excel/XLL checks.
+Perl and standalone distribution checks passed again. Octave initial and package tests passed; fixture replay remains in progress.
