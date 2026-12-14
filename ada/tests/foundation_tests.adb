@@ -1,4 +1,8 @@
 with Ada.Command_Line;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Fixture_Reader;
+with Fixture_Replay;
 with AUnit.Assertions;         use AUnit.Assertions;
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
@@ -96,4 +100,84 @@ package body Foundation_Tests is
       Single_Check;
       Double_Check;
    end Constants;
+   procedure Fixtures (T : in out Test) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      procedure Check_File (Name : String; Count : Natural) is
+         Data : constant Table := Read ("tests/fixtures/" & Name);
+      begin
+         --  Given a fixture, when read, then its count matches the Go reader.
+         Assert (Natural (Data.Rows.Length) = Count, Name);
+         Assert (Column (Data, "function") = 1, "named column");
+      end Check_File;
+      procedure Bad (Text : String; Line : String) is
+      begin
+         declare
+            Data : constant Table := Parse (Text);
+         begin
+            Assert (Data.Rows.Is_Empty, "expected bad row");
+            Assert (False, "expected reader failure");
+         end;
+      exception
+         when E : Fixture_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), Line) > 0,
+               "diagnostic names line");
+      end Bad;
+      Tab : constant Character := ASCII.HT;
+      Data : constant Table := Parse
+        ("# comment" & ASCII.LF & "a" & Tab & "b" & ASCII.LF
+         & Tab & "x" & ASCII.CR & ASCII.LF);
+   begin
+      Check_File ("values.tsv", 2162);
+      Check_File ("values_f32.tsv", 2160);
+      Assert (Field (Data, Data.Rows.First_Element, "a") = "", "empty");
+      Assert (Field (Data, Data.Rows.First_Element, "b") = "x", "CRLF");
+      Assert (not Number ("-").Present, "absent number");
+      Assert (Number ("nan").Kind = Not_A_Number, "NaN");
+      Assert (Number ("inf").Kind = Positive_Infinity, "infinity");
+      Assert (Number ("-inf").Kind = Negative_Infinity, "minus infinity");
+      Assert (Number ("1.25").Value = 1.25, "decimal");
+      Bad ("# comment" & ASCII.LF, "2");
+      Bad ("a" & Tab & "b" & ASCII.LF & "x", "2");
+      Bad ("a" & ASCII.LF & "x" & Tab, "2");
+   end Fixtures;
+   procedure Replay (T : in out Test) is
+      pragma Unreferenced (T);
+      package Checks is new Fixture_Replay (Long_Float, Double);
+      Data : constant Fixture_Reader.Table := Fixture_Reader.Read
+        ("tests/fixtures/values.tsv");
+      R : Checks.Report;
+      function Oracle (Row : Fixture_Reader.Fields) return Double.Result is
+         use Fixture_Reader;
+         Want : constant String := Field (Data, Row, "error");
+         Colon : constant Natural := Ada.Strings.Fixed.Index (Want, ":");
+      begin
+         if Want = "-" then
+            return (True, 0, 0, Invalid_Input,
+                    Number (Field (Data, Row, "o")).Value);
+         elsif Colon > 0 then
+            declare
+               Name : constant String := Want (Colon + 1 .. Want'Last);
+               Kind : constant Error_Kind :=
+                 (if Want (1 .. Colon - 1) = "InvalidInput"
+                  then Invalid_Input else Out_Of_Range);
+            begin
+               return (False, Name'Length, 0, Kind,
+                       (Kind, Name'Length, 0, "", Name));
+            end;
+         else
+            return (False, 0, 0, No_Value, (No_Value, 0, 0, ""));
+         end if;
+      end Oracle;
+   begin
+      --  Given oracle values, when replayed, then O, X, P and errors pass.
+      R := Checks.Run (Data, "stokes_drag_coefficient", Oracle'Access);
+      Assert (R.Rows > R.Error_Rows and R.X_Rows > 0, "replay counts");
+      Assert (R.Mono_Steps > 0 and R.Failures = 0, "replay checks");
+      --  Given a bound, when crossed, then the comparison rejects the value.
+      Assert (Checks.Within (1.0, 1.0), "inclusive bound");
+      Assert (not Checks.Within (1.0, 0.0), "zero bound");
+   end Replay;
 end Foundation_Tests;
