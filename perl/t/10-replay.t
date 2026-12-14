@@ -10,6 +10,8 @@ use Replay qw(read_results replay_row function_names);
 # The expected values are the results of the Rust core that the gate writes with the example
 # fixture_results; no value is typed here.
 my $path = $ENV{RICEMATH_FLUID_PARTICLES_RESULTS};
+plan( skip_all => 'repository checkout or RICEMATH_FLUID_PARTICLES_RESULTS required' )
+    if ( !defined $path || !length $path ) && !-e "$FindBin::Bin/../../.git";
 die "RICEMATH_FLUID_PARTICLES_RESULTS is not set: it must name the file of Rust fixture results\n"
     if !defined $path || !length $path;
 die "RICEMATH_FLUID_PARTICLES_RESULTS names a file that is not readable: $path\n" if !-r $path;
