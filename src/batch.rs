@@ -58,7 +58,7 @@ pub const fn batch_kernel() -> &'static str {
 ///
 /// # Usage
 /// Uses [`crate::stokes_drag_coefficient`] for each dimensionless `re` (`0 < re <= 1`).
-/// Equal slice lengths are required. Scalar result bits and errors are preserved.
+/// Precision: scalar result bits and errors are preserved. Equal lengths are required.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
@@ -83,7 +83,7 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
 ///
 /// # Usage
 /// Uses [`crate::oseen_drag_coefficient`] for each dimensionless `re` (`0 < re <= 5`).
-/// Equal slice lengths are required. Scalar result bits and errors are preserved.
+/// Precision: scalar result bits and errors are preserved. Equal lengths are required.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
@@ -107,7 +107,7 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
 ///
 /// # Usage
 /// Uses [`crate::rouse_drag_coefficient`] for each dimensionless `re` (`0 < re <= 200000`).
-/// Equal slice lengths are required. Scalar result bits and errors are preserved.
+/// Precision: scalar result bits and errors are preserved. Equal lengths are required.
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
