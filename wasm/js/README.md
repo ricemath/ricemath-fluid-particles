@@ -104,7 +104,7 @@ Law codes for the `law` inputs: `LAW.STOKES` 0, `LAW.OSEEN` 1, `LAW.SCHILLER_NAU
 - **Result:** a JavaScript `number`. The Reynolds number `Re` (no unit).
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: An input is not finite, or a positive input is 0 or less. Give finite values that are inside the limits of the input table.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -133,7 +133,7 @@ console.log(f32.particleReynoldsNumber(0.01, 1e-4, 1000, 1e-3)); // 0.9999999403
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: An input is not finite, or a positive input is 0 or less. Give finite values that are inside the limits of the input table.
   - `invalid_input`: `voidage` is 0 or less, or 1 or more. Give finite values that are inside the limits of the input table.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -161,7 +161,7 @@ console.log(f32.packedBedReynoldsNumber(0.01, 1e-3, 1000, 1e-3, 0.4)); // 16.666
 - **Result:** a JavaScript `number`. The Archimedes number `Ar` (no unit).
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: An input is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -186,7 +186,7 @@ console.log(f32.archimedesNumber(1e-4, 2650, 1000, 1e-3, 9.81)); // 16.186498641
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 1. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -211,7 +211,7 @@ console.log(f32.stokesDragCoefficient(0.5)); // 48
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 5. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -236,7 +236,7 @@ console.log(f32.oseenDragCoefficient(0.5)); // 52.5
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 1000. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -261,7 +261,7 @@ console.log(f32.schillerNaumannDragCoefficient(0.5)); // 52.47223663330078
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 3e5. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -286,7 +286,7 @@ console.log(f32.cliftGauvinDragCoefficient(0.5)); // 52.56343078613281
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 2.6e5. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -311,7 +311,7 @@ console.log(f32.haiderLevenspielDragCoefficient(0.5)); // 53.54020690917969
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 1e6. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -336,7 +336,7 @@ console.log(f32.morrisonDragCoefficient(0.5)); // 48.43883514404297
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 2e5. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -361,7 +361,7 @@ console.log(f32.chengDragCoefficient(0.5)); // 50.70039367675781
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 1e5. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -386,7 +386,7 @@ console.log(f32.khanRichardsonDragCoefficient(0.5)); // 51.32679748535156
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 1.5e5. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -411,7 +411,7 @@ console.log(f32.swameeOjhaDragCoefficient(0.5)); // 51.289695739746094
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: `re` is not finite, or is 0 or less. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 2e5. The crate does not go outside the range of the method. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -438,7 +438,7 @@ console.log(f32.rouseDragCoefficient(0.5)); // 52.5826416015625
   - `invalid_input`: `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 2.6e5. Give a value inside the range of this method, or use another function for this range.
   - `out_of_range`: `sphericity` is below 0.026. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -465,7 +465,7 @@ console.log(f32.haiderLevenspielShapeDragCoefficient(10, 0.7)); // 5.21571731567
   - `invalid_input`: `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1. Give finite values that are inside the limits of the input table.
   - `out_of_range`: `re` is above 1e5. Give a value inside the range of this method, or use another function for this range.
   - `out_of_range`: `sphericity` is below 0.1. Give a value inside the range of this method, or use another function for this range.
-  - `no_value`: The result is too large for the number type. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: The result is too large for the number type. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
@@ -751,7 +751,7 @@ console.log(f32.hinderedSettlingVelocity(0.009, 0.6, 4)); // 0.00116640015039592
 - **Result:** a JavaScript `number`. The voidage (no unit).
 - **Errors:** the call throws `FluidParticlesError`. Its `code` is one of:
   - `invalid_input`: An input is not finite or is out of its limits. Give finite values that are inside the limits of the input table.
-  - `no_value`: `velocity` is above `v_terminal`. Use smaller inputs. The result is too large for the number type.
+  - `no_value`: `velocity` is above `v_terminal`. Use smaller inputs.
 - **Example:** the first line is f64 and the second line is f32.
 
 ```js
