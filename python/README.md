@@ -1,9 +1,8 @@
 # pyrmathfluidparticles
 
-This package calculates how particles move in a fluid and how a fluid flows through particle beds.
-It is for engineers and scientists who use Python.
-It uses published correlations, for example Schiller-Naumann, Richardson-Zaki, Ergun and Wen-Yu.
-A correlation never extrapolates: an input outside its stated range raises an exception.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-particles/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-particles/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-particles/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-particles/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#vb)
+
+This library calculates how small particles move through a fluid. A fluid is a gas or a liquid. For example, you can ask how fast a grain of sand sinks in a river. You can also ask how much pressure you lose when water flows through a tube that is full of gravel. Engineers, scientists and students use it to size filters, settling tanks and fluidized beds. You give it sizes, densities and fluid properties in SI units (metres, kilograms, seconds). It gives you a number back, or an error that says what is wrong with your input. It never guesses outside the range where a published method is valid.
 
 ## Install
 
@@ -19,11 +18,17 @@ Wheels are built for these platforms:
 - Windows x86_64.
 
 A wheel has no runtime dependency.
+Use this line to import the package:
+
+```python
+import pyrmathfluidparticles as fp
+```
+
 For more, read the [install guide](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-notes.md).
 
-## Example
+## Quick start
 
-This example calculates the settling velocity of a sand grain in water.
+This program calculates the settling velocity of a sand grain in water.
 The inputs are in SI units.
 
 ```python
@@ -39,6 +44,19 @@ velocity = fp.settling_velocity(
     fp.DragLaw.SCHILLER_NAUMANN, 1.0, diameter, rho_particle, rho_fluid, mu, g
 )
 print(f"Settling velocity: {velocity:.6g} m/s")
+```
+
+Output:
+
+```text
+Settling velocity: 0.00796964 m/s
+```
+
+This program shows an error.
+The Reynolds number 2.0 is above the range of the Stokes law, so the call raises an exception.
+
+```python
+import pyrmathfluidparticles as fp
 
 try:
     fp.stokes_drag_coefficient(2.0)
@@ -49,75 +67,1790 @@ except fp.OutOfRangeError as error:
 Output:
 
 ```text
-Settling velocity: 0.00796964 m/s
 re: above the upper end of the stated range of the correlation
 ```
 
-## What you can calculate
+## Functions
 
-Each function also has an `_f32` form, for example `archimedes_number_f32`.
 The package has no fixed units. Use one consistent set of units in each call.
-The [Python document](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python.md) gives the full API.
+The [Python document](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python.md) gives more detail about the package.
+Each function has an `_f32` form, for example `archimedes_number_f32`.
+The table below is the index. Each name links to its section.
 
-Dimensionless numbers:
+| Function | What it does |
+| --- | --- |
+| [`particle_reynolds_number`](#particle_reynolds_number) | Tells you if the flow around a moving particle is smooth or turbulent. |
+| [`packed_bed_reynolds_number`](#packed_bed_reynolds_number) | Tells you if the flow between the grains of a packed bed is smooth or turbulent. |
+| [`archimedes_number`](#archimedes_number) | Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. |
+| [`stokes_drag_coefficient`](#stokes_drag_coefficient) | Gives the drag on a sphere when the flow is very slow and smooth. |
+| [`oseen_drag_coefficient`](#oseen_drag_coefficient) | Gives the drag on a sphere for slow flow, a little more exact than the Stokes value. |
+| [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient) | Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. |
+| [`clift_gauvin_drag_coefficient`](#clift_gauvin_drag_coefficient) | Gives the drag on a sphere over a very wide range of flow speed. |
+| [`haider_levenspiel_drag_coefficient`](#haider_levenspiel_drag_coefficient) | Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit. |
+| [`morrison_drag_coefficient`](#morrison_drag_coefficient) | Gives the drag on a sphere for the widest range of the sphere fits of this library. |
+| [`cheng_drag_coefficient`](#cheng_drag_coefficient) | Gives the drag on a sphere with a short formula by Cheng. |
+| [`khan_richardson_drag_coefficient`](#khan_richardson_drag_coefficient) | Gives the drag on a sphere with a short formula by Khan and Richardson. |
+| [`swamee_ojha_drag_coefficient`](#swamee_ojha_drag_coefficient) | Gives the drag on a sphere with a short formula by Swamee and Ojha. |
+| [`rouse_drag_coefficient`](#rouse_drag_coefficient) | Gives the drag on a sphere with the simple formula that Rouse proposed. |
+| [`haider_levenspiel_shape_drag_coefficient`](#haider_levenspiel_shape_drag_coefficient) | Gives the drag on a grain that is not round, when you know its sphericity. |
+| [`ganser_drag_coefficient`](#ganser_drag_coefficient) | Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity. |
+| [`ergun_minimum_fluidization_reynolds`](#ergun_minimum_fluidization_reynolds) | Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage. |
+| [`wen_yu_minimum_fluidization_reynolds`](#wen_yu_minimum_fluidization_reynolds) | Tells you at which flow the bed starts to float, with the fit of Wen and Yu. |
+| [`chitester_minimum_fluidization_reynolds`](#chitester_minimum_fluidization_reynolds) | Tells you at which flow the bed starts to float, with the fit of Chitester and others. |
+| [`grace_minimum_fluidization_reynolds`](#grace_minimum_fluidization_reynolds) | Tells you at which flow the bed starts to float, with the fit of Grace. |
+| [`richardson_zaki_exponent`](#richardson_zaki_exponent) | Gives the exponent that tells how strongly a crowd of particles slows the settling. |
+| [`garside_al_dibouni_exponent`](#garside_al_dibouni_exponent) | Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni. |
+| [`rowe_exponent`](#rowe_exponent) | Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe. |
+| [`hindered_settling_velocity`](#hindered_settling_velocity) | Tells you how fast a particle settles in a crowd, when you know how fast it settles alone. |
+| [`expanded_bed_voidage`](#expanded_bed_voidage) | Tells you how open a bed of particles becomes when fluid flows up through it at a given speed. |
+| [`ergun_pressure_gradient`](#ergun_pressure_gradient) | Tells you how much pressure you lose for each metre of a packed bed. |
+| [`kta_pressure_gradient`](#kta_pressure_gradient) | Tells you the pressure loss for each metre of a packed bed, with the KTA rule. |
+| [`kozeny_carman_pressure_gradient`](#kozeny_carman_pressure_gradient) | Tells you the pressure loss for each metre of a packed bed when the flow is slow. |
+| [`ergun_superficial_velocity`](#ergun_superficial_velocity) | Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow. |
+| [`stokes_relaxation_time`](#stokes_relaxation_time) | Tells you how long a particle needs to adjust to a new fluid speed. |
+| [`stokes_transient_velocity`](#stokes_transient_velocity) | Tells you how fast a particle moves some time after it starts to fall or to slow down. |
+| [`stokes_transient_distance`](#stokes_transient_distance) | Tells you how far a particle has moved some time after it starts to fall or to slow down. |
+| [`stokes_terminal_velocity`](#stokes_terminal_velocity) | Tells you how fast a small particle falls in a thick fluid. |
+| [`drag_coefficient`](#drag_coefficient) | Gives the drag coefficient with the law that you choose. |
+| [`settling_velocity`](#settling_velocity) | Tells you how fast a particle falls at a steady speed, with the drag law that you choose. |
+| [`terminal_reynolds_number`](#terminal_reynolds_number) | Finds the Reynolds number of a particle that falls at its steady speed. |
+| [`terminal_velocity`](#terminal_velocity) | Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. |
+| [`drag_law`](#drag_law) | Makes a drag function from a `DragLaw`. |
 
-- `particle_reynolds_number`: Reynolds number of a particle.
-- `packed_bed_reynolds_number`: Reynolds number of a packed bed.
-- `archimedes_number`: Archimedes number.
+### `DragLaw`
 
-Drag coefficient of a sphere:
+`DragLaw` is an `IntEnum`. Each member is one drag law.
+Use it with `drag_coefficient`, `settling_velocity` and `drag_law`.
+The members `HAIDER_LEVENSPIEL_SHAPE` and `GANSER` use the sphericity of the particle. The other members ignore it.
 
-- `stokes_drag_coefficient`: Stokes law.
-- `oseen_drag_coefficient`: Oseen law.
-- `schiller_naumann_drag_coefficient`: Schiller-Naumann.
-- `clift_gauvin_drag_coefficient`: Clift-Gauvin.
-- `haider_levenspiel_drag_coefficient`: Haider-Levenspiel.
-- `morrison_drag_coefficient`: Morrison.
-- `cheng_drag_coefficient`: Cheng.
-- `khan_richardson_drag_coefficient`: Khan-Richardson.
-- `swamee_ojha_drag_coefficient`: Swamee-Ojha.
-- `rouse_drag_coefficient`: Rouse.
+| Member | Law |
+| --- | --- |
+| `STOKES` | Stokes |
+| `OSEEN` | Oseen |
+| `SCHILLER_NAUMANN` | Schiller Naumann |
+| `CLIFT_GAUVIN` | Clift Gauvin |
+| `HAIDER_LEVENSPIEL` | Haider Levenspiel |
+| `MORRISON` | Morrison |
+| `CHENG` | Cheng |
+| `KHAN_RICHARDSON` | Khan Richardson |
+| `SWAMEE_OJHA` | Swamee Ojha |
+| `ROUSE` | Rouse |
+| `HAIDER_LEVENSPIEL_SHAPE` | Haider Levenspiel Shape |
+| `GANSER` | Ganser |
 
-Drag coefficient of a non-spherical particle, and selection of a law:
+### `particle_reynolds_number`
 
-- `haider_levenspiel_shape_drag_coefficient`: Haider-Levenspiel with sphericity.
-- `ganser_drag_coefficient`: Ganser with sphericity.
-- `drag_coefficient`: coefficient for a `DragLaw`.
-- `drag_law`, `drag_law_f32`: make a drag function from a `DragLaw`.
+**In plain words:** Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.
 
-Settling:
+- **Call:**
 
-- `settling_velocity`: terminal velocity for a `DragLaw`.
-- `terminal_velocity`: terminal velocity with your drag function.
-- `terminal_reynolds_number`: terminal Reynolds number with your drag function.
-- `stokes_terminal_velocity`: terminal velocity with Stokes drag.
-- `stokes_relaxation_time`: relaxation time with Stokes drag.
-- `stokes_transient_velocity`: velocity after a given time.
-- `stokes_transient_distance`: distance after a given time.
+  ```python
+  particle_reynolds_number(
+      velocity: float,
+      diameter: float,
+      rho_fluid: float,
+      mu: float
+  ) -> float
+  ```
 
-Hindered settling and bed expansion:
+- **Inputs:**
 
-- `richardson_zaki_exponent`: Richardson-Zaki exponent.
-- `garside_al_dibouni_exponent`: Garside-Al-Dibouni exponent.
-- `rowe_exponent`: Rowe exponent.
-- `hindered_settling_velocity`: velocity of a suspension.
-- `expanded_bed_voidage`: voidage of an expanded bed.
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `velocity` | `float` | m/s | Speed of the particle against the fluid | It must be finite. |
+  | `diameter` | `float` | m | Particle diameter | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
 
-Packed beds:
+- **Result:** `float`. The Reynolds number `Re` (no unit).
+- **Errors:**
+  - An input is not finite, or a positive input is 0 or less (`InvalidInputError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `particle_reynolds_number_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
 
-- `ergun_pressure_gradient`: Ergun pressure gradient.
-- `kta_pressure_gradient`: KTA pressure gradient.
-- `kozeny_carman_pressure_gradient`: Kozeny-Carman pressure gradient.
-- `ergun_superficial_velocity`: velocity from an Ergun pressure gradient.
+  ```python
+  import pyrmathfluidparticles as fp
 
-Minimum fluidization Reynolds number:
+  result = fp.particle_reynolds_number(
+      velocity=0.01,
+      diameter=0.0001,
+      rho_fluid=1000.0,
+      mu=0.001,
+  )
+  print(f"{result:.6g}")
+  ```
 
-- `ergun_minimum_fluidization_reynolds`: from the Ergun balance.
-- `wen_yu_minimum_fluidization_reynolds`: Wen-Yu.
-- `chitester_minimum_fluidization_reynolds`: Chitester.
-- `grace_minimum_fluidization_reynolds`: Grace.
+  Output:
 
-## Errors and number types
+  ```text
+  1
+  ```
+
+- **Method:** It multiplies density, speed and diameter, and divides by the viscosity.
+
+### `packed_bed_reynolds_number`
+
+**In plain words:** Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
+
+- **Call:**
+
+  ```python
+  packed_bed_reynolds_number(
+      velocity: float,
+      diameter: float,
+      rho_fluid: float,
+      mu: float,
+      voidage: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `velocity` | `float` | m/s | Speed of the fluid if the bed were empty | It must be finite. |
+  | `diameter` | `float` | m | Grain diameter | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+  | `voidage` | `float` | none | The part of the bed volume that is empty | It must be more than 0 and less than 1. |
+
+- **Result:** `float`. The bed Reynolds number `Re'` (no unit).
+- **Errors:**
+  - An input is not finite, or a positive input is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `voidage` is 0 or less, or 1 or more (`InvalidInputError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `packed_bed_reynolds_number_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.packed_bed_reynolds_number(
+      velocity=0.01,
+      diameter=0.0001,
+      rho_fluid=1000.0,
+      mu=0.001,
+      voidage=0.4,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  1.66667
+  ```
+
+- **Method:** It takes the particle Reynolds number and divides it by one minus the voidage.
+
+### `archimedes_number`
+
+**In plain words:** Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
+
+- **Call:**
+
+  ```python
+  archimedes_number(
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      mu: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Particle diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Particle density | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The Archimedes number `Ar` (no unit).
+- **Errors:**
+  - An input is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `archimedes_number_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.archimedes_number(
+      diameter=0.0001,
+      rho_particle=2650.0,
+      rho_fluid=1000.0,
+      mu=0.001,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  16.1865
+  ```
+
+- **Method:** It combines the density difference, gravity, diameter and viscosity in one number.
+
+### `stokes_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
+
+- **Call:**
+
+  ```python
+  stokes_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 1. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 1 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `stokes_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.stokes_drag_coefficient(re=0.1)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  240
+  ```
+
+- **Method:** It divides 24 by the Reynolds number.
+
+### `oseen_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
+
+- **Call:**
+
+  ```python
+  oseen_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 5. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 5 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `oseen_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.oseen_drag_coefficient(re=0.1)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  244.5
+  ```
+
+- **Method:** It is the Stokes value with one correction term.
+
+### `schiller_naumann_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. It is a good default for many sand and droplet jobs.
+
+- **Call:**
+
+  ```python
+  schiller_naumann_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 1000. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 1000 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `schiller_naumann_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.schiller_naumann_drag_coefficient(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.15107
+  ```
+
+- **Method:** It is the Stokes value with a correction for faster flow.
+
+### `clift_gauvin_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
+
+- **Call:**
+
+  ```python
+  clift_gauvin_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 3e5. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 3e5 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `clift_gauvin_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.clift_gauvin_drag_coefficient(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.13474
+  ```
+
+- **Method:** It uses a published curve fit of measured data.
+
+### `haider_levenspiel_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit.
+
+- **Call:**
+
+  ```python
+  haider_levenspiel_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 2.6e5. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 2.6e5 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `haider_levenspiel_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.haider_levenspiel_drag_coefficient(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.31853
+  ```
+
+- **Method:** It uses a published curve fit of measured data.
+
+### `morrison_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere for the widest range of the sphere fits of this library.
+
+- **Call:**
+
+  ```python
+  morrison_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 1e6. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 1e6 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `morrison_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.morrison_drag_coefficient(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  3.96758
+  ```
+
+- **Method:** It uses a published curve fit of measured data.
+
+### `cheng_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with a short formula by Cheng. Use it when you want a simple explicit formula.
+
+- **Call:**
+
+  ```python
+  cheng_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 2e5. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 2e5 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `cheng_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.cheng_drag_coefficient(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.25548
+  ```
+
+- **Method:** It adds two simple terms that follow the Reynolds number.
+
+### `khan_richardson_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with a short formula by Khan and Richardson.
+
+- **Call:**
+
+  ```python
+  khan_richardson_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 1e5. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 1e5 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `khan_richardson_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.khan_richardson_drag_coefficient(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.16966
+  ```
+
+- **Method:** It uses a published explicit curve fit.
+
+### `swamee_ojha_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with a short formula by Swamee and Ojha.
+
+- **Call:**
+
+  ```python
+  swamee_ojha_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 1.5e5. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 1.5e5 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `swamee_ojha_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.swamee_ojha_drag_coefficient(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.32097
+  ```
+
+- **Method:** It uses a published explicit curve fit.
+
+### `rouse_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with the simple formula that Rouse proposed.
+
+- **Call:**
+
+  ```python
+  rouse_drag_coefficient(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 2e5. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - `re` is above 2e5 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `rouse_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.rouse_drag_coefficient(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  3.68868
+  ```
+
+- **Method:** It uses a published explicit curve fit.
+
+### `haider_levenspiel_shape_drag_coefficient`
+
+**In plain words:** Gives the drag on a grain that is not round, when you know its sphericity.
+
+- **Call:**
+
+  ```python
+  haider_levenspiel_shape_drag_coefficient(
+      re: float,
+      sphericity: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 2.6e5. |
+  | `sphericity` | `float` | none | How close the particle is to a sphere | 1 is a sphere. It must be at least 0.026 and at most 1. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInputError`, a `ValueError`).
+  - `re` is above 2.6e5 (`OutOfRangeError`, a `ValueError`).
+  - `sphericity` is below 0.026 (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `haider_levenspiel_shape_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.haider_levenspiel_shape_drag_coefficient(re=10.0, sphericity=0.8)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.77352
+  ```
+
+- **Method:** It uses a published curve fit that has the sphericity as a parameter.
+
+### `ganser_drag_coefficient`
+
+**In plain words:** Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
+
+- **Call:**
+
+  ```python
+  ganser_drag_coefficient(
+      re: float,
+      sphericity: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0, and at most 1e5. |
+  | `sphericity` | `float` | none | How close the particle is to a sphere | 1 is a sphere. It must be at least 0.1 and at most 1. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInputError`, a `ValueError`).
+  - `re` is above 1e5 (`OutOfRangeError`, a `ValueError`).
+  - `sphericity` is below 0.1 (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `ganser_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.ganser_drag_coefficient(re=10.0, sphericity=0.8)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  5.16155
+  ```
+
+- **Method:** It uses a published curve fit for isometric particles.
+
+### `ergun_minimum_fluidization_reynolds`
+
+**In plain words:** Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage.
+
+- **Call:**
+
+  ```python
+  ergun_minimum_fluidization_reynolds(
+      ar: float,
+      voidage: float,
+      sphericity: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ar` | `float` | none | The Archimedes number | It must be finite and 0 or more. |
+  | `voidage` | `float` | none | The empty part of the bed at that point | It must be more than 0 and less than 1. |
+  | `sphericity` | `float` | none | How close the grain is to a sphere | It must be more than 0 and at most 1. |
+
+- **Result:** `float`. The Reynolds number at minimum fluidization (no unit).
+- **Errors:**
+  - An input is not finite or is out of its limits (`InvalidInputError`, a `ValueError`).
+- **Also:** `ergun_minimum_fluidization_reynolds_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.ergun_minimum_fluidization_reynolds(
+      ar=1000.0,
+      voidage=0.4,
+      sphericity=0.8,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.451934
+  ```
+
+- **Method:** It solves the Ergun balance between the weight of the bed and the pressure drop.
+
+### `wen_yu_minimum_fluidization_reynolds`
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
+
+- **Call:**
+
+  ```python
+  wen_yu_minimum_fluidization_reynolds(
+      ar: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ar` | `float` | none | The Archimedes number | It must be finite and 0 or more. |
+
+- **Result:** `float`. The Reynolds number at minimum fluidization (no unit).
+- **Errors:**
+  - `ar` is not finite or is negative (`InvalidInputError`, a `ValueError`).
+- **Also:** `wen_yu_minimum_fluidization_reynolds_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.wen_yu_minimum_fluidization_reynolds(ar=1000.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.6
+  ```
+
+- **Method:** It uses a published curve fit.
+
+### `chitester_minimum_fluidization_reynolds`
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Chitester and others. You only need the Archimedes number.
+
+- **Call:**
+
+  ```python
+  chitester_minimum_fluidization_reynolds(
+      ar: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ar` | `float` | none | The Archimedes number | It must be finite and 0 or more. |
+
+- **Result:** `float`. The Reynolds number at minimum fluidization (no unit).
+- **Errors:**
+  - `ar` is not finite or is negative (`InvalidInputError`, a `ValueError`).
+- **Also:** `chitester_minimum_fluidization_reynolds_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.chitester_minimum_fluidization_reynolds(ar=1000.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.848096
+  ```
+
+- **Method:** It uses a published curve fit.
+
+### `grace_minimum_fluidization_reynolds`
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
+
+- **Call:**
+
+  ```python
+  grace_minimum_fluidization_reynolds(
+      ar: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ar` | `float` | none | The Archimedes number | It must be finite and 0 or more. |
+
+- **Result:** `float`. The Reynolds number at minimum fluidization (no unit).
+- **Errors:**
+  - `ar` is not finite or is negative (`InvalidInputError`, a `ValueError`).
+- **Also:** `grace_minimum_fluidization_reynolds_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.grace_minimum_fluidization_reynolds(ar=1000.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.739936
+  ```
+
+- **Method:** It uses a published curve fit.
+
+### `richardson_zaki_exponent`
+
+**In plain words:** Gives the exponent that tells how strongly a crowd of particles slows the settling. It also counts the effect of the tube wall.
+
+- **Call:**
+
+  ```python
+  richardson_zaki_exponent(
+      re: float,
+      wall_ratio: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite and 0 or more. |
+  | `wall_ratio` | `float` | none | Particle diameter divided by tube diameter | It must be 0 or more and less than 1. |
+
+- **Result:** `float`. The exponent `n` (no unit).
+- **Errors:**
+  - `re` or `wall_ratio` is not finite or is out of its limits (`InvalidInputError`, a `ValueError`).
+- **Also:** `richardson_zaki_exponent_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.richardson_zaki_exponent(re=10.0, wall_ratio=0.01)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  3.67774
+  ```
+
+- **Method:** It uses the published Richardson and Zaki fit.
+
+### `garside_al_dibouni_exponent`
+
+**In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
+
+- **Call:**
+
+  ```python
+  garside_al_dibouni_exponent(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite and 0 or more. |
+
+- **Result:** `float`. The exponent `n` (no unit).
+- **Errors:**
+  - `re` is not finite or is negative (`InvalidInputError`, a `ValueError`).
+- **Also:** `garside_al_dibouni_exponent_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.garside_al_dibouni_exponent(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.03755
+  ```
+
+- **Method:** It uses the published Garside and Al-Dibouni fit.
+
+### `rowe_exponent`
+
+**In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
+
+- **Call:**
+
+  ```python
+  rowe_exponent(
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite and 0 or more. |
+
+- **Result:** `float`. The exponent `n` (no unit).
+- **Errors:**
+  - `re` is not finite or is negative (`InvalidInputError`, a `ValueError`).
+- **Also:** `rowe_exponent_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.rowe_exponent(re=10.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  3.53087
+  ```
+
+- **Method:** It uses the published Rowe fit.
+
+### `hindered_settling_velocity`
+
+**In plain words:** Tells you how fast a particle settles in a crowd, when you know how fast it settles alone.
+
+- **Call:**
+
+  ```python
+  hindered_settling_velocity(
+      v_terminal: float,
+      voidage: float,
+      n: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `v_terminal` | `float` | m/s | The speed of one particle alone | It must be finite. |
+  | `voidage` | `float` | none | The part of the volume that is fluid | It must be more than 0 and at most 1. |
+  | `n` | `float` | none | The exponent from one of the exponent functions | It must be 0 or more. |
+
+- **Result:** `float`. The hindered speed, in m/s.
+- **Errors:**
+  - An input is not finite or is out of its limits (`InvalidInputError`, a `ValueError`).
+- **Also:** `hindered_settling_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.hindered_settling_velocity(
+      v_terminal=0.05,
+      voidage=0.4,
+      n=4.0,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.00128
+  ```
+
+- **Method:** It multiplies the single-particle speed by the voidage to the power `n`.
+
+### `expanded_bed_voidage`
+
+**In plain words:** Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
+
+- **Call:**
+
+  ```python
+  expanded_bed_voidage(
+      velocity: float,
+      v_terminal: float,
+      n: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `velocity` | `float` | m/s | The upward fluid speed | It must be finite and 0 or more. |
+  | `v_terminal` | `float` | m/s | The speed of one particle alone | It must be more than 0. |
+  | `n` | `float` | none | The exponent | It must be more than 0. |
+
+- **Result:** `float`. The voidage (no unit).
+- **Errors:**
+  - An input is not finite or is out of its limits (`InvalidInputError`, a `ValueError`).
+  - `velocity` is above `v_terminal` (`NoValueError`, a `ArithmeticError`).
+- **Also:** `expanded_bed_voidage_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.expanded_bed_voidage(
+      velocity=0.01,
+      v_terminal=0.05,
+      n=4.0,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.66874
+  ```
+
+- **Method:** It reverses the hindered settling formula: the voidage is the speed ratio to the power 1 over `n`.
+
+### `ergun_pressure_gradient`
+
+**In plain words:** Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
+
+- **Call:**
+
+  ```python
+  ergun_pressure_gradient(
+      diameter: float,
+      voidage: float,
+      velocity: float,
+      rho_fluid: float,
+      mu: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Grain diameter | It must be more than 0. |
+  | `voidage` | `float` | none | The part of the bed volume that is empty | It must be more than 0 and less than 1. |
+  | `velocity` | `float` | m/s | Speed of the fluid if the bed were empty | It must be 0 or more. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+
+- **Result:** `float`. The pressure drop for each metre of bed, in Pa/m.
+- **Errors:**
+  - An input is not finite or is out of its limits (`InvalidInputError`, a `ValueError`).
+- **Also:** `ergun_pressure_gradient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.ergun_pressure_gradient(
+      diameter=0.0001,
+      voidage=0.4,
+      velocity=0.01,
+      rho_fluid=1000.0,
+      mu=0.001,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  860156
+  ```
+
+- **Method:** It adds a viscous term and an inertial term (the Ergun equation).
+
+### `kta_pressure_gradient`
+
+**In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
+
+- **Call:**
+
+  ```python
+  kta_pressure_gradient(
+      diameter: float,
+      voidage: float,
+      velocity: float,
+      rho_fluid: float,
+      mu: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Grain diameter | It must be more than 0. |
+  | `voidage` | `float` | none | The part of the bed volume that is empty | It must be more than 0 and less than 1. |
+  | `velocity` | `float` | m/s | Speed of the fluid if the bed were empty | It must be 0 or more. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+
+- **Result:** `float`. The pressure drop for each metre of bed, in Pa/m.
+- **Errors:**
+  - An input is not finite or is out of its limits (`InvalidInputError`, a `ValueError`).
+  - `voidage` is below 0.36 or above 0.42 (`OutOfRangeError`, a `ValueError`).
+  - The bed Reynolds number is outside 1 to 1e5 (`OutOfRange`, named `velocity`). Use an input inside the range of the method.
+- **Also:** `kta_pressure_gradient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.kta_pressure_gradient(
+      diameter=0.0001,
+      voidage=0.4,
+      velocity=0.01,
+      rho_fluid=1000.0,
+      mu=0.001,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  926724
+  ```
+
+- **Method:** It uses the KTA correlation.
+
+### `kozeny_carman_pressure_gradient`
+
+**In plain words:** Tells you the pressure loss for each metre of a packed bed when the flow is slow.
+
+- **Call:**
+
+  ```python
+  kozeny_carman_pressure_gradient(
+      diameter: float,
+      voidage: float,
+      velocity: float,
+      rho_fluid: float,
+      mu: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Grain diameter | It must be more than 0. |
+  | `voidage` | `float` | none | The part of the bed volume that is empty | It must be more than 0 and less than 1. |
+  | `velocity` | `float` | m/s | Speed of the fluid if the bed were empty | It must be 0 or more. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+
+- **Result:** `float`. The pressure drop for each metre of bed, in Pa/m.
+- **Errors:**
+  - An input is not finite or is out of its limits (`InvalidInputError`, a `ValueError`).
+  - The bed Reynolds number is above 10 (`OutOfRange`, named `velocity`). Use an input inside the range of the method.
+- **Also:** `kozeny_carman_pressure_gradient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.kozeny_carman_pressure_gradient(
+      diameter=0.0001,
+      voidage=0.4,
+      velocity=0.01,
+      rho_fluid=1000.0,
+      mu=0.001,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  1.0125e+06
+  ```
+
+- **Method:** It uses the Kozeny-Carman equation, which holds for slow flow.
+
+### `ergun_superficial_velocity`
+
+**In plain words:** Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
+
+- **Call:**
+
+  ```python
+  ergun_superficial_velocity(
+      diameter: float,
+      voidage: float,
+      gradient: float,
+      rho_fluid: float,
+      mu: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Grain diameter | It must be more than 0. |
+  | `voidage` | `float` | none | The part of the bed volume that is empty | It must be more than 0 and less than 1. |
+  | `gradient` | `float` | Pa/m | The allowed pressure drop for each metre | It must be 0 or more. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+
+- **Result:** `float`. The speed of the fluid if the bed were empty, in m/s.
+- **Errors:**
+  - An input is not finite or is out of its limits (`InvalidInputError`, a `ValueError`).
+- **Also:** `ergun_superficial_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.ergun_superficial_velocity(
+      diameter=0.0001,
+      voidage=0.4,
+      gradient=1000.0,
+      rho_fluid=1000.0,
+      mu=0.001,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  1.18516e-05
+  ```
+
+- **Method:** It solves the Ergun equation for the speed.
+
+### `stokes_relaxation_time`
+
+**In plain words:** Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
+
+- **Call:**
+
+  ```python
+  stokes_relaxation_time(
+      diameter: float,
+      rho_particle: float,
+      mu: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Particle diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Particle density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+
+- **Result:** `float`. The relaxation time `tau`, in s.
+- **Errors:**
+  - An input is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+- **Also:** `stokes_relaxation_time_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.stokes_relaxation_time(
+      diameter=0.0001,
+      rho_particle=2650.0,
+      mu=0.001,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.00147222
+  ```
+
+- **Method:** It uses the Stokes formula: density times diameter squared, divided by 18 times the viscosity.
+
+### `stokes_transient_velocity`
+
+**In plain words:** Tells you how fast a particle moves some time after it starts to fall or to slow down.
+
+- **Call:**
+
+  ```python
+  stokes_transient_velocity(
+      time: float,
+      tau: float,
+      v0: float,
+      v_terminal: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `time` | `float` | s | Time since the start | It must be 0 or more. |
+  | `tau` | `float` | s | The relaxation time | It must be more than 0. |
+  | `v0` | `float` | m/s | The speed at the start | It must be finite. |
+  | `v_terminal` | `float` | m/s | The steady speed | It must be finite. |
+
+- **Result:** `float`. The speed at `time`, in m/s.
+- **Errors:**
+  - An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInputError`, a `ValueError`).
+- **Also:** `stokes_transient_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.stokes_transient_velocity(
+      time=0.01,
+      tau=0.005,
+      v0=0.0,
+      v_terminal=0.05,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.0432332
+  ```
+
+- **Method:** The speed moves from `v0` to `v_terminal` with an exponential decay.
+
+### `stokes_transient_distance`
+
+**In plain words:** Tells you how far a particle has moved some time after it starts to fall or to slow down.
+
+- **Call:**
+
+  ```python
+  stokes_transient_distance(
+      time: float,
+      tau: float,
+      v0: float,
+      v_terminal: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `time` | `float` | s | Time since the start | It must be 0 or more. |
+  | `tau` | `float` | s | The relaxation time | It must be more than 0. |
+  | `v0` | `float` | m/s | The speed at the start | It must be finite. |
+  | `v_terminal` | `float` | m/s | The steady speed | It must be finite. |
+
+- **Result:** `float`. The distance moved, in m.
+- **Errors:**
+  - An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInputError`, a `ValueError`).
+- **Also:** `stokes_transient_distance_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.stokes_transient_distance(
+      time=0.01,
+      tau=0.005,
+      v0=0.0,
+      v_terminal=0.05,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.000283834
+  ```
+
+- **Method:** It adds up the speed over time in closed form.
+
+### `stokes_terminal_velocity`
+
+**In plain words:** Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
+
+- **Call:**
+
+  ```python
+  stokes_terminal_velocity(
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      mu: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Particle diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Particle density | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The steady speed, in m/s.
+- **Errors:**
+  - An input is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - The particle Reynolds number of the answer is above 1 (`OutOfRange`, named `diameter`). Use an input inside the range of the method.
+- **Also:** `stokes_terminal_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.stokes_terminal_velocity(
+      diameter=0.0001,
+      rho_particle=2650.0,
+      rho_fluid=1000.0,
+      mu=0.001,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.0089925
+  ```
+
+- **Method:** It uses the Stokes formula: gravity times diameter squared times the density difference, divided by 18 times the viscosity.
+
+### `drag_coefficient`
+
+**In plain words:** Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
+
+- **Call:**
+
+  ```python
+  drag_coefficient(
+      law: DragLaw | int,
+      sphericity: float,
+      re: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `law` | `DragLaw \| int` | none | The drag law (`DragLaw` or its integer code). | any member of `DragLaw` |
+  | `sphericity` | `float` | none | Particle shape number. Only the laws `HAIDER_LEVENSPIEL_SHAPE` and `GANSER` use it. | It must be at least 0.1 and at most 1. |
+  | `re` | `float` | the range of the law | The particle Reynolds number (no unit). It must be more than 0 and | - |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - An input is not valid for the law (`InvalidInputError`, a `ValueError`).
+  - An input is outside the range of the law (`OutOfRangeError`, a `ValueError`).
+- **Also:** `drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.drag_coefficient(
+      law=fp.DragLaw.SCHILLER_NAUMANN,
+      sphericity=0.8,
+      re=10.0,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.15107
+  ```
+
+- **Method:** It calls the function of the law that you choose.
+
+### `settling_velocity`
+
+**In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
+
+- **Call:**
+
+  ```python
+  settling_velocity(
+      law: DragLaw | int,
+      sphericity: float,
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      mu: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `law` | `DragLaw \| int` | none | The drag law (`DragLaw` or its integer code). | any member of `DragLaw` |
+  | `sphericity` | `float` | none | Particle shape number. Only the laws `HAIDER_LEVENSPIEL_SHAPE` and `GANSER` use it. | It must be at least 0.1 and at most 1. |
+  | `diameter` | `float` | m | Particle diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Particle density | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The steady speed, in m/s.
+- **Errors:**
+  - An input is not valid (`InvalidInputError`, a `ValueError`).
+  - The answer is outside the range of the law (`OutOfRangeError`, a `ValueError`).
+- **Also:** `settling_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.settling_velocity(
+      law=fp.DragLaw.SCHILLER_NAUMANN,
+      sphericity=0.8,
+      diameter=0.0001,
+      rho_particle=2650.0,
+      rho_fluid=1000.0,
+      mu=0.001,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.00796964
+  ```
+
+- **Method:** It runs the terminal velocity solver with the drag function of the law.
+
+### `terminal_reynolds_number`
+
+**In plain words:** Finds the Reynolds number of a particle that falls at its steady speed. Use it when you pick the drag law yourself.
+
+- **Call:**
+
+  ```python
+  terminal_reynolds_number(
+      drag: Callable[[float], float],
+      ar: float,
+      re_max: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `drag` | `Callable[[float], float]` | none | Your drag function. It takes `Re` and gives `Cd`. Make it with `drag_law`, or write your own. | an exception that it raises is raised again by the call |
+  | `ar` | `float` | none | The Archimedes number | It must be finite and 0 or more. |
+  | `re_max` | `float` | none | The largest Reynolds number that your drag law accepts | It must be finite and more than 0. |
+
+- **Result:** `float`. The Reynolds number at the steady speed (no unit).
+- **Errors:**
+  - `ar` or `re_max` is not valid (`InvalidInputError`, a `ValueError`).
+  - The answer is above `re_max` (`OutOfRangeError`, a `ValueError`).
+  - Your drag function gives an error. The function passes that error on.
+- **Also:** `terminal_reynolds_number_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.terminal_reynolds_number(
+      drag=fp.drag_law(fp.DragLaw.SCHILLER_NAUMANN),
+      ar=1000.0,
+      re_max=1000.0,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  23.8775
+  ```
+
+- **Method:** It solves the balance of gravity and drag by bracketing and bisection.
+
+### `terminal_velocity`
+
+**In plain words:** Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.
+
+- **Call:**
+
+  ```python
+  terminal_velocity(
+      drag: Callable[[float], float],
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      mu: float,
+      g: float,
+      re_max: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `drag` | `Callable[[float], float]` | none | Your drag function. It takes `Re` and gives `Cd`. Make it with `drag_law`, or write your own. | an exception that it raises is raised again by the call |
+  | `diameter` | `float` | m | Particle diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Particle density | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+  | `re_max` | `float` | none | The largest Reynolds number that your drag law accepts | It must be more than 0. |
+
+- **Result:** `float`. The steady speed, in m/s.
+- **Errors:**
+  - An input is not finite, or is 0 or less (`InvalidInputError`, a `ValueError`).
+  - The answer is above `re_max` (`OutOfRangeError`, a `ValueError`).
+  - Your drag function gives an error. The function passes that error on.
+- **Also:** `terminal_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.terminal_velocity(
+      drag=fp.drag_law(fp.DragLaw.SCHILLER_NAUMANN),
+      diameter=0.0001,
+      rho_particle=2650.0,
+      rho_fluid=1000.0,
+      mu=0.001,
+      g=9.81,
+      re_max=1000.0,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.00796964
+  ```
+
+- **Method:** It finds the Reynolds number from the force balance, then turns it into a speed.
+
+### `drag_law`
+
+**In plain words:** Makes a drag function from a `DragLaw`. The new function takes a Reynolds number and gives a drag coefficient. Give it to `terminal_velocity` or `terminal_reynolds_number`.
+
+- **Call:**
+
+  ```python
+  drag_law(
+      law: DragLaw | int,
+      sphericity: float = ...
+  ) -> Callable[[float], float]
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `law` | `DragLaw \| int` | none | The drag law (`DragLaw` or its integer code). | any member of `DragLaw` |
+  | `sphericity` | `float` | none | Particle shape number. Only the laws `HAIDER_LEVENSPIEL_SHAPE` and `GANSER` use it. | It must be at least 0.1 and at most 1. |
+
+- **Result:** `Callable[[float], float]`. A function of one input, the Reynolds number `Re`. It gives the drag coefficient `Cd` (no unit).
+- **Errors:**
+  - An unknown law code raises `ValueError`. Use a member of `DragLaw`.
+  - The new function raises the errors of the law when you call it, for example `OutOfRangeError`. Use a Reynolds number inside the range of the law.
+- **Also:** `drag_law_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  drag = fp.drag_law(fp.DragLaw.SCHILLER_NAUMANN)
+  print(f"{drag(10.0):.6g}")
+  ```
+
+  Output:
+
+  ```text
+  4.15107
+  ```
+
+- **Method:** It picks the drag function of the law that you name.
+
+## Errors
 
 All native errors are subclasses of `FluidParticlesError`:
 
@@ -126,8 +1859,59 @@ All native errors are subclasses of `FluidParticlesError`:
 - `NoValueError` (also an `ArithmeticError`): no finite result exists.
 - `NoConvergenceError` (also an `ArithmeticError`): the solver did not converge.
 
-Each of these errors has the attributes `status`, `kind`, `status_name`, `position`, `name` and `reason`.
-`LibraryNotFoundError` (an `OSError`) tells you that the shared library cannot be loaded.
+Each of these errors has these attributes:
+
+- `status`: the number code of the error.
+- `kind`: the kind of the error.
+- `status_name`: the name of the error code.
+- `position`: the position of the input that caused the error.
+- `name`: the name of the input that caused the error.
+- `reason`: a short text that says what is wrong.
+
+`LibraryNotFoundError` (an `OSError`) tells you that the compiled library cannot be loaded.
+The [Python document](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python.md) says how to fix this.
+
+```python
+import pyrmathfluidparticles as fp
+
+try:
+    fp.stokes_drag_coefficient(2.0)
+except fp.FluidParticlesError as error:
+    print(type(error).__name__, isinstance(error, ValueError))
+    print(error.status, error.kind, error.status_name)
+    print(error.position, error.name)
+    print(error.reason)
+```
+
+Output:
+
+```text
+OutOfRangeError True
+258 2 out_of_range
+0 re
+above the upper end of the stated range of the correlation
+```
+
+You can also catch the built-in base class:
+
+```python
+import pyrmathfluidparticles as fp
+
+try:
+    fp.particle_reynolds_number(0.01, -1.0, 1000.0, 1e-3)
+except ValueError as error:
+    print(type(error).__name__, error.name)
+    print(error.reason)
+```
+
+Output:
+
+```text
+InvalidInputError diameter
+must be at least 0
+```
+
+## Number types
 
 The functions accept `float` and `int` inputs.
 They also accept other numbers that convert to `float`, for example `Fraction`.
@@ -137,18 +1921,36 @@ An `_f32` name rounds the inputs to f32 and calculates in f32.
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) covers 36 functions in f64 and f32.
-It checks 4322 reference cases, and 1196 of them are error cases.
-The largest error is 39.34 in units of `eps * scale` (`khan_richardson_drag_coefficient`, f64).
+The library was compared with 4322 reference cases.
+1196 of them are error cases, where the correct answer is an error.
+The comparison covers 36 functions in f64 and in f32.
+The largest difference is 39.34 in units of `eps * scale` (`khan_richardson_drag_coefficient`, f64).
 Some coefficients come from commonly quoted forms and are not yet checked against their papers.
+The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) has the full result.
 
-## Rust core
+## Release notes
 
-The package calls the Rust crate [`ricemath-fluid-particles`](https://crates.io/crates/ricemath-fluid-particles).
-The wheel holds a compiled module and the C library of this crate in `pyrmathfluidparticles/_lib/`.
-If the compiled module cannot be imported, the package uses the C library through `ctypes`.
-In that case, set `RICEMATH_FLUID_PARTICLES_LIB=<path>` to load another build of the library.
+### 0.1.1 (2026-12-13)
 
-## Licence
+- `pyrmathfluidparticles` 0.1.1 is on PyPI (2026-12-13).
+- It has no runtime dependency and uses only the Python standard library.
+- Every test value gives the same bits as the Rust core.
 
-`MIT OR Apache-2.0`
+### 0.1.0 (2026-12-08)
+
+- First release of the Rust library on crates.io. The Python package starts with 0.1.1.
+- It has 36 functions. Each works in f64 and in f32.
+- A function outside the range of its method raises an error. The library never extrapolates.
+
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-fluid-particles/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-fluid-particles/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
