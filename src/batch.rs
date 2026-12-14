@@ -29,12 +29,10 @@ impl fmt::Display for BatchError {
             Self::LengthMismatch {
                 input_len,
                 output_len,
-            } => {
-                write!(
-                    f,
-                    "batch length mismatch: input {input_len}, output {output_len}"
-                )
-            }
+            } => write!(
+                f,
+                "batch length mismatch: input {input_len}, output {output_len}"
+            ),
         }
     }
 }
@@ -59,12 +57,10 @@ pub const fn batch_kernel() -> &'static str {
 /// Stokes drag for a slice of particle Reynolds numbers.
 ///
 /// # Usage
-/// Pass dimensionless `re` and an equally long output slice. Each lane uses
-/// [`crate::stokes_drag_coefficient`], including its range `0 < re <= 1`.
-/// Precision: values have the same bits as the scalar result in the caller type.
+/// Uses [`crate::stokes_drag_coefficient`] for each dimensionless `re` (`0 < re <= 1`).
+/// Equal slice lengths are required. Scalar result bits and errors are preserved.
 /// # Errors
-/// Returns [`BatchError::LengthMismatch`] before any write if lengths differ.
-/// Each output lane holds its scalar [`Error`], without stopping other lanes.
+/// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::stokes_drag_coefficient_batch;
@@ -86,12 +82,10 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
 /// Oseen drag for a slice of particle Reynolds numbers.
 ///
 /// # Usage
-/// Pass dimensionless `re` and an equally long output slice. Each lane uses
-/// [`crate::oseen_drag_coefficient`], including its range `0 < re <= 5`.
-/// Precision: values have the same bits as the scalar result in the caller type.
+/// Uses [`crate::oseen_drag_coefficient`] for each dimensionless `re` (`0 < re <= 5`).
+/// Equal slice lengths are required. Scalar result bits and errors are preserved.
 /// # Errors
-/// Returns [`BatchError::LengthMismatch`] before any write if lengths differ.
-/// Each output lane holds its scalar [`Error`], without stopping other lanes.
+/// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::oseen_drag_coefficient_batch;
@@ -112,12 +106,10 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
 /// Rouse drag for a slice of particle Reynolds numbers.
 ///
 /// # Usage
-/// Pass dimensionless `re` and an equally long output slice. Each lane uses
-/// [`crate::rouse_drag_coefficient`], including its range `0 < re <= 200000`.
-/// Precision: values have the same bits as the scalar result in the caller type.
+/// Uses [`crate::rouse_drag_coefficient`] for each dimensionless `re` (`0 < re <= 200000`).
+/// Equal slice lengths are required. Scalar result bits and errors are preserved.
 /// # Errors
-/// Returns [`BatchError::LengthMismatch`] before any write if lengths differ.
-/// Each output lane holds its scalar [`Error`], without stopping other lanes.
+/// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::{rouse_drag_coefficient, rouse_drag_coefficient_batch};

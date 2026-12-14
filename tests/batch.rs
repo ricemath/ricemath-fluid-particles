@@ -53,6 +53,16 @@ macro_rules! precision_tests {
             ];
             let table = common::Table::read::<$ty>();
             for (name, scalar, batch) in functions {
+                let check = |re: &[$ty]| {
+                    let mut out = vec![Ok(-7.0); re.len()];
+                    batch(re, &mut out).unwrap();
+                    for (&input, got) in re.iter().zip(out) {
+                        match (scalar(input), got) {
+                            (Ok(want), Ok(actual)) => assert_eq!(actual.to_bits(), want.to_bits()),
+                            (want, actual) => assert_eq!(actual, want),
+                        }
+                    }
+                };
                 // Given independent O/X/P rows, batching must retain every route and error.
                 let report = common::replay::<$ty, _>(name, |_, args| {
                     let mut out = [Ok(0.0)];
@@ -76,16 +86,7 @@ macro_rules! precision_tests {
                             .take(count)
                             .copied()
                             .collect();
-                        let mut out = vec![Ok(-7.0); count];
-                        batch(&re, &mut out).unwrap();
-                        for (&input, got) in re.iter().zip(out) {
-                            match (scalar(input), got) {
-                                (Ok(want), Ok(actual)) => {
-                                    assert_eq!(actual.to_bits(), want.to_bits())
-                                }
-                                (want, actual) => assert_eq!(actual, want),
-                            }
-                        }
+                        check(&re);
                     }
                 }
                 // Given one bad lane, all other lanes (including the tail) still run.
@@ -93,16 +94,7 @@ macro_rules! precision_tests {
                     for position in [0, 63, 64, 65, 199] {
                         let mut re = vec![0.5; 200];
                         re[position] = bad;
-                        let mut out = vec![Ok(-7.0); re.len()];
-                        batch(&re, &mut out).unwrap();
-                        for (&input, got) in re.iter().zip(out) {
-                            match (scalar(input), got) {
-                                (Ok(want), Ok(actual)) => {
-                                    assert_eq!(actual.to_bits(), want.to_bits())
-                                }
-                                (want, actual) => assert_eq!(actual, want),
-                            }
-                        }
+                        check(&re);
                     }
                 }
                 length_errors(batch);
