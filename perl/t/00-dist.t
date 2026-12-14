@@ -60,8 +60,14 @@ if ( -f $cargo ) {
 ok( lives { Math::RiceMath::FluidParticles->import }, 'module loads' );
 
 my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
-ok( -f $workflow, 'the CPAN workflow exists' );
-if ( -f $workflow ) {
+my $repository = File::Spec->catdir( $root, File::Spec->updir, '.git' );
+if ( -e $repository ) {
+    ok( -f $workflow, 'the CPAN workflow exists' );
+}
+else {
+    diag 'Skipping repository-only workflow checks outside a repository checkout';
+}
+if ( -f $workflow && -e $repository ) {
     open my $workflow_fh, '<', $workflow or croak "$workflow: $!";
     local $/ = undef;
     my $workflow_text = <$workflow_fh>;
