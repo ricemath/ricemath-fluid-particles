@@ -677,19 +677,43 @@ Pass a slice of Reynolds numbers and an equally long slice of `Result<T, Error>`
 
 ### `stokes_drag_coefficient_batch`
 
-**In plain words:** Calculates Stokes drag for many Reynolds numbers in one call.
+- **In plain words:** Calculates Stokes drag for many Reynolds numbers in one call.
+- **Call:** `stokes_drag_coefficient_batch(re, out)`.
+- **Inputs:** A slice of dimensionless Reynolds numbers, each in `(0, 1]`, and an output slice of the same length.
+- **Result:** `Ok(())`. Each output lane holds its scalar value or error.
+- **Errors:** Unequal lengths return `BatchError::LengthMismatch` and leave the output unchanged. Each lane can hold the errors of `stokes_drag_coefficient`.
+- **Example:** `let mut out = [Ok(0.0)]; stokes_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
+- **Method:** Calls the scalar function for each lane in chunks of at most 64. The result bits stay the same.
 
 ### `oseen_drag_coefficient_batch`
 
-**In plain words:** Calculates Oseen drag for many Reynolds numbers in one call.
+- **In plain words:** Calculates Oseen drag for many Reynolds numbers in one call.
+- **Call:** `oseen_drag_coefficient_batch(re, out)`.
+- **Inputs:** A slice of dimensionless Reynolds numbers, each in `(0, 5]`, and an output slice of the same length.
+- **Result:** `Ok(())`. Each output lane holds its scalar value or error.
+- **Errors:** Unequal lengths return `BatchError::LengthMismatch` and leave the output unchanged. Each lane can hold the errors of `oseen_drag_coefficient`.
+- **Example:** `let mut out = [Ok(0.0)]; oseen_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
+- **Method:** Calls the scalar function for each lane in chunks of at most 64. The result bits stay the same.
 
 ### `rouse_drag_coefficient_batch`
 
-**In plain words:** Calculates Rouse drag for many Reynolds numbers in one call.
+- **In plain words:** Calculates Rouse drag for many Reynolds numbers in one call.
+- **Call:** `rouse_drag_coefficient_batch(re, out)`.
+- **Inputs:** A slice of dimensionless Reynolds numbers, each in `(0, 200000]`, and an output slice of the same length.
+- **Result:** `Ok(())`. Each output lane holds its scalar value or error.
+- **Errors:** Unequal lengths return `BatchError::LengthMismatch` and leave the output unchanged. Each lane can hold the errors of `rouse_drag_coefficient`.
+- **Example:** `let mut out = [Ok(0.0)]; rouse_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
+- **Method:** Calls the scalar function for each lane in chunks of at most 64. The result bits stay the same.
 
 ### `batch_kernel`
 
-**In plain words:** Tells you which implementation the batch functions use. Returns `"scalar"`.
+- **In plain words:** Tells you which implementation the batch functions use.
+- **Call:** `batch_kernel()`.
+- **Inputs:** None.
+- **Result:** The string `"scalar"`.
+- **Errors:** None.
+- **Example:** `assert_eq!(batch_kernel(), "scalar");`.
+- **Method:** Returns the name of the scalar implementation.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
