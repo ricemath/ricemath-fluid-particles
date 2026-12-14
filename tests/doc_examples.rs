@@ -1,5 +1,6 @@
 //! Runnable README and guide examples, using only the crate root API.
 
+use core::fmt::Write as _;
 use ricemath_fluid_particles::{
     DragLaw, Error, archimedes_number, settling_velocity, stokes_drag_coefficient,
 };
@@ -182,6 +183,15 @@ fn readme_and_guide_links_resolve_to_repository_files() {
         for link in text.split("](").skip(1) {
             let target = link.split_once(')').unwrap().0;
             let file = target.split('#').next().unwrap();
+            let file = file
+                .strip_prefix("https://github.com/ricemath/ricemath-fluid-particles/blob/main/")
+                .map_or(file.to_string(), |rest| {
+                    format!("{}/{rest}", root.display())
+                });
+            let file = file.as_str();
+            if file.starts_with("https://") {
+                continue;
+            }
             let resolved = if file.is_empty() {
                 page.clone()
             } else {
@@ -207,6 +217,9 @@ fn guide_index_covers_readme_task_groups_and_questions() {
     let groups = groups.split_once("\n## ").unwrap().0;
     for link in groups.split("](").skip(1) {
         let target = link.split_once(')').unwrap().0;
+        let target = target
+            .strip_prefix("https://github.com/ricemath/ricemath-fluid-particles/blob/main/")
+            .unwrap();
         let page = target.strip_prefix("docs/guide/").unwrap();
         assert!(root.join(target).is_file(), "missing task guide: {target}");
         assert!(
@@ -378,4 +391,80 @@ fn public_numerical_constants_have_documented_units_and_examples() {
             .iter()
             .all(|value| value.is_finite() && *value > 0.0)
     );
+}
+
+#[test]
+fn readme_examples_print_the_block_after_them() {
+    // Given each README example, when it runs, then it prints the text block that follows it.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    // Collect the fenced blocks: (language, body without the indent).
+    let mut blocks: Vec<(String, String)> = Vec::new();
+    let mut open: Option<(String, usize, String)> = None;
+    for line in readme.lines() {
+        let trimmed = line.trim_start();
+        if let Some((lang, indent, body)) = open.as_mut() {
+            if trimmed == "```" {
+                blocks.push((lang.clone(), body.trim_end().to_string()));
+                open = None;
+            } else {
+                body.push_str(line.get(*indent..).unwrap_or(""));
+                body.push('\n');
+            }
+        } else if let Some(lang) = trimmed.strip_prefix("```") {
+            open = Some((lang.to_string(), line.len() - trimmed.len(), String::new()));
+        }
+    }
+    let mut examples = Vec::new();
+    for pair in blocks.windows(2) {
+        if pair[0].0 == "rust" && pair[1].0 == "text" {
+            examples.push((pair[0].1.clone(), pair[1].1.clone()));
+        }
+    }
+    // Quick start (2), Number types (1) and one example for each of the 36 functions.
+    assert!(examples.len() >= 39, "found {} examples", examples.len());
+    let mut main = String::new();
+    for (i, (code, _)) in examples.iter().enumerate() {
+        let _ = writeln!(main, "fn ex{i}() {{\n{code}\n}}");
+    }
+    main.push_str("fn main() {\n");
+    for i in 0..examples.len() {
+        let _ = write!(main, "    println!(\"=== {i}\");\n    ex{i}();\n");
+    }
+    main.push_str("}\n");
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("readme_examples");
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(
+        dir.join("Cargo.toml"),
+        format!(
+            "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\
+             [dependencies]\nricemath-fluid-particles = {{ path = {:?} }}\n[workspace]\n",
+            root.display().to_string()
+        ),
+    )
+    .unwrap();
+    std::fs::copy(root.join("Cargo.lock"), dir.join("Cargo.lock")).unwrap();
+    std::fs::write(dir.join("src/main.rs"), main).unwrap();
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
+    let run = std::process::Command::new(cargo)
+        .args(["run", "--offline", "--quiet"])
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "the examples failed: {}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let stdout = String::from_utf8(run.stdout).unwrap();
+    let outputs: Vec<&str> = stdout.split("=== ").skip(1).collect();
+    assert_eq!(outputs.len(), examples.len());
+    for (i, (output, (code, expected))) in outputs.iter().zip(&examples).enumerate() {
+        let printed = output.split_once('\n').unwrap().1.trim_end();
+        assert_eq!(
+            printed,
+            expected.as_str(),
+            "example {i} prints another result:\n{code}"
+        );
+    }
 }

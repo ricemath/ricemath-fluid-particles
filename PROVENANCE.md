@@ -28,3 +28,30 @@ Statement: the authors did not read, translate or run the source or tests of any
 Numerical Recipes, or the source of `fluids`, while writing this repository. Nothing was downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
+## Citations of the correlations
+
+The table shows the sources that `spec/*.yaml` and the README name. The "Read" column tells what was read for this repository.
+
+| Source | Used for | Read |
+|---|---|---|
+| Stokes (1851) | `stokes_drag_coefficient`, Stokes terminal velocity and transient settling | none |
+| Oseen (1910) | `oseen_drag_coefficient` | none |
+| Schiller and Naumann (1933) | `schiller_naumann_drag_coefficient` | none |
+| Rouse (1938) | `rouse_drag_coefficient` | none |
+| Clift and Gauvin | `clift_gauvin_drag_coefficient` | none |
+| Haider and Levenspiel (1989) | `haider_levenspiel_drag_coefficient`, `haider_levenspiel_shape_drag_coefficient` | none |
+| Ganser (1993) | `ganser_drag_coefficient` | none |
+| Cheng (2009) | `cheng_drag_coefficient` | none |
+| Khan and Richardson (1987) | `khan_richardson_drag_coefficient` | none |
+| Swamee and Ojha (1991) | `swamee_ojha_drag_coefficient` | none |
+| Morrison (2013) | `morrison_drag_coefficient` | none |
+| Richardson and Zaki (1954) | `richardson_zaki_exponent`, `hindered_settling_velocity`, `expanded_bed_voidage` | none |
+| Garside and Al-Dibouni (1977) | `garside_al_dibouni_exponent` | none |
+| Rowe (1987) | `rowe_exponent` | none |
+| Ergun (1952) | `ergun_pressure_gradient`, `ergun_superficial_velocity`, `ergun_minimum_fluidization_reynolds` | none |
+| Kozeny (1927) and Carman (1937) | `kozeny_carman_pressure_gradient` | none |
+| KTA 3102.3 (1981) | `kta_pressure_gradient` | none |
+| Wen and Yu (1966) | `wen_yu_minimum_fluidization_reynolds` | none |
+| Chitester and others (1984) | `chitester_minimum_fluidization_reynolds` | none |
+| Grace (1982) | `grace_minimum_fluidization_reynolds` | none |
