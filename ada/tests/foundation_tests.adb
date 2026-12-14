@@ -130,8 +130,17 @@ package body Foundation_Tests is
       end Bad;
       Tab  : constant Character := ASCII.HT;
       Data : constant Table :=
-        Parse ("# comment" & ASCII.LF & "a" & Tab & "b" & ASCII.LF &
-               Tab & "x" & ASCII.CR & ASCII.LF);
+        Parse
+          ("# comment"
+           & ASCII.LF
+           & "a"
+           & Tab
+           & "b"
+           & ASCII.LF
+           & Tab
+           & "x"
+           & ASCII.CR
+           & ASCII.LF);
    begin
       Check_File ("values.tsv", 2162);
       Check_File ("values_f32.tsv", 2160);
@@ -165,8 +174,12 @@ package body Foundation_Tests is
       begin
          if Want = "-" then
             return
-              (True, 0, 0, Invalid_Input,
-               (if Corrupt then 0.0
+              (True,
+               0,
+               0,
+               Invalid_Input,
+               (if Corrupt
+                then 0.0
                 else Real (Number (Field (Data, Row, "o")).Value)));
          elsif Colon > 0 then
             declare
@@ -179,7 +192,10 @@ package body Foundation_Tests is
                   else Out_Of_Range);
             begin
                return
-                 (False, Name'Length, 0, Kind,
+                 (False,
+                  Name'Length,
+                  0,
+                  Kind,
                   (Kind, Name'Length, 0, "", Name));
             end;
          else
