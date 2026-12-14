@@ -422,13 +422,14 @@ fn readme_examples_print_the_block_after_them() {
     }
     // Quick start (2), Number types (1) and one example for each of the 36 functions.
     assert!(examples.len() >= 39, "found {} examples", examples.len());
+    use std::fmt::Write as _;
     let mut main = String::new();
     for (i, (code, _)) in examples.iter().enumerate() {
-        main.push_str(&format!("fn ex{i}() {{\n{code}\n}}\n"));
+        let _ = writeln!(main, "fn ex{i}() {{\n{code}\n}}");
     }
     main.push_str("fn main() {\n");
     for i in 0..examples.len() {
-        main.push_str(&format!("    println!(\"=== {i}\");\n    ex{i}();\n"));
+        let _ = write!(main, "    println!(\"=== {i}\");\n    ex{i}();\n");
     }
     main.push_str("}\n");
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("readme_examples");
