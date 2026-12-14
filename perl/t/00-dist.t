@@ -62,8 +62,11 @@ ok( lives { Math::RiceMath::FluidParticles->import }, 'module loads' );
 my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
 ok( -f $workflow, 'the CPAN workflow exists' );
 if ( -f $workflow ) {
-    my $workflow_text = join q{}, read_lines($workflow);
-    like( $workflow_text, qr/tags:\s*\n\s*-\s*['"]?v\*['"]?\s*\n\s*-\s*['"]?perl-v\*['"]?/xms,
+    open my $workflow_fh, '<', $workflow or croak "$workflow: $!";
+    local $/ = undef;
+    my $workflow_text = <$workflow_fh>;
+    close $workflow_fh or croak "$workflow: $!";
+    like( $workflow_text, qr/tags:\s*\n\s*-\s*['"]?v\*['"]?\s*,?\s*\n\s*-\s*['"]?perl-v\*['"]?/xms,
         'the workflow triggers on v* and perl-v* tags' );
     like( $workflow_text, qr/workflow_dispatch/xms, 'the workflow supports manual test runs' );
     like( $workflow_text, qr/environment:\s*cpan/xms, 'publishing uses the cpan environment' );
