@@ -1,5 +1,6 @@
 //! Runnable README and guide examples, using only the crate root API.
 
+use core::fmt::Write as _;
 use ricemath_fluid_particles::{
     DragLaw, Error, archimedes_number, settling_velocity, stokes_drag_coefficient,
 };
@@ -422,7 +423,6 @@ fn readme_examples_print_the_block_after_them() {
     }
     // Quick start (2), Number types (1) and one example for each of the 36 functions.
     assert!(examples.len() >= 39, "found {} examples", examples.len());
-    use std::fmt::Write as _;
     let mut main = String::new();
     for (i, (code, _)) in examples.iter().enumerate() {
         let _ = writeln!(main, "fn ex{i}() {{\n{code}\n}}");
