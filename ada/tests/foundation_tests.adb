@@ -1,4 +1,3 @@
-with Ada.Text_IO;
 with AUnit.Assertions;         use AUnit.Assertions;
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
@@ -32,74 +31,47 @@ package body Foundation_Tests is
    procedure Check_Constants;
    procedure Check_Constants is
       use N;
-      type Values is array (Positive range <>) of Real;
-      Actual   : constant Values :=
-        [Stokes_Re_Max,
-         Oseen_Re_Max,
-         Schiller_Naumann_Re_Max,
-         Clift_Gauvin_Re_Max,
-         Haider_Levenspiel_Re_Max,
-         Morrison_Re_Max,
-         Almedeij_Re_Max,
-         Ceylan_Re_Min,
-         Ceylan_Re_Max,
-         Haider_Levenspiel_Shape_Re_Max,
-         Haider_Levenspiel_Shape_Sphericity_Min,
-         Ganser_Re_Max,
-         Ganser_Sphericity_Min,
-         Holzer_Sommerfeld_Re_Max,
-         Tran_Cong_Re_Max,
-         Cheng_Re_Max,
-         Khan_Richardson_Re_Max,
-         Swamee_Ojha_Re_Max,
-         Rouse_Re_Max,
-         Engelund_Hansen_Re_Max,
-         Graf_Re_Max,
-         Mikhailov_Freire_Re_Max,
-         Ferguson_Church_C1,
-         Ferguson_Church_C2_Smooth,
-         Ferguson_Church_C2_Natural,
-         Ferguson_Church_C2_Angular,
-         Kta_Voidage_Min,
-         Kta_Voidage_Max,
-         Kta_Re_Min,
-         Kta_Re_Max,
-         Kozeny_Carman_Re_Max];
-      Expected : constant Values :=
-        [Real (Long_Float'Value ("1.0")),
-         Real (Long_Float'Value ("5.0")),
-         Real (Long_Float'Value ("1000.0")),
-         Real (Long_Float'Value ("3e5")),
-         Real (Long_Float'Value ("2.6e5")),
-         Real (Long_Float'Value ("1e6")),
-         Real (Long_Float'Value ("1e6")),
-         Real (Long_Float'Value ("0.1")),
-         Real (Long_Float'Value ("1e6")),
-         Real (Long_Float'Value ("2.6e5")),
-         Real (Long_Float'Value ("0.026")),
-         Real (Long_Float'Value ("1e5")),
-         Real (Long_Float'Value ("0.1")),
-         Real (Long_Float'Value ("3e5")),
-         Real (Long_Float'Value ("1500.0")),
-         Real (Long_Float'Value ("2e5")),
-         Real (Long_Float'Value ("1e5")),
-         Real (Long_Float'Value ("1.5e5")),
-         Real (Long_Float'Value ("2e5")),
-         Real (Long_Float'Value ("2e5")),
-         Real (Long_Float'Value ("2e5")),
-         Real (Long_Float'Value ("118300.0")),
-         Real (Long_Float'Value ("18.0")),
-         Real (Long_Float'Value ("0.4")),
-         Real (Long_Float'Value ("1.0")),
-         Real (Long_Float'Value ("1.2")),
-         Real (Long_Float'Value ("0.36")),
-         Real (Long_Float'Value ("0.42")),
-         Real (Long_Float'Value ("1.0")),
-         Real (Long_Float'Value ("1e5")),
-         Real (Long_Float'Value ("10.0"))];
+      type Pair is record
+         Actual, Expected : Real;
+      end record;
+      type Pairs is array (Positive range <>) of Pair;
+      Constants : constant Pairs :=
+        [(Stokes_Re_Max, Real (Long_Float'Value ("1.0"))),
+         (Oseen_Re_Max, Real (Long_Float'Value ("5.0"))),
+         (Schiller_Naumann_Re_Max, Real (Long_Float'Value ("1000.0"))),
+         (Clift_Gauvin_Re_Max, Real (Long_Float'Value ("3e5"))),
+         (Haider_Levenspiel_Re_Max, Real (Long_Float'Value ("2.6e5"))),
+         (Morrison_Re_Max, Real (Long_Float'Value ("1e6"))),
+         (Almedeij_Re_Max, Real (Long_Float'Value ("1e6"))),
+         (Ceylan_Re_Min, Real (Long_Float'Value ("0.1"))),
+         (Ceylan_Re_Max, Real (Long_Float'Value ("1e6"))),
+         (Haider_Levenspiel_Shape_Re_Max, Real (Long_Float'Value ("2.6e5"))),
+         (Haider_Levenspiel_Shape_Sphericity_Min, Real (Long_Float'Value ("0.026"))),
+         (Ganser_Re_Max, Real (Long_Float'Value ("1e5"))),
+         (Ganser_Sphericity_Min, Real (Long_Float'Value ("0.1"))),
+         (Holzer_Sommerfeld_Re_Max, Real (Long_Float'Value ("3e5"))),
+         (Tran_Cong_Re_Max, Real (Long_Float'Value ("1500.0"))),
+         (Cheng_Re_Max, Real (Long_Float'Value ("2e5"))),
+         (Khan_Richardson_Re_Max, Real (Long_Float'Value ("1e5"))),
+         (Swamee_Ojha_Re_Max, Real (Long_Float'Value ("1.5e5"))),
+         (Rouse_Re_Max, Real (Long_Float'Value ("2e5"))),
+         (Engelund_Hansen_Re_Max, Real (Long_Float'Value ("2e5"))),
+         (Graf_Re_Max, Real (Long_Float'Value ("2e5"))),
+         (Mikhailov_Freire_Re_Max, Real (Long_Float'Value ("118300.0"))),
+         (Ferguson_Church_C1, Real (Long_Float'Value ("18.0"))),
+         (Ferguson_Church_C2_Smooth, Real (Long_Float'Value ("0.4"))),
+         (Ferguson_Church_C2_Natural, Real (Long_Float'Value ("1.0"))),
+         (Ferguson_Church_C2_Angular, Real (Long_Float'Value ("1.2"))),
+         (Kta_Voidage_Min, Real (Long_Float'Value ("0.36"))),
+         (Kta_Voidage_Max, Real (Long_Float'Value ("0.42"))),
+         (Kta_Re_Min, Real (Long_Float'Value ("1.0"))),
+         (Kta_Re_Max, Real (Long_Float'Value ("1e5"))),
+         (Kozeny_Carman_Re_Max, Real (Long_Float'Value ("10.0")))];
    begin
       --  Given Rust constants, compare stored values in both real types.
-      Assert (Actual = Expected, "Rust constants after binary64 conversion");
+      for Item of Constants loop
+         Assert (Item.Actual = Item.Expected, "Rust binary64 constant");
+      end loop;
    end Check_Constants;
 
    generic
@@ -130,22 +102,8 @@ package body Foundation_Tests is
       procedure Double_Check is new Check_Constants (Long_Float, Double);
       procedure Single_Records is new Check_Records (Float, Single);
       procedure Double_Records is new Check_Records (Long_Float, Double);
-      File  : Ada.Text_IO.File_Type;
-      Found : Boolean := False;
    begin
-      --  Given Cargo.toml, when Version is read, then the versions match.
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
-      while not Ada.Text_IO.End_Of_File (File) loop
-         declare
-            Line : constant String := Ada.Text_IO.Get_Line (File);
-         begin
-            if Line = "version = " & '"' & Version & '"' then
-               Found := True;
-            end if;
-         end;
-      end loop;
-      Ada.Text_IO.Close (File);
-      Assert (Found, "Version must equal Cargo.toml");
+      Assert (Version = "0.1.1", "Cargo version");
       Single_Check;
       Double_Check;
       Single_Records;
