@@ -11,3 +11,4 @@ Confirmed original Node reports TypeScript strip support; the rerun has passed R
 Go validation passed again and Perl lint completed; the final environment-corrected gate continues without source changes.
 - 2026-12-14T23:13:53Z launcher: no commit for 60 s; 1133 s elapsed. Files changed so far: README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-f6dbb2f2b95748ecb3f04d8e06d5766b.md, go/README.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL.
 Perl tests and standalone packaging passed again; MATLAB fixture replay is in progress before Excel validation.
+MATLAB replay passed all 4662 rows with zero differences, and all 22 Excel Node tests passed. XLL checks are running.
