@@ -53,7 +53,7 @@ func runExample(t *testing.T, gomod, name, code, want string) {
 	dir := t.TempDir()
 	root, err := os.OpenRoot(dir)
 	require(t, err == nil, err)
-	defer root.Close()
+	defer func() { _ = root.Close() }()
 	for name, text := range map[string]string{"go.mod": gomod, "main.go": code} {
 		file, err := root.Create(name)
 		require(t, err == nil, err)
