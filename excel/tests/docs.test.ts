@@ -64,19 +64,49 @@ await test("Given the document, when checked, then every function id and require
     functions: { id: string }[];
   };
   for (const { id } of metadata.functions) {
-    assert.ok(document.includes(`\`FLUIDPARTICLES.${id}\``), `missing Excel function ${id}`);
+    assert.ok(document.includes(`### \`${id}\`\n`), `missing section of Excel function ${id}`);
+    assert.ok(
+      document.includes(`\`=FLUIDPARTICLES.${id}(`),
+      `missing call of Excel function ${id}`,
+    );
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ])
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   assert.match(document, /owner steps/i);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
+});
+
+await test("Given the page examples, when they run, then each Example block equals the output", (): void => {
+  const document = readFileSync("docs/excel.md", "utf8");
+  const wasm = process.env.RICEMATH_FLUID_PARTICLES_WASM;
+  assert.ok(wasm, "RICEMATH_FLUID_PARTICLES_WASM must name the module");
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", "excel/examples/page_examples.ts", wasm],
+    { encoding: "utf8", timeout: 20000 },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  const metadata = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
+    functions: { id: string }[];
+  };
+  const actual = result.stdout.trimEnd().split("\n");
+  assert.equal(actual.length, metadata.functions.length, "one example line for each function");
+  for (const { id } of metadata.functions) {
+    const section = document.split(`### \`${id}\`\n`)[1]?.split("\n### ")[0];
+    assert.ok(section, `missing section ${id}`);
+    const block = /\*\*Example:\*\*\n\n {2}```text\n {2}(.*)\n {2}```/.exec(section);
+    assert.ok(block?.[1], `${id}: missing Example block`);
+    assert.ok(actual.includes(block[1]), `${id}: Example block differs from the program output`);
+  }
 });

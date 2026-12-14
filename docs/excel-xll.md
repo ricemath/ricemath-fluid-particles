@@ -13,6 +13,10 @@ Use this XLL for Windows desktop Excel without a web server. Native calls avoid
 the JavaScript/WebAssembly bridge and are intended to be faster on large sheets;
 no worksheet performance benchmark is claimed here.
 
+The main page, [Excel](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel.md),
+explains each function in plain words, with its inputs, errors and an example. This page keeps the install
+steps and the technical text of the XLL.
+
 Both routes use the same names, `FLUIDPARTICLES.<ID>`. **Load only one route** in
 Excel at a time to avoid duplicate function names.
 
