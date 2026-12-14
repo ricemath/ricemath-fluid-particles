@@ -24,7 +24,7 @@ ada_checks() {
   for tool in gprbuild gnatmake; do
     if ! command -v "$tool" >/dev/null 2>&1; then ready=0; fi
   done
-  before=$(find ada -type f -print | LC_ALL=C sort)
+  before=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
   export ADA_BUILD_ROOT="$PWD/target/ada"
   for tool in gprbuild gnatformat gnatcheck gnatprove AUnit; do
     step "Ada: $tool"
@@ -59,7 +59,7 @@ ada_checks() {
         timeout 50s "$ADA_BUILD_ROOT/tests/bin/run_tests" ;;
     esac
   done
-  after=$(find ada -type f -print | LC_ALL=C sort)
+  after=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
   [ "$before" = "$after" ] || fail "Ada tools left files under ada/"
 }
 require_target() {

@@ -60,7 +60,7 @@ test("Given Cargo and Rust constants, when Ada is read, then metadata and consta
     "utf8",
   );
   const actual = new Map(
-    [...ada.matchAll(/C64_(\w+)\s*: constant Long_Float := ([^;]+);/g)].map(
+    [...ada.matchAll(/C64_(\w+)\s*: constant Long_Float :=\s*([^;]+);/g)].map(
       ([, name, value]) => [
         name.toUpperCase(),
         Number(value.replaceAll("_", "")),
