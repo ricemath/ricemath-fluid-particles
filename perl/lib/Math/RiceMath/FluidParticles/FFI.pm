@@ -11,22 +11,92 @@ our $VERSION = 'v0.1.1';
 
 my ( $ffi, %function );
 
-sub find_library {
-    my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $here = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
-    my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
-    my $lib  = File::Spec->catfile( $root, 'target', 'release',
-        "libricemath_fluid_particles_capi.$ext" );
-    my $env       = $ENV{RICEMATH_FLUID_PARTICLES_LIB};
-    my @candidate = ( ( defined $env && length $env ? $env : () ), $lib );
-    for my $path (@candidate) {
-        return $path if -f $path;
+my $RELEASES = 'https://github.com/ricemath/ricemath-fluid-particles/releases';
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return ( 'ricemath_fluid_particles_capi.dll', 'libricemath_fluid_particles_capi.dll' )
+        if $os eq 'MSWin32';
+    return ('libricemath_fluid_particles_capi.dylib') if $os eq 'darwin';
+    return ('libricemath_fluid_particles_capi.so');
+}
+
+sub _first_in {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        next if !defined $dir || !length $dir;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
     }
+    return;
+}
+
+sub _path_list {
+    my ($value) = @_;
+    return () if !defined $value || !length $value;
+    my $separator = $^O eq 'MSWin32' ? q{;} : q{:};
+    return split /\Q$separator\E/xms, $value;
+}
+
+sub _alien_library {
+    my ($names) = @_;
+    my $found = eval {
+        require Alien::RiceMath;
+        my @dynamic = Alien::RiceMath->dynamic_libs;
+        _first_in( \@dynamic, $names ) // $dynamic[0];
+    };
+    return $found && -f $found ? $found : undef;
+}
+
+sub _checklib_library {
+    my $found = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_fluid_particles_capi' );
+    };
+    return $found && -f $found ? $found : undef;
+}
+
+sub _not_found {
+    my ($why) = @_;
+    my @name = library_names();
     return Math::RiceMath::FluidParticles::Error::LibraryNotFound->throw(
         kind_name => 'library_not_found',
-        reason    => 'C library not found; set RICEMATH_FLUID_PARTICLES_LIB or build it at '
-            . join( ' or ', @candidate ),
+        reason    => "$why; set RICEMATH_FLUID_PARTICLES_LIB to $name[0] "
+            . "or download a prebuilt archive from $RELEASES",
     );
+}
+
+sub find_library {
+    my @name = library_names();
+    my $env  = $ENV{RICEMATH_FLUID_PARTICLES_LIB};
+    if ( defined $env && length $env ) {
+        return $env if -f $env;
+        return _not_found("RICEMATH_FLUID_PARTICLES_LIB names a missing file: $env");
+    }
+    my $found = _alien_library( \@name );
+    return $found if defined $found;
+    my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-FluidParticles' ) }
+        grep { !ref } @INC;
+    $found = _first_in( \@share, \@name );
+    return $found if defined $found;
+    $found = _checklib_library();
+    return $found if defined $found;
+    my @system = (
+        _path_list( $ENV{LD_LIBRARY_PATH} ),
+        _path_list( $ENV{DYLD_LIBRARY_PATH} ),
+        ( $^O eq 'MSWin32' ? _path_list( $ENV{PATH} ) : () ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib),
+    );
+    $found = _first_in( \@system, \@name );
+    return $found if defined $found;
+    my $here = File::Basename::dirname( File::Spec->rel2abs(__FILE__) );
+    my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 5 );
+    $found = _first_in( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@name );
+    return $found if defined $found;
+    return _not_found('C library not found');
 }
 
 sub _ffi {
@@ -122,11 +192,12 @@ Math::RiceMath::FluidParticles::FFI - internal loader of the C library
 
 =head1 DESCRIPTION
 
-Internal. Finds the library (C<RICEMATH_FLUID_PARTICLES_LIB>, else
-C<target/release/libricemath_fluid_particles_capi.so> under the repository root), binds each
+Internal. Finds the library, binds each
 C function on first use and throws C<Math::RiceMath::FluidParticles::Error::LibraryNotFound>
 when no library exists.
 
-The subs C<call> and C<find_library> are internal.
+The search order is: C<RICEMATH_FLUID_PARTICLES_LIB>, Alien::RiceMath, the share directory,
+FFI::CheckLib and the system directories, then C<target/release> under the repository root.
+The subs C<call>, C<find_library> and C<library_names> are internal.
 
 =cut
