@@ -4,7 +4,7 @@ use warnings;
 
 use Carp qw(croak);
 use Test2::V0;
-use version ();
+use version    ();
 use File::Find ();
 use FindBin    ();
 use File::Spec ();

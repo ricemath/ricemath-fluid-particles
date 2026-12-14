@@ -23,8 +23,7 @@ WriteMakefile(
                 url  => 'https://github.com/ricemath/ricemath-fluid-particles.git',
                 web  => 'https://github.com/ricemath/ricemath-fluid-particles',
             },
-            bugtracker =>
-                { web => 'https://github.com/ricemath/ricemath-fluid-particles/issues' },
+            bugtracker => { web => 'https://github.com/ricemath/ricemath-fluid-particles/issues' },
         },
     },
 );

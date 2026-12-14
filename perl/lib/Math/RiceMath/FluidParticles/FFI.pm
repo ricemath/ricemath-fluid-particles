@@ -78,7 +78,8 @@ sub find_library {
     }
     my $found = _alien_library( \@name );
     return $found if defined $found;
-    my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-FluidParticles' ) }
+    my @share
+        = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-FluidParticles' ) }
         grep { !ref } @INC;
     $found = _first_in( \@share, \@name );
     return $found if defined $found;

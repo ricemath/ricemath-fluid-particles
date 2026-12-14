@@ -3,19 +3,22 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use Math::RiceMath::FluidParticles ();
+use Math::RiceMath::FluidParticles      ();
 use Math::RiceMath::FluidParticles::FFI ();
 
 # Given each platform name, when the file names are listed, then they match the platform.
 is( [ Math::RiceMath::FluidParticles::FFI::library_names('MSWin32') ],
     [ 'ricemath_fluid_particles_capi.dll', 'libricemath_fluid_particles_capi.dll' ],
-    'Windows names' );
+    'Windows names'
+);
 is( [ Math::RiceMath::FluidParticles::FFI::library_names('darwin') ],
     ['libricemath_fluid_particles_capi.dylib'],
-    'macOS name' );
+    'macOS name'
+);
 is( [ Math::RiceMath::FluidParticles::FFI::library_names('linux') ],
     ['libricemath_fluid_particles_capi.so'],
-    'Linux name' );
+    'Linux name'
+);
 
 # Given a missing library path in the environment, when the library is searched, then it throws.
 {
@@ -23,11 +26,8 @@ is( [ Math::RiceMath::FluidParticles::FFI::library_names('linux') ],
     my $error = dies { Math::RiceMath::FluidParticles::FFI::find_library() };
     isa_ok( $error, ['Math::RiceMath::FluidParticles::Error::LibraryNotFound'], 'error class' );
     like( "$error", qr/RICEMATH_FLUID_PARTICLES_LIB/xms, 'message names the variable' );
-    like(
-        "$error",
-        qr{https://github[.]com/ricemath/ricemath-fluid-particles/releases}xms,
-        'message names the releases page'
-    );
+    my $page = 'https://github.com/ricemath/ricemath-fluid-particles/releases';
+    ok( index( "$error", $page ) >= 0, 'message names the releases page' );
 }
 
 # Given the library, when core functions are called, then they return finite numbers.

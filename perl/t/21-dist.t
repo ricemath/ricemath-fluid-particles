@@ -16,7 +16,7 @@ use Test2::V0;
 
 plan( skip_all => 'repository checkout required' ) if !-e "$FindBin::Bin/../../.git";
 
-my $make =$Config{make} || 'make';
+my $make = $Config{make} || 'make';
 my @path = File::Spec->path;
 plan skip_all => 'make is not installed'
     if !grep { -x File::Spec->catfile( $_, $make ) } @path;
