@@ -8,3 +8,4 @@ Next: run the focused test, then the gate.
 - 2026-12-14T18:35:23Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-cd34c9efe5b14cc9bbd2fe63f0de127e.md.
 - 2026-12-14T18:36:25Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-cd34c9efe5b14cc9bbd2fe63f0de127e.md.
 - 2026-12-14T18:37:25Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-cd34c9efe5b14cc9bbd2fe63f0de127e.md.
+- 2026-12-14T18:38:26Z launcher: no commit for 60 s; 606 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-cd34c9efe5b14cc9bbd2fe63f0de127e.md.
