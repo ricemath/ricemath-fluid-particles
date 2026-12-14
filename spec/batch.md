@@ -7,16 +7,11 @@ Row: FPART-SIMD-1-BATCH-API-SCALAR-KERNELS. Module: `batch`. Types: `f32`, `f64`
 | `oseen_drag_coefficient_batch` | `drag_basic.yaml`, `oseen_drag_coefficient` | `pub fn oseen_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
 | `rouse_drag_coefficient_batch` | `drag_simple.yaml`, `rouse_drag_coefficient` | `pub fn rouse_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
 | `batch_kernel` | No numerical formula | `pub const fn batch_kernel() -> &'static str` |
-Equal lengths (including empty) return `Ok(())` and write independent scalar results in unchanged arithmetic order.
-Unequal lengths write nothing and return `BatchError::LengthMismatch { input_len: re.len(), output_len: out.len() }`, which implements `Display` and `core::error::Error`.
-`batch_kernel()` returns `"scalar"`; chunks have at most 64 lanes. No allocation, SIMD, dependency or unsafe code; `no_std` works.
+Equal lengths (including empty) return `Ok(())` and write independent scalar results in unchanged arithmetic order. Unequal lengths write nothing and return `BatchError::LengthMismatch { input_len: re.len(), output_len: out.len() }`, which implements `Display` and `core::error::Error`. `batch_kernel()` returns `"scalar"`; chunks have at most 64 lanes. No allocation, SIMD, dependency or unsafe code; `no_std` works.
 Validation: `tests/batch.rs`, tests `f64_lanes_match_scalar_bits_and_errors` and `f32_lanes_match_scalar_bits_and_errors`:
-- O: `tests/common::replay` checks all selected rows in `values.tsv` and `values_f32.tsv` against mpmath within existing bounds.
-- X: replay checks the independent float64 reference column.
-- P: replay checks monotonicity; scalar bits/errors match at lengths 0, 1, 63, 64, 65 and 200 with every fixture offset.
+Routes O/X/P use `tests/common::replay`: O checks generated mpmath values within existing bounds, X checks the independent float64 column, P checks monotonicity. Scalar bits/errors match at lengths 0, 1, 63, 64, 65 and 200 with every fixture offset in `values.tsv` and `values_f32.tsv`.
 - Isolated NaN, infinity, negative, signed zero and above-range lanes cover chunk boundaries and the tail; shorter/longer outputs report typed lengths and stay unchanged.
-`given_scalar_implementation_when_queried_then_scalar_is_reported` checks the kernel name, error interface and display.
-Citations: scalar specifications apply; no new source text was read (`read: none`, `locator: missing`).
+`given_scalar_implementation_when_queried_then_scalar_is_reported` checks the kernel name, error interface and display. Citations: scalar specifications apply; no new source text was read (`read: none`, `locator: missing`).
 ## Function selection
 Three one-input sphere drag laws cover division, arithmetic and square root. Others stay scalar to keep this API small. No speed increase is claimed.
 | Candidate functions | Decision and reason |
