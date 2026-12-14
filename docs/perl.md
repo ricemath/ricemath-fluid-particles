@@ -27,7 +27,7 @@ To install the module on your machine, run `perl Makefile.PL`, `make` and `make 
 
 **Import line.** Nothing is exported by default. Import the functions that you need:
 
-```perl
+```text
 use Math::RiceMath::FluidParticles qw(stokes_drag_coefficient);
 ```
 
