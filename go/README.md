@@ -101,9 +101,10 @@ Each numerical function returns `(T, error)`. `T` is `float32` or `float64`. Che
 | [`DragCoefficient`](#dragcoefficient), [`SettlingVelocity`](#settlingvelocity), `DragLaw`, `DragLawKind` | Drag law dispatch |
 | `Float`, `Version` | Type set and version |
 
-### [`OseenDragCoefficient`](#oseendragcoefficient)
+### `OseenDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
+
 - **Call:** `OseenDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -130,9 +131,10 @@ fmt.Println(value, err)
 - **Method:** It is the Stokes value with one correction term.
 - **Single precision:** call `OseenDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`SchillerNaumannDragCoefficient`](#schillernaumanndragcoefficient)
+### `SchillerNaumannDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. It is a good default for many sand and droplet jobs.
+
 - **Call:** `SchillerNaumannDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -159,9 +161,10 @@ fmt.Println(value, err)
 - **Method:** It is the Stokes value with a correction for faster flow.
 - **Single precision:** call `SchillerNaumannDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`StokesDragCoefficient`](#stokesdragcoefficient)
+### `StokesDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
+
 - **Call:** `StokesDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -188,9 +191,10 @@ fmt.Println(value, err)
 - **Method:** It divides 24 by the Reynolds number.
 - **Single precision:** call `StokesDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`CliftGauvinDragCoefficient`](#cliftgauvindragcoefficient)
+### `CliftGauvinDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
+
 - **Call:** `CliftGauvinDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -217,9 +221,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published curve fit of measured data.
 - **Single precision:** call `CliftGauvinDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`HaiderLevenspielDragCoefficient`](#haiderlevenspieldragcoefficient)
+### `HaiderLevenspielDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit.
+
 - **Call:** `HaiderLevenspielDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -246,9 +251,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published curve fit of measured data.
 - **Single precision:** call `HaiderLevenspielDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`MorrisonDragCoefficient`](#morrisondragcoefficient)
+### `MorrisonDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere for the widest range of the sphere fits of this library.
+
 - **Call:** `MorrisonDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -275,9 +281,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published curve fit of measured data.
 - **Single precision:** call `MorrisonDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`GanserDragCoefficient`](#ganserdragcoefficient)
+### `GanserDragCoefficient`
 
 - **In plain words:** Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
+
 - **Call:** `GanserDragCoefficient[T Float](re, sphericity T) (T, error)`
 - **Inputs:**
 
@@ -306,9 +313,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published curve fit for isometric particles.
 - **Single precision:** call `GanserDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`HaiderLevenspielShapeDragCoefficient`](#haiderlevenspielshapedragcoefficient)
+### `HaiderLevenspielShapeDragCoefficient`
 
 - **In plain words:** Gives the drag on a grain that is not round, when you know its sphericity.
+
 - **Call:** `HaiderLevenspielShapeDragCoefficient[T Float](re, sphericity T) (T, error)`
 - **Inputs:**
 
@@ -337,9 +345,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published curve fit that has the sphericity as a parameter.
 - **Single precision:** call `HaiderLevenspielShapeDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`ChengDragCoefficient`](#chengdragcoefficient)
+### `ChengDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere with a short formula by Cheng. Use it when you want a simple explicit formula.
+
 - **Call:** `ChengDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -366,9 +375,10 @@ fmt.Println(value, err)
 - **Method:** It adds two simple terms that follow the Reynolds number.
 - **Single precision:** call `ChengDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`KhanRichardsonDragCoefficient`](#khanrichardsondragcoefficient)
+### `KhanRichardsonDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere with a short formula by Khan and Richardson.
+
 - **Call:** `KhanRichardsonDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -395,9 +405,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published explicit curve fit.
 - **Single precision:** call `KhanRichardsonDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`RouseDragCoefficient`](#rousedragcoefficient)
+### `RouseDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere with the simple formula that Rouse proposed.
+
 - **Call:** `RouseDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -424,9 +435,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published explicit curve fit.
 - **Single precision:** call `RouseDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`SwameeOjhaDragCoefficient`](#swameeojhadragcoefficient)
+### `SwameeOjhaDragCoefficient`
 
 - **In plain words:** Gives the drag on a sphere with a short formula by Swamee and Ojha.
+
 - **Call:** `SwameeOjhaDragCoefficient[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -453,9 +465,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published explicit curve fit.
 - **Single precision:** call `SwameeOjhaDragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`ChitesterMinimumFluidizationReynolds`](#chitesterminimumfluidizationreynolds)
+### `ChitesterMinimumFluidizationReynolds`
 
 - **In plain words:** Tells you at which flow the bed starts to float, with the fit of Chitester and others. You only need the Archimedes number.
+
 - **Call:** `ChitesterMinimumFluidizationReynolds[T Float](ar T) (T, error)`
 - **Inputs:**
 
@@ -480,9 +493,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published curve fit.
 - **Single precision:** call `ChitesterMinimumFluidizationReynolds[float32]` with `float32` values. The result is a `float32`.
 
-### [`ErgunMinimumFluidizationReynolds`](#ergunminimumfluidizationreynolds)
+### `ErgunMinimumFluidizationReynolds`
 
 - **In plain words:** Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage.
+
 - **Call:** `ErgunMinimumFluidizationReynolds[T Float](ar, voidage, sphericity T) (T, error)`
 - **Inputs:**
 
@@ -509,9 +523,10 @@ fmt.Println(value, err)
 - **Method:** It solves the Ergun balance between the weight of the bed and the pressure drop.
 - **Single precision:** call `ErgunMinimumFluidizationReynolds[float32]` with `float32` values. The result is a `float32`.
 
-### [`GraceMinimumFluidizationReynolds`](#graceminimumfluidizationreynolds)
+### `GraceMinimumFluidizationReynolds`
 
 - **In plain words:** Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
+
 - **Call:** `GraceMinimumFluidizationReynolds[T Float](ar T) (T, error)`
 - **Inputs:**
 
@@ -536,9 +551,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published curve fit.
 - **Single precision:** call `GraceMinimumFluidizationReynolds[float32]` with `float32` values. The result is a `float32`.
 
-### [`WenYuMinimumFluidizationReynolds`](#wenyuminimumfluidizationreynolds)
+### `WenYuMinimumFluidizationReynolds`
 
 - **In plain words:** Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
+
 - **Call:** `WenYuMinimumFluidizationReynolds[T Float](ar T) (T, error)`
 - **Inputs:**
 
@@ -563,9 +579,10 @@ fmt.Println(value, err)
 - **Method:** It uses a published curve fit.
 - **Single precision:** call `WenYuMinimumFluidizationReynolds[float32]` with `float32` values. The result is a `float32`.
 
-### [`ExpandedBedVoidage`](#expandedbedvoidage)
+### `ExpandedBedVoidage`
 
 - **In plain words:** Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
+
 - **Call:** `ExpandedBedVoidage[T Float](velocity, vTerminal, n T) (T, error)`
 - **Inputs:**
 
@@ -593,9 +610,10 @@ fmt.Println(value, err)
 - **Method:** It reverses the hindered settling formula: the voidage is the speed ratio to the power 1 over `n`.
 - **Single precision:** call `ExpandedBedVoidage[float32]` with `float32` values. The result is a `float32`.
 
-### [`GarsideAlDibouniExponent`](#garsidealdibouniexponent)
+### `GarsideAlDibouniExponent`
 
 - **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
+
 - **Call:** `GarsideAlDibouniExponent[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -620,9 +638,10 @@ fmt.Println(value, err)
 - **Method:** It uses the published Garside and Al-Dibouni fit.
 - **Single precision:** call `GarsideAlDibouniExponent[float32]` with `float32` values. The result is a `float32`.
 
-### [`HinderedSettlingVelocity`](#hinderedsettlingvelocity)
+### `HinderedSettlingVelocity`
 
 - **In plain words:** Tells you how fast a particle settles in a crowd, when you know how fast it settles alone.
+
 - **Call:** `HinderedSettlingVelocity[T Float](vTerminal, voidage, n T) (T, error)`
 - **Inputs:**
 
@@ -649,9 +668,10 @@ fmt.Println(value, err)
 - **Method:** It multiplies the single-particle speed by the voidage to the power `n`.
 - **Single precision:** call `HinderedSettlingVelocity[float32]` with `float32` values. The result is a `float32`.
 
-### [`RichardsonZakiExponent`](#richardsonzakiexponent)
+### `RichardsonZakiExponent`
 
 - **In plain words:** Gives the exponent that tells how strongly a crowd of particles slows the settling. It also counts the effect of the tube wall.
+
 - **Call:** `RichardsonZakiExponent[T Float](re, wallRatio T) (T, error)`
 - **Inputs:**
 
@@ -677,9 +697,10 @@ fmt.Println(value, err)
 - **Method:** It uses the published Richardson and Zaki fit.
 - **Single precision:** call `RichardsonZakiExponent[float32]` with `float32` values. The result is a `float32`.
 
-### [`RoweExponent`](#roweexponent)
+### `RoweExponent`
 
 - **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
+
 - **Call:** `RoweExponent[T Float](re T) (T, error)`
 - **Inputs:**
 
@@ -704,9 +725,10 @@ fmt.Println(value, err)
 - **Method:** It uses the published Rowe fit.
 - **Single precision:** call `RoweExponent[float32]` with `float32` values. The result is a `float32`.
 
-### [`DragCoefficient`](#dragcoefficient)
+### `DragCoefficient`
 
 - **In plain words:** Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
+
 - **Call:** `DragCoefficient[T Float](law DragLaw[T], re T) (T, error)`
 - **Inputs:**
 
@@ -733,9 +755,10 @@ fmt.Println(value, err)
 - **Method:** It calls the function of the law that you choose.
 - **Single precision:** call `DragCoefficient[float32]` with `float32` values. The result is a `float32`.
 
-### [`SettlingVelocity`](#settlingvelocity)
+### `SettlingVelocity`
 
 - **In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
+
 - **Call:** `SettlingVelocity[T Float](law DragLaw[T], diameter, rhoParticle, rhoFluid, mu, g T) (T, error)`
 - **Inputs:**
 
@@ -766,9 +789,10 @@ fmt.Println(value, err)
 - **Method:** It runs the terminal velocity solver with the drag function of the law.
 - **Single precision:** call `SettlingVelocity[float32]` with `float32` values. The result is a `float32`.
 
-### [`ArchimedesNumber`](#archimedesnumber)
+### `ArchimedesNumber`
 
 - **In plain words:** Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
+
 - **Call:** `ArchimedesNumber[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, error)`
 - **Inputs:**
 
@@ -798,9 +822,10 @@ fmt.Println(value, err)
 - **Method:** It combines the density difference, gravity, diameter and viscosity in one number.
 - **Single precision:** call `ArchimedesNumber[float32]` with `float32` values. The result is a `float32`.
 
-### [`PackedBedReynoldsNumber`](#packedbedreynoldsnumber)
+### `PackedBedReynoldsNumber`
 
 - **In plain words:** Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
+
 - **Call:** `PackedBedReynoldsNumber[T Float](velocity, diameter, rhoFluid, mu, voidage T) (T, error)`
 - **Inputs:**
 
@@ -831,9 +856,10 @@ fmt.Println(value, err)
 - **Method:** It takes the particle Reynolds number and divides it by one minus the voidage.
 - **Single precision:** call `PackedBedReynoldsNumber[float32]` with `float32` values. The result is a `float32`.
 
-### [`ParticleReynoldsNumber`](#particlereynoldsnumber)
+### `ParticleReynoldsNumber`
 
 - **In plain words:** Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.
+
 - **Call:** `ParticleReynoldsNumber[T Float](velocity, diameter, rhoFluid, mu T) (T, error)`
 - **Inputs:**
 
@@ -862,9 +888,10 @@ fmt.Println(value, err)
 - **Method:** It multiplies density, speed and diameter, and divides by the viscosity.
 - **Single precision:** call `ParticleReynoldsNumber[float32]` with `float32` values. The result is a `float32`.
 
-### [`ErgunPressureGradient`](#ergunpressuregradient)
+### `ErgunPressureGradient`
 
 - **In plain words:** Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
+
 - **Call:** `ErgunPressureGradient[T Float](diameter, voidage, velocity, rhoFluid, mu T) (T, error)`
 - **Inputs:**
 
@@ -893,9 +920,10 @@ fmt.Println(value, err)
 - **Method:** It adds a viscous term and an inertial term (the Ergun equation).
 - **Single precision:** call `ErgunPressureGradient[float32]` with `float32` values. The result is a `float32`.
 
-### [`ErgunSuperficialVelocity`](#ergunsuperficialvelocity)
+### `ErgunSuperficialVelocity`
 
 - **In plain words:** Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
+
 - **Call:** `ErgunSuperficialVelocity[T Float](diameter, voidage, gradient, rhoFluid, mu T) (T, error)`
 - **Inputs:**
 
@@ -924,9 +952,10 @@ fmt.Println(value, err)
 - **Method:** It solves the Ergun equation for the speed.
 - **Single precision:** call `ErgunSuperficialVelocity[float32]` with `float32` values. The result is a `float32`.
 
-### [`KozenyCarmanPressureGradient`](#kozenycarmanpressuregradient)
+### `KozenyCarmanPressureGradient`
 
 - **In plain words:** Tells you the pressure loss for each metre of a packed bed when the flow is slow.
+
 - **Call:** `KozenyCarmanPressureGradient[T Float](diameter, voidage, velocity, rhoFluid, mu T) (T, error)`
 - **Inputs:**
 
@@ -956,9 +985,10 @@ fmt.Println(value, err)
 - **Method:** It uses the Kozeny-Carman equation, which holds for slow flow.
 - **Single precision:** call `KozenyCarmanPressureGradient[float32]` with `float32` values. The result is a `float32`.
 
-### [`KtaPressureGradient`](#ktapressuregradient)
+### `KtaPressureGradient`
 
 - **In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
+
 - **Call:** `KtaPressureGradient[T Float](diameter, voidage, velocity, rhoFluid, mu T) (T, error)`
 - **Inputs:**
 
@@ -989,9 +1019,10 @@ fmt.Println(value, err)
 - **Method:** It uses the KTA correlation.
 - **Single precision:** call `KtaPressureGradient[float32]` with `float32` values. The result is a `float32`.
 
-### [`StokesTerminalVelocity`](#stokesterminalvelocity)
+### `StokesTerminalVelocity`
 
 - **In plain words:** Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
+
 - **Call:** `StokesTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, g T) (T, error)`
 - **Inputs:**
 
@@ -1021,9 +1052,10 @@ fmt.Println(value, err)
 - **Method:** It uses the Stokes formula: gravity times diameter squared times the density difference, divided by 18 times the viscosity.
 - **Single precision:** call `StokesTerminalVelocity[float32]` with `float32` values. The result is a `float32`.
 
-### [`TerminalReynoldsNumber`](#terminalreynoldsnumber)
+### `TerminalReynoldsNumber`
 
 - **In plain words:** Finds the Reynolds number of a particle that falls at its steady speed. Use it when you pick the drag law yourself.
+
 - **Call:** `TerminalReynoldsNumber[T Float](ar, reMax T, drag func(T) (T, error)`
 - **Inputs:**
 
@@ -1052,9 +1084,10 @@ fmt.Println(value, err)
 - **Method:** It solves the balance of gravity and drag by bracketing and bisection.
 - **Single precision:** call `TerminalReynoldsNumber[float32]` with `float32` values. The result is a `float32`.
 
-### [`TerminalVelocity`](#terminalvelocity)
+### `TerminalVelocity`
 
 - **In plain words:** Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.
+
 - **Call:** `TerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, g, reMax T, drag func(T) (T, error)`
 - **Inputs:**
 
@@ -1087,9 +1120,10 @@ fmt.Println(value, err)
 - **Method:** It finds the Reynolds number from the force balance, then turns it into a speed.
 - **Single precision:** call `TerminalVelocity[float32]` with `float32` values. The result is a `float32`.
 
-### [`StokesRelaxationTime`](#stokesrelaxationtime)
+### `StokesRelaxationTime`
 
 - **In plain words:** Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
+
 - **Call:** `StokesRelaxationTime[T Float](diameter, rhoParticle, mu T) (T, error)`
 - **Inputs:**
 
@@ -1116,9 +1150,10 @@ fmt.Println(value, err)
 - **Method:** It uses the Stokes formula: density times diameter squared, divided by 18 times the viscosity.
 - **Single precision:** call `StokesRelaxationTime[float32]` with `float32` values. The result is a `float32`.
 
-### [`StokesTransientDistance`](#stokestransientdistance)
+### `StokesTransientDistance`
 
 - **In plain words:** Tells you how far a particle has moved some time after it starts to fall or to slow down.
+
 - **Call:** `StokesTransientDistance[T Float](time, tau, v0, vTerminal T) (T, error)`
 - **Inputs:**
 
@@ -1146,9 +1181,10 @@ fmt.Println(value, err)
 - **Method:** It adds up the speed over time in closed form.
 - **Single precision:** call `StokesTransientDistance[float32]` with `float32` values. The result is a `float32`.
 
-### [`StokesTransientVelocity`](#stokestransientvelocity)
+### `StokesTransientVelocity`
 
 - **In plain words:** Tells you how fast a particle moves some time after it starts to fall or to slow down.
+
 - **Call:** `StokesTransientVelocity[T Float](time, tau, v0, vTerminal T) (T, error)`
 - **Inputs:**
 
