@@ -164,7 +164,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 1 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 1 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -189,7 +189,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 5 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -214,7 +214,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 1000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 1000 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -239,7 +239,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 300000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 3e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -264,7 +264,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 260000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 2.6e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -289,7 +289,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 1000000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 1e6 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -314,7 +314,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 1000000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -337,7 +337,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0.1 <= re <= 1000000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -360,7 +360,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 200000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 2e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -385,7 +385,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 100000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 1e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -410,7 +410,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 150000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 1.5e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -435,7 +435,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 200000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
   - `re` is above 2e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
@@ -460,7 +460,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 200000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -483,7 +483,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 200000 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -506,7 +506,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 118300 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -529,7 +529,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `sphericity` | number (one cell or value) | dimensionless | Particle sphericity | finite, 0 < sphericity <= 1 |
 
-- **Result:** one number: voidage (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Voidage (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -552,7 +552,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `sphericity` | number (one cell or value) | dimensionless | Particle sphericity | finite, 0 < sphericity <= 1 |
 
-- **Result:** one number: voidage (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Voidage (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -579,7 +579,7 @@ Index of the functions:
   | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, rho_fluid > 0 |
   | `g` | number (one cell or value) | m/s^2 | Acceleration | finite, g > 0 |
 
-- **Result:** one number: pressure drop (Pa). It is not a struct: it is one cell value.
+- **Result:** one number: Pressure drop (Pa). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -604,7 +604,7 @@ Index of the functions:
   | `voidage0` | number (one cell or value) | dimensionless | Initial fluid volume fraction | finite, 0 < voidage0 < 1 |
   | `voidage` | number (one cell or value) | dimensionless | Fluid volume fraction | finite, 0 < voidage < 1 |
 
-- **Result:** one number: bed height (m). It is not a struct: it is one cell value.
+- **Result:** one number: Bed height (m). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -629,7 +629,7 @@ Index of the functions:
   | `voidage` | number (one cell or value) | dimensionless | Fluid volume fraction | finite, 0 < voidage < 1 |
   | `sphericity` | number (one cell or value) | dimensionless | Particle sphericity | finite, 0 < sphericity <= 1 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite or is out of its limits (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -652,7 +652,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `ar` is not finite or is negative (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -675,7 +675,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `ar` is not finite or is negative (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -698,7 +698,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `ar` is not finite or is negative (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -721,7 +721,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -744,7 +744,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -767,7 +767,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -790,7 +790,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -814,7 +814,7 @@ Index of the functions:
   | `re` | number (one cell or value) | dimensionless | Terminal Reynolds number | finite, re >= 0 |
   | `wall_ratio` | number (one cell or value) | dimensionless | Particle/vessel diameter ratio | finite, 0 <= wall_ratio < 1 |
 
-- **Result:** one number: exponent (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Exponent (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` or `wall_ratio` is not finite or is out of its limits (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -837,7 +837,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Terminal Reynolds number | finite, re >= 0 |
 
-- **Result:** one number: exponent (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Exponent (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite or is negative (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -860,7 +860,7 @@ Index of the functions:
   |---|---|---|---|---|
   | `re` | number (one cell or value) | dimensionless | Terminal Reynolds number | finite, re >= 0 |
 
-- **Result:** one number: exponent (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Exponent (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` is not finite or is negative (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -885,7 +885,7 @@ Index of the functions:
   | `voidage` | number (one cell or value) | dimensionless | Fluid volume fraction | finite, 0 < voidage <= 1 |
   | `n` | number (one cell or value) | dimensionless | Exponent | finite, n >= 0 |
 
-- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite or is out of its limits (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -910,7 +910,7 @@ Index of the functions:
   | `v_terminal` | number (one cell or value) | m/s | Terminal velocity | finite, v_terminal > 0 |
   | `n` | number (one cell or value) | dimensionless | Exponent | finite, n > 0 |
 
-- **Result:** one number: voidage (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Voidage (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite or is out of its limits (cell shows `#NUM!`).
   - `velocity` is above `v_terminal` (cell shows `#NUM!`).
@@ -937,7 +937,7 @@ Index of the functions:
   | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or a positive input is 0 or less (cell shows `#NUM!`).
   - The result is too large for the number type (cell shows `#NUM!`).
@@ -965,7 +965,7 @@ Index of the functions:
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
   | `voidage` | number (one cell or value) | dimensionless | Bed voidage | 0 < voidage < 1 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or a positive input is 0 or less (cell shows `#NUM!`).
   - `voidage` is 0 or less, or 1 or more (cell shows `#NUM!`).
@@ -994,7 +994,7 @@ Index of the functions:
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
   | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
 
-- **Result:** one number: archimedes number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Archimedes number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is 0 or less (cell shows `#NUM!`).
   - The result is too large for the number type (cell shows `#NUM!`).
@@ -1022,7 +1022,7 @@ Index of the functions:
   | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
 
-- **Result:** one number: pressure gradient (Pa/m). It is not a struct: it is one cell value.
+- **Result:** one number: Pressure gradient (Pa/m). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite or is out of its limits (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -1049,7 +1049,7 @@ Index of the functions:
   | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
 
-- **Result:** one number: pressure gradient (Pa/m). It is not a struct: it is one cell value.
+- **Result:** one number: Pressure gradient (Pa/m). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite or is out of its limits (cell shows `#NUM!`).
   - `voidage` is below 0.36 or above 0.42 (cell shows `#VALUE!`).
@@ -1078,7 +1078,7 @@ Index of the functions:
   | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
 
-- **Result:** one number: pressure gradient (Pa/m). It is not a struct: it is one cell value.
+- **Result:** one number: Pressure gradient (Pa/m). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite or is out of its limits (cell shows `#NUM!`).
   - The bed Reynolds number is above 10 (`OutOfRange`, named `velocity`).
@@ -1106,7 +1106,7 @@ Index of the functions:
   | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
 
-- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite or is out of its limits (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -1133,7 +1133,7 @@ Index of the functions:
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
   | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
 
-- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is 0 or less (cell shows `#NUM!`).
   - The particle Reynolds number of the answer is above 1 (`OutOfRange`, named `diameter`).
@@ -1158,7 +1158,7 @@ Index of the functions:
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, > 0 |
   | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (cell shows `#NUM!`).
   - `re` is above 2.6e5 (cell shows `#VALUE!`).
@@ -1185,7 +1185,7 @@ Index of the functions:
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, > 0 |
   | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (cell shows `#NUM!`).
   - `re` is above 1e5 (cell shows `#VALUE!`).
@@ -1213,7 +1213,7 @@ Index of the functions:
   | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
   | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, > 0 |
 
-- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not valid for the law (cell shows `#NUM!`).
   - An input is outside the range of the law (cell shows `#VALUE!`).
@@ -1244,7 +1244,7 @@ Index of the functions:
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
   | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
 
-- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not valid (cell shows `#NUM!`).
   - The answer is outside the range of the law (cell shows `#VALUE!`).
@@ -1274,7 +1274,7 @@ Index of the functions:
   | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, > 0 |
   | `re_max` | number (one cell or value) | dimensionless | Upper search bound of the Reynolds number | finite, > 0 |
 
-- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
 - **Errors:**
   - `ar` or `re_max` is not valid (cell shows `#NUM!`).
   - The answer is above `re_max` (cell shows `#VALUE!`).
@@ -1307,7 +1307,7 @@ Index of the functions:
   | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
   | `re_max` | number (one cell or value) | dimensionless | Upper search bound of the Reynolds number | finite, > 0 |
 
-- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is 0 or less (cell shows `#NUM!`).
   - The answer is above `re_max` (cell shows `#VALUE!`).
@@ -1335,7 +1335,7 @@ Index of the functions:
   | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0 |
   | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
 
-- **Result:** one number: time (s). It is not a struct: it is one cell value.
+- **Result:** one number: Time (s). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, or is 0 or less (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -1361,7 +1361,7 @@ Index of the functions:
   | `v0` | number (one cell or value) | m/s | Initial velocity | finite |
   | `v_terminal` | number (one cell or value) | m/s | Terminal velocity | finite |
 
-- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, `time` is negative, or `tau` is 0 or less (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
@@ -1387,7 +1387,7 @@ Index of the functions:
   | `v0` | number (one cell or value) | m/s | Initial velocity | finite |
   | `v_terminal` | number (one cell or value) | m/s | Terminal velocity | finite |
 
-- **Result:** one number: distance (m). It is not a struct: it is one cell value.
+- **Result:** one number: Distance (m). It is not a struct: it is one cell value.
 - **Errors:**
   - An input is not finite, `time` is negative, or `tau` is 0 or less (cell shows `#NUM!`).
   - To correct it, change the input that the cause names so that it is inside its limits.
