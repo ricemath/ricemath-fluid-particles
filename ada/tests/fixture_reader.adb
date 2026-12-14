@@ -6,7 +6,6 @@ with Ada.Text_IO;
 package body Fixture_Reader
   with SPARK_Mode => On
 is
-   function Split (Text : String; Separator : Character) return Fields;
    function Split (Text : String; Separator : Character) return Fields is
       Result : Fields;
       First  : Positive := Text'First;

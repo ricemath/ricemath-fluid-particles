@@ -20,7 +20,6 @@ is
    function Within (Error, Bound : Long_Float) return Boolean
    is (Error <= Bound);
 
-   function Is_Error (Want : String; Got : N.Result) return Boolean;
    function Is_Error (Want : String; Got : N.Result) return Boolean
    is (not Got.Success
        and then (case Got.Kind is
@@ -31,20 +30,12 @@ is
                    when No_Value       => Want = "NoValue",
                    when No_Convergence => False));
 
-   procedure Check (State : in out Report; Good : Boolean);
    procedure Check (State : in out Report; Good : Boolean) is
    begin
       if not Good then
          State.Failures := State.Failures + 1;
       end if;
    end Check;
-
-   procedure Value_Row
-     (Data  : Table;
-      Row   : Fields;
-      Y     : Long_Float;
-      State : in out Report;
-      Last  : in out Groups.Map);
 
    procedure Value_Row
      (Data  : Table;

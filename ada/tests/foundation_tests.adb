@@ -103,7 +103,6 @@ package body Foundation_Tests is
    procedure Fixtures (T : in out Test) is
       pragma Unreferenced (T);
       use Fixture_Reader;
-      procedure Check_File (Name : String; Count : Natural);
       procedure Check_File (Name : String; Count : Natural) is
          Data : constant Table := Read ("tests/fixtures/" & Name);
       begin
@@ -111,7 +110,6 @@ package body Foundation_Tests is
          Assert (Natural (Data.Rows.Length) = Count, Name);
          Assert (Column (Data, "function") = 1, "named column");
       end Check_File;
-      procedure Bad (Text : String; Line : String);
       procedure Bad (Text : String; Line : String) is
       begin
          declare
@@ -166,37 +164,32 @@ package body Foundation_Tests is
         Fixture_Reader.Read ("tests/fixtures/" & File_Name);
       R       : Checks.Report;
       Corrupt : Boolean := False;
-      function Oracle (Row : Fixture_Reader.Fields) return N.Result;
       function Oracle (Row : Fixture_Reader.Fields) return N.Result is
          use Fixture_Reader;
          Want  : constant String := Field (Data, Row, "error");
          Colon : constant Natural := Ada.Strings.Fixed.Index (Want, ":");
       begin
          if Want = "-" then
-            return
-              (True,
-               0,
-               0,
-               Invalid_Input,
-               (if Corrupt
-                then 0.0
-                else Real (Number (Field (Data, Row, "o")).Value)));
+            declare
+               Value : constant Real :=
+                 (if Corrupt
+                  then 0.0
+                  else Real (Number (Field (Data, Row, "o")).Value));
+            begin
+               return (True, 0, 0, Invalid_Input, Value);
+            end;
          elsif Colon > 0 then
             declare
-               Name : constant String := Want (Colon + 1 .. Want'Last);
+               Name    : constant String := Want (Colon + 1 .. Want'Last);
                subtype Named_Kind is
                  Error_Kind range Invalid_Input .. Out_Of_Range;
-               Kind : constant Named_Kind :=
+               Kind    : constant Named_Kind :=
                  (if Want (Want'First .. Colon - 1) = "InvalidInput"
                   then Invalid_Input
                   else Out_Of_Range);
+               Problem : constant Error := (Kind, Name'Length, 0, "", Name);
             begin
-               return
-                 (False,
-                  Name'Length,
-                  0,
-                  Kind,
-                  (Kind, Name'Length, 0, "", Name));
+               return (False, Name'Length, 0, Kind, Problem);
             end;
          else
             return (False, 0, 0, No_Value, (No_Value, 0, 0, ""));
