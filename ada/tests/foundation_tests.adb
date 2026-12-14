@@ -103,6 +103,7 @@ package body Foundation_Tests is
    procedure Fixtures (T : in out Test) is
       pragma Unreferenced (T);
       use Fixture_Reader;
+      procedure Check_File (Name : String; Count : Natural);
       procedure Check_File (Name : String; Count : Natural) is
          Data : constant Table := Read ("tests/fixtures/" & Name);
       begin
@@ -110,6 +111,7 @@ package body Foundation_Tests is
          Assert (Natural (Data.Rows.Length) = Count, Name);
          Assert (Column (Data, "function") = 1, "named column");
       end Check_File;
+      procedure Bad (Text : String; Line : String);
       procedure Bad (Text : String; Line : String) is
       begin
          declare
@@ -122,13 +124,23 @@ package body Foundation_Tests is
          when E : Fixture_Error =>
             Assert
               (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), Line) > 0,
+                 (Ada.Exceptions.Exception_Message (E), Line)
+               > 0,
                "diagnostic names line");
       end Bad;
-      Tab : constant Character := ASCII.HT;
-      Data : constant Table := Parse
-        ("# comment" & ASCII.LF & "a" & Tab & "b" & ASCII.LF
-         & Tab & "x" & ASCII.CR & ASCII.LF);
+      Tab  : constant Character := ASCII.HT;
+      Data : constant Table :=
+        Parse
+          ("# comment"
+           & ASCII.LF
+           & "a"
+           & Tab
+           & "b"
+           & ASCII.LF
+           & Tab
+           & "x"
+           & ASCII.CR
+           & ASCII.LF);
    begin
       Check_File ("values.tsv", 2162);
       Check_File ("values_f32.tsv", 2160);
@@ -146,26 +158,38 @@ package body Foundation_Tests is
    procedure Replay (T : in out Test) is
       pragma Unreferenced (T);
       package Checks is new Fixture_Replay (Long_Float, Double);
-      Data : constant Fixture_Reader.Table := Fixture_Reader.Read
-        ("tests/fixtures/values.tsv");
-      R : Checks.Report;
+      Data : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/fixtures/values.tsv");
+      R    : Checks.Report;
+      function Oracle (Row : Fixture_Reader.Fields) return Double.Result;
       function Oracle (Row : Fixture_Reader.Fields) return Double.Result is
          use Fixture_Reader;
-         Want : constant String := Field (Data, Row, "error");
+         Want  : constant String := Field (Data, Row, "error");
          Colon : constant Natural := Ada.Strings.Fixed.Index (Want, ":");
       begin
          if Want = "-" then
-            return (True, 0, 0, Invalid_Input,
-                    Number (Field (Data, Row, "o")).Value);
+            return
+              (True,
+               0,
+               0,
+               Invalid_Input,
+               Number (Field (Data, Row, "o")).Value);
          elsif Colon > 0 then
             declare
                Name : constant String := Want (Colon + 1 .. Want'Last);
-               Kind : constant Error_Kind :=
+               subtype Named_Kind is
+                 Error_Kind range Invalid_Input .. Out_Of_Range;
+               Kind : constant Named_Kind :=
                  (if Want (1 .. Colon - 1) = "InvalidInput"
-                  then Invalid_Input else Out_Of_Range);
+                  then Invalid_Input
+                  else Out_Of_Range);
             begin
-               return (False, Name'Length, 0, Kind,
-                       (Kind, Name'Length, 0, "", Name));
+               return
+                 (False,
+                  Name'Length,
+                  0,
+                  Kind,
+                  (Kind, Name'Length, 0, "", Name));
             end;
          else
             return (False, 0, 0, No_Value, (No_Value, 0, 0, ""));

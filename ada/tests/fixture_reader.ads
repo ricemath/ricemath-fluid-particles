@@ -1,11 +1,13 @@
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 with Ada.Containers.Indefinite_Vectors;
 
-package Fixture_Reader with SPARK_Mode => On is
+package Fixture_Reader
+  with SPARK_Mode => On
+is
    package Strings is new Ada.Containers.Indefinite_Vectors (Positive, String);
    subtype Fields is Strings.Vector;
-   package Row_Vectors is new Ada.Containers.Indefinite_Vectors
-     (Positive, Fields, Strings."=");
+   package Row_Vectors is new
+     Ada.Containers.Indefinite_Vectors (Positive, Fields, Strings."=");
    type Table is record
       Columns : Fields;
       Rows    : Row_Vectors.Vector;
@@ -24,5 +26,5 @@ package Fixture_Reader with SPARK_Mode => On is
    end record;
    --  Special values use a tag so validity checks do not trap on NaN.
    function Number (Text : String) return Optional_Number
-     with SPARK_Mode => Off;
+   with SPARK_Mode => Off;
 end Fixture_Reader;

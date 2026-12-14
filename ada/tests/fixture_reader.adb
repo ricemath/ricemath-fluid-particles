@@ -3,7 +3,10 @@ with Ada.Characters.Handling;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 
-package body Fixture_Reader with SPARK_Mode => On is
+package body Fixture_Reader
+  with SPARK_Mode => On
+is
+   function Split (Text : String) return Fields;
    function Split (Text : String) return Fields is
       Result : Fields;
       First  : Positive := Text'First;
@@ -18,6 +21,7 @@ package body Fixture_Reader with SPARK_Mode => On is
       return Result;
    end Split;
 
+   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
       use type Ada.Containers.Count_Type;
    begin
@@ -30,8 +34,8 @@ package body Fixture_Reader with SPARK_Mode => On is
          if Data.Columns.Is_Empty then
             Data.Columns := Row;
          elsif Row.Length /= Data.Columns.Length then
-            raise Fixture_Error with "fixture line" & Line'Image
-              & ": wrong field count";
+            raise Fixture_Error
+              with "fixture line" & Line'Image & ": wrong field count";
          else
             Data.Rows.Append (Row);
          end if;
@@ -42,6 +46,7 @@ package body Fixture_Reader with SPARK_Mode => On is
       Data  : Table;
       First : Positive := Text'First;
       Line  : Positive := 1;
+      procedure Consume (Last : Integer);
       procedure Consume (Last : Integer) is
          Stop : Integer := Last;
       begin
@@ -104,7 +109,7 @@ package body Fixture_Reader with SPARK_Mode => On is
 
    --  Decimal conversion is test arithmetic outside the SPARK proof subset.
    function Number (Text : String) return Optional_Number
-     with SPARK_Mode => Off
+   with SPARK_Mode => Off
    is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
