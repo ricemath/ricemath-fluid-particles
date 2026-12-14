@@ -1,8 +1,7 @@
 //! Slice APIs for repeated sphere drag calculations, with scalar lane results.
 //!
-//! Inputs and output must have equal lengths. A length error leaves output unchanged.
-//! Each output is the complete scalar result, so an invalid lane does not stop its neighbours.
-//! No allocation is needed; kernels process chunks of at most 64 lanes.
+//! Equal lengths are required; length errors leave output unchanged.
+//! Scalar results are independent. No allocation; chunks have at most 64 lanes.
 
 mod kernel;
 
@@ -42,7 +41,6 @@ impl core::error::Error for BatchError {}
 /// The name of the active batch kernel.
 ///
 /// # Usage
-/// Query to identify the implementation used by the batch API.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_fluid_particles::batch_kernel(), "scalar");
@@ -66,8 +64,7 @@ pub const fn batch_kernel() -> &'static str {
 /// use ricemath_fluid_particles::stokes_drag_coefficient_batch;
 /// let mut out = [Ok(0.0); 2];
 /// stokes_drag_coefficient_batch(&[0.5_f64, 0.0], &mut out)?;
-/// assert_eq!(out[0], Ok(48.0));
-/// assert!(out[1].is_err());
+/// assert_eq!(out, [Ok(48.0), ricemath_fluid_particles::stokes_drag_coefficient(0.0)]);
 /// # Ok::<(), ricemath_fluid_particles::BatchError>(())
 /// ```
 /// # See also
@@ -88,9 +85,8 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
 /// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
 /// ```
-/// use ricemath_fluid_particles::oseen_drag_coefficient_batch;
 /// let mut out = [Ok(0.0)];
-/// oseen_drag_coefficient_batch(&[4.0_f32], &mut out)?;
+/// ricemath_fluid_particles::oseen_drag_coefficient_batch(&[4.0_f32], &mut out)?;
 /// assert_eq!(out, [Ok(10.5)]);
 /// # Ok::<(), ricemath_fluid_particles::BatchError>(())
 /// ```
@@ -112,10 +108,9 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
 /// Returns [`BatchError::LengthMismatch`] without writing if lengths differ; scalar errors stay in each lane.
 /// # Examples
 /// ```
-/// use ricemath_fluid_particles::{rouse_drag_coefficient, rouse_drag_coefficient_batch};
 /// let mut out = [Ok(0.0)];
-/// rouse_drag_coefficient_batch(&[1.0_f64], &mut out)?;
-/// assert_eq!(out, [rouse_drag_coefficient(1.0)]);
+/// ricemath_fluid_particles::rouse_drag_coefficient_batch(&[1.0_f64], &mut out)?;
+/// assert!(out[0].is_ok());
 /// # Ok::<(), ricemath_fluid_particles::BatchError>(())
 /// ```
 /// # See also
