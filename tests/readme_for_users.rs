@@ -74,14 +74,13 @@ fn readme_has_a_section_for_each_function() {
     let mut names = Vec::new();
     for statement in lib.split("pub use ").skip(1) {
         let statement = statement.split(';').next().unwrap();
-        for item in statement.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
-            if item.starts_with(|c: char| c.is_ascii_lowercase()) && item.contains('_') {
+        let items = statement.split_once("::").unwrap().1;
+        for item in items.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
+            if item.starts_with(|c: char| c.is_ascii_lowercase()) {
                 names.push(item);
             }
         }
     }
-    names.retain(|name| !name.ends_with("_drag") && !name.starts_with("error"));
-    names.retain(|name| !["drag_basic", "drag_curve", "drag_shape", "drag_simple", "packed_bed"].contains(name));
     assert!(names.len() >= 36, "found {} functions", names.len());
     for name in names {
         let heading = format!("### `{name}`\n");
