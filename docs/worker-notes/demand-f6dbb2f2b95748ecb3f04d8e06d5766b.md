@@ -27,3 +27,4 @@ Octave replay passed all 4662 rows. Excel type/lint/manifest checks passed, but 
 - 2026-12-14T22:49:39Z launcher: no commit for 60 s; 943 s elapsed. Files changed so far: README.md, docs/pages/functions.md, docs/worker-notes/demand-f6dbb2f2b95748ecb3f04d8e06d5766b.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/FluidParticles.pm, perl/lib/Math/RiceMath/FluidParticles/Error.pm, perl/lib/Math/RiceMath/FluidParticles/FFI.pm, perl/t/00-dist.t.
 The unchanged gate is running with only Git redirected to the system executable; the original TypeScript-capable Node remains selected. No implementation changes are outstanding.
 The final environment-adjusted gate passed Rust, C and WebAssembly again and continues through the cached Python/Go checks. Source and fixtures remain unchanged.
+Python and Go checks passed with both environment fixes in place. The gate is running Perl and MATLAB before the final Excel/XLL checks.
