@@ -18,6 +18,7 @@ fail() {
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+
 # Ada tools are optional. Existing language prerequisites remain required.
 ada_checks() {
   local tool ready=1 before after
@@ -61,6 +62,92 @@ ada_checks() {
   done
   after=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
   [ "$before" = "$after" ] || fail "Ada tools left files under ada/"
+}
+ada_regression_checks() {
+node --input-type=module <<'ADA_GATE_TESTS'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+
+const gate = readFileSync("tools/gate.sh", "utf8");
+const helper = gate.slice(
+  gate.indexOf("\nada_checks() {"),
+  gate.indexOf("\nada_regression_checks() {"),
+);
+
+test("Given no gprbuild, when Ada runs, then all steps skip and finish green", () => {
+  const run = spawnSync(
+    "bash",
+    [
+      "-c",
+      `set -euo pipefail
+step() { :; }
+fail() { exit 1; }
+command() {
+  if [ "$*" = '-v gprbuild' ]; then return 1; fi
+  builtin command "$@"
+}
+${helper}
+ada_checks
+printf 'GATE GREEN\\n'
+`,
+    ],
+    { encoding: "utf8", timeout: 5000 },
+  );
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(run.stdout.trim().split("\n"), [
+    "SKIPPED: gprbuild",
+    "SKIPPED: gnatformat",
+    "SKIPPED: gnatcheck",
+    "SKIPPED: gnatprove",
+    "SKIPPED: AUnit",
+    "GATE GREEN",
+  ]);
+});
+
+test("Given the Ada gate, when invoked, then it follows Go and isolates outputs", () => {
+  assert.ok(gate.indexOf("\nada_checks\n") > gate.indexOf('step "Go:'));
+  assert.match(helper, /ADA_BUILD_ROOT="\$PWD\/target\/ada"/);
+  assert.match(helper, /\[ "\$before" = "\$after" \]/);
+  assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);
+  assert.match(helper, /timeout 50s/);
+});
+
+test("Given Cargo and Rust constants, when Ada is read, then metadata and constants match", async () => {
+  const { readdirSync } = await import("node:fs");
+  const cargo = readFileSync("Cargo.toml", "utf8");
+  const version = cargo.match(/^version = "([^"]+)"/m)[1];
+  assert.match(
+    readFileSync("ada/alire.toml", "utf8"),
+    new RegExp(`^version = "${version.replaceAll(".", "\\.")}"$`, "m"),
+  );
+  const ada = readFileSync(
+    "ada/src/ricemath_fluid_particles.ads",
+    "utf8",
+  );
+  const actual = new Map(
+    [...ada.matchAll(/C64_(\w+)\s*: constant Long_Float :=\s*([^;]+);/g)].map(
+      ([, name, value]) => [
+        name.toUpperCase(),
+        Number(value.replaceAll("_", "")),
+      ],
+    ),
+  );
+  const expected = new Map();
+  for (const file of readdirSync("src").filter((name) =>
+    name.endsWith(".rs"),
+  )) {
+    for (const [, name, value] of readFileSync(`src/${file}`, "utf8").matchAll(
+      /^pub const (\w+): f64 = ([^;]+);/gm,
+    )) {
+      expected.set(name, Number(value.replaceAll("_", "")));
+    }
+  }
+  assert.deepEqual(actual, expected);
+});
+
+ADA_GATE_TESTS
 }
 require_target() {
   local installed line found=0
@@ -471,90 +558,7 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 step "Ada: gate regression tests"
-node --input-type=module <<'ADA_GATE_TESTS'
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
-import test from "node:test";
-
-const gate = readFileSync("tools/gate.sh", "utf8");
-const helper = gate.slice(
-  gate.indexOf("ada_checks() {"),
-  gate.indexOf("require_target() {"),
-);
-
-test("Given no gprbuild, when Ada runs, then all steps skip and finish green", () => {
-  const run = spawnSync(
-    "bash",
-    [
-      "-c",
-      `set -euo pipefail
-step() { :; }
-fail() { exit 1; }
-command() {
-  if [ "$*" = '-v gprbuild' ]; then return 1; fi
-  builtin command "$@"
-}
-${helper}
-ada_checks
-printf 'GATE GREEN\\n'
-`,
-    ],
-    { encoding: "utf8", timeout: 5000 },
-  );
-  assert.equal(run.status, 0, run.stderr);
-  assert.deepEqual(run.stdout.trim().split("\n"), [
-    "SKIPPED: gprbuild",
-    "SKIPPED: gnatformat",
-    "SKIPPED: gnatcheck",
-    "SKIPPED: gnatprove",
-    "SKIPPED: AUnit",
-    "GATE GREEN",
-  ]);
-});
-
-test("Given the Ada gate, when invoked, then it follows Go and isolates outputs", () => {
-  assert.ok(gate.indexOf("\nada_checks\n") > gate.indexOf('step "Go:'));
-  assert.match(helper, /ADA_BUILD_ROOT="\$PWD\/target\/ada"/);
-  assert.match(helper, /\[ "\$before" = "\$after" \]/);
-  assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);
-  assert.match(helper, /timeout 50s/);
-});
-
-test("Given Cargo and Rust constants, when Ada is read, then metadata and constants match", async () => {
-  const { readdirSync } = await import("node:fs");
-  const cargo = readFileSync("Cargo.toml", "utf8");
-  const version = cargo.match(/^version = "([^"]+)"/m)[1];
-  assert.match(
-    readFileSync("ada/alire.toml", "utf8"),
-    new RegExp(`^version = "${version.replaceAll(".", "\\.")}"$`, "m"),
-  );
-  const ada = readFileSync(
-    "ada/src/ricemath_fluid_particles.ads",
-    "utf8",
-  );
-  const actual = new Map(
-    [...ada.matchAll(/C64_(\w+)\s*: constant Long_Float :=\s*([^;]+);/g)].map(
-      ([, name, value]) => [
-        name.toUpperCase(),
-        Number(value.replaceAll("_", "")),
-      ],
-    ),
-  );
-  const expected = new Map();
-  for (const file of readdirSync("src").filter((name) =>
-    name.endsWith(".rs"),
-  )) {
-    for (const [, name, value] of readFileSync(`src/${file}`, "utf8").matchAll(
-      /^pub const (\w+): f64 = ([^;]+);/gm,
-    )) {
-      expected.set(name, Number(value.replaceAll("_", "")));
-    }
-  }
-  assert.deepEqual(actual, expected);
-});
-
-ADA_GATE_TESTS
+ada_regression_checks
 ada_checks
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"

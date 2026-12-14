@@ -8,7 +8,7 @@ with AUnit.Assertions;         use AUnit.Assertions;
 with AUnit.Test_Fixtures;
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
-procedure Run_Tests is
+package body Run_Tests is
    package Foundation_Tests is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Errors (T : in out Test);
