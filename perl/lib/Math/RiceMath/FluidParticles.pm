@@ -156,127 +156,2354 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::FluidParticles - Perl binding of the ricemath fluid particles C library
+Math::RiceMath::FluidParticles - Calculate drag, settling, fluidization and packed bed flow of small particles in a fluid
+
+=head1 VERSION
+
+This document describes version v0.1.1.
+
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FluidParticles qw(
+        particle_reynolds_number stokes_drag_coefficient settling_velocity
+    );
+
+    printf "Particle Reynolds number: %.6f\n", particle_reynolds_number( 0.01, 0.0001, 1000, 0.001 );
+    printf "Stokes drag coefficient: %.6f\n",  stokes_drag_coefficient(0.25);
+    printf "Settling velocity (m/s): %.6f\n",
+        settling_velocity( 'schiller_naumann', 0.0001, 2650, 1000, 0.001, 9.80665 );
 
 =head1 DESCRIPTION
 
-This module binds the C library of the ricemath fluid particles crate with
-L<FFI::Platypus>. Each function takes plain numbers in SI units and returns the result; the
-C<_f32> twin computes in single precision. The library is found through the environment
-variable C<RICEMATH_FLUID_PARTICLES_LIB> (a path), else under C<target/release/> of the
-repository. Functions that the C library does not export yet are not bound.
+This library calculates how small particles move through a fluid. A fluid is a gas or a liquid.
+For example, you can ask how fast a grain of sand sinks in a river. You can also ask how much
+pressure you lose when water flows through a tube that is full of gravel.
+
+The module has 49 functions. Each function has a double precision form and a single precision
+form. The single precision form has the suffix C<_f32>.
+
+The module has no formulas of its own. It calls the verified Rust core through the
+C<ricemath-fluid-particles-capi> C shared library. It uses L<FFI::Platypus> for the calls.
+Prebuilt binaries of the library are at
+L<https://github.com/ricemath/ricemath-fluid-particles/releases>. You can also set the
+environment variable C<RICEMATH_FLUID_PARTICLES_LIB> to the full path of the library.
+
+=head1 INSTALLATION
+
+Install the prebuilt C<ricemath-fluid-particles-capi> shared library from
+L<https://github.com/ricemath/ricemath-fluid-particles/releases>. Set
+C<RICEMATH_FLUID_PARTICLES_LIB> to its full path when it is not in the default location.
+
+Then install the module:
+
+    cpanm Math::RiceMath::FluidParticles
+
+The module needs Perl 5.20 or later and L<FFI::Platypus> 2.00 or later.
+
+=head1 EXPORTS
+
+The module exports nothing by default. Import the functions that you need. All public
+functions are in C<@EXPORT_OK>:
+
+    use Math::RiceMath::FluidParticles qw(stokes_drag_coefficient);
+
+You can also call a function with its full package name, for example
+C<Math::RiceMath::FluidParticles::stokes_drag_coefficient(0.1)>.
+
+The C<law> argument of C<drag_coefficient> and C<settling_velocity> is a name, an integer code
+from 0 to 11, or an array reference C<[name, sphericity]>. The codes in order are C<stokes>,
+C<oseen>, C<schiller_naumann>, C<clift_gauvin>, C<haider_levenspiel>, C<morrison>, C<cheng>,
+C<khan_richardson>, C<swamee_ojha>, C<rouse>, C<haider_levenspiel_shape> and C<ganser>.
+
+The C<drag> argument of C<terminal_reynolds_number> and C<terminal_velocity> is a Perl code
+reference. It takes the Reynolds number and returns the drag coefficient.
 
 =head1 FUNCTIONS
 
-=head2 stokes_drag_coefficient, stokes_drag_coefficient_f32
-oseen_drag_coefficient, oseen_drag_coefficient_f32
-schiller_naumann_drag_coefficient, schiller_naumann_drag_coefficient_f32
-clift_gauvin_drag_coefficient, clift_gauvin_drag_coefficient_f32
-haider_levenspiel_drag_coefficient, haider_levenspiel_drag_coefficient_f32
-morrison_drag_coefficient, morrison_drag_coefficient_f32
-cheng_drag_coefficient, cheng_drag_coefficient_f32
-khan_richardson_drag_coefficient, khan_richardson_drag_coefficient_f32
-swamee_ojha_drag_coefficient, swamee_ojha_drag_coefficient_f32
-rouse_drag_coefficient, rouse_drag_coefficient_f32
-
-Each takes C<(re)> and returns the named sphere drag coefficient.
-
-=head2 ergun_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds_f32
-
-C<(ar, voidage, sphericity)>: the Reynolds number at minimum fluidization from the Ergun equation.
-
-=head2 wen_yu_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds_f32
-
-C<(ar)>: the Wen-Yu correlation of the Reynolds number at minimum fluidization.
-
-=head2 chitester_minimum_fluidization_reynolds, chitester_minimum_fluidization_reynolds_f32
-
-C<(ar)>: the Chitester correlation of the Reynolds number at minimum fluidization.
-
-=head2 grace_minimum_fluidization_reynolds, grace_minimum_fluidization_reynolds_f32
-
-C<(ar)>: the Grace correlation of the Reynolds number at minimum fluidization.
-
-=head2 richardson_zaki_exponent, richardson_zaki_exponent_f32
-garside_al_dibouni_exponent, garside_al_dibouni_exponent_f32
-rowe_exponent, rowe_exponent_f32
-hindered_settling_velocity, hindered_settling_velocity_f32
-expanded_bed_voidage, expanded_bed_voidage_f32
-francis_wall_factor, francis_wall_factor_f32
-haberman_sayre_wall_factor, haberman_sayre_wall_factor_f32
-munroe_wall_factor, munroe_wall_factor_f32
-di_felice_wall_factor, di_felice_wall_factor_f32
-
-Hindered settling: C<(re, wall_ratio)>, C<(re)>, C<(re)>, C<(v_terminal, voidage, n)>,
-C<(velocity, v_terminal, n)>, then the wall factors C<(wall_ratio)> and, for Di Felice,
-C<(re, wall_ratio)>.
+Every function below has a double precision form and a single precision form with the suffix C<_f32>. Use SI units in all inputs. Inputs must be finite and inside the range of the method. The functions never extrapolate.
 
 =head2 particle_reynolds_number, particle_reynolds_number_f32
-packed_bed_reynolds_number, packed_bed_reynolds_number_f32
-archimedes_number, archimedes_number_f32
-dimensionless_diameter, dimensionless_diameter_f32
-dimensionless_velocity, dimensionless_velocity_f32
-stokes_number, stokes_number_f32
-ferguson_church_dimensionless_velocity, ferguson_church_dimensionless_velocity_f32
 
-Dimensionless numbers. The arguments are the names of the Rust functions, in the same order,
-for example C<particle_reynolds_number(velocity, diameter, rho_fluid, mu)>.
+Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.
 
-=head2 ergun_pressure_gradient, ergun_pressure_gradient_f32
-kta_pressure_gradient, kta_pressure_gradient_f32
-kozeny_carman_pressure_gradient, kozeny_carman_pressure_gradient_f32
-ergun_superficial_velocity, ergun_superficial_velocity_f32
+Call form: C<particle_reynolds_number(velocity, diameter, rho_fluid, mu)>. The single precision call is C<particle_reynolds_number_f32(...)>. Both return one Perl number.
 
-Packed bed: C<(diameter, voidage, velocity, rho_fluid, mu)>; the last one takes C<gradient> in
-the place of C<velocity>.
+Inputs:
+
+=over 4
+
+=item C<velocity>
+
+speed of the particle against the fluid (number, unit: m/s). Limits: It must be finite.
+
+=item C<diameter>
+
+particle diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The Reynolds number C<Re> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, or a positive input is 0 or less. Correct the input value.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(particle_reynolds_number particle_reynolds_number_f32);
+    printf "%.6g\n", particle_reynolds_number(0.01, 0.0001, 1000, 0.001);
+    printf "%.6g\n", particle_reynolds_number_f32(0.01, 0.0001, 1000, 0.001);
+
+=head2 packed_bed_reynolds_number, packed_bed_reynolds_number_f32
+
+Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
+
+Call form: C<packed_bed_reynolds_number(velocity, diameter, rho_fluid, mu, voidage)>. The single precision call is C<packed_bed_reynolds_number_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<velocity>
+
+speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be finite.
+
+=item C<diameter>
+
+grain diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=item C<voidage>
+
+the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+
+=back
+
+Returns: a Perl number. The bed Reynolds number C<Re'> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, or a positive input is 0 or less. Correct the input value.
+
+=item C<InvalidInput>
+
+C<voidage> is 0 or less, or 1 or more. Correct the input value.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(packed_bed_reynolds_number packed_bed_reynolds_number_f32);
+    printf "%.6g\n", packed_bed_reynolds_number(0.01, 0.0001, 1000, 0.001, 0.4);
+    printf "%.6g\n", packed_bed_reynolds_number_f32(0.01, 0.0001, 1000, 0.001, 0.4);
+
+=head2 archimedes_number, archimedes_number_f32
+
+Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
+
+Call form: C<archimedes_number(diameter, rho_particle, rho_fluid, mu, g)>. The single precision call is C<archimedes_number_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<diameter>
+
+particle diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<rho_particle>
+
+particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=item C<g>
+
+gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The Archimedes number C<Ar> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, or is 0 or less. Correct the input value.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(archimedes_number archimedes_number_f32);
+    printf "%.6g\n", archimedes_number(0.0001, 2650, 1000, 0.001, 9.80665);
+    printf "%.6g\n", archimedes_number_f32(0.0001, 2650, 1000, 0.001, 9.80665);
+
+=head2 dimensionless_diameter, dimensionless_diameter_f32
+
+Gives a diameter without a unit, built from the fluid and the particle. Use it to read settling charts that use this diameter.
+
+Call form: C<dimensionless_diameter(diameter, rho_particle, rho_fluid, mu, g)>. The single precision call is C<dimensionless_diameter_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<diameter>
+
+particle diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<rho_particle>
+
+particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=item C<g>
+
+gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The dimensionless diameter C<d*> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, or a positive input is 0 or less. Correct the input value.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(dimensionless_diameter dimensionless_diameter_f32);
+    printf "%.6g\n", dimensionless_diameter(0.0001, 2650, 1000, 0.001, 9.80665);
+    printf "%.6g\n", dimensionless_diameter_f32(0.0001, 2650, 1000, 0.001, 9.80665);
+
+=head2 dimensionless_velocity, dimensionless_velocity_f32
+
+Gives a speed without a unit, built from the fluid and the particle. Use it to read settling charts that use this speed.
+
+Call form: C<dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)>. The single precision call is C<dimensionless_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<velocity>
+
+particle speed (number, unit: m/s). Limits: It must be finite.
+
+=item C<rho_particle>
+
+particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=item C<g>
+
+gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The dimensionless velocity C<w*> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, or a positive input is 0 or less. Correct the input value.
+
+=item C<NoValue>
+
+The two densities are equal, or the result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(dimensionless_velocity dimensionless_velocity_f32);
+    printf "%.6g\n", dimensionless_velocity(0.01, 2650, 1000, 0.001, 9.80665);
+    printf "%.6g\n", dimensionless_velocity_f32(0.01, 2650, 1000, 0.001, 9.80665);
+
+=head2 stokes_number, stokes_number_f32
+
+Tells you if a particle follows the fluid or goes straight on when the fluid turns. A small number means that the particle follows the fluid.
+
+Call form: C<stokes_number(velocity, diameter, rho_particle, mu, length)>. The single precision call is C<stokes_number_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<velocity>
+
+particle speed (number, unit: m/s). Limits: It must be finite.
+
+=item C<diameter>
+
+particle diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<rho_particle>
+
+particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=item C<length>
+
+the size of the obstacle or the pipe (number, unit: m). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The Stokes number C<St> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, or a positive input is 0 or less. Correct the input value.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(stokes_number stokes_number_f32);
+    printf "%.6g\n", stokes_number(0.01, 0.0001, 2650, 0.001, 0.05);
+    printf "%.6g\n", stokes_number_f32(0.01, 0.0001, 2650, 0.001, 0.05);
+
+=head2 ferguson_church_dimensionless_velocity, ferguson_church_dimensionless_velocity_f32
+
+Gives the settling speed of a particle without a unit, from its dimensionless diameter. One formula works for fine and for coarse grains.
+
+Call form: C<ferguson_church_dimensionless_velocity(d_star, c1, c2)>. The single precision call is C<ferguson_church_dimensionless_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<d_star>
+
+the dimensionless diameter (number, unit: no unit). Limits: It must be 0 or more.
+
+=item C<c1>
+
+the constant of the viscous term (number, unit: no unit). Limits: It must be more than 0. Use 18 for a sphere.
+
+=item C<c2>
+
+the constant of the inertial term (number, unit: no unit). Limits: It must be more than 0. Use 1 for a sphere.
+
+=back
+
+Returns: a Perl number. The dimensionless settling velocity (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, C<d_star> is below 0, or C<c1> or C<c2> is 0 or less. Correct the input value.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(ferguson_church_dimensionless_velocity ferguson_church_dimensionless_velocity_f32);
+    printf "%.6g\n", ferguson_church_dimensionless_velocity(5, 18, 1);
+    printf "%.6g\n", ferguson_church_dimensionless_velocity_f32(5, 18, 1);
+
+=head2 stokes_drag_coefficient, stokes_drag_coefficient_f32
+
+Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
+
+Call form: C<stokes_drag_coefficient(re)>. The single precision call is C<stokes_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 1. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(stokes_drag_coefficient stokes_drag_coefficient_f32);
+    printf "%.6g\n", stokes_drag_coefficient(0.1);
+    printf "%.6g\n", stokes_drag_coefficient_f32(0.1);
+
+=head2 oseen_drag_coefficient, oseen_drag_coefficient_f32
+
+Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
+
+Call form: C<oseen_drag_coefficient(re)>. The single precision call is C<oseen_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 5.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 5. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(oseen_drag_coefficient oseen_drag_coefficient_f32);
+    printf "%.6g\n", oseen_drag_coefficient(0.1);
+    printf "%.6g\n", oseen_drag_coefficient_f32(0.1);
+
+=head2 schiller_naumann_drag_coefficient, schiller_naumann_drag_coefficient_f32
+
+Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. It is a good default for many sand and droplet jobs.
+
+Call form: C<schiller_naumann_drag_coefficient(re)>. The single precision call is C<schiller_naumann_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1000.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 1000. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(schiller_naumann_drag_coefficient schiller_naumann_drag_coefficient_f32);
+    printf "%.6g\n", schiller_naumann_drag_coefficient(100);
+    printf "%.6g\n", schiller_naumann_drag_coefficient_f32(100);
+
+=head2 clift_gauvin_drag_coefficient, clift_gauvin_drag_coefficient_f32
+
+Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
+
+Call form: C<clift_gauvin_drag_coefficient(re)>. The single precision call is C<clift_gauvin_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 3e5.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 3e5. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(clift_gauvin_drag_coefficient clift_gauvin_drag_coefficient_f32);
+    printf "%.6g\n", clift_gauvin_drag_coefficient(100);
+    printf "%.6g\n", clift_gauvin_drag_coefficient_f32(100);
+
+=head2 haider_levenspiel_drag_coefficient, haider_levenspiel_drag_coefficient_f32
+
+Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit.
+
+Call form: C<haider_levenspiel_drag_coefficient(re)>. The single precision call is C<haider_levenspiel_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(haider_levenspiel_drag_coefficient haider_levenspiel_drag_coefficient_f32);
+    printf "%.6g\n", haider_levenspiel_drag_coefficient(100);
+    printf "%.6g\n", haider_levenspiel_drag_coefficient_f32(100);
+
+=head2 morrison_drag_coefficient, morrison_drag_coefficient_f32
+
+Gives the drag on a sphere for the widest range of the sphere fits of this library.
+
+Call form: C<morrison_drag_coefficient(re)>. The single precision call is C<morrison_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e6.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 1e6. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(morrison_drag_coefficient morrison_drag_coefficient_f32);
+    printf "%.6g\n", morrison_drag_coefficient(1000);
+    printf "%.6g\n", morrison_drag_coefficient_f32(1000);
+
+=head2 cheng_drag_coefficient, cheng_drag_coefficient_f32
+
+Gives the drag on a sphere with a short formula by Cheng. Use it when you want a simple explicit formula.
+
+Call form: C<cheng_drag_coefficient(re)>. The single precision call is C<cheng_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 2e5. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(cheng_drag_coefficient cheng_drag_coefficient_f32);
+    printf "%.6g\n", cheng_drag_coefficient(100);
+    printf "%.6g\n", cheng_drag_coefficient_f32(100);
+
+=head2 khan_richardson_drag_coefficient, khan_richardson_drag_coefficient_f32
+
+Gives the drag on a sphere with a short formula by Khan and Richardson.
+
+Call form: C<khan_richardson_drag_coefficient(re)>. The single precision call is C<khan_richardson_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 1e5. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(khan_richardson_drag_coefficient khan_richardson_drag_coefficient_f32);
+    printf "%.6g\n", khan_richardson_drag_coefficient(100);
+    printf "%.6g\n", khan_richardson_drag_coefficient_f32(100);
+
+=head2 swamee_ojha_drag_coefficient, swamee_ojha_drag_coefficient_f32
+
+Gives the drag on a sphere with a short formula by Swamee and Ojha.
+
+Call form: C<swamee_ojha_drag_coefficient(re)>. The single precision call is C<swamee_ojha_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1.5e5.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 1.5e5. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(swamee_ojha_drag_coefficient swamee_ojha_drag_coefficient_f32);
+    printf "%.6g\n", swamee_ojha_drag_coefficient(100);
+    printf "%.6g\n", swamee_ojha_drag_coefficient_f32(100);
+
+=head2 rouse_drag_coefficient, rouse_drag_coefficient_f32
+
+Gives the drag on a sphere with the simple formula that Rouse proposed.
+
+Call form: C<rouse_drag_coefficient(re)>. The single precision call is C<rouse_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2e5.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 2e5. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(rouse_drag_coefficient rouse_drag_coefficient_f32);
+    printf "%.6g\n", rouse_drag_coefficient(100);
+    printf "%.6g\n", rouse_drag_coefficient_f32(100);
+
+=head2 hadamard_rybczynski_factor, hadamard_rybczynski_factor_f32
+
+Gives the factor by which a drop or a bubble has less drag than a solid sphere. The factor is 2/3 for a gas bubble and tends to 1 for a solid sphere.
+
+Call form: C<hadamard_rybczynski_factor(viscosity_ratio)>. The single precision call is C<hadamard_rybczynski_factor_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<viscosity_ratio>
+
+viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
+
+=back
+
+Returns: a Perl number. The factor C<f> (no unit), from 2/3 up to less than 1. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<viscosity_ratio> is not finite or is below 0. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(hadamard_rybczynski_factor hadamard_rybczynski_factor_f32);
+    printf "%.6g\n", hadamard_rybczynski_factor(0.5);
+    printf "%.6g\n", hadamard_rybczynski_factor_f32(0.5);
+
+=head2 hadamard_rybczynski_drag_coefficient, hadamard_rybczynski_drag_coefficient_f32
+
+Gives the drag coefficient of a small drop or bubble in slow flow.
+
+Call form: C<hadamard_rybczynski_drag_coefficient(re, viscosity_ratio)>. The single precision call is C<hadamard_rybczynski_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
+
+=item C<viscosity_ratio>
+
+viscosity of the drop divided by viscosity of the fluid around it (number, unit: no unit). Limits: It must be 0 or more.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, C<re> is 0 or less, or C<viscosity_ratio> is below 0. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is more than 1. Use an input inside the range of the method, or use another function.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(hadamard_rybczynski_drag_coefficient hadamard_rybczynski_drag_coefficient_f32);
+    printf "%.6g\n", hadamard_rybczynski_drag_coefficient(0.1, 0.5);
+    printf "%.6g\n", hadamard_rybczynski_drag_coefficient_f32(0.1, 0.5);
+
+=head2 haider_levenspiel_shape_drag_coefficient, haider_levenspiel_shape_drag_coefficient_f32
+
+Gives the drag on a grain that is not round, when you know its sphericity.
+
+Call form: C<haider_levenspiel_shape_drag_coefficient(re, sphericity)>. The single precision call is C<haider_levenspiel_shape_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 2.6e5.
+
+=item C<sphericity>
+
+how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.026 and at most 1.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 2.6e5. Use an input inside the range of the method, or use another function.
+
+=item C<OutOfRange>
+
+C<sphericity> is below 0.026. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(haider_levenspiel_shape_drag_coefficient haider_levenspiel_shape_drag_coefficient_f32);
+    printf "%.6g\n", haider_levenspiel_shape_drag_coefficient(100, 0.8);
+    printf "%.6g\n", haider_levenspiel_shape_drag_coefficient_f32(100, 0.8);
+
+=head2 ganser_drag_coefficient, ganser_drag_coefficient_f32
+
+Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
+
+Call form: C<ganser_drag_coefficient(re, sphericity)>. The single precision call is C<ganser_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e5.
+
+=item C<sphericity>
+
+how close the particle is to a sphere (number, unit: no unit). Limits: 1 is a sphere. It must be at least 0.1 and at most 1.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> or C<sphericity> is not finite, or is 0 or less, or C<sphericity> is above 1. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is above 1e5. Use an input inside the range of the method, or use another function.
+
+=item C<OutOfRange>
+
+C<sphericity> is below 0.1. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(ganser_drag_coefficient ganser_drag_coefficient_f32);
+    printf "%.6g\n", ganser_drag_coefficient(100, 0.8);
+    printf "%.6g\n", ganser_drag_coefficient_f32(100, 0.8);
+
+=head2 holzer_sommerfeld_drag_coefficient, holzer_sommerfeld_drag_coefficient_f32
+
+Gives the drag coefficient of a particle that is not round. It uses two shape numbers.
+
+Call form: C<holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphericity)>. The single precision call is C<holzer_sommerfeld_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 300000.
+
+=item C<sphericity>
+
+how close the particle is to a sphere (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
+
+=item C<crosswise_sphericity>
+
+the same measure for the view across the flow (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or not in its range. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is more than 300000. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(holzer_sommerfeld_drag_coefficient holzer_sommerfeld_drag_coefficient_f32);
+    printf "%.6g\n", holzer_sommerfeld_drag_coefficient(100, 0.8, 0.7);
+    printf "%.6g\n", holzer_sommerfeld_drag_coefficient_f32(100, 0.8, 0.7);
+
+=head2 tran_cong_drag_coefficient, tran_cong_drag_coefficient_f32
+
+Gives the drag coefficient of a particle that is not round. It uses the size of its shadow and how round the shadow is.
+
+Call form: C<tran_cong_drag_coefficient(re, diameter_ratio, circularity)>. The single precision call is C<tran_cong_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and not more than 1500.
+
+=item C<diameter_ratio>
+
+diameter of the circle with the same area as the shadow, divided by the diameter of the sphere with the same volume (number, unit: no unit). Limits: It must be more than 0.
+
+=item C<circularity>
+
+how round the shadow is (number, unit: no unit). Limits: It must be more than 0 and not more than 1.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or not in its range. Correct the input value.
+
+=item C<OutOfRange>
+
+C<re> is more than 1500. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(tran_cong_drag_coefficient tran_cong_drag_coefficient_f32);
+    printf "%.6g\n", tran_cong_drag_coefficient(100, 0.9, 0.9);
+    printf "%.6g\n", tran_cong_drag_coefficient_f32(100, 0.9, 0.9);
+
+=head2 terminal_reynolds_number, terminal_reynolds_number_f32
+
+Finds the Reynolds number of a particle that falls at its steady speed. Use it when you pick the drag law yourself.
+
+Call form: C<terminal_reynolds_number(ar, re_max, drag)>. The single precision call is C<terminal_reynolds_number_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<ar>
+
+the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+=item C<re_max>
+
+the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be finite and more than 0.
+
+=item C<drag>
+
+your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
+
+=back
+
+Returns: a Perl number. The Reynolds number at the steady speed (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<ar> or C<re_max> is not valid. Correct the input value.
+
+=item C<OutOfRange>
+
+The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(terminal_reynolds_number terminal_reynolds_number_f32 schiller_naumann_drag_coefficient);
+    printf "%.6g\n", terminal_reynolds_number(100, 1000, sub { schiller_naumann_drag_coefficient($_[0]) });
+    printf "%.6g\n", terminal_reynolds_number_f32(100, 1000, sub { schiller_naumann_drag_coefficient($_[0]) });
+
+=head2 terminal_velocity, terminal_velocity_f32
+
+Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.
+
+Call form: C<terminal_velocity(diameter, rho_particle, rho_fluid, mu, g, re_max, drag)>. The single precision call is C<terminal_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<diameter>
+
+particle diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<rho_particle>
+
+particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=item C<g>
+
+gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+=item C<re_max>
+
+the largest Reynolds number that your drag law accepts (number, unit: no unit). Limits: It must be more than 0.
+
+=item C<drag>
+
+your drag function (code ref, unit: no unit). Limits: It takes C<Re> and gives C<Cd>, or an error.
+
+=back
+
+Returns: a Perl number. The steady speed, in m/s. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, or is 0 or less. Correct the input value.
+
+=item C<OutOfRange>
+
+The answer is above C<re_max>. Use an input inside the range of the method, or use another function.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(terminal_velocity terminal_velocity_f32 schiller_naumann_drag_coefficient);
+    printf "%.6g\n", terminal_velocity(0.0001, 2650, 1000, 0.001, 9.80665, 1000, sub { schiller_naumann_drag_coefficient($_[0]) });
+    printf "%.6g\n", terminal_velocity_f32(0.0001, 2650, 1000, 0.001, 9.80665, 1000, sub { schiller_naumann_drag_coefficient($_[0]) });
 
 =head2 stokes_terminal_velocity, stokes_terminal_velocity_f32
 
-C<(diameter, rho_particle, rho_fluid, mu, g)>: the terminal velocity in the Stokes regime.
+Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
 
-=head2 terminal_reynolds_number, terminal_reynolds_number_f32
-terminal_velocity, terminal_velocity_f32
+Call form: C<stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)>. The single precision call is C<stokes_terminal_velocity_f32(...)>. Both return one Perl number.
 
-C<terminal_reynolds_number(ar, re_max, drag)> and
-C<terminal_velocity(diameter, rho_particle, rho_fluid, mu, g, re_max, drag)>. The last argument
-is a code ref that takes the Reynolds number and returns the drag coefficient. A C<die> in it
-is caught, the library gets NaN, and the same exception is thrown again after the C call.
+Inputs:
 
-=head2 hadamard_rybczynski_factor, hadamard_rybczynski_factor_f32
-hadamard_rybczynski_drag_coefficient, hadamard_rybczynski_drag_coefficient_f32
-hadamard_rybczynski_terminal_velocity, hadamard_rybczynski_terminal_velocity_f32
-haider_levenspiel_shape_drag_coefficient, haider_levenspiel_shape_drag_coefficient_f32
-ganser_drag_coefficient, ganser_drag_coefficient_f32
-holzer_sommerfeld_drag_coefficient, holzer_sommerfeld_drag_coefficient_f32
-tran_cong_drag_coefficient, tran_cong_drag_coefficient_f32
+=over 4
 
-Drag of drops and of shaped particles; the arguments are the names of the Rust functions.
+=item C<diameter>
 
-=head2 drag_coefficient, drag_coefficient_f32
-settling_velocity, settling_velocity_f32
+particle diameter (number, unit: m). Limits: It must be more than 0.
 
-C<drag_coefficient(law, re)> and
-C<settling_velocity(law, diameter, rho_particle, rho_fluid, mu, g)>. The C<law> is a name
-(C<stokes>, C<oseen>, C<schiller_naumann>, C<clift_gauvin>, C<haider_levenspiel>, C<morrison>,
-C<cheng>, C<khan_richardson>, C<swamee_ojha>, C<rouse>, C<haider_levenspiel_shape>, C<ganser>),
-a code, or C<[name, sphericity]> for the two shape laws.
+=item C<rho_particle>
+
+particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=item C<g>
+
+gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The steady speed, in m/s. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, or is 0 or less. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(stokes_terminal_velocity stokes_terminal_velocity_f32);
+    printf "%.6g\n", stokes_terminal_velocity(5e-05, 2650, 1000, 0.001, 9.80665);
+    printf "%.6g\n", stokes_terminal_velocity_f32(5e-05, 2650, 1000, 0.001, 9.80665);
+
+=head2 hadamard_rybczynski_terminal_velocity, hadamard_rybczynski_terminal_velocity_f32
+
+Tells you how fast a small drop or bubble rises or falls at a steady speed in slow flow.
+
+Call form: C<hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_fluid, mu, mu_particle, g)>. The single precision call is C<hadamard_rybczynski_terminal_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<diameter>
+
+drop diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<rho_particle>
+
+drop density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=item C<mu_particle>
+
+drop viscosity (number, unit: Pa s). Limits: It must be 0 or more.
+
+=item C<g>
+
+gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The steady speed, in m/s. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or not in its range. Correct the input value.
+
+=item C<OutOfRange>
+
+The Reynolds number of the answer is more than 1. Use an input inside the range of the method, or use another function.
+
+=item C<NoValue>
+
+The result is too large for the number type. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(hadamard_rybczynski_terminal_velocity hadamard_rybczynski_terminal_velocity_f32);
+    printf "%.6g\n", hadamard_rybczynski_terminal_velocity(5e-05, 1500, 1000, 0.001, 0.002, 9.80665);
+    printf "%.6g\n", hadamard_rybczynski_terminal_velocity_f32(5e-05, 1500, 1000, 0.001, 0.002, 9.80665);
 
 =head2 stokes_relaxation_time, stokes_relaxation_time_f32
-stokes_transient_velocity, stokes_transient_velocity_f32
-stokes_transient_distance, stokes_transient_distance_f32
 
-C<(diameter, rho_particle, mu)>, C<(time, tau, v0, v_terminal)> and C<(time, tau, v0, v_terminal)>.
+Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
+
+Call form: C<stokes_relaxation_time(diameter, rho_particle, mu)>. The single precision call is C<stokes_relaxation_time_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<diameter>
+
+particle diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<rho_particle>
+
+particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The relaxation time C<tau>, in s. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, or is 0 or less. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(stokes_relaxation_time stokes_relaxation_time_f32);
+    printf "%.6g\n", stokes_relaxation_time(0.0001, 2650, 0.001);
+    printf "%.6g\n", stokes_relaxation_time_f32(0.0001, 2650, 0.001);
+
+=head2 stokes_transient_velocity, stokes_transient_velocity_f32
+
+Tells you how fast a particle moves some time after it starts to fall or to slow down.
+
+Call form: C<stokes_transient_velocity(time, tau, v0, v_terminal)>. The single precision call is C<stokes_transient_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<time>
+
+time since the start (number, unit: s). Limits: It must be 0 or more.
+
+=item C<tau>
+
+the relaxation time (number, unit: s). Limits: It must be more than 0.
+
+=item C<v0>
+
+the speed at the start (number, unit: m/s). Limits: It must be finite.
+
+=item C<v_terminal>
+
+the steady speed (number, unit: m/s). Limits: It must be finite.
+
+=back
+
+Returns: a Perl number. The speed at C<time>, in m/s. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(stokes_transient_velocity stokes_transient_velocity_f32);
+    printf "%.6g\n", stokes_transient_velocity(0.01, 0.001, 0, 0.1);
+    printf "%.6g\n", stokes_transient_velocity_f32(0.01, 0.001, 0, 0.1);
+
+=head2 stokes_transient_distance, stokes_transient_distance_f32
+
+Tells you how far a particle has moved some time after it starts to fall or to slow down.
+
+Call form: C<stokes_transient_distance(time, tau, v0, v_terminal)>. The single precision call is C<stokes_transient_distance_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<time>
+
+time since the start (number, unit: s). Limits: It must be 0 or more.
+
+=item C<tau>
+
+the relaxation time (number, unit: s). Limits: It must be more than 0.
+
+=item C<v0>
+
+the speed at the start (number, unit: m/s). Limits: It must be finite.
+
+=item C<v_terminal>
+
+the steady speed (number, unit: m/s). Limits: It must be finite.
+
+=back
+
+Returns: a Perl number. The distance moved, in m. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, C<time> is negative, or C<tau> is 0 or less. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(stokes_transient_distance stokes_transient_distance_f32);
+    printf "%.6g\n", stokes_transient_distance(0.01, 0.001, 0, 0.1);
+    printf "%.6g\n", stokes_transient_distance_f32(0.01, 0.001, 0, 0.1);
+
+=head2 richardson_zaki_exponent, richardson_zaki_exponent_f32
+
+Gives the exponent that tells how strongly a crowd of particles slows the settling. It also counts the effect of the tube wall.
+
+Call form: C<richardson_zaki_exponent(re, wall_ratio)>. The single precision call is C<richardson_zaki_exponent_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+=item C<wall_ratio>
+
+particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+
+=back
+
+Returns: a Perl number. The exponent C<n> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> or C<wall_ratio> is not finite or is out of its limits. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(richardson_zaki_exponent richardson_zaki_exponent_f32);
+    printf "%.6g\n", richardson_zaki_exponent(10, 0.05);
+    printf "%.6g\n", richardson_zaki_exponent_f32(10, 0.05);
+
+=head2 garside_al_dibouni_exponent, garside_al_dibouni_exponent_f32
+
+Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
+
+Call form: C<garside_al_dibouni_exponent(re)>. The single precision call is C<garside_al_dibouni_exponent_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+=back
+
+Returns: a Perl number. The exponent C<n> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite or is negative. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(garside_al_dibouni_exponent garside_al_dibouni_exponent_f32);
+    printf "%.6g\n", garside_al_dibouni_exponent(10);
+    printf "%.6g\n", garside_al_dibouni_exponent_f32(10);
+
+=head2 rowe_exponent, rowe_exponent_f32
+
+Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
+
+Call form: C<rowe_exponent(re)>. The single precision call is C<rowe_exponent_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+=back
+
+Returns: a Perl number. The exponent C<n> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<re> is not finite or is negative. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(rowe_exponent rowe_exponent_f32);
+    printf "%.6g\n", rowe_exponent(10);
+    printf "%.6g\n", rowe_exponent_f32(10);
+
+=head2 hindered_settling_velocity, hindered_settling_velocity_f32
+
+Tells you how fast a particle settles in a crowd, when you know how fast it settles alone.
+
+Call form: C<hindered_settling_velocity(v_terminal, voidage, n)>. The single precision call is C<hindered_settling_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<v_terminal>
+
+the speed of one particle alone (number, unit: m/s). Limits: It must be finite.
+
+=item C<voidage>
+
+the part of the volume that is fluid (number, unit: no unit). Limits: It must be more than 0 and at most 1.
+
+=item C<n>
+
+the exponent from one of the exponent functions (number, unit: no unit). Limits: It must be 0 or more.
+
+=back
+
+Returns: a Perl number. The hindered speed, in m/s. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or is out of its limits. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(hindered_settling_velocity hindered_settling_velocity_f32);
+    printf "%.6g\n", hindered_settling_velocity(0.05, 0.5, 4.0);
+    printf "%.6g\n", hindered_settling_velocity_f32(0.05, 0.5, 4.0);
+
+=head2 expanded_bed_voidage, expanded_bed_voidage_f32
+
+Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
+
+Call form: C<expanded_bed_voidage(velocity, v_terminal, n)>. The single precision call is C<expanded_bed_voidage_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<velocity>
+
+the upward fluid speed (number, unit: m/s). Limits: It must be finite and 0 or more.
+
+=item C<v_terminal>
+
+the speed of one particle alone (number, unit: m/s). Limits: It must be more than 0.
+
+=item C<n>
+
+the exponent (number, unit: no unit). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The voidage (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or is out of its limits. Correct the input value.
+
+=item C<NoValue>
+
+C<velocity> is above C<v_terminal>. Use smaller, or less extreme, input values.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(expanded_bed_voidage expanded_bed_voidage_f32);
+    printf "%.6g\n", expanded_bed_voidage(0.02, 0.05, 4.0);
+    printf "%.6g\n", expanded_bed_voidage_f32(0.02, 0.05, 4.0);
+
+=head2 francis_wall_factor, francis_wall_factor_f32
+
+Tells you how much a tube wall slows a falling sphere. The answer is a factor from 0 to 1 that you multiply with the speed in an unbounded fluid.
+
+Call form: C<francis_wall_factor(wall_ratio)>. The single precision call is C<francis_wall_factor_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<wall_ratio>
+
+particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+
+=back
+
+Returns: a Perl number. The wall factor (no unit): the speed in the tube divided by the speed in an unbounded fluid. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(francis_wall_factor francis_wall_factor_f32);
+    printf "%.6g\n", francis_wall_factor(0.1);
+    printf "%.6g\n", francis_wall_factor_f32(0.1);
+
+=head2 haberman_sayre_wall_factor, haberman_sayre_wall_factor_f32
+
+Tells you how much a tube wall slows a falling sphere, with the Haberman-Sayre form. Use it as a second opinion next to the Francis factor.
+
+Call form: C<haberman_sayre_wall_factor(wall_ratio)>. The single precision call is C<haberman_sayre_wall_factor_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<wall_ratio>
+
+particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+
+=back
+
+Returns: a Perl number. The wall factor (no unit): the speed in the tube divided by the speed in an unbounded fluid. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(haberman_sayre_wall_factor haberman_sayre_wall_factor_f32);
+    printf "%.6g\n", haberman_sayre_wall_factor(0.1);
+    printf "%.6g\n", haberman_sayre_wall_factor_f32(0.1);
+
+=head2 munroe_wall_factor, munroe_wall_factor_f32
+
+Tells you how much a tube wall slows a falling sphere, with the Munroe form. This form is the simplest of the wall factors.
+
+Call form: C<munroe_wall_factor(wall_ratio)>. The single precision call is C<munroe_wall_factor_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<wall_ratio>
+
+particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+
+=back
+
+Returns: a Perl number. The wall factor (no unit): the speed in the tube divided by the speed in an unbounded fluid. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<wall_ratio> is not finite, is below 0, or is 1 or more. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(munroe_wall_factor munroe_wall_factor_f32);
+    printf "%.6g\n", munroe_wall_factor(0.1);
+    printf "%.6g\n", munroe_wall_factor_f32(0.1);
+
+=head2 di_felice_wall_factor, di_felice_wall_factor_f32
+
+Tells you how much a tube wall slows a falling sphere, with a form that also depends on the Reynolds number.
+
+Call form: C<di_felice_wall_factor(re, wall_ratio)>. The single precision call is C<di_felice_wall_factor_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be 0 or more.
+
+=item C<wall_ratio>
+
+particle diameter divided by tube diameter (number, unit: no unit). Limits: It must be 0 or more and less than 1.
+
+=back
+
+Returns: a Perl number. The wall factor (no unit): the speed in the tube divided by the speed in an unbounded fluid. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite, C<re> is below 0, or C<wall_ratio> is below 0 or 1 or more. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(di_felice_wall_factor di_felice_wall_factor_f32);
+    printf "%.6g\n", di_felice_wall_factor(10, 0.1);
+    printf "%.6g\n", di_felice_wall_factor_f32(10, 0.1);
+
+=head2 ergun_pressure_gradient, ergun_pressure_gradient_f32
+
+Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
+
+Call form: C<ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)>. The single precision call is C<ergun_pressure_gradient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<diameter>
+
+grain diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<voidage>
+
+the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+
+=item C<velocity>
+
+speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The pressure drop for each metre of bed, in Pa/m. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or is out of its limits. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(ergun_pressure_gradient ergun_pressure_gradient_f32);
+    printf "%.6g\n", ergun_pressure_gradient(0.001, 0.4, 0.01, 1000, 0.001);
+    printf "%.6g\n", ergun_pressure_gradient_f32(0.001, 0.4, 0.01, 1000, 0.001);
+
+=head2 kta_pressure_gradient, kta_pressure_gradient_f32
+
+Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
+
+Call form: C<kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)>. The single precision call is C<kta_pressure_gradient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<diameter>
+
+grain diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<voidage>
+
+the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+
+=item C<velocity>
+
+speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The pressure drop for each metre of bed, in Pa/m. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or is out of its limits. Correct the input value.
+
+=item C<OutOfRange>
+
+C<voidage> is below 0.36 or above 0.42. Use an input inside the range of the method, or use another function.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(kta_pressure_gradient kta_pressure_gradient_f32);
+    printf "%.6g\n", kta_pressure_gradient(0.001, 0.4, 0.01, 1000, 0.001);
+    printf "%.6g\n", kta_pressure_gradient_f32(0.001, 0.4, 0.01, 1000, 0.001);
+
+=head2 kozeny_carman_pressure_gradient, kozeny_carman_pressure_gradient_f32
+
+Tells you the pressure loss for each metre of a packed bed when the flow is slow.
+
+Call form: C<kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)>. The single precision call is C<kozeny_carman_pressure_gradient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<diameter>
+
+grain diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<voidage>
+
+the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+
+=item C<velocity>
+
+speed of the fluid if the bed were empty (number, unit: m/s). Limits: It must be 0 or more.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The pressure drop for each metre of bed, in Pa/m. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or is out of its limits. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(kozeny_carman_pressure_gradient kozeny_carman_pressure_gradient_f32);
+    printf "%.6g\n", kozeny_carman_pressure_gradient(0.001, 0.4, 0.0001, 1000, 0.001);
+    printf "%.6g\n", kozeny_carman_pressure_gradient_f32(0.001, 0.4, 0.0001, 1000, 0.001);
+
+=head2 ergun_superficial_velocity, ergun_superficial_velocity_f32
+
+Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
+
+Call form: C<ergun_superficial_velocity(diameter, voidage, gradient, rho_fluid, mu)>. The single precision call is C<ergun_superficial_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<diameter>
+
+grain diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<voidage>
+
+the part of the bed volume that is empty (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+
+=item C<gradient>
+
+the allowed pressure drop for each metre (number, unit: Pa/m). Limits: It must be 0 or more.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The speed of the fluid if the bed were empty, in m/s. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or is out of its limits. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(ergun_superficial_velocity ergun_superficial_velocity_f32);
+    printf "%.6g\n", ergun_superficial_velocity(0.001, 0.4, 10000, 1000, 0.001);
+    printf "%.6g\n", ergun_superficial_velocity_f32(0.001, 0.4, 10000, 1000, 0.001);
+
+=head2 ergun_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds_f32
+
+Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage.
+
+Call form: C<ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)>. The single precision call is C<ergun_minimum_fluidization_reynolds_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<ar>
+
+the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+=item C<voidage>
+
+the empty part of the bed at that point (number, unit: no unit). Limits: It must be more than 0 and less than 1.
+
+=item C<sphericity>
+
+how close the grain is to a sphere (number, unit: no unit). Limits: It must be more than 0 and at most 1.
+
+=back
+
+Returns: a Perl number. The Reynolds number at minimum fluidization (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or is out of its limits. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(ergun_minimum_fluidization_reynolds ergun_minimum_fluidization_reynolds_f32);
+    printf "%.6g\n", ergun_minimum_fluidization_reynolds(100000, 0.4, 0.8);
+    printf "%.6g\n", ergun_minimum_fluidization_reynolds_f32(100000, 0.4, 0.8);
+
+=head2 wen_yu_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds_f32
+
+Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
+
+Call form: C<wen_yu_minimum_fluidization_reynolds(ar)>. The single precision call is C<wen_yu_minimum_fluidization_reynolds_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<ar>
+
+the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+=back
+
+Returns: a Perl number. The Reynolds number at minimum fluidization (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<ar> is not finite or is negative. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(wen_yu_minimum_fluidization_reynolds wen_yu_minimum_fluidization_reynolds_f32);
+    printf "%.6g\n", wen_yu_minimum_fluidization_reynolds(100000);
+    printf "%.6g\n", wen_yu_minimum_fluidization_reynolds_f32(100000);
+
+=head2 chitester_minimum_fluidization_reynolds, chitester_minimum_fluidization_reynolds_f32
+
+Tells you at which flow the bed starts to float, with the fit of Chitester and others. You only need the Archimedes number.
+
+Call form: C<chitester_minimum_fluidization_reynolds(ar)>. The single precision call is C<chitester_minimum_fluidization_reynolds_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<ar>
+
+the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+=back
+
+Returns: a Perl number. The Reynolds number at minimum fluidization (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<ar> is not finite or is negative. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(chitester_minimum_fluidization_reynolds chitester_minimum_fluidization_reynolds_f32);
+    printf "%.6g\n", chitester_minimum_fluidization_reynolds(100000);
+    printf "%.6g\n", chitester_minimum_fluidization_reynolds_f32(100000);
+
+=head2 grace_minimum_fluidization_reynolds, grace_minimum_fluidization_reynolds_f32
+
+Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
+
+Call form: C<grace_minimum_fluidization_reynolds(ar)>. The single precision call is C<grace_minimum_fluidization_reynolds_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<ar>
+
+the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+=back
+
+Returns: a Perl number. The Reynolds number at minimum fluidization (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+C<ar> is not finite or is negative. Correct the input value.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(grace_minimum_fluidization_reynolds grace_minimum_fluidization_reynolds_f32);
+    printf "%.6g\n", grace_minimum_fluidization_reynolds(100000);
+    printf "%.6g\n", grace_minimum_fluidization_reynolds_f32(100000);
+
+=head2 drag_coefficient, drag_coefficient_f32
+
+Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
+
+Call form: C<drag_coefficient(law, re)>. The single precision call is C<drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<law>
+
+the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: Some laws carry a sphericity or other shape values.
+
+=item C<re>
+
+the particle Reynolds number (number, unit: no unit). Limits: It must be more than 0 and in the range of the law.
+
+=back
+
+Returns: a Perl number. The drag coefficient C<Cd> (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not valid for the law. Correct the input value.
+
+=item C<OutOfRange>
+
+An input is outside the range of the law. Use an input inside the range of the method, or use another function.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(drag_coefficient drag_coefficient_f32);
+    printf "%.6g\n", drag_coefficient('schiller_naumann', 100);
+    printf "%.6g\n", drag_coefficient_f32('schiller_naumann', 100);
+
+=head2 settling_velocity, settling_velocity_f32
+
+Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
+
+Call form: C<settling_velocity(law, diameter, rho_particle, rho_fluid, mu, g)>. The single precision call is C<settling_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+=over 4
+
+=item C<law>
+
+the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: The law C<Ceylan> is not allowed here.
+
+=item C<diameter>
+
+particle diameter (number, unit: m). Limits: It must be more than 0.
+
+=item C<rho_particle>
+
+particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<rho_fluid>
+
+fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+=item C<mu>
+
+fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+=item C<g>
+
+gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+=back
+
+Returns: a Perl number. The steady speed, in m/s. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not valid. Correct the input value.
+
+=item C<OutOfRange>
+
+The answer is outside the range of the law. Use an input inside the range of the method, or use another function.
+
+=back
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(settling_velocity settling_velocity_f32);
+    printf "%.6g\n", settling_velocity('schiller_naumann', 0.0001, 2650, 1000, 0.001, 9.80665);
+    printf "%.6g\n", settling_velocity_f32('schiller_naumann', 0.0001, 2650, 1000, 0.001, 9.80665);
 
 =head1 ERRORS
 
-A non-zero C status throws an object of a class below
-L<Math::RiceMath::FluidParticles::Error>: C<InvalidInput>, C<OutOfRange>, C<NoValue>,
-C<NoConvergence>, C<NullPointer>, C<Panic> or C<UnknownError>. A missing library throws
-C<LibraryNotFound>. The object has the fields C<status>, C<kind>, C<kind_name>, C<field>,
-C<reason> and C<position>, and the number fields that the C detail marks.
+A failure in the C library throws an object. Catch it with C<eval>. Save C<$@> at once. Then
+test it with C<ref> and C<isa>.
 
-=head1 LICENSE
+The classes are below C<Math::RiceMath::FluidParticles::Error::>:
 
-MIT OR Apache-2.0
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or not allowed.
+
+=item C<OutOfRange>
+
+An input is outside the range where the method is valid.
+
+=item C<NoValue>
+
+The result cannot be shown in the number type, for example when it is too large.
+
+=item C<NoConvergence>
+
+The solver did not find an answer.
+
+=item C<NullPointer>, C<Panic>, C<UnknownError>
+
+Internal failures. You should not see them.
+
+=item C<LibraryNotFound>
+
+The C library is not found. Install it, or set C<RICEMATH_FLUID_PARTICLES_LIB>.
+
+=back
+
+The object has these methods: C<status>, C<kind>, C<kind_name>, C<field>, C<reason> and
+C<position>. It also has C<expected>, C<found>, C<index>, C<expected_value> and
+C<found_value>. These five are C<undef> unless the library sets them. The object turns into its
+message when you print it. See L<Math::RiceMath::FluidParticles::Error>.
+
+A wrong argument count or an unknown law name throws an ordinary Perl exception (a string), not
+an error object.
+
+=head1 NUMBER TYPES AND ACCURACY
+
+The unsuffixed name computes in C C<double> (f64). Its result is a Perl number. The C<_f32>
+name rounds each input to C C<float>, computes in f32 and returns the f32 result as a Perl
+number. The f32 result has about 7 correct digits. Perl numbers are doubles, so an f32 result is
+exact as a double. It is only as close to the true value as f32 allows.
+
+The module contains no formulas. It calls the C library, which is built from the Rust core. So
+the Perl numbers have the same bits as the Rust numbers. The core was compared with reference
+values from an independent high-precision calculation.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::FluidParticles::Error>, L<Math::RiceMath::FluidParticles::FFI>,
+L<Math::RiceMath>
+
+L<https://github.com/ricemath/ricemath-fluid-particles/blob/HEAD/docs/perl.md>
+
+L<https://ricemath.com/>
+
+=head1 SUPPORT
+
+Report a problem on the issues page:
+L<https://github.com/ricemath/ricemath-fluid-particles/issues>
+
+Read this documentation at L<https://metacpan.org/pod/Math::RiceMath::FluidParticles>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. This library is licensed under MIT OR Apache-2.0.
+
+L<https://justanyone.com>
 
 =cut
