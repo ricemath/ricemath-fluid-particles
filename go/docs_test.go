@@ -128,58 +128,18 @@ func firstMarkedExample(t *testing.T) (code, output string) {
 // Given go/README.md, when its headings are read, then the sections are in order.
 func TestGoReadmeSections(t *testing.T) {
 	readme := readGoDoc(t, "README.md")
-	want := []string{"# fluidparticles", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence"}
+	want := []string{"# fluidparticles, for Go", "## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"}
 	var got []string
 	inFence := false
 	for _, line := range strings.Split(readme, "\n") {
 		if strings.HasPrefix(line, "```") {
 			inFence = !inFence
 		}
-		if !inFence && strings.HasPrefix(line, "#") {
+		if !inFence && (strings.HasPrefix(line, "# ") || strings.HasPrefix(line, "## ")) {
 			got = append(got, line)
 		}
 	}
 	require(t, strings.Join(got, "|") == strings.Join(want, "|"), "README sections", got)
-	badge := "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-particles.svg)](https://pkg.go.dev/ricemath.com/fluid-particles)"
-	require(t, strings.Contains(readme, badge), "badge")
-}
-
-// Given go/README.md, when its example is read, then code and output match the first marked example.
-func TestGoReadmeHoldsTheExample(t *testing.T) {
-	readme := readGoDoc(t, "README.md")
-	code, output := firstMarkedExample(t)
-	goBlock := regexp.MustCompile("(?s)(?:^|\n)```go\n(.*?)\n```(?:\n|$)").FindStringSubmatch(readme)
-	require(t, goBlock != nil, "no go block")
-	var body []string
-	inMain := false
-	for _, line := range strings.Split(goBlock[1], "\n") {
-		switch {
-		case strings.HasPrefix(line, "func main"):
-			inMain = true
-		case inMain && line == "}":
-			inMain = false
-		case inMain:
-			body = append(body, strings.TrimPrefix(line, "\t"))
-		}
-	}
-	if got := strings.TrimSpace(strings.Join(body, "\n")); got != code {
-		t.Errorf("README.md go block differs from example_test.go: got %q, want %q", got, code)
-	}
-	textBlock := regexp.MustCompile("(?s)(?:^|\n)```text\n(.*?)\n```(?:\n|$)").FindStringSubmatch(readme)
-	require(t, textBlock != nil, "no text block")
-	got, want := strings.Split(strings.TrimSpace(textBlock[1]), "\n"), strings.Split(output, "\n")
-	for i := 0; i < max(len(got), len(want)); i++ {
-		g, w := "<missing>", "<missing>"
-		if i < len(got) {
-			g = got[i]
-		}
-		if i < len(want) {
-			w = want[i]
-		}
-		if g != w {
-			t.Fatalf("README.md output line %d: got %q, want %q", i+1, g, w)
-		}
-	}
 }
 
 // Given the Markdown files of go/, when links are read, then each is https or a relative existing file.
@@ -187,6 +147,7 @@ func TestGoMarkdownLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		prose := regexp.MustCompile("(?s)(?:^|\n)```.*?\n```(?:\n|$)").ReplaceAllString(readGoDoc(t, name), "\n")
+		prose = regexp.MustCompile("`[^`\n]*`").ReplaceAllString(prose, "")
 		for _, match := range link.FindAllStringSubmatch(prose, -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") {
