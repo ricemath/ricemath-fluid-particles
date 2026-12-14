@@ -17,6 +17,7 @@ File::Find::find(
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $root );
             $rel =~ s{\\}{/}gxms;
+            return if $rel =~ m{ \A (?: META [.] (?: yml | json ) | MYMETA [.] .* ) \z }xms;
             $on_disk{$rel} = 1;
         },
     },
@@ -37,11 +38,15 @@ my %listed = map { $_ => 1 } grep {/\S/xms} read_lines( File::Spec->catfile( $ro
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file is in MANIFEST' );
 is( [ grep { !$on_disk{$_} } sort keys %listed ], [], 'every MANIFEST line exists' );
 
-my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-my ($version) = map { /^version\s*=\s*"([^"]+)"/xms ? $1 : () } read_lines($cargo);
-
 require Math::RiceMath::FluidParticles;
-is( $Math::RiceMath::FluidParticles::VERSION, $version, 'VERSION equals Cargo.toml' );
+my $got = $Math::RiceMath::FluidParticles::VERSION;
+ok( version::is_strict($got), 'VERSION is a strict version' );
+my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
+if ( -f $cargo ) {
+    my ($version) = map { /^version\s*=\s*"([^"]+)"/xms ? $1 : () } read_lines($cargo);
+    ( my $plain = $got ) =~ s/\Av//xms;
+    is( $plain, $version, 'VERSION equals Cargo.toml' );
+}
 ok( lives { Math::RiceMath::FluidParticles->import }, 'module loads' );
 
 done_testing;
