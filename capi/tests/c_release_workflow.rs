@@ -59,14 +59,14 @@ fn workflow_is_good() {
 #[test]
 fn workflow_check_catches_dispatch_release() {
     let wf = read(".github/workflows/c-release.yml").replace("github.event_name == 'push' && ", "");
-    assert!(problems(&wf).first().is_some(), "check must fail");
+    assert_ne!(problems(&wf).len(), 0, "check must fail");
 }
 
 #[test]
 fn workflow_check_catches_removed_pin() {
     let wf = read(".github/workflows/c-release.yml")
         .replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7");
-    assert!(problems(&wf).first().is_some(), "check must fail");
+    assert_ne!(problems(&wf).len(), 0, "check must fail");
 }
 
 #[test]
