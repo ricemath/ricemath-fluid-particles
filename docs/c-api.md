@@ -2709,6 +2709,19 @@ f32: status=0 result=247.4012
 
 - **Method:** It evaluates the Tran-Cong correlation of the drag coefficient against the Reynolds number, the diameter ratio and the circularity.
 
+## Prebuilt archives
+
+Prebuilt archives are on the releases page: https://github.com/ricemath/ricemath-fluid-particles/releases
+
+- **Name:** `ricemath-fluid-particles-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
+- **Targets:** `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`.
+- **Content:** the header `include/ricemath_fluidparticles.h`, the shared and static libraries in `lib/`, and the files `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+- **Verify** the download with the file `SHA256SUMS.txt` of the same release:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Errors
 
 Zero means success. An error status is `kind + 256 * (position + 1)` when the C argument position is known. Positions start at zero and include `out`. With no position, the status is just `kind`. For an error, `(status >> 8) - 1` gives the position, or -1. `rm_fluidparticles_error_kind(status)` returns `status & 255`. `rm_fluidparticles_error_kind_name(status)` returns the name of the kind from this table. Other kinds have the name `unknown`.
