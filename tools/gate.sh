@@ -442,6 +442,15 @@ cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_PARTICLES_LIB="$PWD/target/release/libricemath_fluid_particles_capi.so" RICEMATH_FLUID_PARTICLES_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball test outside the repository"
+cpan_lib="$PWD/target/release/libricemath_fluid_particles_capi.so"
+cpan_src=$(mktemp -d)
+cpan_out=$(mktemp -d)
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$cpan_src/Math-RiceMath-FluidParticles-v0.1.1.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-FluidParticles-v0.1.1" && perl Makefile.PL && RICEMATH_FLUID_PARTICLES_LIB="$cpan_lib" make test)
+rm -rf "$cpan_src" "$cpan_out"
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"

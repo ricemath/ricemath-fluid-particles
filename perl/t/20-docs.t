@@ -8,6 +8,8 @@ use File::Spec ();
 use Test2::V0;
 use Math::RiceMath::FluidParticles ();
 
+plan( skip_all => 'repository checkout required' ) if !-e "$FindBin::Bin/../../.git";
+
 sub read_text {
     my ($path) = @_;
     open my $in, q{<}, $path or croak "Cannot read $path: $!";
