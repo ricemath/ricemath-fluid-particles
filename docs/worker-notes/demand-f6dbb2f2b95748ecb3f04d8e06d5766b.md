@@ -20,3 +20,4 @@ Go race tests and the single-iteration benchmark checks passed. Cross-platform G
 Cross-platform Go builds passed. The standalone module check failed because the Git shim produced no valid tar archive; system Git's read-only archive validates correctly. I will rerun the unchanged gate with system Git first on PATH and writable caches.
 The final gate run uses system Git for read-only archive checks. Cached Rust and binding checks are passing again; I am waiting for the complete gate result.
 System Git archive output is valid. The gate has reached the later binding checks again with no repository or test failure.
+The standalone Go module check passed with system Git. Perl syntax and POD checks passed; the gate is checking Perl lint and the remaining MATLAB/Excel paths.
