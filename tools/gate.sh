@@ -21,10 +21,8 @@ require_tool() {
 
 # Ada tools are optional. Existing language prerequisites remain required.
 ada_checks() {
-  local tool available ready=1 before after
-  for tool in gprbuild gnatmake; do
-    if ! command -v "$tool" >/dev/null 2>&1; then ready=0; fi
-  done
+  local tool available ready=0 before after
+  if command -v gprbuild >/dev/null 2>&1; then ready=1; fi
   before=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
   export ADA_BUILD_ROOT="$PWD/target/ada"
   mkdir -p "$ADA_BUILD_ROOT"
@@ -49,16 +47,12 @@ ADA_TEST_PROJECT
       continue
     fi
     case "$tool" in
-      gprbuild)
-        nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_particles.gpr ;;
-      gnatformat)
-        gnatformat --check --no-project ada/src/*.ad? ada/tests/*.ad? ;;
-      gnatcheck)
-        nice -n 10 gnatcheck -P ada/ricemath_fluid_particles.gpr -U \
+      gprbuild) nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_particles.gpr ;;
+      gnatformat) gnatformat --check --no-project ada/src/*.ad? ada/tests/*.ad? ;;
+      gnatcheck) nice -n 10 gnatcheck -P ada/ricemath_fluid_particles.gpr -U \
           -o "$ADA_BUILD_ROOT/gnatcheck.out" \
           -rules -from=ada/gnatcheck.rules ;;
-      gnatprove)
-        nice -n 10 gnatprove -P ada/ricemath_fluid_particles.gpr -j2 \
+      gnatprove) nice -n 10 gnatprove -P ada/ricemath_fluid_particles.gpr -j2 \
           --level=2 --mode=silver --checks-as-errors=on --warnings=error \
           --timeout=5 ;;
       AUnit)
