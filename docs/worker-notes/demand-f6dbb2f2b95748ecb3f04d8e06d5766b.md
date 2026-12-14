@@ -13,3 +13,4 @@ Go lint/tests/cross-builds passed. The Git shim truncated the standalone-module 
 - 2026-12-14T23:06:12Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-f6dbb2f2b95748ecb3f04d8e06d5766b.md, go/README.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL.
 The system-Git rerun is progressing through bindings; all code and fixture checks remain green and no gate configuration changed.
 Standalone Go validation passed with system Git. Perl lint is green so far; MATLAB and Excel remain in the full gate.
+Perl and its standalone package passed; MATLAB lint and Octave tests are passing. The remaining binding checks are running.
