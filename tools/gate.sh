@@ -18,6 +18,49 @@ fail() {
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+# Ada tools are optional. Existing language prerequisites remain required.
+ada_checks() {
+  local tool ready=1 before after
+  for tool in gprbuild gnatmake; do
+    if ! command -v "$tool" >/dev/null 2>&1; then ready=0; fi
+  done
+  before=$(find ada -type f -print | LC_ALL=C sort)
+  export ADA_BUILD_ROOT="$PWD/target/ada"
+  for tool in gprbuild gnatformat gnatcheck gnatprove AUnit; do
+    step "Ada: $tool"
+    if [ "$ready" -eq 0 ]; then
+      printf 'SKIPPED: %s\n' "$tool"
+      continue
+    fi
+    if [ "$tool" = AUnit ]; then
+      if ! command -v gprls >/dev/null 2>&1 || ! gprls -P aunit >/dev/null 2>&1; then
+        printf 'SKIPPED: %s\n' "$tool"
+        continue
+      fi
+    elif ! command -v "$tool" >/dev/null 2>&1; then
+      printf 'SKIPPED: %s\n' "$tool"
+      continue
+    fi
+    case "$tool" in
+      gprbuild)
+        nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_particles.gpr ;;
+      gnatformat)
+        gnatformat --check --no-project ada/src/*.ad? ada/tests/*.ad? ;;
+      gnatcheck)
+        nice -n 10 gnatcheck -P ada/ricemath_fluid_particles.gpr -U \
+          -rules -from=ada/gnatcheck.rules ;;
+      gnatprove)
+        nice -n 10 gnatprove -P ada/ricemath_fluid_particles.gpr -j2 \
+          --level=2 --mode=silver --checks-as-errors=on --warnings=error \
+          --timeout=5 ;;
+      AUnit)
+        nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+        timeout 50s "$ADA_BUILD_ROOT/tests/bin/run_tests" ;;
+    esac
+  done
+  after=$(find ada -type f -print | LC_ALL=C sort)
+  [ "$before" = "$after" ] || fail "Ada tools left files under ada/"
+}
 require_target() {
   local installed line found=0
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -426,6 +469,9 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+ada_checks
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
