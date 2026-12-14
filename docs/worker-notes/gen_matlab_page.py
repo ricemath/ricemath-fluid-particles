@@ -139,7 +139,7 @@ OVR = {
     "oseen_drag_coefficient": {"re": "0.5"},
     "stokes_drag_coefficient": {"re": "0.5"},
     "ergun_pressure_gradient": {"diameter": "1e-3"},
-    "kta_pressure_gradient": {"diameter": "1e-3"},
+    "kta_pressure_gradient": {"diameter": "1e-3", "voidage": "0.4"},
     "kozeny_carman_pressure_gradient": {"diameter": "1e-3", "velocity": "0.001"},
     "ergun_superficial_velocity": {"diameter": "1e-3"},
     "packed_bed_reynolds_number": {"diameter": "1e-3"},
