@@ -15,3 +15,4 @@ The wheel built offline and all 13 fresh-environment tests passed. Go build, vet
 Go staticcheck stopped because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under the writable task temporary directory.
 The gate is rerunning with writable temporary caches. The source, tests, specifications, and user pages are complete; this run checks the remaining tooling.
 The cache-adjusted gate has passed Rust tests, rustdoc, microcontroller and C checks again. It is proceeding through WebAssembly and Python toward Go.
+Writable temporary caches resolved the Go tooling failure; staticcheck and golangci-lint report zero issues. The gate continues through race tests and the remaining bindings.
