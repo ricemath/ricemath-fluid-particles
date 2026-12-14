@@ -164,6 +164,7 @@ Each function has its own section. This index gives the first sentence of each d
 ### `particle_reynolds_number`
 
 - **In plain words:** Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.
+
 - **Call:** `out = ricemath.fluidparticles.particle_reynolds_number(velocity, diameter, rho_fluid, mu)` or `[out, err] = ricemath.fluidparticles.particle_reynolds_number(velocity, diameter, rho_fluid, mu)`
 - **Inputs:**
 
@@ -193,6 +194,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.particle_reynolds_number(0.01, 1e-4, 
 ### `packed_bed_reynolds_number`
 
 - **In plain words:** Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
+
 - **Call:** `out = ricemath.fluidparticles.packed_bed_reynolds_number(velocity, diameter, rho_fluid, mu, voidage)` or `[out, err] = ricemath.fluidparticles.packed_bed_reynolds_number(velocity, diameter, rho_fluid, mu, voidage)`
 - **Inputs:**
 
@@ -224,6 +226,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.packed_bed_reynolds_number(0.01, 1e-3
 ### `archimedes_number`
 
 - **In plain words:** Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
+
 - **Call:** `out = ricemath.fluidparticles.archimedes_number(diameter, rho_particle, rho_fluid, mu, g)` or `[out, err] = ricemath.fluidparticles.archimedes_number(diameter, rho_particle, rho_fluid, mu, g)`
 - **Inputs:**
 
@@ -254,6 +257,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.archimedes_number(1e-4, 2650, 1000, 1
 ### `stokes_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
+
 - **Call:** `out = ricemath.fluidparticles.stokes_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.stokes_drag_coefficient(re)`
 - **Inputs:**
 
@@ -281,6 +285,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.stokes_drag_coefficient(0.5));
 ### `oseen_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
+
 - **Call:** `out = ricemath.fluidparticles.oseen_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.oseen_drag_coefficient(re)`
 - **Inputs:**
 
@@ -308,6 +313,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.oseen_drag_coefficient(0.5));
 ### `schiller_naumann_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. It is a good default for many sand and droplet jobs.
+
 - **Call:** `out = ricemath.fluidparticles.schiller_naumann_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.schiller_naumann_drag_coefficient(re)`
 - **Inputs:**
 
@@ -335,6 +341,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.schiller_naumann_drag_coefficient(10)
 ### `clift_gauvin_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
+
 - **Call:** `out = ricemath.fluidparticles.clift_gauvin_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.clift_gauvin_drag_coefficient(re)`
 - **Inputs:**
 
@@ -362,6 +369,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.clift_gauvin_drag_coefficient(10));
 ### `haider_levenspiel_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit.
+
 - **Call:** `out = ricemath.fluidparticles.haider_levenspiel_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.haider_levenspiel_drag_coefficient(re)`
 - **Inputs:**
 
@@ -389,6 +397,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.haider_levenspiel_drag_coefficient(10
 ### `morrison_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere for the widest range of the sphere fits of this library.
+
 - **Call:** `out = ricemath.fluidparticles.morrison_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.morrison_drag_coefficient(re)`
 - **Inputs:**
 
@@ -416,6 +425,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.morrison_drag_coefficient(10));
 ### `cheng_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere with a short formula by Cheng. Use it when you want a simple explicit formula.
+
 - **Call:** `out = ricemath.fluidparticles.cheng_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.cheng_drag_coefficient(re)`
 - **Inputs:**
 
@@ -443,6 +453,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.cheng_drag_coefficient(10));
 ### `khan_richardson_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere with a short formula by Khan and Richardson.
+
 - **Call:** `out = ricemath.fluidparticles.khan_richardson_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.khan_richardson_drag_coefficient(re)`
 - **Inputs:**
 
@@ -470,6 +481,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.khan_richardson_drag_coefficient(10))
 ### `swamee_ojha_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere with a short formula by Swamee and Ojha.
+
 - **Call:** `out = ricemath.fluidparticles.swamee_ojha_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.swamee_ojha_drag_coefficient(re)`
 - **Inputs:**
 
@@ -497,6 +509,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.swamee_ojha_drag_coefficient(10));
 ### `rouse_drag_coefficient`
 
 - **In plain words:** Gives the drag on a sphere with the simple formula that Rouse proposed.
+
 - **Call:** `out = ricemath.fluidparticles.rouse_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.rouse_drag_coefficient(re)`
 - **Inputs:**
 
@@ -524,6 +537,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.rouse_drag_coefficient(10));
 ### `haider_levenspiel_shape_drag_coefficient`
 
 - **In plain words:** Gives the drag on a grain that is not round, when you know its sphericity.
+
 - **Call:** `out = ricemath.fluidparticles.haider_levenspiel_shape_drag_coefficient(re, sphericity)` or `[out, err] = ricemath.fluidparticles.haider_levenspiel_shape_drag_coefficient(re, sphericity)`
 - **Inputs:**
 
@@ -553,6 +567,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.haider_levenspiel_shape_drag_coeffici
 ### `ganser_drag_coefficient`
 
 - **In plain words:** Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
+
 - **Call:** `out = ricemath.fluidparticles.ganser_drag_coefficient(re, sphericity)` or `[out, err] = ricemath.fluidparticles.ganser_drag_coefficient(re, sphericity)`
 - **Inputs:**
 
@@ -582,6 +597,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.ganser_drag_coefficient(10, 0.8));
 ### `terminal_reynolds_number`
 
 - **In plain words:** Finds the Reynolds number of a particle that falls at its steady speed. Use it when you pick the drag law yourself.
+
 - **Call:** `out = ricemath.fluidparticles.terminal_reynolds_number(drag, ar, re_max)` or `[out, err] = ricemath.fluidparticles.terminal_reynolds_number(drag, ar, re_max)`
 - **Inputs:**
 
@@ -611,6 +627,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.terminal_reynolds_number(@(re) 24 ./ 
 ### `terminal_velocity`
 
 - **In plain words:** Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.
+
 - **Call:** `out = ricemath.fluidparticles.terminal_velocity(drag, diameter, rho_particle, rho_fluid, mu, g, re_max)` or `[out, err] = ricemath.fluidparticles.terminal_velocity(drag, diameter, rho_particle, rho_fluid, mu, g, re_max)`
 - **Inputs:**
 
@@ -644,6 +661,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.terminal_velocity(@(re) 24 ./ re, 2e-
 ### `stokes_terminal_velocity`
 
 - **In plain words:** Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
+
 - **Call:** `out = ricemath.fluidparticles.stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)` or `[out, err] = ricemath.fluidparticles.stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)`
 - **Inputs:**
 
@@ -674,6 +692,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.stokes_terminal_velocity(2e-5, 2650, 
 ### `stokes_relaxation_time`
 
 - **In plain words:** Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
+
 - **Call:** `out = ricemath.fluidparticles.stokes_relaxation_time(diameter, rho_particle, mu)` or `[out, err] = ricemath.fluidparticles.stokes_relaxation_time(diameter, rho_particle, mu)`
 - **Inputs:**
 
@@ -701,6 +720,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.stokes_relaxation_time(1e-4, 2650, 1e
 ### `stokes_transient_velocity`
 
 - **In plain words:** Tells you how fast a particle moves some time after it starts to fall or to slow down.
+
 - **Call:** `out = ricemath.fluidparticles.stokes_transient_velocity(time, tau, v0, v_terminal)` or `[out, err] = ricemath.fluidparticles.stokes_transient_velocity(time, tau, v0, v_terminal)`
 - **Inputs:**
 
@@ -729,6 +749,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.stokes_transient_velocity(0.001, 0.00
 ### `stokes_transient_distance`
 
 - **In plain words:** Tells you how far a particle has moved some time after it starts to fall or to slow down.
+
 - **Call:** `out = ricemath.fluidparticles.stokes_transient_distance(time, tau, v0, v_terminal)` or `[out, err] = ricemath.fluidparticles.stokes_transient_distance(time, tau, v0, v_terminal)`
 - **Inputs:**
 
@@ -757,6 +778,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.stokes_transient_distance(0.001, 0.00
 ### `richardson_zaki_exponent`
 
 - **In plain words:** Gives the exponent that tells how strongly a crowd of particles slows the settling. It also counts the effect of the tube wall.
+
 - **Call:** `out = ricemath.fluidparticles.richardson_zaki_exponent(re, wall_ratio)` or `[out, err] = ricemath.fluidparticles.richardson_zaki_exponent(re, wall_ratio)`
 - **Inputs:**
 
@@ -783,6 +805,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.richardson_zaki_exponent(10, 0.1));
 ### `garside_al_dibouni_exponent`
 
 - **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
+
 - **Call:** `out = ricemath.fluidparticles.garside_al_dibouni_exponent(re)` or `[out, err] = ricemath.fluidparticles.garside_al_dibouni_exponent(re)`
 - **Inputs:**
 
@@ -808,6 +831,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.garside_al_dibouni_exponent(10));
 ### `rowe_exponent`
 
 - **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
+
 - **Call:** `out = ricemath.fluidparticles.rowe_exponent(re)` or `[out, err] = ricemath.fluidparticles.rowe_exponent(re)`
 - **Inputs:**
 
@@ -833,6 +857,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.rowe_exponent(10));
 ### `hindered_settling_velocity`
 
 - **In plain words:** Tells you how fast a particle settles in a crowd, when you know how fast it settles alone.
+
 - **Call:** `out = ricemath.fluidparticles.hindered_settling_velocity(v_terminal, voidage, n)` or `[out, err] = ricemath.fluidparticles.hindered_settling_velocity(v_terminal, voidage, n)`
 - **Inputs:**
 
@@ -860,6 +885,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.hindered_settling_velocity(0.1, 0.45,
 ### `expanded_bed_voidage`
 
 - **In plain words:** Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
+
 - **Call:** `out = ricemath.fluidparticles.expanded_bed_voidage(velocity, v_terminal, n)` or `[out, err] = ricemath.fluidparticles.expanded_bed_voidage(velocity, v_terminal, n)`
 - **Inputs:**
 
@@ -888,6 +914,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.expanded_bed_voidage(0.01, 0.1, 4.65)
 ### `ergun_pressure_gradient`
 
 - **In plain words:** Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
+
 - **Call:** `out = ricemath.fluidparticles.ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)` or `[out, err] = ricemath.fluidparticles.ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)`
 - **Inputs:**
 
@@ -917,6 +944,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.ergun_pressure_gradient(1e-3, 0.45, 0
 ### `kta_pressure_gradient`
 
 - **In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
+
 - **Call:** `out = ricemath.fluidparticles.kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)` or `[out, err] = ricemath.fluidparticles.kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)`
 - **Inputs:**
 
@@ -948,6 +976,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.kta_pressure_gradient(1e-3, 0.4, 0.01
 ### `kozeny_carman_pressure_gradient`
 
 - **In plain words:** Tells you the pressure loss for each metre of a packed bed when the flow is slow.
+
 - **Call:** `out = ricemath.fluidparticles.kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)` or `[out, err] = ricemath.fluidparticles.kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)`
 - **Inputs:**
 
@@ -978,6 +1007,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.kozeny_carman_pressure_gradient(1e-3,
 ### `ergun_superficial_velocity`
 
 - **In plain words:** Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
+
 - **Call:** `out = ricemath.fluidparticles.ergun_superficial_velocity(diameter, voidage, gradient, rho_fluid, mu)` or `[out, err] = ricemath.fluidparticles.ergun_superficial_velocity(diameter, voidage, gradient, rho_fluid, mu)`
 - **Inputs:**
 
@@ -1007,6 +1037,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.ergun_superficial_velocity(1e-3, 0.45
 ### `ergun_minimum_fluidization_reynolds`
 
 - **In plain words:** Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage.
+
 - **Call:** `out = ricemath.fluidparticles.ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)` or `[out, err] = ricemath.fluidparticles.ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)`
 - **Inputs:**
 
@@ -1034,6 +1065,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.ergun_minimum_fluidization_reynolds(1
 ### `wen_yu_minimum_fluidization_reynolds`
 
 - **In plain words:** Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
+
 - **Call:** `out = ricemath.fluidparticles.wen_yu_minimum_fluidization_reynolds(ar)` or `[out, err] = ricemath.fluidparticles.wen_yu_minimum_fluidization_reynolds(ar)`
 - **Inputs:**
 
@@ -1059,6 +1091,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.wen_yu_minimum_fluidization_reynolds(
 ### `chitester_minimum_fluidization_reynolds`
 
 - **In plain words:** Tells you at which flow the bed starts to float, with the fit of Chitester and others. You only need the Archimedes number.
+
 - **Call:** `out = ricemath.fluidparticles.chitester_minimum_fluidization_reynolds(ar)` or `[out, err] = ricemath.fluidparticles.chitester_minimum_fluidization_reynolds(ar)`
 - **Inputs:**
 
@@ -1084,6 +1117,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.chitester_minimum_fluidization_reynol
 ### `grace_minimum_fluidization_reynolds`
 
 - **In plain words:** Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
+
 - **Call:** `out = ricemath.fluidparticles.grace_minimum_fluidization_reynolds(ar)` or `[out, err] = ricemath.fluidparticles.grace_minimum_fluidization_reynolds(ar)`
 - **Inputs:**
 
@@ -1109,6 +1143,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.grace_minimum_fluidization_reynolds(1
 ### `drag_coefficient`
 
 - **In plain words:** Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
+
 - **Call:** `out = ricemath.fluidparticles.drag_coefficient(law, sphericity, re)` or `[out, err] = ricemath.fluidparticles.drag_coefficient(law, sphericity, re)`
 - **Inputs:**
 
@@ -1137,6 +1172,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.drag_coefficient(2, 1, 10));
 ### `settling_velocity`
 
 - **In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
+
 - **Call:** `out = ricemath.fluidparticles.settling_velocity(law, sphericity, diameter, rho_particle, rho_fluid, mu, g)` or `[out, err] = ricemath.fluidparticles.settling_velocity(law, sphericity, diameter, rho_particle, rho_fluid, mu, g)`
 - **Inputs:**
 
@@ -1169,6 +1205,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.settling_velocity(2, 1, 2e-5, 2650, 1
 ### `almedeij_drag_coefficient`
 
 - **In plain words:** Gives the drag coefficient of a sphere with the fit of Almedeij. Use it to compare drag laws.
+
 - **Call:** `out = ricemath.fluidparticles.almedeij_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.almedeij_drag_coefficient(re)`
 - **Inputs:**
 
@@ -1196,6 +1233,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.almedeij_drag_coefficient(10));
 ### `babu_minimum_fluidization_reynolds`
 
 - **In plain words:** Gives the Reynolds number at which a bed starts to fluidize, with the fit of Babu.
+
 - **Call:** `out = ricemath.fluidparticles.babu_minimum_fluidization_reynolds(ar)` or `[out, err] = ricemath.fluidparticles.babu_minimum_fluidization_reynolds(ar)`
 - **Inputs:**
 
@@ -1222,6 +1260,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.babu_minimum_fluidization_reynolds(10
 ### `bed_height_at_voidage`
 
 - **In plain words:** Gives the height of a bed after it expands to a new voidage. The mass of grains stays the same.
+
 - **Call:** `out = ricemath.fluidparticles.bed_height_at_voidage(height0, voidage0, voidage)` or `[out, err] = ricemath.fluidparticles.bed_height_at_voidage(height0, voidage0, voidage)`
 - **Inputs:**
 
@@ -1250,6 +1289,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.bed_height_at_voidage(0.5, 0.4, 0.45)
 ### `ceylan_drag_coefficient`
 
 - **In plain words:** Gives the drag coefficient of a sphere with the fit of Ceylan. Use it to compare drag laws.
+
 - **Call:** `out = ricemath.fluidparticles.ceylan_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.ceylan_drag_coefficient(re)`
 - **Inputs:**
 
@@ -1277,6 +1317,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.ceylan_drag_coefficient(10));
 ### `di_felice_wall_factor`
 
 - **In plain words:** Gives the factor by which a tube wall slows a falling sphere, with the formula of Di Felice. 1 means no effect.
+
 - **Call:** `out = ricemath.fluidparticles.di_felice_wall_factor(re, wall_ratio)` or `[out, err] = ricemath.fluidparticles.di_felice_wall_factor(re, wall_ratio)`
 - **Inputs:**
 
@@ -1303,6 +1344,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.di_felice_wall_factor(10, 0.1));
 ### `dimensionless_diameter`
 
 - **In plain words:** Gives the diameter of a particle as a number with no unit. It compares the particle with the flow that gravity makes.
+
 - **Call:** `out = ricemath.fluidparticles.dimensionless_diameter(diameter, rho_particle, rho_fluid, mu, g)` or `[out, err] = ricemath.fluidparticles.dimensionless_diameter(diameter, rho_particle, rho_fluid, mu, g)`
 - **Inputs:**
 
@@ -1333,6 +1375,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.dimensionless_diameter(1e-4, 2650, 10
 ### `dimensionless_velocity`
 
 - **In plain words:** Gives the speed of a particle as a number with no unit. It compares the speed with the flow that gravity makes.
+
 - **Call:** `out = ricemath.fluidparticles.dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)` or `[out, err] = ricemath.fluidparticles.dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)`
 - **Inputs:**
 
@@ -1363,6 +1406,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.dimensionless_velocity(0.01, 2650, 10
 ### `engelund_hansen_drag_coefficient`
 
 - **In plain words:** Gives the drag coefficient of a sphere with the fit of Engelund and Hansen. Use it to compare drag laws.
+
 - **Call:** `out = ricemath.fluidparticles.engelund_hansen_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.engelund_hansen_drag_coefficient(re)`
 - **Inputs:**
 
@@ -1390,6 +1434,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.engelund_hansen_drag_coefficient(10))
 ### `ferguson_church_dimensionless_velocity`
 
 - **In plain words:** Gives the settling speed of a particle as a number with no unit, with the law of Ferguson and Church.
+
 - **Call:** `out = ricemath.fluidparticles.ferguson_church_dimensionless_velocity(d_star, c1, c2)` or `[out, err] = ricemath.fluidparticles.ferguson_church_dimensionless_velocity(d_star, c1, c2)`
 - **Inputs:**
 
@@ -1418,6 +1463,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.ferguson_church_dimensionless_velocit
 ### `fluidized_bed_pressure_drop`
 
 - **In plain words:** Gives the pressure that a fluidized bed loses. The weight of the bed in the fluid sets this pressure.
+
 - **Call:** `out = ricemath.fluidparticles.fluidized_bed_pressure_drop(height, voidage, rho_particle, rho_fluid, g)` or `[out, err] = ricemath.fluidparticles.fluidized_bed_pressure_drop(height, voidage, rho_particle, rho_fluid, g)`
 - **Inputs:**
 
@@ -1448,6 +1494,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.fluidized_bed_pressure_drop(0.5, 0.45
 ### `francis_wall_factor`
 
 - **In plain words:** Gives the factor by which a tube wall slows a falling sphere, with the formula of Francis. 1 means no effect.
+
 - **Call:** `out = ricemath.fluidparticles.francis_wall_factor(wall_ratio)` or `[out, err] = ricemath.fluidparticles.francis_wall_factor(wall_ratio)`
 - **Inputs:**
 
@@ -1473,6 +1520,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.francis_wall_factor(0.1));
 ### `graf_drag_coefficient`
 
 - **In plain words:** Gives the drag coefficient of a sphere with the fit of Graf. Use it to compare drag laws.
+
 - **Call:** `out = ricemath.fluidparticles.graf_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.graf_drag_coefficient(re)`
 - **Inputs:**
 
@@ -1500,6 +1548,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.graf_drag_coefficient(10));
 ### `haberman_sayre_wall_factor`
 
 - **In plain words:** Gives the factor by which a tube wall slows a falling sphere, with the formula of Haberman and Sayre. 1 means no effect.
+
 - **Call:** `out = ricemath.fluidparticles.haberman_sayre_wall_factor(wall_ratio)` or `[out, err] = ricemath.fluidparticles.haberman_sayre_wall_factor(wall_ratio)`
 - **Inputs:**
 
@@ -1525,6 +1574,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.haberman_sayre_wall_factor(0.1));
 ### `hadamard_rybczynski_drag_coefficient`
 
 - **In plain words:** Gives the drag coefficient of a fluid sphere in slow flow, such as a bubble or a drop.
+
 - **Call:** `out = ricemath.fluidparticles.hadamard_rybczynski_drag_coefficient(re, viscosity_ratio)` or `[out, err] = ricemath.fluidparticles.hadamard_rybczynski_drag_coefficient(re, viscosity_ratio)`
 - **Inputs:**
 
@@ -1553,6 +1603,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.hadamard_rybczynski_drag_coefficient(
 ### `hadamard_rybczynski_factor`
 
 - **In plain words:** Gives the factor by which a fluid sphere, such as a bubble or a drop, drags less than a solid sphere.
+
 - **Call:** `out = ricemath.fluidparticles.hadamard_rybczynski_factor(viscosity_ratio)` or `[out, err] = ricemath.fluidparticles.hadamard_rybczynski_factor(viscosity_ratio)`
 - **Inputs:**
 
@@ -1579,6 +1630,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.hadamard_rybczynski_factor(0.5));
 ### `hadamard_rybczynski_terminal_velocity`
 
 - **In plain words:** Gives the steady speed of a fluid sphere, such as a bubble or a drop, in slow flow.
+
 - **Call:** `out = ricemath.fluidparticles.hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_fluid, mu, mu_particle, g)` or `[out, err] = ricemath.fluidparticles.hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_fluid, mu, mu_particle, g)`
 - **Inputs:**
 
@@ -1611,6 +1663,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.hadamard_rybczynski_terminal_velocity
 ### `holzer_sommerfeld_drag_coefficient`
 
 - **In plain words:** Gives the drag coefficient of a particle that is not round, with the fit of Holzer and Sommerfeld.
+
 - **Call:** `out = ricemath.fluidparticles.holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphericity)` or `[out, err] = ricemath.fluidparticles.holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphericity)`
 - **Inputs:**
 
@@ -1640,6 +1693,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.holzer_sommerfeld_drag_coefficient(10
 ### `mikhailov_freire_drag_coefficient`
 
 - **In plain words:** Gives the drag coefficient of a sphere with the fit of Mikhailov and Freire. Use it to compare drag laws.
+
 - **Call:** `out = ricemath.fluidparticles.mikhailov_freire_drag_coefficient(re)` or `[out, err] = ricemath.fluidparticles.mikhailov_freire_drag_coefficient(re)`
 - **Inputs:**
 
@@ -1667,6 +1721,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.mikhailov_freire_drag_coefficient(10)
 ### `munroe_wall_factor`
 
 - **In plain words:** Gives the factor by which a tube wall slows a falling sphere, with the formula of Munroe. 1 means no effect.
+
 - **Call:** `out = ricemath.fluidparticles.munroe_wall_factor(wall_ratio)` or `[out, err] = ricemath.fluidparticles.munroe_wall_factor(wall_ratio)`
 - **Inputs:**
 
@@ -1692,6 +1747,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.munroe_wall_factor(0.1));
 ### `richardson_minimum_fluidization_reynolds`
 
 - **In plain words:** Gives the Reynolds number at which a bed starts to fluidize, with the fit of Richardson.
+
 - **Call:** `out = ricemath.fluidparticles.richardson_minimum_fluidization_reynolds(ar)` or `[out, err] = ricemath.fluidparticles.richardson_minimum_fluidization_reynolds(ar)`
 - **Inputs:**
 
@@ -1718,6 +1774,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.richardson_minimum_fluidization_reyno
 ### `saxena_vogel_minimum_fluidization_reynolds`
 
 - **In plain words:** Gives the Reynolds number at which a bed starts to fluidize, with the fit of Saxena and Vogel.
+
 - **Call:** `out = ricemath.fluidparticles.saxena_vogel_minimum_fluidization_reynolds(ar)` or `[out, err] = ricemath.fluidparticles.saxena_vogel_minimum_fluidization_reynolds(ar)`
 - **Inputs:**
 
@@ -1744,6 +1801,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.saxena_vogel_minimum_fluidization_rey
 ### `stokes_number`
 
 - **In plain words:** Tells you how well a particle follows the fluid around an obstacle. A small number means that it follows well.
+
 - **Call:** `out = ricemath.fluidparticles.stokes_number(velocity, diameter, rho_particle, mu, length)` or `[out, err] = ricemath.fluidparticles.stokes_number(velocity, diameter, rho_particle, mu, length)`
 - **Inputs:**
 
@@ -1774,6 +1832,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.stokes_number(0.01, 1e-4, 2650, 1e-3,
 ### `thonglimp_minimum_fluidization_reynolds`
 
 - **In plain words:** Gives the Reynolds number at which a bed starts to fluidize, with the fit of Thonglimp.
+
 - **Call:** `out = ricemath.fluidparticles.thonglimp_minimum_fluidization_reynolds(ar)` or `[out, err] = ricemath.fluidparticles.thonglimp_minimum_fluidization_reynolds(ar)`
 - **Inputs:**
 
@@ -1800,6 +1859,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.thonglimp_minimum_fluidization_reynol
 ### `tran_cong_drag_coefficient`
 
 - **In plain words:** Gives the drag coefficient of a particle that is not round, with the fit of Tran-Cong.
+
 - **Call:** `out = ricemath.fluidparticles.tran_cong_drag_coefficient(re, diameter_ratio, circularity)` or `[out, err] = ricemath.fluidparticles.tran_cong_drag_coefficient(re, diameter_ratio, circularity)`
 - **Inputs:**
 
@@ -1829,6 +1889,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.tran_cong_drag_coefficient(10, 1, 0.9
 ### `wen_yu_voidage_inertial`
 
 - **In plain words:** Gives the voidage of a bed at minimum fluidization when inertia rules the flow, with the Wen-Yu fit.
+
 - **Call:** `out = ricemath.fluidparticles.wen_yu_voidage_inertial(sphericity)` or `[out, err] = ricemath.fluidparticles.wen_yu_voidage_inertial(sphericity)`
 - **Inputs:**
 
@@ -1855,6 +1916,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.wen_yu_voidage_inertial(0.8));
 ### `wen_yu_voidage_viscous`
 
 - **In plain words:** Gives the voidage of a bed at minimum fluidization when viscosity rules the flow, with the Wen-Yu fit.
+
 - **Call:** `out = ricemath.fluidparticles.wen_yu_voidage_viscous(sphericity)` or `[out, err] = ricemath.fluidparticles.wen_yu_voidage_viscous(sphericity)`
 - **Inputs:**
 
@@ -1881,6 +1943,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.wen_yu_voidage_viscous(0.8));
 ### `version`
 
 - **In plain words:** Tells you which version of the library you use.
+
 - **Call:** `out = ricemath.fluidparticles.version()`
 - **Inputs:** none.
 - **Result:** a char row vector, such as `0.1.1`.
