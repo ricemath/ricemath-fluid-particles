@@ -46,3 +46,36 @@ test("Given the Ada gate, when invoked, then it follows Go and isolates outputs"
   assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);
   assert.match(helper, /timeout 50s/);
 });
+
+test("Given Cargo and Rust constants, when Ada is read, then metadata and constants match", async () => {
+  const { readdirSync } = await import("node:fs");
+  const cargo = readFileSync("Cargo.toml", "utf8");
+  const version = cargo.match(/^version = "([^"]+)"/m)[1];
+  assert.match(
+    readFileSync("ada/alire.toml", "utf8"),
+    new RegExp(`^version = "${version.replaceAll(".", "\\.")}"$`, "m"),
+  );
+  const ada = readFileSync(
+    "ada/src/ricemath_fluid_particles-numerics.ads",
+    "utf8",
+  );
+  const actual = new Map(
+    [...ada.matchAll(/C64_(\w+)\s*: constant Long_Float := ([^;]+);/g)].map(
+      ([, name, value]) => [
+        name.toUpperCase(),
+        Number(value.replaceAll("_", "")),
+      ],
+    ),
+  );
+  const expected = new Map();
+  for (const file of readdirSync("src").filter((name) =>
+    name.endsWith(".rs"),
+  )) {
+    for (const [, name, value] of readFileSync(`src/${file}`, "utf8").matchAll(
+      /^pub const (\w+): f64 = ([^;]+);/gm,
+    )) {
+      expected.set(name, Number(value.replaceAll("_", "")));
+    }
+  }
+  assert.deepEqual(actual, expected);
+});
