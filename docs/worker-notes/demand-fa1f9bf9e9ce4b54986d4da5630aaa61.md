@@ -1,3 +1,1 @@
-# Worker notes: demand-fa1f9bf9e9ce4b54986d4da5630aaa61
-
-- 2026-12-14T09:08:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Plan: generate python/README.md from functions.md + stubs with a script outside the repo, run examples for real output; update pyproject fields and test_readme.py.
