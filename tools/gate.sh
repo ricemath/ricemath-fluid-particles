@@ -19,7 +19,6 @@ require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
 
-# Ada tools are optional. Existing language prerequisites remain required.
 ada_checks() {
   local tool available ready=0 before after
   if command -v gprbuild >/dev/null 2>&1; then ready=1; fi
@@ -84,7 +83,6 @@ printf 'GATE GREEN\\n'
 `], { encoding: "utf8", timeout: 5000 });
 assert.equal(run.status, 0, run.stderr);
 assert.equal(run.stdout, ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit"].map(t => `SKIPPED: ${t}\n`).join("") + "GATE GREEN\n");
-// Given the gate, when Ada runs, then it follows Go and checks output isolation.
 assert.ok(gate.lastIndexOf("\nada_checks\n") > gate.lastIndexOf('step "Go:'));
 assert.match(helper, /\[ "\$before" = "\$after" \]/);
 assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);

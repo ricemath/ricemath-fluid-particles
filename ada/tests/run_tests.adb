@@ -8,6 +8,7 @@ with Foundation_Tests;
 procedure Run_Tests is
    use AUnit.Test_Suites;
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
+   function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
       S : constant Access_Test_Suite := new Test_Suite;
    begin
