@@ -24,7 +24,7 @@ fn readme_first_line_is_the_crate_name() {
 #[test]
 fn readme_first_paragraph_describes_the_crate() {
     // Given the README, when its start is read, then the Languages line and the plain description come before Install.
-    let languages = position("**Languages:**");
+    let languages = README.find("**Languages:**").unwrap();
     let install = position("## Install");
     let intro = README.split("\n\n").nth(2).unwrap();
     assert!(

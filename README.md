@@ -154,9 +154,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 5 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 5. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -195,9 +195,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 1000 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 1000. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -236,9 +236,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 1 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 1. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -277,9 +277,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 3e5 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 3e5. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -318,9 +318,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 2.6e5 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 2.6e5. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -359,9 +359,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 1e6 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 1e6. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -401,10 +401,10 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 1e5 (`OutOfRange`). **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::OutOfRange`: `sphericity` is below 0.1 (`OutOfRange`). **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 1e5. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::OutOfRange`: `sphericity` is below 0.1. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -447,10 +447,10 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 2.6e5 (`OutOfRange`). **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::OutOfRange`: `sphericity` is below 0.026 (`OutOfRange`). **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 2.6e5. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::OutOfRange`: `sphericity` is below 0.026. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -489,9 +489,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 2e5. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -530,9 +530,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 1e5 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 1e5. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -571,9 +571,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 2e5. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -612,9 +612,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `re` is above 1.5e5 (`OutOfRange`). The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: `re` is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `re` is above 1.5e5. The crate does not go outside the range of the method. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -653,7 +653,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `ar` is not finite or is negative (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: `ar` is not finite or is negative. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -698,7 +698,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite or is out of its limits (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: An input is not finite or is out of its limits. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -737,7 +737,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `ar` is not finite or is negative (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: `ar` is not finite or is negative. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -776,7 +776,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `ar` is not finite or is negative (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: `ar` is not finite or is negative. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -817,8 +817,8 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite or is out of its limits (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::NoValue`: `velocity` is above `v_terminal` (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: An input is not finite or is out of its limits. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::NoValue`: `velocity` is above `v_terminal`. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -857,7 +857,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite or is negative (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: `re` is not finite or is negative. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -898,7 +898,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite or is out of its limits (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: An input is not finite or is out of its limits. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -938,7 +938,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` or `wall_ratio` is not finite or is out of its limits (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: `re` or `wall_ratio` is not finite or is out of its limits. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -977,7 +977,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `re` is not finite or is negative (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: `re` is not finite or is negative. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -1028,8 +1028,8 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not valid for the law (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: An input is outside the range of the law (`OutOfRange`). **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::InvalidInput`: An input is not valid for the law. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: An input is outside the range of the law. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
 
 - **Example:**
 
@@ -1080,8 +1080,8 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not valid (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: The answer is outside the range of the law (`OutOfRange`). **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::InvalidInput`: An input is not valid. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: The answer is outside the range of the law. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
 
 - **Example:**
 
@@ -1130,8 +1130,8 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: An input is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -1180,9 +1180,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite, or a positive input is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::InvalidInput`: `voidage` is 0 or less, or 1 or more (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: An input is not finite, or a positive input is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: `voidage` is 0 or less, or 1 or more. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -1229,8 +1229,8 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite, or a positive input is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::NoValue`: The result is too large for the number type (`NoValue`). **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
+  - `Error::InvalidInput`: An input is not finite, or a positive input is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::NoValue`: The result is too large for the number type. **Correct:** Use smaller or less extreme inputs. The result must fit in the number type.
 
 - **Example:**
 
@@ -1279,7 +1279,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite or is out of its limits (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: An input is not finite or is out of its limits. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -1328,7 +1328,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite or is out of its limits (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: An input is not finite or is out of its limits. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -1377,7 +1377,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite or is out of its limits (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: An input is not finite or is out of its limits. **Correct:** Give a finite value that is inside the limit in the Inputs table.
   - The bed Reynolds number is above 10 (`OutOfRange`, named `velocity`). **Correct:** Read the error that your drag function gave and correct that input.
 
 - **Example:**
@@ -1427,8 +1427,8 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite or is out of its limits (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: `voidage` is below 0.36 or above 0.42 (`OutOfRange`). **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::InvalidInput`: An input is not finite or is out of its limits. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: `voidage` is below 0.36 or above 0.42. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
   - The bed Reynolds number is outside 1 to 1e5 (`OutOfRange`, named `velocity`). **Correct:** Read the error that your drag function gave and correct that input.
 
 - **Example:**
@@ -1478,7 +1478,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: An input is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
   - The particle Reynolds number of the answer is above 1 (`OutOfRange`, named `diameter`). **Correct:** Read the error that your drag function gave and correct that input.
 
 - **Example:**
@@ -1524,8 +1524,8 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: `ar` or `re_max` is not valid (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: The answer is above `re_max` (`OutOfRange`). **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::InvalidInput`: `ar` or `re_max` is not valid. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: The answer is above `re_max`. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
   - Your drag function gives an error. The function passes that error on. **Correct:** Read the error that your drag function gave and correct that input.
 
 - **Example:**
@@ -1579,8 +1579,8 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
-  - `Error::OutOfRange`: The answer is above `re_max` (`OutOfRange`). **Correct:** Give a value inside the range of the method, or use a method that covers your case.
+  - `Error::InvalidInput`: An input is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::OutOfRange`: The answer is above `re_max`. **Correct:** Give a value inside the range of the method, or use a method that covers your case.
   - Your drag function gives an error. The function passes that error on. **Correct:** Read the error that your drag function gave and correct that input.
 
 - **Example:**
@@ -1622,7 +1622,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite, or is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: An input is not finite, or is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -1669,7 +1669,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: An input is not finite, `time` is negative, or `tau` is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
@@ -1716,7 +1716,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Errors:**
 
-  - `Error::InvalidInput`: An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`). **Correct:** Give a finite value that is inside the limit in the Inputs table.
+  - `Error::InvalidInput`: An input is not finite, `time` is negative, or `tau` is 0 or less. **Correct:** Give a finite value that is inside the limit in the Inputs table.
 
 - **Example:**
 
