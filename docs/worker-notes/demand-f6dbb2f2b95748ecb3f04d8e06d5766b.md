@@ -18,3 +18,4 @@ The cache-adjusted gate has passed Rust tests, rustdoc, microcontroller and C ch
 Writable temporary caches resolved the Go tooling failure; staticcheck and golangci-lint report zero issues. The gate continues through race tests and the remaining bindings.
 Go race tests and the single-iteration benchmark checks passed. Cross-platform Go builds are still running before the final language checks.
 Cross-platform Go builds passed. The standalone module check failed because the Git shim produced no valid tar archive; system Git's read-only archive validates correctly. I will rerun the unchanged gate with system Git first on PATH and writable caches.
+The final gate run uses system Git for read-only archive checks. Cached Rust and binding checks are passing again; I am waiting for the complete gate result.
