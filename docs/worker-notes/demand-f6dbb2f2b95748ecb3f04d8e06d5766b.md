@@ -13,3 +13,4 @@ The gate passed no_std, microcontroller builds, C checks, and WebAssembly fixtur
 Python ctypes tests passed (254 passed, 2 skipped), and native-module tests passed (33). The gate is building and testing the wheel before continuing with other bindings.
 The wheel built offline and all 13 fresh-environment tests passed. Go build, vet, and binding checks are in progress.
 Go staticcheck stopped because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under the writable task temporary directory.
+The gate is rerunning with writable temporary caches. The source, tests, specifications, and user pages are complete; this run checks the remaining tooling.
