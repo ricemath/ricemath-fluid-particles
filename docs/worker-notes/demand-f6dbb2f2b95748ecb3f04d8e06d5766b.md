@@ -29,3 +29,5 @@ The unchanged gate is running with only Git redirected to the system executable;
 The final environment-adjusted gate passed Rust, C and WebAssembly again and continues through the cached Python/Go checks. Source and fixtures remain unchanged.
 Python and Go checks passed with both environment fixes in place. The gate is running Perl and MATLAB before the final Excel/XLL checks.
 Perl and standalone distribution checks passed again. Octave initial and package tests passed; fixture replay remains in progress.
+Octave completed with 4662 fixture rows and zero differences. Excel checks now use the original TypeScript-capable Node.
+All 22 Excel tests and the add-in build passed. The XLL cross-build passed; its lint and Wine harness checks are in progress.
