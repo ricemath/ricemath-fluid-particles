@@ -1,148 +1,23 @@
-# Excel Office.js add-in
+# ricemath-fluid-particles, for Excel
 
-The add-in exposes drag, settling, packed-bed and fluidization formulas in the `FLUIDPARTICLES` namespace,
-using f64 only and no runtime npm dependency.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-particles/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-particles/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-particles/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-particles/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#vb)
 
-## Status
+This library calculates how small particles move through a fluid. A fluid is a gas or a liquid. For example, you can ask how fast a grain of sand sinks in a river. You can also ask how much pressure you lose when water flows through a tube that is full of gravel. Engineers, scientists and students use it to size filters, settling tanks and fluidized beds. You give it sizes, densities and fluid properties in SI units (metres, kilograms, seconds). It gives you a number back, or an error that says what is wrong with your input. It never guesses outside the range where a published method is valid.
 
-Nothing is published on AppSource or npm. The Office.js chain is complete; the native [XLL
-chain](excel-xll.md), over the C library, follows.
+In Excel, you use the library as worksheet functions. You type a formula such as `=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0.5)` in a cell. The cell shows the result, or an Excel error that says what is wrong with the inputs.
 
-## Functions
+## Install
 
-Enter `=FLUIDPARTICLES.<ID>(...)` with arguments in the order below. Examples use English separators (decimal
-points and commas); local Excel settings may differ. All numeric inputs must be finite. Units assume SI; keep
-units consistent per call. Reynolds and Archimedes numbers, drag coefficients, voidages, sphericities and
-exponents are dimensionless. Terminal solves return velocity magnitudes; transient and hindered velocities may
-be signed.
+Nothing is published for Excel. There is no package registry and no AppSource entry. You build the add-in from a checkout of this repository. Two add-ins exist. They have the same function names, `FLUIDPARTICLES.<NAME>`. Choose one:
 
-The Excel name is the namespace followed by the id in `excel/generated/functions.json`. Rust names refer to
-the public core functions; the worksheet terminal functions select a law code in place of a callback.
+- **Office add-in (Office.js):** works in Excel on the web, on Mac and on Windows. It needs a small local web server (HTTPS, `localhost:3000`). It runs the library as a WebAssembly module (a compact program that runs inside the add-in). It has all 49 functions of this page. Steps are below.
+- **XLL add-in:** works in 64-bit Excel for Windows only. It needs no web server. An XLL is a native Excel add-in file that Excel loads directly. It is not signed. The install steps are in [the XLL page](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel-xll.md).
 
-| Excel name | Arguments in order, units and input bounds | Rust function |
-|---|---|---|
-| `FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), 0 < re <= 1. | `stokes_drag_coefficient` |
-| `FLUIDPARTICLES.OSEEN_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), 0 < re <= 5. | `oseen_drag_coefficient` |
-| `FLUIDPARTICLES.SCHILLER_NAUMANN_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), 0 < re <= 1000. | `schiller_naumann_drag_coefficient` |
-| `FLUIDPARTICLES.CLIFT_GAUVIN_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), 0 < re <= 300000. | `clift_gauvin_drag_coefficient` |
-| `FLUIDPARTICLES.HAIDER_LEVENSPIEL_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 260000. | `haider_levenspiel_drag_coefficient` |
-| `FLUIDPARTICLES.MORRISON_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 1000000. | `morrison_drag_coefficient` |
-| `FLUIDPARTICLES.ALMEDEIJ_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 1000000. | `almedeij_drag_coefficient` |
-| `FLUIDPARTICLES.CEYLAN_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0.1 <= re <= 1000000. | `ceylan_drag_coefficient` |
-| `FLUIDPARTICLES.CHENG_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 200000. | `cheng_drag_coefficient` |
-| `FLUIDPARTICLES.KHAN_RICHARDSON_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 100000. | `khan_richardson_drag_coefficient` |
-| `FLUIDPARTICLES.SWAMEE_OJHA_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 150000. | `swamee_ojha_drag_coefficient` |
-| `FLUIDPARTICLES.ROUSE_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 200000. | `rouse_drag_coefficient` |
-| `FLUIDPARTICLES.ENGELUND_HANSEN_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 200000. | `engelund_hansen_drag_coefficient` |
-| `FLUIDPARTICLES.GRAF_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 200000. | `graf_drag_coefficient` |
-| `FLUIDPARTICLES.MIKHAILOV_FREIRE_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, 0 < re <= 118300. | `mikhailov_freire_drag_coefficient` |
-| `FLUIDPARTICLES.WEN_YU_VOIDAGE_INERTIAL` | `sphericity`: Particle sphericity (dimensionless), finite, 0 < sphericity <= 1. | `wen_yu_voidage_inertial` |
-| `FLUIDPARTICLES.WEN_YU_VOIDAGE_VISCOUS` | `sphericity`: Particle sphericity (dimensionless), finite, 0 < sphericity <= 1. | `wen_yu_voidage_viscous` |
-| `FLUIDPARTICLES.FLUIDIZED_BED_PRESSURE_DROP` | `height`: Bed height (m), finite, height > 0.; `voidage`: Fluid volume fraction (dimensionless), finite, 0 < voidage < 1.; `rho_particle`: Particle density (kg/m^3), finite, rho_particle > rho_fluid.; `rho_fluid`: Fluid density (kg/m^3), finite, rho_fluid > 0.; `g`: Acceleration (m/s^2), finite, g > 0. | `fluidized_bed_pressure_drop` |
-| `FLUIDPARTICLES.BED_HEIGHT_AT_VOIDAGE` | `height0`: Initial bed height (m), finite, height0 > 0.; `voidage0`: Initial fluid volume fraction (dimensionless), finite, 0 < voidage0 < 1.; `voidage`: Fluid volume fraction (dimensionless), finite, 0 < voidage < 1. | `bed_height_at_voidage` |
-| `FLUIDPARTICLES.ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS` | `ar`: Archimedes number (dimensionless), finite, ar >= 0.; `voidage`: Fluid volume fraction (dimensionless), finite, 0 < voidage < 1.; `sphericity`: Particle sphericity (dimensionless), finite, 0 < sphericity <= 1. | `ergun_minimum_fluidization_reynolds` |
-| `FLUIDPARTICLES.WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS` | `ar`: Archimedes number (dimensionless), finite, ar >= 0. | `wen_yu_minimum_fluidization_reynolds` |
-| `FLUIDPARTICLES.CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS` | `ar`: Archimedes number (dimensionless), finite, ar >= 0. | `chitester_minimum_fluidization_reynolds` |
-| `FLUIDPARTICLES.GRACE_MINIMUM_FLUIDIZATION_REYNOLDS` | `ar`: Archimedes number (dimensionless), finite, ar >= 0. | `grace_minimum_fluidization_reynolds` |
-| `FLUIDPARTICLES.RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS` | `ar`: Archimedes number (dimensionless), finite, ar >= 0. | `richardson_minimum_fluidization_reynolds` |
-| `FLUIDPARTICLES.SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS` | `ar`: Archimedes number (dimensionless), finite, ar >= 0. | `saxena_vogel_minimum_fluidization_reynolds` |
-| `FLUIDPARTICLES.BABU_MINIMUM_FLUIDIZATION_REYNOLDS` | `ar`: Archimedes number (dimensionless), finite, ar >= 0. | `babu_minimum_fluidization_reynolds` |
-| `FLUIDPARTICLES.THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS` | `ar`: Archimedes number (dimensionless), finite, ar >= 0. | `thonglimp_minimum_fluidization_reynolds` |
-| `FLUIDPARTICLES.RICHARDSON_ZAKI_EXPONENT` | `re`: Terminal Reynolds number (dimensionless), finite, re >= 0.; `wall_ratio`: Particle/vessel diameter ratio (dimensionless), finite, 0 <= wall_ratio < 1. | `richardson_zaki_exponent` |
-| `FLUIDPARTICLES.GARSIDE_AL_DIBOUNI_EXPONENT` | `re`: Terminal Reynolds number (dimensionless), finite, re >= 0. | `garside_al_dibouni_exponent` |
-| `FLUIDPARTICLES.ROWE_EXPONENT` | `re`: Terminal Reynolds number (dimensionless), finite, re >= 0. | `rowe_exponent` |
-| `FLUIDPARTICLES.HINDERED_SETTLING_VELOCITY` | `v_terminal`: Signed terminal velocity (m/s), finite.; `voidage`: Fluid volume fraction (dimensionless), finite, 0 < voidage <= 1.; `n`: Exponent (dimensionless), finite, n >= 0. | `hindered_settling_velocity` |
-| `FLUIDPARTICLES.EXPANDED_BED_VOIDAGE` | `velocity`: Superficial velocity (m/s), finite, 0 <= velocity <= v_terminal.; `v_terminal`: Terminal velocity (m/s), finite, v_terminal > 0.; `n`: Exponent (dimensionless), finite, n > 0. | `expanded_bed_voidage` |
-| `FLUIDPARTICLES.PARTICLE_REYNOLDS_NUMBER` | `velocity`: Relative velocity (m/s), finite.; `diameter`: Particle diameter (m), finite, > 0.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0. | `particle_reynolds_number` |
-| `FLUIDPARTICLES.PACKED_BED_REYNOLDS_NUMBER` | `velocity`: Superficial velocity (m/s), finite.; `diameter`: Particle diameter (m), finite, > 0.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0.; `voidage`: Bed voidage (dimensionless), 0 < voidage < 1. | `packed_bed_reynolds_number` |
-| `FLUIDPARTICLES.ARCHIMEDES_NUMBER` | `diameter`: Particle diameter (m), finite, > 0.; `rho_particle`: Particle density (kg/m^3), finite, > 0.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0.; `g`: Gravity (m/s^2), finite, > 0. | `archimedes_number` |
-| `FLUIDPARTICLES.ERGUN_PRESSURE_GRADIENT` | `diameter`: Particle diameter (m), finite, > 0.; `voidage`: Bed voidage (dimensionless), 0 < voidage < 1.; `velocity`: Superficial velocity (m/s), finite.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0. | `ergun_pressure_gradient` |
-| `FLUIDPARTICLES.KTA_PRESSURE_GRADIENT` | `diameter`: Particle diameter (m), finite, > 0.; `voidage`: Bed voidage (dimensionless), 0 < voidage < 1.; `velocity`: Superficial velocity (m/s), finite.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0. | `kta_pressure_gradient` |
-| `FLUIDPARTICLES.KOZENY_CARMAN_PRESSURE_GRADIENT` | `diameter`: Particle diameter (m), finite, > 0.; `voidage`: Bed voidage (dimensionless), 0 < voidage < 1.; `velocity`: Superficial velocity (m/s), finite.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0. | `kozeny_carman_pressure_gradient` |
-| `FLUIDPARTICLES.ERGUN_SUPERFICIAL_VELOCITY` | `diameter`: Particle diameter (m), finite, > 0.; `voidage`: Bed voidage (dimensionless), 0 < voidage < 1.; `gradient`: Pressure gradient (Pa/m), finite.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0. | `ergun_superficial_velocity` |
-| `FLUIDPARTICLES.STOKES_TERMINAL_VELOCITY` | `diameter`: Particle diameter (m), finite, > 0.; `rho_particle`: Particle density (kg/m^3), finite, > 0.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0.; `g`: Gravity (m/s^2), finite, > 0. | `stokes_terminal_velocity` |
-| `FLUIDPARTICLES.HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, > 0.; `sphericity`: Sphericity (dimensionless), 0 < sphericity <= 1. | `haider_levenspiel_shape_drag_coefficient` |
-| `FLUIDPARTICLES.GANSER_DRAG_COEFFICIENT` | `re`: Particle Reynolds number (dimensionless), finite, > 0.; `sphericity`: Sphericity (dimensionless), 0 < sphericity <= 1. | `ganser_drag_coefficient` |
-| `FLUIDPARTICLES.DRAG_COEFFICIENT` | `law`: Drag law code (number of the LAW table).; `sphericity`: Sphericity (dimensionless), 0 < sphericity <= 1.; `re`: Particle Reynolds number (dimensionless), finite, > 0. | `drag_coefficient` |
-| `FLUIDPARTICLES.SETTLING_VELOCITY` | `law`: Drag law code (number of the LAW table).; `sphericity`: Sphericity (dimensionless), 0 < sphericity <= 1.; `diameter`: Particle diameter (m), finite, > 0.; `rho_particle`: Particle density (kg/m^3), finite, > 0.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0.; `g`: Gravity (m/s^2), finite, > 0. | `settling_velocity` |
-| `FLUIDPARTICLES.TERMINAL_REYNOLDS_NUMBER` | `law`: Drag law code (number of the LAW table).; `sphericity`: Sphericity (dimensionless), 0 < sphericity <= 1.; `ar`: Archimedes number (dimensionless), finite, > 0.; `re_max`: Upper search bound of the Reynolds number (dimensionless), finite, > 0. | `terminal_reynolds_number` |
-| `FLUIDPARTICLES.TERMINAL_VELOCITY` | `law`: Drag law code (number of the LAW table).; `sphericity`: Sphericity (dimensionless), 0 < sphericity <= 1.; `diameter`: Particle diameter (m), finite, > 0.; `rho_particle`: Particle density (kg/m^3), finite, > 0.; `rho_fluid`: Fluid density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0.; `g`: Gravity (m/s^2), finite, > 0.; `re_max`: Upper search bound of the Reynolds number (dimensionless), finite, > 0. | `terminal_velocity` |
-| `FLUIDPARTICLES.STOKES_RELAXATION_TIME` | `diameter`: Particle diameter (m), finite, > 0.; `rho_particle`: Particle density (kg/m^3), finite, > 0.; `mu`: Dynamic viscosity (Pa s), finite, > 0. | `stokes_relaxation_time` |
-| `FLUIDPARTICLES.STOKES_TRANSIENT_VELOCITY` | `time`: Time (s), finite, >= 0.; `tau`: Relaxation time (s), finite, > 0.; `v0`: Initial velocity (m/s), finite.; `v_terminal`: Terminal velocity (m/s), finite. | `stokes_transient_velocity` |
-| `FLUIDPARTICLES.STOKES_TRANSIENT_DISTANCE` | `time`: Time (s), finite, >= 0.; `tau`: Relaxation time (s), finite, > 0.; `v0`: Initial velocity (m/s), finite.; `v_terminal`: Terminal velocity (m/s), finite. | `stokes_transient_distance` |
+Load only one of the two add-ins at a time. If you load both, the function names clash.
 
-Additional correlation limits apply to the table:
+Supported: Excel with custom functions and a shared runtime (Office add-in) or 64-bit Excel for Windows (XLL). Numbers are always double precision (`f64`). There is no import line: after the add-in loads, the functions are in the cell formula list.
 
-- `HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT`: Re <= 260000 and
-  sphericity >= 0.026. `GANSER_DRAG_COEFFICIENT`: Re <= 100000 and sphericity >= 0.1.
-- Packed-bed velocity and pressure gradient must be >= 0.
-  `KTA_PRESSURE_GRADIENT` requires 0.36 <= voidage <= 0.42 and
-  1 <= Re′ <= 100000. `KOZENY_CARMAN_PRESSURE_GRADIENT` requires Re′ <= 10,
-  where Re′ = rho_fluid velocity diameter / (mu (1 - voidage)).
-- `STOKES_TERMINAL_VELOCITY` requires the resulting particle Re <= 1.
-  The Archimedes number and terminal solves use the magnitude of the density
-  difference and allow equal densities (zero result). Terminal Reynolds ar may
-  be zero, despite the stricter description in the generated metadata.
-- Dispatch and terminal functions obey the selected law's Re and sphericity
-  limits. A terminal root must be <= re_max, and every evaluated drag value must
-  lie inside the law's range. The solver does not extrapolate.
-
-The `law` argument uses these codes from `wasm/js/fluid-particles.js`:
-
-| Code | Law | Upper Re |
-|---|---|---|
-| 0 | Stokes | 1 |
-| 1 | Oseen | 5 |
-| 2 | Schiller-Naumann | 1000 |
-| 3 | Clift-Gauvin | 300000 |
-| 4 | Haider-Levenspiel sphere | 260000 |
-| 5 | Morrison | 1000000 |
-| 6 | Cheng | 200000 |
-| 7 | Khan-Richardson | 100000 |
-| 8 | Swamee-Ojha | 150000 |
-| 9 | Rouse | 200000 |
-| 10 | Haider-Levenspiel shape | 260000 |
-| 11 | Ganser | 100000 |
-
-Codes 0 through 9 ignore sphericity; use 1. Codes 10 and 11 use the shape bounds above. A standalone
-correlation in the function table need not have a law code.
-
-Rust's `terminal_reynolds_number` and `terminal_velocity` accept drag closures; the C library also offers
-callbacks. These have no Excel form: cells use numeric law codes. See [wasm](wasm.md) for the ABI and [the
-Rust API](../README.md) for units.
-
-## Errors
-
-| Core or wrapper error kind | Excel cell |
-|---|---|
-| InvalidInput (1), NoValue (3) | `#NUM!` |
-| OutOfRange (2), NoConvergence (4) | `#VALUE!` |
-| NullPointer (5), Panic status (6), UnknownError (7), BadCall (100) | `#VALUE!` |
-
-Hover over an error cell to see `field: reason`. An empty reason uses the wrapper's code text; an empty field
-is omitted. No current core error maps to `#N/A`. Exceptions other than `FluidParticlesError` pass through
-unchanged, including wasm panic traps (`WebAssembly.RuntimeError`).
-
-Stokes at Re = 0 gives `#NUM!`; Re = 2 gives `#VALUE!` (outside the range). No formula extrapolates or
-substitutes a value on failure.
-
-## How it works
-
-The shared runtime page, `excel/src/functions.html`, loads Office.js and `register.js`. After
-`Office.onReady`, registration fetches the adjacent wasm module, calls `load` and `setEngine`, installs the
-`CustomFunctions.Error` factory and associates every id. Worksheet functions call `engine().f64` through the
-error adapter.
-
-`node excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json` from exported JSDoc;
-`--check` detects drift. The manifest connects the namespace, script, runtime page and metadata. The build
-compiles erasable TypeScript and copies these resources, the JavaScript wrapper and the module from
-`target/wasm/`. A missing-module message means the output is not ready for sideloading.
-
-The wasm crate calls the C ABI over the Rust core and `libm`. JavaScript passes f64 values without decimal
-rounding; only example display uses 12 significant digits. Fixture replay checks results bit for bit before
-display formatting.
-
-## Build and sideload
+### Build and sideload the Office add-in
 
 These are **owner steps**. Use Node 22, TypeScript and the Rust wasm target. The gate does not install
 packages or targets, sideload or publish the add-in.
@@ -169,7 +44,1435 @@ packages or targets, sideload or publish the add-in.
    `office-addin-manifest validate target/excel/dist/manifest.xml`.
    The offline gate uses only the repository's local manifest check.
 
-## Lint and tests
+## Quick start
+
+Type each formula in a cell. Use a dot as the decimal mark and a comma between arguments. Your Excel may use other separators.
+
+**A result.** The drag coefficient of a sphere at a particle Reynolds number of 0.5:
+
+```text
+=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0.5)
+```
+
+The cell shows `48`. Excel shows fewer digits than the page; widen the column to see more.
+
+**An error.** A Reynolds number of 0 is not allowed:
+
+```text
+=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0)
+```
+
+The cell shows `#NUM!`. Hover over the cell to read `re: must be greater than 0`. A Reynolds number of 2 is above the range of the method. The cell shows `#VALUE!`.
+
+The program below runs these formulas and four more without Excel. A test runs it and compares its output with this block:
+
+<!-- expected output of excel/examples/example.ts -->
+```text
+Formula | Value or error (hover message)
+=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0.5) | 48.0000000000
+=FLUIDPARTICLES.ARCHIMEDES_NUMBER(0.0001,2650,1000,0.001,9.81) | 16.1865000000
+=FLUIDPARTICLES.ROWE_EXPONENT(10) | 3.53087490513
+=FLUIDPARTICLES.ERGUN_PRESSURE_GRADIENT(0.001,0.4,0.01,1000,0.001) | 10078.1250000
+=FLUIDPARTICLES.WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS(1000) | 0.600000000000
+=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0) | #NUM!: re: must be greater than 0
+=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(2) | #VALUE!: re: above the upper end of the stated range of the correlation
+```
+
+## Functions
+
+Type `=FLUIDPARTICLES.<NAME>(...)` with the arguments in the order given in each section. Each argument is one number: a number typed in the formula, or a reference to one cell (for example `A1`). A range of cells is not an argument. A cell that is empty counts as 0, and text is an error. All inputs must be finite. Units are SI: metres, kilograms, seconds, pascals. Use the same unit system in one call. Reynolds and Archimedes numbers, drag coefficients, voidages, sphericities and exponents have no unit. Terminal solves give the size of the velocity. Transient and hindered velocities can have a sign.
+
+Words to know: the particle Reynolds number tells how the fluid flows around a particle. The Archimedes number compares gravity and viscous forces. The voidage is the share of the bed volume that is fluid. The sphericity tells how round a particle is: 1 is a sphere.
+
+The `law` argument chooses a drag law. Codes 0 to 9 ignore the sphericity: use 1. Codes 10 and 11 use the sphericity limits of their own method. Other codes give `#NUM!`.
+
+| Code | Law | Upper Re |
+|---|---|---|
+| 0 | Stokes | 1 |
+| 1 | Oseen | 5 |
+| 2 | Schiller-Naumann | 1000 |
+| 3 | Clift-Gauvin | 300000 |
+| 4 | Haider-Levenspiel sphere | 260000 |
+| 5 | Morrison | 1000000 |
+| 6 | Cheng | 200000 |
+| 7 | Khan-Richardson | 100000 |
+| 8 | Swamee-Ojha | 150000 |
+| 9 | Rouse | 200000 |
+| 10 | Haider-Levenspiel shape | 260000 |
+| 11 | Ganser | 100000 |
+
+Index of the functions:
+
+- [`STOKES_DRAG_COEFFICIENT`](#stokes_drag_coefficient)
+- [`OSEEN_DRAG_COEFFICIENT`](#oseen_drag_coefficient)
+- [`SCHILLER_NAUMANN_DRAG_COEFFICIENT`](#schiller_naumann_drag_coefficient)
+- [`CLIFT_GAUVIN_DRAG_COEFFICIENT`](#clift_gauvin_drag_coefficient)
+- [`HAIDER_LEVENSPIEL_DRAG_COEFFICIENT`](#haider_levenspiel_drag_coefficient)
+- [`MORRISON_DRAG_COEFFICIENT`](#morrison_drag_coefficient)
+- [`ALMEDEIJ_DRAG_COEFFICIENT`](#almedeij_drag_coefficient)
+- [`CEYLAN_DRAG_COEFFICIENT`](#ceylan_drag_coefficient)
+- [`CHENG_DRAG_COEFFICIENT`](#cheng_drag_coefficient)
+- [`KHAN_RICHARDSON_DRAG_COEFFICIENT`](#khan_richardson_drag_coefficient)
+- [`SWAMEE_OJHA_DRAG_COEFFICIENT`](#swamee_ojha_drag_coefficient)
+- [`ROUSE_DRAG_COEFFICIENT`](#rouse_drag_coefficient)
+- [`ENGELUND_HANSEN_DRAG_COEFFICIENT`](#engelund_hansen_drag_coefficient)
+- [`GRAF_DRAG_COEFFICIENT`](#graf_drag_coefficient)
+- [`MIKHAILOV_FREIRE_DRAG_COEFFICIENT`](#mikhailov_freire_drag_coefficient)
+- [`WEN_YU_VOIDAGE_INERTIAL`](#wen_yu_voidage_inertial)
+- [`WEN_YU_VOIDAGE_VISCOUS`](#wen_yu_voidage_viscous)
+- [`FLUIDIZED_BED_PRESSURE_DROP`](#fluidized_bed_pressure_drop)
+- [`BED_HEIGHT_AT_VOIDAGE`](#bed_height_at_voidage)
+- [`ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS`](#ergun_minimum_fluidization_reynolds)
+- [`WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS`](#wen_yu_minimum_fluidization_reynolds)
+- [`CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS`](#chitester_minimum_fluidization_reynolds)
+- [`GRACE_MINIMUM_FLUIDIZATION_REYNOLDS`](#grace_minimum_fluidization_reynolds)
+- [`RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS`](#richardson_minimum_fluidization_reynolds)
+- [`SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS`](#saxena_vogel_minimum_fluidization_reynolds)
+- [`BABU_MINIMUM_FLUIDIZATION_REYNOLDS`](#babu_minimum_fluidization_reynolds)
+- [`THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS`](#thonglimp_minimum_fluidization_reynolds)
+- [`RICHARDSON_ZAKI_EXPONENT`](#richardson_zaki_exponent)
+- [`GARSIDE_AL_DIBOUNI_EXPONENT`](#garside_al_dibouni_exponent)
+- [`ROWE_EXPONENT`](#rowe_exponent)
+- [`HINDERED_SETTLING_VELOCITY`](#hindered_settling_velocity)
+- [`EXPANDED_BED_VOIDAGE`](#expanded_bed_voidage)
+- [`PARTICLE_REYNOLDS_NUMBER`](#particle_reynolds_number)
+- [`PACKED_BED_REYNOLDS_NUMBER`](#packed_bed_reynolds_number)
+- [`ARCHIMEDES_NUMBER`](#archimedes_number)
+- [`ERGUN_PRESSURE_GRADIENT`](#ergun_pressure_gradient)
+- [`KTA_PRESSURE_GRADIENT`](#kta_pressure_gradient)
+- [`KOZENY_CARMAN_PRESSURE_GRADIENT`](#kozeny_carman_pressure_gradient)
+- [`ERGUN_SUPERFICIAL_VELOCITY`](#ergun_superficial_velocity)
+- [`STOKES_TERMINAL_VELOCITY`](#stokes_terminal_velocity)
+- [`HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT`](#haider_levenspiel_shape_drag_coefficient)
+- [`GANSER_DRAG_COEFFICIENT`](#ganser_drag_coefficient)
+- [`DRAG_COEFFICIENT`](#drag_coefficient)
+- [`SETTLING_VELOCITY`](#settling_velocity)
+- [`TERMINAL_REYNOLDS_NUMBER`](#terminal_reynolds_number)
+- [`TERMINAL_VELOCITY`](#terminal_velocity)
+- [`STOKES_RELAXATION_TIME`](#stokes_relaxation_time)
+- [`STOKES_TRANSIENT_VELOCITY`](#stokes_transient_velocity)
+- [`STOKES_TRANSIENT_DISTANCE`](#stokes_transient_distance)
+
+### `STOKES_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
+
+- **Call:** `=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 1 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 1 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0.5) | 48.0000000000
+  ```
+
+- **Method:** It divides 24 by the Reynolds number.
+
+### `OSEEN_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
+
+- **Call:** `=FLUIDPARTICLES.OSEEN_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 5 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.OSEEN_DRAG_COEFFICIENT(0.5) | 52.5000000000
+  ```
+
+- **Method:** It is the Stokes value with one correction term.
+
+### `SCHILLER_NAUMANN_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. It is a good default for many sand and droplet jobs.
+
+- **Call:** `=FLUIDPARTICLES.SCHILLER_NAUMANN_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 1000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 1000 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.SCHILLER_NAUMANN_DRAG_COEFFICIENT(0.5) | 52.4722378144
+  ```
+
+- **Method:** It is the Stokes value with a correction for faster flow.
+
+### `CLIFT_GAUVIN_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
+
+- **Call:** `=FLUIDPARTICLES.CLIFT_GAUVIN_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 300000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 3e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.CLIFT_GAUVIN_DRAG_COEFFICIENT(0.5) | 52.5634321505
+  ```
+
+- **Method:** It uses a published curve fit of measured data.
+
+### `HAIDER_LEVENSPIEL_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit.
+
+- **Call:** `=FLUIDPARTICLES.HAIDER_LEVENSPIEL_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 260000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 2.6e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.HAIDER_LEVENSPIEL_DRAG_COEFFICIENT(0.5) | 53.5402087698
+  ```
+
+- **Method:** It uses a published curve fit of measured data.
+
+### `MORRISON_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere for the widest range of the sphere fits of this library.
+
+- **Call:** `=FLUIDPARTICLES.MORRISON_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 1000000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 1e6 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.MORRISON_DRAG_COEFFICIENT(0.5) | 48.4388382540
+  ```
+
+- **Method:** It uses a published curve fit of measured data.
+
+### `ALMEDEIJ_DRAG_COEFFICIENT`
+
+- **In plain words:** Drag coefficient of a sphere using the almedeij correlation.
+
+- **Call:** `=FLUIDPARTICLES.ALMEDEIJ_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 1000000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.ALMEDEIJ_DRAG_COEFFICIENT(0.5) | 48.1266947855
+  ```
+
+- **Method:** Drag coefficient of a sphere using the almedeij correlation.
+
+### `CEYLAN_DRAG_COEFFICIENT`
+
+- **In plain words:** Drag coefficient of a sphere using the ceylan correlation.
+
+- **Call:** `=FLUIDPARTICLES.CEYLAN_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0.1 <= re <= 1000000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.CEYLAN_DRAG_COEFFICIENT(0.5) | 49.5755685745
+  ```
+
+- **Method:** Drag coefficient of a sphere using the ceylan correlation.
+
+### `CHENG_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere with a short formula by Cheng. Use it when you want a simple explicit formula.
+
+- **Call:** `=FLUIDPARTICLES.CHENG_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 200000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 2e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.CHENG_DRAG_COEFFICIENT(0.5) | 50.7003947535
+  ```
+
+- **Method:** It adds two simple terms that follow the Reynolds number.
+
+### `KHAN_RICHARDSON_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere with a short formula by Khan and Richardson.
+
+- **Call:** `=FLUIDPARTICLES.KHAN_RICHARDSON_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 100000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 1e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.KHAN_RICHARDSON_DRAG_COEFFICIENT(0.5) | 51.3267944794
+  ```
+
+- **Method:** It uses a published explicit curve fit.
+
+### `SWAMEE_OJHA_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere with a short formula by Swamee and Ojha.
+
+- **Call:** `=FLUIDPARTICLES.SWAMEE_OJHA_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 150000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 1.5e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.SWAMEE_OJHA_DRAG_COEFFICIENT(0.5) | 51.2896932055
+  ```
+
+- **Method:** It uses a published explicit curve fit.
+
+### `ROUSE_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a sphere with the simple formula that Rouse proposed.
+
+- **Call:** `=FLUIDPARTICLES.ROUSE_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 200000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite, or is 0 or less (cell shows `#NUM!`).
+  - `re` is above 2e5 (cell shows `#VALUE!`). The crate does not go outside the range of the method.
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.ROUSE_DRAG_COEFFICIENT(0.5) | 52.5826406871
+  ```
+
+- **Method:** It uses a published explicit curve fit.
+
+### `ENGELUND_HANSEN_DRAG_COEFFICIENT`
+
+- **In plain words:** Drag coefficient of a sphere using the engelund-hansen correlation.
+
+- **Call:** `=FLUIDPARTICLES.ENGELUND_HANSEN_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 200000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.ENGELUND_HANSEN_DRAG_COEFFICIENT(0.5) | 49.5000000000
+  ```
+
+- **Method:** Drag coefficient of a sphere using the engelund-hansen correlation.
+
+### `GRAF_DRAG_COEFFICIENT`
+
+- **In plain words:** Drag coefficient of a sphere using the graf correlation.
+
+- **Call:** `=FLUIDPARTICLES.GRAF_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 200000 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.GRAF_DRAG_COEFFICIENT(0.5) | 52.5262409947
+  ```
+
+- **Method:** Drag coefficient of a sphere using the graf correlation.
+
+### `MIKHAILOV_FREIRE_DRAG_COEFFICIENT`
+
+- **In plain words:** Drag coefficient of a sphere using the mikhailov-freire correlation.
+
+- **Call:** `=FLUIDPARTICLES.MIKHAILOV_FREIRE_DRAG_COEFFICIENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, 0 < re <= 118300 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.MIKHAILOV_FREIRE_DRAG_COEFFICIENT(0.5) | 51.7034002476
+  ```
+
+- **Method:** Drag coefficient of a sphere using the mikhailov-freire correlation.
+
+### `WEN_YU_VOIDAGE_INERTIAL`
+
+- **In plain words:** Wen-Yu inertial-limit minimum-fluidization voidage.
+
+- **Call:** `=FLUIDPARTICLES.WEN_YU_VOIDAGE_INERTIAL(sphericity)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sphericity` | number (one cell or value) | dimensionless | Particle sphericity | finite, 0 < sphericity <= 1 |
+
+- **Result:** one number: voidage (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.WEN_YU_VOIDAGE_INERTIAL(0.8) | 0.446892166032
+  ```
+
+- **Method:** Wen-Yu inertial-limit minimum-fluidization voidage.
+
+### `WEN_YU_VOIDAGE_VISCOUS`
+
+- **In plain words:** Wen-Yu viscous-limit minimum-fluidization voidage.
+
+- **Call:** `=FLUIDPARTICLES.WEN_YU_VOIDAGE_VISCOUS(sphericity)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sphericity` | number (one cell or value) | dimensionless | Particle sphericity | finite, 0 < sphericity <= 1 |
+
+- **Result:** one number: voidage (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.WEN_YU_VOIDAGE_VISCOUS(0.8) | 0.431949386583
+  ```
+
+- **Method:** Wen-Yu viscous-limit minimum-fluidization voidage.
+
+### `FLUIDIZED_BED_PRESSURE_DROP`
+
+- **In plain words:** Pressure drop across a fluidized bed.
+
+- **Call:** `=FLUIDPARTICLES.FLUIDIZED_BED_PRESSURE_DROP(height, voidage, rho_particle, rho_fluid, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `height` | number (one cell or value) | m | Bed height | finite, height > 0 |
+  | `voidage` | number (one cell or value) | dimensionless | Fluid volume fraction | finite, 0 < voidage < 1 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, rho_particle > rho_fluid |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, rho_fluid > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Acceleration | finite, g > 0 |
+
+- **Result:** one number: pressure drop (Pa). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.FLUIDIZED_BED_PRESSURE_DROP(0.5,0.4,2650,1000,9.81) | 4855.95000000
+  ```
+
+- **Method:** Pressure drop across a fluidized bed.
+
+### `BED_HEIGHT_AT_VOIDAGE`
+
+- **In plain words:** Bed height after expansion to a different voidage.
+
+- **Call:** `=FLUIDPARTICLES.BED_HEIGHT_AT_VOIDAGE(height0, voidage0, voidage)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `height0` | number (one cell or value) | m | Initial bed height | finite, height0 > 0 |
+  | `voidage0` | number (one cell or value) | dimensionless | Initial fluid volume fraction | finite, 0 < voidage0 < 1 |
+  | `voidage` | number (one cell or value) | dimensionless | Fluid volume fraction | finite, 0 < voidage < 1 |
+
+- **Result:** one number: bed height (m). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.BED_HEIGHT_AT_VOIDAGE(1,0.4,0.5) | 1.20000000000
+  ```
+
+- **Method:** Bed height after expansion to a different voidage.
+
+### `ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS`
+
+- **In plain words:** Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage.
+
+- **Call:** `=FLUIDPARTICLES.ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS(ar, voidage, sphericity)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
+  | `voidage` | number (one cell or value) | dimensionless | Fluid volume fraction | finite, 0 < voidage < 1 |
+  | `sphericity` | number (one cell or value) | dimensionless | Particle sphericity | finite, 0 < sphericity <= 1 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is out of its limits (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS(1000,0.4,0.8) | 0.451933977248
+  ```
+
+- **Method:** It solves the Ergun balance between the weight of the bed and the pressure drop.
+
+### `WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS`
+
+- **In plain words:** Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
+
+- **Call:** `=FLUIDPARTICLES.WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS(ar)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `ar` is not finite or is negative (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS(1000) | 0.600000000000
+  ```
+
+- **Method:** It uses a published curve fit.
+
+### `CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS`
+
+- **In plain words:** Tells you at which flow the bed starts to float, with the fit of Chitester and others. You only need the Archimedes number.
+
+- **Call:** `=FLUIDPARTICLES.CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS(ar)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `ar` is not finite or is negative (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS(1000) | 0.848096385385
+  ```
+
+- **Method:** It uses a published curve fit.
+
+### `GRACE_MINIMUM_FLUIDIZATION_REYNOLDS`
+
+- **In plain words:** Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
+
+- **Call:** `=FLUIDPARTICLES.GRACE_MINIMUM_FLUIDIZATION_REYNOLDS(ar)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `ar` is not finite or is negative (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.GRACE_MINIMUM_FLUIDIZATION_REYNOLDS(1000) | 0.739935576161
+  ```
+
+- **Method:** It uses a published curve fit.
+
+### `RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS`
+
+- **In plain words:** Minimum-fluidization Reynolds number using the richardson fit.
+
+- **Call:** `=FLUIDPARTICLES.RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS(ar)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS(1000) | 0.700568175704
+  ```
+
+- **Method:** Minimum-fluidization Reynolds number using the richardson fit.
+
+### `SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS`
+
+- **In plain words:** Minimum-fluidization Reynolds number using the saxena-vogel fit.
+
+- **Call:** `=FLUIDPARTICLES.SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS(ar)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS(1000) | 1.10519281718
+  ```
+
+- **Method:** Minimum-fluidization Reynolds number using the saxena-vogel fit.
+
+### `BABU_MINIMUM_FLUIDIZATION_REYNOLDS`
+
+- **In plain words:** Minimum-fluidization Reynolds number using the babu fit.
+
+- **Call:** `=FLUIDPARTICLES.BABU_MINIMUM_FLUIDIZATION_REYNOLDS(ar)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.BABU_MINIMUM_FLUIDIZATION_REYNOLDS(1000) | 1.25778187627
+  ```
+
+- **Method:** Minimum-fluidization Reynolds number using the babu fit.
+
+### `THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS`
+
+- **In plain words:** Minimum-fluidization Reynolds number using the thonglimp fit.
+
+- **Call:** `=FLUIDPARTICLES.THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS(ar)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, ar >= 0 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is outside its limits in the Inputs table (cell shows `#NUM!` for an invalid input, `#VALUE!` for a value outside the range of the method).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS(1000) | 0.665461409997
+  ```
+
+- **Method:** Minimum-fluidization Reynolds number using the thonglimp fit.
+
+### `RICHARDSON_ZAKI_EXPONENT`
+
+- **In plain words:** Gives the exponent that tells how strongly a crowd of particles slows the settling. It also counts the effect of the tube wall.
+
+- **Call:** `=FLUIDPARTICLES.RICHARDSON_ZAKI_EXPONENT(re, wall_ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Terminal Reynolds number | finite, re >= 0 |
+  | `wall_ratio` | number (one cell or value) | dimensionless | Particle/vessel diameter ratio | finite, 0 <= wall_ratio < 1 |
+
+- **Result:** one number: exponent (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` or `wall_ratio` is not finite or is out of its limits (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.RICHARDSON_ZAKI_EXPONENT(10,0.01) | 3.67773972677
+  ```
+
+- **Method:** It uses the published Richardson and Zaki fit.
+
+### `GARSIDE_AL_DIBOUNI_EXPONENT`
+
+- **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
+
+- **Call:** `=FLUIDPARTICLES.GARSIDE_AL_DIBOUNI_EXPONENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Terminal Reynolds number | finite, re >= 0 |
+
+- **Result:** one number: exponent (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite or is negative (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.GARSIDE_AL_DIBOUNI_EXPONENT(10) | 4.03754792103
+  ```
+
+- **Method:** It uses the published Garside and Al-Dibouni fit.
+
+### `ROWE_EXPONENT`
+
+- **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
+
+- **Call:** `=FLUIDPARTICLES.ROWE_EXPONENT(re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Terminal Reynolds number | finite, re >= 0 |
+
+- **Result:** one number: exponent (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` is not finite or is negative (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.ROWE_EXPONENT(10) | 3.53087490513
+  ```
+
+- **Method:** It uses the published Rowe fit.
+
+### `HINDERED_SETTLING_VELOCITY`
+
+- **In plain words:** Tells you how fast a particle settles in a crowd, when you know how fast it settles alone.
+
+- **Call:** `=FLUIDPARTICLES.HINDERED_SETTLING_VELOCITY(v_terminal, voidage, n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `v_terminal` | number (one cell or value) | m/s | Signed terminal velocity | finite |
+  | `voidage` | number (one cell or value) | dimensionless | Fluid volume fraction | finite, 0 < voidage <= 1 |
+  | `n` | number (one cell or value) | dimensionless | Exponent | finite, n >= 0 |
+
+- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is out of its limits (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.HINDERED_SETTLING_VELOCITY(0.01,0.6,2.4) | 0.00293469519458
+  ```
+
+- **Method:** It multiplies the single-particle speed by the voidage to the power `n`.
+
+### `EXPANDED_BED_VOIDAGE`
+
+- **In plain words:** Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
+
+- **Call:** `=FLUIDPARTICLES.EXPANDED_BED_VOIDAGE(velocity, v_terminal, n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `velocity` | number (one cell or value) | m/s | Superficial velocity | finite, 0 <= velocity <= v_terminal |
+  | `v_terminal` | number (one cell or value) | m/s | Terminal velocity | finite, v_terminal > 0 |
+  | `n` | number (one cell or value) | dimensionless | Exponent | finite, n > 0 |
+
+- **Result:** one number: voidage (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is out of its limits (cell shows `#NUM!`).
+  - `velocity` is above `v_terminal` (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.EXPANDED_BED_VOIDAGE(0.005,0.01,2.4) | 0.749153538438
+  ```
+
+- **Method:** It reverses the hindered settling formula: the voidage is the speed ratio to the power 1 over `n`.
+
+### `PARTICLE_REYNOLDS_NUMBER`
+
+- **In plain words:** Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.
+
+- **Call:** `=FLUIDPARTICLES.PARTICLE_REYNOLDS_NUMBER(velocity, diameter, rho_fluid, mu)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `velocity` | number (one cell or value) | m/s | Relative velocity | finite |
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or a positive input is 0 or less (cell shows `#NUM!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.PARTICLE_REYNOLDS_NUMBER(0.1,0.0001,1000,0.001) | 10.0000000000
+  ```
+
+- **Method:** It multiplies density, speed and diameter, and divides by the viscosity.
+
+### `PACKED_BED_REYNOLDS_NUMBER`
+
+- **In plain words:** Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
+
+- **Call:** `=FLUIDPARTICLES.PACKED_BED_REYNOLDS_NUMBER(velocity, diameter, rho_fluid, mu, voidage)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `velocity` | number (one cell or value) | m/s | Superficial velocity | finite |
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+  | `voidage` | number (one cell or value) | dimensionless | Bed voidage | 0 < voidage < 1 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or a positive input is 0 or less (cell shows `#NUM!`).
+  - `voidage` is 0 or less, or 1 or more (cell shows `#NUM!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.PACKED_BED_REYNOLDS_NUMBER(0.01,0.0001,1000,0.001,0.4) | 1.66666666667
+  ```
+
+- **Method:** It takes the particle Reynolds number and divides it by one minus the voidage.
+
+### `ARCHIMEDES_NUMBER`
+
+- **In plain words:** Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
+
+- **Call:** `=FLUIDPARTICLES.ARCHIMEDES_NUMBER(diameter, rho_particle, rho_fluid, mu, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: archimedes number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is 0 or less (cell shows `#NUM!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.ARCHIMEDES_NUMBER(0.0001,2650,1000,0.001,9.81) | 16.1865000000
+  ```
+
+- **Method:** It combines the density difference, gravity, diameter and viscosity in one number.
+
+### `ERGUN_PRESSURE_GRADIENT`
+
+- **In plain words:** Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
+
+- **Call:** `=FLUIDPARTICLES.ERGUN_PRESSURE_GRADIENT(diameter, voidage, velocity, rho_fluid, mu)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `voidage` | number (one cell or value) | dimensionless | Bed voidage | 0 < voidage < 1 |
+  | `velocity` | number (one cell or value) | m/s | Superficial velocity | finite |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+
+- **Result:** one number: pressure gradient (Pa/m). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is out of its limits (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.ERGUN_PRESSURE_GRADIENT(0.0001,0.4,0.01,1000,0.001) | 860156.250000
+  ```
+
+- **Method:** It adds a viscous term and an inertial term (the Ergun equation).
+
+### `KTA_PRESSURE_GRADIENT`
+
+- **In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
+
+- **Call:** `=FLUIDPARTICLES.KTA_PRESSURE_GRADIENT(diameter, voidage, velocity, rho_fluid, mu)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `voidage` | number (one cell or value) | dimensionless | Bed voidage | 0 < voidage < 1 |
+  | `velocity` | number (one cell or value) | m/s | Superficial velocity | finite |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+
+- **Result:** one number: pressure gradient (Pa/m). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is out of its limits (cell shows `#NUM!`).
+  - `voidage` is below 0.36 or above 0.42 (cell shows `#VALUE!`).
+  - The bed Reynolds number is outside 1 to 1e5 (`OutOfRange`, named `velocity`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.KTA_PRESSURE_GRADIENT(0.0001,0.4,0.01,1000,0.001) | 926724.381089
+  ```
+
+- **Method:** It uses the KTA correlation.
+
+### `KOZENY_CARMAN_PRESSURE_GRADIENT`
+
+- **In plain words:** Tells you the pressure loss for each metre of a packed bed when the flow is slow.
+
+- **Call:** `=FLUIDPARTICLES.KOZENY_CARMAN_PRESSURE_GRADIENT(diameter, voidage, velocity, rho_fluid, mu)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `voidage` | number (one cell or value) | dimensionless | Bed voidage | 0 < voidage < 1 |
+  | `velocity` | number (one cell or value) | m/s | Superficial velocity | finite |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+
+- **Result:** one number: pressure gradient (Pa/m). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is out of its limits (cell shows `#NUM!`).
+  - The bed Reynolds number is above 10 (`OutOfRange`, named `velocity`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.KOZENY_CARMAN_PRESSURE_GRADIENT(0.0001,0.4,0.001,1000,0.001) | 101250.000000
+  ```
+
+- **Method:** It uses the Kozeny-Carman equation, which holds for slow flow.
+
+### `ERGUN_SUPERFICIAL_VELOCITY`
+
+- **In plain words:** Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
+
+- **Call:** `=FLUIDPARTICLES.ERGUN_SUPERFICIAL_VELOCITY(diameter, voidage, gradient, rho_fluid, mu)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `voidage` | number (one cell or value) | dimensionless | Bed voidage | 0 < voidage < 1 |
+  | `gradient` | number (one cell or value) | Pa/m | Pressure gradient | finite |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+
+- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is out of its limits (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.ERGUN_SUPERFICIAL_VELOCITY(0.0001,0.4,5000,1000,0.001) | 0.0000592524326050
+  ```
+
+- **Method:** It solves the Ergun equation for the speed.
+
+### `STOKES_TERMINAL_VELOCITY`
+
+- **In plain words:** Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
+
+- **Call:** `=FLUIDPARTICLES.STOKES_TERMINAL_VELOCITY(diameter, rho_particle, rho_fluid, mu, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is 0 or less (cell shows `#NUM!`).
+  - The particle Reynolds number of the answer is above 1 (`OutOfRange`, named `diameter`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.STOKES_TERMINAL_VELOCITY(0.0001,2650,1000,0.001,9.81) | 0.00899250000000
+  ```
+
+- **Method:** It uses the Stokes formula: gravity times diameter squared times the density difference, divided by 18 times the viscosity.
+
+### `HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a grain that is not round, when you know its sphericity.
+
+- **Call:** `=FLUIDPARTICLES.HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT(re, sphericity)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, > 0 |
+  | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (cell shows `#NUM!`).
+  - `re` is above 2.6e5 (cell shows `#VALUE!`).
+  - `sphericity` is below 0.026 (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT(100,0.8) | 1.30169709094
+  ```
+
+- **Method:** It uses a published curve fit that has the sphericity as a parameter.
+
+### `GANSER_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
+
+- **Call:** `=FLUIDPARTICLES.GANSER_DRAG_COEFFICIENT(re, sphericity)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, > 0 |
+  | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (cell shows `#NUM!`).
+  - `re` is above 1e5 (cell shows `#VALUE!`).
+  - `sphericity` is below 0.1 (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.GANSER_DRAG_COEFFICIENT(100,0.8) | 1.52040323055
+  ```
+
+- **Method:** It uses a published curve fit for isometric particles.
+
+### `DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
+
+- **Call:** `=FLUIDPARTICLES.DRAG_COEFFICIENT(law, sphericity, re)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `law` | number (one cell or value) | number of the LAW table | Drag law code | - |
+  | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, > 0 |
+
+- **Result:** one number: drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not valid for the law (cell shows `#NUM!`).
+  - An input is outside the range of the law (cell shows `#VALUE!`).
+  - `law` is not a code of the table (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.DRAG_COEFFICIENT(2,1,100) | 1.09173109109
+  ```
+
+- **Method:** It calls the function of the law that you choose.
+
+### `SETTLING_VELOCITY`
+
+- **In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
+
+- **Call:** `=FLUIDPARTICLES.SETTLING_VELOCITY(law, sphericity, diameter, rho_particle, rho_fluid, mu, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `law` | number (one cell or value) | number of the LAW table | Drag law code | - |
+  | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not valid (cell shows `#NUM!`).
+  - The answer is outside the range of the law (cell shows `#VALUE!`).
+  - `law` is not a code of the table (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.SETTLING_VELOCITY(2,1,0.0001,2650,1000,0.001,9.81) | 0.00796963582293
+  ```
+
+- **Method:** It runs the terminal velocity solver with the drag function of the law.
+
+---
+
+### `TERMINAL_REYNOLDS_NUMBER`
+
+- **In plain words:** Finds the Reynolds number of a particle that falls at its steady speed. Use it when you pick the drag law yourself.
+
+- **Call:** `=FLUIDPARTICLES.TERMINAL_REYNOLDS_NUMBER(law, sphericity, ar, re_max)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `law` | number (one cell or value) | number of the LAW table | Drag law code | - |
+  | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
+  | `ar` | number (one cell or value) | dimensionless | Archimedes number | finite, > 0 |
+  | `re_max` | number (one cell or value) | dimensionless | Upper search bound of the Reynolds number | finite, > 0 |
+
+- **Result:** one number: reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - `ar` or `re_max` is not valid (cell shows `#NUM!`).
+  - The answer is above `re_max` (cell shows `#VALUE!`).
+  - `law` is not a code of the table (cell shows `#NUM!`).
+  - The drag law gives an error: the cell shows the same error as the drag function of that law.
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.TERMINAL_REYNOLDS_NUMBER(2,1,1000,1000) | 23.8775013697
+  ```
+
+- **Method:** It solves the balance of gravity and drag by bracketing and bisection.
+
+### `TERMINAL_VELOCITY`
+
+- **In plain words:** Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.
+
+- **Call:** `=FLUIDPARTICLES.TERMINAL_VELOCITY(law, sphericity, diameter, rho_particle, rho_fluid, mu, g, re_max)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `law` | number (one cell or value) | number of the LAW table | Drag law code | - |
+  | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+  | `re_max` | number (one cell or value) | dimensionless | Upper search bound of the Reynolds number | finite, > 0 |
+
+- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is 0 or less (cell shows `#NUM!`).
+  - The answer is above `re_max` (cell shows `#VALUE!`).
+  - `law` is not a code of the table (cell shows `#NUM!`).
+  - The drag law gives an error: the cell shows the same error as the drag function of that law.
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.TERMINAL_VELOCITY(2,1,0.0001,2650,1000,0.001,9.81,100000) | 0.00796963582293
+  ```
+
+- **Method:** It finds the Reynolds number from the force balance, then turns it into a speed.
+
+### `STOKES_RELAXATION_TIME`
+
+- **In plain words:** Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
+
+- **Call:** `=FLUIDPARTICLES.STOKES_RELAXATION_TIME(diameter, rho_particle, mu)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+
+- **Result:** one number: time (s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, or is 0 or less (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.STOKES_RELAXATION_TIME(0.0001,2650,0.001) | 0.00147222222222
+  ```
+
+- **Method:** It uses the Stokes formula: density times diameter squared, divided by 18 times the viscosity.
+
+### `STOKES_TRANSIENT_VELOCITY`
+
+- **In plain words:** Tells you how fast a particle moves some time after it starts to fall or to slow down.
+
+- **Call:** `=FLUIDPARTICLES.STOKES_TRANSIENT_VELOCITY(time, tau, v0, v_terminal)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `time` | number (one cell or value) | s | Time | finite, >= 0 |
+  | `tau` | number (one cell or value) | s | Relaxation time | finite, > 0 |
+  | `v0` | number (one cell or value) | m/s | Initial velocity | finite |
+  | `v_terminal` | number (one cell or value) | m/s | Terminal velocity | finite |
+
+- **Result:** one number: velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, `time` is negative, or `tau` is 0 or less (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.STOKES_TRANSIENT_VELOCITY(0.01,0.0056,0,0.01) | 0.00832322751248
+  ```
+
+- **Method:** The speed moves from `v0` to `v_terminal` with an exponential decay.
+
+### `STOKES_TRANSIENT_DISTANCE`
+
+- **In plain words:** Tells you how far a particle has moved some time after it starts to fall or to slow down.
+
+- **Call:** `=FLUIDPARTICLES.STOKES_TRANSIENT_DISTANCE(time, tau, v0, v_terminal)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `time` | number (one cell or value) | s | Time | finite, >= 0 |
+  | `tau` | number (one cell or value) | s | Relaxation time | finite, > 0 |
+  | `v0` | number (one cell or value) | m/s | Initial velocity | finite |
+  | `v_terminal` | number (one cell or value) | m/s | Terminal velocity | finite |
+
+- **Result:** one number: distance (m). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite, `time` is negative, or `tau` is 0 or less (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.STOKES_TRANSIENT_DISTANCE(0.01,0.0056,0,0.01) | 0.0000533899259301
+  ```
+
+- **Method:** It adds up the speed over time in closed form.
+
+Correlation limits that go beyond the table:
+
+- `HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT`: Re <= 260000 and
+  sphericity >= 0.026. `GANSER_DRAG_COEFFICIENT`: Re <= 100000 and sphericity >= 0.1.
+- Packed-bed velocity and pressure gradient must be >= 0.
+  `KTA_PRESSURE_GRADIENT` requires 0.36 <= voidage <= 0.42 and
+  1 <= Re' <= 100000. `KOZENY_CARMAN_PRESSURE_GRADIENT` requires Re' <= 10,
+  where Re' = rho_fluid velocity diameter / (mu (1 - voidage)).
+- `STOKES_TERMINAL_VELOCITY` requires the resulting particle Re <= 1.
+  The Archimedes number and terminal solves use the magnitude of the density
+  difference and allow equal densities (zero result). Terminal Reynolds ar may
+  be zero, despite the stricter description in the generated metadata.
+- Dispatch and terminal functions obey the selected law's Re and sphericity
+  limits. A terminal root must be <= re_max, and every evaluated drag value must
+  lie inside the law's range. The solver does not extrapolate.
+
+Excel has no form for a drag function that you write yourself. Cells use the numeric law codes.
+
+## Errors
+
+| Cause | Excel cell |
+|---|---|
+| An input is invalid or has no finite result, or the law code is wrong | `#NUM!` |
+| An input is outside the range of the method, the solver does not converge, or the add-in fails inside | `#VALUE!` |
+
+Hover over an error cell to see `field: reason`. No error maps to `#N/A`. Stokes drag at Re = 0 gives `#NUM!`. At Re = 2 it gives `#VALUE!`, because the value is outside the range. No formula extrapolates or substitutes a value when it fails.
+
+## Number types
+
+The Excel functions use `f64` (double precision) only. Excel itself holds numbers as doubles. Single precision (`f32`) is not available in a cell. The add-in does not round a result: only the page examples show 12 significant digits.
+
+## Accuracy
+
+The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) covers 36 functions in f64 and f32.
+It checks 4322 reference cases, and 1196 of them are error cases.
+The largest error is 39.34 in units of `eps * scale` (`khan_richardson_drag_coefficient`, f64).
+Some coefficients come from commonly quoted forms and are not yet checked against their papers.
+
+The add-in calls the same code as the Rust core. A test replays every reference case through the add-in code and checks that each f64 result has the same bits as the Rust result.
+
+## Release notes
+
+Only what a user of Excel can see:
+
+- **0.1.1 (2026-12-13):** the Excel add-ins are in this repository, in no package registry. Build them from a checkout, as shown under Install. The Office add-in and the XLL use the same function names.
+- **0.1.0 (2026-12-08):** the Rust core has the 36 functions that the add-ins give as worksheet formulas: drag, dimensionless numbers, terminal velocity, settling over time, hindered settling, packed beds and minimum fluidization. A function outside the range of its method gives an error. It never extrapolates.
+
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-particles/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-fluid-particles/issues).
+
+## Technical notes
+
+For maintainers. The XLL has its own technical text in [the XLL page](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel-xll.md).
+
+### How it works
+
+The shared runtime page, `excel/src/functions.html`, loads Office.js and `register.js`. After
+`Office.onReady`, registration fetches the adjacent wasm module, calls `load` and `setEngine`, installs the
+`CustomFunctions.Error` factory and associates every id. Worksheet functions call `engine().f64` through the
+error adapter.
+
+`node excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json` from exported JSDoc;
+`--check` detects drift. The manifest connects the namespace, script, runtime page and metadata. The build
+compiles erasable TypeScript and copies these resources, the JavaScript wrapper and the module from
+`target/wasm/`. A missing-module message means the output is not ready for sideloading.
+
+The wasm crate calls the C ABI over the Rust core and `libm`. JavaScript passes f64 values without decimal
+rounding; only example display uses 12 significant digits. Fixture replay checks results bit for bit before
+display formatting.
+
+### Lint and tests
 
 Install host tools outside the repository as an owner step:
 
@@ -200,30 +1503,11 @@ Use `// eslint-disable-next-line <rule> -- <reason>` on the smallest applicable 
 this example and its tests need none. Documentation tests run offline in less than one minute. The gate must
 end with `GATE GREEN`.
 
-## Example
+The page examples of every function come from `excel/examples/page_examples.ts`. `excel/tests/docs.test.ts` runs it and compares each Example block with its output.
 
-Run the checked example after staging the wasm module:
+### Example program
 
-```sh
-node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_fluid_particles_wasm.wasm
-```
-
-Five numeric formulas cover drag, dimensionless numbers, hindered settling, packed beds and fluidization. Two
-errors show hover messages. Output is captured from the example, not entered as reference fixture values.
-
-<!-- expected output of excel/examples/example.ts -->
-```text
-Formula | Value or error (hover message)
-=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0.5) | 48.0000000000
-=FLUIDPARTICLES.ARCHIMEDES_NUMBER(0.0001,2650,1000,0.001,9.81) | 16.1865000000
-=FLUIDPARTICLES.ROWE_EXPONENT(10) | 3.53087490513
-=FLUIDPARTICLES.ERGUN_PRESSURE_GRADIENT(0.001,0.4,0.01,1000,0.001) | 10078.1250000
-=FLUIDPARTICLES.WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS(1000) | 0.600000000000
-=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0) | #NUM!: re: must be greater than 0
-=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(2) | #VALUE!: re: above the upper end of the stated range of the correlation
-```
-
-Source of [`excel/examples/example.ts`](../excel/examples/example.ts):
+Source of [`excel/examples/example.ts`](https://github.com/ricemath/ricemath-fluid-particles/blob/main/excel/examples/example.ts):
 
 ```ts
 import { readFile } from "node:fs/promises";
@@ -265,3 +1549,10 @@ for (const [formula, evaluate] of rows) {
   console.log(`=FLUIDPARTICLES.${formula} | ${value}`);
 }
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
