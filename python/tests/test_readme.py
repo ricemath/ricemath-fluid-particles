@@ -10,9 +10,7 @@ import pytest
 
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
-BLOCKS = re.findall(
-    r"^ *```(python|text|sh)\n(.*?)^ *```", README, re.DOTALL | re.MULTILINE
-)
+BLOCKS = re.findall(r"^ *```(python|text|sh)\n(.*?)^ *```", README, re.DOTALL | re.MULTILINE)
 PAIRS = [
     (code, BLOCKS[i + 1][1])
     for i, (kind, code) in enumerate(BLOCKS)
@@ -72,11 +70,7 @@ def test_sections_are_in_order() -> None:
 def test_each_function_has_its_section() -> None:
     """Given the type stubs, when compared, then each function has all its parts."""
     for name in _public_functions():
-        body = (
-            README.split(f"\n### `{name}`\n", 1)[1]
-            .split("\n### ", 1)[0]
-            .split("\n## ", 1)[0]
-        )
+        body = README.split(f"\n### `{name}`\n", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
         for part in (
             "**In plain words:**",
             "- **Call:**",
@@ -102,16 +96,11 @@ def test_links_are_absolute() -> None:
 
 def test_project_metadata() -> None:
     """Given pyproject.toml, when read, then it names the README file, the URLs and the text."""
-    project = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))[
-        "project"
-    ]
+    project = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["readme"] == "README.md"
     assert {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} <= set(
         project["urls"]
     )
     assert len(project["description"]) <= 120
     assert project["keywords"]
-    assert (
-        project["urls"]["Repository"]
-        == "https://github.com/ricemath/ricemath-fluid-particles"
-    )
+    assert project["urls"]["Repository"] == "https://github.com/ricemath/ricemath-fluid-particles"
