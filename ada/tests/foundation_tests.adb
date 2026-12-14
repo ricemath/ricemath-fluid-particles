@@ -183,7 +183,7 @@ package body Foundation_Tests is
                subtype Named_Kind is
                  Error_Kind range Invalid_Input .. Out_Of_Range;
                Kind : constant Named_Kind :=
-                 (if Want (1 .. Colon - 1) = "InvalidInput"
+                 (if Want (Want'First .. Colon - 1) = "InvalidInput"
                   then Invalid_Input
                   else Out_Of_Range);
             begin

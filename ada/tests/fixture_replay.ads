@@ -5,7 +5,7 @@ with Ricemath_Fluid_Particles;
 generic
    type Real is digits <>;
    with package N is new Ricemath_Fluid_Particles.Numerics (Real);
-   --  Replay uses binary floating point bounds, outside the SPARK proof subset.
+   --  Replay uses floating point bounds outside the SPARK proof subset.
 package Fixture_Replay with SPARK_Mode => Off is
    type Report is record
       Rows, Error_Rows, X_Rows, Mono_Steps, Failures : Natural := 0;
