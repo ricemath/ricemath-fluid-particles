@@ -461,3 +461,74 @@ test("gate fails when a workflow names a retired macOS runner", () => {
   assert.notEqual(run(bad).status, 0);
   assert.equal(run(good).status, 0);
 });
+
+const setup = readFileSync(
+  new URL("./gate-setup.sh", import.meta.url),
+  "utf8",
+);
+const setupLines = setup
+  .split("\n")
+  .filter((line) => !line.trimStart().startsWith("#"));
+// Programs that the runner image ubuntu-24.04 or the workflow steps already give.
+const imageTools = new Set([
+  "c++",
+  "cargo",
+  "cc",
+  "g++",
+  "gcc",
+  "go",
+  "node",
+  "perl",
+  "prove",
+  "python3",
+  "rustup",
+]);
+
+// The name in the setup, when it differs from the name of the program.
+const provider = {
+  mh_lint: "miss_hit",
+  mh_metric: "miss_hit",
+  mh_style: "miss_hit",
+  mkoctfile: "octave-dev",
+  perlcritic: "libperl-critic-perl",
+  tsc: "typescript",
+  "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+};
+
+for (const tool of [...tools, "maturin"].filter((n) => !imageTools.has(n))) {
+  test(`setup installs ${tool}`, () => {
+    const name = provider[tool] ?? tool;
+    assert.ok(
+      setupLines.some((line) => line.includes(name)),
+      `gate-setup.sh does not install the tool ${tool}`,
+    );
+  });
+}
+
+test("setup pins the version of maturin, used by tools/python_wheel.sh", () => {
+  const wheel = readFileSync(
+    new URL("../../tools/python_wheel.sh", import.meta.url),
+    "utf8",
+  );
+  assert.ok(wheel.includes("maturin build"));
+  assert.match(setup, /maturin==\d+\.\d+\.\d+/);
+});
+
+test("setup fetches every Cargo.lock of the repository", () => {
+  const listed = spawnSync(
+    "git",
+    ["ls-files", "--", "Cargo.lock", "*/Cargo.lock"],
+    { cwd: new URL("../../", import.meta.url), encoding: "utf8" },
+  );
+  assert.equal(listed.status, 0, listed.stderr);
+  const locks = listed.stdout.split("\n").filter(Boolean);
+  assert.ok(locks.includes("python/pyo3/Cargo.lock"), "lock list incomplete");
+  for (const lock of locks) {
+    const manifest = lock.replace(/Cargo\.lock$/, "Cargo.toml");
+    const want =
+      manifest === "Cargo.toml"
+        ? "nice -n 10 cargo fetch --locked"
+        : `nice -n 10 cargo fetch --locked --manifest-path ${manifest}`;
+    assert.ok(setupLines.includes(want), `gate-setup.sh does not fetch ${lock}`);
+  }
+});
