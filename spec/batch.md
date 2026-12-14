@@ -2,8 +2,7 @@
 
 status: implemented
 
-Row: FPART-SIMD-1-BATCH-API-SCALAR-KERNELS.
-Module: `batch`. Types: `f32`, `f64`.
+Row: FPART-SIMD-1-BATCH-API-SCALAR-KERNELS. Module: `batch`. Types: `f32`, `f64`.
 
 Scalar functions define each lane's bits, errors, validation, range and operation order.
 The scalar YAML specifications supply the independent generated reference data.
