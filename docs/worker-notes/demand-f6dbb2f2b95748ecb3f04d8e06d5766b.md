@@ -7,3 +7,4 @@ Focused batch tests passed in 0.1 seconds; the documentation audit required rest
 The gate exposed required README labels; those are preserved. I grouped candidate rows by reason and kept every named candidate and test case.
 All 27 focused tests pass. Total additions are 396 lines, including documentation and these notes; the full offline gate is in progress.
 - 2026-12-14T23:01:05Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-f6dbb2f2b95748ecb3f04d8e06d5766b.md, go/README.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL.
+The full gate passed workspace tests and is running no_std checks; the batch contract still passes in both precisions.
