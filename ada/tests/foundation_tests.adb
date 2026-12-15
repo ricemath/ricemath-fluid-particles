@@ -198,6 +198,60 @@ package body Foundation_Tests is
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
+      with package R is new Fixture_Support.Replays (Real, N);
+   procedure Check_Routes
+     (Data     : Fixture_Support.Table;
+      Evaluate :
+        not null access function
+          (Variant : String; Args : R.Arguments) return N.Result);
+   procedure Check_Routes
+     (Data     : Fixture_Support.Table;
+      Evaluate :
+        not null access function
+          (Variant : String; Args : R.Arguments) return N.Result)
+   is
+      use Fixture_Support;
+      Reversed : Table;
+      Changed  : Table;
+      Stats    : R.Report;
+   begin
+      Reversed.Columns := Data.Columns;
+      --  Use generated rows only. Reverse the descending Stokes group.
+      for I in reverse Data.Rows.First_Index .. Data.Rows.Last_Index loop
+         declare
+            Item : constant Row := Data.Rows.Element (I);
+         begin
+            if Field (Data, Item, "function") = "stokes_drag_coefficient"
+              and then Field (Data, Item, "mono") = "down"
+              and then Field (Data, Item, "error") = "-"
+            then
+               Reversed.Rows.Append (Item);
+            end if;
+         end;
+      end loop;
+      Stats := R.Run (Reversed, "stokes_drag_coefficient", Evaluate);
+      Assert
+        (Stats.Mono_Steps > 0 and then Stats.Failures > 0,
+         "route P rejects reversed rows");
+      Changed := Reversed;
+      --  Keep one valid row, but use a different generated route X value.
+      declare
+         Item : Row := Changed.Rows.First_Element;
+      begin
+         Item.Fields.Replace_Element
+           (Column (Changed, "x"),
+            Field (Changed, Changed.Rows.Last_Element, "o"));
+         Changed.Rows.Clear;
+         Changed.Rows.Append (Item);
+      end;
+      Stats := R.Run (Changed, "stokes_drag_coefficient", Evaluate);
+      Assert
+        (Stats.Failures = 1 and then Stats.X_Rows = 1,
+         "route X rejects wrong reference");
+   end Check_Routes;
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
       File_Name : String;
    procedure Check_Replay;
    procedure Check_Replay is
@@ -239,47 +293,7 @@ package body Foundation_Tests is
       Bad     : constant R.Report :=
         R.Run (Data, "stokes_drag_coefficient", Wrong'Access);
       Missing : constant R.Report := R.Run (Data, "missing", Wrong'Access);
-      procedure Check_Routes;
-      procedure Check_Routes is
-         use Fixture_Support;
-         Reversed : Table;
-         Changed  : Table;
-         Stats    : R.Report;
-      begin
-         Reversed.Columns := Data.Columns;
-         --  Use generated rows only. Reverse the descending Stokes group.
-         for I in reverse Data.Rows.First_Index .. Data.Rows.Last_Index loop
-            declare
-               Item : constant Row := Data.Rows.Element (I);
-            begin
-               if Field (Data, Item, "function") = "stokes_drag_coefficient"
-                 and then Field (Data, Item, "mono") = "down"
-                 and then Field (Data, Item, "error") = "-"
-               then
-                  Reversed.Rows.Append (Item);
-               end if;
-            end;
-         end loop;
-         Stats := R.Run (Reversed, "stokes_drag_coefficient", Stokes'Access);
-         Assert
-           (Stats.Mono_Steps > 0 and then Stats.Failures > 0,
-            "route P rejects reversed rows");
-         Changed := Reversed;
-         --  Keep one valid row, but use a different generated route X value.
-         declare
-            Item : Row := Changed.Rows.First_Element;
-         begin
-            Item.Fields.Replace_Element
-              (Column (Changed, "x"),
-               Field (Changed, Changed.Rows.Last_Element, "o"));
-            Changed.Rows.Clear;
-            Changed.Rows.Append (Item);
-         end;
-         Stats := R.Run (Changed, "stokes_drag_coefficient", Stokes'Access);
-         Assert
-           (Stats.Failures = 1 and then Stats.X_Rows = 1,
-            "route X rejects wrong reference");
-      end Check_Routes;
+      procedure Routes is new Check_Routes (Real, N, R);
    begin
       --  Given correct and wrong callbacks, replay accepts only correct rows.
       Assert
@@ -288,7 +302,7 @@ package body Foundation_Tests is
       Assert (Good.X_Rows > 0 and then Good.Mono_Steps > 0, "routes X/P");
       Assert (Bad.Failures > 0, "wrong replay accepted");
       Assert (Missing.Failures > 0, "empty replay accepted");
-      Check_Routes;
+      Routes (Data, Stokes'Access);
    end Check_Replay;
    procedure Replay (T : in out Test) is
       pragma Unreferenced (T);
