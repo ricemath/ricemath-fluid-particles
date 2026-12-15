@@ -12,3 +12,4 @@ Final scope review: 364 added lines, four new Ada files, no fixture changes. Con
 Full gate continues through the Rust tests without a reported failure. No further source edits are needed; waiting for the binding and Ada gate stages.
 The gate passed Rust, WebAssembly examples, 254 ctypes tests, and 33 native Python tests. It is building and checking the offline wheel before the remaining language gates.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so the sandbox permits cache writes.
+The gate rerun passed Rust, WebAssembly and Python again with writable cache paths. Source changes are complete; waiting for Go and subsequent gates.
