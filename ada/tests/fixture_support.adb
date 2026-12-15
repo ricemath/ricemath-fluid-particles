@@ -4,9 +4,11 @@ with Ada.Strings.Hash;
 with Ada.Text_IO;
 
 package body Fixture_Support is
+   function Split (Text : String) return Strings.Vector;
+   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
    function Split (Text : String) return Strings.Vector is
       Result : Strings.Vector;
-      Start : Positive := Text'First;
+      Start  : Positive := Text'First;
    begin
       for I in Text'Range loop
          if Text (I) = ASCII.HT then
@@ -17,8 +19,7 @@ package body Fixture_Support is
       Result.Append (Text (Start .. Text'Last));
       return Result;
    end Split;
-   procedure Add_Line
-     (Data : in out Table; Text : String; Line : Positive) is
+   procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
       use type Ada.Containers.Count_Type;
    begin
       if Text'Length > 0 and then Text (Text'First) = '#' then
@@ -30,18 +31,19 @@ package body Fixture_Support is
          if Data.Columns.Is_Empty then
             Data.Columns := Fields;
          elsif Fields.Length /= Data.Columns.Length then
-            raise Constraint_Error with "fixture line"
-              & Positive'Image (Line) & ": wrong field count";
+            raise Constraint_Error
+              with
+                "fixture line" & Positive'Image (Line) & ": wrong field count";
          else
             Data.Rows.Append (Row'(Fields, Line));
          end if;
       end;
    end Add_Line;
    function Parse (Text : String) return Table is
-      Data : Table;
+      Data  : Table;
       Start : Positive := Text'First;
-      Line : Positive := 1;
-      Last : Integer;
+      Line  : Positive := 1;
+      Last  : Integer;
    begin
       for I in Text'Range loop
          if Text (I) = ASCII.LF then
@@ -123,15 +125,29 @@ package body Fixture_Support is
       return Long_Float'Value (Text);
    exception
       when Constraint_Error =>
-         raise Constraint_Error with "fixture line" & Positive'Image (Line)
-           & ": bad number " & Text;
+         raise Constraint_Error
+           with
+             "fixture line" & Positive'Image (Line) & ": bad number " & Text;
    end Number;
    package body Replays is
       type Previous is record
          Value, Bound : Long_Float;
       end record;
-      package Groups is new Ada.Containers.Indefinite_Hashed_Maps
-        (String, Previous, Ada.Strings.Hash, "=");
+      package Groups is new
+        Ada.Containers.Indefinite_Hashed_Maps
+          (String,
+           Previous,
+           Ada.Strings.Hash,
+           "=");
+      function Matches (Want : String; Got : N.Result) return Boolean;
+      procedure Check (Stats : in out Report; OK : Boolean);
+      procedure Value_Row
+        (Data  : Table;
+         Item  : Row;
+         Y     : Long_Float;
+         Stats : in out Report;
+         Last  : in out Groups.Map);
+      function Get_Args (Data : Table; Item : Row) return Arguments;
       function Matches (Want : String; Got : N.Result) return Boolean is
          use Ricemath_Fluid_Particles;
       begin
@@ -139,12 +155,15 @@ package body Fixture_Support is
             return False;
          end if;
          case Got.Kind is
-            when Invalid_Input =>
+            when Invalid_Input  =>
                return Want = "InvalidInput:" & Got.Problem.Name;
-            when Out_Of_Range =>
+
+            when Out_Of_Range   =>
                return Want = "OutOfRange:" & Got.Problem.Name;
-            when No_Value =>
+
+            when No_Value       =>
                return Want = "NoValue";
+
             when No_Convergence =>
                return False;
          end case;
@@ -156,18 +175,30 @@ package body Fixture_Support is
          end if;
       end Check;
       procedure Value_Row
-        (Data : Table; Item : Row; Y : Long_Float;
-         Stats : in out Report; Last : in out Groups.Map) is
+        (Data  : Table;
+         Item  : Row;
+         Y     : Long_Float;
+         Stats : in out Report;
+         Last  : in out Groups.Map)
+      is
          function F (Name : String) return String
          is (Field (Data, Item, Name));
          function Num (Name : String) return Long_Float
          is (Number (F (Name), Item.Line));
-         O : constant Long_Float := Num ("o");
-         Unit : constant Long_Float := Long_Float (N.Epsilon) * Num ("scale");
+         O     : constant Long_Float := Num ("o");
+         Unit  : constant Long_Float := Long_Float (N.Epsilon) * Num ("scale");
          Bound : constant Long_Float := Num ("k") * Unit;
-         Mono : constant String := F ("mono");
-         Key : constant String := F ("variant") & "|" & F ("a2") & " "
-           & F ("a3") & " " & F ("a4") & " " & F ("a5");
+         Mono  : constant String := F ("mono");
+         Key   : constant String :=
+           F ("variant")
+           & "|"
+           & F ("a2")
+           & " "
+           & F ("a3")
+           & " "
+           & F ("a4")
+           & " "
+           & F ("a5");
       begin
          if Unit > 0.0 then
             Stats.Worst := Long_Float'Max (Stats.Worst, abs (Y - O) / Unit);
@@ -182,7 +213,7 @@ package body Fixture_Support is
          end if;
          if Last.Contains (Key) then
             declare
-               P : constant Previous := Last.Element (Key);
+               P    : constant Previous := Last.Element (Key);
                Step : constant Long_Float :=
                  (if Mono = "up" then P.Value - Y else Y - P.Value);
             begin
@@ -194,12 +225,12 @@ package body Fixture_Support is
       end Value_Row;
       function Get_Args (Data : Table; Item : Row) return Arguments is
          Values : Arguments (1 .. 5);
-         Count : Natural := 0;
+         Count  : Natural := 0;
       begin
          for I in 1 .. 5 loop
             declare
-               Name : constant String := "a" & Character'Val
-                 (Character'Pos ('0') + I);
+               Name : constant String :=
+                 "a" & Character'Val (Character'Pos ('0') + I);
                Text : constant String := Field (Data, Item, Name);
             begin
                if Text /= "-" then
@@ -211,26 +242,31 @@ package body Fixture_Support is
          return Values (1 .. Count);
       end Get_Args;
       function Run
-        (Data : Table; Name : String;
-         Evaluate : not null access function
-           (Variant : String; Args : Arguments) return N.Result)
-         return Report is
+        (Data     : Table;
+         Name     : String;
+         Evaluate :
+           not null access function
+             (Variant : String; Args : Arguments) return N.Result)
+         return Report
+      is
          Stats : Report;
-         Last : Groups.Map;
+         Last  : Groups.Map;
       begin
          for Item of Data.Rows loop
             if Field (Data, Item, "function") = Name then
                Stats.Rows := Stats.Rows + 1;
                declare
-                  Got : constant N.Result := Evaluate
-                    (Field (Data, Item, "variant"), Get_Args (Data, Item));
+                  Got  : constant N.Result :=
+                    Evaluate
+                      (Field (Data, Item, "variant"), Get_Args (Data, Item));
                   Want : constant String := Field (Data, Item, "error");
                begin
                   if Want /= "-" then
                      Stats.Error_Rows := Stats.Error_Rows + 1;
                      Check (Stats, Matches (Want, Got));
                   elsif Got.Success then
-                     Value_Row (Data, Item, Long_Float (Got.Value), Stats, Last);
+                     Value_Row
+                       (Data, Item, Long_Float (Got.Value), Stats, Last);
                   else
                      Check (Stats, False);
                   end if;
