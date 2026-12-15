@@ -102,18 +102,12 @@ package body Foundation_Tests is
    procedure Fixtures (T : in out Test) is
       pragma Unreferenced (T);
       use Fixture_Support;
-      A : constant Table := Read ("tests/fixtures/values.tsv");
-      B : constant Table := Read ("tests/fixtures/values_f32.tsv");
-      C : constant Table :=
-        Parse
-          ("a"
-           & ASCII.HT
-           & "b"
-           & ASCII.CR
-           & ASCII.LF
-           & ASCII.HT
-           & ASCII.CR
-           & ASCII.LF);
+      A      : constant Table := Read ("tests/fixtures/values.tsv");
+      B      : constant Table := Read ("tests/fixtures/values_f32.tsv");
+      H      : constant Character := ASCII.HT;
+      L      : constant Character := ASCII.LF;
+      Header : constant String := "a" & H & "b" & ASCII.CR & L;
+      C      : constant Table := Parse (Header & H & L);
    begin
       Assert (Natural (A.Rows.Length) = 2162, "binary64 Go count");
       Assert (Natural (B.Rows.Length) = 2160, "binary32 Go count");
@@ -129,15 +123,7 @@ package body Foundation_Tests is
          begin
             if Malformed = 1 then
                declare
-                  Bad : constant Table :=
-                    Parse
-                      ("# comment"
-                       & ASCII.LF
-                       & "a"
-                       & ASCII.HT
-                       & "b"
-                       & ASCII.LF
-                       & "1");
+                  Bad : constant Table := Parse ("#c" & L & Header & "1");
                begin
                   Assert (Bad.Rows.Is_Empty, "accepted bad row");
                end;
@@ -158,8 +144,9 @@ package body Foundation_Tests is
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
-   procedure Check_Helpers;
-   procedure Check_Helpers is
+      File_Name : String;
+   procedure Check_Replay;
+   procedure Check_Replay is
       use N;
       procedure Near (Actual, Expected : Real);
       procedure Near (Actual, Expected : Real) is
@@ -168,6 +155,40 @@ package body Foundation_Tests is
            (abs (Actual - Expected) <= 16.0 * Epsilon * abs Expected,
             "helper tolerance");
       end Near;
+      package R is new Fixture_Support.Replays (Real, N);
+      Data     : constant Fixture_Support.Table :=
+        Fixture_Support.Read (File_Name);
+      function Stokes (Item : Fixture_Support.Row) return N.Result;
+      function Stokes (Item : Fixture_Support.Row) return N.Result is
+         X : constant Real :=
+           Real
+             (Fixture_Support.Number
+                (Fixture_Support.Field (Data, Item, "a1"), Item.Line));
+      begin
+         if not N.Is_Finite (X) or else X <= 0.0 then
+            return
+              (False, 2, 1, Invalid_Input, (Invalid_Input, 2, 1, "x", "re"));
+         elsif X > 1.0 then
+            return
+              (False, 2, 1, Out_Of_Range, (Out_Of_Range, 2, 1, "x", "re"));
+         end if;
+         if not N.Is_Finite (24.0 / X) then
+            return (False, 0, 1, No_Value, (No_Value, 0, 1, "x"));
+         end if;
+         return (True, 0, 0, No_Value, 24.0 / X);
+      end Stokes;
+      function Wrong (Item : Fixture_Support.Row) return N.Result;
+      function Wrong (Item : Fixture_Support.Row) return N.Result is
+         pragma Unreferenced (Item);
+      begin
+         return (True, 0, 0, No_Value, 0.0);
+      end Wrong;
+      Good     : constant R.Report :=
+        R.Run (Data, "stokes_drag_coefficient", Stokes'Access);
+      Bad      : constant R.Report :=
+        R.Run (Data, "stokes_drag_coefficient", Wrong'Access);
+      Missing  : constant R.Report := R.Run (Data, "missing", Wrong'Access);
+      Reversed : Fixture_Support.Table := Data;
    begin
       --  Given the Go wrapper test inputs, both real types agree in tolerance.
       Near (Absolute (-2.5), 2.5);
@@ -192,57 +213,6 @@ package body Foundation_Tests is
       Assert (Is_Nan (Maximum (1.0, Nan)), "maximum second NaN");
       Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
       Assert (To_F64 (F64 (0.5)) = 0.5, "conversion");
-   end Check_Helpers;
-   procedure Helpers (T : in out Test) is
-      pragma Unreferenced (T);
-      procedure Check_Single is new Check_Helpers (Float, Single);
-      procedure Check_Double is new Check_Helpers (Long_Float, Double);
-   begin
-      Check_Single;
-      Check_Double;
-   end Helpers;
-   generic
-      type Real is digits <>;
-      with package N is new Numerics (Real);
-      File_Name : String;
-   procedure Check_Replay;
-   procedure Check_Replay is
-      package R is new Fixture_Support.Replays (Real, N);
-      Data     : constant Fixture_Support.Table :=
-        Fixture_Support.Read (File_Name);
-      function Stokes (Variant : String; Args : R.Arguments) return N.Result;
-      function Stokes (Variant : String; Args : R.Arguments) return N.Result is
-         pragma Unreferenced (Variant);
-         X : constant Real := Args (1);
-      begin
-         if not N.Is_Finite (X) then
-            return
-              (False, 2, 1, Invalid_Input, (Invalid_Input, 2, 1, "x", "re"));
-         elsif X <= 0.0 then
-            return
-              (False, 2, 1, Invalid_Input, (Invalid_Input, 2, 1, "x", "re"));
-         elsif X > 1.0 then
-            return
-              (False, 2, 1, Out_Of_Range, (Out_Of_Range, 2, 1, "x", "re"));
-         end if;
-         if not N.Is_Finite (24.0 / X) then
-            return (False, 0, 1, No_Value, (No_Value, 0, 1, "x"));
-         end if;
-         return (True, 0, 0, No_Value, 24.0 / X);
-      end Stokes;
-      function Wrong (Variant : String; Args : R.Arguments) return N.Result;
-      function Wrong (Variant : String; Args : R.Arguments) return N.Result is
-         pragma Unreferenced (Variant, Args);
-      begin
-         return (True, 0, 0, No_Value, 0.0);
-      end Wrong;
-      Good     : constant R.Report :=
-        R.Run (Data, "stokes_drag_coefficient", Stokes'Access);
-      Bad      : constant R.Report :=
-        R.Run (Data, "stokes_drag_coefficient", Wrong'Access);
-      Missing  : constant R.Report := R.Run (Data, "missing", Wrong'Access);
-      Reversed : Fixture_Support.Table := Data;
-   begin
       --  Given correct and wrong callbacks, replay accepts only correct rows.
       Assert
         (Good.Rows > Good.Error_Rows and then Good.Failures = 0,
@@ -256,7 +226,7 @@ package body Foundation_Tests is
          > 0,
          "route P rejects reversed rows");
    end Check_Replay;
-   procedure Replay (T : in out Test) is
+   procedure Helpers (T : in out Test) is
       pragma Unreferenced (T);
       procedure Check_Single is new
         Check_Replay (Float, Single, "tests/fixtures/values_f32.tsv");
@@ -265,5 +235,5 @@ package body Foundation_Tests is
    begin
       Check_Single;
       Check_Double;
-   end Replay;
+   end Helpers;
 end Foundation_Tests;

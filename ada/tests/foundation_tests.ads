@@ -6,5 +6,4 @@ package Foundation_Tests is
    procedure Constants (T : in out Test);
    procedure Fixtures (T : in out Test);
    procedure Helpers (T : in out Test);
-   procedure Replay (T : in out Test);
 end Foundation_Tests;

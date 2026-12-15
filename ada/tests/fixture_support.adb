@@ -5,6 +5,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 
 package body Fixture_Support is
+   function Split (Text : String; Separator : Character) return Strings.Vector;
    function Split (Text : String; Separator : Character) return Strings.Vector
    is
       Result : Strings.Vector;
@@ -75,15 +76,8 @@ package body Fixture_Support is
          end if;
          raise;
    end Read;
-   function Column (Data : Table; Name : String) return Positive is
-   begin
-      for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if Data.Columns.Element (I) = Name then
-            return I;
-         end if;
-      end loop;
-      raise Constraint_Error with "no fixture column " & Name;
-   end Column;
+   function Column (Data : Table; Name : String) return Positive
+   is (Positive (Data.Columns.Find_Index (Name)));
    function Field (Data : Table; Item : Row; Name : String) return String
    is (Item.Fields.Element (Column (Data, Name)));
    function Number (Text : String; Line : Positive) return Long_Float is
@@ -113,32 +107,29 @@ package body Fixture_Support is
            Previous,
            Ada.Strings.Hash,
            "=");
-      function Matches (Want : String; Got : N.Result) return Boolean is
-         use Ricemath_Fluid_Particles;
-      begin
-         if Got.Success then
-            return False;
-         end if;
-         case Got.Kind is
-            when Invalid_Input  =>
-               return Want = "InvalidInput:" & Got.Problem.Name;
-
-            when Out_Of_Range   =>
-               return Want = "OutOfRange:" & Got.Problem.Name;
-
-            when No_Value       =>
-               return Want = "NoValue";
-
-            when No_Convergence =>
-               return False;
-         end case;
-      end Matches;
+      function Matches (Want : String; Got : N.Result) return Boolean
+      is (not Got.Success
+          and then (case Got.Kind is
+                      when Ricemath_Fluid_Particles.Invalid_Input  =>
+                        Want = "InvalidInput:" & Got.Problem.Name,
+                      when Ricemath_Fluid_Particles.Out_Of_Range   =>
+                        Want = "OutOfRange:" & Got.Problem.Name,
+                      when Ricemath_Fluid_Particles.No_Value       =>
+                        Want = "NoValue",
+                      when Ricemath_Fluid_Particles.No_Convergence => False));
+      procedure Check (Stats : in out Report; OK : Boolean);
       procedure Check (Stats : in out Report; OK : Boolean) is
       begin
          if not OK then
             Stats.Failures := Stats.Failures + 1;
          end if;
       end Check;
+      procedure Value_Row
+        (Data  : Table;
+         Item  : Row;
+         Y     : Long_Float;
+         Stats : in out Report;
+         Last  : in out Groups.Map);
       procedure Value_Row
         (Data  : Table;
          Item  : Row;
@@ -191,9 +182,7 @@ package body Fixture_Support is
       function Run
         (Data     : Table;
          Name     : String;
-         Evaluate :
-           not null access function
-             (Variant : String; Args : Arguments) return N.Result)
+         Evaluate : not null access function (Item : Row) return N.Result)
          return Report
       is
          Stats : Report;
@@ -203,39 +192,18 @@ package body Fixture_Support is
             if Field (Data, Item, "function") = Name then
                Stats.Rows := Stats.Rows + 1;
                declare
-                  Args  : Arguments (1 .. 5);
-                  Count : Natural := 0;
-                  Want  : constant String := Field (Data, Item, "error");
+                  Want : constant String := Field (Data, Item, "error");
+                  Got  : constant N.Result := Evaluate (Item);
                begin
-                  for I in 1 .. 5 loop
-                     declare
-                        Text : constant String :=
-                          Field
-                            (Data,
-                             Item,
-                             "a" & Character'Val (Character'Pos ('0') + I));
-                     begin
-                        if Text /= "-" then
-                           Count := Count + 1;
-                           Args (Count) := Real (Number (Text, Item.Line));
-                        end if;
-                     end;
-                  end loop;
-                  declare
-                     Got : constant N.Result :=
-                       Evaluate
-                         (Field (Data, Item, "variant"), Args (1 .. Count));
-                  begin
-                     if Want /= "-" then
-                        Stats.Error_Rows := Stats.Error_Rows + 1;
-                        Check (Stats, Matches (Want, Got));
-                     elsif Got.Success then
-                        Value_Row
-                          (Data, Item, Long_Float (Got.Value), Stats, Last);
-                     else
-                        Check (Stats, False);
-                     end if;
-                  end;
+                  if Want /= "-" then
+                     Stats.Error_Rows := Stats.Error_Rows + 1;
+                     Check (Stats, Matches (Want, Got));
+                  elsif Got.Success then
+                     Value_Row
+                       (Data, Item, Long_Float (Got.Value), Stats, Last);
+                  else
+                     Check (Stats, False);
+                  end if;
                end;
             end if;
          end loop;
