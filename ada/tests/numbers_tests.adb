@@ -66,6 +66,81 @@ package body Numbers_Tests is
             end;
          end loop;
       end Rows;
+      procedure Errors;
+      procedure Errors is
+         procedure Bad (Got : Result; Name, Reason : String);
+         procedure Bad (Got : Result; Name, Reason : String) is
+         begin
+            Assert
+              (not Got.Success
+               and then Got.Kind = Invalid_Input
+               and then Got.Problem.Name = Name
+               and then Got.Problem.Reason = Reason,
+               Name & ": " & Reason);
+         end Bad;
+         Bad_Values : constant array (1 .. 5) of Real :=
+           [Nan, Infinity, -Infinity, -One, Zero];
+      begin
+         --  Given bad inputs, when checked, then names and reasons match Rust.
+         for V of Bad_Values loop
+            declare
+               Reason : constant String :=
+                 (if not Is_Finite (V)
+                  then "must be finite"
+                  elsif V < Zero
+                  then "must be at least 0"
+                  else "must be greater than 0");
+            begin
+               if not Is_Finite (V) then
+                  Bad
+                    (Num.Particle_Reynolds_Number (V, -One, Zero, Zero),
+                     "velocity",
+                     Reason);
+               end if;
+               Bad
+                 (Num.Particle_Reynolds_Number (One, V, Zero, Zero),
+                  "diameter",
+                  Reason);
+               Bad
+                 (Num.Particle_Reynolds_Number (One, One, V, Zero),
+                  "rho_fluid",
+                  Reason);
+               Bad
+                 (Num.Particle_Reynolds_Number (One, One, One, V),
+                  "mu",
+                  Reason);
+               Bad
+                 (Num.Packed_Bed_Reynolds_Number (One, One, One, One, V),
+                  "voidage",
+                  Reason);
+               Bad
+                 (Num.Archimedes_Number (V, Nan, Zero, Zero, Zero),
+                  "diameter",
+                  Reason);
+               Bad
+                 (Num.Archimedes_Number (One, V, Zero, Zero, Zero),
+                  "rho_particle",
+                  Reason);
+               Bad
+                 (Num.Archimedes_Number (One, One, One, One, V), "g", Reason);
+            end;
+         end loop;
+         Bad
+           (Num.Packed_Bed_Reynolds_Number (One, One, One, One, One),
+            "voidage",
+            "must be less than 1");
+         declare
+            Got : constant Result :=
+              Num.Archimedes_Number (Max_Value, Two, One, One, One);
+         begin
+            Assert
+              (not Got.Success
+               and then Got.Kind = No_Value
+               and then Got.Problem.Reason
+                        = "the result is not a finite value of the type",
+               "overflow is a value error");
+         end;
+      end Errors;
       procedure Run is
          D  : constant Real := F64 (0.001);
          Rp : constant Real := F64 (2650.0);
@@ -76,9 +151,10 @@ package body Numbers_Tests is
          Re : constant Real :=
            Num.Particle_Reynolds_Number (One, D, Rf, Mu).Value;
       begin
-         --  Given generated rows, when both precisions run, then O/X/P and errors pass.
+         --  Given generated rows, when replayed, then O/X/P and errors pass.
          Rows;
-         --  Given scaled inputs, when evaluated, then the Rust identities hold.
+         Errors;
+         --  Given scaled inputs, when evaluated, then Rust identities hold.
          Assert
            (Num.Particle_Reynolds_Number (-One, D, Rf, Mu).Value = Re, "sign");
          Assert
@@ -114,5 +190,36 @@ package body Numbers_Tests is
    begin
       Single.Run;
       Double.Run;
+      --  Given f32 inputs, when widened, then Ar agrees within 16 eps.
+      declare
+         package S is new Numbers (Float, Ricemath_Fluid_Particles.Single);
+         package D is new
+           Numbers (Long_Float, Ricemath_Fluid_Particles.Double);
+         Diameters : constant array (1 .. 3) of Float :=
+           [1.0e-5, 1.0e-3, 0.02];
+         Rf        : constant Float := 1.2;
+         Mu        : constant Float := 1.8e-5;
+         G         : constant Float := 9.81;
+      begin
+         for Diameter of Diameters loop
+            declare
+               A : constant Long_Float :=
+                 Long_Float
+                   (S.Archimedes_Number (Diameter, 2500.0, Rf, Mu, G).Value);
+               B : constant Long_Float :=
+                 D.Archimedes_Number
+                   (Long_Float (Diameter),
+                    2500.0,
+                    Long_Float (Rf),
+                    Long_Float (Mu),
+                    Long_Float (G))
+                   .Value;
+            begin
+               Assert
+                 (abs (A - B) <= 16.0 * Long_Float (Float'Model_Epsilon) * B,
+                  "f32 agrees with f64");
+            end;
+         end loop;
+      end;
    end Replay_And_Properties;
 end Numbers_Tests;
