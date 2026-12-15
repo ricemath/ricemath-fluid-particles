@@ -15,3 +15,5 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Reru
 The gate rerun passed Rust, WebAssembly and Python again with writable cache paths. Source changes are complete; waiting for Go and subsequent gates.
 Go staticcheck and golangci-lint now pass with zero issues using writable caches. The full gate has advanced to Go race tests and benchmarks.
 The second full gate passed Go race tests, benchmarks, and cross builds, then failed extracting git archive output for the standalone Go test. Investigate the archive output and run the exact Ada gate function separately without changing protected gate code.
+A fresh git archive is valid and lists all 56 entries, so the Go archive failure appears transient. The declared Ada gate passed regression checks, library compilation and formatting; proof checks are running. Retry the full gate with the same writable caches.
+Declared Ada gate checks passed: regressions, compile, format, 13 proved checks, and eight AUnit cases. gnatcheck is unavailable and was skipped by the unchanged gate. Full gate retry is in progress.
