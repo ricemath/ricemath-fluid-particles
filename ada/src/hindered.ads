@@ -1,8 +1,7 @@
 with Ricemath_Fluid_Particles;
 
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
---  Hindered settling, bed expansion and wall factors. They use native
---  elementary functions.
+--  Float arithmetic uses native elementary functions, outside SPARK.
 
 generic
    type Real is digits <>;

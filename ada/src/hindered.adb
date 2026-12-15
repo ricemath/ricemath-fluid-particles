@@ -1,8 +1,7 @@
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
 package body Hindered is
-   --  Each check follows the Rust check of the same name: no value passes
-   --  a check unless it is finite.
+   --  Input checks use the Rust error kinds, names and texts.
    function Check_Finite (Name : String; V : Real) return Result
    is (if Is_Finite (V)
        then (True, 0, 0, Invalid_Input, Zero)
