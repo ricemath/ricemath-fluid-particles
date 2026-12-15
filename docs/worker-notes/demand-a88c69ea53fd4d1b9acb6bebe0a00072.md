@@ -33,3 +33,4 @@ Gate with system Git and writable caches: == Perl: perltidy -st shows no change 
 Gate with system Git and writable caches: == MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/) == MATLAB: MEX gateway C lint == MATLAB: mkoctfile --mex build and Octave tests
 Gate with system Git and writable caches: current checks are still running.
 Gate with system Git and writable caches: == Excel: functions.json matches the JSDoc == Excel: tsc --strict --noEmit == Excel: eslint (typescript-eslint strict) and prettier --check
+Gate with system Git and writable caches: == Excel: add-in build == XLL: capi static library (windows-gnu) == XLL: cross build with -Werror
