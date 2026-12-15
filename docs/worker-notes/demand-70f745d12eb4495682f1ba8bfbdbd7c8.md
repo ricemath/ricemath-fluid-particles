@@ -8,3 +8,4 @@ The gate also passed C smoke, WebAssembly replay and Python tests; remaining lan
 The gate stopped on a read-only Staticcheck cache. I will rerun with Go lint caches under target/.
 The rerun has reached Go checks with writable cache paths; Ada formatting and fixture coverage remain intact.
 Go lint and race tests passed. The gate then stopped in the standalone Go copy because tar received an invalid archive; I am checking the tool environment.
+The Git shim truncated the archive. System Git produces a readable archive, so the unchanged gate is rerunning with /usr/bin first in PATH.
