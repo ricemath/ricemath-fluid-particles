@@ -22,6 +22,7 @@ package body Transient_Tests is
       package Replay is new Replays (Real, N);
       Data   : Table;
       Active : Function_Id;
+      function Evaluate (Item : Row) return Result;
       function Evaluate (Item : Row) return Result is
          Keys : constant String := "1234";
          function A (I : Positive) return Real
@@ -30,10 +31,14 @@ package body Transient_Tests is
          case Active is
             when Stokes_Relaxation_Time    =>
                return T.Stokes_Relaxation_Time (A (1), A (2), A (3));
+
             when Stokes_Transient_Velocity =>
-               return T.Stokes_Transient_Velocity (A (1), A (2), A (3), A (4));
+               return
+                 T.Stokes_Transient_Velocity (A (1), A (2), A (3), A (4));
+
             when Stokes_Transient_Distance =>
-               return T.Stokes_Transient_Distance (A (1), A (2), A (3), A (4));
+               return
+                 T.Stokes_Transient_Distance (A (1), A (2), A (3), A (4));
          end case;
       end Evaluate;
       procedure Run is
@@ -58,8 +63,10 @@ package body Transient_Tests is
             end;
          end loop;
          Assert
-           (T.Stokes_Transient_Velocity (Zero, One, F64 (3.0), F64 (5.0)).Value
-            = F64 (3.0), "v(0) = v0");
+           (T.Stokes_Transient_Velocity (Zero, One, F64 (3.0), F64 (5.0))
+              .Value
+            = F64 (3.0),
+            "v(0) = v0");
       end Run;
    end Check;
    package Single is new
