@@ -14,7 +14,6 @@ package body Transient is
        then Pass
        else Failure (Invalid_Input, Name, "must be finite"));
    --  Checks in the order time, tau, v0, v_terminal.
-   function Check_State (Time, Tau, V0, V_Terminal : Real) return Result;
    function Check_State (Time, Tau, V0, V_Terminal : Real) return Result is
       T  : constant Result := Finite_Check ("time", Time);
       Ta : constant Result := Positive_Check ("tau", Tau);
@@ -40,8 +39,7 @@ package body Transient is
          elsif not P.Success then P
          elsif not M.Success then M
          else Value (Rho_Particle * Diameter * (Diameter / Mu) / F64 (18.0)));
-   end Stokes_Relaxation_Time;
-   function Stokes_Transient_Velocity
+   end Stokes_Relaxation_Time;   function Stokes_Transient_Velocity
      (Time, Tau, V0, V_Terminal : Real) return Result
    is
       R : constant Result := Check_State (Time, Tau, V0, V_Terminal);

@@ -17,7 +17,6 @@ package body Law_Tests is
       package Replay is new Replays (Real, N);
       Data : Table;
       Drag : Boolean;
-      function Evaluate (Item : Row) return Result;
       function Evaluate (Item : Row) return Result is
          function A (I : Positive) return Real
          is (F64
@@ -35,7 +34,6 @@ package body Law_Tests is
       end Evaluate;
       --  Keep the sphere-law rows; shape variants (with "/") wait for
       --  the Ada port of drag_shape.
-      function Sphere_Rows (Source : Table; Name : String) return Table;
       function Sphere_Rows (Source : Table; Name : String) return Table is
          Part : Table := (Columns => Source.Columns, Rows => <>);
       begin
@@ -76,15 +74,9 @@ package body Law_Tests is
             "Ganser limit");
          Assert
            (L.Settling_Velocity
-              ((Kind => Stokes),
-               F64 (1.0 / 2048.0),
-               F64 (2048.0),
-               F64 (1024.0),
-               F64 (1.0 / 64.0),
-               F64 (9.0))
-              .Value
-            = F64 (1.0 / 128.0),
-            "doc example");
+              ((Kind => Stokes), F64 (1.0 / 2048.0), F64 (2048.0),
+               F64 (1024.0), F64 (1.0 / 64.0), F64 (9.0)).Value
+            = F64 (1.0 / 128.0), "doc example");
       end Run;
    end Check;
    package Single is new
