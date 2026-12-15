@@ -86,7 +86,15 @@ precision_tests!(f32_lanes_match_scalar_bits_and_errors, f32);
 
 #[test]
 fn given_scalar_implementation_when_queried_then_scalar_is_reported() {
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = if cfg!(all(feature = "simd", feature = "std", target_arch = "x86_64"))
+        && std::env::var_os("RICEMATH_FORCE_SCALAR").is_none()
+        && avx2_available()
+    {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    assert_eq!(batch_kernel(), expected);
     let error = BatchError::LengthMismatch {
         input_len: 2,
         output_len: 1,
@@ -96,4 +104,22 @@ fn given_scalar_implementation_when_queried_then_scalar_is_reported() {
         error.to_string(),
         "batch length mismatch: input 2, output 1"
     );
+}
+
+fn avx2_available() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    { std::is_x86_feature_detected!("avx2") }
+    #[cfg(not(target_arch = "x86_64"))]
+    { false }
+}
+
+#[cfg(all(feature = "simd", feature = "std"))]
+#[test]
+fn given_forced_scalar_when_batch_tests_run_then_bits_and_errors_match() {
+    if std::env::var_os("RICEMATH_FORCE_SCALAR").is_some() { return; }
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .env("RICEMATH_FORCE_SCALAR", "1")
+        .args(["--skip", "given_forced_scalar_when_batch_tests_run_then_bits_and_errors_match"])
+        .status().unwrap();
+    assert!(status.success());
 }
