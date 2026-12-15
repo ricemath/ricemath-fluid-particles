@@ -68,7 +68,7 @@ for my $name (@Math::RiceMath::FluidParticles::EXPORT_OK) {
 
 # Given the SYNOPSIS, when it runs, then it exits 0 and prints output (not only the version).
 my ($synopsis) = $text =~ /^=head1 \s+ SYNOPSIS \s* $ (.*?) ^=head1/xmsg;
-my $code = join "\n", grep {/^\s/xms} split /\n/xms, $synopsis // q{};
+my $code       = join "\n", grep {/^\s/xms} split /\n/xms, $synopsis // q{};
 $code =~ s/^\x20{4}//xmsg;
 ok( length $code, 'the SYNOPSIS has a code block' );
 unlike( $code, qr/\$VERSION/xms, 'the SYNOPSIS does not print the version' );
