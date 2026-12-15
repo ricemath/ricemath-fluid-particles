@@ -1,3 +1,5 @@
+with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
+
 package body Hindered is
    --  Each check follows the Rust check of the same name: no value passes
    --  a check unless it is finite.
