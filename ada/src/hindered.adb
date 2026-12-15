@@ -18,17 +18,10 @@ package body Hindered is
       end if;
       return Failure (Invalid_Input, Name, "must be at least 0");
    end Check_Non_Negative;
-   function Check_Positive (Name : String; V : Real) return Result;
-   function Check_Positive (Name : String; V : Real) return Result is
-      Done : constant Result := Check_Non_Negative (Name, V);
-   begin
-      if not Done.Success then
-         return Done;
-      elsif V > Zero then
-         return Done;
-      end if;
-      return Failure (Invalid_Input, Name, "must be greater than 0");
-   end Check_Positive;
+   function Check_Positive (Name : String; V : Real) return Result
+   is (if V = Zero
+       then Failure (Invalid_Input, Name, "must be greater than 0")
+       else Check_Non_Negative (Name, V));
    --  The first failed check wins; checks have no side effects.
    function Both (A, B : Result) return Result
    is (if A.Success then B else A);
