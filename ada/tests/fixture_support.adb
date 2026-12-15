@@ -31,8 +31,7 @@ package body Fixture_Support is
       elsif Data.Columns.Is_Empty then
          Data.Columns := Fields;
       elsif Fields.Length /= Data.Columns.Length then
-         raise Constraint_Error
-           with "fixture line" & Line'Image & ": wrong field count";
+         raise Constraint_Error with "line" & Line'Image & ": wrong columns";
       else
          Data.Rows.Append (Row'(Fields, Line));
       end if;
@@ -76,7 +75,7 @@ package body Fixture_Support is
    exception
       when Constraint_Error =>
          raise Constraint_Error
-           with "fixture line" & Line'Image & ": bad number " & Text;
+           with "line" & Line'Image & ": bad number " & Text;
    end Number;
    package body Replays is
       type Previous is array (Positive range 1 .. 2) of Long_Float;
