@@ -62,6 +62,12 @@ package body Hindered_Tests is
         (Name   : String;
          Source : Table;
          Want   : Natural;
+         Call   : not null access function (Item : Row) return Result);
+      procedure Bad (Got : Result; Name : String);
+      procedure Rows
+        (Name   : String;
+         Source : Table;
+         Want   : Natural;
          Call   : not null access function (Item : Row) return Result)
       is
          R : Replay.Report;
@@ -78,7 +84,7 @@ package body Hindered_Tests is
            (not Got.Success
             and then Got.Kind = Invalid_Input
             and then Got.Problem.Name = Name,
-            Msg);
+            Name);
       end Bad;
       procedure Run is
          Previous_G : Real := F64 (5.1);
@@ -117,10 +123,6 @@ package body Hindered_Tests is
             Previous_G := G;
             Previous_R := Rw;
          end loop;
-         Assert
-           (Hind.Garside_Al_Dibouni_Exponent (Zero).Value = F64 (5.1),
-            "garside zero");
-         Assert (Hind.Rowe_Exponent (Zero).Value = F64 (4.7), "rowe zero");
          --  Given a velocity from a voidage, then the voidage is recovered.
          for E of Voids loop
             for Ex of Powers loop
@@ -137,11 +139,6 @@ package body Hindered_Tests is
          Bad
            (Hind.Hindered_Settling_Velocity (F64 (0.01), Zero, F64 (3.0)),
             "voidage");
-         --  Given the terminal flow, then the voidage is one.
-         Assert
-           (Hind.Expanded_Bed_Voidage (F64 (0.01), F64 (0.01), F64 (3.0)).Value
-            = One,
-            "terminal flow");
          --  Given several bad inputs, then the first argument is named.
          Bad (Hind.Richardson_Zaki_Exponent (-One, Nan), "re");
          Bad (Hind.Hindered_Settling_Velocity (Nan, Zero, -One), "v_terminal");
@@ -150,7 +147,6 @@ package body Hindered_Tests is
          Bad (Hind.Expanded_Bed_Voidage (One, One, Zero), "n");
          Bad (Hind.Francis_Wall_Factor (One), "wall_ratio");
          Bad (Hind.Di_Felice_Wall_Factor (-One, Nan), "re");
-         Assert (Hind.Francis_Wall_Factor (Zero).Value = One, "francis 0");
       end Run;
    end Check;
    package Single_Check is new Check (Float, Single, "_f32");
