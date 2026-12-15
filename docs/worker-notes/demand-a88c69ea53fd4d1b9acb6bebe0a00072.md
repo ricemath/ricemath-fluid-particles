@@ -26,3 +26,4 @@ With writable caches, Go lint, race tests, benchmarks, and cross-builds pass. Th
 The Git shim produces invalid archive output; /usr/bin/git produces a valid archive listing. Rerun the gate with system Git for read-only Git commands and writable caches. No gate source or tests are weakened.
 Gate with system Git and writable caches: == Python: package name prefix is pyrmath == Python lint v1 == shell lint v1
 Gate with system Git and writable caches: == cargo test == SIMD: clippy and batch tests for aarch64 (NEON) under qemu
+Gate with system Git and writable caches: == Python: package tests under pytest (ctypes over the C library) == Python: pyo3 module tests (python/pyo3, pyrmathfluidparticles._native_pyo3) under pytest == Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay
