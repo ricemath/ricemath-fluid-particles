@@ -9,3 +9,4 @@ The formatted code fits the row budget for the three core numbers and complete R
 Focused AUnit passed all eight test cases in 0.497 seconds, including 294 core-number fixture rows across both precisions. Full tools/gate.sh is running; review confirms formula order and error text match Rust.
 Added the remaining core Rust properties: diameter scaling, zero speed, and matching rising/settling density differences. The focused suite passes; full gate has passed fixture integrity, specs, formatting, Clippy, and lint-standard checks so far.
 Final scope review: 364 added lines, four new Ada files, no fixture changes. Continue with binary scaling and dimensionless_diameter, dimensionless_velocity, stokes_number, Ferguson-Church; then the four packed-bed functions, both-precision replay, and Rust property tests.
+Full gate continues through the Rust tests without a reported failure. No further source edits are needed; waiting for the binding and Ada gate stages.
