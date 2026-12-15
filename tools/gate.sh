@@ -409,6 +409,7 @@ cargo test --offline --locked $J --no-default-features
 step "SIMD: clippy, batch tests and no_std fallback"
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 cargo test --offline --locked $J --features simd --test batch
+RICEMATH_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
 cargo test --offline --locked $J --features simd --doc
 cargo test --offline --locked $J --no-default-features --features simd --test batch
 

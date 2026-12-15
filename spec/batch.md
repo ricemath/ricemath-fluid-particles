@@ -33,7 +33,8 @@ With `simd` and `std` on x86_64, runtime AVX2 detection selects `"avx2"`.
 Other builds select `"scalar"`. `simd` is off by default.
 AVX2 uses 8 f32 lanes or 4 f64 lanes. The scalar kernel handles the tail.
 Each lane keeps scalar operation order and uses libm for Rouse roots.
-`RICEMATH_FORCE_SCALAR` forces scalar dispatch when set; tests set it only in a child process.
+`RICEMATH_FORCE_SCALAR` forces scalar dispatch when set at compile time.
+The gate runs the batch tests with and without this test hook.
 Given AVX2 and the feature, when `tests/batch.rs` runs, then both precision tests
 check scalar bits and errors. Given the scalar hook, when
 `given_forced_scalar_when_batch_tests_run_then_bits_and_errors_match` runs,
