@@ -1,0 +1,1722 @@
+# Ada package
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-particles/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-particles/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-particles/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-particles/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#vb)
+
+## In plain words
+
+This library calculates how small particles move through a fluid. A fluid is a gas or a liquid. For example, you can ask how fast a grain of sand sinks in a river, or how much drag a drop feels. This page tells you how to call the library from Ada 2022. The Alire index shows the same text for `ricemath_fluid_particles`.
+
+The Ada package is a native port. It has no C code and no other library. It gives the same results as the Rust crate, up to rounding.
+
+## Install
+
+With Alire, add the crate to your project:
+
+```sh
+alr with ricemath_fluid_particles
+```
+
+From a clone of the repository, add the project file to your own project file:
+
+```ada
+with "ada/ricemath_fluid_particles.gpr";
+```
+
+Use GNAT with Ada 2022 and Alire 2 or newer. The version of the crate is `0.1.1`.
+
+## How to call it
+
+Each package is generic. Give it a floating point type and an instance of `Ricemath_Fluid_Particles.Numerics`. Use `Float` or `Long_Float`. Both types work.
+
+```ada
+package N is new Ricemath_Fluid_Particles.Numerics (Long_Float);
+package Basic is new Drag_Basic (Long_Float, N);
+```
+
+Every function returns `N.Result`. It is a record. When `R.Success` is true, `R.Value` holds the answer. If not, `R.Problem` holds the error. The library raises no exception for bad input.
+
+Use SI units in each call: metre, kilogram, second, pascal. A velocity is in m/s. A density is in kg/m^3. A viscosity is in Pa s. A gravity is in m/s^2.
+
+## Errors
+
+An error has one of four kinds. `Display` gives the same text as the Rust crate.
+
+| Kind | Meaning | Text |
+|---|---|---|
+| `Invalid_Input` | An input is not allowed | `invalid input NAME: REASON` |
+| `Out_Of_Range` | The input is outside the range of the correlation | `out of range NAME: REASON` |
+| `No_Value` | The result is not a finite number | `no value: REASON` |
+| `No_Convergence` | The solver did not finish | `no convergence: REASON` |
+
+Inputs are checked in argument order. The first bad input gives the name and the reason.
+
+## Dimensionless numbers
+
+Generic package `Numbers`. Instantiate it with `Real` and `N`, as in the first example.
+
+### Particle_Reynolds_Number
+
+**In plain words:** Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.
+
+**Inputs:**
+- `velocity`: speed of the particle against the fluid, in m/s. It must be finite.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The Reynolds number `Re` (no unit).
+
+**It fails when:**
+- An input is not finite, or a positive input is 0 or less (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Numbers`):
+
+```ada
+function Particle_Reynolds_Number (Velocity, Diameter, Rho_Fluid, Mu : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Num.Particle_Reynolds_Number (Velocity => Velocity, Diameter => Diameter, Rho_Fluid => Rho_Fluid, Mu => Mu);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Packed_Bed_Reynolds_Number
+
+**In plain words:** Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
+
+**Inputs:**
+- `velocity`: speed of the fluid if the bed were empty, in m/s. It must be finite.
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+
+**Result:** The bed Reynolds number `Re'` (no unit).
+
+**It fails when:**
+- An input is not finite, or a positive input is 0 or less (`InvalidInput`).
+- `voidage` is 0 or less, or 1 or more (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Numbers`):
+
+```ada
+function Packed_Bed_Reynolds_Number (Velocity, Diameter, Rho_Fluid, Mu, Voidage : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Num.Packed_Bed_Reynolds_Number (Velocity => Velocity, Diameter => Diameter, Rho_Fluid => Rho_Fluid, Mu => Mu, Voidage => Voidage);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Archimedes_Number
+
+**In plain words:** Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The Archimedes number `Ar` (no unit).
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Numbers`):
+
+```ada
+function Archimedes_Number (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Num.Archimedes_Number (Diameter => Diameter, Rho_Particle => Rho_Particle, Rho_Fluid => Rho_Fluid, Mu => Mu, G => G);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+## Drag of a sphere: basic laws
+
+Generic package `Drag_Basic`. Instantiate it with `Real` and `N`, as in the first example.
+
+### Stokes_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Basic`):
+
+```ada
+function Stokes_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Basic.Stokes_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Oseen_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Basic`):
+
+```ada
+function Oseen_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Basic.Oseen_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Schiller_Naumann_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. It is a good default for many sand and droplet jobs.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1000.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1000 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Basic`):
+
+```ada
+function Schiller_Naumann_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Basic.Schiller_Naumann_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+## Drag of a sphere: curve fits
+
+Generic package `Drag_Curve`. Instantiate it with `Real` and `N`, as in the first example.
+
+### Clift_Gauvin_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 3e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 3e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Curve`):
+
+```ada
+function Clift_Gauvin_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Curve.Clift_Gauvin_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Haider_Levenspiel_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2.6e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 2.6e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Curve`):
+
+```ada
+function Haider_Levenspiel_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Curve.Haider_Levenspiel_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Morrison_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere for the widest range of the sphere fits of this library.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1e6.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1e6 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Curve`):
+
+```ada
+function Morrison_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Curve.Morrison_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Almedeij_Drag_Coefficient
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Drag_Curve`):
+
+```ada
+function Almedeij_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Curve.Almedeij_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Ceylan_Drag_Coefficient
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Drag_Curve`):
+
+```ada
+function Ceylan_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Curve.Ceylan_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+## Drag of a sphere: explicit fits
+
+Generic package `Drag_Simple`. Instantiate it with `Real` and `N`, as in the first example.
+
+### Cheng_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere with a short formula by Cheng. Use it when you want a simple explicit formula.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Cheng_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Cheng_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Khan_Richardson_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere with a short formula by Khan and Richardson.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Khan_Richardson_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Khan_Richardson_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Swamee_Ojha_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere with a short formula by Swamee and Ojha.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1.5e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1.5e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Swamee_Ojha_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Swamee_Ojha_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Rouse_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere with the simple formula that Rouse proposed.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Rouse_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Rouse_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Engelund_Hansen_Drag_Coefficient
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Engelund_Hansen_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Engelund_Hansen_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Graf_Drag_Coefficient
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Graf_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Graf_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Mikhailov_Freire_Drag_Coefficient
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Mikhailov_Freire_Drag_Coefficient (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Mikhailov_Freire_Drag_Coefficient (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+## Hindered settling and wall factors
+
+Generic package `Hindered`. Instantiate it with `Real` and `N`, as in the first example.
+
+### Richardson_Zaki_Exponent
+
+**In plain words:** Gives the exponent that tells how strongly a crowd of particles slows the settling. It also counts the effect of the tube wall.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite and 0 or more.
+- `wall_ratio`: particle diameter divided by tube diameter (no unit). It must be 0 or more and less than 1.
+
+**Result:** The exponent `n` (no unit).
+
+**It fails when:**
+- `re` or `wall_ratio` is not finite or is out of its limits (`InvalidInput`).
+
+**Ada call** (package `Hindered`):
+
+```ada
+function Richardson_Zaki_Exponent (Re, Wall_Ratio : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Hind.Richardson_Zaki_Exponent (Re => Re, Wall_Ratio => Wall_Ratio);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Garside_Al_Dibouni_Exponent
+
+**In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite and 0 or more.
+
+**Result:** The exponent `n` (no unit).
+
+**It fails when:**
+- `re` is not finite or is negative (`InvalidInput`).
+
+**Ada call** (package `Hindered`):
+
+```ada
+function Garside_Al_Dibouni_Exponent (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Hind.Garside_Al_Dibouni_Exponent (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Rowe_Exponent
+
+**In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite and 0 or more.
+
+**Result:** The exponent `n` (no unit).
+
+**It fails when:**
+- `re` is not finite or is negative (`InvalidInput`).
+
+**Ada call** (package `Hindered`):
+
+```ada
+function Rowe_Exponent (Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Hind.Rowe_Exponent (Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Hindered_Settling_Velocity
+
+**In plain words:** Tells you how fast a particle settles in a crowd, when you know how fast it settles alone.
+
+**Inputs:**
+- `v_terminal`: the speed of one particle alone, in m/s. It must be finite.
+- `voidage`: the part of the volume that is fluid (no unit). It must be more than 0 and at most 1.
+- `n`: the exponent from one of the exponent functions (no unit). It must be 0 or more.
+
+**Result:** The hindered speed, in m/s.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+**Ada call** (package `Hindered`):
+
+```ada
+function Hindered_Settling_Velocity (V_Terminal, Voidage, Exponent : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Hind.Hindered_Settling_Velocity (V_Terminal => V_Terminal, Voidage => Voidage, Exponent => Exponent);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Expanded_Bed_Voidage
+
+**In plain words:** Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
+
+**Inputs:**
+- `velocity`: the upward fluid speed, in m/s. It must be finite and 0 or more.
+- `v_terminal`: the speed of one particle alone, in m/s. It must be more than 0.
+- `n`: the exponent (no unit). It must be more than 0.
+
+**Result:** The voidage (no unit).
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+- `velocity` is above `v_terminal` (`NoValue`).
+
+**Ada call** (package `Hindered`):
+
+```ada
+function Expanded_Bed_Voidage (Velocity, V_Terminal, Exponent : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Hind.Expanded_Bed_Voidage (Velocity => Velocity, V_Terminal => V_Terminal, Exponent => Exponent);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Francis_Wall_Factor
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Hindered`):
+
+```ada
+function Francis_Wall_Factor (Wall_Ratio : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Hind.Francis_Wall_Factor (Wall_Ratio => Wall_Ratio);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Haberman_Sayre_Wall_Factor
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Hindered`):
+
+```ada
+function Haberman_Sayre_Wall_Factor (Wall_Ratio : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Hind.Haberman_Sayre_Wall_Factor (Wall_Ratio => Wall_Ratio);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Munroe_Wall_Factor
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Hindered`):
+
+```ada
+function Munroe_Wall_Factor (Wall_Ratio : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Hind.Munroe_Wall_Factor (Wall_Ratio => Wall_Ratio);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Di_Felice_Wall_Factor
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Hindered`):
+
+```ada
+function Di_Felice_Wall_Factor (Re, Wall_Ratio : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Hind.Di_Felice_Wall_Factor (Re => Re, Wall_Ratio => Wall_Ratio);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+## Fluidized beds
+
+Generic package `Fluidization`. Instantiate it with `Real` and `N`, as in the first example.
+
+### Wen_Yu_Voidage_Inertial
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Wen_Yu_Voidage_Inertial (Sphericity : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Wen_Yu_Voidage_Inertial (Sphericity => Sphericity);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Wen_Yu_Voidage_Viscous
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Wen_Yu_Voidage_Viscous (Sphericity : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Wen_Yu_Voidage_Viscous (Sphericity => Sphericity);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Fluidized_Bed_Pressure_Drop
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Fluidized_Bed_Pressure_Drop (Height, Voidage, Rho_Particle, Rho_Fluid, G : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Fluidized_Bed_Pressure_Drop (Height => Height, Voidage => Voidage, Rho_Particle => Rho_Particle, Rho_Fluid => Rho_Fluid, G => G);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Bed_Height_At_Voidage
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Bed_Height_At_Voidage (Height0, Voidage0, Voidage : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Bed_Height_At_Voidage (Height0 => Height0, Voidage0 => Voidage0, Voidage => Voidage);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Ergun_Minimum_Fluidization_Reynolds
+
+**In plain words:** Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+- `voidage`: the empty part of the bed at that point (no unit). It must be more than 0 and less than 1.
+- `sphericity`: how close the grain is to a sphere (no unit). It must be more than 0 and at most 1.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Ergun_Minimum_Fluidization_Reynolds (Ar, Voidage, Sphericity : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Ergun_Minimum_Fluidization_Reynolds (Ar => Ar, Voidage => Voidage, Sphericity => Sphericity);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Wen_Yu_Minimum_Fluidization_Reynolds
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- `ar` is not finite or is negative (`InvalidInput`).
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Wen_Yu_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Wen_Yu_Minimum_Fluidization_Reynolds (Ar => Ar);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Chitester_Minimum_Fluidization_Reynolds
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Chitester and others. You only need the Archimedes number.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- `ar` is not finite or is negative (`InvalidInput`).
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Chitester_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Chitester_Minimum_Fluidization_Reynolds (Ar => Ar);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Grace_Minimum_Fluidization_Reynolds
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- `ar` is not finite or is negative (`InvalidInput`).
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Grace_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Grace_Minimum_Fluidization_Reynolds (Ar => Ar);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Richardson_Minimum_Fluidization_Reynolds
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Richardson_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Richardson_Minimum_Fluidization_Reynolds (Ar => Ar);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Saxena_Vogel_Minimum_Fluidization_Reynolds
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Saxena_Vogel_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Saxena_Vogel_Minimum_Fluidization_Reynolds (Ar => Ar);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Babu_Minimum_Fluidization_Reynolds
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Babu_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Babu_Minimum_Fluidization_Reynolds (Ar => Ar);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Thonglimp_Minimum_Fluidization_Reynolds
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Thonglimp_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Thonglimp_Minimum_Fluidization_Reynolds (Ar => Ar);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+## Terminal velocity
+
+Generic package `Terminal`. Instantiate it with `Real` and `N`, as in the first example.
+
+### Terminal_Reynolds_Number
+
+**In plain words:** Finds the Reynolds number of a particle that falls at its steady speed. Use it when you pick the drag law yourself.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+- `re_max`: the largest Reynolds number that your drag law accepts (no unit). It must be finite and more than 0.
+- `drag`: your drag function. It takes `Re` and gives `Cd`, or an error.
+
+**Result:** The Reynolds number at the steady speed (no unit).
+
+**It fails when:**
+- `ar` or `re_max` is not valid (`InvalidInput`).
+- The answer is above `re_max` (`OutOfRange`).
+- Your drag function gives an error. The function passes that error on.
+
+**Ada call** (package `Terminal`):
+
+```ada
+function Terminal_Reynolds_Number (Ar, Re_Max : Real; Drag : not null access function (Re : Real) return Result) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Term.Terminal_Reynolds_Number (Ar => Ar, Re_Max => Re_Max, Drag => Drag, Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Terminal_Velocity
+
+**In plain words:** Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+- `re_max`: the largest Reynolds number that your drag law accepts (no unit). It must be more than 0.
+- `drag`: your drag function. It takes `Re` and gives `Cd`, or an error.
+
+**Result:** The steady speed, in m/s.
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The answer is above `re_max` (`OutOfRange`).
+- Your drag function gives an error. The function passes that error on.
+
+**Ada call** (package `Terminal`):
+
+```ada
+function Terminal_Velocity (Diameter, Rho_Particle, Rho_Fluid, Mu, G, Re_Max : Real; Drag : not null access function (Re : Real) return Result) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Term.Terminal_Velocity (Diameter => Diameter, Rho_Particle => Rho_Particle, Rho_Fluid => Rho_Fluid, Mu => Mu, G => G, Re_Max => Re_Max, Drag => Drag, Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Stokes_Terminal_Velocity
+
+**In plain words:** Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The steady speed, in m/s.
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The particle Reynolds number of the answer is above 1 (`OutOfRange`, named `diameter`).
+
+**Ada call** (package `Terminal`):
+
+```ada
+function Stokes_Terminal_Velocity (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Term.Stokes_Terminal_Velocity (Diameter => Diameter, Rho_Particle => Rho_Particle, Rho_Fluid => Rho_Fluid, Mu => Mu, G => G);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+## Drag law dispatch
+
+Generic package `Law`. Instantiate it with `Real` and `N`, as in the first example.
+
+### Re_Max
+
+**In plain words:** Gives the highest Reynolds number for which the chosen drag law holds. You can use it before you ask for a drag coefficient.
+
+**Inputs:**
+- `Item`: the drag law, of type `Drag_Law`. No input is checked.
+
+**Result:** The upper Reynolds limit (no unit), of type `Real`, not a `Result`.
+
+**It fails when:**
+- It does not fail.
+
+**Ada call** (package `Law`):
+
+```ada
+function Re_Max (Item : Drag_Law) return Real;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+Limit : constant Long_Float := Laws.Re_Max (Item);
+```
+
+### Drag_Coefficient
+
+**In plain words:** Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
+
+**Inputs:**
+- `law`: the drag law (`DragLaw`). Some laws carry a sphericity or other shape values.
+- `re`: the particle Reynolds number (no unit). It must be more than 0 and in the range of the law.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- An input is not valid for the law (`InvalidInput`).
+- An input is outside the range of the law (`OutOfRange`).
+
+**Ada call** (package `Law`):
+
+```ada
+function Drag_Coefficient (Item : Drag_Law; Re : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Laws.Drag_Coefficient (Item => Item, Re => Re);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Settling_Velocity
+
+**In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
+
+**Inputs:**
+- `law`: the drag law (`DragLaw`). The law `Ceylan` is not allowed here.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The steady speed, in m/s.
+
+**It fails when:**
+- An input is not valid (`InvalidInput`).
+- The answer is outside the range of the law (`OutOfRange`).
+
+**Ada call** (package `Law`):
+
+```ada
+function Settling_Velocity (Item : Drag_Law; Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Laws.Settling_Velocity (Item => Item, Diameter => Diameter, Rho_Particle => Rho_Particle, Rho_Fluid => Rho_Fluid, Mu => Mu, G => G);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+## Transient Stokes settling
+
+Generic package `Transient`. Instantiate it with `Real` and `N`, as in the first example.
+
+### Stokes_Relaxation_Time
+
+**In plain words:** Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The relaxation time `tau`, in s.
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+
+**Ada call** (package `Transient`):
+
+```ada
+function Stokes_Relaxation_Time (Diameter, Rho_Particle, Mu : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Trans.Stokes_Relaxation_Time (Diameter => Diameter, Rho_Particle => Rho_Particle, Mu => Mu);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Stokes_Transient_Velocity
+
+**In plain words:** Tells you how fast a particle moves some time after it starts to fall or to slow down.
+
+**Inputs:**
+- `time`: time since the start, in s. It must be 0 or more.
+- `tau`: the relaxation time, in s. It must be more than 0.
+- `v0`: the speed at the start, in m/s. It must be finite.
+- `v_terminal`: the steady speed, in m/s. It must be finite.
+
+**Result:** The speed at `time`, in m/s.
+
+**It fails when:**
+- An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`).
+
+**Ada call** (package `Transient`):
+
+```ada
+function Stokes_Transient_Velocity (Time, Tau, V0, V_Terminal : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Trans.Stokes_Transient_Velocity (Time => Time, Tau => Tau, V0 => V0, V_Terminal => V_Terminal);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Stokes_Transient_Distance
+
+**In plain words:** Tells you how far a particle has moved some time after it starts to fall or to slow down.
+
+**Inputs:**
+- `time`: time since the start, in s. It must be 0 or more.
+- `tau`: the relaxation time, in s. It must be more than 0.
+- `v0`: the speed at the start, in m/s. It must be finite.
+- `v_terminal`: the steady speed, in m/s. It must be finite.
+
+**Result:** The distance moved, in m.
+
+**It fails when:**
+- An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`).
+
+**Ada call** (package `Transient`):
+
+```ada
+function Stokes_Transient_Distance (Time, Tau, V0, V_Terminal : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Trans.Stokes_Transient_Distance (Time => Time, Tau => Tau, V0 => V0, V_Terminal => V_Terminal);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+## Example
+
+The program below is in [ada/examples/doc_example.adb](../ada/examples/doc_example.adb). The program `ada/examples/example.adb` prints its output. A test keeps this page and the files equal. Build the example with `gprbuild` and the project file of the library.
+
+<!-- source of ada/examples/doc_example.adb -->
+```ada
+with Ada.Characters.Latin_1;
+with Drag_Basic;
+with Numbers;
+with Ricemath_Fluid_Particles;
+with Terminal;
+with Transient;
+
+package body Doc_Example is
+   package N is new Ricemath_Fluid_Particles.Numerics (Long_Float);
+   package Basic is new Drag_Basic (Long_Float, N);
+   package Num is new Numbers (Long_Float, N);
+   package Term is new Terminal (Long_Float, N);
+   package Trans is new Transient (Long_Float, N);
+
+   function Show (Name : String; Item : N.Result) return String
+   is (Name
+       & ": "
+       & (if Item.Success
+          then Long_Float'Image (Item.Value)
+          else Ricemath_Fluid_Particles.Display (Item.Problem))
+       & Ada.Characters.Latin_1.LF);
+
+   function Output return String
+   is (Show ("Stokes Cd", Basic.Stokes_Drag_Coefficient (0.5))
+       & Show
+           ("Reynolds number",
+            Num.Particle_Reynolds_Number (0.01, 1.0E-4, 1000.0, 1.0E-3))
+       & Show
+           ("Terminal velocity",
+            Term.Stokes_Terminal_Velocity
+              (1.0E-4, 2650.0, 1000.0, 1.0E-3, 9.81))
+       & Show
+           ("Relaxation time",
+            Trans.Stokes_Relaxation_Time (1.0E-4, 2650.0, 1.0E-3))
+       & Show
+           ("Error case",
+            Num.Particle_Reynolds_Number (N.Nan, 1.0E-4, 1000.0, 1.0E-3)));
+end Doc_Example;
+```
+
+<!-- expected output of ada/examples/doc_example.adb -->
+```text
+Stokes Cd:  4.80000000000000E+01
+Reynolds number:  1.00000000000000E+00
+Terminal velocity:  8.99250000000000E-03
+Relaxation time:  1.47222222222222E-03
+Error case: invalid input velocity: must be finite
+```
+
+The last line is the error case. The velocity is not a number, so the call returns `Invalid_Input`.
+
+## Release notes
+
+### 0.1.1
+
+The first Ada release. It has 48 functions. The gate checks it with AUnit tests, `gnatcheck` and `gnatprove`.
+
+Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch, ganser_drag_coefficient, haider_levenspiel_shape_drag_coefficient, ergun_pressure_gradient, ergun_superficial_velocity, kozeny_carman_pressure_gradient, kta_pressure_gradient
+
+## Licence
+
+MIT OR Apache-2.0, at your option.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
