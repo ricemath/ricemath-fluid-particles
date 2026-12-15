@@ -80,13 +80,7 @@ is
       is (X /= X);
       function Is_Finite (X : Real) return Boolean
       is (X >= -Real'Last and then X <= Real'Last);
-      function Sqrt (X : Real) return Real renames Math.Sqrt;
       function Exp (X : Real) return Real renames Math.Exp;
-      function Ln (X : Real) return Real renames Math.Log;
-      function Log10 (X : Real) return Real
-      is (Math.Log (X, 10.0));
-      function Powf (X, Power : Real) return Real
-      is (Math."**" (X, Power));
       --  Correct exp(x)-1 by x/log(exp(x)) near zero to avoid cancellation.
       function Exp_M1 (X : Real) return Real
       is (if X = 0.0
@@ -104,6 +98,36 @@ is
       is (Divide (0.0, 0.0));
       function Infinity return Real
       is (Divide (1.0, 0.0));
+      --  The next four follow IEEE results where Ada raises an exception.
+      function Sqrt (X : Real) return Real
+      is (if X < 0.0 or else Is_Nan (X) then Nan else Math.Sqrt (X));
+      function Ln (X : Real) return Real
+      is (if Is_Nan (X) or else X < 0.0
+          then Nan
+          elsif X = 0.0
+          then -Infinity
+          else Math.Log (X));
+      function Log10 (X : Real) return Real
+      is (if Is_Nan (X) or else X < 0.0
+          then Nan
+          elsif X = 0.0
+          then -Infinity
+          else Math.Log (X, 10.0));
+      function Powf (X, Power : Real) return Real
+      is (if Power = 0.0
+          then 1.0
+          elsif Is_Nan (X) or else Is_Nan (Power)
+          then Nan
+          elsif X = 0.0
+          then (if Power < 0.0 then Infinity else 0.0)
+          elsif X < 0.0
+          then
+            (if Real'Floor (Power) /= Power
+             then Nan
+             elsif Real'Remainder (Power, 2.0) = 0.0
+             then Math."**" (-X, Power)
+             else -Math."**" (-X, Power))
+          else Math."**" (X, Power));
       --  Shared Rust checks. A successful check carries no computed value.
       function Failure (Kind : Error_Kind; Name, Reason : String) return Result
       is ((False,

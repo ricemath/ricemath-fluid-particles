@@ -4,10 +4,12 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 with Foundation_Tests;
+with Simple_Tests;
 
 procedure Run_Tests is
    use AUnit.Test_Suites;
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Test);
+   package Simple_Caller is new AUnit.Test_Caller (Simple_Tests.Test);
    function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
       S : constant Access_Test_Suite := new Test_Suite;
@@ -23,6 +25,10 @@ procedure Run_Tests is
       S.Add_Test
         (Caller.Create
            ("Drag replay and properties", Foundation_Tests.Drag'Access));
+      S.Add_Test
+        (Simple_Caller.Create
+           ("Simple drag and fluidization",
+            Simple_Tests.Replay_And_Properties'Access));
       return S;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
