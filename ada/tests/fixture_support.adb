@@ -36,11 +36,14 @@ package body Fixture_Support is
          Data.Rows.Append (Row'(Fields, Line));
       end if;
    end Add_Line;
-   function Read (Path : String) return Table is
+   function Read (Path : String; Header : String := "") return Table is
       File : Ada.Text_IO.File_Type;
       Data : Table;
       Line : Positive := 1;
    begin
+      if Header /= "" then
+         Add_Line (Data, Header, 1);
+      end if;
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          Add_Line (Data, Ada.Text_IO.Get_Line (File), Line);
@@ -112,11 +115,15 @@ package body Fixture_Support is
          Last  : in out Groups.Map)
       is
          function F (Name : String) return String
-         is (Field (Data, Item, Name));
+         is (if Data.Columns.Contains (Name)
+             then Field (Data, Item, Name)
+             else "-");
          function Num (Name : String) return Long_Float
          is (Number (F (Name), Item.Line));
          O     : constant Long_Float := Num ("o");
-         Unit  : constant Long_Float := Long_Float (N.Epsilon) * Num ("scale");
+         Unit  : constant Long_Float :=
+           Long_Float (N.Epsilon)
+           * Num (if Data.Columns.Contains ("scale") then "scale" else "o");
          Bound : constant Long_Float := Num ("k") * Unit;
          Mono  : constant String := F ("mono");
          Head  : constant String := F ("variant") & "|" & F ("a2");

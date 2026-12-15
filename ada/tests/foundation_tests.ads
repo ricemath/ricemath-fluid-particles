@@ -5,5 +5,6 @@ package Foundation_Tests is
    procedure Errors (T : in out Test);
    procedure Constants (T : in out Test);
    procedure Fixtures (T : in out Test);
+   procedure Drag (T : in out Test);
    procedure Helpers (T : in out Test);
 end Foundation_Tests;

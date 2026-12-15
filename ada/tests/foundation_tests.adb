@@ -1,3 +1,6 @@
+with Drag_Basic;
+with Drag_Curve;
+with Ada.Characters.Handling;
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -217,4 +220,154 @@ package body Foundation_Tests is
       Check_Single;
       Check_Double;
    end Helpers;
+   type Law is
+     (Stokes,
+      Oseen,
+      Schiller_Naumann,
+      Clift_Gauvin,
+      Haider_Levenspiel,
+      Morrison,
+      Almedeij,
+      Ceylan);
+   function Name (L : Law) return String
+   is (Ada.Characters.Handling.To_Lower (L'Image) & "_drag_coefficient");
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+   package Fits is
+      package Basic is new Drag_Basic (Real, N);
+      package Curve is new Drag_Curve (Real, N);
+      type Callback is access function (Re : Real) return N.Result;
+      Call : constant array (Law) of Callback :=
+        [Basic.Stokes_Drag_Coefficient'Access,
+         Basic.Oseen_Drag_Coefficient'Access,
+         Basic.Schiller_Naumann_Drag_Coefficient'Access,
+         Curve.Clift_Gauvin_Drag_Coefficient'Access,
+         Curve.Haider_Levenspiel_Drag_Coefficient'Access,
+         Curve.Morrison_Drag_Coefficient'Access,
+         Curve.Almedeij_Drag_Coefficient'Access,
+         Curve.Ceylan_Drag_Coefficient'Access];
+   end Fits;
+   package W is new Fits (Long_Float, Double);
+   package Narrow is new Fits (Float, Single);
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+      with package D is new Fits (Real, N);
+      Suffix : String;
+   package Check_Drag is
+      procedure Run;
+   end Check_Drag;
+   package body Check_Drag is
+      use N;
+      package Replay is new Replays (Real, N);
+      Main    : constant Table :=
+        Read ("tests/fixtures/values" & Suffix & ".tsv");
+      H       : constant Character := ASCII.HT;
+      More    : constant Table :=
+        Read
+          ("tests/data/drag_more_curve" & Suffix & ".tsv",
+           "function" & H & "a1" & H & "error" & H & "o" & H & "k" & H & "x");
+      Data    : Table;
+      Current : Law := Stokes;
+      function Evaluate (Item : Row) return Result;
+      function Evaluate (Item : Row) return Result is
+         X   : constant Real :=
+           F64 (Number (Field (Data, Item, "a1"), Item.Line));
+         Got : constant Result := D.Call (Current) (X);
+      begin
+         if Got.Success then
+            declare
+               Ref : constant Long_Float :=
+                 W.Call (Current) (To_F64 (X)).Value;
+            begin
+               Assert
+                 (abs (To_F64 (Got.Value) - Ref)
+                  <= 16.0 * To_F64 (Epsilon) * Ref,
+                  "precision agreement");
+            end;
+         end if;
+         return Got;
+      end Evaluate;
+      function V (L : Law; X : Real) return Real
+      is (D.Call (L) (X).Value);
+      procedure Properties;
+      procedure Properties is
+         type Samples is array (Positive range <>) of Real;
+         Small             : constant Samples := [1.0e-12, 1.0e-9, 1.0e-6];
+         Order             : constant Samples :=
+           [1.0e-9, 1.0e-4, 0.01, 0.3, One];
+         Previous, Re, Now : Real;
+      begin
+         --  Given small Re, then each applicable fit tends to Stokes.
+         for X of Small loop
+            for L in Law range Stokes .. Almedeij loop
+               Assert
+                 (abs (V (L, X) / (F64 (24.0) / X) - One) <= F64 (1.0e-3),
+                  Name (L) & " Stokes limit");
+            end loop;
+            Assert
+              (abs (V (Oseen, X) / V (Stokes, X) - One) <= X + 4.0 * Epsilon,
+               "Oseen limit");
+            Assert
+              (abs (V (Schiller_Naumann, X) / V (Stokes, X) - One)
+               <= F64 (0.2) * Powf (X, F64 (0.687)) + 4.0 * Epsilon,
+               "Schiller limit");
+         end loop;
+         for X of Order loop
+            Assert
+              (V (Stokes, X) <= V (Schiller_Naumann, X)
+               and then abs ((V (Oseen, X) - V (Stokes, X)) - F64 (4.5))
+                        <= 4.0 * Epsilon * V (Oseen, X),
+               "basic order and correction");
+         end loop;
+         Assert
+           (abs (V (Schiller_Naumann, Small (1)) / V (Stokes, Small (1)) - One)
+            <= F64 (1.0e-8),
+            "Schiller tiny limit");
+         Assert
+           (V (Schiller_Naumann, Schiller_Naumann_Re_Max)
+            in F64 (0.43) .. F64 (0.44),
+            "Newton limit");
+         --  Given increasing Re below the minimum, then Cd falls.
+         for L in Law range Schiller_Naumann .. Ceylan loop
+            Previous := Max_Value;
+            for Step in 0 .. 60 loop
+               Re := Powf (F64 (10.0), Real (Step) / F64 (10.0) - F64 (3.0));
+               if L /= Ceylan or else Re >= Ceylan_Re_Min then
+                  Now := V (L, Re);
+                  Assert (Now < Previous, Name (L) & " falls");
+                  Previous := Now;
+               end if;
+            end loop;
+         end loop;
+      end Properties;
+      Counts  : constant array (Law) of Natural :=
+        [16, 18, 25, 35, 34, 37, 21, 15];
+      procedure Run is
+      begin
+         --  Given generated rows, replay O/X/P and named errors.
+         for L in Law loop
+            Current := L;
+            Data := (if L in Almedeij | Ceylan then More else Main);
+            declare
+               R : constant Replay.Report :=
+                 Replay.Run (Data, Name (L), Evaluate'Access);
+            begin
+               Assert
+                 (R.Rows = Counts (L) and then R.Failures = 0,
+                  Name (L) & " replay" & R.Rows'Image & R.Failures'Image);
+            end;
+         end loop;
+         Properties;
+      end Run;
+   end Check_Drag;
+   procedure Drag (T : in out Test) is
+      pragma Unreferenced (T);
+      package Check_Single is new Check_Drag (Float, Single, Narrow, "_f32");
+      package Check_Double is new Check_Drag (Long_Float, Double, W, "");
+   begin
+      Check_Single.Run;
+      Check_Double.Run;
+   end Drag;
 end Foundation_Tests;
