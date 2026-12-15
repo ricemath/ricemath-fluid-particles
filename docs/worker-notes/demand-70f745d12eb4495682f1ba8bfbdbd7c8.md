@@ -25,3 +25,4 @@ Final gate rerun continues with native TypeScript-capable Node, system Git, and 
 Final gate rerun continues with native TypeScript-capable Node, system Git, and writable tool caches; no further source changes.
 Final gate rerun continues with native TypeScript-capable Node, system Git, and writable tool caches; no further source changes.
 Final gate rerun continues with native TypeScript-capable Node, system Git, and writable tool caches; no further source changes.
+Excel passed all 22 tests and XLL cross-build/lint passed. Wine cannot create its runtime directory under read-only /run/user/1000. Use a writable XDG_RUNTIME_DIR under target/ for the final gate.
