@@ -16,7 +16,6 @@ package body Drag_Basic is
    is (declare
          Check : constant Result :=
            Check_Reynolds (Re, Schiller_Naumann_Re_Max);
-         R     : constant Long_Float := To_F64 (Re);
        begin
          (if Check.Success
             --  Rust evaluates this empirical fit in f64 before conversion.
