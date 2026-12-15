@@ -15,3 +15,4 @@ Gate progress: == Go: gofumpt -l and goimports -l print nothing == Go: staticche
 The gate passed SIMD, Rust, C, WebAssembly, and Python, then staticcheck could not write its cache outside the checkout. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no repository code change is needed.
 Gate with writable caches: == gate prerequisite regression tests
 Gate with writable caches: == C library: no_std static library for thumbv7em-none-eabihf == C library: example of docs/c-api.md, static and shared library, output as in the document == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+Gate with writable caches: == Go: build, vet, standard library only (go/) == Go: gofumpt -l and goimports -l print nothing == Go: staticcheck and golangci-lint
