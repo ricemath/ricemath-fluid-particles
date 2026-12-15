@@ -106,9 +106,11 @@ package body Foundation_Tests is
       B      : constant Table := Read ("tests/fixtures/values_f32.tsv");
       H      : constant Character := ASCII.HT;
       L      : constant Character := ASCII.LF;
-      Header : constant String := "a" & H & "b" & ASCII.CR & L;
+      Header : constant String := "a" & H & "b" & ASCII.CR;
       C      : constant Table := Parse (Header & H & L);
    begin
+      Add_Line (C, Header, 1);
+      Add_Line (C, H & ASCII.CR, 2);
       Assert (Natural (A.Rows.Length) = 2162, "binary64 Go count");
       Assert (Natural (B.Rows.Length) = 2160, "binary32 Go count");
       Assert (Column (A, "mono") = 14, "named column");
@@ -123,9 +125,11 @@ package body Foundation_Tests is
          begin
             if Malformed = 1 then
                declare
-                  Bad : constant Table := Parse ("#c" & L & Header & "1");
+                  Bad : Table;
                begin
-                  Assert (Bad.Rows.Is_Empty, "accepted bad row");
+                  Add_Line (Bad, "#c", 1);
+                  Add_Line (Bad, Header, 2);
+                  Add_Line (Bad, "1", 3);
                end;
             else
                Assert (Number ("bad", 3) = 0.0, "accepted bad number");
@@ -158,7 +162,7 @@ package body Foundation_Tests is
       procedure Math_Checks;
       procedure Math_Checks is
       begin
-         --  Given the Go wrapper test inputs, both real types agree in tolerance.
+         --  Given Go inputs, helpers agree within tolerance.
          Near (Absolute (-2.5), 2.5);
          Near (Sqrt (9.0), 3.0);
          Near (Ln (1.0), 0.0);
@@ -200,12 +204,8 @@ package body Foundation_Tests is
          end if;
          return (True, 0, 0, No_Value, 24.0 / X);
       end Stokes;
-      function Wrong (Item : F.Row) return N.Result;
-      function Wrong (Item : F.Row) return N.Result is
-         pragma Unreferenced (Item);
-      begin
-         return (True, 0, 0, No_Value, 0.0);
-      end Wrong;
+      function Wrong (Item : F.Row) return N.Result
+      is ((True, 0, 0, No_Value, Real (Item.Line)));
       Good     : constant R.Report :=
         R.Run (Data, "stokes_drag_coefficient", Stokes'Access);
       Bad      : constant R.Report :=

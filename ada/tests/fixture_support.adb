@@ -1,70 +1,56 @@
 with Ada.Characters.Handling;
 with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Strings.Hash;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 
 package body Fixture_Support is
-   function Split (Text : String; Separator : Character) return Strings.Vector;
-   function Split (Text : String; Separator : Character) return Strings.Vector
-   is
+   function Split (Text : String) return Strings.Vector;
+   function Split (Text : String) return Strings.Vector is
       Result : Strings.Vector;
       Start  : Positive := Text'First;
    begin
       for I in Text'Range loop
-         if Text (I) = Separator then
+         if Text (I) = ASCII.HT then
             Result.Append (Text (Start .. I - 1));
             Start := I + 1;
          end if;
       end loop;
-      if Separator = ASCII.HT or else Start <= Text'Last then
-         Result.Append (Text (Start .. Text'Last));
-      end if;
+      Result.Append (Text (Start .. Text'Last));
       return Result;
    end Split;
-   function Parse (Text : String) return Table is
+   procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
       use type Ada.Containers.Count_Type;
-      Data  : Table;
-      Lines : constant Strings.Vector := Split (Text, ASCII.LF);
+      Last   : constant Integer :=
+        Text'Last
+        - Boolean'Pos (Text'Length > 0 and then Text (Text'Last) = ASCII.CR);
+      Fields : constant Strings.Vector := Split (Text (Text'First .. Last));
    begin
-      for Line in Lines.First_Index .. Lines.Last_Index loop
-         declare
-            Raw    : constant String := Lines.Element (Line);
-            Last   : constant Integer :=
-              Raw'Last
-              - (if Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR
-                 then 1
-                 else 0);
-            Fields : constant Strings.Vector :=
-              Split (Raw (Raw'First .. Last), ASCII.HT);
-         begin
-            if Raw'Length > 0 and then Raw (Raw'First) = '#' then
-               null;
-            elsif Data.Columns.Is_Empty then
-               Data.Columns := Fields;
-            elsif Fields.Length /= Data.Columns.Length then
-               raise Constraint_Error
-                 with "fixture line" & Line'Image & ": wrong field count";
-            else
-               Data.Rows.Append (Row'(Fields, Line));
-            end if;
-         end;
-      end loop;
-      if Text = "" or else Data.Columns.Is_Empty then
-         raise Constraint_Error with "fixture line 1: no header";
+      if Text'Length > 0 and then Text (Text'First) = '#' then
+         return;
+      elsif Data.Columns.Is_Empty then
+         Data.Columns := Fields;
+      elsif Fields.Length /= Data.Columns.Length then
+         raise Constraint_Error
+           with "fixture line" & Line'Image & ": wrong field count";
+      else
+         Data.Rows.Append (Row'(Fields, Line));
       end if;
-      return Data;
-   end Parse;
+   end Add_Line;
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
-      Text : Unbounded_String;
+      Data : Table;
+      Line : Positive := 1;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
-         Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
+         Add_Line (Data, Ada.Text_IO.Get_Line (File), Line);
+         Line := Line + 1;
       end loop;
       Ada.Text_IO.Close (File);
-      return Parse (To_String (Text));
+      if Data.Columns.Is_Empty then
+         raise Constraint_Error with "fixture line 1: no header";
+      end if;
+      return Data;
    exception
       when others =>
          if Ada.Text_IO.Is_Open (File) then

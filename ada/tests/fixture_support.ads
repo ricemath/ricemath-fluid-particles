@@ -17,7 +17,7 @@ is
       Columns : Strings.Vector;
       Rows    : Row_Lists.Vector;
    end record;
-   function Parse (Text : String) return Table;
+   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
    function Read (Path : String) return Table;
    function Column (Data : Table; Name : String) return Positive;
    function Field (Data : Table; Item : Row; Name : String) return String;
