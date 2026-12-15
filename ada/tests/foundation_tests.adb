@@ -339,11 +339,213 @@ package body Foundation_Tests is
          end loop;
          Assert (Count = 36, "more curve row count");
       end Replay_More;
+      procedure Limits;
+      procedure Limits is
+         type Samples is array (Positive range <>) of Real;
+         Small : constant Samples :=
+           [F64 (1.0e-12), F64 (1.0e-9), F64 (1.0e-6)];
+         Order : constant Samples :=
+           [F64 (1.0e-9), F64 (1.0e-4), F64 (0.01), F64 (0.3), One];
+      begin
+         --  Given small Re, the curves approach Stokes and basic laws order.
+         for Re of Small loop
+            for L in Law range Stokes .. Almedeij loop
+               Assert
+                 (abs (Call (L, Re).Value / (F64 (24.0) / Re) - One)
+                  <= F64 (1.0e-3),
+                  Name (L) & " Stokes limit");
+            end loop;
+            Assert
+              (abs (Call (Oseen, Re).Value / Call (Stokes, Re).Value - One)
+               <= Re + 4.0 * Epsilon,
+               "Oseen limit");
+            Assert
+              (abs (Call (Schiller, Re).Value / Call (Stokes, Re).Value - One)
+               <= F64 (0.2) * Powf (Re, F64 (0.687)) + 4.0 * Epsilon,
+               "Schiller limit");
+         end loop;
+         for Re of Order loop
+            declare
+               S : constant Real := Call (Stokes, Re).Value;
+               O : constant Real := Call (Oseen, Re).Value;
+            begin
+               Assert
+                 (S <= O and then S <= Call (Schiller, Re).Value,
+                  "basic order");
+               Assert
+                 (abs ((O - S) - F64 (4.5)) <= 4.0 * Epsilon * O,
+                  "Oseen correction");
+            end;
+         end loop;
+         Assert
+           (abs (Call (Schiller, F64 (1.0e-12)).Value
+                 / Call (Stokes, F64 (1.0e-12)).Value
+                 - One)
+            <= F64 (1.0e-8),
+            "Schiller tiny limit");
+      end Limits;
+      procedure Ranges;
+      procedure Ranges is
+         Tops : constant array (Law) of Real :=
+           [Stokes_Re_Max,
+            Oseen_Re_Max,
+            Schiller_Naumann_Re_Max,
+            Clift_Gauvin_Re_Max,
+            Haider_Levenspiel_Re_Max,
+            Morrison_Re_Max,
+            Almedeij_Re_Max,
+            Ceylan_Re_Max];
+         type Samples is array (Positive range <>) of Real;
+         Bad  : constant Samples :=
+           [Nan, Infinity, -Infinity, -One, -Zero, Zero];
+      begin
+         --  Given each range, accept its ends and reject the next inputs.
+         for L in Law loop
+            Assert (Call (L, Tops (L)).Success, Name (L) & " upper end");
+            declare
+               Got : constant Result :=
+                 Call (L, Tops (L) * (One + 4.0 * Epsilon));
+            begin
+               Assert
+                 (not Got.Success
+                  and then Got.Kind = Out_Of_Range
+                  and then Got.Problem.Name = "re",
+                  "above range");
+            end;
+            for Re of Bad loop
+               declare
+                  Got    : constant Result := Call (L, Re);
+                  Reason : constant String :=
+                    (if not Is_Finite (Re)
+                     then "must be finite"
+                     elsif Re < Zero
+                     then "must be at least 0"
+                     else "must be greater than 0");
+               begin
+                  Assert
+                    (not Got.Success
+                     and then Got.Kind = Invalid_Input
+                     and then Got.Problem.Name = "re"
+                     and then Got.Problem.Reason = Reason,
+                     "input order and text");
+               end;
+            end loop;
+         end loop;
+         Assert (Call (Ceylan, Ceylan_Re_Min).Success, "Ceylan lower end");
+         Assert
+           (Call (Schiller, Schiller_Naumann_Re_Max).Value >= F64 (0.43)
+            and then Call (Schiller, Schiller_Naumann_Re_Max).Value
+                     < F64 (0.44),
+            "Schiller Newton limit");
+         if Real'Machine_Mantissa = 24 then
+            declare
+               Got : constant Result := Call (Stokes, F64 (1.0e-40));
+            begin
+               Assert
+                 (not Got.Success
+                  and then Got.Kind = No_Value
+                  and then Got.Problem.Reason
+                           = "the result is not a finite value of the type",
+                  "overflow");
+            end;
+         end if;
+      end Ranges;
+      procedure Falling;
+      procedure Falling is
+         type Samples is array (Positive range <>) of Real;
+         Grid     : constant Samples :=
+           [F64 (0.001),
+            F64 (0.01),
+            F64 (0.1),
+            One,
+            F64 (10.0),
+            F64 (100.0),
+            F64 (1000.0)];
+         Previous : Real;
+      begin
+         --  Given increasing Re below the drag minimum, Cd falls.
+         for L in Law range Schiller .. Ceylan loop
+            Previous := Max_Value;
+            for Re of Grid loop
+               if L /= Ceylan or else Re >= Ceylan_Re_Min then
+                  Assert (Call (L, Re).Value < Previous, Name (L) & " falls");
+                  Previous := Call (L, Re).Value;
+               end if;
+            end loop;
+         end loop;
+         for L in Law range Almedeij .. Ceylan loop
+            Previous := Max_Value;
+            for Step in 0 .. 40 loop
+               declare
+                  Re  : constant Real :=
+                    Maximum
+                      (Powf (F64 (10.0), Real (Step) / F64 (10.0) - One),
+                       Ceylan_Re_Min);
+                  Now : constant Real := Call (L, Re).Value;
+               begin
+                  Assert (Now < Previous, Name (L) & " dense fall");
+                  Previous := Now;
+               end;
+            end loop;
+         end loop;
+      end Falling;
+      procedure Agreement;
+      procedure Agreement is
+         package Wide_Basic is new Drag_Basic (Long_Float, Double);
+         package Wide_Curve is new Drag_Curve (Long_Float, Double);
+         type Function_Access is
+           access function (Re : Long_Float) return Double.Result;
+         Wide : constant array (Law) of Function_Access :=
+           [Wide_Basic.Stokes_Drag_Coefficient'Access,
+            Wide_Basic.Oseen_Drag_Coefficient'Access,
+            Wide_Basic.Schiller_Naumann_Drag_Coefficient'Access,
+            Wide_Curve.Clift_Gauvin_Drag_Coefficient'Access,
+            Wide_Curve.Haider_Levenspiel_Drag_Coefficient'Access,
+            Wide_Curve.Morrison_Drag_Coefficient'Access,
+            Wide_Curve.Almedeij_Drag_Coefficient'Access,
+            Wide_Curve.Ceylan_Drag_Coefficient'Access];
+         type Samples is array (Positive range <>) of Real;
+         Grid : constant Samples :=
+           [F64 (1.0e-6),
+            F64 (0.001),
+            F64 (0.01),
+            F64 (0.7),
+            F64 (0.9),
+            One,
+            F64 (3.0),
+            F64 (50.0),
+            F64 (77.0),
+            F64 (100.0),
+            F64 (999.0),
+            F64 (2.0e4)];
+      begin
+         --  Given the same input, both precisions agree within the Rust bound.
+         for L in Law loop
+            for Re of Grid loop
+               declare
+                  Got : constant Result := Call (L, Re);
+                  Ref : constant Double.Result := Wide (L) (To_F64 (Re));
+               begin
+                  if Got.Success then
+                     Assert (Ref.Success, "wide result");
+                     Assert
+                       (abs (To_F64 (Got.Value) - Ref.Value)
+                        <= 16.0 * To_F64 (Epsilon) * Ref.Value,
+                        Name (L) & " precision agreement");
+                  end if;
+               end;
+            end loop;
+         end loop;
+      end Agreement;
       procedure Run is
       begin
          --  Given generated rows, replay both precisions and named errors.
          Replay_Main;
          Replay_More;
+         Limits;
+         Ranges;
+         Falling;
+         Agreement;
       end Run;
    end Drag_Checks;
    procedure Drag (T : in out Test) is
