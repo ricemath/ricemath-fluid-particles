@@ -17,11 +17,10 @@ package body Terminal is
       end if;
       return Value (Zero);
    end Checked;
-   function Terminal_Reynolds_Number
-     (Ar, Re_Max : Real;
-      Drag       : not null access function (Re : Real) return Result)
-      return Result
-   is
+   generic
+      with function Drag (Re : Real) return Result;
+   function Solve (Ar, Re_Max : Real) return Result;
+   function Solve (Ar, Re_Max : Real) return Result is
       function H (Re : Real) return Result;
       function H (Re : Real) return Result is
          Cd : constant Result := Drag (Re);
@@ -29,7 +28,6 @@ package body Terminal is
          if not Cd.Success then
             return Cd;
          end if;
-         --  Rust leaves this product unchecked, including IEEE infinity/NaN.
          return (True, 0, 0, Invalid_Input, Cd.Value * Re * Re);
       end H;
       function Bisect (Lower, Upper, Target : Real) return Result;
@@ -75,6 +73,55 @@ package body Terminal is
             end;
          end;
       end Bisect;
+      function Bracket (T : Real) return Result;
+      function Bracket (T : Real) return Result is
+         Hi           : Real := Minimum (T / F64 (24.0), Re_Max);
+         Lo           : Real;
+         Range_Reason : constant String :=
+           "the terminal Reynolds number is above the range of the drag law";
+      begin
+         for I in 1 .. 2 loop
+            declare
+               R : constant Result := H (Hi);
+            begin
+               if not R.Success then
+                  return R;
+               end if;
+               exit when not (R.Value < T);
+               if I = 2 then
+                  return Failure (Out_Of_Range, "ar", Range_Reason);
+               end if;
+               Hi := Re_Max;
+            end;
+         end loop;
+         Lo := Hi / Two;
+         for I in 0 .. 2200 loop
+            if Lo <= Zero then
+               return
+                 Failure
+                   (No_Value,
+                    "",
+                    "the lower end of the bracket underflowed to 0");
+            elsif I = 2200 then
+               return
+                 Failure
+                   (No_Value,
+                    "",
+                    "the lower end of the bracket was not found");
+            end if;
+            declare
+               R : constant Result := H (Lo);
+            begin
+               if not R.Success then
+                  return R;
+               end if;
+               exit when not (R.Value >= T);
+            end;
+            Hi := Lo;
+            Lo := Lo / Two;
+         end loop;
+         return Bisect (Lo, Hi, T);
+      end Bracket;
       C1 : constant Result := Checked ("ar", Ar, False);
    begin
       if not C1.Success then
@@ -92,61 +139,17 @@ package body Terminal is
       declare
          Target : constant Result := Value ((Ar * F64 (4.0)) / F64 (3.0));
       begin
-         if not Target.Success then
-            return Target;
-         end if;
-         declare
-            T  : constant Real := Target.Value;
-            Hi : Real := Minimum (T / F64 (24.0), Re_Max);
-            Lo : Real;
-         begin
-            for I in 1 .. 2 loop
-               declare
-                  At_Hi : constant Result := H (Hi);
-               begin
-                  if not At_Hi.Success then
-                     return At_Hi;
-                  end if;
-                  exit when not (At_Hi.Value < T);
-                  if I = 2 then
-                     return
-                       Failure
-                         (Out_Of_Range,
-                          "ar",
-                          "the terminal Reynolds number is above the range of the drag law");
-                  end if;
-                  Hi := Re_Max;
-               end;
-            end loop;
-            Lo := Hi / Two;
-            for I in 0 .. 2200 loop
-               if Lo <= Zero then
-                  return
-                    Failure
-                      (No_Value,
-                       "",
-                       "the lower end of the bracket underflowed to 0");
-               elsif I = 2200 then
-                  return
-                    Failure
-                      (No_Value,
-                       "",
-                       "the lower end of the bracket was not found");
-               end if;
-               declare
-                  At_Lo : constant Result := H (Lo);
-               begin
-                  if not At_Lo.Success then
-                     return At_Lo;
-                  end if;
-                  exit when not (At_Lo.Value >= T);
-               end;
-               Hi := Lo;
-               Lo := Lo / Two;
-            end loop;
-            return Bisect (Lo, Hi, T);
-         end;
+         return (if Target.Success then Bracket (Target.Value) else Target);
       end;
+   end Solve;
+   function Terminal_Reynolds_Number
+     (Ar, Re_Max : Real;
+      Drag       : not null access function (Re : Real) return Result)
+      return Result
+   is
+      function Root is new Solve (Drag.all);
+   begin
+      return Root (Ar, Re_Max);
    end Terminal_Reynolds_Number;
    function Terminal_Velocity
      (Diameter, Rho_Particle, Rho_Fluid, Mu, G, Re_Max : Real;
@@ -172,8 +175,10 @@ package body Terminal is
    function Stokes_Terminal_Velocity
      (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
    is
+      Range_Reason : constant String :=
+        "the particle Reynolds number is above the range of Stokes' law";
       type Input is (D, Rp, Rf, Viscosity, Gravity);
-      Inputs : constant array (Input) of Real :=
+      Inputs       : constant array (Input) of Real :=
         [Diameter, Rho_Particle, Rho_Fluid, Mu, G];
       function Name (I : Input) return String
       is (case I is
@@ -202,11 +207,7 @@ package body Terminal is
          Re : constant Real := Rho_Fluid * V * Diameter / Mu;
       begin
          if Re > Stokes_Re_Max then
-            return
-              Failure
-                (Out_Of_Range,
-                 "diameter",
-                 "the particle Reynolds number is above the range of Stokes' law");
+            return Failure (Out_Of_Range, "diameter", Range_Reason);
          end if;
          return Value (V);
       end;

@@ -25,7 +25,8 @@ package Terminal with SPARK_Mode => Off is
         not null access function (Re : Real) return Result) return Result;
    --  v = g d**2 |rho_particle-rho_fluid|/(18 mu), SI: m/s.
    --  Inputs use the units above. Errors: Invalid_Input for nonpositive
-   --  physical inputs, Out_Of_Range(diameter) if Re > 1, No_Value for overflow.
+   --  physical inputs, Out_Of_Range(diameter) if Re > 1, No_Value
+   --  for overflow.
    function Stokes_Terminal_Velocity
      (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
 end Terminal;

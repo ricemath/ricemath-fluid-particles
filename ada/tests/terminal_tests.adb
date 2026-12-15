@@ -20,6 +20,22 @@ package body Terminal_Tests is
       package Term is new Terminal (Real, N);
       package Drag is new Drag_Basic (Real, N);
       package Replay is new Replays (Real, N);
+      function Stokes (Re : Real) return Result
+      renames Drag.Stokes_Drag_Coefficient;
+      function SN (Re : Real) return Result
+      renames Drag.Schiller_Naumann_Drag_Coefficient;
+      function Root
+        (Ar, Top : Real;
+         Law     : not null access function (Re : Real) return Result)
+         return Result
+      renames Term.Terminal_Reynolds_Number;
+      Rp     : constant Real := F64 (2650.0);
+      Rf     : constant Real := F64 (1000.0);
+      Mu     : constant Real := F64 (0.001);
+      G      : constant Real := F64 (9.81);
+      function Speed (D : Real; Top : Real := F64 (1000.0)) return Real;
+      function Speed (D : Real; Top : Real := F64 (1000.0)) return Real
+      is (Term.Terminal_Velocity (D, Rp, Rf, Mu, G, Top, SN'Access).Value);
       Data   : Table;
       Active : Function_Id;
       type Reals is array (Positive range <>) of Real;
@@ -54,7 +70,7 @@ package body Terminal_Tests is
       begin
          case Active is
             when Terminal_Reynolds_Number =>
-               return Term.Terminal_Reynolds_Number (A (1), Top, Law'Access);
+               return Root (A (1), Top, Law'Access);
 
             when Terminal_Velocity        =>
                return
@@ -87,7 +103,8 @@ package body Terminal_Tests is
             end;
          end loop;
       end Rows;
-      procedure Run is
+      procedure Properties;
+      procedure Properties is
          Calls : Natural := 0;
          function Bad (Re : Real) return Result;
          function Bad (Re : Real) return Result is
@@ -98,28 +115,18 @@ package body Terminal_Tests is
          Last  : Real := Zero;
       begin
          --  Given fixture rows, when replayed, then O/X/P and named errors pass.
-         Rows;
          --  Given Stokes drag, when solved, then Re = Ar/18.
          for Ar of Reals'([F64 (1.0e-6), F64 (0.001), One, F64 (17.0)]) loop
             Assert
-              (abs (Term.Terminal_Reynolds_Number
-                      (Ar, One, Drag.Stokes_Drag_Coefficient'Access)
-                      .Value
-                    - Ar / F64 (18.0))
+              (abs (Root (Ar, One, Stokes'Access).Value - Ar / F64 (18.0))
                <= F64 (64.0) * Epsilon * Ar / F64 (18.0),
                "Stokes root");
          end loop;
          --  Given Schiller-Naumann drag, when solved, then forces balance.
          for Ar of Reals'([One, F64 (100.0), F64 (1.0e4)]) loop
             declare
-               Re : constant Real :=
-                 Term.Terminal_Reynolds_Number
-                   (Ar,
-                    F64 (1000.0),
-                    Drag.Schiller_Naumann_Drag_Coefficient'Access)
-                   .Value;
-               Cd : constant Real :=
-                 Drag.Schiller_Naumann_Drag_Coefficient (Re).Value;
+               Re : constant Real := Root (Ar, F64 (1000.0), SN'Access).Value;
+               Cd : constant Real := SN (Re).Value;
             begin
                Assert
                  (abs (Cd * Re * Re - F64 (4.0) * Ar / F64 (3.0))
@@ -132,16 +139,7 @@ package body Terminal_Tests is
            Reals'([F64 (1.0e-5), F64 (1.0e-4), F64 (3.0e-4), F64 (0.001)])
          loop
             declare
-               V : constant Real :=
-                 Term.Terminal_Velocity
-                   (D,
-                    F64 (2650.0),
-                    F64 (1000.0),
-                    F64 (0.001),
-                    F64 (9.81),
-                    F64 (1000.0),
-                    Drag.Schiller_Naumann_Drag_Coefficient'Access)
-                   .Value;
+               V : constant Real := Speed (D);
             begin
                Assert (V > Last, "diameter monotonicity");
                Last := V;
@@ -151,18 +149,9 @@ package body Terminal_Tests is
          for D of Reals'([F64 (1.0e-6), F64 (1.0e-5), F64 (2.0e-5)]) loop
             declare
                V : constant Real :=
-                 Term.Stokes_Terminal_Velocity
-                   (D, F64 (2650.0), F64 (1000.0), F64 (0.001), F64 (9.81))
-                   .Value;
+                 Term.Stokes_Terminal_Velocity (D, Rp, Rf, Mu, G).Value;
                W : constant Real :=
-                 Term.Terminal_Velocity
-                   (D,
-                    F64 (2650.0),
-                    F64 (1000.0),
-                    F64 (0.001),
-                    F64 (9.81),
-                    One,
-                    Drag.Stokes_Drag_Coefficient'Access)
+                 Term.Terminal_Velocity (D, Rp, Rf, Mu, G, One, Stokes'Access)
                    .Value;
             begin
                Assert (abs (V - W) <= F64 (64.0) * Epsilon * V, "closed form");
@@ -170,12 +159,10 @@ package body Terminal_Tests is
          end loop;
          --  Given zero Ar, when solved, then the callback is not called.
          Assert
-           (Term.Terminal_Reynolds_Number (Zero, One, Bad'Access).Value = Zero
-            and then Calls = 0,
+           (Root (Zero, One, Bad'Access).Value = Zero and then Calls = 0,
             "zero Ar");
          declare
-            R : constant Result :=
-              Term.Terminal_Reynolds_Number (One, One, Bad'Access);
+            R : constant Result := Root (One, One, Bad'Access);
          begin
             Assert
               (not R.Success
@@ -183,6 +170,11 @@ package body Terminal_Tests is
                and then Calls = 1,
                "callback error");
          end;
+      end Properties;
+      procedure Run is
+      begin
+         Rows;
+         Properties;
       end Run;
    end Check;
    package Single is new
