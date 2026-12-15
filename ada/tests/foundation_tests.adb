@@ -255,8 +255,10 @@ package body Foundation_Tests is
       with package N is new Numerics (Real);
       with package D is new Fits (Real, N);
       Suffix : String;
-   procedure Check_Drag;
-   procedure Check_Drag is
+   package Check_Drag is
+      procedure Run;
+   end Check_Drag;
+   package body Check_Drag is
       use N;
       package Replay is new Replays (Real, N);
       Main    : constant Table :=
@@ -342,28 +344,30 @@ package body Foundation_Tests is
       end Properties;
       Counts  : constant array (Law) of Natural :=
         [16, 18, 25, 35, 34, 37, 21, 15];
-   begin
-      --  Given generated rows, replay O/X/P and named errors.
-      for L in Law loop
-         Current := L;
-         Data := (if L in Almedeij | Ceylan then More else Main);
-         declare
-            R : constant Replay.Report :=
-              Replay.Run (Data, Name (L), Evaluate'Access);
-         begin
-            Assert
-              (R.Rows = Counts (L) and then R.Failures = 0,
-               Name (L) & " replay" & R.Rows'Image & R.Failures'Image);
-         end;
-      end loop;
-      Properties;
+      procedure Run is
+      begin
+         --  Given generated rows, replay O/X/P and named errors.
+         for L in Law loop
+            Current := L;
+            Data := (if L in Almedeij | Ceylan then More else Main);
+            declare
+               R : constant Replay.Report :=
+                 Replay.Run (Data, Name (L), Evaluate'Access);
+            begin
+               Assert
+                 (R.Rows = Counts (L) and then R.Failures = 0,
+                  Name (L) & " replay" & R.Rows'Image & R.Failures'Image);
+            end;
+         end loop;
+         Properties;
+      end Run;
    end Check_Drag;
    procedure Drag (T : in out Test) is
       pragma Unreferenced (T);
-      procedure Check_Single is new Check_Drag (Float, Single, Narrow, "_f32");
-      procedure Check_Double is new Check_Drag (Long_Float, Double, W, "");
+      package Check_Single is new Check_Drag (Float, Single, Narrow, "_f32");
+      package Check_Double is new Check_Drag (Long_Float, Double, W, "");
    begin
-      Check_Single;
-      Check_Double;
+      Check_Single.Run;
+      Check_Double.Run;
    end Drag;
 end Foundation_Tests;
