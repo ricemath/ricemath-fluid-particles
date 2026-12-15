@@ -133,8 +133,9 @@ package body Foundation_Tests is
          & ASCII.HT
          & "3");
       declare
-         X : constant Long_Float := Number ("bad", 17);
+         X : Long_Float;
       begin
+         X := Number ("bad", 17);
          Assert (X = 0.0, "bad number accepted");
          Assert (False, "bad number accepted");
       exception
