@@ -6,8 +6,19 @@ with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 package body Hindered_Tests is
    H      : constant Character := ASCII.HT;
    Header : constant String :=
-     "function" & H & "re" & H & "wall_ratio" & H & "error" & H & "o" & H
-     & "k" & H & "x";
+     "function"
+     & H
+     & "re"
+     & H
+     & "wall_ratio"
+     & H
+     & "error"
+     & H
+     & "o"
+     & H
+     & "k"
+     & H
+     & "x";
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
@@ -64,8 +75,10 @@ package body Hindered_Tests is
       procedure Bad (Got : Result; Name, Msg : String) is
       begin
          Assert
-           (not Got.Success and then Got.Kind = Invalid_Input
-            and then Got.Problem.Name = Name, Msg);
+           (not Got.Success
+            and then Got.Kind = Invalid_Input
+            and then Got.Problem.Name = Name,
+            Msg);
       end Bad;
       procedure Run is
          Previous_G : Real := F64 (5.1);
@@ -125,12 +138,17 @@ package body Hindered_Tests is
                  .Value,
             "sign");
          Assert
-           (Hind.Expanded_Bed_Voidage (F64 (0.02), F64 (0.01), F64 (3.0))
-              .Kind = No_Value, "carried out");
-         Bad (Hind.Richardson_Zaki_Exponent (One, One),
-            "wall_ratio", "wall ratio one");
-         Bad (Hind.Hindered_Settling_Velocity (F64 (0.01), Zero, F64 (3.0)),
-            "voidage", "voidage zero");
+           (Hind.Expanded_Bed_Voidage (F64 (0.02), F64 (0.01), F64 (3.0)).Kind
+            = No_Value,
+            "carried out");
+         Bad
+           (Hind.Richardson_Zaki_Exponent (One, One),
+            "wall_ratio",
+            "wall ratio one");
+         Bad
+           (Hind.Hindered_Settling_Velocity (F64 (0.01), Zero, F64 (3.0)),
+            "voidage",
+            "voidage zero");
          --  Given endpoints, then values are exact.
          Assert
            (Hind.Hindered_Settling_Velocity (-F64 (0.02), One, Zero).Value
@@ -146,16 +164,24 @@ package body Hindered_Tests is
             "terminal flow");
          --  Given several bad inputs, then the first argument is named.
          Bad (Hind.Richardson_Zaki_Exponent (-One, Nan), "re", "re first");
-         Bad (Hind.Hindered_Settling_Velocity (Nan, Zero, -One),
-            "v_terminal", "v_terminal first");
-         Bad (Hind.Expanded_Bed_Voidage (-One, Zero, Zero),
-            "velocity", "velocity first");
-         Bad (Hind.Expanded_Bed_Voidage (One, Zero, Zero),
-            "v_terminal", "v_terminal second");
+         Bad
+           (Hind.Hindered_Settling_Velocity (Nan, Zero, -One),
+            "v_terminal",
+            "v_terminal first");
+         Bad
+           (Hind.Expanded_Bed_Voidage (-One, Zero, Zero),
+            "velocity",
+            "velocity first");
+         Bad
+           (Hind.Expanded_Bed_Voidage (One, Zero, Zero),
+            "v_terminal",
+            "v_terminal second");
          Bad (Hind.Expanded_Bed_Voidage (One, One, Zero), "n", "n third");
          Bad (Hind.Francis_Wall_Factor (One), "wall_ratio", "francis one");
-         Bad (Hind.Di_Felice_Wall_Factor (-One, Nan),
-            "re", "di felice re first");
+         Bad
+           (Hind.Di_Felice_Wall_Factor (-One, Nan),
+            "re",
+            "di felice re first");
          Assert (Hind.Francis_Wall_Factor (Zero).Value = One, "francis 0");
          Assert (Hind.Munroe_Wall_Factor (Zero).Value = One, "munroe 0");
       end Run;
