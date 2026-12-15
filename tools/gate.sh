@@ -29,7 +29,7 @@ ada_checks() {
 with "aunit";
 with "$PWD/ada/ricemath_fluid_particles.gpr";
 project Tests is
-   for Source_Dirs use ("$PWD/ada/tests");
+   for Source_Dirs use ("$PWD/ada/tests", "$PWD/ada/examples");
    for Object_Dir use "$ADA_BUILD_ROOT/tests/obj";
    for Exec_Dir use "$ADA_BUILD_ROOT/tests/bin";
    for Main use ("run_tests.adb");
