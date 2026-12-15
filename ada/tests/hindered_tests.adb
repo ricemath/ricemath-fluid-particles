@@ -78,8 +78,13 @@ package body Hindered_Tests is
          Previous_G : Real := F64 (5.1);
          Previous_R : Real := F64 (4.7);
          G, Rw, V   : Real;
-         Res        : array (1 .. 6) of Real :=
+         Res        : constant array (1 .. 6) of Real :=
            [Zero, F64 (0.1), F64 (0.5), F64 (10.0), F64 (1.0e3), F64 (1.0e6)];
+         Walls      : constant array (1 .. 2) of Real := [Zero, F64 (0.05)];
+         Voids      : constant array (1 .. 3) of Real :=
+           [F64 (0.4), F64 (0.6), F64 (0.9)];
+         Powers     : constant array (1 .. 2) of Real :=
+           [F64 (2.39), F64 (4.65)];
       begin
          --  Given the fixture rows, when replayed, then every row passes.
          Rows ("richardson_zaki_exponent", Main, 57, Rz'Access);
@@ -93,7 +98,7 @@ package body Hindered_Tests is
          Rows ("di_felice_wall_factor", Wall, 51, Felice'Access);
          --  Given growing Re, then the exponents stay in bounds and fall.
          for Re of Res loop
-            for W of [Zero, F64 (0.05)] loop
+            for W of Walls loop
                V := Hind.Richardson_Zaki_Exponent (Re, W).Value;
                Assert
                  (V >= F64 (2.39) and then V <= F64 (4.65) + F64 (19.5) * W,
@@ -111,8 +116,8 @@ package body Hindered_Tests is
                  "garside zero");
          Assert (Hind.Rowe_Exponent (Zero).Value = F64 (4.7), "rowe zero");
          --  Given a velocity from a voidage, then the voidage is recovered.
-         for E of [F64 (0.4), F64 (0.6), F64 (0.9)] loop
-            for Ex of [F64 (2.39), F64 (4.65)] loop
+         for E of Voids loop
+            for Ex of Powers loop
                V := Hind.Hindered_Settling_Velocity
                       (F64 (0.01), E, Ex).Value;
                G := Hind.Expanded_Bed_Voidage (V, F64 (0.01), Ex).Value;

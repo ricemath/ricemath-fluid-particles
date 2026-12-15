@@ -29,6 +29,9 @@ package body Hindered is
       end if;
       return Failure (Invalid_Input, Name, "must be greater than 0");
    end Check_Positive;
+   --  The first failed check wins; checks have no side effects.
+   function Both (A, B : Result) return Result
+   is (if A.Success then B else A);
    function Check_Wall_Ratio (L : Real) return Result;
    function Check_Wall_Ratio (L : Real) return Result is
       Done : constant Result := Check_Non_Negative ("wall_ratio", L);
@@ -39,11 +42,9 @@ package body Hindered is
       return Done;
    end Check_Wall_Ratio;
    function Richardson_Zaki_Exponent (Re, Wall_Ratio : Real) return Result is
-      Done : Result := Check_Non_Negative ("re", Re);
+      Done : constant Result :=
+        Both (Check_Non_Negative ("re", Re), Check_Wall_Ratio (Wall_Ratio));
    begin
-      if Done.Success then
-         Done := Check_Wall_Ratio (Wall_Ratio);
-      end if;
       if not Done.Success then
          return Done;
       end if;
@@ -90,17 +91,17 @@ package body Hindered is
    function Hindered_Settling_Velocity
      (V_Terminal, Voidage, Exponent : Real) return Result
    is
-      Done : Result := Check_Finite ("v_terminal", V_Terminal);
+      Done : constant Result :=
+        Both
+          (Check_Finite ("v_terminal", V_Terminal),
+           Both
+             (Both
+                (Check_Positive ("voidage", Voidage),
+                 (if Voidage > One
+                  then Failure (Invalid_Input, "voidage", "must be at most 1")
+                  else (True, 0, 0, Invalid_Input, Zero))),
+              Check_Non_Negative ("n", Exponent)));
    begin
-      if Done.Success then
-         Done := Check_Positive ("voidage", Voidage);
-      end if;
-      if Done.Success and then Voidage > One then
-         Done := Failure (Invalid_Input, "voidage", "must be at most 1");
-      end if;
-      if Done.Success then
-         Done := Check_Non_Negative ("n", Exponent);
-      end if;
       if not Done.Success then
          return Done;
       end if;
@@ -109,14 +110,13 @@ package body Hindered is
    function Expanded_Bed_Voidage
      (Velocity, V_Terminal, Exponent : Real) return Result
    is
-      Done : Result := Check_Non_Negative ("velocity", Velocity);
+      Done : constant Result :=
+        Both
+          (Check_Non_Negative ("velocity", Velocity),
+           Both
+             (Check_Positive ("v_terminal", V_Terminal),
+              Check_Positive ("n", Exponent)));
    begin
-      if Done.Success then
-         Done := Check_Positive ("v_terminal", V_Terminal);
-      end if;
-      if Done.Success then
-         Done := Check_Positive ("n", Exponent);
-      end if;
       if not Done.Success then
          return Done;
       elsif Velocity > V_Terminal then
@@ -169,11 +169,9 @@ package body Hindered is
       return Value (One - Powf (Wall_Ratio, F64 (1.5)));
    end Munroe_Wall_Factor;
    function Di_Felice_Wall_Factor (Re, Wall_Ratio : Real) return Result is
-      Done : Result := Check_Non_Negative ("re", Re);
+      Done : constant Result :=
+        Both (Check_Non_Negative ("re", Re), Check_Wall_Ratio (Wall_Ratio));
    begin
-      if Done.Success then
-         Done := Check_Wall_Ratio (Wall_Ratio);
-      end if;
       if not Done.Success then
          return Done;
       end if;
