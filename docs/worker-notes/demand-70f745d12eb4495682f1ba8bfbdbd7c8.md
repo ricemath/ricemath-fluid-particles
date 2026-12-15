@@ -14,3 +14,4 @@ Full gate remains in progress; focused Ada suite passed all seven tests. Waiting
 Full gate reached Go lint, then staticcheck failed because its default cache is outside the writable checkout. Rerun the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/.
 Gate rerun continues with writable tool caches under target/; the Ada suite has passed all seven tests. Waiting for completion.
 Gate rerun continues with writable tool caches under target/; the Ada suite has passed all seven tests. Waiting for completion.
+Gate rerun continues with writable tool caches under target/; the Ada suite has passed all seven tests. Waiting for completion.
