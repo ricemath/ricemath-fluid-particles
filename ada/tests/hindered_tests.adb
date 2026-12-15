@@ -108,7 +108,6 @@ package body Hindered_Tests is
          Rows ("haberman_sayre_wall_factor", Wall, 17, Haberman'Access);
          Rows ("munroe_wall_factor", Wall, 17, Munroe'Access);
          Rows ("di_felice_wall_factor", Wall, 51, Felice'Access);
-         --  Given growing Re, then the exponents stay in bounds and fall.
          for Re of Res loop
             for W of Walls loop
                V := Hind.Richardson_Zaki_Exponent (Re, W).Value;
@@ -123,7 +122,6 @@ package body Hindered_Tests is
             Previous_G := G;
             Previous_R := Rw;
          end loop;
-         --  Given a velocity from a voidage, then the voidage is recovered.
          for E of Voids loop
             for Ex of Powers loop
                V := Hind.Hindered_Settling_Velocity (F64 (0.01), E, Ex).Value;
@@ -139,7 +137,6 @@ package body Hindered_Tests is
          Bad
            (Hind.Hindered_Settling_Velocity (F64 (0.01), Zero, F64 (3.0)),
             "voidage");
-         --  Given several bad inputs, then the first argument is named.
          Bad (Hind.Richardson_Zaki_Exponent (-One, Nan), "re");
          Bad (Hind.Hindered_Settling_Velocity (Nan, Zero, -One), "v_terminal");
          Bad (Hind.Expanded_Bed_Voidage (-One, Zero, Zero), "velocity");
