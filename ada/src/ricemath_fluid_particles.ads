@@ -2,10 +2,8 @@ with Ada.Numerics.Generic_Elementary_Functions;
 
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
---  The generic helpers and their instances use IEEE floating point arithmetic.
-
 package Ricemath_Fluid_Particles
-  with SPARK_Mode => Off
+  with SPARK_Mode => On
 is
    Version : constant String := "0.1.1";
    type Error_Kind is (Invalid_Input, Out_Of_Range, No_Value, No_Convergence);
@@ -180,6 +178,12 @@ is
       end record;
    end Numerics;
    --  The instances contain floating point arithmetic.
-   package Single is new Numerics (Float);
-   package Double is new Numerics (Long_Float);
+   package Instances
+     with SPARK_Mode => Off
+   is
+      package Single is new Numerics (Float);
+      package Double is new Numerics (Long_Float);
+   end Instances;
+   package Single renames Instances.Single;
+   package Double renames Instances.Double;
 end Ricemath_Fluid_Particles;
