@@ -346,7 +346,7 @@ fn public_numerical_functions_have_precision_and_compiled_examples() {
             }
         }
     }
-    assert_eq!(count, 65);
+    assert_eq!(count, 66);
     assert_eq!(constants, 31);
 }
 

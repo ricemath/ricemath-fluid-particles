@@ -37,6 +37,7 @@ impl core::error::Error for BatchError {}
 /// The name of the active batch kernel.
 /// # Usage
 /// Identifies the active batch implementation.
+/// Precision: every selected kernel preserves scalar result bits and errors.
 /// # Examples
 /// ```
 /// assert!(["scalar", "avx2"].contains(&ricemath_fluid_particles::batch_kernel()));
