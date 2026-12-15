@@ -53,8 +53,7 @@ package body Hindered is
       elsif Re < F64 (1.0) then
          return
            Value
-             ((F64 (4.35) + F64 (17.5) * Wall_Ratio)
-              * Powf (Re, F64 (-0.03)));
+             ((F64 (4.35) + F64 (17.5) * Wall_Ratio) * Powf (Re, F64 (-0.03)));
       elsif Re < F64 (200.0) then
          return
            Value
@@ -156,8 +155,7 @@ package body Hindered is
          Middle    : constant Real := (High + F64 (2.0865)) * W * W;
          Numerator : constant Real := (Middle - F64 (2.105)) * W + One;
       begin
-         return
-           Value (Numerator / (One - F64 (0.75857) * W * W * W * W * W));
+         return Value (Numerator / (One - F64 (0.75857) * W * W * W * W * W));
       end;
    end Haberman_Sayre_Wall_Factor;
    function Munroe_Wall_Factor (Wall_Ratio : Real) return Result is
