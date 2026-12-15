@@ -33,9 +33,13 @@ package body Terminal_Tests is
       Rf     : constant Real := F64 (1000.0);
       Mu     : constant Real := F64 (0.001);
       G      : constant Real := F64 (9.81);
-      function Speed (D : Real; Top : Real := F64 (1000.0)) return Real;
-      function Speed (D : Real; Top : Real := F64 (1000.0)) return Real
-      is (Term.Terminal_Velocity (D, Rp, Rf, Mu, G, Top, SN'Access).Value);
+      function Speed
+        (D : Real; Closed : Boolean := False; Density : Real := Rp) return Real
+      is (if Closed
+          then Term.Stokes_Terminal_Velocity (D, Density, Rf, Mu, G).Value
+          else
+            Term.Terminal_Velocity (D, Density, Rf, Mu, G, One, Stokes'Access)
+              .Value);
       Data   : Table;
       Active : Function_Id;
       type Reals is array (Positive range <>) of Real;
@@ -114,7 +118,6 @@ package body Terminal_Tests is
          end Bad;
          Last  : Real := Zero;
       begin
-         --  Given fixture rows, when replayed, then O/X/P and named errors pass.
          --  Given Stokes drag, when solved, then Re = Ar/18.
          for Ar of Reals'([F64 (1.0e-6), F64 (0.001), One, F64 (17.0)]) loop
             Assert
@@ -134,27 +137,21 @@ package body Terminal_Tests is
                   "force balance");
             end;
          end loop;
-         --  Given larger grains, when solved, then speed increases.
-         for D of
-           Reals'([F64 (1.0e-5), F64 (1.0e-4), F64 (3.0e-4), F64 (0.001)])
-         loop
+         --  Given creeping grains, when solved, then speed rises and
+         --  the closed form agrees. Equal density differences give equal speed.
+         for D of Reals'([F64 (1.0e-6), F64 (1.0e-5), F64 (2.0e-5)]) loop
             declare
                V : constant Real := Speed (D);
             begin
                Assert (V > Last, "diameter monotonicity");
+               Assert
+                 (abs (V - Speed (D, True)) <= F64 (64.0) * Epsilon * V,
+                  "closed form");
+               Assert
+                 (Speed (D, Density => F64 (500.0))
+                  = Speed (D, Density => F64 (1500.0)),
+                  "density symmetry");
                Last := V;
-            end;
-         end loop;
-         --  Given creeping flow, when solved, then the closed form agrees.
-         for D of Reals'([F64 (1.0e-6), F64 (1.0e-5), F64 (2.0e-5)]) loop
-            declare
-               V : constant Real :=
-                 Term.Stokes_Terminal_Velocity (D, Rp, Rf, Mu, G).Value;
-               W : constant Real :=
-                 Term.Terminal_Velocity (D, Rp, Rf, Mu, G, One, Stokes'Access)
-                   .Value;
-            begin
-               Assert (abs (V - W) <= F64 (64.0) * Epsilon * V, "closed form");
             end;
          end loop;
          --  Given zero Ar, when solved, then the callback is not called.

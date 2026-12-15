@@ -4,23 +4,21 @@ package body Terminal is
    use Ricemath_Fluid_Particles;
    package Num is new Numbers (Real, N);
    function Checked
-     (Name : String; X : Real; Positive : Boolean := True) return Result;
-   function Checked
-     (Name : String; X : Real; Positive : Boolean := True) return Result is
-   begin
-      if not Is_Finite (X) then
-         return Failure (Invalid_Input, Name, "must be finite");
-      elsif X < Zero then
-         return Failure (Invalid_Input, Name, "must be at least 0");
-      elsif Positive and then X = Zero then
-         return Failure (Invalid_Input, Name, "must be greater than 0");
-      end if;
-      return Value (Zero);
-   end Checked;
+     (Name : String; X : Real; Positive : Boolean := True) return Result
+   is (if not Is_Finite (X)
+       then Failure (Invalid_Input, Name, "must be finite")
+       elsif X < Zero
+       then Failure (Invalid_Input, Name, "must be at least 0")
+       elsif Positive and then X = Zero
+       then Failure (Invalid_Input, Name, "must be greater than 0")
+       else Value (Zero));
    generic
       with function Drag (Re : Real) return Result;
-   function Solve (Ar, Re_Max : Real) return Result;
-   function Solve (Ar, Re_Max : Real) return Result is
+      Re_Max : Real;
+   package Solver is
+      function Run (Ar : Real) return Result;
+   end Solver;
+   package body Solver is
       function H (Re : Real) return Result;
       function H (Re : Real) return Result is
          Cd : constant Result := Drag (Re);
@@ -73,6 +71,10 @@ package body Terminal is
             end;
          end;
       end Bisect;
+      Underflow : constant String :=
+        "the lower end of the bracket underflowed to 0";
+      Missing   : constant String :=
+        "the lower end of the bracket was not found";
       function Bracket (T : Real) return Result;
       function Bracket (T : Real) return Result is
          Hi           : Real := Minimum (T / F64 (24.0), Re_Max);
@@ -97,17 +99,9 @@ package body Terminal is
          Lo := Hi / Two;
          for I in 0 .. 2200 loop
             if Lo <= Zero then
-               return
-                 Failure
-                   (No_Value,
-                    "",
-                    "the lower end of the bracket underflowed to 0");
+               return Failure (No_Value, "", Underflow);
             elsif I = 2200 then
-               return
-                 Failure
-                   (No_Value,
-                    "",
-                    "the lower end of the bracket was not found");
+               return Failure (No_Value, "", Missing);
             end if;
             declare
                R : constant Result := H (Lo);
@@ -122,34 +116,36 @@ package body Terminal is
          end loop;
          return Bisect (Lo, Hi, T);
       end Bracket;
-      C1 : constant Result := Checked ("ar", Ar, False);
-   begin
-      if not C1.Success then
-         return C1;
-      end if;
-      declare
-         C2 : constant Result := Checked ("re_max", Re_Max);
+      function Run (Ar : Real) return Result is
+         C1 : constant Result := Checked ("ar", Ar, False);
       begin
-         if not C2.Success then
-            return C2;
-         elsif Ar <= Zero then
-            return Value (Zero);
+         if not C1.Success then
+            return C1;
          end if;
-      end;
-      declare
-         Target : constant Result := Value ((Ar * F64 (4.0)) / F64 (3.0));
-      begin
-         return (if Target.Success then Bracket (Target.Value) else Target);
-      end;
-   end Solve;
+         declare
+            C2 : constant Result := Checked ("re_max", Re_Max);
+         begin
+            if not C2.Success then
+               return C2;
+            elsif Ar <= Zero then
+               return Value (Zero);
+            end if;
+         end;
+         declare
+            Target : constant Result := Value ((Ar * F64 (4.0)) / F64 (3.0));
+         begin
+            return (if Target.Success then Bracket (Target.Value) else Target);
+         end;
+      end Run;
+   end Solver;
    function Terminal_Reynolds_Number
      (Ar, Re_Max : Real;
       Drag       : not null access function (Re : Real) return Result)
       return Result
    is
-      function Root is new Solve (Drag.all);
+      package Root is new Solver (Drag.all, Re_Max);
    begin
-      return Root (Ar, Re_Max);
+      return Root.Run (Ar);
    end Terminal_Reynolds_Number;
    function Terminal_Velocity
      (Diameter, Rho_Particle, Rho_Fluid, Mu, G, Re_Max : Real;
