@@ -19,7 +19,8 @@ R5 tools/lint/ruff-baseline.toml holds only `extend = "ruff.toml"` and the table
    pairs.
 R6 `--self-test`: a temporary copy (no target/) passes, and fails after each of:
    `#[allow(dead_code)]` in src/lib.rs; pedantic set to "warn"; an unlisted
-   `#[expect(clippy::unwrap_used, reason = "x")]` in src.
+   `#[expect(clippy::unwrap_used, reason = "x")]` in src; an unsafe exception elsewhere;
+   an unconditional deny policy; a missing SIMD feature gate; a missing deny line.
 
 Prints `check_lints: <path>: <fault>` per fault and exits 1; else
 `lint standard v1: ok, <N> baseline exceptions`.
