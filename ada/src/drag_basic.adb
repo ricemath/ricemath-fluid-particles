@@ -18,8 +18,12 @@ package body Drag_Basic is
            Check_Reynolds (Re, Schiller_Naumann_Re_Max);
        begin
          (if Check.Success
-            --  Rust evaluates this empirical fit in f64 before conversion.
           then
-            Value (F64 (24.0 / R * (1.0 + 0.15 * Wide_Math."**" (R, 0.687))))
+            --  Rust evaluates this fit in f64 before one conversion.
+            (declare
+               R : constant Long_Float := To_F64 (Re);
+             begin
+               Value
+                 (F64 (24.0 / R * (1.0 + 0.15 * Wide_Math."**" (R, 0.687)))))
           else Check));
 end Drag_Basic;
