@@ -267,36 +267,72 @@ test("crates.io package: a failing cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test("release workflow: tag trigger, trusted publishing, pinned actions, no secrets", () => {
-  const workflow = readFileSync(
-    new URL("./release.yml", import.meta.url),
-    "utf8",
-  );
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n\n/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|branches:/);
   assert.match(workflow, /^permissions:\n  contents: read\n/m);
-  assert.doesNotMatch(workflow, /secrets\./);
-  const publish = workflow.slice(workflow.indexOf("\n  publish-crate:"));
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
+  const publish = workflow
+    .split(/^  (?=[a-z][a-z-]*:\s*$)/m)
+    .find((job) => job.startsWith("publish-crate:"));
+  assert.ok(publish, "publish-crate job is required");
   const check = workflow.slice(
     workflow.indexOf("\n  check:"),
     workflow.indexOf("\n  publish-crate:"),
   );
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
-  assert.match(publish, /id-token: write/);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /^        id: exists$/m);
+  assert.match(publish, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-fluid-particles/);
+  assert.match(publish, /echo "found=true" >> "\$GITHUB_OUTPUT"/);
+  assert.match(publish, /echo "found=false" >> "\$GITHUB_OUTPUT"/);
+  const steps = publish.split(/^      - /m).slice(1);
+  const publishSteps = steps.filter((step) =>
+    /^        run: cargo publish --locked$/m.test(step),
+  );
+  assert.equal(publishSteps.length, 1);
+  assert.match(
+    publishSteps[0],
+    /^if: steps\.exists\.outputs\.found == 'false'\n        run: cargo publish --locked\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n$/,
+  );
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   const uses = workflow.split("\n").filter((line) => line.includes("uses:"));
-  assert.ok(uses.length >= 5);
+  assert.ok(uses.length >= 4);
   for (const line of uses)
     assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # v\d/);
+}
+
+const releaseWorkflow = readFileSync(
+  new URL("./release.yml", import.meta.url),
+  "utf8",
+);
+
+test("release workflow: tag trigger, organization token, pinned actions", () => {
+  checkReleaseWorkflow(releaseWorkflow);
 });
+
+for (const placement of ["job", "second step"]) {
+  test(`release workflow: token at ${placement} level fails`, () => {
+    // Given a valid workflow, when its secret moves out of publish, then reject it.
+    checkReleaseWorkflow(releaseWorkflow);
+    const tokenEnv =
+      "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+    assert.ok(releaseWorkflow.includes(tokenEnv));
+    const withoutToken = releaseWorkflow.replace(tokenEnv, "");
+    const misplaced =
+      placement === "job"
+        ? withoutToken.replace(
+            "  publish-crate:\n",
+            "  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
+          )
+        : `${withoutToken}      - run: echo misplaced\n${tokenEnv}`;
+    assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
+  });
+}
 
 test("CI runs setup, prerequisite tests and gate on push and pull request", () => {
   const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
