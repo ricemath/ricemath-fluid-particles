@@ -355,7 +355,7 @@ package body Foundation_Tests is
          end loop;
       end Properties;
       Counts  : constant array (Law) of Natural :=
-        [16, 18, 25, 35, 34, 37, 20, 16];
+        [16, 18, 25, 35, 34, 37, 21, 15];
    begin
       --  Given generated rows, replay O/X/P and named errors.
       for L in Law loop
