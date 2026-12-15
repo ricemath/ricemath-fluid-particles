@@ -276,23 +276,22 @@ package body Foundation_Tests is
       procedure Properties;
       procedure Properties is
          type Samples is array (Positive range <>) of Real;
-         Small             : constant Samples :=
-           [F64 (1.0e-12), F64 (1.0e-9), F64 (1.0e-6)];
+         Small             : constant Samples := [1.0e-12, 1.0e-9, 1.0e-6];
          Order             : constant Samples :=
-           [F64 (1.0e-9), F64 (1.0e-4), F64 (0.01), F64 (0.3), One];
+           [1.0e-9, 1.0e-4, 0.01, 0.3, One];
          Grid              : constant Samples :=
-           [F64 (1.0e-6),
-            F64 (0.001),
-            F64 (0.01),
-            F64 (0.7),
-            F64 (0.9),
+           [1.0e-6,
+            0.001,
+            0.01,
+            0.7,
+            0.9,
             One,
-            F64 (3.0),
-            F64 (50.0),
-            F64 (77.0),
-            F64 (100.0),
-            F64 (999.0),
-            F64 (2.0e4)];
+            3.0,
+            50.0,
+            77.0,
+            100.0,
+            999.0,
+            2.0e4];
          Previous, Re, Now : Real;
       begin
          --  Given small Re, then each applicable fit tends to Stokes.
