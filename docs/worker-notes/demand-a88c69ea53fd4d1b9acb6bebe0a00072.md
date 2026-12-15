@@ -11,3 +11,5 @@ Gate progress: == WebAssembly: example of docs/wasm.md, output as in the documen
 Gate progress: == Python: pyo3 module tests (python/pyo3, pyrmathfluidparticles._native_pyo3) under pytest == Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay
 Gate progress: checks still running; waiting for the current build or test.
 Gate progress: == Go: build, vet, standard library only (go/)
+Gate progress: == Go: gofumpt -l and goimports -l print nothing == Go: staticcheck and golangci-lint
+The gate passed SIMD, Rust, C, WebAssembly, and Python, then staticcheck could not write its cache outside the checkout. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no repository code change is needed.
