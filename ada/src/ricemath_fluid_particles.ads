@@ -80,10 +80,17 @@ is
       function Log10 (X : Real) return Real is (Math.Log (X, 10.0));
       function Powf (X, Power : Real) return Real
       is (Math."**" (X, Power));
-      --  Sum the Taylor series near zero to avoid exp(x) - 1 cancellation.
-      function Exp_M1 (X : Real) return Real;
-      function Nan return Real;
-      function Infinity return Real;
+      --  Correct exp(x)-1 by x/log(exp(x)) near zero to avoid cancellation.
+      function Exp_M1 (X : Real) return Real
+      is (if X = 0.0 then X
+          elsif abs X <= 0.5 then
+            (if Math.Exp (X) = 1.0 then X
+             else (Math.Exp (X) - 1.0) * (X / Math.Log (Math.Exp (X))))
+          else Math.Exp (X) - 1.0);
+      --  A function call keeps IEEE division out of static expressions.
+      function Divide (X, Y : Real) return Real is (X / Y);
+      function Nan return Real is (Divide (0.0, 0.0));
+      function Infinity return Real is (Divide (1.0, 0.0));
       Stokes_Re_Max                          : constant Real := F64 (1.0);
       Oseen_Re_Max                           : constant Real := F64 (5.0);
       Schiller_Naumann_Re_Max                : constant Real := F64 (1000.0);
@@ -157,6 +164,8 @@ is
          end case;
       end record;
    end Numerics;
-   package Single is new Numerics (Float);
-   package Double is new Numerics (Long_Float);
+   --  The instances contain floating point arithmetic.
+   package Single is new Numerics (Float) with SPARK_Mode => Off;
+   package Double is new Numerics (Long_Float)
+     with SPARK_Mode => Off;
 end Ricemath_Fluid_Particles;
