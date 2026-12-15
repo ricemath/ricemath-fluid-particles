@@ -13,3 +13,4 @@ The Git shim truncated the archive. System Git produces a readable archive, so t
 Ada formatting, all seven AUnit tests and all 13 GNATprove checks passed in the gate; gnatcheck is unavailable and was skipped.
 Perl tests and MATLAB tests passed. I removed two redundant comments for budget space; Ada formatting still passes.
 System Node lacks TypeScript support. I will override only Git in PATH and keep the original Node; the shorter wall-ratio check passes all rebuilt Ada tests.
+The corrected environment passes the standalone Go check and Ada formatting/proof checks again; the full gate continues.
