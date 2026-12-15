@@ -15,3 +15,4 @@ Full gate reached Go lint, then staticcheck failed because its default cache is 
 Gate rerun continues with writable tool caches under target/; the Ada suite has passed all seven tests. Waiting for completion.
 Gate rerun continues with writable tool caches under target/; the Ada suite has passed all seven tests. Waiting for completion.
 Gate rerun continues with writable tool caches under target/; the Ada suite has passed all seven tests. Waiting for completion.
+Go lint and race tests passed. The standalone module step failed because the launcher Git shim emits an archive with a bad checksum; verified /usr/bin/git archive works. Rerun with system Git first on PATH and writable caches.
