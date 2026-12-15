@@ -15,10 +15,7 @@ pub(crate) fn active() -> bool {
     {
         option_env!("RICEMATH_FORCE_SCALAR").is_none()
     }
-    #[cfg(not(any(
-        all(feature = "std", target_arch = "x86_64"),
-        target_arch = "aarch64"
-    )))]
+    #[cfg(not(any(all(feature = "std", target_arch = "x86_64"), target_arch = "aarch64")))]
     {
         false
     }

@@ -10,7 +10,7 @@ use core::arch::aarch64::{
     vst1q_f32, vst1q_f64,
 };
 
-// NEON is always present on ARM64. Float is sealed to f32 and f64.
+// NEON is always present on ARM64, so no run-time check is needed. Float is sealed to f32 and f64.
 pub(super) fn unary<T: Float>(re: &[T], out: &mut [Result<T, Error>], law: Law) {
     let narrow = T::MANTISSA_DIGITS == f32::MANTISSA_DIGITS;
     let width = if narrow { 4 } else { 2 };
@@ -61,6 +61,7 @@ pub(super) fn unary<T: Float>(re: &[T], out: &mut [Result<T, Error>], law: Law) 
 
 macro_rules! lanes {
     ($name:ident, $ty:ty, $load:ident, $store:ident, $set:ident, $div:ident, $add:ident) => {
+        #[target_feature(enable = "neon")]
         unsafe fn $name(input: *const $ty, roots: *const $ty, output: *mut $ty, law: Law) {
             // SAFETY: the caller supplies a readable full vector.
             let re = unsafe { $load(input) };
@@ -82,5 +83,21 @@ macro_rules! lanes {
     };
 }
 
-lanes!(lanes_f32, f32, vld1q_f32, vst1q_f32, vdupq_n_f32, vdivq_f32, vaddq_f32);
-lanes!(lanes_f64, f64, vld1q_f64, vst1q_f64, vdupq_n_f64, vdivq_f64, vaddq_f64);
+lanes!(
+    lanes_f32,
+    f32,
+    vld1q_f32,
+    vst1q_f32,
+    vdupq_n_f32,
+    vdivq_f32,
+    vaddq_f32
+);
+lanes!(
+    lanes_f64,
+    f64,
+    vld1q_f64,
+    vst1q_f64,
+    vdupq_n_f64,
+    vdivq_f64,
+    vaddq_f64
+);
