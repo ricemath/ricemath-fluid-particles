@@ -1,2 +1,0 @@
-Plan: write docs/ada.md (generated from the Ada specs and docs/pages/functions.md), ada/alire.toml fields, ada/examples (doc_example and main), an AUnit docs test, a README line, and remove the Ada section in under-construction.md.
-Finding: the Ada port has fewer public functions than the Rust crate (no shape drag, Ergun, Hadamard, Stokes number). The page documents the Ada ones and names the rest on a "Not in this language" line.
