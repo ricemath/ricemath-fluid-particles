@@ -1,5 +1,4 @@
 package body Fluidization is
-   use N;
    use Ricemath_Fluid_Particles;
    package Wide_Math renames Ricemath_Fluid_Particles.Double.Math;
    Pass : constant Result := (True, 0, 0, Invalid_Input, 0.0);
@@ -16,6 +15,10 @@ package body Fluidization is
        elsif V < Zero
        then Failure (Invalid_Input, Name, "must be at least 0")
        else Pass);
+   function Check_Positive (Name : String; V : Real) return Result;
+   function Check_Open_Unit (Name : String; V : Real) return Result;
+   function Check_Sphericity (V : Real) return Result;
+   function Fit (Ar : Real; C1, C2 : Long_Float) return Result;
    function Check_Positive (Name : String; V : Real) return Result is
       Base : constant Result := Check_Non_Negative (Name, V);
    begin
