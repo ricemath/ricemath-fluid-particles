@@ -259,55 +259,20 @@ package body Foundation_Tests is
    procedure Check_Drag is
       use N;
       package Replay is new Replays (Real, N);
-      Data    : Table := Read ("tests/fixtures/values" & Suffix & ".tsv");
+      Main    : constant Table :=
+        Read ("tests/fixtures/values" & Suffix & ".tsv");
+      H       : constant Character := ASCII.HT;
+      More    : constant Table :=
+        Read
+          ("tests/data/drag_more_curve" & Suffix & ".tsv",
+           "function" & H & "a1" & H & "error" & H & "o" & H & "k" & H & "x");
+      Data    : Table;
       Current : Law := Stokes;
       function Evaluate (Item : Row) return Result
       is (D.Call (Current)
             (F64 (Number (Field (Data, Item, "a1"), Item.Line))));
       function V (L : Law; X : Real) return Real
       is (D.Call (L) (X).Value);
-      procedure Append_More;
-      procedure Append_More is
-         More  : Table :=
-           Read ("tests/data/drag_more_curve" & Suffix & ".tsv");
-         First : constant Row :=
-           (More.Columns, More.Rows.First_Element.Line - 1);
-      begin
-         --  The headerless table's first row is held in Columns by Read.
-         More.Rows.Prepend (First);
-         for Item of More.Rows loop
-            declare
-               F      : Strings.Vector renames Item.Fields;
-               H      : constant Character := ASCII.HT;
-               Unused : constant String := H & "-";
-            begin
-               Add_Line
-                 (Data,
-                  F.Element (1)
-                  & Unused
-                  & H
-                  & F.Element (2)
-                  & Unused
-                  & Unused
-                  & Unused
-                  & Unused
-                  & H
-                  & F.Element (3)
-                  & H
-                  & F.Element (4)
-                  & H
-                  & F.Element (4)
-                  & H
-                  & F.Element (4)
-                  & H
-                  & F.Element (5)
-                  & H
-                  & F.Element (6)
-                  & Unused,
-                  Item.Line);
-            end;
-         end loop;
-      end Append_More;
       procedure Properties;
       procedure Properties is
          type Samples is array (Positive range <>) of Real;
@@ -392,10 +357,10 @@ package body Foundation_Tests is
       Counts  : constant array (Law) of Natural :=
         [16, 18, 25, 35, 34, 37, 20, 16];
    begin
-      Append_More;
       --  Given generated rows, replay O/X/P and named errors.
       for L in Law loop
          Current := L;
+         Data := (if L in Almedeij | Ceylan then More else Main);
          declare
             R : constant Replay.Report :=
               Replay.Run (Data, Name (L), Evaluate'Access);

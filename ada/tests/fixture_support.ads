@@ -18,7 +18,7 @@ is
       Rows    : Row_Lists.Vector;
    end record;
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
-   function Read (Path : String) return Table;
+   function Read (Path : String; Header : String := "") return Table;
    function Field (Data : Table; Item : Row; Name : String) return String;
    function Number (Text : String; Line : Positive) return Long_Float;
    generic

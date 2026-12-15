@@ -36,11 +36,14 @@ package body Fixture_Support is
          Data.Rows.Append (Row'(Fields, Line));
       end if;
    end Add_Line;
-   function Read (Path : String) return Table is
+   function Read (Path : String; Header : String := "") return Table is
       File : Ada.Text_IO.File_Type;
       Data : Table;
       Line : Positive := 1;
    begin
+      if Header /= "" then
+         Add_Line (Data, Header, 1);
+      end if;
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          Add_Line (Data, Ada.Text_IO.Get_Line (File), Line);
@@ -59,7 +62,16 @@ package body Fixture_Support is
          raise;
    end Read;
    function Field (Data : Table; Item : Row; Name : String) return String
-   is (Item.Fields.Element (Positive (Data.Columns.Find_Index (Name))));
+   is (if not Data.Columns.Contains (Name)
+         and then Name in "variant" | "a2" | "a3" | "a4" | "a5" | "mono"
+       then "-"
+       else
+         Item.Fields.Element
+           (Positive
+              (Data.Columns.Find_Index
+                 (if Name = "scale" and then not Data.Columns.Contains (Name)
+                  then "o"
+                  else Name))));
    function Number (Text : String; Line : Positive) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
       package N renames Ricemath_Fluid_Particles.Double;
