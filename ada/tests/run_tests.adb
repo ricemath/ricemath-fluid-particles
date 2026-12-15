@@ -8,6 +8,8 @@ with Hindered_Tests;
 with Simple_Tests;
 with Numbers_Tests;
 with Terminal_Tests;
+with Law_Tests;
+with Transient_Tests;
 
 procedure Run_Tests is
    use AUnit.Test_Suites;
