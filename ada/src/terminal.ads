@@ -7,7 +7,8 @@ generic
    with package N is new Ricemath_Fluid_Particles.Numerics (Real);
 package Terminal with SPARK_Mode => Off is
    use N;
-   --  Cd(Re) Re**2 = 4 Ar/3. All quantities have no units.
+   --  Cd(Re) Re**2 = 4 Ar/3; Ar >= 0. All quantities have no units.
+   --  Requires Cd >= 24/Re and increasing Cd Re**2 up to Re_Max.
    --  Errors: Invalid_Input(ar, re_max), Out_Of_Range(ar), No_Value
    --  (target overflow or bracket failure); callback errors pass unchanged.
    function Terminal_Reynolds_Number
@@ -23,9 +24,8 @@ package Terminal with SPARK_Mode => Off is
       Drag                                             :
         not null access function (Re : Real) return Result) return Result;
    --  v = g d**2 |rho_particle-rho_fluid|/(18 mu), SI: m/s.
-   --  Inputs use the units above. Errors: Invalid_Input for nonpositive
-   --  physical inputs, Out_Of_Range(diameter) if Re > 1, No_Value
-   --  for overflow.
+   --  Errors: Invalid_Input for nonpositive inputs, No_Value for overflow;
+   --  Out_Of_Range(diameter) if Re > 1. Inputs use the units above.
    function Stokes_Terminal_Velocity
      (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
 end Terminal;

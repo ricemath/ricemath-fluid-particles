@@ -32,8 +32,9 @@ package body Terminal_Tests is
       type Reals is array (Positive range <>) of Real;
       function Evaluate (Item : Row) return Result;
       function Evaluate (Item : Row) return Result is
-         function A (I : Character) return Real
-         is (F64 (Number (Field (Data, Item, "a" & I), Item.Line)));
+         Keys    : constant String := "12345";
+         function A (I : Positive) return Real
+         is (F64 (Number (Field (Data, Item, "a" & Keys (I)), Item.Line)));
          Variant : constant String := Field (Data, Item, "variant");
          Top     : constant Real :=
            (if Variant = "stokes"
@@ -55,23 +56,17 @@ package body Terminal_Tests is
       begin
          case Active is
             when Terminal_Reynolds_Number =>
-               return Root (A ('1'), Top, Law'Access);
+               return Root (A (1), Top, Law'Access);
 
             when Terminal_Velocity        =>
                return
                  Term.Terminal_Velocity
-                   (A ('1'),
-                    A ('2'),
-                    A ('3'),
-                    A ('4'),
-                    A ('5'),
-                    Top,
-                    Law'Access);
+                   (A (1), A (2), A (3), A (4), A (5), Top, Law'Access);
 
             when Stokes_Terminal_Velocity =>
                return
                  Term.Stokes_Terminal_Velocity
-                   (A ('1'), A ('2'), A ('3'), A ('4'), A ('5'));
+                   (A (1), A (2), A (3), A (4), A (5));
          end case;
       end Evaluate;
       procedure Rows;
@@ -111,7 +106,6 @@ package body Terminal_Tests is
                <= F64 (64.0) * Epsilon * Ar / F64 (18.0),
                "Stokes root");
          end loop;
-         --  Given zero Ar, when solved, then the callback is not called.
          Assert
            (Root (Zero, One, Bad'Access).Value = Zero and then Calls = 0,
             "zero Ar");
