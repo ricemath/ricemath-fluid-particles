@@ -86,8 +86,11 @@ precision_tests!(f32_lanes_match_scalar_bits_and_errors, f32);
 
 #[test]
 fn given_scalar_implementation_when_queried_then_scalar_is_reported() {
-    let expected = if cfg!(all(feature = "simd", feature = "std", target_arch = "x86_64"))
-        && std::env::var_os("RICEMATH_FORCE_SCALAR").is_none()
+    let expected = if cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "x86_64"
+    )) && std::env::var_os("RICEMATH_FORCE_SCALAR").is_none()
         && avx2_available()
     {
         "avx2"
@@ -108,18 +111,28 @@ fn given_scalar_implementation_when_queried_then_scalar_is_reported() {
 
 fn avx2_available() -> bool {
     #[cfg(target_arch = "x86_64")]
-    { std::is_x86_feature_detected!("avx2") }
+    {
+        std::is_x86_feature_detected!("avx2")
+    }
     #[cfg(not(target_arch = "x86_64"))]
-    { false }
+    {
+        false
+    }
 }
 
 #[cfg(all(feature = "simd", feature = "std"))]
 #[test]
 fn given_forced_scalar_when_batch_tests_run_then_bits_and_errors_match() {
-    if std::env::var_os("RICEMATH_FORCE_SCALAR").is_some() { return; }
+    if std::env::var_os("RICEMATH_FORCE_SCALAR").is_some() {
+        return;
+    }
     let status = std::process::Command::new(std::env::current_exe().unwrap())
         .env("RICEMATH_FORCE_SCALAR", "1")
-        .args(["--skip", "given_forced_scalar_when_batch_tests_run_then_bits_and_errors_match"])
-        .status().unwrap();
+        .args([
+            "--skip",
+            "given_forced_scalar_when_batch_tests_run_then_bits_and_errors_match",
+        ])
+        .status()
+        .unwrap();
     assert!(status.success());
 }

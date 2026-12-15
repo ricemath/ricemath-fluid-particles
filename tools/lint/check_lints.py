@@ -4,7 +4,7 @@ The rules R1 to R6 of the ricemath lint standard v1 (plan file 29, section 1.9):
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every workspace
    Cargo.toml has `[lints]` with `workspace = true` and no `[lints.*]` table; src/lib.rs has
-   `#![forbid(unsafe_code)]`.
+   feature-gated unsafe policy and the sole SIMD module exception.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    below (blank and `#` lines are not compared); the compilerOptions of
    tools/lint/tsconfig.lint.json are equal (as JSON).
@@ -122,6 +122,35 @@ ALLOW_ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?\b)?allow\s*\(")
 EXPECT_ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?\b)?expect\s*\(")
 
 
+UNSAFE_POLICY = ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+                 '#![cfg_attr(feature = "simd", deny(unsafe_code))]')
+SIMD_MODULE = ('#[cfg(feature = "simd")]\n'
+               '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+               'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+               'scalar kernels are the reference"))]\nmod simd;')
+
+
+def unsafe_policy(root: pathlib.Path) -> list[str]:
+    """Require the exact feature policy and a single exception on the SIMD module."""
+    lib = root / "src" / "lib.rs"
+    text = lib.read_text(encoding="utf-8") if lib.is_file() else ""
+    faults = []
+    if UNSAFE_POLICY not in text or text.count("unsafe_code") != 3:
+        faults.append("src/lib.rs: needs the exact feature-gated unsafe policy")
+    if "".join(SIMD_MODULE.split()) not in "".join(text.split()):
+        faults.append("src/lib.rs: needs the feature-gated SIMD module exception")
+    exceptions = []
+    for path in files(root / "src", ".rs"):
+        source = path.read_text(encoding="utf-8")
+        for match in EXPECT_ATTR.finditer(source):
+            head = attribute_body(source, match.end() - 1).partition("reason")[0]
+            if "unsafe_code" in head:
+                exceptions.append(path)
+    if exceptions != [lib]:
+        faults.append("src/: unsafe_code exception is permitted only on mod simd in src/lib.rs")
+    return faults
+
+
 def meaningful(text: str) -> list[str]:
     """Return the lines of a text without blank and `#` lines, stripped."""
     return [s.strip() for s in text.splitlines() if s.strip() and not s.strip().startswith("#")]
@@ -147,7 +176,7 @@ def table(text: str, name: str) -> list[str]:
 
 
 def rule1(root: pathlib.Path) -> list[str]:
-    """R1: the workspace lint tables, the member [lints] tables, forbid(unsafe_code)."""
+    """R1: the workspace lint tables, the member [lints] tables, feature-gated unsafe policy."""
     cargo = root / "Cargo.toml"
     text = cargo.read_text(encoding="utf-8") if cargo.is_file() else ""
     faults = [f"Cargo.toml: [{name}] differs from lint standard v1"
@@ -162,10 +191,7 @@ def rule1(root: pathlib.Path) -> list[str]:
             faults.append(f"{rel}: needs [lints] with workspace = true only")
         if any(s.startswith("[lints.") for s in lines):
             faults.append(f"{rel}: has its own [lints.*] table")
-    lib = root / "src" / "lib.rs"
-    if not lib.is_file() or "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs #![forbid(unsafe_code)]")
-    return faults
+    return faults + unsafe_policy(root)
 
 
 def rule2(root: pathlib.Path) -> list[str]:
@@ -321,14 +347,19 @@ def check(root: pathlib.Path, *, run_ruff: bool = True) -> tuple[list[str], int]
 
 
 def self_test(root: pathlib.Path) -> list[str]:
-    """R6: a copy passes, and each of three mutations of the copy fails."""
+    """R6: a copy passes, and each policy mutation of the copy fails."""
     faults = []
     mutations = [
-        ("src/lib.rs", "#![forbid(unsafe_code)]", "#![forbid(unsafe_code)]\n#[allow(dead_code)]"),
+        ("src/lib.rs", UNSAFE_POLICY, UNSAFE_POLICY + "\n#[allow(dead_code)]"),
         ("Cargo.toml", 'pedantic = { level = "deny", priority = -1 }',
          'pedantic = { level = "warn", priority = -1 }'),
-        ("src/lib.rs", "#![forbid(unsafe_code)]",
-         '#![forbid(unsafe_code)]\n#[expect(clippy::unwrap_used, reason = "x")]'),
+        ("src/lib.rs", UNSAFE_POLICY,
+         UNSAFE_POLICY + '\n#[expect(clippy::unwrap_used, reason = "x")]'),
+        ("src/batch.rs", "mod kernel;",
+         'mod kernel;\n#[expect(unsafe_code, reason = "x")]'),
+        ("src/lib.rs", UNSAFE_POLICY, "#![deny(unsafe_code)]"),
+        ("src/lib.rs", '#[cfg(feature = "simd")]\n', ""),
+        ("src/lib.rs", '#![cfg_attr(feature = "simd", deny(unsafe_code))]', ""),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "copy"
@@ -339,7 +370,10 @@ def self_test(root: pathlib.Path) -> list[str]:
             path = copy / rel
             text = path.read_text(encoding="utf-8")
             path.write_text(text.replace(old, new, 1), encoding="utf-8")
-            if not check(copy, run_ruff=False)[0]:
+            rejected = check(copy, run_ruff=False)[0]
+            if new == "" or rel == "src/batch.rs" or new == "#![deny(unsafe_code)]":
+                rejected = unsafe_policy(copy)
+            if not rejected:
                 faults.append(f"self-test: the mutation {new.splitlines()[-1]!r} passes")
             path.write_text(text, encoding="utf-8")
     return faults
@@ -354,7 +388,7 @@ def main() -> None:
             print(f"check_lints: {f}")
         if faults:
             sys.exit(1)
-        print("lint standard v1: self-test ok, 3 mutations rejected")
+        print("lint standard v1: self-test ok, 7 mutations rejected")
         return
     faults, n = check(root)
     for f in faults:
