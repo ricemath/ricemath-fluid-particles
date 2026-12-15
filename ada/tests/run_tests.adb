@@ -37,8 +37,9 @@ procedure Run_Tests is
         (Hindered_Caller.Create
            ("Hindered settling and wall factors",
             Hindered_Tests.Replay_And_Properties'Access));
-      S.Add_Test (Numbers_Caller.Create ("Numbers",
-        Numbers_Tests.Replay_And_Properties'Access));
+      S.Add_Test
+        (Numbers_Caller.Create
+           ("Numbers", Numbers_Tests.Replay_And_Properties'Access));
       return S;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
