@@ -99,7 +99,6 @@ package body Terminal_Tests is
             return Failure (No_Convergence, "", Real'Image (Re));
          end Bad;
       begin
-         --  Given Stokes drag, when solved, then Re = Ar/18.
          for Ar of Reals'([F64 (1.0e-6), F64 (0.001), One, F64 (17.0)]) loop
             Assert
               (abs (Root (Ar, One, Stokes'Access).Value - Ar / F64 (18.0))
