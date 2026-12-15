@@ -56,7 +56,6 @@ type Batch<T> = fn(
 ) -> Result<(), ricemath_fluid_particles::BatchError>;
 
 fn elapsed_per_element(mut run: impl FnMut(), count: u32) -> f64 {
-    use core::hint::black_box;
     use std::time::Instant;
     let repeats = 2_000_000 / count;
     let mut samples = [0.0_f64; 7];
@@ -64,7 +63,7 @@ fn elapsed_per_element(mut run: impl FnMut(), count: u32) -> f64 {
     for sample in &mut samples {
         let start = Instant::now();
         for _ in 0..repeats {
-            black_box(run());
+            run();
         }
         *sample = start.elapsed().as_secs_f64() * 1e9 / f64::from(count * repeats);
     }
@@ -121,51 +120,42 @@ fn measure<T: ricemath_fluid_particles::Float>(
     Ok(())
 }
 
-#[test]
-#[ignore = "timing program: run explicitly in release mode with --ignored --nocapture"]
-fn measurements() -> Result<(), Box<dyn core::error::Error>> {
+fn measure_type<T: ricemath_fluid_particles::Float>(
+    writer: &mut impl std::io::Write,
+    kind: &str,
+) -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_fluid_particles::{
         oseen_drag_coefficient, oseen_drag_coefficient_batch, rouse_drag_coefficient,
         rouse_drag_coefficient_batch, stokes_drag_coefficient, stokes_drag_coefficient_batch,
     };
+    let laws: [(&str, Scalar<T>, Batch<T>); 3] = [
+        (
+            "stokes",
+            stokes_drag_coefficient,
+            stokes_drag_coefficient_batch,
+        ),
+        (
+            "oseen",
+            oseen_drag_coefficient,
+            oseen_drag_coefficient_batch,
+        ),
+        (
+            "rouse",
+            rouse_drag_coefficient,
+            rouse_drag_coefficient_batch,
+        ),
+    ];
+    for (name, scalar, batch) in laws {
+        measure(writer, name, kind, scalar, batch)?;
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "timing program: run explicitly in release mode with --ignored --nocapture"]
+fn measurements() -> Result<(), Box<dyn core::error::Error>> {
     let mut writer = std::io::stdout().lock();
-    for (name, scalar, batch) in [
-        (
-            "stokes",
-            stokes_drag_coefficient::<f32> as Scalar<f32>,
-            stokes_drag_coefficient_batch::<f32> as Batch<f32>,
-        ),
-        (
-            "oseen",
-            oseen_drag_coefficient::<f32> as Scalar<f32>,
-            oseen_drag_coefficient_batch::<f32> as Batch<f32>,
-        ),
-        (
-            "rouse",
-            rouse_drag_coefficient::<f32> as Scalar<f32>,
-            rouse_drag_coefficient_batch::<f32> as Batch<f32>,
-        ),
-    ] {
-        measure(&mut writer, name, "f32", scalar, batch)?;
-    }
-    for (name, scalar, batch) in [
-        (
-            "stokes",
-            stokes_drag_coefficient::<f64> as Scalar<f64>,
-            stokes_drag_coefficient_batch::<f64> as Batch<f64>,
-        ),
-        (
-            "oseen",
-            oseen_drag_coefficient::<f64> as Scalar<f64>,
-            oseen_drag_coefficient_batch::<f64> as Batch<f64>,
-        ),
-        (
-            "rouse",
-            rouse_drag_coefficient::<f64> as Scalar<f64>,
-            rouse_drag_coefficient_batch::<f64> as Batch<f64>,
-        ),
-    ] {
-        measure(&mut writer, name, "f64", scalar, batch)?;
-    }
+    measure_type::<f32>(&mut writer, "f32")?;
+    measure_type::<f64>(&mut writer, "f64")?;
     Ok(())
 }

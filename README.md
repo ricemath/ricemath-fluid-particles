@@ -6,7 +6,7 @@ This library calculates how small particles move through a fluid. A fluid is a g
 
 - `no_std` when you disable the default feature `std`. (`no_std` means that the crate does not need the Rust standard library.)
 - No allocation: the functions do not ask for heap memory.
-- No `unsafe` code.
+- No `unsafe` code with the default features.
 - Generic over `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`. (A transcendental function is, for example, `exp` or `ln`.)
 - No extrapolation: a correlation outside its stated range returns an error. (A correlation is a formula that was fitted to measured data.)
@@ -31,6 +31,18 @@ ricemath-fluid-particles = "0.1"
 - Rust: version 1.85 or newer, edition 2024.
 - Platforms: all platforms that Rust supports, also targets without an operating system. The results have the same bits on every platform.
 - For `no_std`, set `default-features = false` on the dependency.
+
+The `simd` feature is off by default. To turn it on, use:
+
+```toml
+ricemath-fluid-particles = { version = "0.1", features = ["simd"] }
+```
+
+The Stokes, Oseen and Rouse batch functions can use AVX2 on x86-64 with `std`,
+or NEON on ARM64. Other targets use the scalar kernel. Each batch result has the
+same bits as the scalar function. Errors also stay the same. The optional kernels
+use checked, documented `unsafe` intrinsics. Speed depends on the function and
+batch size. Read the [measurements and repeat commands](docs/benchmarks.md).
 
 Import the functions that you need from the crate root:
 
