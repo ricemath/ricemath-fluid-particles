@@ -29,3 +29,4 @@ Gate with system Git and writable caches: == cargo test == SIMD: clippy and batc
 Gate with system Git and writable caches: == Python: package tests under pytest (ctypes over the C library) == Python: pyo3 module tests (python/pyo3, pyrmathfluidparticles._native_pyo3) under pytest == Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay
 Gate with system Git and writable caches: == Go: tests with the race detector, benchmarks once == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x == Go: the module alone (a copy of go/ outside the repository)
 Gate with system Git and writable caches: == Ada: AUnit == Perl: perl -c and podchecker (perl/) == Perl: perlcritic severity 3 with perl/.perlcriticrc
+Gate with system Git and writable caches: == Perl: perltidy -st shows no change == Perl: tests under prove == Perl: standalone CPAN tarball test outside the repository
