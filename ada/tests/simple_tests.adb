@@ -103,7 +103,7 @@ package body Simple_Tests is
          R : Replay.Report;
       begin
          --  Given generated rows, when replayed, then values and errors match.
-         for F in Drag_Fit loop
+         for F in Drag_Fit'Range loop
             Rows
               (Lower (F'Image) & "_drag_coefficient",
                (if F in Cheng .. Rouse then Main else More_Drag),
@@ -124,8 +124,8 @@ package body Simple_Tests is
          Assert
            (R.Rows = Ergun_Rows and then R.Failures = 0,
             "ergun replay" & R.Rows'Image & R.Failures'Image);
-         --  Given Re not positive, above range or NaN, then the error is named.
-         for F in Drag_Fit loop
+         --  Given Re not positive, above range or NaN, the error is named.
+         for F in Drag_Fit'Range loop
             Expect (Drag_Call (F) (Zero), Invalid_Input, "re", F'Image);
             Expect (Drag_Call (F) (-One), Invalid_Input, "re", F'Image);
             Expect
@@ -139,7 +139,7 @@ package body Simple_Tests is
          Replays_And_Errors;
          --  Given small Re, then each Cheng to Rouse fit tends to 24/Re.
          P := F64 (1.0e-6);
-         for F in Cheng .. Rouse loop
+         for F in Drag_Fit range Cheng .. Rouse loop
             Assert
               (abs (Drag_Call (F) (P).Value / (F64 (24.0) / P) - One)
                <= F64 (0.05),
