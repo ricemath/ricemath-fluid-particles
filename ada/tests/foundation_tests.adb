@@ -248,7 +248,7 @@ package body Foundation_Tests is
          Curve.Almedeij_Drag_Coefficient'Access,
          Curve.Ceylan_Drag_Coefficient'Access];
    end Fits;
-   package Wide is new Fits (Long_Float, Double);
+   package W is new Fits (Long_Float, Double);
    package Narrow is new Fits (Float, Single);
    generic
       type Real is digits <>;
@@ -265,7 +265,7 @@ package body Foundation_Tests is
       is (D.Call (Current)
             (F64 (Number (Field (Data, Item, "a1"), Item.Line))));
       function V (L : Law; X : Real) return Real
-      is (V (L, X));
+      is (D.Call (L) (X).Value);
       procedure Append_More;
       procedure Append_More is
          More  : Table :=
@@ -279,29 +279,28 @@ package body Foundation_Tests is
             declare
                F         : Strings.Vector renames Item.Fields;
                Converted : Row := Item;
-               procedure Set (Column : String; Value : String);
-               procedure Set (Column : String; Value : String) is
-               begin
-                  Converted.Fields.Replace_Element
-                    (Positive (Data.Columns.Find_Index (Column)), Value);
-               end Set;
+               Error     : constant String :=
+                 F.Element (3)
+                 & (if F.Element (3) in "InvalidInput" | "OutOfRange"
+                    then ":re"
+                    else "");
             begin
-               Converted.Fields := Data.Columns;
-               for Column of Data.Columns loop
-                  Set (Column, "-");
-               end loop;
-               Set ("function", F.Element (1));
-               Set ("a1", F.Element (2));
-               Set
-                 ("error",
-                  F.Element (3)
-                  & (if F.Element (3) in "InvalidInput" | "OutOfRange"
-                     then ":re"
-                     else ""));
-               Set ("o", F.Element (4));
-               Set ("scale", F.Element (4));
-               Set ("k", F.Element (5));
-               Set ("x", F.Element (6));
+               --  Match the shared table's columns without changing its rows.
+               Converted.Fields :=
+                 [F.Element (1),
+                  "-",
+                  F.Element (2),
+                  "-",
+                  "-",
+                  "-",
+                  "-",
+                  Error,
+                  F.Element (4),
+                  F.Element (4),
+                  F.Element (4),
+                  F.Element (5),
+                  F.Element (6),
+                  "-"];
                Data.Rows.Append (Converted);
             end;
          end loop;
@@ -370,18 +369,19 @@ package body Foundation_Tests is
                end if;
             end loop;
             for X of Grid loop
-               declare
-                  Got : constant Result := D.Call (L) (X);
-                  Ref : constant Double.Result := Wide.Call (L) (To_F64 (X));
-               begin
-                  if Got.Success then
+               if (L /= Ceylan or else X >= Ceylan_Re_Min)
+                 and then (L /= Schiller_Naumann
+                           or else X <= Schiller_Naumann_Re_Max)
+               then
+                  declare
+                     Ref : constant Real :=
+                       F64 (W.Call (L) (To_F64 (X)).Value);
+                  begin
                      Assert
-                       (Ref.Success
-                        and then abs (To_F64 (Got.Value) - Ref.Value)
-                                 <= 16.0 * To_F64 (Epsilon) * Ref.Value,
+                       (abs (V (L, X) - Ref) <= 16.0 * Epsilon * Ref,
                         Name (L) & " precision agreement");
-                  end if;
-               end;
+                  end;
+               end if;
             end loop;
          end loop;
       end Properties;
@@ -406,7 +406,7 @@ package body Foundation_Tests is
    procedure Drag (T : in out Test) is
       pragma Unreferenced (T);
       procedure Check_Single is new Check_Drag (Float, Single, Narrow, "_f32");
-      procedure Check_Double is new Check_Drag (Long_Float, Double, Wide, "");
+      procedure Check_Double is new Check_Drag (Long_Float, Double, W, "");
    begin
       Check_Single;
       Check_Double;
