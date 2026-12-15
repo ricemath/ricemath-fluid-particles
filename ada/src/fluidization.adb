@@ -116,9 +116,7 @@ package body Fluidization is
          return
            Failure (Invalid_Input, "rho_particle", "must exceed rho_fluid");
       end if;
-      return
-        Value
-          (Height * (One - Voidage) * (Rho_Particle - Rho_Fluid) * G);
+      return Value (Height * (One - Voidage) * (Rho_Particle - Rho_Fluid) * G);
    end Fluidized_Bed_Pressure_Drop;
    function Bed_Height_At_Voidage
      (Height0, Voidage0, Voidage : Real) return Result
@@ -151,7 +149,8 @@ package body Fluidization is
       declare
          M : constant Real := One - Voidage;
          B : constant Real :=
-           F64 (150.0) * M
+           F64 (150.0)
+           * M
            / (Sphericity * Sphericity * Voidage * Voidage * Voidage);
          Q : constant Real :=
            (F64 (7.0) * Sphericity / (F64 (150.0) * M)) * (Ar / B);
@@ -177,20 +176,17 @@ package body Fluidization is
    end Fit;
    function Wen_Yu_Minimum_Fluidization_Reynolds (Ar : Real) return Result
    is (Fit (Ar, 33.7, 0.0408));
-   function Chitester_Minimum_Fluidization_Reynolds
-     (Ar : Real) return Result
+   function Chitester_Minimum_Fluidization_Reynolds (Ar : Real) return Result
    is (Fit (Ar, 28.7, 0.0494));
    function Grace_Minimum_Fluidization_Reynolds (Ar : Real) return Result
    is (Fit (Ar, 27.2, 0.0408));
-   function Richardson_Minimum_Fluidization_Reynolds
-     (Ar : Real) return Result
+   function Richardson_Minimum_Fluidization_Reynolds (Ar : Real) return Result
    is (Fit (Ar, 25.7, 0.0365));
    function Saxena_Vogel_Minimum_Fluidization_Reynolds
      (Ar : Real) return Result
    is (Fit (Ar, 25.28, 0.0571));
    function Babu_Minimum_Fluidization_Reynolds (Ar : Real) return Result
    is (Fit (Ar, 25.25, 0.0651));
-   function Thonglimp_Minimum_Fluidization_Reynolds
-     (Ar : Real) return Result
+   function Thonglimp_Minimum_Fluidization_Reynolds (Ar : Real) return Result
    is (Fit (Ar, 31.6, 0.0425));
 end Fluidization;

@@ -30,14 +30,11 @@ package Fluidization with SPARK_Mode => Off is
    --  Re = c2 Ar / (sqrt (c1**2 + c2 Ar) + c1). No units, Ar >= 0.
    --  Errors: Invalid_Input(ar), No_Value. The next seven use this fit.
    function Wen_Yu_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
-   function Chitester_Minimum_Fluidization_Reynolds
-     (Ar : Real) return Result;
+   function Chitester_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
    function Grace_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
-   function Richardson_Minimum_Fluidization_Reynolds
-     (Ar : Real) return Result;
+   function Richardson_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
    function Saxena_Vogel_Minimum_Fluidization_Reynolds
      (Ar : Real) return Result;
    function Babu_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
-   function Thonglimp_Minimum_Fluidization_Reynolds
-     (Ar : Real) return Result;
+   function Thonglimp_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
 end Fluidization;

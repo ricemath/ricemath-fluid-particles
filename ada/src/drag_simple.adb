@@ -11,7 +11,8 @@ package body Drag_Simple is
       begin
          return
            Value
-             (Stokes * Powf (One + F64 (0.27) * Re, F64 (0.43))
+             (Stokes
+              * Powf (One + F64 (0.27) * Re, F64 (0.43))
               - F64 (0.47) * Exp_M1 (-Y));
       end;
    end Cheng_Drag_Coefficient;
@@ -24,7 +25,8 @@ package body Drag_Simple is
       return
         Value
           (Powf
-             (F64 (2.49) * Powf (Re, F64 (-0.328))
+             (F64 (2.49)
+              * Powf (Re, F64 (-0.328))
               + F64 (0.34) * Powf (Re, F64 (0.067)),
               F64 (3.18)));
    end Khan_Richardson_Drag_Coefficient;
@@ -42,7 +44,8 @@ package body Drag_Simple is
          B : constant Real :=
            Powf (Powf (F64 (40000.0) / Re, F64 (2.0)) + One, F64 (-0.25));
          Q : constant Real :=
-           B * Powf (Re / F64 (24.0), F64 (4.0))
+           B
+           * Powf (Re / F64 (24.0), F64 (4.0))
            / (F64 (16.0) * Powf (One + R, F64 (2.5)));
       begin
          return

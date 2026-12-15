@@ -15,13 +15,7 @@ package body Simple_Tests is
       Graf,
       Mikhailov_Freire);
    type Bed_Fit is
-     (Wen_Yu,
-      Chitester,
-      Grace,
-      Richardson,
-      Saxena_Vogel,
-      Babu,
-      Thonglimp);
+     (Wen_Yu, Chitester, Grace, Richardson, Saxena_Vogel, Babu, Thonglimp);
    Drag_Rows  : constant array (Drag_Fit) of Natural :=
      [33, 31, 32, 33, 20, 20, 20];
    Bed_Rows   : constant array (Bed_Fit) of Natural :=
@@ -128,8 +122,7 @@ package body Simple_Tests is
          for F in Drag_Fit'Range loop
             Expect (Drag_Call (F) (Zero), Invalid_Input, "re", F'Image);
             Expect (Drag_Call (F) (-One), Invalid_Input, "re", F'Image);
-            Expect
-              (Drag_Call (F) (F64 (1.0e7)), Out_Of_Range, "re", F'Image);
+            Expect (Drag_Call (F) (F64 (1.0e7)), Out_Of_Range, "re", F'Image);
             Expect (Drag_Call (F) (Nan), Invalid_Input, "re", F'Image);
          end loop;
       end Replays_And_Errors;
@@ -148,43 +141,60 @@ package body Simple_Tests is
          --  Given invalid Ar or shape, then validation precedes arithmetic.
          Expect
            (Bed.Wen_Yu_Minimum_Fluidization_Reynolds (-One),
-            Invalid_Input, "ar", "wen yu");
+            Invalid_Input,
+            "ar",
+            "wen yu");
          Expect
            (Bed.Ergun_Minimum_Fluidization_Reynolds
               (One, F64 (0.45), F64 (1.5)),
-            Invalid_Input, "sphericity", "ergun sphericity");
+            Invalid_Input,
+            "sphericity",
+            "ergun sphericity");
          Expect
-           (Bed.Ergun_Minimum_Fluidization_Reynolds
-              (Zero, Zero, F64 (1.5)),
-            Invalid_Input, "voidage", "ergun order");
+           (Bed.Ergun_Minimum_Fluidization_Reynolds (Zero, Zero, F64 (1.5)),
+            Invalid_Input,
+            "voidage",
+            "ergun order");
          Expect
-           (Bed.Ergun_Minimum_Fluidization_Reynolds
-              (-One, Nan, F64 (1.5)),
-            Invalid_Input, "ar", "ergun ar first");
+           (Bed.Ergun_Minimum_Fluidization_Reynolds (-One, Nan, F64 (1.5)),
+            Invalid_Input,
+            "ar",
+            "ergun ar first");
          Assert
            (Bed.Wen_Yu_Minimum_Fluidization_Reynolds (Zero).Value = Zero,
             "zero Ar");
          Expect
            (Bed.Wen_Yu_Voidage_Inertial (F64 (0.05)),
-            Out_Of_Range, "sphericity", "inertial range");
+            Out_Of_Range,
+            "sphericity",
+            "inertial range");
          Expect
            (Bed.Wen_Yu_Voidage_Viscous (F64 (1.5)),
-            Invalid_Input, "sphericity", "viscous");
+            Invalid_Input,
+            "sphericity",
+            "viscous");
          Expect
            (Bed.Fluidized_Bed_Pressure_Drop
               (One, F64 (0.5), F64 (1000.0), F64 (1000.0), F64 (9.8)),
-            Invalid_Input, "rho_particle", "density order");
+            Invalid_Input,
+            "rho_particle",
+            "density order");
          Expect
            (Bed.Bed_Height_At_Voidage (One, F64 (0.4), One),
-            Invalid_Input, "voidage", "bed height");
+            Invalid_Input,
+            "voidage",
+            "bed height");
          Assert
            (abs (Bed.Bed_Height_At_Voidage (One, F64 (0.4), F64 (0.6)).Value
-                 - F64 (1.5)) <= F64 (8.0) * Epsilon,
+                 - F64 (1.5))
+            <= F64 (8.0) * Epsilon,
             "bed height value");
          Assert
            (abs (Bed.Fluidized_Bed_Pressure_Drop
                    (Two, F64 (0.5), F64 (2000.0), F64 (1000.0), F64 (10.0))
-                   .Value - F64 (10000.0)) <= F64 (1.0e-3),
+                   .Value
+                 - F64 (10000.0))
+            <= F64 (1.0e-3),
             "pressure drop value");
          P := Bed.Wen_Yu_Voidage_Inertial (F64 (0.9)).Value;
          Assert (P > Zero and then P < One, "inertial voidage");
