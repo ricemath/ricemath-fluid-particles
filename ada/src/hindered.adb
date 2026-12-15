@@ -7,17 +7,10 @@ package body Hindered is
    is (if Is_Finite (V)
        then (True, 0, 0, Invalid_Input, Zero)
        else Failure (Invalid_Input, Name, "must be finite"));
-   function Check_Non_Negative (Name : String; V : Real) return Result;
-   function Check_Non_Negative (Name : String; V : Real) return Result is
-      Done : constant Result := Check_Finite (Name, V);
-   begin
-      if not Done.Success then
-         return Done;
-      elsif V >= Zero then
-         return Done;
-      end if;
-      return Failure (Invalid_Input, Name, "must be at least 0");
-   end Check_Non_Negative;
+   function Check_Non_Negative (Name : String; V : Real) return Result
+   is (if Is_Finite (V) and then V < Zero
+       then Failure (Invalid_Input, Name, "must be at least 0")
+       else Check_Finite (Name, V));
    function Check_Positive (Name : String; V : Real) return Result
    is (if V = Zero
        then Failure (Invalid_Input, Name, "must be greater than 0")
