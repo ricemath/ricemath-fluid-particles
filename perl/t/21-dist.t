@@ -14,6 +14,8 @@ use Config;
 use Archive::Tar ();
 use Test2::V0;
 
+plan( skip_all => 'repository checkout required' ) if !-e "$FindBin::Bin/../../.git";
+
 my $make = $Config{make} || 'make';
 my @path = File::Spec->path;
 plan skip_all => 'make is not installed'
@@ -57,7 +59,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
         );
     }
 }
-my @archives = glob 'Math-RiceMath-FluidParticles-*.tar.gz';
+my @archives = glob 'Math-RiceMath-FluidParticles-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'make dist creates one tarball' );
 if (@archives) {
     my $archive = Archive::Tar->new( $archives[0], 1 );

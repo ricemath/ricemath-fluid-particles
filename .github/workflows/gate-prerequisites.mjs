@@ -267,7 +267,7 @@ test("crates.io package: a failing cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test("release workflow: tag trigger, trusted publishing, pinned actions, no secrets", () => {
+test("release workflow: tag trigger, organization token in the publish job only, pinned actions", () => {
   const workflow = readFileSync(
     new URL("./release.yml", import.meta.url),
     "utf8",
@@ -276,24 +276,24 @@ test("release workflow: tag trigger, trusted publishing, pinned actions, no secr
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\n\n/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|branches:/);
   assert.match(workflow, /^permissions:\n  contents: read\n/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
   const publish = workflow.slice(workflow.indexOf("\n  publish-crate:"));
   const check = workflow.slice(
     workflow.indexOf("\n  check:"),
     workflow.indexOf("\n  publish-crate:"),
   );
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
-  assert.match(publish, /id-token: write/);
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   const uses = workflow.split("\n").filter((line) => line.includes("uses:"));
-  assert.ok(uses.length >= 5);
+  assert.ok(uses.length >= 4);
   for (const line of uses)
     assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # v\d/);
 });
@@ -460,4 +460,75 @@ test("gate fails when a workflow names a retired macOS runner", () => {
     spawnSync("bash", ["-c", script, "x", join(dir, "wf")], { encoding: "utf8" });
   assert.notEqual(run(bad).status, 0);
   assert.equal(run(good).status, 0);
+});
+
+const setup = readFileSync(
+  new URL("./gate-setup.sh", import.meta.url),
+  "utf8",
+);
+const setupLines = setup
+  .split("\n")
+  .filter((line) => !line.trimStart().startsWith("#"));
+// Programs that the runner image ubuntu-24.04 or the workflow steps already give.
+const imageTools = new Set([
+  "c++",
+  "cargo",
+  "cc",
+  "g++",
+  "gcc",
+  "go",
+  "node",
+  "perl",
+  "prove",
+  "python3",
+  "rustup",
+]);
+
+// The name in the setup, when it differs from the name of the program.
+const provider = {
+  mh_lint: "miss_hit",
+  mh_metric: "miss_hit",
+  mh_style: "miss_hit",
+  mkoctfile: "octave-dev",
+  perlcritic: "libperl-critic-perl",
+  tsc: "typescript",
+  "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+};
+
+for (const tool of [...tools, "maturin"].filter((n) => !imageTools.has(n))) {
+  test(`setup installs ${tool}`, () => {
+    const name = provider[tool] ?? tool;
+    assert.ok(
+      setupLines.some((line) => line.includes(name)),
+      `gate-setup.sh does not install the tool ${tool}`,
+    );
+  });
+}
+
+test("setup pins the version of maturin, used by tools/python_wheel.sh", () => {
+  const wheel = readFileSync(
+    new URL("../../tools/python_wheel.sh", import.meta.url),
+    "utf8",
+  );
+  assert.ok(wheel.includes("maturin build"));
+  assert.match(setup, /maturin==\d+\.\d+\.\d+/);
+});
+
+test("setup fetches every Cargo.lock of the repository", () => {
+  const listed = spawnSync(
+    "git",
+    ["ls-files", "--", "Cargo.lock", "*/Cargo.lock"],
+    { cwd: new URL("../../", import.meta.url), encoding: "utf8" },
+  );
+  assert.equal(listed.status, 0, listed.stderr);
+  const locks = listed.stdout.split("\n").filter(Boolean);
+  assert.ok(locks.includes("python/pyo3/Cargo.lock"), "lock list incomplete");
+  for (const lock of locks) {
+    const manifest = lock.replace(/Cargo\.lock$/, "Cargo.toml");
+    const want =
+      manifest === "Cargo.toml"
+        ? "nice -n 10 cargo fetch --locked"
+        : `nice -n 10 cargo fetch --locked --manifest-path ${manifest}`;
+    assert.ok(setupLines.includes(want), `gate-setup.sh does not fetch ${lock}`);
+  }
 });

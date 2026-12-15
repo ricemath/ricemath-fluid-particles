@@ -4,8 +4,9 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathfluidparticles"
-version = "0.1.1"
-description = "Calculate particle drag, settling velocity, packed-bed pressure drop and minimum fluidization."
+version = "0.1.2"
+description = "Calculate how particles settle in a fluid and how a fluid flows through a bed of particles."
+keywords = ["particle", "drag", "settling velocity", "terminal velocity", "fluidization", "packed bed", "pressure drop", "Reynolds number", "fluid mechanics", "engineering"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -14,12 +15,19 @@ dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
@@ -27,7 +35,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/ricemath/ricemath-fluid-particles"
 Documentation = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python.md"
-Repository = "https://github.com/ricemath/ricemath-fluid-particles-rust"
+Repository = "https://github.com/ricemath/ricemath-fluid-particles"
 Issues = "https://github.com/ricemath/ricemath-fluid-particles/issues"
 Install = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/python-wheels.md"

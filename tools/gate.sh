@@ -18,6 +18,88 @@ fail() {
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+
+ada_checks() {
+  local tool available ready=0 before after
+  if command -v gprbuild >/dev/null 2>&1; then ready=1; fi
+  before=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
+  export ADA_BUILD_ROOT="$PWD/target/ada"
+  mkdir -p "$ADA_BUILD_ROOT"
+  cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
+with "aunit";
+with "$PWD/ada/ricemath_fluid_particles.gpr";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests");
+   for Object_Dir use "$ADA_BUILD_ROOT/tests/obj";
+   for Exec_Dir use "$ADA_BUILD_ROOT/tests/bin";
+   for Main use ("run_tests.adb");
+   package Compiler renames Ricemath_Fluid_Particles.Compiler;
+end Tests;
+ADA_TEST_PROJECT
+  for tool in gprbuild gnatformat gnatcheck gnatprove AUnit; do
+    step "Ada: $tool"
+    available=$tool
+    if [ "$tool" = AUnit ]; then available=gprls; fi
+    if [ "$ready" -eq 0 ] || ! command -v "$available" >/dev/null 2>&1 ||
+       { [ "$tool" = AUnit ] && ! gprls -P "$ADA_BUILD_ROOT/tests.gpr" -s >/dev/null 2>&1; }; then
+      printf 'SKIPPED: %s\n' "$tool"
+      continue
+    fi
+    case "$tool" in
+      gprbuild) nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_particles.gpr ;;
+      gnatformat) gnatformat --check --no-project ada/src/*.ad? ada/tests/*.ad? ;;
+      gnatcheck) nice -n 10 gnatcheck -P ada/ricemath_fluid_particles.gpr -U \
+          -o "$ADA_BUILD_ROOT/gnatcheck.out" \
+          -rules -from=ada/gnatcheck.rules ;;
+      gnatprove) nice -n 10 gnatprove -P ada/ricemath_fluid_particles.gpr -j2 \
+          --level=2 --mode=silver --checks-as-errors=on --warnings=error \
+          --timeout=5 ;;
+      AUnit)
+        nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
+        timeout 50s "$ADA_BUILD_ROOT/tests/bin/run_tests" "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)" ;;
+    esac
+  done
+  after=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
+  [ "$before" = "$after" ] || fail "Ada tools left files under ada/"
+}
+ada_regression_checks() {
+node --input-type=module <<'ADA_GATE_TESTS'
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+const gate = readFileSync("tools/gate.sh", "utf8");
+const helper = gate.slice(gate.indexOf("\nada_checks() {"), gate.indexOf("\nada_regression_checks() {"));
+// Given no gprbuild, when Ada runs, then every step skips and ends green.
+const run = spawnSync("bash", ["-c", `set -euo pipefail
+step() { :; }
+fail() { exit 1; }
+command() {
+  if [ "$*" = '-v gprbuild' ]; then return 1; fi
+  builtin command "$@"
+}
+${helper}
+ada_checks
+printf 'GATE GREEN\\n'
+`], { encoding: "utf8", timeout: 5000 });
+assert.equal(run.status, 0, run.stderr);
+assert.equal(run.stdout, ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit"].map(t => `SKIPPED: ${t}\n`).join("") + "GATE GREEN\n");
+assert.ok(gate.lastIndexOf("\nada_checks\n") > gate.lastIndexOf('step "Go:'));
+assert.match(helper, /\[ "\$before" = "\$after" \]/);
+assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);
+// Given Rust metadata and constants, when Ada is read, then all values match.
+const version = readFileSync("Cargo.toml", "utf8").match(/^version = "([^"]+)"/m)[1];
+const ada = readFileSync("ada/src/ricemath_fluid_particles.ads", "utf8");
+assert.ok(readFileSync("ada/alire.toml", "utf8").includes(`version = "${version}"`));
+assert.ok(ada.includes(`Version : constant String := "${version}";`));
+const actual = new Map([...ada.matchAll(/(\w+)\s*: constant Real :=\s*F64 \(([^)]+)\);/g)].map(([, n, v]) => [n.toUpperCase(), Number(v.replaceAll("_", ""))]));
+const expected = new Map();
+for (const f of readdirSync("src").filter(f => f.endsWith(".rs"))) {
+  for (const [, n, v] of readFileSync(`src/${f}`, "utf8").matchAll(/^pub const (\w+): f64 = ([^;]+);/gm)) expected.set(n, Number(v.replaceAll("_", "")));
+}
+assert.deepEqual(actual, expected);
+console.log("Ada gate regression checks passed");
+ADA_GATE_TESTS
+}
 require_target() {
   local installed line found=0
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -276,6 +358,10 @@ python3 -I tools/check_specs.py
 step "public functions have Usage, Examples, See also, and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -422,6 +508,9 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+step "Ada: gate regression tests"
+ada_regression_checks
+ada_checks
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
@@ -438,6 +527,15 @@ cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_PARTICLES_LIB="$PWD/target/release/libricemath_fluid_particles_capi.so" RICEMATH_FLUID_PARTICLES_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball test outside the repository"
+cpan_lib="$PWD/target/release/libricemath_fluid_particles_capi.so"
+cpan_src=$(mktemp -d)
+cpan_out=$(mktemp -d)
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$cpan_src/Math-RiceMath-FluidParticles-v0.1.2.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-FluidParticles-v0.1.2" && perl Makefile.PL && RICEMATH_FLUID_PARTICLES_LIB="$cpan_lib" make test)
+rm -rf "$cpan_src" "$cpan_out"
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"

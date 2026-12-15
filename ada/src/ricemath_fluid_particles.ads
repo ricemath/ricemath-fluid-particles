@@ -1,0 +1,132 @@
+--  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+
+package Ricemath_Fluid_Particles
+  with SPARK_Mode => On
+is
+   Version : constant String := "0.1.2";
+   type Error_Kind is (Invalid_Input, Out_Of_Range, No_Value, No_Convergence);
+   --  Length discriminants preserve the full text without heap allocation.
+   type Error
+     (Kind          : Error_Kind;
+      Name_Length   : Natural;
+      Reason_Length : Natural)
+   is record
+      Reason : String (1 .. Reason_Length);
+      case Kind is
+         when Invalid_Input | Out_Of_Range =>
+            Name : String (1 .. Name_Length);
+
+         when No_Value | No_Convergence =>
+            null;
+      end case;
+   end record;
+   --  Reserve room for the prefix, separator, and both detail fields.
+   function Display (Item : Error) return String
+   is (case Item.Kind is
+         when Invalid_Input  =>
+           "invalid input " & Item.Name & ": " & Item.Reason,
+         when Out_Of_Range   =>
+           "out of range " & Item.Name & ": " & Item.Reason,
+         when No_Value       => "no value: " & Item.Reason,
+         when No_Convergence => "no convergence: " & Item.Reason)
+   with
+     Pre =>
+       Item.Reason_Length <= Natural'Last - 32
+       and then Item.Name_Length <= Natural'Last - 32 - Item.Reason_Length;
+   --  Real conversions and future arithmetic use floating point semantics.
+   generic
+      type Real is digits <>;
+   package Numerics with SPARK_Mode => Off is
+      type Result
+        (Success       : Boolean;
+         Name_Length   : Natural;
+         Reason_Length : Natural;
+         Kind          : Error_Kind)
+      is record
+         case Success is
+            when True =>
+               Value : Real;
+
+            when False =>
+               Problem : Error (Kind, Name_Length, Reason_Length);
+         end case;
+      end record;
+      --  The parameter rounds each Rust f64 constant before conversion.
+      function F64 (C64 : Long_Float) return Real
+      is (Real (C64));
+      Stokes_Re_Max                          : constant Real := F64 (1.0);
+      Oseen_Re_Max                           : constant Real := F64 (5.0);
+      Schiller_Naumann_Re_Max                : constant Real := F64 (1000.0);
+      Clift_Gauvin_Re_Max                    : constant Real := F64 (3.0e5);
+      Haider_Levenspiel_Re_Max               : constant Real := F64 (2.6e5);
+      Morrison_Re_Max                        : constant Real := F64 (1.0e6);
+      Almedeij_Re_Max                        : constant Real := F64 (1.0e6);
+      Ceylan_Re_Min                          : constant Real := F64 (0.1);
+      Ceylan_Re_Max                          : constant Real := F64 (1.0e6);
+      Haider_Levenspiel_Shape_Re_Max         : constant Real := F64 (2.6e5);
+      Haider_Levenspiel_Shape_Sphericity_Min : constant Real := F64 (0.026);
+      Ganser_Re_Max                          : constant Real := F64 (1.0e5);
+      Ganser_Sphericity_Min                  : constant Real := F64 (0.1);
+      Holzer_Sommerfeld_Re_Max               : constant Real := F64 (3.0e5);
+      Tran_Cong_Re_Max                       : constant Real := F64 (1500.0);
+      Cheng_Re_Max                           : constant Real := F64 (2.0e5);
+      Khan_Richardson_Re_Max                 : constant Real := F64 (1.0e5);
+      Swamee_Ojha_Re_Max                     : constant Real := F64 (1.5e5);
+      Rouse_Re_Max                           : constant Real := F64 (2.0e5);
+      Engelund_Hansen_Re_Max                 : constant Real := F64 (2.0e5);
+      Graf_Re_Max                            : constant Real := F64 (2.0e5);
+      Mikhailov_Freire_Re_Max                : constant Real :=
+        F64 (118_300.0);
+      Ferguson_Church_C1                     : constant Real := F64 (18.0);
+      Ferguson_Church_C2_Smooth              : constant Real := F64 (0.4);
+      Ferguson_Church_C2_Natural             : constant Real := F64 (1.0);
+      Ferguson_Church_C2_Angular             : constant Real := F64 (1.2);
+      Kta_Voidage_Min                        : constant Real := F64 (0.36);
+      Kta_Voidage_Max                        : constant Real := F64 (0.42);
+      Kta_Re_Min                             : constant Real := F64 (1.0);
+      Kta_Re_Max                             : constant Real := F64 (1.0e5);
+      Kozeny_Carman_Re_Max                   : constant Real := F64 (10.0);
+      type Drag_Kind is
+        (Stokes,
+         Oseen,
+         Schiller_Naumann,
+         Clift_Gauvin,
+         Haider_Levenspiel,
+         Morrison,
+         Cheng,
+         Khan_Richardson,
+         Swamee_Ojha,
+         Rouse,
+         Engelund_Hansen,
+         Graf,
+         Mikhailov_Freire,
+         Almedeij,
+         Holzer_Sommerfeld,
+         Tran_Cong,
+         Haider_Levenspiel_Shape,
+         Ganser);
+      --  Construction does not validate shape inputs, as in Rust.
+      type Drag_Law (Kind : Drag_Kind := Stokes) is record
+         case Kind is
+            when Holzer_Sommerfeld | Haider_Levenspiel_Shape | Ganser =>
+               Sphericity : Real;
+               case Kind is
+                  when Holzer_Sommerfeld =>
+                     Crosswise_Sphericity : Real;
+
+                  when others =>
+                     null;
+               end case;
+
+            when Tran_Cong =>
+               Diameter_Ratio : Real;
+               Circularity    : Real;
+
+            when others =>
+               null;
+         end case;
+      end record;
+   end Numerics;
+   package Single is new Numerics (Float);
+   package Double is new Numerics (Long_Float);
+end Ricemath_Fluid_Particles;

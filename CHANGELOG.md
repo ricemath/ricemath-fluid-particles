@@ -1,27 +1,35 @@
-# Changelog
+# Release notes
 
-## Unreleased
+## 0.1.2 (2026-12-14)
 
-- C library `capi/` (static and shared library, generated header `capi/include/ricemath_fluidparticles.h`, every function in f64 and f32, no_std static library, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/fluid-particles`, private, not published); every fixture row replays under Node with the bits of the native build.
-- Python package `python/ricemath_fluid_particles` (ctypes over the C library, standard library only, not published); every fixture row replays with the bits of the Rust core.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new batch functions `stokes_drag_coefficient_batch`, `oseen_drag_coefficient_batch` and `rouse_drag_coefficient_batch`. Each one takes a slice of Reynolds numbers and fills a slice of results. Each result has the same bits as the function for one value. If the two slices have different lengths, you get `BatchError::LengthMismatch` and the output does not change. `batch_kernel()` tells you which code the batch functions use. It returns `"scalar"`.
+- `fluidization::wen_yu_voidage_inertial`: a very small sphericity now gives the error `OutOfRange` for `sphericity`. Before, it gave `NoValue`.
+- Python: `pyrmathfluidparticles` 0.1.2 has the new pages. No change to its functions or their results.
 
-## 0.1.0 (not yet published)
+## 0.1.1 (2026-12-13)
 
-- Shared API: sealed `Float` trait for f32 and f64 with libm, `Error`, and `DragLaw` dispatch.
-- All 36 functions are implemented and re-exported at the crate root:
-- `stokes_drag_coefficient`, `oseen_drag_coefficient`, `schiller_naumann_drag_coefficient`.
-- `clift_gauvin_drag_coefficient`, `haider_levenspiel_drag_coefficient`, `morrison_drag_coefficient`.
-- `haider_levenspiel_shape_drag_coefficient`, `ganser_drag_coefficient`.
-- `cheng_drag_coefficient`, `khan_richardson_drag_coefficient`, `swamee_ojha_drag_coefficient`, `rouse_drag_coefficient`.
-- `ergun_minimum_fluidization_reynolds`, `wen_yu_minimum_fluidization_reynolds`, `chitester_minimum_fluidization_reynolds`, `grace_minimum_fluidization_reynolds`.
-- `richardson_zaki_exponent`, `garside_al_dibouni_exponent`, `rowe_exponent`, `hindered_settling_velocity`, `expanded_bed_voidage`.
-- `drag_coefficient`, `settling_velocity`.
-- `particle_reynolds_number`, `packed_bed_reynolds_number`, `archimedes_number`.
-- `ergun_pressure_gradient`, `kta_pressure_gradient`, `kozeny_carman_pressure_gradient`, `ergun_superficial_velocity`.
-- `terminal_reynolds_number`, `terminal_velocity`, `stokes_terminal_velocity`.
-- `stokes_relaxation_time`, `stokes_transient_velocity`, `stokes_transient_distance`.
-- Oracle replay and property tests cover f64 and f32, input errors and stated ranges.
-  [`docs/validation-report.json`](docs/validation-report.json) records fixture counts, route X counts
-  and the largest route O error for each function and type; the gate regenerates and compares it.
-- Release metadata is 0.1.0; publishing remains disabled pending the owner's checklist and decisions.
+- Python: `pyrmathfluidparticles` 0.1.1 is on PyPI (2026-12-13). It calls the C library through `ctypes` and uses only the Python standard library. Every test value gives the same bits as the Rust core.
+- JavaScript and TypeScript: `@ricemath/fluid-particles` 0.1.1 is on npm (2026-12-12). It runs the WebAssembly module and gives the same bits as the native build.
+- Rust: `ricemath-fluid-particles` 0.1.1 is on crates.io (2026-12-08).
+- C library: a static and a shared library, with the header `capi/include/ricemath_fluidparticles.h`. Each function exists in `f64` and in `f32`. The static library works without the Rust standard library. You build it from a checkout; it is not in a package registry.
+- Perl, MATLAB and Octave, and Excel: you build them from a checkout of this repository; they are not in a package registry.
+- Go: a pure Go package `fluidparticles` is in the `go/` folder. It is not released yet, so `go get` does not work. Build it from a checkout, as `docs/go.md` shows.
+
+## 0.1.0 (2026-12-08)
+
+First release of the Rust crate `ricemath-fluid-particles` on crates.io.
+
+- It has 36 functions. They work with `f32` and with `f64`.
+- Drag coefficient of a sphere: `stokes_drag_coefficient`, `oseen_drag_coefficient`, `schiller_naumann_drag_coefficient`, `clift_gauvin_drag_coefficient`, `haider_levenspiel_drag_coefficient`, `morrison_drag_coefficient`, `cheng_drag_coefficient`, `khan_richardson_drag_coefficient`, `swamee_ojha_drag_coefficient` and `rouse_drag_coefficient`.
+- Drag coefficient of a particle that is not round: `haider_levenspiel_shape_drag_coefficient` and `ganser_drag_coefficient`.
+- Dimensionless numbers: `particle_reynolds_number`, `packed_bed_reynolds_number` and `archimedes_number`.
+- Terminal velocity: `terminal_reynolds_number`, `terminal_velocity` and `stokes_terminal_velocity`.
+- Settling over time: `stokes_relaxation_time`, `stokes_transient_velocity` and `stokes_transient_distance`.
+- Hindered settling and bed expansion: `richardson_zaki_exponent`, `garside_al_dibouni_exponent`, `rowe_exponent`, `hindered_settling_velocity` and `expanded_bed_voidage`.
+- Packed bed: `ergun_pressure_gradient`, `kta_pressure_gradient`, `kozeny_carman_pressure_gradient` and `ergun_superficial_velocity`.
+- Minimum fluidization: `ergun_minimum_fluidization_reynolds`, `wen_yu_minimum_fluidization_reynolds`, `chitester_minimum_fluidization_reynolds` and `grace_minimum_fluidization_reynolds`.
+- Choose the drag law with one value: `DragLaw`, `drag_coefficient` and `settling_velocity`.
+- A function outside the range of its method returns an error. The crate never extrapolates.
+- The crate works without the Rust standard library (`no_std`), does not allocate memory, and gives the same bits on every platform.
+- [`docs/validation-report.json`](docs/validation-report.json) gives the largest error of each function and number type.
