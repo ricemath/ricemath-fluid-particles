@@ -53,6 +53,8 @@
 8. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
    float methods of `std`. Test files in `tests/` may use `std`.
 
+SIMD exception: the off-by-default `simd` feature permits documented unsafe intrinsics only in `src/simd/`, with one exception on `mod simd` in `src/lib.rs`.
+
 ## 4. Citation rule
 
 1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read it), `via`
