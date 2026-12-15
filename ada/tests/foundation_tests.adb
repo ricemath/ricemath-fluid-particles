@@ -1,5 +1,6 @@
 with Drag_Basic;
 with Drag_Curve;
+with Drag_Instances;
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -491,8 +492,8 @@ package body Foundation_Tests is
       end Falling;
       procedure Agreement;
       procedure Agreement is
-         package Wide_Basic is new Drag_Basic (Long_Float, Double);
-         package Wide_Curve is new Drag_Curve (Long_Float, Double);
+         package Wide_Basic renames Drag_Instances.Double_Basic;
+         package Wide_Curve renames Drag_Instances.Double_Curve;
          type Function_Access is
            access function (Re : Long_Float) return Double.Result;
          Wide : constant array (Law) of Function_Access :=
