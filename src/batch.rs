@@ -40,7 +40,7 @@ impl core::error::Error for BatchError {}
 /// Precision: every selected kernel preserves scalar result bits and errors.
 /// # Examples
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_fluid_particles::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_fluid_particles::batch_kernel()));
 /// ```
 /// # See also
 /// [`stokes_drag_coefficient_batch`].
@@ -48,7 +48,11 @@ impl core::error::Error for BatchError {}
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::active() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }

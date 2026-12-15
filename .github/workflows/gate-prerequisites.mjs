@@ -53,11 +53,14 @@ const tools = [
   "x86_64-w64-mingw32-gcc",
   "eslint",
   "prettier",
+  "qemu-aarch64",
+  "aarch64-linux-gnu-gcc",
 ];
 const targets = [
   "thumbv7em-none-eabihf",
   "wasm32-unknown-unknown",
   "x86_64-pc-windows-gnu",
+  "aarch64-unknown-linux-gnu",
 ];
 
 function runGate({
@@ -529,6 +532,8 @@ const provider = {
   perlcritic: "libperl-critic-perl",
   tsc: "typescript",
   "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+  "qemu-aarch64": "qemu-user",
+  "aarch64-linux-gnu-gcc": "gcc-aarch64-linux-gnu",
 };
 
 for (const tool of [...tools, "maturin"].filter((n) => !imageTools.has(n))) {

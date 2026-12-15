@@ -111,6 +111,13 @@ fn given_scalar_implementation_when_queried_then_scalar_is_reported() {
     } else {
         "scalar"
     };
+    let expected = if cfg!(all(feature = "simd", target_arch = "aarch64"))
+        && option_env!("RICEMATH_FORCE_SCALAR").is_none()
+    {
+        "neon"
+    } else {
+        expected
+    };
     assert_eq!(batch_kernel(), expected);
     let error = BatchError::LengthMismatch {
         input_len: 2,
