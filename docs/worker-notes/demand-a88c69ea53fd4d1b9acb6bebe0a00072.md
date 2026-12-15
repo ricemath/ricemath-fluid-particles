@@ -17,3 +17,4 @@ Gate with writable caches: == gate prerequisite regression tests
 Gate with writable caches: == C library: no_std static library for thumbv7em-none-eabihf == C library: example of docs/c-api.md, static and shared library, output as in the document == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
 Gate with writable caches: == Go: build, vet, standard library only (go/) == Go: gofumpt -l and goimports -l print nothing == Go: staticcheck and golangci-lint
 Gate with writable caches: == Go: tests with the race detector, benchmarks once
+Gate with writable caches: current checks are still running.
