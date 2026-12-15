@@ -23,3 +23,4 @@ Gate with writable caches: == Go: cross builds linux/arm64 darwin/arm64 windows/
 Gate with writable caches: current checks are still running.
 Gate with writable caches: == Go: the module alone (a copy of go/ outside the repository)
 With writable caches, Go lint, race tests, benchmarks, and cross-builds pass. The gate stopped at the isolated Go module copy because tar rejected the archive input. Inspect the copy step and the selected tar command next.
+The Git shim produces invalid archive output; /usr/bin/git produces a valid archive listing. Rerun the gate with system Git for read-only Git commands and writable caches. No gate source or tests are weakened.
