@@ -17,3 +17,4 @@ Go staticcheck and golangci-lint now pass with zero issues using writable caches
 The second full gate passed Go race tests, benchmarks, and cross builds, then failed extracting git archive output for the standalone Go test. Investigate the archive output and run the exact Ada gate function separately without changing protected gate code.
 A fresh git archive is valid and lists all 56 entries, so the Go archive failure appears transient. The declared Ada gate passed regression checks, library compilation and formatting; proof checks are running. Retry the full gate with the same writable caches.
 Declared Ada gate checks passed: regressions, compile, format, 13 proved checks, and eight AUnit cases. gnatcheck is unavailable and was skipped by the unchanged gate. Full gate retry is in progress.
+The full gate retry is repeating the binding checks successfully. No source or test changes since the passing Ada gate; awaiting the standalone Go archive step.
