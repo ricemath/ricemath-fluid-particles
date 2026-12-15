@@ -11,3 +11,4 @@ Go lint and race tests passed. The gate then stopped in the standalone Go copy b
 The Git shim truncated the archive. System Git produces a readable archive, so the unchanged gate is rerunning with /usr/bin first in PATH.
 - 2026-12-15T07:55:04Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, CHANGELOG.md, ada/src/hindered.adb, ada/src/hindered.ads, ada/tests/hindered_tests.adb, ada/tests/simple_tests.adb, docs/worker-notes/demand-70f745d12eb4495682f1ba8bfbdbd7c8.md, src/batch.rs, src/simd/aarch64.rs, src/simd/mod.rs, tests/batch.rs.
 Ada formatting, all seven AUnit tests and all 13 GNATprove checks passed in the gate; gnatcheck is unavailable and was skipped.
+Perl tests and MATLAB tests passed. I removed two redundant comments for budget space; Ada formatting still passes.

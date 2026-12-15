@@ -1,7 +1,6 @@
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
 package body Hindered is
-   --  Input checks use the Rust error kinds, names and texts.
    function Check_Finite (Name : String; V : Real) return Result
    is (if Is_Finite (V)
        then (True, 0, 0, Invalid_Input, Zero)
@@ -14,18 +13,12 @@ package body Hindered is
    is (if V = Zero
        then Failure (Invalid_Input, Name, "must be greater than 0")
        else Check_Non_Negative (Name, V));
-   --  The first failed check wins; checks have no side effects.
    function Both (A, B : Result) return Result
    is (if A.Success then B else A);
-   function Check_Wall_Ratio (L : Real) return Result;
-   function Check_Wall_Ratio (L : Real) return Result is
-      Done : constant Result := Check_Non_Negative ("wall_ratio", L);
-   begin
-      if Done.Success and then L >= One then
-         return Failure (Invalid_Input, "wall_ratio", "must be less than 1");
-      end if;
-      return Done;
-   end Check_Wall_Ratio;
+   function Check_Wall_Ratio (L : Real) return Result
+   is (if Is_Finite (L) and then L >= One
+       then Failure (Invalid_Input, "wall_ratio", "must be less than 1")
+       else Check_Non_Negative ("wall_ratio", L));
    function Richardson_Zaki_Exponent (Re, Wall_Ratio : Real) return Result is
       Done : constant Result :=
         Both (Check_Non_Negative ("re", Re), Check_Wall_Ratio (Wall_Ratio));
