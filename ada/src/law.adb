@@ -51,21 +51,14 @@ package body Law is
          when Mikhailov_Freire =>
             return Simple.Mikhailov_Freire_Drag_Coefficient (Re);
          when Almedeij => return Curve.Almedeij_Drag_Coefficient (Re);
-         when Holzer_Sommerfeld
-            | Tran_Cong
-            | Haider_Levenspiel_Shape
-            | Ganser                  =>
-            --  Drag_Shape has no Ada port yet; report it as a value.
-            return
-              Failure
-                (No_Value, "", "shape drag laws are not yet ported to Ada");
+         when Holzer_Sommerfeld | Tran_Cong | Haider_Levenspiel_Shape | Ganser =>
+            return Failure (No_Value, "", "shape drag laws not yet ported");
       end case;
    end Drag_Coefficient;
    function Settling_Velocity
      (Item                                     : Drag_Law;
       Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
    is
-      function Cd (Re : Real) return Result;
       function Cd (Re : Real) return Result
       is (Drag_Coefficient (Item, Re));
    begin
