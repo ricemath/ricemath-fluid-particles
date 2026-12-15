@@ -91,9 +91,11 @@ package body Fixture_Support is
       is (not Got.Success
           and then (case Got.Kind is
                       when Invalid_Input  =>
-                        Want in "InvalidInput" | "InvalidInput:" & Got.Problem.Name,
+                        Want = "InvalidInput"
+                        or else Want = "InvalidInput:" & Got.Problem.Name,
                       when Out_Of_Range   =>
-                        Want in "OutOfRange" | "OutOfRange:" & Got.Problem.Name,
+                        Want = "OutOfRange"
+                        or else Want = "OutOfRange:" & Got.Problem.Name,
                       when No_Value       => Want = "NoValue",
                       when No_Convergence => False));
       procedure Check (Stats : in out Report; OK : Boolean);
