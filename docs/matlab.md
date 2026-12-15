@@ -2023,6 +2023,9 @@ Newest first. This list holds what a MATLAB or Octave user can see. The full lis
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-particles/issues).
 
+The batch functions and `batch_kernel` are in the Rust library only.
+Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, batch_kernel
+
 ## Technical notes
 
 ### Build and package

@@ -313,6 +313,9 @@ fn public_numerical_functions_have_precision_and_compiled_examples() {
     let mut constants = 0;
     for entry in std::fs::read_dir(root.join("src")).unwrap() {
         let path = entry.unwrap().path();
+        if path.is_dir() {
+            continue;
+        }
         let source = std::fs::read_to_string(&path).unwrap();
         let mut docs = String::new();
         for line in source.lines() {
@@ -343,7 +346,7 @@ fn public_numerical_functions_have_precision_and_compiled_examples() {
             }
         }
     }
-    assert_eq!(count, 62);
+    assert_eq!(count, 65);
     assert_eq!(constants, 31);
 }
 

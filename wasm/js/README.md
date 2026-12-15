@@ -1080,6 +1080,9 @@ The full list of releases is in [CHANGELOG.md](https://github.com/ricemath/ricem
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-fluid-particles/issues).
 
+The batch functions and `batch_kernel` are in the Rust library only.
+Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, batch_kernel
+
 ## Technical notes
 
 This section is for maintainers. The module interface, the build steps and the proof of equal bits are in [docs/wasm.md](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/wasm.md).

@@ -1,0 +1,29 @@
+# Batch API specification
+status: implemented
+Row: FPART-SIMD-1-BATCH-API-SCALAR-KERNELS. Module: `batch`. Types: `f32`, `f64`.
+| Public function | Scalar specification | Signature |
+|---|---|---|
+| `stokes_drag_coefficient_batch` | `drag_basic.yaml`, `stokes_drag_coefficient` | `pub fn stokes_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
+| `oseen_drag_coefficient_batch` | `drag_basic.yaml`, `oseen_drag_coefficient` | `pub fn oseen_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
+| `rouse_drag_coefficient_batch` | `drag_simple.yaml`, `rouse_drag_coefficient` | `pub fn rouse_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
+| `batch_kernel` | No numerical formula | `pub const fn batch_kernel() -> &'static str` |
+Equal lengths (including empty) return `Ok(())` and write independent scalar results in unchanged arithmetic order. Unequal lengths write nothing and return `BatchError::LengthMismatch { input_len: re.len(), output_len: out.len() }`, which implements `Display` and `core::error::Error`. `batch_kernel()` returns `"scalar"`; chunks have at most 64 lanes. No allocation, SIMD, dependency or unsafe code; `no_std` works.
+Validation: `tests/batch.rs`, tests `f64_lanes_match_scalar_bits_and_errors` and `f32_lanes_match_scalar_bits_and_errors`:
+Routes O/X/P use `tests/common::replay`: O checks generated mpmath values within existing bounds, X checks the independent float64 column, P checks monotonicity. Scalar bits/errors match at lengths 0, 1, 63, 64, 65 and 200 with every fixture offset in `values.tsv` and `values_f32.tsv`.
+- Isolated NaN, infinity, negative, signed zero and above-range lanes cover chunk boundaries and the tail; shorter/longer outputs report typed lengths and stay unchanged.
+`given_scalar_implementation_when_queried_then_scalar_is_reported` checks the kernel name, error interface and display. Citations: scalar specifications apply; no new source text was read (`read: none`, `locator: missing`).
+## Function selection
+Three one-input sphere drag laws cover division, arithmetic and square root. Others stay scalar to keep this API small. No speed increase is claimed.
+| Candidate functions | Decision and reason |
+|---|---|
+| `stokes_drag_coefficient` | Chosen: one division, a common low-Reynolds baseline. |
+| `oseen_drag_coefficient` | Chosen: fixed arithmetic with the same input layout as Stokes. |
+| `rouse_drag_coefficient` | Chosen: fixed arithmetic and square root, with a wider Reynolds range. |
+| `particle_reynolds_number`, `packed_bed_reynolds_number`, `archimedes_number`, `stokes_terminal_velocity`, `stokes_relaxation_time`, `ergun_pressure_gradient`, `kozeny_carman_pressure_gradient`, `ergun_superficial_velocity`, `ergun_minimum_fluidization_reynolds`, `fluidized_bed_pressure_drop`, `bed_height_at_voidage` | Left out: Arithmetic candidates that need several input slices; this part uses one-input sphere drag laws. |
+| `dimensionless_diameter`, `dimensionless_velocity`, `stokes_number`, `ferguson_church_dimensionless_velocity`, `schiller_naumann_drag_coefficient`, `clift_gauvin_drag_coefficient`, `haider_levenspiel_drag_coefficient`, `morrison_drag_coefficient`, `cheng_drag_coefficient`, `khan_richardson_drag_coefficient`, `swamee_ojha_drag_coefficient`, `almedeij_drag_coefficient`, `ceylan_drag_coefficient`, `haider_levenspiel_shape_drag_coefficient`, `ganser_drag_coefficient`, `holzer_sommerfeld_drag_coefficient`, `tran_cong_drag_coefficient`, `richardson_zaki_exponent`, `garside_al_dibouni_exponent`, `rowe_exponent`, `hindered_settling_velocity`, `expanded_bed_voidage`, `munroe_wall_factor`, `di_felice_wall_factor`, `kta_pressure_gradient` | Left out: Uses powers, exponentials or logarithms. |
+| `engelund_hansen_drag_coefficient`, `graf_drag_coefficient`, `mikhailov_freire_drag_coefficient`, `hadamard_rybczynski_factor`, `hadamard_rybczynski_drag_coefficient`, `hadamard_rybczynski_terminal_velocity`, `francis_wall_factor`, `haberman_sayre_wall_factor` | Left out: Arithmetic candidates in other models; this part uses three solid-sphere drag laws. |
+| `terminal_reynolds_number`, `terminal_velocity`, `settling_velocity` | Left out: iterative force-balance solve with early termination. |
+| `stokes_transient_velocity`, `stokes_transient_distance` | Left out: exponential evaluation; distance also selects a small-time series. |
+| `wen_yu_minimum_fluidization_reynolds`, `chitester_minimum_fluidization_reynolds`, `grace_minimum_fluidization_reynolds`, `richardson_minimum_fluidization_reynolds`, `saxena_vogel_minimum_fluidization_reynolds`, `babu_minimum_fluidization_reynolds`, `thonglimp_minimum_fluidization_reynolds` | Left out: valid arithmetic/root candidates; retain the three comparable sphere drag laws for this first part. |
+| `wen_yu_voidage_inertial`, `wen_yu_voidage_viscous` | Left out: a fractional power or repeated bisection. |
+| `drag_coefficient` | Left out: dispatches between laws with different arithmetic, including transcendental fits. |

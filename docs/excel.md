@@ -1452,6 +1452,9 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-pa
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-fluid-particles/issues).
 
+The batch functions and `batch_kernel` are in the Rust library only.
+Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, batch_kernel
+
 ## Technical notes
 
 For maintainers. The XLL has its own technical text in [the XLL page](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel-xll.md).
