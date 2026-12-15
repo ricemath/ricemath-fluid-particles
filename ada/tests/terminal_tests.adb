@@ -30,7 +30,6 @@ package body Terminal_Tests is
       Data   : Table;
       Active : Function_Id;
       type Reals is array (Positive range <>) of Real;
-      function Evaluate (Item : Row) return Result;
       function Evaluate (Item : Row) return Result is
          function A (I : Positive) return Real
          is (F64
@@ -74,7 +73,6 @@ package body Terminal_Tests is
                    (A (1), A (2), A (3), A (4), A (5));
          end case;
       end Evaluate;
-      procedure Rows;
       procedure Rows is
          Counts : constant array (Function_Id) of Natural := [51, 71, 37];
       begin
@@ -94,10 +92,8 @@ package body Terminal_Tests is
             end;
          end loop;
       end Rows;
-      procedure Properties;
       procedure Properties is
          Calls : Natural := 0;
-         function Bad (Re : Real) return Result;
          function Bad (Re : Real) return Result is
          begin
             Calls := Calls + 1;
