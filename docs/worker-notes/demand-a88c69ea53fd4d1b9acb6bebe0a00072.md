@@ -10,3 +10,4 @@ Gate progress: == C library: no_std static library for thumbv7em-none-eabihf == 
 Gate progress: == WebAssembly: example of docs/wasm.md, output as in the document == Python: ruff check and ruff format --check (python/) == Python: package tests under pytest (ctypes over the C library)
 Gate progress: == Python: pyo3 module tests (python/pyo3, pyrmathfluidparticles._native_pyo3) under pytest == Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay
 Gate progress: checks still running; waiting for the current build or test.
+Gate progress: == Go: build, vet, standard library only (go/)
