@@ -162,9 +162,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 5. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 5.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -196,16 +194,16 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn schiller_naumann_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+  pub fn schiller_naumann_drag_coefficient<T: Float>(
+      re: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 1000. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 1000.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -244,9 +242,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 1. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 1.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -278,16 +274,16 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+  pub fn clift_gauvin_drag_coefficient<T: Float>(
+      re: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 3e5. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 3e5.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -319,16 +315,16 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+  pub fn haider_levenspiel_drag_coefficient<T: Float>(
+      re: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 2.6e5. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 2.6e5.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -367,9 +363,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 1e6. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 1e6.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -401,17 +395,18 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Error>
+  pub fn ganser_drag_coefficient<T: Float>(
+      re: T,
+      sphericity: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 1e5. |
-  | `sphericity` | `T` | none | how close the particle is to a sphere. 1 is a sphere. | It must be at least 0.1 and at most 1. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 1e5.
+  - `sphericity` (`T`, no unit): how close the particle is to a sphere. 1 is a sphere. Limits: It must be at least 0.1 and at most 1.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -454,10 +449,8 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 2.6e5. |
-  | `sphericity` | `T` | none | how close the particle is to a sphere. 1 is a sphere. | It must be at least 0.026 and at most 1. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 2.6e5.
+  - `sphericity` (`T`, no unit): how close the particle is to a sphere. 1 is a sphere. Limits: It must be at least 0.026 and at most 1.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -497,9 +490,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 2e5. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 2e5.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -531,16 +522,16 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+  pub fn khan_richardson_drag_coefficient<T: Float>(
+      re: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 1e5. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 1e5.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -579,9 +570,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 2e5. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 2e5.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -620,9 +609,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite, more than 0, and at most 1.5e5. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite, more than 0, and at most 1.5e5.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -654,16 +641,16 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+  pub fn chitester_minimum_fluidization_reynolds<T: Float>(
+      ar: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ar` | `T` | none | the Archimedes number. | It must be finite and 0 or more. |
+  - `ar` (`T`, no unit): the Archimedes number. Limits: It must be finite and 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The Reynolds number at minimum fluidization (no unit).
 
@@ -704,11 +691,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ar` | `T` | none | the Archimedes number. | It must be finite and 0 or more. |
-  | `voidage` | `T` | none | the empty part of the bed at that point. | It must be more than 0 and less than 1. |
-  | `sphericity` | `T` | none | how close the grain is to a sphere. | It must be more than 0 and at most 1. |
+  - `ar` (`T`, no unit): the Archimedes number. Limits: It must be finite and 0 or more.
+  - `voidage` (`T`, no unit): the empty part of the bed at that point. Limits: It must be more than 0 and less than 1.
+  - `sphericity` (`T`, no unit): how close the grain is to a sphere. Limits: It must be more than 0 and at most 1.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The Reynolds number at minimum fluidization (no unit).
 
@@ -738,16 +723,16 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+  pub fn grace_minimum_fluidization_reynolds<T: Float>(
+      ar: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ar` | `T` | none | the Archimedes number. | It must be finite and 0 or more. |
+  - `ar` (`T`, no unit): the Archimedes number. Limits: It must be finite and 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The Reynolds number at minimum fluidization (no unit).
 
@@ -777,16 +762,16 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+  pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(
+      ar: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ar` | `T` | none | the Archimedes number. | It must be finite and 0 or more. |
+  - `ar` (`T`, no unit): the Archimedes number. Limits: It must be finite and 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The Reynolds number at minimum fluidization (no unit).
 
@@ -816,18 +801,20 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn expanded_bed_voidage<T: Float>(velocity: T, v_terminal: T, n: T) -> Result<T, Error>
+  pub fn expanded_bed_voidage<T: Float>(
+      velocity: T,
+      v_terminal: T,
+      n: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `velocity` | `T` | m/s | the upward fluid speed. | It must be finite and 0 or more. |
-  | `v_terminal` | `T` | m/s | the speed of one particle alone. | It must be more than 0. |
-  | `n` | `T` | none | the exponent. | It must be more than 0. |
+  - `velocity` (`T`, unit m/s): the upward fluid speed. Limits: It must be finite and 0 or more.
+  - `v_terminal` (`T`, unit m/s): the speed of one particle alone. Limits: It must be more than 0.
+  - `n` (`T`, no unit): the exponent. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The voidage (no unit).
 
@@ -865,9 +852,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite and 0 or more. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite and 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The exponent `n` (no unit).
 
@@ -897,18 +882,20 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> Result<T, Error>
+  pub fn hindered_settling_velocity<T: Float>(
+      v_terminal: T,
+      voidage: T,
+      n: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `v_terminal` | `T` | m/s | the speed of one particle alone. | It must be finite. |
-  | `voidage` | `T` | none | the part of the volume that is fluid. | It must be more than 0 and at most 1. |
-  | `n` | `T` | none | the exponent from one of the exponent functions. | It must be 0 or more. |
+  - `v_terminal` (`T`, unit m/s): the speed of one particle alone. Limits: It must be finite.
+  - `voidage` (`T`, no unit): the part of the volume that is fluid. Limits: It must be more than 0 and at most 1.
+  - `n` (`T`, no unit): the exponent from one of the exponent functions. Limits: It must be 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The hindered speed, in m/s.
 
@@ -938,17 +925,18 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Error>
+  pub fn richardson_zaki_exponent<T: Float>(
+      re: T,
+      wall_ratio: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite and 0 or more. |
-  | `wall_ratio` | `T` | none | particle diameter divided by tube diameter. | It must be 0 or more and less than 1. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite and 0 or more.
+  - `wall_ratio` (`T`, no unit): particle diameter divided by tube diameter. Limits: It must be 0 or more and less than 1.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The exponent `n` (no unit).
 
@@ -985,9 +973,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `re` | `T` | none | the particle Reynolds number. | It must be finite and 0 or more. |
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be finite and 0 or more.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The exponent `n` (no unit).
 
@@ -1017,17 +1003,18 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error>
+  pub fn drag_coefficient<T: Float>(
+      law: DragLaw<T>,
+      re: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `law` | `DragLaw<T>` | none | the drag law (`DragLaw`). Some laws carry a sphericity or other shape values. | none |
-  | `re` | `T` | none | the particle Reynolds number. | It must be more than 0 and in the range of the law. |
+  - `law` (`DragLaw<T>`, no unit): the drag law (`DragLaw`). Some laws carry a sphericity or other shape values. Limits: none.
+  - `re` (`T`, no unit): the particle Reynolds number. Limits: It must be more than 0 and in the range of the law.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
@@ -1083,14 +1070,12 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `law` | `DragLaw<T>` | none | the drag law (`DragLaw`). | The law `Ceylan` is not allowed here. |
-  | `diameter` | `T` | m | particle diameter. | It must be more than 0. |
-  | `rho_particle` | `T` | kg/m^3 | particle density. | It must be more than 0. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
-  | `g` | `T` | m/s^2 | gravity. | It must be more than 0. |
+  - `law` (`DragLaw<T>`, no unit): the drag law (`DragLaw`). Limits: The law `Ceylan` is not allowed here.
+  - `diameter` (`T`, unit m): particle diameter. Limits: It must be more than 0.
+  - `rho_particle` (`T`, unit kg/m^3): particle density. Limits: It must be more than 0.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
+  - `g` (`T`, unit m/s^2): gravity. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The steady speed, in m/s.
 
@@ -1134,13 +1119,11 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | m | particle diameter. | It must be more than 0. |
-  | `rho_particle` | `T` | kg/m^3 | particle density. | It must be more than 0. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
-  | `g` | `T` | m/s^2 | gravity. | It must be more than 0. |
+  - `diameter` (`T`, unit m): particle diameter. Limits: It must be more than 0.
+  - `rho_particle` (`T`, unit kg/m^3): particle density. Limits: It must be more than 0.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
+  - `g` (`T`, unit m/s^2): gravity. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The Archimedes number `Ar` (no unit).
 
@@ -1184,13 +1167,11 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `velocity` | `T` | m/s | speed of the fluid if the bed were empty. | It must be finite. |
-  | `diameter` | `T` | m | grain diameter. | It must be more than 0. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
-  | `voidage` | `T` | none | the part of the bed volume that is empty. | It must be more than 0 and less than 1. |
+  - `velocity` (`T`, unit m/s): speed of the fluid if the bed were empty. Limits: It must be finite.
+  - `diameter` (`T`, unit m): grain diameter. Limits: It must be more than 0.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
+  - `voidage` (`T`, no unit): the part of the bed volume that is empty. Limits: It must be more than 0 and less than 1.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The bed Reynolds number `Re'` (no unit).
 
@@ -1234,12 +1215,10 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `velocity` | `T` | m/s | speed of the particle against the fluid. | It must be finite. |
-  | `diameter` | `T` | m | particle diameter. | It must be more than 0. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
+  - `velocity` (`T`, unit m/s): speed of the particle against the fluid. Limits: It must be finite.
+  - `diameter` (`T`, unit m): particle diameter. Limits: It must be more than 0.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The Reynolds number `Re` (no unit).
 
@@ -1283,13 +1262,11 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | m | grain diameter. | It must be more than 0. |
-  | `voidage` | `T` | none | the part of the bed volume that is empty. | It must be more than 0 and less than 1. |
-  | `velocity` | `T` | m/s | speed of the fluid if the bed were empty. | It must be 0 or more. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
+  - `diameter` (`T`, unit m): grain diameter. Limits: It must be more than 0.
+  - `voidage` (`T`, no unit): the part of the bed volume that is empty. Limits: It must be more than 0 and less than 1.
+  - `velocity` (`T`, unit m/s): speed of the fluid if the bed were empty. Limits: It must be 0 or more.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The pressure drop for each metre of bed, in Pa/m.
 
@@ -1332,13 +1309,11 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | m | grain diameter. | It must be more than 0. |
-  | `voidage` | `T` | none | the part of the bed volume that is empty. | It must be more than 0 and less than 1. |
-  | `gradient` | `T` | Pa/m | the allowed pressure drop for each metre. | It must be 0 or more. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
+  - `diameter` (`T`, unit m): grain diameter. Limits: It must be more than 0.
+  - `voidage` (`T`, no unit): the part of the bed volume that is empty. Limits: It must be more than 0 and less than 1.
+  - `gradient` (`T`, unit Pa/m): the allowed pressure drop for each metre. Limits: It must be 0 or more.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The speed of the fluid if the bed were empty, in m/s.
 
@@ -1381,13 +1356,11 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | m | grain diameter. | It must be more than 0. |
-  | `voidage` | `T` | none | the part of the bed volume that is empty. | It must be more than 0 and less than 1. |
-  | `velocity` | `T` | m/s | speed of the fluid if the bed were empty. | It must be 0 or more. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
+  - `diameter` (`T`, unit m): grain diameter. Limits: It must be more than 0.
+  - `voidage` (`T`, no unit): the part of the bed volume that is empty. Limits: It must be more than 0 and less than 1.
+  - `velocity` (`T`, unit m/s): speed of the fluid if the bed were empty. Limits: It must be 0 or more.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The pressure drop for each metre of bed, in Pa/m.
 
@@ -1431,13 +1404,11 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | m | grain diameter. | It must be more than 0. |
-  | `voidage` | `T` | none | the part of the bed volume that is empty. | It must be more than 0 and less than 1. |
-  | `velocity` | `T` | m/s | speed of the fluid if the bed were empty. | It must be 0 or more. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
+  - `diameter` (`T`, unit m): grain diameter. Limits: It must be more than 0.
+  - `voidage` (`T`, no unit): the part of the bed volume that is empty. Limits: It must be more than 0 and less than 1.
+  - `velocity` (`T`, unit m/s): speed of the fluid if the bed were empty. Limits: It must be 0 or more.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The pressure drop for each metre of bed, in Pa/m.
 
@@ -1482,13 +1453,11 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | m | particle diameter. | It must be more than 0. |
-  | `rho_particle` | `T` | kg/m^3 | particle density. | It must be more than 0. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
-  | `g` | `T` | m/s^2 | gravity. | It must be more than 0. |
+  - `diameter` (`T`, unit m): particle diameter. Limits: It must be more than 0.
+  - `rho_particle` (`T`, unit kg/m^3): particle density. Limits: It must be more than 0.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
+  - `g` (`T`, unit m/s^2): gravity. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The steady speed, in m/s.
 
@@ -1530,11 +1499,9 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ar` | `T` | none | the Archimedes number. | It must be finite and 0 or more. |
-  | `re_max` | `T` | none | the largest Reynolds number that your drag law accepts. | It must be finite and more than 0. |
-  | `drag` | `F` (closure `Fn(T) -> Result<T, Error>`) | none | your drag function. It takes `Re` and gives `Cd`, or an error. | none |
+  - `ar` (`T`, no unit): the Archimedes number. Limits: It must be finite and 0 or more.
+  - `re_max` (`T`, no unit): the largest Reynolds number that your drag law accepts. Limits: It must be finite and more than 0.
+  - `drag` (`F` (closure `Fn(T) -> Result<T, Error>`), no unit): your drag function. It takes `Re` and gives `Cd`, or an error. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The Reynolds number at the steady speed (no unit).
 
@@ -1581,15 +1548,13 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | m | particle diameter. | It must be more than 0. |
-  | `rho_particle` | `T` | kg/m^3 | particle density. | It must be more than 0. |
-  | `rho_fluid` | `T` | kg/m^3 | fluid density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
-  | `g` | `T` | m/s^2 | gravity. | It must be more than 0. |
-  | `re_max` | `T` | none | the largest Reynolds number that your drag law accepts. | It must be more than 0. |
-  | `drag` | `F` (closure `Fn(T) -> Result<T, Error>`) | none | your drag function. It takes `Re` and gives `Cd`, or an error. | none |
+  - `diameter` (`T`, unit m): particle diameter. Limits: It must be more than 0.
+  - `rho_particle` (`T`, unit kg/m^3): particle density. Limits: It must be more than 0.
+  - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
+  - `g` (`T`, unit m/s^2): gravity. Limits: It must be more than 0.
+  - `re_max` (`T`, no unit): the largest Reynolds number that your drag law accepts. Limits: It must be more than 0.
+  - `drag` (`F` (closure `Fn(T) -> Result<T, Error>`), no unit): your drag function. It takes `Re` and gives `Cd`, or an error. Limits: none.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The steady speed, in m/s.
 
@@ -1621,18 +1586,20 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> Result<T, Error>
+  pub fn stokes_relaxation_time<T: Float>(
+      diameter: T,
+      rho_particle: T,
+      mu: T,
+  ) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `diameter` | `T` | m | particle diameter. | It must be more than 0. |
-  | `rho_particle` | `T` | kg/m^3 | particle density. | It must be more than 0. |
-  | `mu` | `T` | Pa s | fluid viscosity. | It must be more than 0. |
+  - `diameter` (`T`, unit m): particle diameter. Limits: It must be more than 0.
+  - `rho_particle` (`T`, unit kg/m^3): particle density. Limits: It must be more than 0.
+  - `mu` (`T`, unit Pa s): fluid viscosity. Limits: It must be more than 0.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The relaxation time `tau`, in s.
 
@@ -1674,12 +1641,10 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `time` | `T` | s | time since the start. | It must be 0 or more. |
-  | `tau` | `T` | s | the relaxation time. | It must be more than 0. |
-  | `v0` | `T` | m/s | the speed at the start. | It must be finite. |
-  | `v_terminal` | `T` | m/s | the steady speed. | It must be finite. |
+  - `time` (`T`, unit s): time since the start. Limits: It must be 0 or more.
+  - `tau` (`T`, unit s): the relaxation time. Limits: It must be more than 0.
+  - `v0` (`T`, unit m/s): the speed at the start. Limits: It must be finite.
+  - `v_terminal` (`T`, unit m/s): the steady speed. Limits: It must be finite.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The distance moved, in m.
 
@@ -1721,12 +1686,10 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `time` | `T` | s | time since the start. | It must be 0 or more. |
-  | `tau` | `T` | s | the relaxation time. | It must be more than 0. |
-  | `v0` | `T` | m/s | the speed at the start. | It must be finite. |
-  | `v_terminal` | `T` | m/s | the steady speed. | It must be finite. |
+  - `time` (`T`, unit s): time since the start. Limits: It must be 0 or more.
+  - `tau` (`T`, unit s): the relaxation time. Limits: It must be more than 0.
+  - `v0` (`T`, unit m/s): the speed at the start. Limits: It must be finite.
+  - `v_terminal` (`T`, unit m/s): the steady speed. Limits: It must be finite.
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The speed at `time`, in m/s.
 
