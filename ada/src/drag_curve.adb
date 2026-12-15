@@ -9,32 +9,29 @@ package body Drag_Curve is
       when Constraint_Error =>
          return Infinity;
    end Power;
-   function Clift_Gauvin_Drag_Coefficient (Re : Real) return Result is
-      Check            : constant Result :=
-        Check_Reynolds (Re, Clift_Gauvin_Re_Max);
-      S, Viscous, Wake : Real;
-   begin
-      if not Check.Success then
-         return Check;
-      end if;
-      S := F64 (24.0) / Re;
-      Viscous := One + F64 (0.152) * Power (Re, F64 (0.677));
-      Wake := F64 (0.417) / (One + F64 (5070.0) * Power (Re, F64 (-0.94)));
-      return Checked_Value (S * Viscous + Wake);
-   end Clift_Gauvin_Drag_Coefficient;
-   function Haider_Levenspiel_Drag_Coefficient (Re : Real) return Result is
-      Check            : constant Result :=
-        Check_Reynolds (Re, Haider_Levenspiel_Re_Max);
-      S, Viscous, Wake : Real;
-   begin
-      if not Check.Success then
-         return Check;
-      end if;
-      S := F64 (24.0) / Re;
-      Viscous := One + F64 (0.1806) * Power (Re, F64 (0.6459));
-      Wake := F64 (0.4251) * Re / (Re + F64 (6880.95));
-      return Checked_Value (S * Viscous + Wake);
-   end Haider_Levenspiel_Drag_Coefficient;
+   function Clift_Gauvin_Drag_Coefficient (Re : Real) return Result
+   is (declare
+         Check : constant Result := Check_Reynolds (Re, Clift_Gauvin_Re_Max);
+       begin
+         (if Check.Success
+          then
+            Checked_Value
+              ((F64 (24.0) / Re)
+               * (One + F64 (0.152) * Power (Re, F64 (0.677)))
+               + F64 (0.417) / (One + F64 (5070.0) * Power (Re, F64 (-0.94))))
+          else Check));
+   function Haider_Levenspiel_Drag_Coefficient (Re : Real) return Result
+   is (declare
+         Check : constant Result :=
+           Check_Reynolds (Re, Haider_Levenspiel_Re_Max);
+       begin
+         (if Check.Success
+          then
+            Checked_Value
+              ((F64 (24.0) / Re)
+               * (One + F64 (0.1806) * Power (Re, F64 (0.6459)))
+               + F64 (0.4251) * Re / (Re + F64 (6880.95)))
+          else Check));
    function Morrison_Drag_Coefficient (Re : Real) return Result is
       Check                          : constant Result :=
         Check_Reynolds (Re, Morrison_Re_Max);

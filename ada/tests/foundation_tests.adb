@@ -277,31 +277,34 @@ package body Foundation_Tests is
          More.Rows.Prepend (First);
          for Item of More.Rows loop
             declare
-               F         : Strings.Vector renames Item.Fields;
-               Converted : Row := Item;
-               Error     : constant String :=
-                 F.Element (3)
-                 & (if F.Element (3) in "InvalidInput" | "OutOfRange"
-                    then ":re"
-                    else "");
+               F      : Strings.Vector renames Item.Fields;
+               H      : constant Character := ASCII.HT;
+               Unused : constant String := H & "-";
             begin
-               --  Match the shared table's columns without changing its rows.
-               Converted.Fields :=
-                 [F.Element (1),
-                  "-",
-                  F.Element (2),
-                  "-",
-                  "-",
-                  "-",
-                  "-",
-                  Error,
-                  F.Element (4),
-                  F.Element (4),
-                  F.Element (4),
-                  F.Element (5),
-                  F.Element (6),
-                  "-"];
-               Data.Rows.Append (Converted);
+               Add_Line
+                 (Data,
+                  F.Element (1)
+                  & Unused
+                  & H
+                  & F.Element (2)
+                  & Unused
+                  & Unused
+                  & Unused
+                  & Unused
+                  & H
+                  & F.Element (3)
+                  & H
+                  & F.Element (4)
+                  & H
+                  & F.Element (4)
+                  & H
+                  & F.Element (4)
+                  & H
+                  & F.Element (5)
+                  & H
+                  & F.Element (6)
+                  & Unused,
+                  Item.Line);
             end;
          end loop;
       end Append_More;
@@ -374,11 +377,12 @@ package body Foundation_Tests is
                            or else X <= Schiller_Naumann_Re_Max)
                then
                   declare
-                     Ref : constant Real :=
-                       F64 (W.Call (L) (To_F64 (X)).Value);
+                     Ref : constant Long_Float :=
+                       W.Call (L) (To_F64 (X)).Value;
                   begin
                      Assert
-                       (abs (V (L, X) - Ref) <= 16.0 * Epsilon * Ref,
+                       (abs (To_F64 (V (L, X)) - Ref)
+                        <= 16.0 * To_F64 (Epsilon) * Ref,
                         Name (L) & " precision agreement");
                   end;
                end if;
@@ -389,7 +393,7 @@ package body Foundation_Tests is
         [16, 18, 25, 35, 34, 37, 20, 16];
    begin
       Append_More;
-      --  Given generated rows, when replayed, then O/X/P and named errors pass.
+      --  Given generated rows, replay O/X/P and named errors.
       for L in Law loop
          Current := L;
          declare
