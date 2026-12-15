@@ -51,7 +51,8 @@ package body Law is
          when Mikhailov_Freire =>
             return Simple.Mikhailov_Freire_Drag_Coefficient (Re);
          when Almedeij => return Curve.Almedeij_Drag_Coefficient (Re);
-         when Holzer_Sommerfeld | Tran_Cong | Haider_Levenspiel_Shape | Ganser =>
+         when Holzer_Sommerfeld | Tran_Cong | Haider_Levenspiel_Shape
+            | Ganser =>
             return Failure (No_Value, "", "shape drag laws not yet ported");
       end case;
    end Drag_Coefficient;
