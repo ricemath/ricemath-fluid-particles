@@ -29,7 +29,7 @@ package body Fixture_Support is
    begin
       for Line in Lines.First_Index .. Lines.Last_Index loop
          declare
-            Raw : constant String := Lines.Element (Line);
+            Raw    : constant String := Lines.Element (Line);
             Last   : constant Integer :=
               Raw'Last
               - (if Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR
@@ -141,9 +141,9 @@ package body Fixture_Support is
          Unit  : constant Long_Float := Long_Float (N.Epsilon) * Num ("scale");
          Bound : constant Long_Float := Num ("k") * Unit;
          Mono  : constant String := F ("mono");
-         Head : constant String := F ("variant") & "|" & F ("a2");
-         Tail : constant String := F ("a3") & " " & F ("a4") & " " & F ("a5");
-         Key : constant String := Head & " " & Tail;
+         Head  : constant String := F ("variant") & "|" & F ("a2");
+         Tail  : constant String := F ("a3") & " " & F ("a4") & " " & F ("a5");
+         Key   : constant String := Head & " " & Tail;
       begin
          Check (Stats, abs (Y - O) <= Bound);
          if F ("x") /= "-" then

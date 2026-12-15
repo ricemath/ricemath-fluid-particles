@@ -158,38 +158,35 @@ package body Foundation_Tests is
       procedure Math_Checks;
       procedure Math_Checks is
       begin
-      --  Given the Go wrapper test inputs, both real types agree in tolerance.
-      Near (Absolute (-2.5), 2.5);
-      Near (Sqrt (9.0), 3.0);
-      Near (Ln (1.0), 0.0);
-      Near (Log10 (100.0), 2.0);
-      Near (Exp_M1 (0.0), 0.0);
-      Near (Exp (1.0), F64 (2.718281828459045));
-      Near (Powf (9.0, 0.5), 3.0);
-      Near (Exp_M1 (F64 (1.0e-20)), F64 (1.0e-20));
-      Near (Exp_M1 (-F64 (1.0e-20)), -F64 (1.0e-20));
-      Near (Exp_M1 (Ln (0.75)), -0.25);
-      Near (Minimum (3.0, 2.0), 2.0);
-      Near (Maximum (1.0, 2.0), 2.0);
-      Assert (Is_Nan (Nan) and then not Is_Finite (Nan), "NaN flags");
-      Assert (Is_Finite (1.0) and then not Is_Finite (Infinity), "finite");
-      Assert (Minimum (Nan, 1.0) = 1.0, "minimum first NaN");
-      Assert (Is_Nan (Minimum (1.0, Nan)), "minimum second NaN");
-      Assert (Maximum (Nan, 1.0) = 1.0, "maximum first NaN");
-      Assert (Is_Nan (Maximum (1.0, Nan)), "maximum second NaN");
-      Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
-      Assert (To_F64 (F64 (0.5)) = 0.5, "conversion");
+         --  Given the Go wrapper test inputs, both real types agree in tolerance.
+         Near (Absolute (-2.5), 2.5);
+         Near (Sqrt (9.0), 3.0);
+         Near (Ln (1.0), 0.0);
+         Near (Log10 (100.0), 2.0);
+         Near (Exp_M1 (0.0), 0.0);
+         Near (Exp (1.0), F64 (2.718281828459045));
+         Near (Powf (9.0, 0.5), 3.0);
+         Near (Exp_M1 (F64 (1.0e-20)), F64 (1.0e-20));
+         Near (Exp_M1 (-F64 (1.0e-20)), -F64 (1.0e-20));
+         Near (Exp_M1 (Ln (0.75)), -0.25);
+         Near (Minimum (3.0, 2.0), 2.0);
+         Near (Maximum (1.0, 2.0), 2.0);
+         Assert (Is_Nan (Nan) and then not Is_Finite (Nan), "NaN flags");
+         Assert (Is_Finite (1.0) and then not Is_Finite (Infinity), "finite");
+         Assert (Minimum (Nan, 1.0) = 1.0, "minimum first NaN");
+         Assert (Is_Nan (Minimum (1.0, Nan)), "minimum second NaN");
+         Assert (Maximum (Nan, 1.0) = 1.0, "maximum first NaN");
+         Assert (Is_Nan (Maximum (1.0, Nan)), "maximum second NaN");
+         Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
+         Assert (To_F64 (F64 (0.5)) = 0.5, "conversion");
       end Math_Checks;
       package F renames Fixture_Support;
       package R is new F.Replays (Real, N);
-      Data     : constant F.Table :=
-        F.Read (File_Name);
+      Data     : constant F.Table := F.Read (File_Name);
       function Stokes (Item : F.Row) return N.Result;
       function Stokes (Item : F.Row) return N.Result is
          X : constant Real :=
-           Real
-             (F.Number
-                (F.Field (Data, Item, "a1"), Item.Line));
+           Real (F.Number (F.Field (Data, Item, "a1"), Item.Line));
       begin
          if not N.Is_Finite (X) or else X <= 0.0 then
             return
@@ -218,9 +215,7 @@ package body Foundation_Tests is
    begin
       Math_Checks;
       --  Given correct and wrong callbacks, replay accepts only correct rows.
-      Assert
-        (Good.Rows > 0 and then Good.Failures = 0,
-         "correct replay");
+      Assert (Good.Rows > 0 and then Good.Failures = 0, "correct replay");
       Assert (Bad.Failures > 0, "wrong replay accepted");
       Assert (Missing.Failures > 0, "empty replay accepted");
       Reversed.Rows.Reverse_Elements;
