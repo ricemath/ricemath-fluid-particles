@@ -20,6 +20,9 @@ procedure Run_Tests is
         (Caller.Create ("Fixture reader", Foundation_Tests.Fixtures'Access));
       S.Add_Test
         (Caller.Create ("Float helpers", Foundation_Tests.Helpers'Access));
+      S.Add_Test
+        (Caller.Create
+           ("Drag replay and properties", Foundation_Tests.Drag'Access));
       return S;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
