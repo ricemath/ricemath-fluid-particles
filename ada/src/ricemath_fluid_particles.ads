@@ -104,6 +104,59 @@ is
       is (Divide (0.0, 0.0));
       function Infinity return Real
       is (Divide (1.0, 0.0));
+      --  Shared Rust checks. A successful check carries no computed value.
+      function Failure (Kind : Error_Kind; Name, Reason : String) return Result
+      is (case Kind is
+            when Invalid_Input  =>
+              (False,
+               Name'Length,
+               Reason'Length,
+               Invalid_Input,
+               (Invalid_Input, Name'Length, Reason'Length, Reason, Name)),
+            when Out_Of_Range   =>
+              (False,
+               Name'Length,
+               Reason'Length,
+               Out_Of_Range,
+               (Out_Of_Range, Name'Length, Reason'Length, Reason, Name)),
+            when No_Value       =>
+              (False,
+               0,
+               Reason'Length,
+               No_Value,
+               (No_Value, 0, Reason'Length, Reason)),
+            when No_Convergence =>
+              (False,
+               0,
+               Reason'Length,
+               No_Convergence,
+               (No_Convergence, 0, Reason'Length, Reason)));
+      function Check_Reynolds (Re, Upper : Real) return Result
+      is (if not Is_Finite (Re)
+          then Failure (Invalid_Input, "re", "must be finite")
+          elsif Re < 0.0
+          then Failure (Invalid_Input, "re", "must be at least 0")
+          elsif Re = 0.0
+          then Failure (Invalid_Input, "re", "must be greater than 0")
+          elsif Re > Upper
+          then
+            Failure
+              (Out_Of_Range,
+               "re",
+               "above the upper end of the stated range of the correlation")
+          else (True, 0, 0, Invalid_Input, 0.0));
+      function Checked_Value (X : Real) return Result
+      is (if Is_Finite (X)
+          then (True, 0, 0, Invalid_Input, X)
+          else
+            (False,
+             0,
+             42,
+             No_Value,
+             (No_Value,
+              0,
+              42,
+              "the result is not a finite value of the type")));
       Stokes_Re_Max                          : constant Real := F64 (1.0);
       Oseen_Re_Max                           : constant Real := F64 (5.0);
       Schiller_Naumann_Re_Max                : constant Real := F64 (1000.0);

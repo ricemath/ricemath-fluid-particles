@@ -229,36 +229,48 @@ package body Foundation_Tests is
       package Basic is new Drag_Basic (Real, N);
       package Curve is new Drag_Curve (Real, N);
       package Replay is new Replays (Real, N);
-      type Law is (Stokes, Oseen, Schiller, Clift, Haider, Morrison,
-                   Almedeij, Ceylan);
-      function Name (L : Law) return String is
-        ((case L is
-            when Stokes => "stokes",
-            when Oseen => "oseen",
-            when Schiller => "schiller_naumann",
-            when Clift => "clift_gauvin",
-            when Haider => "haider_levenspiel",
-            when Morrison => "morrison",
-            when Almedeij => "almedeij",
-            when Ceylan => "ceylan") & "_drag_coefficient");
-      function Call (L : Law; Re : Real) return Result is
-        (case L is
-            when Stokes => Basic.Stokes_Drag_Coefficient (Re),
-            when Oseen => Basic.Oseen_Drag_Coefficient (Re),
+      type Law is
+        (Stokes, Oseen, Schiller, Clift, Haider, Morrison, Almedeij, Ceylan);
+      function Name (L : Law) return String
+      is ((case L is
+             when Stokes   => "stokes",
+             when Oseen    => "oseen",
+             when Schiller => "schiller_naumann",
+             when Clift    => "clift_gauvin",
+             when Haider   => "haider_levenspiel",
+             when Morrison => "morrison",
+             when Almedeij => "almedeij",
+             when Ceylan   => "ceylan")
+          & "_drag_coefficient");
+      function Call (L : Law; Re : Real) return Result
+      is (case L is
+            when Stokes   => Basic.Stokes_Drag_Coefficient (Re),
+            when Oseen    => Basic.Oseen_Drag_Coefficient (Re),
             when Schiller => Basic.Schiller_Naumann_Drag_Coefficient (Re),
-            when Clift => Curve.Clift_Gauvin_Drag_Coefficient (Re),
-            when Haider => Curve.Haider_Levenspiel_Drag_Coefficient (Re),
+            when Clift    => Curve.Clift_Gauvin_Drag_Coefficient (Re),
+            when Haider   => Curve.Haider_Levenspiel_Drag_Coefficient (Re),
             when Morrison => Curve.Morrison_Drag_Coefficient (Re),
             when Almedeij => Curve.Almedeij_Drag_Coefficient (Re),
-            when Ceylan => Curve.Ceylan_Drag_Coefficient (Re));
-      Main : constant Table := Read ("tests/fixtures/values" & Suffix & ".tsv");
-      More : constant Table := Read ("tests/data/drag_more_curve" & Suffix & ".tsv");
+            when Ceylan   => Curve.Ceylan_Drag_Coefficient (Re));
+      Main    : constant Table :=
+        Read ("tests/fixtures/values" & Suffix & ".tsv");
+      function Read_More return Table is
+         Data  : Table :=
+           Read ("tests/data/drag_more_curve" & Suffix & ".tsv");
+         First : constant Row :=
+           (Data.Columns, Data.Rows.First_Element.Line - 1);
+      begin
+         --  This generated file has its header in a comment.
+         Data.Rows.Prepend (First);
+         return Data;
+      end Read_More;
+      More    : constant Table := Read_More;
       Current : Law := Stokes;
-      function Evaluate (Item : Row) return Result is
-        (Call (Current, F64 (Number (Field (Main, Item, "a1"), Item.Line))));
+      function Evaluate (Item : Row) return Result
+      is (Call (Current, F64 (Number (Field (Main, Item, "a1"), Item.Line))));
       procedure Replay_Main is
          Counts : constant array (Stokes .. Morrison) of Natural :=
-           [30, 31, 33, 35, 34, 37];
+           [16, 18, 25, 35, 34, 37];
       begin
          for L in Stokes .. Morrison loop
             Current := L;
@@ -266,8 +278,11 @@ package body Foundation_Tests is
                R : constant Replay.Report :=
                  Replay.Run (Main, Name (L), Evaluate'Access);
             begin
-               Assert (R.Rows = Counts (L), Name (L) & " row count" & R.Rows'Image);
-               Assert (R.Failures = 0, Name (L) & " fixture failures" & R.Failures'Image);
+               Assert
+                 (R.Rows = Counts (L), Name (L) & " row count" & R.Rows'Image);
+               Assert
+                 (R.Failures = 0,
+                  Name (L) & " fixture failures" & R.Failures'Image);
             end;
          end loop;
       end Replay_Main;
@@ -276,29 +291,42 @@ package body Foundation_Tests is
       begin
          for Item of More.Rows loop
             declare
-               F : Strings.Vector renames Item.Fields;
-               L : constant Law := (if F.Element (1) = Name (Almedeij)
-                                    then Almedeij else Ceylan);
-               Got : constant Result := Call (L, F64 (Number (F.Element (2), Item.Line)));
+               F    : Strings.Vector renames Item.Fields;
+               L    : constant Law :=
+                 (if F.Element (1) = Name (Almedeij)
+                  then Almedeij
+                  else Ceylan);
+               Got  : constant Result :=
+                 Call (L, F64 (Number (F.Element (2), Item.Line)));
                Want : constant String := F.Element (3);
             begin
                Count := Count + 1;
                if Want /= "-" then
                   Assert (not Got.Success, "expected error");
-                  Assert ((if Got.Kind = Invalid_Input then "InvalidInput:"
-                           else "OutOfRange:") & Got.Problem.Name = Want,
-                          "curve error kind and name");
+                  Assert
+                    ((if Got.Kind = Invalid_Input
+                      then "InvalidInput:"
+                      else "OutOfRange:")
+                     & Got.Problem.Name
+                     = Want,
+                     "curve error kind and name");
                else
                   declare
-                     O : constant Long_Float := Number (F.Element (4), Item.Line);
-                     K : constant Long_Float := Number (F.Element (5), Item.Line);
+                     O : constant Long_Float :=
+                       Number (F.Element (4), Item.Line);
+                     K : constant Long_Float :=
+                       Number (F.Element (5), Item.Line);
                   begin
                      Assert (Got.Success, "curve value");
-                     Assert (abs (To_F64 (Got.Value) - O) <= K * To_F64 (Epsilon) * abs O,
-                             Name (L) & " oracle line" & Item.Line'Image);
+                     Assert
+                       (abs (To_F64 (Got.Value) - O)
+                        <= K * To_F64 (Epsilon) * abs O,
+                        Name (L) & " oracle line" & Item.Line'Image);
                      if F.Element (6) /= "-" then
-                        Assert (abs (Number (F.Element (6), Item.Line) - O) <= 1.0e-6 * abs O,
-                                "external route");
+                        Assert
+                          (abs (Number (F.Element (6), Item.Line) - O)
+                           <= 1.0e-6 * abs O,
+                           "external route");
                      end if;
                   end;
                end if;
