@@ -6,7 +6,9 @@ with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
 package body Numbers_Tests is
    type Function_Id is
-     (Particle_Reynolds_Number, Packed_Bed_Reynolds_Number, Archimedes_Number);
+     (Particle_Reynolds_Number, Packed_Bed_Reynolds_Number, Archimedes_Number,
+      Dimensionless_Diameter, Dimensionless_Velocity, Stokes_Number,
+      Ferguson_Church_Dimensionless_Velocity);
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
@@ -16,6 +18,7 @@ package body Numbers_Tests is
    end Check;
    package body Check is
       use N;
+      type Real_Array is array (Positive range <>) of Real;
       package Num is new Numbers (Real, N);
       package Replay is new Replays (Real, N);
       Data   : Table;
@@ -44,15 +47,48 @@ package body Numbers_Tests is
             when Archimedes_Number          =>
                return
                  Num.Archimedes_Number (A (1), A (2), A (3), A (4), A (5));
+            when Dimensionless_Diameter =>
+               return Num.Dimensionless_Diameter (A (1), A (2), A (3), A (4), A (5));
+            when Dimensionless_Velocity =>
+               return Num.Dimensionless_Velocity (A (1), A (2), A (3), A (4), A (5));
+            when Stokes_Number =>
+               return Num.Stokes_Number (A (1), A (2), A (3), A (4), A (5));
+            when Ferguson_Church_Dimensionless_Velocity =>
+               return Num.Ferguson_Church_Dimensionless_Velocity (A (1), A (2), A (3));
          end case;
       end Evaluate;
       procedure Rows;
       procedure Rows is
-         Counts : constant array (Function_Id) of Natural := [52, 56, 39];
+         Counts : constant array (Function_Id range Particle_Reynolds_Number .. Archimedes_Number)
+           of Natural := [52, 56, 39];
+         Total : Natural := 0;
+         function Cell (Item : Row; Name : String) return String
+         is (Field (Data, Item, Name));
       begin
          for F in Function_Id loop
             Active := F;
-            Data := Read ("tests/fixtures/values" & Suffix & ".tsv");
+            if F <= Archimedes_Number then
+               Data := Read ("tests/fixtures/values" & Suffix & ".tsv");
+            elsif F = Dimensionless_Diameter then
+               Data := Read ("tests/data/settling_numbers" & Suffix & ".tsv",
+                 "function" & ASCII.HT & "a1" & ASCII.HT & "a2" & ASCII.HT & "a3"
+                 & ASCII.HT & "a4" & ASCII.HT & "a5" & ASCII.HT & "error"
+                 & ASCII.HT & "o" & ASCII.HT & "k" & ASCII.HT & "x");
+               for Item of Data.Rows loop
+                  if Cell (Item, "error") /= "-" and Cell (Item, "error") /= "NoValue" then
+                     declare
+                        Updated : Row := Item;
+                     begin
+                        Updated.Fields.Replace_Element (7, "InvalidInput:" & Cell (Item, "error"));
+                        Data.Rows.Replace_Element (Data.Rows.Find_Index (Item), Updated);
+                     end;
+                  elsif Cell (Item, "error") = "-" then
+                     Assert (abs (Number (Cell (Item, "x"), Item.Line)
+                       - Number (Cell (Item, "o"), Item.Line))
+                       <= 1.0e-6 * abs Number (Cell (Item, "o"), Item.Line), "X reference");
+                  end if;
+               end loop;
+            end if;
             declare
                R : constant Replay.Report :=
                  Replay.Run
@@ -61,10 +97,15 @@ package body Numbers_Tests is
                     Evaluate'Access);
             begin
                Assert
-                 (R.Rows = Counts (F) and R.Failures = 0,
+                 (R.Failures = 0 and then
+                    (if F <= Archimedes_Number then R.Rows = Counts (F) else R.Rows > 0),
                   F'Image & R.Rows'Image & R.Failures'Image);
+               if F > Archimedes_Number then
+                  Total := Total + R.Rows;
+               end if;
             end;
          end loop;
+         Assert (Total = 143, "all settling-number rows");
       end Rows;
       procedure Errors;
       procedure Errors is
@@ -154,6 +195,24 @@ package body Numbers_Tests is
          --  Given generated rows, when replayed, then O/X/P and errors pass.
          Rows;
          Errors;
+         --  Given physical inputs, when scaled, then Ar = d_star**3.
+         for Diameter of Real_Array'([F64 (1.0e-7), F64 (1.0e-5), D, F64 (0.1)]) loop
+            declare
+               Ds : constant Real := Num.Dimensionless_Diameter (Diameter, Rp, Rf, Mu, G).Value;
+               A : constant Real := Num.Archimedes_Number (Diameter, Rp, Rf, Mu, G).Value;
+            begin
+               Assert (abs (Ds * Ds * Ds - A) <= F64 (8.0) * Epsilon * A, "Ar identity");
+            end;
+         end loop;
+         --  Given either settling limit, when evaluated, then error is below 1%.
+         for C2 of Real_Array'([F64 (0.4), One, F64 (1.2)]) loop
+            Assert (abs (Num.Ferguson_Church_Dimensionless_Velocity
+              (F64 (0.001), F64 (18.0), C2).Value / (F64 (1.0e-6) / F64 (18.0)) - One)
+              < F64 (0.01), "viscous limit");
+            Assert (abs (Num.Ferguson_Church_Dimensionless_Velocity
+              (F64 (1.0e4), F64 (18.0), C2).Value / Sqrt (F64 (1.0e4) / (F64 (0.75) * C2)) - One)
+              < F64 (0.01), "inertial limit");
+         end loop;
          --  Given scaled inputs, when evaluated, then Rust identities hold.
          Assert
            (Num.Particle_Reynolds_Number (-One, D, Rf, Mu).Value = Re, "sign");
