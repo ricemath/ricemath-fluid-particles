@@ -27,7 +27,8 @@ package body Doc_Example is
             Num.Particle_Reynolds_Number (0.01, 1.0E-4, 1000.0, 1.0E-3))
        & Show
            ("Terminal velocity",
-            Term.Stokes_Terminal_Velocity (1.0E-4, 2650.0, 1000.0, 1.0E-3, 9.81))
+            Term.Stokes_Terminal_Velocity
+              (1.0E-4, 2650.0, 1000.0, 1.0E-3, 9.81))
        & Show
            ("Relaxation time",
             Trans.Stokes_Relaxation_Time (1.0E-4, 2650.0, 1.0E-3))
