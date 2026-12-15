@@ -23,3 +23,4 @@ Gate rerun continues with system Git for valid archives and writable local cache
 The complete Ada suite passed inside the gate; MATLAB replay passed all 4662 rows. Selecting all system tools also selected Node without TypeScript support, so Excel tests could not start. Preserve the normal Node and select only system Git for the next run.
 Final gate rerun continues with native TypeScript-capable Node, system Git, and writable tool caches; no further source changes.
 Final gate rerun continues with native TypeScript-capable Node, system Git, and writable tool caches; no further source changes.
+Final gate rerun continues with native TypeScript-capable Node, system Git, and writable tool caches; no further source changes.
