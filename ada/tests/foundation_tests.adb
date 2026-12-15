@@ -243,6 +243,10 @@ package body Foundation_Tests is
       Near (Exp_M1 (F64 (1.0e-20)), F64 (1.0e-20));
       Near (Exp_M1 (-F64 (1.0e-20)), -F64 (1.0e-20));
       Near (Exp_M1 (Ln (2.0)), 1.0);
+      Near (Exp_M1 (Ln (1.25)), 0.25);
+      Near (Exp_M1 (Ln (0.75)), -0.25);
+      Near (Minimum (3.0, 2.0), 2.0);
+      Near (Maximum (1.0, 2.0), 2.0);
       Assert (Is_Nan (Nan) and then not Is_Finite (Nan), "NaN flags");
       Assert (Is_Finite (1.0) and then not Is_Finite (Infinity), "finite");
       Assert (Minimum (Nan, 1.0) = 1.0, "minimum first NaN");
