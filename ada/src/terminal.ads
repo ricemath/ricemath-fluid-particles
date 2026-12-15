@@ -8,7 +8,6 @@ generic
 package Terminal with SPARK_Mode => Off is
    use N;
    --  Cd(Re) Re**2 = 4 Ar/3. All quantities have no units.
-   --  Requires Cd >= 24/Re and increasing Cd Re**2 on (0, Re_Max].
    --  Errors: Invalid_Input(ar, re_max), Out_Of_Range(ar), No_Value
    --  (target overflow or bracket failure); callback errors pass unchanged.
    function Terminal_Reynolds_Number
@@ -16,7 +15,7 @@ package Terminal with SPARK_Mode => Off is
       Drag       : not null access function (Re : Real) return Result)
       return Result;
    --  v = (Re/diameter)(mu/rho_fluid), a speed magnitude (SI: m/s).
-   --  Inputs: m, kg/m3, kg/m3, Pa s, m/s2; use consistent units.
+   --  Inputs: m, kg/m3, kg/m3, Pa s, m/s2.
    --  Errors: Invalid_Input for nonpositive physical inputs or re_max,
    --  Out_Of_Range(ar), No_Value for overflow/bracket; callback errors pass.
    function Terminal_Velocity

@@ -19,6 +19,7 @@ package body Terminal is
       function Run (Ar : Real) return Result;
    end Solver;
    package body Solver is
+      function H (Re : Real) return Result;
       function H (Re : Real) return Result is
          Cd : constant Result := Drag (Re);
       begin
@@ -27,6 +28,7 @@ package body Terminal is
          end if;
          return (True, 0, 0, Invalid_Input, Cd.Value * Re * Re);
       end H;
+      function Bisect (Lower, Upper, Target : Real) return Result;
       function Bisect (Lower, Upper, Target : Real) return Result is
          Lo : Real := Lower;
          Hi : Real := Upper;
@@ -73,6 +75,7 @@ package body Terminal is
         "the lower end of the bracket underflowed to 0";
       Missing   : constant String :=
         "the lower end of the bracket was not found";
+      function Bracket (T : Real) return Result;
       function Bracket (T : Real) return Result is
          Hi           : Real := Minimum (T / F64 (24.0), Re_Max);
          Lo           : Real;
