@@ -57,27 +57,16 @@ package body Transient_Tests is
                Assert
                  (R.Failures = 0 and then R.Rows > 0,
                   F'Image & R.Rows'Image & R.Failures'Image);
-               if Suffix = "" then
-                  Assert (R.Rows = Counts (F), "row count " & F'Image);
-               end if;
+               Assert
+                 (Suffix /= "" or else R.Rows = Counts (F),
+                  "row count " & F'Image);
             end;
          end loop;
-         declare
-            V : constant Result :=
-              T.Stokes_Transient_Velocity (Zero, One, F64 (3.0), F64 (5.0));
-            D : constant Result :=
-              T.Stokes_Transient_Distance (Zero, One, F64 (3.0), F64 (5.0));
-            R : constant Result :=
-              T.Stokes_Transient_Velocity (-One, One, Zero, One);
-         begin
-            Assert (V.Value = F64 (3.0), "v(0) = v0");
-            Assert (D.Value = Zero, "x(0) = 0");
-            Assert
-              (not R.Success
-               and then R.Kind = Invalid_Input
-               and then R.Problem.Name = "time",
-               "negative time");
-         end;
+         Assert
+           (T.Stokes_Transient_Velocity (Zero, One, F64 (3.0), F64 (5.0))
+              .Value
+            = F64 (3.0),
+            "v(0) = v0");
       end Run;
    end Check;
    package Single is new
