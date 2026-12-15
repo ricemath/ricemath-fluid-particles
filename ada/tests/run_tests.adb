@@ -7,6 +7,7 @@ with Foundation_Tests;
 with Hindered_Tests;
 with Simple_Tests;
 with Numbers_Tests;
+with Terminal_Tests;
 
 procedure Run_Tests is
    use AUnit.Test_Suites;
@@ -14,6 +15,7 @@ procedure Run_Tests is
    package Simple_Caller is new AUnit.Test_Caller (Simple_Tests.Test);
    package Hindered_Caller is new AUnit.Test_Caller (Hindered_Tests.Test);
    package Numbers_Caller is new AUnit.Test_Caller (Numbers_Tests.Test);
+   package Terminal_Caller is new AUnit.Test_Caller (Terminal_Tests.Test);
    function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
       S : constant Access_Test_Suite := new Test_Suite;
@@ -40,6 +42,9 @@ procedure Run_Tests is
       S.Add_Test
         (Numbers_Caller.Create
            ("Numbers", Numbers_Tests.Replay_And_Properties'Access));
+      S.Add_Test
+        (Terminal_Caller.Create
+           ("Terminal", Terminal_Tests.Replay_And_Properties'Access));
       return S;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
