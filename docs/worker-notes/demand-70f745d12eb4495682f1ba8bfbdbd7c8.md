@@ -8,3 +8,4 @@ The AUnit availability probe failed because the fresh target test object and exe
 AUnit hindered replay and properties passed in both precisions. Enabling the complete suite exposed an existing simple-drag assertion failure: KHAN_RICHARDSON Stokes limit; inspect the assertion against the Rust tests before proceeding.
 Matched the simple-drag Stokes-limit assertion to tests/drag_simple.rs by excluding Khan-Richardson, whose empirical fit has no exact Stokes limit. All fixture replay checks remain in place.
 Full gate remains in progress; focused Ada suite passed all seven tests. Waiting for the declared gate result.
+Full gate remains in progress; focused Ada suite passed all seven tests. Waiting for the declared gate result.
