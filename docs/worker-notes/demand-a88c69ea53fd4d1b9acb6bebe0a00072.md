@@ -9,3 +9,4 @@ All 98 prerequisite regressions pass, including missing ARM64 tools and target. 
 Gate progress: == C library: no_std static library for thumbv7em-none-eabihf == C library: example of docs/c-api.md, static and shared library, output as in the document == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
 Gate progress: == WebAssembly: example of docs/wasm.md, output as in the document == Python: ruff check and ruff format --check (python/) == Python: package tests under pytest (ctypes over the C library)
 Gate progress: == Python: pyo3 module tests (python/pyo3, pyrmathfluidparticles._native_pyo3) under pytest == Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay
+Gate progress: checks still running; waiting for the current build or test.
