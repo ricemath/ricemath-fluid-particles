@@ -85,7 +85,7 @@ package body Law is
       end case;
    end Drag_Coefficient;
    function Settling_Velocity
-     (Item                                   : Drag_Law;
+     (Item                                     : Drag_Law;
       Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
    is
       function Cd (Re : Real) return Result;

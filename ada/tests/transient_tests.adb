@@ -62,20 +62,16 @@ package body Transient_Tests is
                end if;
             end;
          end loop;
-         Assert
-           (T.Stokes_Transient_Velocity (Zero, One, F64 (3.0), F64 (5.0))
-              .Value
-            = F64 (3.0),
-            "v(0) = v0");
-         Assert
-           (T.Stokes_Transient_Distance (Zero, One, F64 (3.0), F64 (5.0))
-              .Value
-            = Zero,
-            "x(0) = 0");
          declare
+            V : constant Result :=
+              T.Stokes_Transient_Velocity (Zero, One, F64 (3.0), F64 (5.0));
+            D : constant Result :=
+              T.Stokes_Transient_Distance (Zero, One, F64 (3.0), F64 (5.0));
             R : constant Result :=
               T.Stokes_Transient_Velocity (-One, One, Zero, One);
          begin
+            Assert (V.Value = F64 (3.0), "v(0) = v0");
+            Assert (D.Value = Zero, "x(0) = 0");
             Assert
               (not R.Success
                and then R.Kind = Invalid_Input
