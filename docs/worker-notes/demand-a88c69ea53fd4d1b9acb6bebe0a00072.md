@@ -34,3 +34,5 @@ Gate with system Git and writable caches: == MATLAB: miss_hit mh_style, mh_lint,
 Gate with system Git and writable caches: current checks are still running.
 Gate with system Git and writable caches: == Excel: functions.json matches the JSDoc == Excel: tsc --strict --noEmit == Excel: eslint (typescript-eslint strict) and prettier --check
 Gate with system Git and writable caches: == Excel: add-in build == XLL: capi static library (windows-gnu) == XLL: cross build with -Werror
+Gate with system Git and writable caches: == XLL: clang-tidy and cppcheck == XLL: UDF harness under wine
+The gate reached XLL after passing the standalone Go copy, Perl, MATLAB replay, and Excel tests. Wine cannot write /run/user/1000. Give Wine a writable XDG_RUNTIME_DIR under target/ and rerun without changing the gate.
