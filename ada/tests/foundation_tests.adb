@@ -254,6 +254,7 @@ package body Foundation_Tests is
             when Ceylan   => Curve.Ceylan_Drag_Coefficient (Re));
       Main    : constant Table :=
         Read ("tests/fixtures/values" & Suffix & ".tsv");
+      function Read_More return Table;
       function Read_More return Table is
          Data  : Table :=
            Read ("tests/data/drag_more_curve" & Suffix & ".tsv");
@@ -268,11 +269,12 @@ package body Foundation_Tests is
       Current : Law := Stokes;
       function Evaluate (Item : Row) return Result
       is (Call (Current, F64 (Number (Field (Main, Item, "a1"), Item.Line))));
+      procedure Replay_Main;
       procedure Replay_Main is
-         Counts : constant array (Stokes .. Morrison) of Natural :=
+         Counts : constant array (Law range Stokes .. Morrison) of Natural :=
            [16, 18, 25, 35, 34, 37];
       begin
-         for L in Stokes .. Morrison loop
+         for L in Law range Stokes .. Morrison loop
             Current := L;
             declare
                R : constant Replay.Report :=
@@ -286,6 +288,7 @@ package body Foundation_Tests is
             end;
          end loop;
       end Replay_Main;
+      procedure Replay_More;
       procedure Replay_More is
          Count : Natural := 0;
       begin
@@ -321,7 +324,7 @@ package body Foundation_Tests is
                      Assert
                        (abs (To_F64 (Got.Value) - O)
                         <= K * To_F64 (Epsilon) * abs O,
-                        Name (L) & " oracle line" & Item.Line'Image);
+                        Name (L) & " oracle" & Item.Line'Image);
                      if F.Element (6) /= "-" then
                         Assert
                           (abs (Number (F.Element (6), Item.Line) - O)
@@ -335,7 +338,7 @@ package body Foundation_Tests is
          Assert (Count = 36, "more curve row count");
       end Replay_More;
    begin
-      --  Given all generated drag rows, replay both precisions and named errors.
+      --  Given generated rows, replay both precisions and named errors.
       Replay_Main;
       Replay_More;
    end Check_Drag;

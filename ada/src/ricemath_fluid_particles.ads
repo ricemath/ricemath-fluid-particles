@@ -149,14 +149,8 @@ is
       is (if Is_Finite (X)
           then (True, 0, 0, Invalid_Input, X)
           else
-            (False,
-             0,
-             42,
-             No_Value,
-             (No_Value,
-              0,
-              42,
-              "the result is not a finite value of the type")));
+            Failure
+              (No_Value, "", "the result is not a finite value of the type"));
       Stokes_Re_Max                          : constant Real := F64 (1.0);
       Oseen_Re_Max                           : constant Real := F64 (5.0);
       Schiller_Naumann_Re_Max                : constant Real := F64 (1000.0);
