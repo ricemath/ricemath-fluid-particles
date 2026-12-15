@@ -76,50 +76,51 @@ package body Numbers_Tests is
          function Cell (Item : Row; Name : String) return String
          is (Field (Data, Item, Name));
       begin
-      Data :=
-        Read
-          ("tests/data/settling_numbers" & Suffix & ".tsv",
-           "function"
-           & ASCII.HT
-           & "a1"
-           & ASCII.HT
-           & "a2"
-           & ASCII.HT
-           & "a3"
-           & ASCII.HT
-           & "a4"
-           & ASCII.HT
-           & "a5"
-           & ASCII.HT
-           & "error"
-           & ASCII.HT
-           & "o"
-           & ASCII.HT
-           & "k"
-           & ASCII.HT
-           & "x");
-      for Index in Data.Rows.First_Index .. Data.Rows.Last_Index loop
-         declare
-            Item : constant Row := Data.Rows.Element (Index);
-         begin
-            if Cell (Item, "error") /= "-"
-              and Cell (Item, "error") /= "NoValue"
-            then
-               declare
-                  Updated : Row := Item;
-               begin
-                  Updated.Fields.Replace_Element
-                    (7, "InvalidInput:" & Cell (Item, "error"));
-                  Data.Rows.Replace_Element (Index, Updated);
-               end;
-            elsif Cell (Item, "error") = "-" then
-               Assert
-                 (abs (Number (Cell (Item, "x"), Item.Line)
-                       - Number (Cell (Item, "o"), Item.Line))
-                  <= 1.0e-6
-                     * abs Number (Cell (Item, "o"), Item.Line),
-                  "X reference");
-
+         Data :=
+           Read
+             ("tests/data/settling_numbers" & Suffix & ".tsv",
+              "function"
+              & ASCII.HT
+              & "a1"
+              & ASCII.HT
+              & "a2"
+              & ASCII.HT
+              & "a3"
+              & ASCII.HT
+              & "a4"
+              & ASCII.HT
+              & "a5"
+              & ASCII.HT
+              & "error"
+              & ASCII.HT
+              & "o"
+              & ASCII.HT
+              & "k"
+              & ASCII.HT
+              & "x");
+         for Index in Data.Rows.First_Index .. Data.Rows.Last_Index loop
+            declare
+               Item : constant Row := Data.Rows.Element (Index);
+            begin
+               if Cell (Item, "error") /= "-"
+                 and Cell (Item, "error") /= "NoValue"
+               then
+                  declare
+                     Updated : Row := Item;
+                  begin
+                     Updated.Fields.Replace_Element
+                       (7, "InvalidInput:" & Cell (Item, "error"));
+                     Data.Rows.Replace_Element (Index, Updated);
+                  end;
+               elsif Cell (Item, "error") = "-" then
+                  Assert
+                    (abs (Number (Cell (Item, "x"), Item.Line)
+                          - Number (Cell (Item, "o"), Item.Line))
+                     <= 1.0e-6 * abs Number (Cell (Item, "o"), Item.Line),
+                     "X reference");
+               end if;
+            end;
+         end loop;
       end Load_Settling;
       procedure Rows;
       procedure Rows is
@@ -136,9 +137,6 @@ package body Numbers_Tests is
                Data := Read ("tests/fixtures/values" & Suffix & ".tsv");
             elsif F = Dimensionless_Diameter then
                Load_Settling;
-            end if;
-                  end;
-               end loop;
             end if;
             declare
                R : constant Replay.Report :=
