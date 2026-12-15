@@ -6,8 +6,19 @@ with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 package body Hindered_Tests is
    H      : constant Character := ASCII.HT;
    Header : constant String :=
-     "function" & H & "re" & H & "wall_ratio" & H & "error" & H & "o" & H
-     & "k" & H & "x";
+     "function"
+     & H
+     & "re"
+     & H
+     & "wall_ratio"
+     & H
+     & "error"
+     & H
+     & "o"
+     & H
+     & "k"
+     & H
+     & "x";
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
