@@ -20,3 +20,4 @@ Gate rerun continues with system Git for valid archives and writable local cache
 Gate rerun continues with system Git for valid archives and writable local caches. Ada tests passed; awaiting the complete gate result.
 Gate rerun continues with system Git for valid archives and writable local caches. Ada tests passed; awaiting the complete gate result.
 Gate rerun continues with system Git for valid archives and writable local caches. Ada tests passed; awaiting the complete gate result.
+The complete Ada suite passed inside the gate; MATLAB replay passed all 4662 rows. Selecting all system tools also selected Node without TypeScript support, so Excel tests could not start. Preserve the normal Node and select only system Git for the next run.
