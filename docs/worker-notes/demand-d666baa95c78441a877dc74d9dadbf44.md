@@ -1,0 +1,4 @@
+- README.md input tables were already lists; no `| Name | Type |` header is left.
+- Found clift_gauvin_drag_coefficient (73 chars) split by an earlier snapshot; restored it to one line per the owner decision.
+- All other multi-line signatures were checked: each is over 72 characters one-line.
+- Next: run tools/gate.sh and commit.

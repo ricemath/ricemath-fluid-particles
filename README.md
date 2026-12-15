@@ -274,9 +274,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 - **Call:**
 
   ```rust
-  pub fn clift_gauvin_drag_coefficient<T: Float>(
-      re: T,
-  ) -> Result<T, Error>
+  pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
   ```
 
   This function works with `f32` and with `f64`. Use one of them for all values of one call.
