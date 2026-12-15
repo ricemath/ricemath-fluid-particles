@@ -2,16 +2,16 @@
 use strict;
 use warnings;
 
-use Carp qw(croak);
-use File::Find ();
-use File::Spec ();
-use File::Temp ();
-use FindBin    ();
+use Carp         qw(croak);
+use File::Find   ();
+use File::Spec   ();
+use File::Temp   ();
+use FindBin      ();
 use Pod::Checker ();
 use Test2::V0;
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
-my $lib  = File::Spec->catdir( $root, 'lib' );
+my $lib  = File::Spec->catdir( $root,         'lib' );
 my $main = File::Spec->catfile( $lib, qw(Math RiceMath FluidParticles.pm) );
 
 sub read_text {
@@ -37,16 +37,17 @@ for my $file ( sort @module ) {
     open my $null, q{>}, File::Spec->devnull or croak "Cannot open the null device: $!";
     $checker->parse_from_file( $file, $null );
     close $null or croak "Cannot close the null device: $!";
-    is( $checker->num_errors, 0, "$file has 0 POD errors" );
+    is( $checker->num_errors,   0, "$file has 0 POD errors" );
     is( $checker->num_warnings, 0, "$file has 0 POD warnings" );
 }
 
 # Given the main module, when its sections are read, then the 13 sections are there in order.
-my $text = read_text($main);
-my @head = $text =~ /^=head1 \s+ (.+?) \s* $/xmsg;
+my $text     = read_text($main);
+my @head     = $text =~ /^=head1 \s+ (.+?) \s* $/xmsg;
 my @required = (
-    'NAME',      'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
-    'FUNCTIONS', 'ERRORS',  'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
     'COPYRIGHT AND LICENSE',
 );
 is( \@head, \@required, 'the 13 head1 sections are present in order' );
