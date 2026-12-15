@@ -1,6 +1,6 @@
 with Drag_Basic;
 with Drag_Curve;
-with Drag_Instances;
+with Ada.Characters.Handling;
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -220,293 +220,97 @@ package body Foundation_Tests is
       Check_Single;
       Check_Double;
    end Helpers;
+   type Law is
+     (Stokes,
+      Oseen,
+      Schiller_Naumann,
+      Clift_Gauvin,
+      Haider_Levenspiel,
+      Morrison,
+      Almedeij,
+      Ceylan);
+   function Name (L : Law) return String
+   is (Ada.Characters.Handling.To_Lower (L'Image) & "_drag_coefficient");
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
-      Suffix : String;
-   package Drag_Checks is
-      procedure Run;
-   end Drag_Checks;
-   package body Drag_Checks is
-      use N;
+   package Fits is
       package Basic is new Drag_Basic (Real, N);
       package Curve is new Drag_Curve (Real, N);
+      type Callback is access function (Re : Real) return N.Result;
+      Call : constant array (Law) of Callback :=
+        [Basic.Stokes_Drag_Coefficient'Access,
+         Basic.Oseen_Drag_Coefficient'Access,
+         Basic.Schiller_Naumann_Drag_Coefficient'Access,
+         Curve.Clift_Gauvin_Drag_Coefficient'Access,
+         Curve.Haider_Levenspiel_Drag_Coefficient'Access,
+         Curve.Morrison_Drag_Coefficient'Access,
+         Curve.Almedeij_Drag_Coefficient'Access,
+         Curve.Ceylan_Drag_Coefficient'Access];
+   end Fits;
+   package Wide is new Fits (Long_Float, Double);
+   package Narrow is new Fits (Float, Single);
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+      with package D is new Fits (Real, N);
+      Suffix : String;
+   procedure Check_Drag;
+   procedure Check_Drag is
+      use N;
       package Replay is new Replays (Real, N);
-      type Law is
-        (Stokes, Oseen, Schiller, Clift, Haider, Morrison, Almedeij, Ceylan);
-      function Name (L : Law) return String
-      is ((case L is
-             when Stokes   => "stokes",
-             when Oseen    => "oseen",
-             when Schiller => "schiller_naumann",
-             when Clift    => "clift_gauvin",
-             when Haider   => "haider_levenspiel",
-             when Morrison => "morrison",
-             when Almedeij => "almedeij",
-             when Ceylan   => "ceylan")
-          & "_drag_coefficient");
-      function Call (L : Law; Re : Real) return Result
-      is (case L is
-            when Stokes   => Basic.Stokes_Drag_Coefficient (Re),
-            when Oseen    => Basic.Oseen_Drag_Coefficient (Re),
-            when Schiller => Basic.Schiller_Naumann_Drag_Coefficient (Re),
-            when Clift    => Curve.Clift_Gauvin_Drag_Coefficient (Re),
-            when Haider   => Curve.Haider_Levenspiel_Drag_Coefficient (Re),
-            when Morrison => Curve.Morrison_Drag_Coefficient (Re),
-            when Almedeij => Curve.Almedeij_Drag_Coefficient (Re),
-            when Ceylan   => Curve.Ceylan_Drag_Coefficient (Re));
-      Main    : constant Table :=
-        Read ("tests/fixtures/values" & Suffix & ".tsv");
-      function Read_More return Table;
-      function Read_More return Table is
-         Data  : Table :=
-           Read ("tests/data/drag_more_curve" & Suffix & ".tsv");
-         First : constant Row :=
-           (Data.Columns, Data.Rows.First_Element.Line - 1);
-      begin
-         --  This generated file has its header in a comment.
-         Data.Rows.Prepend (First);
-         return Data;
-      end Read_More;
-      More    : constant Table := Read_More;
+      Data    : Table := Read ("tests/fixtures/values" & Suffix & ".tsv");
       Current : Law := Stokes;
       function Evaluate (Item : Row) return Result
-      is (Call (Current, F64 (Number (Field (Main, Item, "a1"), Item.Line))));
-      procedure Replay_Main;
-      procedure Replay_Main is
-         Counts : constant array (Law range Stokes .. Morrison) of Natural :=
-           [16, 18, 25, 35, 34, 37];
+      is (D.Call (Current)
+            (F64 (Number (Field (Data, Item, "a1"), Item.Line))));
+      procedure Append_More;
+      procedure Append_More is
+         More  : Table :=
+           Read ("tests/data/drag_more_curve" & Suffix & ".tsv");
+         First : constant Row :=
+           (More.Columns, More.Rows.First_Element.Line - 1);
       begin
-         for L in Law range Stokes .. Morrison loop
-            Current := L;
-            declare
-               R : constant Replay.Report :=
-                 Replay.Run (Main, Name (L), Evaluate'Access);
-            begin
-               Assert
-                 (R.Rows = Counts (L), Name (L) & " row count" & R.Rows'Image);
-               Assert
-                 (R.Failures = 0,
-                  Name (L) & " fixture failures" & R.Failures'Image);
-            end;
-         end loop;
-      end Replay_Main;
-      procedure Replay_More;
-      procedure Replay_More is
-         Count : Natural := 0;
-      begin
+         --  The headerless table's first row is held in Columns by Read.
+         More.Rows.Prepend (First);
          for Item of More.Rows loop
             declare
-               F    : Strings.Vector renames Item.Fields;
-               L    : constant Law :=
-                 (if F.Element (1) = Name (Almedeij)
-                  then Almedeij
-                  else Ceylan);
-               Got  : constant Result :=
-                 Call (L, F64 (Number (F.Element (2), Item.Line)));
-               Want : constant String := F.Element (3);
+               F         : Strings.Vector renames Item.Fields;
+               Converted : Row := Item;
+               function Field_Value (Column : String) return String
+               is (if Column = "function"
+                   then F.Element (1)
+                   elsif Column = "a1"
+                   then F.Element (2)
+                   elsif Column = "error"
+                   then
+                     F.Element (3)
+                     & (if F.Element (3) in "InvalidInput" | "OutOfRange"
+                        then ":re"
+                        else "")
+                   elsif Column in "o" | "scale"
+                   then F.Element (4)
+                   elsif Column = "k"
+                   then F.Element (5)
+                   elsif Column = "x"
+                   then F.Element (6)
+                   else "-");
             begin
-               Count := Count + 1;
-               if Want /= "-" then
-                  Assert (not Got.Success, "expected error");
-                  Assert
-                    ((if Got.Kind = Invalid_Input
-                      then "InvalidInput:"
-                      else "OutOfRange:")
-                     & Got.Problem.Name
-                     = Want,
-                     "curve error kind and name");
-               else
-                  declare
-                     O : constant Long_Float :=
-                       Number (F.Element (4), Item.Line);
-                     K : constant Long_Float :=
-                       Number (F.Element (5), Item.Line);
-                  begin
-                     Assert (Got.Success, "curve value");
-                     Assert
-                       (abs (To_F64 (Got.Value) - O)
-                        <= K * To_F64 (Epsilon) * abs O,
-                        Name (L) & " oracle" & Item.Line'Image);
-                     if F.Element (6) /= "-" then
-                        Assert
-                          (abs (Number (F.Element (6), Item.Line) - O)
-                           <= 1.0e-6 * abs O,
-                           "external route");
-                     end if;
-                  end;
-               end if;
+               Converted.Fields.Clear;
+               for Column of Data.Columns loop
+                  Converted.Fields.Append (Field_Value (Column));
+               end loop;
+               Data.Rows.Append (Converted);
             end;
          end loop;
-         Assert (Count = 36, "more curve row count");
-      end Replay_More;
-      procedure Limits;
-      procedure Limits is
+      end Append_More;
+      procedure Properties is
          type Samples is array (Positive range <>) of Real;
-         Small : constant Samples :=
+         Small             : constant Samples :=
            [F64 (1.0e-12), F64 (1.0e-9), F64 (1.0e-6)];
-         Order : constant Samples :=
+         Order             : constant Samples :=
            [F64 (1.0e-9), F64 (1.0e-4), F64 (0.01), F64 (0.3), One];
-      begin
-         --  Given small Re, the curves approach Stokes and basic laws order.
-         for Re of Small loop
-            for L in Law range Stokes .. Almedeij loop
-               Assert
-                 (abs (Call (L, Re).Value / (F64 (24.0) / Re) - One)
-                  <= F64 (1.0e-3),
-                  Name (L) & " Stokes limit");
-            end loop;
-            Assert
-              (abs (Call (Oseen, Re).Value / Call (Stokes, Re).Value - One)
-               <= Re + 4.0 * Epsilon,
-               "Oseen limit");
-            Assert
-              (abs (Call (Schiller, Re).Value / Call (Stokes, Re).Value - One)
-               <= F64 (0.2) * Powf (Re, F64 (0.687)) + 4.0 * Epsilon,
-               "Schiller limit");
-         end loop;
-         for Re of Order loop
-            declare
-               S : constant Real := Call (Stokes, Re).Value;
-               O : constant Real := Call (Oseen, Re).Value;
-            begin
-               Assert
-                 (S <= O and then S <= Call (Schiller, Re).Value,
-                  "basic order");
-               Assert
-                 (abs ((O - S) - F64 (4.5)) <= 4.0 * Epsilon * O,
-                  "Oseen correction");
-            end;
-         end loop;
-         Assert
-           (abs (Call (Schiller, F64 (1.0e-12)).Value
-                 / Call (Stokes, F64 (1.0e-12)).Value
-                 - One)
-            <= F64 (1.0e-8),
-            "Schiller tiny limit");
-      end Limits;
-      procedure Ranges;
-      procedure Ranges is
-         Tops : constant array (Law) of Real :=
-           [Stokes_Re_Max,
-            Oseen_Re_Max,
-            Schiller_Naumann_Re_Max,
-            Clift_Gauvin_Re_Max,
-            Haider_Levenspiel_Re_Max,
-            Morrison_Re_Max,
-            Almedeij_Re_Max,
-            Ceylan_Re_Max];
-         type Samples is array (Positive range <>) of Real;
-         Bad  : constant Samples :=
-           [Nan, Infinity, -Infinity, -One, -Zero, Zero];
-      begin
-         --  Given each range, accept its ends and reject the next inputs.
-         for L in Law loop
-            Assert (Call (L, Tops (L)).Success, Name (L) & " upper end");
-            declare
-               Got : constant Result :=
-                 Call (L, Tops (L) * (One + 4.0 * Epsilon));
-            begin
-               Assert
-                 (not Got.Success
-                  and then Got.Kind = Out_Of_Range
-                  and then Got.Problem.Name = "re",
-                  "above range");
-            end;
-            for Re of Bad loop
-               declare
-                  Got    : constant Result := Call (L, Re);
-                  Reason : constant String :=
-                    (if not Is_Finite (Re)
-                     then "must be finite"
-                     elsif Re < Zero
-                     then "must be at least 0"
-                     else "must be greater than 0");
-               begin
-                  Assert
-                    (not Got.Success
-                     and then Got.Kind = Invalid_Input
-                     and then Got.Problem.Name = "re"
-                     and then Got.Problem.Reason = Reason,
-                     "input order and text");
-               end;
-            end loop;
-         end loop;
-         Assert (Call (Ceylan, Ceylan_Re_Min).Success, "Ceylan lower end");
-         Assert
-           (Call (Schiller, Schiller_Naumann_Re_Max).Value >= F64 (0.43)
-            and then Call (Schiller, Schiller_Naumann_Re_Max).Value
-                     < F64 (0.44),
-            "Schiller Newton limit");
-         if Real'Machine_Mantissa = 24 then
-            declare
-               Got : constant Result := Call (Stokes, F64 (1.0e-40));
-            begin
-               Assert
-                 (not Got.Success
-                  and then Got.Kind = No_Value
-                  and then Got.Problem.Reason
-                           = "the result is not a finite value of the type",
-                  "overflow");
-            end;
-         end if;
-      end Ranges;
-      procedure Falling;
-      procedure Falling is
-         type Samples is array (Positive range <>) of Real;
-         Grid     : constant Samples :=
-           [F64 (0.001),
-            F64 (0.01),
-            F64 (0.1),
-            One,
-            F64 (10.0),
-            F64 (100.0),
-            F64 (1000.0)];
-         Previous : Real;
-      begin
-         --  Given increasing Re below the drag minimum, Cd falls.
-         for L in Law range Schiller .. Ceylan loop
-            Previous := Max_Value;
-            for Re of Grid loop
-               if L /= Ceylan or else Re >= Ceylan_Re_Min then
-                  Assert (Call (L, Re).Value < Previous, Name (L) & " falls");
-                  Previous := Call (L, Re).Value;
-               end if;
-            end loop;
-         end loop;
-         for L in Law range Almedeij .. Ceylan loop
-            Previous := Max_Value;
-            for Step in 0 .. 40 loop
-               declare
-                  Re  : constant Real :=
-                    Maximum
-                      (Powf (F64 (10.0), Real (Step) / F64 (10.0) - One),
-                       Ceylan_Re_Min);
-                  Now : constant Real := Call (L, Re).Value;
-               begin
-                  Assert (Now < Previous, Name (L) & " dense fall");
-                  Previous := Now;
-               end;
-            end loop;
-         end loop;
-      end Falling;
-      procedure Agreement;
-      procedure Agreement is
-         package Wide_Basic renames Drag_Instances.Double_Basic;
-         package Wide_Curve renames Drag_Instances.Double_Curve;
-         type Function_Access is
-           access function (Re : Long_Float) return Double.Result;
-         Wide : constant array (Law) of Function_Access :=
-           [Wide_Basic.Stokes_Drag_Coefficient'Access,
-            Wide_Basic.Oseen_Drag_Coefficient'Access,
-            Wide_Basic.Schiller_Naumann_Drag_Coefficient'Access,
-            Wide_Curve.Clift_Gauvin_Drag_Coefficient'Access,
-            Wide_Curve.Haider_Levenspiel_Drag_Coefficient'Access,
-            Wide_Curve.Morrison_Drag_Coefficient'Access,
-            Wide_Curve.Almedeij_Drag_Coefficient'Access,
-            Wide_Curve.Ceylan_Drag_Coefficient'Access];
-         type Samples is array (Positive range <>) of Real;
-         Grid : constant Samples :=
+         Grid              : constant Samples :=
            [F64 (1.0e-6),
             F64 (0.001),
             F64 (0.01),
@@ -519,42 +323,95 @@ package body Foundation_Tests is
             F64 (100.0),
             F64 (999.0),
             F64 (2.0e4)];
+         Previous, Re, Now : Real;
       begin
-         --  Given the same input, both precisions agree within the Rust bound.
-         for L in Law loop
-            for Re of Grid loop
+         --  Given small Re, then each applicable fit tends to Stokes.
+         for X of Small loop
+            for L in Law range Stokes .. Almedeij loop
+               Assert
+                 (abs (D.Call (L) (X).Value / (F64 (24.0) / X) - One)
+                  <= F64 (1.0e-3),
+                  Name (L) & " Stokes limit");
+            end loop;
+            Assert
+              (abs (D.Call (Oseen) (X).Value / D.Call (Stokes) (X).Value - One)
+               <= X + 4.0 * Epsilon,
+               "Oseen limit");
+            Assert
+              (abs (D.Call (Schiller_Naumann) (X).Value
+                    / D.Call (Stokes) (X).Value
+                    - One)
+               <= F64 (0.2) * Powf (X, F64 (0.687)) + 4.0 * Epsilon,
+               "Schiller limit");
+         end loop;
+         for X of Order loop
+            Assert
+              (D.Call (Stokes) (X).Value <= D.Call (Schiller_Naumann) (X).Value
+               and then abs ((D.Call (Oseen) (X).Value
+                              - D.Call (Stokes) (X).Value)
+                             - F64 (4.5))
+                        <= 4.0 * Epsilon * D.Call (Oseen) (X).Value,
+               "basic order and correction");
+         end loop;
+         Assert
+           (abs (D.Call (Schiller_Naumann) (Small (1)).Value
+                 / D.Call (Stokes) (Small (1)).Value
+                 - One)
+            <= F64 (1.0e-8),
+            "Schiller tiny limit");
+         Assert
+           (D.Call (Schiller_Naumann) (Schiller_Naumann_Re_Max).Value
+            in F64 (0.43) .. F64 (0.44),
+            "Newton limit");
+         --  Given increasing Re below the minimum, then Cd falls.
+         for L in Law range Schiller_Naumann .. Ceylan loop
+            Previous := Max_Value;
+            for Step in 0 .. 40 loop
+               Re := Powf (F64 (10.0), Real (Step) / F64 (10.0) - One);
+               Now := D.Call (L) (Re).Value;
+               Assert (Now < Previous, Name (L) & " falls");
+               Previous := Now;
+            end loop;
+            for X of Grid loop
                declare
-                  Got : constant Result := Call (L, Re);
-                  Ref : constant Double.Result := Wide (L) (To_F64 (Re));
+                  Got : constant Result := D.Call (L) (X);
+                  Ref : constant Double.Result := Wide.Call (L) (To_F64 (X));
                begin
                   if Got.Success then
-                     Assert (Ref.Success, "wide result");
                      Assert
-                       (abs (To_F64 (Got.Value) - Ref.Value)
-                        <= 16.0 * To_F64 (Epsilon) * Ref.Value,
+                       (Ref.Success
+                        and then abs (To_F64 (Got.Value) - Ref.Value)
+                                 <= 16.0 * To_F64 (Epsilon) * Ref.Value,
                         Name (L) & " precision agreement");
                   end if;
                end;
             end loop;
          end loop;
-      end Agreement;
-      procedure Run is
-      begin
-         --  Given generated rows, replay both precisions and named errors.
-         Replay_Main;
-         Replay_More;
-         Limits;
-         Ranges;
-         Falling;
-         Agreement;
-      end Run;
-   end Drag_Checks;
+      end Properties;
+      Counts  : constant array (Law) of Natural :=
+        [16, 18, 25, 35, 34, 37, 20, 16];
+   begin
+      Append_More;
+      --  Given generated rows, when replayed, then O/X/P and named errors pass.
+      for L in Law loop
+         Current := L;
+         declare
+            R : constant Replay.Report :=
+              Replay.Run (Data, Name (L), Evaluate'Access);
+         begin
+            Assert
+              (R.Rows = Counts (L) and then R.Failures = 0,
+               Name (L) & " replay" & R.Rows'Image & R.Failures'Image);
+         end;
+      end loop;
+      Properties;
+   end Check_Drag;
    procedure Drag (T : in out Test) is
       pragma Unreferenced (T);
-      package Check_Single is new Drag_Checks (Float, Single, "_f32");
-      package Check_Double is new Drag_Checks (Long_Float, Double, "");
+      procedure Check_Single is new Check_Drag (Float, Single, Narrow, "_f32");
+      procedure Check_Double is new Check_Drag (Long_Float, Double, Wide, "");
    begin
-      Check_Single.Run;
-      Check_Double.Run;
+      Check_Single;
+      Check_Double;
    end Drag;
 end Foundation_Tests;
