@@ -223,8 +223,10 @@ package body Foundation_Tests is
       type Real is digits <>;
       with package N is new Numerics (Real);
       Suffix : String;
-   procedure Check_Drag;
-   procedure Check_Drag is
+   package Drag_Checks is
+      procedure Run;
+   end Drag_Checks;
+   package body Drag_Checks is
       use N;
       package Basic is new Drag_Basic (Real, N);
       package Curve is new Drag_Curve (Real, N);
@@ -337,17 +339,19 @@ package body Foundation_Tests is
          end loop;
          Assert (Count = 36, "more curve row count");
       end Replay_More;
-   begin
-      --  Given generated rows, replay both precisions and named errors.
-      Replay_Main;
-      Replay_More;
-   end Check_Drag;
+      procedure Run is
+      begin
+         --  Given generated rows, replay both precisions and named errors.
+         Replay_Main;
+         Replay_More;
+      end Run;
+   end Drag_Checks;
    procedure Drag (T : in out Test) is
       pragma Unreferenced (T);
-      procedure Check_Single is new Check_Drag (Float, Single, "_f32");
-      procedure Check_Double is new Check_Drag (Long_Float, Double, "");
+      package Check_Single is new Drag_Checks (Float, Single, "_f32");
+      package Check_Double is new Drag_Checks (Long_Float, Double, "");
    begin
-      Check_Single;
-      Check_Double;
+      Check_Single.Run;
+      Check_Double.Run;
    end Drag;
 end Foundation_Tests;
