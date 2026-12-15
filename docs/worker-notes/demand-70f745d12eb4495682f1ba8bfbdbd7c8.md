@@ -10,3 +10,5 @@ Matched the simple-drag Stokes-limit assertion to tests/drag_simple.rs by exclud
 Full gate remains in progress; focused Ada suite passed all seven tests. Waiting for the declared gate result.
 Full gate remains in progress; focused Ada suite passed all seven tests. Waiting for the declared gate result.
 Full gate remains in progress; focused Ada suite passed all seven tests. Waiting for the declared gate result.
+Full gate remains in progress; focused Ada suite passed all seven tests. Waiting for the declared gate result.
+Full gate reached Go lint, then staticcheck failed because its default cache is outside the writable checkout. Rerun the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/.
