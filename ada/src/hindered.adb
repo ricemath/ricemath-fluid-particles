@@ -7,7 +7,6 @@ package body Hindered is
    is (if Is_Finite (V)
        then (True, 0, 0, Invalid_Input, Zero)
        else Failure (Invalid_Input, Name, "must be finite"));
-   function Check_Non_Negative (Name : String; V : Real) return Result;
    function Check_Non_Negative (Name : String; V : Real) return Result is
       Done : constant Result := Check_Finite (Name, V);
    begin
@@ -18,7 +17,6 @@ package body Hindered is
       end if;
       return Failure (Invalid_Input, Name, "must be at least 0");
    end Check_Non_Negative;
-   function Check_Positive (Name : String; V : Real) return Result;
    function Check_Positive (Name : String; V : Real) return Result is
       Done : constant Result := Check_Non_Negative (Name, V);
    begin
@@ -32,7 +30,6 @@ package body Hindered is
    --  The first failed check wins; checks have no side effects.
    function Both (A, B : Result) return Result
    is (if A.Success then B else A);
-   function Check_Wall_Ratio (L : Real) return Result;
    function Check_Wall_Ratio (L : Real) return Result is
       Done : constant Result := Check_Non_Negative ("wall_ratio", L);
    begin

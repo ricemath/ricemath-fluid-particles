@@ -72,7 +72,7 @@ package body Hindered_Tests is
            (R.Rows = Want and then R.Failures = 0,
             Name & " replay" & R.Rows'Image & R.Failures'Image);
       end Rows;
-      procedure Bad (Got : Result; Name, Msg : String) is
+      procedure Bad (Got : Result; Name : String) is
       begin
          Assert
            (not Got.Success
@@ -141,14 +141,10 @@ package body Hindered_Tests is
            (Hind.Expanded_Bed_Voidage (F64 (0.02), F64 (0.01), F64 (3.0)).Kind
             = No_Value,
             "carried out");
-         Bad
-           (Hind.Richardson_Zaki_Exponent (One, One),
-            "wall_ratio",
-            "wall ratio one");
+         Bad (Hind.Richardson_Zaki_Exponent (One, One), "wall_ratio");
          Bad
            (Hind.Hindered_Settling_Velocity (F64 (0.01), Zero, F64 (3.0)),
-            "voidage",
-            "voidage zero");
+            "voidage");
          --  Given endpoints, then values are exact.
          Assert
            (Hind.Hindered_Settling_Velocity (-F64 (0.02), One, Zero).Value
@@ -163,25 +159,13 @@ package body Hindered_Tests is
             = One,
             "terminal flow");
          --  Given several bad inputs, then the first argument is named.
-         Bad (Hind.Richardson_Zaki_Exponent (-One, Nan), "re", "re first");
-         Bad
-           (Hind.Hindered_Settling_Velocity (Nan, Zero, -One),
-            "v_terminal",
-            "v_terminal first");
-         Bad
-           (Hind.Expanded_Bed_Voidage (-One, Zero, Zero),
-            "velocity",
-            "velocity first");
-         Bad
-           (Hind.Expanded_Bed_Voidage (One, Zero, Zero),
-            "v_terminal",
-            "v_terminal second");
-         Bad (Hind.Expanded_Bed_Voidage (One, One, Zero), "n", "n third");
-         Bad (Hind.Francis_Wall_Factor (One), "wall_ratio", "francis one");
-         Bad
-           (Hind.Di_Felice_Wall_Factor (-One, Nan),
-            "re",
-            "di felice re first");
+         Bad (Hind.Richardson_Zaki_Exponent (-One, Nan), "re");
+         Bad (Hind.Hindered_Settling_Velocity (Nan, Zero, -One), "v_terminal");
+         Bad (Hind.Expanded_Bed_Voidage (-One, Zero, Zero), "velocity");
+         Bad (Hind.Expanded_Bed_Voidage (One, Zero, Zero), "v_terminal");
+         Bad (Hind.Expanded_Bed_Voidage (One, One, Zero), "n");
+         Bad (Hind.Francis_Wall_Factor (One), "wall_ratio");
+         Bad (Hind.Di_Felice_Wall_Factor (-One, Nan), "re");
          Assert (Hind.Francis_Wall_Factor (Zero).Value = One, "francis 0");
          Assert (Hind.Munroe_Wall_Factor (Zero).Value = One, "munroe 0");
       end Run;
