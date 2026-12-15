@@ -233,19 +233,14 @@ package body Numbers_Tests is
                "overflow is a value error");
          end;
       end Errors;
-      procedure Run is
+      procedure New_Properties;
+      procedure New_Properties is
          D  : constant Real := F64 (0.001);
          Rp : constant Real := F64 (2650.0);
          Rf : constant Real := F64 (1000.0);
          Mu : constant Real := F64 (0.001);
          G  : constant Real := F64 (9.81);
-         Ar : constant Real := Num.Archimedes_Number (D, Rp, Rf, Mu, G).Value;
-         Re : constant Real :=
-           Num.Particle_Reynolds_Number (One, D, Rf, Mu).Value;
       begin
-         --  Given generated rows, when replayed, then O/X/P and errors pass.
-         Rows;
-         Errors;
          --  Given physical inputs, when scaled, then Ar = d_star**3.
          for Diameter of
            Real_Array'([F64 (1.0e-7), F64 (1.0e-5), D, F64 (0.1)])
@@ -280,6 +275,21 @@ package body Numbers_Tests is
                < F64 (0.01),
                "inertial limit");
          end loop;
+      end New_Properties;
+      procedure Run is
+         D  : constant Real := F64 (0.001);
+         Rp : constant Real := F64 (2650.0);
+         Rf : constant Real := F64 (1000.0);
+         Mu : constant Real := F64 (0.001);
+         G  : constant Real := F64 (9.81);
+         Ar : constant Real := Num.Archimedes_Number (D, Rp, Rf, Mu, G).Value;
+         Re : constant Real :=
+           Num.Particle_Reynolds_Number (One, D, Rf, Mu).Value;
+      begin
+         --  Given generated rows, when replayed, then O/X/P and errors pass.
+         Rows;
+         Errors;
+         New_Properties;
          --  Given scaled inputs, when evaluated, then Rust identities hold.
          Assert
            (Num.Particle_Reynolds_Number (-One, D, Rf, Mu).Value = Re, "sign");
