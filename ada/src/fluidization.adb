@@ -1,4 +1,6 @@
 package body Fluidization is
+   use N;
+   use Ricemath_Fluid_Particles;
    package Wide_Math renames Ricemath_Fluid_Particles.Double.Math;
    Pass : constant Result := (True, 0, 0, Invalid_Input, 0.0);
    --  Run-time f64 operations keep the Rust rounding of folded constants.
@@ -6,6 +8,8 @@ package body Fluidization is
    is (A * B);
    function Div (A, B : Long_Float) return Long_Float
    is (A / B);
+   function First (A, B : Result) return Result
+   is (if A.Success then B else A);
    function Check_Non_Negative (Name : String; V : Real) return Result
    is (if not Is_Finite (V)
        then Failure (Invalid_Input, Name, "must be finite")
@@ -91,18 +95,20 @@ package body Fluidization is
    function Fluidized_Bed_Pressure_Drop
      (Height, Voidage, Rho_Particle, Rho_Fluid, G : Real) return Result
    is
-      Checks : constant array (1 .. 5) of Result :=
-        [Check_Positive ("height", Height),
-         Check_Open_Unit ("voidage", Voidage),
-         Check_Positive ("rho_particle", Rho_Particle),
-         Check_Positive ("rho_fluid", Rho_Fluid),
-         Check_Positive ("g", G)];
+      Check : constant Result :=
+        First
+          (Check_Positive ("height", Height),
+           First
+             (Check_Open_Unit ("voidage", Voidage),
+              First
+                (Check_Positive ("rho_particle", Rho_Particle),
+                 First
+                   (Check_Positive ("rho_fluid", Rho_Fluid),
+                    Check_Positive ("g", G)))));
    begin
-      for C of Checks loop
-         if not C.Success then
-            return C;
-         end if;
-      end loop;
+      if not Check.Success then
+         return Check;
+      end if;
       if Rho_Particle <= Rho_Fluid then
          return
            Failure (Invalid_Input, "rho_particle", "must exceed rho_fluid");
@@ -114,31 +120,31 @@ package body Fluidization is
    function Bed_Height_At_Voidage
      (Height0, Voidage0, Voidage : Real) return Result
    is
-      Checks : constant array (1 .. 3) of Result :=
-        [Check_Positive ("height0", Height0),
-         Check_Open_Unit ("voidage0", Voidage0),
-         Check_Open_Unit ("voidage", Voidage)];
+      Check : constant Result :=
+        First
+          (Check_Positive ("height0", Height0),
+           First
+             (Check_Open_Unit ("voidage0", Voidage0),
+              Check_Open_Unit ("voidage", Voidage)));
    begin
-      for C of Checks loop
-         if not C.Success then
-            return C;
-         end if;
-      end loop;
+      if not Check.Success then
+         return Check;
+      end if;
       return Value (Height0 * (One - Voidage0) / (One - Voidage));
    end Bed_Height_At_Voidage;
    function Ergun_Minimum_Fluidization_Reynolds
      (Ar, Voidage, Sphericity : Real) return Result
    is
-      Checks : constant array (1 .. 3) of Result :=
-        [Check_Non_Negative ("ar", Ar),
-         Check_Open_Unit ("voidage", Voidage),
-         Check_Sphericity (Sphericity)];
+      Check : constant Result :=
+        First
+          (Check_Non_Negative ("ar", Ar),
+           First
+             (Check_Open_Unit ("voidage", Voidage),
+              Check_Sphericity (Sphericity)));
    begin
-      for C of Checks loop
-         if not C.Success then
-            return C;
-         end if;
-      end loop;
+      if not Check.Success then
+         return Check;
+      end if;
       declare
          M : constant Real := One - Voidage;
          B : constant Real :=
