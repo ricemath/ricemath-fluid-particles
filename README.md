@@ -1018,14 +1018,12 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
   The enum `DragLaw<T>` chooses the law. Its unit variants are `Stokes`, `Oseen`, `SchillerNaumann`, `CliftGauvin`, `HaiderLevenspiel`, `Morrison`, `Cheng`, `KhanRichardson`, `SwameeOjha`, `Rouse`, `EngelundHansen`, `Graf`, `MikhailovFreire`, `Almedeij` and `Ceylan`. The variants with fields are:
 
-  | Variant | Field | Type | Meaning |
-  |---|---|---|---|
-  | `HolzerSommerfeld` | `sphericity` | `T` | Surface of the equal-volume sphere divided by the particle surface, in (0, 1]. |
-  | `HolzerSommerfeld` | `crosswise_sphericity` | `T` | Cross section of the equal-volume sphere divided by the projected area, in (0, 1]. |
-  | `TranCong` | `diameter_ratio` | `T` | Area diameter divided by the equal-volume diameter. Finite and positive. |
-  | `TranCong` | `circularity` | `T` | Circularity, in (0, 1]. |
-  | `HaiderLevenspielShape` | `sphericity` | `T` | Surface of the equal-volume sphere divided by the particle surface. |
-  | `Ganser` | `sphericity` | `T` | Surface of the equal-volume sphere divided by the particle surface. |
+  - `HolzerSommerfeld`: field `sphericity` (`T`). Surface of the equal-volume sphere divided by the particle surface, in (0, 1].
+  - `HolzerSommerfeld`: field `crosswise_sphericity` (`T`). Cross section of the equal-volume sphere divided by the projected area, in (0, 1].
+  - `TranCong`: field `diameter_ratio` (`T`). Area diameter divided by the equal-volume diameter. Finite and positive.
+  - `TranCong`: field `circularity` (`T`). Circularity, in (0, 1].
+  - `HaiderLevenspielShape`: field `sphericity` (`T`). Surface of the equal-volume sphere divided by the particle surface.
+  - `Ganser`: field `sphericity` (`T`). Surface of the equal-volume sphere divided by the particle surface.
 
 - **Errors:**
 
