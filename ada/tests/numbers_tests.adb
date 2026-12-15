@@ -6,8 +6,12 @@ with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
 package body Numbers_Tests is
    type Function_Id is
-     (Particle_Reynolds_Number, Packed_Bed_Reynolds_Number, Archimedes_Number,
-      Dimensionless_Diameter, Dimensionless_Velocity, Stokes_Number,
+     (Particle_Reynolds_Number,
+      Packed_Bed_Reynolds_Number,
+      Archimedes_Number,
+      Dimensionless_Diameter,
+      Dimensionless_Velocity,
+      Stokes_Number,
       Ferguson_Church_Dimensionless_Velocity);
    generic
       type Real is digits <>;
@@ -35,33 +39,46 @@ package body Numbers_Tests is
                    Item.Line)));
       begin
          case Active is
-            when Particle_Reynolds_Number   =>
+            when Particle_Reynolds_Number               =>
                return
                  Num.Particle_Reynolds_Number (A (1), A (2), A (3), A (4));
 
-            when Packed_Bed_Reynolds_Number =>
+            when Packed_Bed_Reynolds_Number             =>
                return
                  Num.Packed_Bed_Reynolds_Number
                    (A (1), A (2), A (3), A (4), A (5));
 
-            when Archimedes_Number          =>
+            when Archimedes_Number                      =>
                return
                  Num.Archimedes_Number (A (1), A (2), A (3), A (4), A (5));
-            when Dimensionless_Diameter =>
-               return Num.Dimensionless_Diameter (A (1), A (2), A (3), A (4), A (5));
-            when Dimensionless_Velocity =>
-               return Num.Dimensionless_Velocity (A (1), A (2), A (3), A (4), A (5));
-            when Stokes_Number =>
+
+            when Dimensionless_Diameter                 =>
+               return
+                 Num.Dimensionless_Diameter
+                   (A (1), A (2), A (3), A (4), A (5));
+
+            when Dimensionless_Velocity                 =>
+               return
+                 Num.Dimensionless_Velocity
+                   (A (1), A (2), A (3), A (4), A (5));
+
+            when Stokes_Number                          =>
                return Num.Stokes_Number (A (1), A (2), A (3), A (4), A (5));
+
             when Ferguson_Church_Dimensionless_Velocity =>
-               return Num.Ferguson_Church_Dimensionless_Velocity (A (1), A (2), A (3));
+               return
+                 Num.Ferguson_Church_Dimensionless_Velocity
+                   (A (1), A (2), A (3));
          end case;
       end Evaluate;
       procedure Rows;
       procedure Rows is
-         Counts : constant array (Function_Id range Particle_Reynolds_Number .. Archimedes_Number)
+         Counts :
+           constant array (Function_Id
+                             range Particle_Reynolds_Number
+                                   .. Archimedes_Number)
            of Natural := [52, 56, 39];
-         Total : Natural := 0;
+         Total  : Natural := 0;
          function Cell (Item : Row; Name : String) return String
          is (Field (Data, Item, Name));
       begin
@@ -70,23 +87,51 @@ package body Numbers_Tests is
             if F <= Archimedes_Number then
                Data := Read ("tests/fixtures/values" & Suffix & ".tsv");
             elsif F = Dimensionless_Diameter then
-               Data := Read ("tests/data/settling_numbers" & Suffix & ".tsv",
-                 "function" & ASCII.HT & "a1" & ASCII.HT & "a2" & ASCII.HT & "a3"
-                 & ASCII.HT & "a4" & ASCII.HT & "a5" & ASCII.HT & "error"
-                 & ASCII.HT & "o" & ASCII.HT & "k" & ASCII.HT & "x");
-               for Item of Data.Rows loop
-                  if Cell (Item, "error") /= "-" and Cell (Item, "error") /= "NoValue" then
-                     declare
-                        Updated : Row := Item;
-                     begin
-                        Updated.Fields.Replace_Element (7, "InvalidInput:" & Cell (Item, "error"));
-                        Data.Rows.Replace_Element (Data.Rows.Find_Index (Item), Updated);
-                     end;
-                  elsif Cell (Item, "error") = "-" then
-                     Assert (abs (Number (Cell (Item, "x"), Item.Line)
-                       - Number (Cell (Item, "o"), Item.Line))
-                       <= 1.0e-6 * abs Number (Cell (Item, "o"), Item.Line), "X reference");
-                  end if;
+               Data :=
+                 Read
+                   ("tests/data/settling_numbers" & Suffix & ".tsv",
+                    "function"
+                    & ASCII.HT
+                    & "a1"
+                    & ASCII.HT
+                    & "a2"
+                    & ASCII.HT
+                    & "a3"
+                    & ASCII.HT
+                    & "a4"
+                    & ASCII.HT
+                    & "a5"
+                    & ASCII.HT
+                    & "error"
+                    & ASCII.HT
+                    & "o"
+                    & ASCII.HT
+                    & "k"
+                    & ASCII.HT
+                    & "x");
+               for Index in Data.Rows.First_Index .. Data.Rows.Last_Index loop
+                  declare
+                     Item : constant Row := Data.Rows.Element (Index);
+                  begin
+                     if Cell (Item, "error") /= "-"
+                       and Cell (Item, "error") /= "NoValue"
+                     then
+                        declare
+                           Updated : Row := Item;
+                        begin
+                           Updated.Fields.Replace_Element
+                             (7, "InvalidInput:" & Cell (Item, "error"));
+                           Data.Rows.Replace_Element (Index, Updated);
+                        end;
+                     elsif Cell (Item, "error") = "-" then
+                        Assert
+                          (abs (Number (Cell (Item, "x"), Item.Line)
+                                - Number (Cell (Item, "o"), Item.Line))
+                           <= 1.0e-6
+                              * abs Number (Cell (Item, "o"), Item.Line),
+                           "X reference");
+                     end if;
+                  end;
                end loop;
             end if;
             declare
@@ -97,8 +142,10 @@ package body Numbers_Tests is
                     Evaluate'Access);
             begin
                Assert
-                 (R.Failures = 0 and then
-                    (if F <= Archimedes_Number then R.Rows = Counts (F) else R.Rows > 0),
+                 (R.Failures = 0
+                  and then (if F <= Archimedes_Number
+                            then R.Rows = Counts (F)
+                            else R.Rows > 0),
                   F'Image & R.Rows'Image & R.Failures'Image);
                if F > Archimedes_Number then
                   Total := Total + R.Rows;
@@ -196,22 +243,38 @@ package body Numbers_Tests is
          Rows;
          Errors;
          --  Given physical inputs, when scaled, then Ar = d_star**3.
-         for Diameter of Real_Array'([F64 (1.0e-7), F64 (1.0e-5), D, F64 (0.1)]) loop
+         for Diameter of
+           Real_Array'([F64 (1.0e-7), F64 (1.0e-5), D, F64 (0.1)])
+         loop
             declare
-               Ds : constant Real := Num.Dimensionless_Diameter (Diameter, Rp, Rf, Mu, G).Value;
-               A : constant Real := Num.Archimedes_Number (Diameter, Rp, Rf, Mu, G).Value;
+               Ds : constant Real :=
+                 Num.Dimensionless_Diameter (Diameter, Rp, Rf, Mu, G).Value;
+               A  : constant Real :=
+                 Num.Archimedes_Number (Diameter, Rp, Rf, Mu, G).Value;
             begin
-               Assert (abs (Ds * Ds * Ds - A) <= F64 (8.0) * Epsilon * A, "Ar identity");
+               Assert
+                 (abs (Ds * Ds * Ds - A) <= F64 (8.0) * Epsilon * A,
+                  "Ar identity");
             end;
          end loop;
          --  Given either settling limit, when evaluated, then error is below 1%.
          for C2 of Real_Array'([F64 (0.4), One, F64 (1.2)]) loop
-            Assert (abs (Num.Ferguson_Church_Dimensionless_Velocity
-              (F64 (0.001), F64 (18.0), C2).Value / (F64 (1.0e-6) / F64 (18.0)) - One)
-              < F64 (0.01), "viscous limit");
-            Assert (abs (Num.Ferguson_Church_Dimensionless_Velocity
-              (F64 (1.0e4), F64 (18.0), C2).Value / Sqrt (F64 (1.0e4) / (F64 (0.75) * C2)) - One)
-              < F64 (0.01), "inertial limit");
+            Assert
+              (abs (Num.Ferguson_Church_Dimensionless_Velocity
+                      (F64 (0.001), F64 (18.0), C2)
+                      .Value
+                    / (F64 (1.0e-6) / F64 (18.0))
+                    - One)
+               < F64 (0.01),
+               "viscous limit");
+            Assert
+              (abs (Num.Ferguson_Church_Dimensionless_Velocity
+                      (F64 (1.0e4), F64 (18.0), C2)
+                      .Value
+                    / Sqrt (F64 (1.0e4) / (F64 (0.75) * C2))
+                    - One)
+               < F64 (0.01),
+               "inertial limit");
          end loop;
          --  Given scaled inputs, when evaluated, then Rust identities hold.
          Assert
