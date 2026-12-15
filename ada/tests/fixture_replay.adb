@@ -5,21 +5,16 @@ with Ada.Strings.Hash;
 package body Fixture_Replay
   with SPARK_Mode => Off
 is
+   use Ada.Containers;
    use Fixture_Reader;
    use Ricemath_Fluid_Particles;
    type Previous is record
       Value, Bound : Long_Float;
    end record;
    package Groups is new
-     Ada.Containers.Indefinite_Hashed_Maps
-       (String,
-        Previous,
-        Ada.Strings.Hash,
-        "=");
-
+     Indefinite_Hashed_Maps (String, Previous, Ada.Strings.Hash, "=");
    function Within (Error, Bound : Long_Float) return Boolean
    is (Error <= Bound);
-
    function Is_Error (Want : String; Got : N.Result) return Boolean
    is (not Got.Success
        and then (case Got.Kind is
@@ -29,20 +24,17 @@ is
                      Want = "OutOfRange:" & Got.Problem.Name,
                    when No_Value       => Want = "NoValue",
                    when No_Convergence => False));
-
    procedure Check (State : in out Report; Good : Boolean);
    procedure Check (State : in out Report; Good : Boolean) is
    begin
       State.Failures := State.Failures + Boolean'Pos (not Good);
    end Check;
-
    procedure Value_Row
      (Data  : Table;
       Row   : Fields;
       Y     : Long_Float;
       State : in out Report;
       Last  : in out Groups.Map);
-
    procedure Value_Row
      (Data  : Table;
       Row   : Fields;
@@ -89,7 +81,6 @@ is
          Last.Include (Key, (Y, Bound));
       end if;
    end Value_Row;
-
    function Run
      (Data     : Table;
       Name     : String;

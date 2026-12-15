@@ -20,7 +20,6 @@ is
       Result.Append (Text (First .. Text'Last));
       return Result;
    end Split;
-
    function Parse (Text : String) return Table is
       use type Ada.Containers.Count_Type;
       Data  : Table;
@@ -56,7 +55,6 @@ is
       end if;
       return Data;
    end Parse;
-
    function Read (Path : String) return Table is
       use Ada.Strings.Unbounded;
       File : Ada.Text_IO.File_Type;
@@ -76,7 +74,6 @@ is
          end if;
          raise;
    end Read;
-
    function Column (Data : Table; Name : String) return Positive is
    begin
       for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
@@ -86,10 +83,8 @@ is
       end loop;
       raise Fixture_Error with "fixture: no column " & Name;
    end Column;
-
    function Field (Data : Table; Row : Fields; Name : String) return String
    is (Row (Column (Data, Name)));
-
    --  Decimal conversion is test arithmetic outside the SPARK proof subset.
    function Number (Text : String) return Optional_Number
    with SPARK_Mode => Off

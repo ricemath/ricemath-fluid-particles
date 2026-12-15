@@ -1,6 +1,6 @@
 with Ada.Command_Line;
-with Ada.Exceptions;
-with Ada.Strings.Fixed;
+with Ada.Exceptions;           use Ada.Exceptions;
+with Ada.Strings.Fixed;        use Ada.Strings.Fixed;
 with Fixture_Reader;
 with Fixture_Replay;
 with AUnit.Assertions;         use AUnit.Assertions;
@@ -118,9 +118,7 @@ package body Foundation_Tests is
       exception
          when E : Fixture_Error =>
             Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), Line)
-               > 0,
+              (Index (Exception_Message (E), Line) > 0,
                "diagnostic names line");
       end Bad;
       Tab         : constant Character := ASCII.HT;
@@ -157,7 +155,7 @@ package body Foundation_Tests is
       function Oracle (Row : Fixture_Reader.Fields) return N.Result is
          use Fixture_Reader;
          Want  : constant String := Field (Data, Row, "error");
-         Colon : constant Natural := Ada.Strings.Fixed.Index (Want, ":");
+         Colon : constant Natural := Index (Want, ":");
       begin
          if Want = "-" then
             declare
