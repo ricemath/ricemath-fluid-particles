@@ -233,6 +233,51 @@ package body Numbers_Tests is
                "overflow is a value error");
          end;
       end Errors;
+      procedure New_Errors;
+      procedure New_Errors is
+         procedure Bad (Got : Result; Name : String);
+         procedure Bad (Got : Result; Name : String) is
+         begin
+            Assert
+              (not Got.Success
+               and then Got.Kind = Invalid_Input
+               and then Got.Problem.Name = Name,
+               "first error: " & Name);
+         end Bad;
+         Equal : constant Result :=
+           Num.Dimensionless_Velocity (Zero, One, One, One, One);
+      begin
+         --  Given invalid inputs, when checked, then the first name wins.
+         Bad
+           (Num.Dimensionless_Diameter (-One, Nan, Nan, Nan, Nan), "diameter");
+         Bad
+           (Num.Dimensionless_Diameter (One, Nan, Nan, Nan, Nan),
+            "rho_particle");
+         Bad
+           (Num.Dimensionless_Velocity (Nan, Nan, Nan, Nan, Nan), "velocity");
+         Bad
+           (Num.Dimensionless_Velocity (One, One, Nan, Nan, Nan), "rho_fluid");
+         Bad (Num.Dimensionless_Velocity (One, One, Two, Nan, Nan), "mu");
+         Bad (Num.Dimensionless_Velocity (One, One, Two, One, Nan), "g");
+         Bad (Num.Stokes_Number (Nan, Nan, Nan, Nan, Nan), "velocity");
+         Bad (Num.Stokes_Number (One, Nan, Nan, Nan, Nan), "diameter");
+         Bad (Num.Stokes_Number (One, One, Nan, Nan, Nan), "rho_particle");
+         Bad (Num.Stokes_Number (One, One, One, Nan, Nan), "mu");
+         Bad (Num.Stokes_Number (One, One, One, One, Nan), "length");
+         Bad
+           (Num.Ferguson_Church_Dimensionless_Velocity (-One, Nan, Nan),
+            "d_star");
+         Bad
+           (Num.Ferguson_Church_Dimensionless_Velocity (Zero, Nan, Nan), "c1");
+         Bad
+           (Num.Ferguson_Church_Dimensionless_Velocity (Zero, One, Nan), "c2");
+         Assert
+           (not Equal.Success
+            and then Equal.Kind = No_Value
+            and then Equal.Problem.Reason
+                     = "equal densities do not define dimensionless velocity",
+            "equal densities");
+      end New_Errors;
       procedure New_Properties;
       procedure New_Properties is
          D  : constant Real := F64 (0.001);
@@ -290,6 +335,7 @@ package body Numbers_Tests is
          Rows;
          Errors;
          New_Properties;
+         New_Errors;
          --  Given scaled inputs, when evaluated, then Rust identities hold.
          Assert
            (Num.Particle_Reynolds_Number (-One, D, Rf, Mu).Value = Re, "sign");
