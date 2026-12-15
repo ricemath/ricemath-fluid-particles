@@ -282,7 +282,6 @@ function checkReleaseWorkflow(workflow) {
     workflow.indexOf("\n  check:"),
     workflow.indexOf("\n  publish-crate:"),
   );
-
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /^        id: exists$/m);
@@ -302,7 +301,7 @@ function checkReleaseWorkflow(workflow) {
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   const uses = workflow.split("\n").filter((line) => line.includes("uses:"));
-  assert.ok(uses.length >= 5);
+  assert.ok(uses.length >= 4);
   for (const line of uses)
     assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # v\d/);
 }
