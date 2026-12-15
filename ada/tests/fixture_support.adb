@@ -74,8 +74,7 @@ package body Fixture_Support is
          else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
-         raise Constraint_Error
-           with "line" & Line'Image & ": bad number " & Text;
+         raise Constraint_Error with "line" & Line'Image & ": " & Text;
    end Number;
    package body Replays is
       type Previous is array (Positive range 1 .. 2) of Long_Float;

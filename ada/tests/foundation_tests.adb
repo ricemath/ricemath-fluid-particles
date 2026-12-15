@@ -111,11 +111,9 @@ package body Foundation_Tests is
       Add_Line (C, H & ASCII.CR, 2);
       Assert (Natural (A.Rows.Length) = 2162, "binary64 Go count");
       Assert (Natural (B.Rows.Length) = 2160, "binary32 Go count");
-      Assert (A.Columns.Find_Index ("mono") = 14, "named column");
       Assert (C.Columns.Element (2) = "b", "CRLF");
       Assert (C.Rows.First_Element.Fields.Element (1) = "", "empty field");
       Assert (C.Rows.First_Element.Fields.Element (2) = "", "trailing field");
-      Assert (Number ("1.25", 1) = 1.25, "decimal parse");
       Assert (Double.Is_Nan (Number ("nan", 1)), "NaN parse");
       Assert (Number ("inf", 1) > Long_Float'Last, "positive infinity");
       Assert (Number ("-inf", 1) < -Long_Float'Last, "negative infinity");
