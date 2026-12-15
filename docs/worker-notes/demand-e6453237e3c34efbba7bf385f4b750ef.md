@@ -11,3 +11,4 @@ Added the remaining core Rust properties: diameter scaling, zero speed, and matc
 Final scope review: 364 added lines, four new Ada files, no fixture changes. Continue with binary scaling and dimensionless_diameter, dimensionless_velocity, stokes_number, Ferguson-Church; then the four packed-bed functions, both-precision replay, and Rust property tests.
 Full gate continues through the Rust tests without a reported failure. No further source edits are needed; waiting for the binding and Ada gate stages.
 The gate passed Rust, WebAssembly examples, 254 ctypes tests, and 33 native Python tests. It is building and checking the offline wheel before the remaining language gates.
+Full gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so the sandbox permits cache writes.
