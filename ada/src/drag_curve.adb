@@ -15,7 +15,7 @@ package body Drag_Curve is
        begin
          (if Check.Success
           then
-            Checked_Value
+            Value
               ((F64 (24.0) / Re)
                * (One + F64 (0.152) * Pow (Re, F64 (0.677)))
                + F64 (0.417) / (One + F64 (5070.0) * Pow (Re, F64 (-0.94))))
@@ -27,7 +27,7 @@ package body Drag_Curve is
        begin
          (if Check.Success
           then
-            Checked_Value
+            Value
               ((F64 (24.0) / Re)
                * (One + F64 (0.1806) * Pow (Re, F64 (0.6459)))
                + F64 (0.4251) * Re / (Re + F64 (6880.95)))
@@ -46,7 +46,7 @@ package body Drag_Curve is
       Second := F64 (2.6) * A / (One + Pow (A, F64 (1.52)));
       Third := F64 (0.411) * Pow (X, F64 (0.06)) / (One + Pow (X, F64 (8.0)));
       Fourth := Pow (Re, F64 (0.8)) / F64 (461_000.0);
-      return Checked_Value (((S + Second) + Third) + Fourth);
+      return Value (((S + Second) + Third) + Fourth);
    end Morrison_Drag_Coefficient;
    function Almedeij_Drag_Coefficient (Re : Real) return Result is
       Check                                         : constant Result :=
@@ -80,7 +80,7 @@ package body Drag_Curve is
         / (Pow (F64 (6.0e-17) * Pow (Re, F64 (2.63)), -Ten)
            + Pow (F64 (0.2), -Ten));
       Sum := One / (One / S1 + One / S3) + P4 / Scale;
-      return Checked_Value (M * Pow (Sum, F64 (0.1)));
+      return Value (M * Pow (Sum, F64 (0.1)));
    end Almedeij_Drag_Coefficient;
    function Ceylan_Drag_Coefficient (Re : Real) return Result is
       Check                               : constant Result :=
@@ -108,6 +108,6 @@ package body Drag_Curve is
         * Exp (F64 (1.30) * Pow (Re, F64 (-0.5)));
       Fourth := F64 (0.037e-4) * Re * Exp (F64 (-0.125e-4) * Re);
       Fifth := F64 (0.116e-10) * Re * Re * Exp (F64 (-0.444e-5) * Re);
-      return Checked_Value ((((First + Second) - Third) + Fourth) - Fifth);
+      return Value ((((First + Second) - Third) + Fourth) - Fifth);
    end Ceylan_Drag_Coefficient;
 end Drag_Curve;

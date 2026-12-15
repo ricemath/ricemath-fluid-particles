@@ -132,7 +132,7 @@ is
                "re",
                "above the upper end of the stated range of the correlation")
           else (True, 0, 0, Invalid_Input, 0.0));
-      function Checked_Value (X : Real) return Result
+      function Value (X : Real) return Result
       is (if Is_Finite (X)
           then (True, 0, 0, Invalid_Input, X)
           else
