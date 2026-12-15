@@ -10,3 +10,4 @@ Focused AUnit passed all eight test cases in 0.497 seconds, including 294 core-n
 Added the remaining core Rust properties: diameter scaling, zero speed, and matching rising/settling density differences. The focused suite passes; full gate has passed fixture integrity, specs, formatting, Clippy, and lint-standard checks so far.
 Final scope review: 364 added lines, four new Ada files, no fixture changes. Continue with binary scaling and dimensionless_diameter, dimensionless_velocity, stokes_number, Ferguson-Church; then the four packed-bed functions, both-precision replay, and Rust property tests.
 Full gate continues through the Rust tests without a reported failure. No further source edits are needed; waiting for the binding and Ada gate stages.
+The gate passed Rust, WebAssembly examples, 254 ctypes tests, and 33 native Python tests. It is building and checking the offline wheel before the remaining language gates.
