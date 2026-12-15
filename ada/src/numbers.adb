@@ -1,35 +1,57 @@
 package body Numbers is
    use Ricemath_Fluid_Particles;
    Pass : constant Result := (True, 0, 0, Invalid_Input, 0.0);
-   function First (A, B : Result) return Result
-   is (if A.Success then B else A);
-   function Check_Finite (Name : String; V : Real) return Result
-   is (if Is_Finite (V)
-       then Pass
-       else Failure (Invalid_Input, Name, "must be finite"));
-   function Check_Positive (Name : String; V : Real) return Result
-   is (if not Is_Finite (V)
-       then Check_Finite (Name, V)
-       elsif V < Zero
-       then Failure (Invalid_Input, Name, "must be at least 0")
-       elsif V = Zero
-       then Failure (Invalid_Input, Name, "must be greater than 0")
-       else Pass);
-   function Check_Open_Unit (Name : String; V : Real) return Result
-   is (if Is_Finite (V) and then V >= One
-       then Failure (Invalid_Input, Name, "must be less than 1")
-       else Check_Positive (Name, V));
+   type Factors is array (Positive range <>) of Real;
+   --  Check names and domains in argument order without allocating storage.
+   function Checked
+     (Names        : String;
+      Inputs       : Factors;
+      Signed_First : Boolean := False;
+      Unit_Last    : Boolean := False;
+      Zero_First   : Boolean := False) return Result;
+   function Checked
+     (Names        : String;
+      Inputs       : Factors;
+      Signed_First : Boolean := False;
+      Unit_Last    : Boolean := False;
+      Zero_First   : Boolean := False) return Result
+   is
+      Start : Positive := Names'First;
+      Stop  : Natural;
+   begin
+      for I in Inputs'Range loop
+         Stop := Start;
+         while Stop <= Names'Last and then Names (Stop) /= ' ' loop
+            Stop := Stop + 1;
+         end loop;
+         declare
+            Name : constant String := Names (Start .. Stop - 1);
+            V    : constant Real := Inputs (I);
+         begin
+            if not Is_Finite (V) then
+               return Failure (Invalid_Input, Name, "must be finite");
+            elsif I = Inputs'First and then Signed_First then
+               null;
+            elsif V < Zero then
+               return Failure (Invalid_Input, Name, "must be at least 0");
+            elsif V = Zero and then not (I = Inputs'First and Zero_First) then
+               return Failure (Invalid_Input, Name, "must be greater than 0");
+            elsif I = Inputs'Last and then Unit_Last and then V >= One then
+               return Failure (Invalid_Input, Name, "must be less than 1");
+            end if;
+         end;
+         Start := Stop + 1;
+      end loop;
+      return Pass;
+   end Checked;
    function Particle_Reynolds_Number
      (Velocity, Diameter, Rho_Fluid, Mu : Real) return Result
    is
       Check : constant Result :=
-        First
-          (Check_Finite ("velocity", Velocity),
-           First
-             (Check_Positive ("diameter", Diameter),
-              First
-                (Check_Positive ("rho_fluid", Rho_Fluid),
-                 Check_Positive ("mu", Mu))));
+        Checked
+          ("velocity diameter rho_fluid mu",
+           [Velocity, Diameter, Rho_Fluid, Mu],
+           Signed_First => True);
    begin
       if not Check.Success then
          return Check;
@@ -40,15 +62,11 @@ package body Numbers is
      (Velocity, Diameter, Rho_Fluid, Mu, Voidage : Real) return Result
    is
       Check : constant Result :=
-        First
-          (Check_Finite ("velocity", Velocity),
-           First
-             (Check_Positive ("diameter", Diameter),
-              First
-                (Check_Positive ("rho_fluid", Rho_Fluid),
-                 First
-                   (Check_Positive ("mu", Mu),
-                    Check_Open_Unit ("voidage", Voidage)))));
+        Checked
+          ("velocity diameter rho_fluid mu voidage",
+           [Velocity, Diameter, Rho_Fluid, Mu, Voidage],
+           Signed_First => True,
+           Unit_Last    => True);
    begin
       if not Check.Success then
          return Check;
@@ -60,13 +78,9 @@ package body Numbers is
      (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
    is
       Check : constant Result :=
-        First
-          (Check_Positive ("diameter", Diameter),
-           First
-             (Check_Positive ("rho_particle", Rho_Particle),
-              First
-                (Check_Positive ("rho_fluid", Rho_Fluid),
-                 First (Check_Positive ("mu", Mu), Check_Positive ("g", G)))));
+        Checked
+          ("diameter rho_particle rho_fluid mu g",
+           [Diameter, Rho_Particle, Rho_Fluid, Mu, G]);
    begin
       if not Check.Success then
          return Check;
@@ -78,7 +92,6 @@ package body Numbers is
          return Value (G * Diameter * Rho_Fluid * Drho * Q * Q);
       end;
    end Archimedes_Number;
-   type Factors is array (Positive range <>) of Real;
    --  Binary scaling uses f64 before the final conversion, as in Rust.
    function Scaled (Top, Bottom : Factors; Degree : Positive) return Real;
    function Scaled (Top, Bottom : Factors; Degree : Positive) return Real is
@@ -117,19 +130,13 @@ package body Numbers is
              (Double.Powf (M, 1.0 / Long_Float (Degree)),
               (E - E mod Degree) / Degree));
    end Scaled;
-   function Density_Check (Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
-   is (First
-         (Check_Positive ("rho_particle", Rho_Particle),
-          First
-            (Check_Positive ("rho_fluid", Rho_Fluid),
-             First (Check_Positive ("mu", Mu), Check_Positive ("g", G)))));
    function Dimensionless_Diameter
      (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
    is
       Done : constant Result :=
-        First
-          (Check_Positive ("diameter", Diameter),
-           Density_Check (Rho_Particle, Rho_Fluid, Mu, G));
+        Checked
+          ("diameter rho_particle rho_fluid mu g",
+           [Diameter, Rho_Particle, Rho_Fluid, Mu, G]);
    begin
       if not Done.Success then
          return Done;
@@ -150,9 +157,10 @@ package body Numbers is
      (Velocity, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
    is
       Done : constant Result :=
-        First
-          (Check_Finite ("velocity", Velocity),
-           Density_Check (Rho_Particle, Rho_Fluid, Mu, G));
+        Checked
+          ("velocity rho_particle rho_fluid mu g",
+           [Velocity, Rho_Particle, Rho_Fluid, Mu, G],
+           Signed_First => True);
    begin
       if not Done.Success then
          return Done;
@@ -176,15 +184,10 @@ package body Numbers is
      (Velocity, Diameter, Rho_Particle, Mu, Length : Real) return Result
    is
       Done : constant Result :=
-        First
-          (Check_Finite ("velocity", Velocity),
-           First
-             (Check_Positive ("diameter", Diameter),
-              First
-                (Check_Positive ("rho_particle", Rho_Particle),
-                 First
-                   (Check_Positive ("mu", Mu),
-                    Check_Positive ("length", Length)))));
+        Checked
+          ("velocity diameter rho_particle mu length",
+           [Velocity, Diameter, Rho_Particle, Mu, Length],
+           Signed_First => True);
    begin
       if not Done.Success then
          return Done;
@@ -200,9 +203,7 @@ package body Numbers is
      (D_Star, C1, C2 : Real) return Result
    is
       Done : constant Result :=
-        First
-          ((if D_Star = Zero then Pass else Check_Positive ("d_star", D_Star)),
-           First (Check_Positive ("c1", C1), Check_Positive ("c2", C2)));
+        Checked ("d_star c1 c2", [D_Star, C1, C2], Zero_First => True);
    begin
       if not Done.Success then
          return Done;

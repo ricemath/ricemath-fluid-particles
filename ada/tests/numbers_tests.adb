@@ -79,9 +79,25 @@ package body Numbers_Tests is
          Data :=
            Read
              ("tests/data/settling_numbers" & Suffix & ".tsv",
-              "function" & ASCII.HT & "a1" & ASCII.HT & "a2" & ASCII.HT
-              & "a3" & ASCII.HT & "a4" & ASCII.HT & "a5" & ASCII.HT
-              & "error" & ASCII.HT & "o" & ASCII.HT & "k" & ASCII.HT & "x");
+              "function"
+              & ASCII.HT
+              & "a1"
+              & ASCII.HT
+              & "a2"
+              & ASCII.HT
+              & "a3"
+              & ASCII.HT
+              & "a4"
+              & ASCII.HT
+              & "a5"
+              & ASCII.HT
+              & "error"
+              & ASCII.HT
+              & "o"
+              & ASCII.HT
+              & "k"
+              & ASCII.HT
+              & "x");
          for Index in Data.Rows.First_Index .. Data.Rows.Last_Index loop
             declare
                Item : constant Row := Data.Rows.Element (Index);
