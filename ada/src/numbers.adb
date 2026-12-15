@@ -80,9 +80,11 @@ package body Numbers is
    end Archimedes_Number;
    type Factors is array (Positive range <>) of Real;
    --  Binary scaling uses f64 before the final conversion, as in Rust.
+   function Scaled (Top, Bottom : Factors; Degree : Positive) return Real;
    function Scaled (Top, Bottom : Factors; Degree : Positive) return Real is
       M : Long_Float := 1.0;
       E : Integer := 0;
+      procedure Accumulate (Items : Factors; Sign : Integer);
       procedure Accumulate (Items : Factors; Sign : Integer) is
       begin
          for X of Items loop

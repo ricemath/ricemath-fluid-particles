@@ -71,6 +71,56 @@ package body Numbers_Tests is
                    (A (1), A (2), A (3));
          end case;
       end Evaluate;
+      procedure Load_Settling;
+      procedure Load_Settling is
+         function Cell (Item : Row; Name : String) return String
+         is (Field (Data, Item, Name));
+      begin
+      Data :=
+        Read
+          ("tests/data/settling_numbers" & Suffix & ".tsv",
+           "function"
+           & ASCII.HT
+           & "a1"
+           & ASCII.HT
+           & "a2"
+           & ASCII.HT
+           & "a3"
+           & ASCII.HT
+           & "a4"
+           & ASCII.HT
+           & "a5"
+           & ASCII.HT
+           & "error"
+           & ASCII.HT
+           & "o"
+           & ASCII.HT
+           & "k"
+           & ASCII.HT
+           & "x");
+      for Index in Data.Rows.First_Index .. Data.Rows.Last_Index loop
+         declare
+            Item : constant Row := Data.Rows.Element (Index);
+         begin
+            if Cell (Item, "error") /= "-"
+              and Cell (Item, "error") /= "NoValue"
+            then
+               declare
+                  Updated : Row := Item;
+               begin
+                  Updated.Fields.Replace_Element
+                    (7, "InvalidInput:" & Cell (Item, "error"));
+                  Data.Rows.Replace_Element (Index, Updated);
+               end;
+            elsif Cell (Item, "error") = "-" then
+               Assert
+                 (abs (Number (Cell (Item, "x"), Item.Line)
+                       - Number (Cell (Item, "o"), Item.Line))
+                  <= 1.0e-6
+                     * abs Number (Cell (Item, "o"), Item.Line),
+                  "X reference");
+
+      end Load_Settling;
       procedure Rows;
       procedure Rows is
          Counts :
@@ -79,58 +129,14 @@ package body Numbers_Tests is
                                    .. Archimedes_Number)
            of Natural := [52, 56, 39];
          Total  : Natural := 0;
-         function Cell (Item : Row; Name : String) return String
-         is (Field (Data, Item, Name));
       begin
          for F in Function_Id loop
             Active := F;
             if F <= Archimedes_Number then
                Data := Read ("tests/fixtures/values" & Suffix & ".tsv");
             elsif F = Dimensionless_Diameter then
-               Data :=
-                 Read
-                   ("tests/data/settling_numbers" & Suffix & ".tsv",
-                    "function"
-                    & ASCII.HT
-                    & "a1"
-                    & ASCII.HT
-                    & "a2"
-                    & ASCII.HT
-                    & "a3"
-                    & ASCII.HT
-                    & "a4"
-                    & ASCII.HT
-                    & "a5"
-                    & ASCII.HT
-                    & "error"
-                    & ASCII.HT
-                    & "o"
-                    & ASCII.HT
-                    & "k"
-                    & ASCII.HT
-                    & "x");
-               for Index in Data.Rows.First_Index .. Data.Rows.Last_Index loop
-                  declare
-                     Item : constant Row := Data.Rows.Element (Index);
-                  begin
-                     if Cell (Item, "error") /= "-"
-                       and Cell (Item, "error") /= "NoValue"
-                     then
-                        declare
-                           Updated : Row := Item;
-                        begin
-                           Updated.Fields.Replace_Element
-                             (7, "InvalidInput:" & Cell (Item, "error"));
-                           Data.Rows.Replace_Element (Index, Updated);
-                        end;
-                     elsif Cell (Item, "error") = "-" then
-                        Assert
-                          (abs (Number (Cell (Item, "x"), Item.Line)
-                                - Number (Cell (Item, "o"), Item.Line))
-                           <= 1.0e-6
-                              * abs Number (Cell (Item, "o"), Item.Line),
-                           "X reference");
-                     end if;
+               Load_Settling;
+            end if;
                   end;
                end loop;
             end if;
@@ -257,7 +263,7 @@ package body Numbers_Tests is
                   "Ar identity");
             end;
          end loop;
-         --  Given either settling limit, when evaluated, then error is below 1%.
+         --  Given settling limits, when evaluated, then error is below 1%.
          for C2 of Real_Array'([F64 (0.4), One, F64 (1.2)]) loop
             Assert
               (abs (Num.Ferguson_Church_Dimensionless_Velocity
