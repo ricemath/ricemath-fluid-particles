@@ -62,16 +62,7 @@ package body Fixture_Support is
          raise;
    end Read;
    function Field (Data : Table; Item : Row; Name : String) return String
-   is (if not Data.Columns.Contains (Name)
-         and then Name in "variant" | "a2" | "a3" | "a4" | "a5" | "mono"
-       then "-"
-       else
-         Item.Fields.Element
-           (Positive
-              (Data.Columns.Find_Index
-                 (if Name = "scale" and then not Data.Columns.Contains (Name)
-                  then "o"
-                  else Name))));
+   is (Item.Fields.Element (Positive (Data.Columns.Find_Index (Name))));
    function Number (Text : String; Line : Positive) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
       package N renames Ricemath_Fluid_Particles.Double;
@@ -124,11 +115,15 @@ package body Fixture_Support is
          Last  : in out Groups.Map)
       is
          function F (Name : String) return String
-         is (Field (Data, Item, Name));
+         is (if Data.Columns.Contains (Name)
+             then Field (Data, Item, Name)
+             else "-");
          function Num (Name : String) return Long_Float
          is (Number (F (Name), Item.Line));
          O     : constant Long_Float := Num ("o");
-         Unit  : constant Long_Float := Long_Float (N.Epsilon) * Num ("scale");
+         Unit  : constant Long_Float :=
+           Long_Float (N.Epsilon)
+           * Num (if Data.Columns.Contains ("scale") then "scale" else "o");
          Bound : constant Long_Float := Num ("k") * Unit;
          Mono  : constant String := F ("mono");
          Head  : constant String := F ("variant") & "|" & F ("a2");
