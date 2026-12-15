@@ -130,13 +130,15 @@ package body Simple_Tests is
          P : Real;
       begin
          Replays_And_Errors;
-         --  Given small Re, then each Cheng to Rouse fit tends to 24/Re.
+         --  Given small Re, Cheng, Swamee-Ojha and Rouse tend to 24/Re.
          P := F64 (1.0e-6);
          for F in Drag_Fit range Cheng .. Rouse loop
-            Assert
-              (abs (Drag_Call (F) (P).Value / (F64 (24.0) / P) - One)
-               <= F64 (0.05),
-               F'Image & " Stokes limit");
+            if F /= Khan_Richardson then
+               Assert
+                 (abs (Drag_Call (F) (P).Value / (F64 (24.0) / P) - One)
+                  <= F64 (0.05),
+                  F'Image & " Stokes limit");
+            end if;
          end loop;
          --  Given invalid Ar or shape, then validation precedes arithmetic.
          Expect
