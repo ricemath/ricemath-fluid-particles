@@ -1,0 +1,90 @@
+name: CPAN
+
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-fluid-particles-capi
+      - name: Install Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and check the CPAN archive
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Test the unpacked CPAN archive against the C library
+        shell: bash
+        run: |
+          archive=$(find perl -maxdepth 1 -name 'Math-RiceMath-FluidParticles-*.tar.gz' -print -quit)
+          test -n "$archive"
+          temp_dir=$(mktemp -d)
+          tar -xzf "$archive" -C "$temp_dir"
+          package_dir=$(find "$temp_dir" -mindepth 1 -maxdepth 1 -type d -print -quit)
+          cd "$package_dir"
+          perl Makefile.PL
+          RICEMATH_FLUID_PARTICLES_LIB="$GITHUB_WORKSPACE/target/release/libricemath_fluid_particles_capi.so" make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-FluidParticles-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Check the version against the tag
+        shell: bash
+        run: |
+          tag_version="${GITHUB_REF_NAME#perl-v}"
+          if [ "$tag_version" = "$GITHUB_REF_NAME" ]; then
+            tag_version="${GITHUB_REF_NAME#v}"
+          fi
+          archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-FluidParticles-*.tar.gz' -print -quit)
+          test -n "$archive"
+          archive_version=$(basename "$archive" .tar.gz | sed 's/^Math-RiceMath-FluidParticles-//; s/^v//')
+          if [ "$archive_version" != "$tag_version" ]; then
+            echo "archive version $archive_version does not match tag version $tag_version" >&2
+            exit 1
+          fi
+      - name: Skip an existing MetaCPAN release
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#perl-v}"
+          if [ "$version" = "$GITHUB_REF_NAME" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-FluidParticles-$version")
+          if [ "$status" = "200" ]; then
+            echo "Math::RiceMath::FluidParticles $version already exists on MetaCPAN; skipping upload."
+            exit 0
+          fi
+          if [ "$status" != "404" ]; then
+            echo "MetaCPAN returned HTTP $status" >&2
+            exit 1
+          fi
+      - name: Install CPAN uploader
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to CPAN
+        shell: bash
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-FluidParticles-*.tar.gz
