@@ -99,6 +99,50 @@ package body Foundation_Tests is
       Single_Check;
       Double_Check;
    end Constants;
+   procedure Bad_Fixtures;
+   procedure Bad_Fixtures is
+      use Fixture_Support;
+      procedure Reject (Text : String);
+      procedure Reject (Text : String) is
+      begin
+         declare
+            Data : constant Table := Parse (Text);
+         begin
+            Assert (Data.Rows.Is_Empty, "invalid fixture accepted");
+            Assert (False, "invalid fixture accepted");
+         end;
+      exception
+         when E : Constraint_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line") > 0,
+              "invalid fixture line");
+      end Reject;
+   begin
+      Reject ("");
+      Reject ("# no header" & ASCII.LF);
+      Reject ("a" & ASCII.HT & "b" & ASCII.LF & "1" & ASCII.HT
+              & "2" & ASCII.HT & "3");
+      declare
+         X : constant Long_Float := Number ("bad", 17);
+      begin
+         Assert (X = 0.0, "bad number accepted");
+         Assert (False, "bad number accepted");
+      exception
+         when E : Constraint_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 17") > 0,
+              "bad number line");
+      end;
+      declare
+         Data : constant Table := Parse
+           ("a" & ASCII.HT & "b" & ASCII.CR & ASCII.LF
+            & "1" & ASCII.HT & "2" & ASCII.CR & ASCII.LF);
+      begin
+         Assert (Data.Columns.Element (2) = "b", "CRLF header");
+         Assert (Data.Rows.First_Element.Fields.Element (2) = "2",
+                 "CRLF row");
+      end;
+   end Bad_Fixtures;
    procedure Fixtures (T : in out Test) is
       pragma Unreferenced (T);
       use Fixture_Support;
@@ -116,6 +160,7 @@ package body Foundation_Tests is
            & ""
            & ASCII.LF);
    begin
+      Bad_Fixtures;
       --  Given shared files, reading preserves the Go row and column counts.
       Assert (Natural (A.Rows.Length) = 2162, "binary64 Go count");
       Assert (Natural (B.Rows.Length) = 2160, "binary32 Go count");
