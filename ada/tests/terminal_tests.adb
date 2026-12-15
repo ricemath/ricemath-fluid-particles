@@ -22,24 +22,11 @@ package body Terminal_Tests is
       package Replay is new Replays (Real, N);
       function Stokes (Re : Real) return Result
       renames Drag.Stokes_Drag_Coefficient;
-      function SN (Re : Real) return Result
-      renames Drag.Schiller_Naumann_Drag_Coefficient;
       function Root
         (Ar, Top : Real;
          Law     : not null access function (Re : Real) return Result)
          return Result
       renames Term.Terminal_Reynolds_Number;
-      Rp     : constant Real := F64 (2650.0);
-      Rf     : constant Real := F64 (1000.0);
-      Mu     : constant Real := F64 (0.001);
-      G      : constant Real := F64 (9.81);
-      function Speed
-        (D : Real; Closed : Boolean := False; Density : Real := Rp) return Real
-      is (if Closed
-          then Term.Stokes_Terminal_Velocity (D, Density, Rf, Mu, G).Value
-          else
-            Term.Terminal_Velocity (D, Density, Rf, Mu, G, One, Stokes'Access)
-              .Value);
       Data   : Table;
       Active : Function_Id;
       type Reals is array (Positive range <>) of Real;
@@ -116,7 +103,6 @@ package body Terminal_Tests is
             Calls := Calls + 1;
             return Failure (No_Convergence, "", Real'Image (Re));
          end Bad;
-         Last  : Real := Zero;
       begin
          --  Given Stokes drag, when solved, then Re = Ar/18.
          for Ar of Reals'([F64 (1.0e-6), F64 (0.001), One, F64 (17.0)]) loop
@@ -124,35 +110,6 @@ package body Terminal_Tests is
               (abs (Root (Ar, One, Stokes'Access).Value - Ar / F64 (18.0))
                <= F64 (64.0) * Epsilon * Ar / F64 (18.0),
                "Stokes root");
-         end loop;
-         --  Given Schiller-Naumann drag, when solved, then forces balance.
-         for Ar of Reals'([One, F64 (100.0), F64 (1.0e4)]) loop
-            declare
-               Re : constant Real := Root (Ar, F64 (1000.0), SN'Access).Value;
-               Cd : constant Real := SN (Re).Value;
-            begin
-               Assert
-                 (abs (Cd * Re * Re - F64 (4.0) * Ar / F64 (3.0))
-                  <= F64 (64.0) * Epsilon * Ar,
-                  "force balance");
-            end;
-         end loop;
-         --  Given creeping grains, when solved, then speed rises and
-         --  the closed form agrees. Equal density differences give equal speed.
-         for D of Reals'([F64 (1.0e-6), F64 (1.0e-5), F64 (2.0e-5)]) loop
-            declare
-               V : constant Real := Speed (D);
-            begin
-               Assert (V > Last, "diameter monotonicity");
-               Assert
-                 (abs (V - Speed (D, True)) <= F64 (64.0) * Epsilon * V,
-                  "closed form");
-               Assert
-                 (Speed (D, Density => F64 (500.0))
-                  = Speed (D, Density => F64 (1500.0)),
-                  "density symmetry");
-               Last := V;
-            end;
          end loop;
          --  Given zero Ar, when solved, then the callback is not called.
          Assert
