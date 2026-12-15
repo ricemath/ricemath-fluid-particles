@@ -113,15 +113,25 @@ package body Foundation_Tests is
          end;
       exception
          when E : Constraint_Error =>
-            Assert (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line") > 0,
-              "invalid fixture line");
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line")
+               > 0,
+               "invalid fixture line");
       end Reject;
    begin
       Reject ("");
       Reject ("# no header" & ASCII.LF);
-      Reject ("a" & ASCII.HT & "b" & ASCII.LF & "1" & ASCII.HT
-              & "2" & ASCII.HT & "3");
+      Reject
+        ("a"
+         & ASCII.HT
+         & "b"
+         & ASCII.LF
+         & "1"
+         & ASCII.HT
+         & "2"
+         & ASCII.HT
+         & "3");
       declare
          X : constant Long_Float := Number ("bad", 17);
       begin
@@ -129,18 +139,28 @@ package body Foundation_Tests is
          Assert (False, "bad number accepted");
       exception
          when E : Constraint_Error =>
-            Assert (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line 17") > 0,
-              "bad number line");
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 17")
+               > 0,
+               "bad number line");
       end;
       declare
-         Data : constant Table := Parse
-           ("a" & ASCII.HT & "b" & ASCII.CR & ASCII.LF
-            & "1" & ASCII.HT & "2" & ASCII.CR & ASCII.LF);
+         Data : constant Table :=
+           Parse
+             ("a"
+              & ASCII.HT
+              & "b"
+              & ASCII.CR
+              & ASCII.LF
+              & "1"
+              & ASCII.HT
+              & "2"
+              & ASCII.CR
+              & ASCII.LF);
       begin
          Assert (Data.Columns.Element (2) = "b", "CRLF header");
-         Assert (Data.Rows.First_Element.Fields.Element (2) = "2",
-                 "CRLF row");
+         Assert (Data.Rows.First_Element.Fields.Element (2) = "2", "CRLF row");
       end;
    end Bad_Fixtures;
    procedure Fixtures (T : in out Test) is
@@ -259,6 +279,14 @@ package body Foundation_Tests is
       Reversed : Table;
       Changed  : Table;
       Stats    : R.Report;
+      function Incorrect
+        (Variant : String; Args : R.Arguments) return N.Result;
+      function Incorrect (Variant : String; Args : R.Arguments) return N.Result
+      is
+         pragma Unreferenced (Variant, Args);
+      begin
+         return (True, 0, 0, No_Value, 0.0);
+      end Incorrect;
    begin
       Reversed.Columns := Data.Columns;
       --  Use generated rows only. Reverse the descending Stokes group.
@@ -279,20 +307,20 @@ package body Foundation_Tests is
         (Stats.Mono_Steps > 0 and then Stats.Failures > 0,
          "route P rejects reversed rows");
       Changed := Reversed;
-      --  Keep one valid row, but use a different generated route X value.
+      --  One row and a wrong result must fail both O and X.
       declare
          Item : Row := Changed.Rows.First_Element;
       begin
          Item.Fields.Replace_Element
            (Column (Changed, "x"),
-            Field (Changed, Changed.Rows.Last_Element, "o"));
+            Field (Changed, Changed.Rows.First_Element, "o"));
          Changed.Rows.Clear;
          Changed.Rows.Append (Item);
       end;
-      Stats := R.Run (Changed, "stokes_drag_coefficient", Evaluate);
+      Stats := R.Run (Changed, "stokes_drag_coefficient", Incorrect'Access);
       Assert
-        (Stats.Failures = 1 and then Stats.X_Rows = 1,
-         "route X rejects wrong reference");
+        (Stats.Failures = 2 and then Stats.X_Rows = 1,
+         "routes O/X reject wrong value");
    end Check_Routes;
    generic
       type Real is digits <>;
