@@ -1,3 +1,5 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 
 package Ricemath_Fluid_Particles
@@ -54,6 +56,34 @@ is
       --  The parameter rounds each Rust f64 constant before conversion.
       function F64 (C64 : Long_Float) return Real
       is (Real (C64));
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      Zero : constant Real := 0.0;
+      One : constant Real := 1.0;
+      Two : constant Real := 2.0;
+      Half : constant Real := 0.5;
+      Epsilon : constant Real := Real'Model_Epsilon;
+      Max_Value : constant Real := Real'Last;
+      Min_Positive : constant Real := Real'Model_Small;
+      Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
+      function To_F64 (X : Real) return Long_Float is (Long_Float (X));
+      function Absolute (X : Real) return Real is (abs X);
+      function Minimum (X, Y : Real) return Real
+      is (if X < Y then X else Y);
+      function Maximum (X, Y : Real) return Real
+      is (if X > Y then X else Y);
+      function Is_Nan (X : Real) return Boolean is (X /= X);
+      function Is_Finite (X : Real) return Boolean
+      is (X >= -Real'Last and then X <= Real'Last);
+      function Sqrt (X : Real) return Real renames Math.Sqrt;
+      function Exp (X : Real) return Real renames Math.Exp;
+      function Ln (X : Real) return Real renames Math.Log;
+      function Log10 (X : Real) return Real is (Math.Log (X, 10.0));
+      function Powf (X, Power : Real) return Real
+      is (Math."**" (X, Power));
+      --  Sum the Taylor series near zero to avoid exp(x) - 1 cancellation.
+      function Exp_M1 (X : Real) return Real;
+      function Nan return Real;
+      function Infinity return Real;
       Stokes_Re_Max                          : constant Real := F64 (1.0);
       Oseen_Re_Max                           : constant Real := F64 (5.0);
       Schiller_Naumann_Re_Max                : constant Real := F64 (1000.0);
