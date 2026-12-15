@@ -13,3 +13,4 @@ Gate progress: checks still running; waiting for the current build or test.
 Gate progress: == Go: build, vet, standard library only (go/)
 Gate progress: == Go: gofumpt -l and goimports -l print nothing == Go: staticcheck and golangci-lint
 The gate passed SIMD, Rust, C, WebAssembly, and Python, then staticcheck could not write its cache outside the checkout. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no repository code change is needed.
+Gate with writable caches: == gate prerequisite regression tests
