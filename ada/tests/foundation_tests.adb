@@ -1,4 +1,7 @@
 with Ada.Command_Line;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Fixture_Support;
 with AUnit.Assertions;         use AUnit.Assertions;
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
@@ -96,4 +99,127 @@ package body Foundation_Tests is
       Single_Check;
       Double_Check;
    end Constants;
+   procedure Fixtures (T : in out Test) is
+      pragma Unreferenced (T);
+      use Fixture_Support;
+      A : constant Table := Read ("tests/fixtures/values.tsv");
+      B : constant Table := Read ("tests/fixtures/values_f32.tsv");
+      C : constant Table := Parse
+        ("# comment" & ASCII.LF & "a" & ASCII.HT & "b" & ASCII.LF
+         & ASCII.HT & "" & ASCII.LF);
+   begin
+      --  Given shared files, reading preserves the Go row and column counts.
+      Assert (Natural (A.Rows.Length) = 2162, "binary64 Go count");
+      Assert (Natural (B.Rows.Length) = 2160, "binary32 Go count");
+      Assert (Natural (A.Columns.Length) = 14, "column count");
+      Assert (Column (A, "mono") = 14, "named column");
+      Assert (C.Rows.First_Element.Fields.Element (1) = "", "empty field");
+      Assert (C.Rows.First_Element.Fields.Element (2) = "", "trailing field");
+      Assert (Number ("1.25", 1) = 1.25, "decimal parse");
+      Assert (Double.Is_Nan (Number ("nan", 1)), "NaN parse");
+      Assert (Number ("inf", 1) > Long_Float'Last, "positive infinity");
+      Assert (Number ("-inf", 1) < -Long_Float'Last, "negative infinity");
+      --  Given a malformed row, parsing reports its physical line number.
+      begin
+         declare
+            Bad : constant Table := Parse
+              ("# comment" & ASCII.LF & "a" & ASCII.HT & "b"
+               & ASCII.LF & "1" & ASCII.LF);
+         begin
+            Assert (Bad.Rows.Is_Empty, "accepted bad row");
+            Assert (False, "accepted bad row");
+         end;
+      exception
+         when E : Constraint_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
+              "physical line number");
+      end;
+   end Fixtures;
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+   procedure Check_Helpers;
+   procedure Check_Helpers is
+      use N;
+      procedure Near (Actual, Expected : Real);
+      procedure Near (Actual, Expected : Real) is
+      begin
+         Assert (abs (Actual - Expected) <= 16.0 * Epsilon
+                 * abs Expected, "helper tolerance");
+      end Near;
+   begin
+      --  Given the Go wrapper test inputs, both real types agree in tolerance.
+      Near (Absolute (-2.5), 2.5);
+      Near (Sqrt (9.0), 3.0);
+      Near (Ln (1.0), 0.0);
+      Near (Log10 (100.0), 2.0);
+      Near (Exp_M1 (0.0), 0.0);
+      Near (Exp (1.0), F64 (2.718281828459045));
+      Near (Powf (9.0, 0.5), 3.0);
+      Near (Exp_M1 (F64 (1.0e-20)), F64 (1.0e-20));
+      Near (Exp_M1 (-F64 (1.0e-20)), -F64 (1.0e-20));
+      Near (Exp_M1 (Ln (2.0)), 1.0);
+      Assert (Is_Nan (Nan) and then not Is_Finite (Nan), "NaN flags");
+      Assert (Is_Finite (1.0) and then not Is_Finite (Infinity), "finite");
+      Assert (Minimum (Nan, 1.0) = 1.0, "minimum first NaN");
+      Assert (Is_Nan (Minimum (1.0, Nan)), "minimum second NaN");
+      Assert (Maximum (Nan, 1.0) = 1.0, "maximum first NaN");
+      Assert (Is_Nan (Maximum (1.0, Nan)), "maximum second NaN");
+      Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
+      Assert (To_F64 (F64 (0.5)) = 0.5, "conversion");
+   end Check_Helpers;
+   procedure Helpers (T : in out Test) is
+      pragma Unreferenced (T);
+      procedure Check_Single is new Check_Helpers (Float, Single);
+      procedure Check_Double is new Check_Helpers (Long_Float, Double);
+   begin
+      Check_Single;
+      Check_Double;
+   end Helpers;
+   procedure Replay (T : in out Test) is
+      pragma Unreferenced (T);
+      package R is new Fixture_Support.Replays (Long_Float, Double);
+      Data : constant Fixture_Support.Table :=
+        Fixture_Support.Read ("tests/fixtures/values.tsv");
+      function Stokes (Variant : String; Args : R.Arguments)
+        return Double.Result;
+      function Stokes (Variant : String; Args : R.Arguments)
+        return Double.Result is
+         pragma Unreferenced (Variant);
+         X : constant Long_Float := Args (1);
+      begin
+         if not Double.Is_Finite (X) then
+            return (False, 2, 14, Invalid_Input,
+                    (Invalid_Input, 2, 14, "must be finite", "re"));
+         elsif X <= 0.0 then
+            return (False, 2, 1, Invalid_Input,
+                    (Invalid_Input, 2, 1, "x", "re"));
+         elsif X > 1.0 then
+            return (False, 2, 1, Out_Of_Range,
+                    (Out_Of_Range, 2, 1, "x", "re"));
+         end if;
+         return (True, 0, 0, No_Value, 24.0 / X);
+      end Stokes;
+      function Wrong (Variant : String; Args : R.Arguments)
+        return Double.Result;
+      function Wrong (Variant : String; Args : R.Arguments)
+        return Double.Result is
+         pragma Unreferenced (Variant, Args);
+      begin
+         return (True, 0, 0, No_Value, 0.0);
+      end Wrong;
+      Good : constant R.Report := R.Run
+        (Data, "stokes_drag_coefficient", Stokes'Access);
+      Bad : constant R.Report := R.Run
+        (Data, "stokes_drag_coefficient", Wrong'Access);
+      Missing : constant R.Report := R.Run (Data, "missing", Wrong'Access);
+   begin
+      --  Given correct and wrong callbacks, replay accepts only correct rows.
+      Assert (Good.Rows > Good.Error_Rows and then Good.Failures = 0,
+              "correct replay");
+      Assert (Good.X_Rows > 0 and then Good.Mono_Steps > 0, "routes X/P");
+      Assert (Bad.Failures > 0, "wrong replay accepted");
+      Assert (Missing.Failures > 0, "empty replay accepted");
+   end Replay;
 end Foundation_Tests;

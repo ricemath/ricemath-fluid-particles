@@ -16,6 +16,12 @@ procedure Run_Tests is
         (Caller.Create ("Rust error text", Foundation_Tests.Errors'Access));
       S.Add_Test
         (Caller.Create ("Both real types", Foundation_Tests.Constants'Access));
+      S.Add_Test
+        (Caller.Create ("Fixture reader", Foundation_Tests.Fixtures'Access));
+      S.Add_Test
+        (Caller.Create ("Float helpers", Foundation_Tests.Helpers'Access));
+      S.Add_Test
+        (Caller.Create ("Replay guards", Foundation_Tests.Replay'Access));
       return S;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
