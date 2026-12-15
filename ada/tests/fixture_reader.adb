@@ -97,12 +97,15 @@ is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
    begin
       return
-        (case Lower is
-           when "-"            => (False, Finite, 0.0),
-           when "nan"          => (True, Not_A_Number, 0.0),
-           when "inf" | "+inf" => (True, Positive_Infinity, 0.0),
-           when "-inf"         => (True, Negative_Infinity, 0.0),
-           when others         => (True, Finite, Long_Float'Value (Text)));
+        (if Lower = "-"
+         then (False, Finite, 0.0)
+         elsif Lower = "nan"
+         then (True, Not_A_Number, 0.0)
+         elsif Lower = "inf" or Lower = "+inf"
+         then (True, Positive_Infinity, 0.0)
+         elsif Lower = "-inf"
+         then (True, Negative_Infinity, 0.0)
+         else (True, Finite, Long_Float'Value (Text)));
    exception
       when Constraint_Error =>
          raise Fixture_Error with "fixture: bad number " & Text;
