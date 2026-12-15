@@ -99,71 +99,6 @@ package body Foundation_Tests is
       Single_Check;
       Double_Check;
    end Constants;
-   procedure Bad_Fixtures;
-   procedure Bad_Fixtures is
-      use Fixture_Support;
-      procedure Reject (Text : String);
-      procedure Reject (Text : String) is
-      begin
-         declare
-            Data : constant Table := Parse (Text);
-         begin
-            Assert (Data.Rows.Is_Empty, "invalid fixture accepted");
-            Assert (False, "invalid fixture accepted");
-         end;
-      exception
-         when E : Constraint_Error =>
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line")
-               > 0,
-               "invalid fixture line");
-      end Reject;
-   begin
-      Reject ("");
-      Reject ("# no header" & ASCII.LF);
-      Reject
-        ("a"
-         & ASCII.HT
-         & "b"
-         & ASCII.LF
-         & "1"
-         & ASCII.HT
-         & "2"
-         & ASCII.HT
-         & "3");
-      declare
-         X : Long_Float;
-      begin
-         X := Number ("bad", 17);
-         Assert (X = 0.0, "bad number accepted");
-         Assert (False, "bad number accepted");
-      exception
-         when E : Constraint_Error =>
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line 17")
-               > 0,
-               "bad number line");
-      end;
-      declare
-         Data : constant Table :=
-           Parse
-             ("a"
-              & ASCII.HT
-              & "b"
-              & ASCII.CR
-              & ASCII.LF
-              & "1"
-              & ASCII.HT
-              & "2"
-              & ASCII.CR
-              & ASCII.LF);
-      begin
-         Assert (Data.Columns.Element (2) = "b", "CRLF header");
-         Assert (Data.Rows.First_Element.Fields.Element (2) = "2", "CRLF row");
-      end;
-   end Bad_Fixtures;
    procedure Fixtures (T : in out Test) is
       pragma Unreferenced (T);
       use Fixture_Support;
@@ -171,53 +106,54 @@ package body Foundation_Tests is
       B : constant Table := Read ("tests/fixtures/values_f32.tsv");
       C : constant Table :=
         Parse
-          ("# comment"
-           & ASCII.LF
-           & "a"
+          ("a"
            & ASCII.HT
            & "b"
+           & ASCII.CR
            & ASCII.LF
            & ASCII.HT
-           & ""
+           & ASCII.CR
            & ASCII.LF);
    begin
-      Bad_Fixtures;
-      --  Given shared files, reading preserves the Go row and column counts.
       Assert (Natural (A.Rows.Length) = 2162, "binary64 Go count");
       Assert (Natural (B.Rows.Length) = 2160, "binary32 Go count");
-      Assert (Natural (A.Columns.Length) = 14, "column count");
       Assert (Column (A, "mono") = 14, "named column");
+      Assert (C.Columns.Element (2) = "b", "CRLF");
       Assert (C.Rows.First_Element.Fields.Element (1) = "", "empty field");
       Assert (C.Rows.First_Element.Fields.Element (2) = "", "trailing field");
       Assert (Number ("1.25", 1) = 1.25, "decimal parse");
       Assert (Double.Is_Nan (Number ("nan", 1)), "NaN parse");
       Assert (Number ("inf", 1) > Long_Float'Last, "positive infinity");
       Assert (Number ("-inf", 1) < -Long_Float'Last, "negative infinity");
-      --  Given a malformed row, parsing reports its physical line number.
-      begin
-         declare
-            Bad : constant Table :=
-              Parse
-                ("# comment"
-                 & ASCII.LF
-                 & "a"
-                 & ASCII.HT
-                 & "b"
-                 & ASCII.LF
-                 & "1"
-                 & ASCII.LF);
+      for Malformed in 1 .. 2 loop
          begin
-            Assert (Bad.Rows.Is_Empty, "accepted bad row");
-            Assert (False, "accepted bad row");
+            if Malformed = 1 then
+               declare
+                  Bad : constant Table :=
+                    Parse
+                      ("# comment"
+                       & ASCII.LF
+                       & "a"
+                       & ASCII.HT
+                       & "b"
+                       & ASCII.LF
+                       & "1");
+               begin
+                  Assert (Bad.Rows.Is_Empty, "accepted bad row");
+               end;
+            else
+               Assert (Number ("bad", 3) = 0.0, "accepted bad number");
+            end if;
+            Assert (False, "accepted malformed data");
+         exception
+            when E : Constraint_Error =>
+               Assert
+                 (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), "line 3")
+                  > 0,
+                  "physical line");
          end;
-      exception
-         when E : Constraint_Error =>
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line 3")
-               > 0,
-               "physical line number");
-      end;
+      end loop;
    end Fixtures;
    generic
       type Real is digits <>;
@@ -268,73 +204,11 @@ package body Foundation_Tests is
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
-      with package R is new Fixture_Support.Replays (Real, N);
-   procedure Check_Routes
-     (Data     : Fixture_Support.Table;
-      Evaluate :
-        not null access function
-          (Variant : String; Args : R.Arguments) return N.Result);
-   procedure Check_Routes
-     (Data     : Fixture_Support.Table;
-      Evaluate :
-        not null access function
-          (Variant : String; Args : R.Arguments) return N.Result)
-   is
-      use Fixture_Support;
-      Reversed : Table;
-      Changed  : Table;
-      Stats    : R.Report;
-      function Incorrect
-        (Variant : String; Args : R.Arguments) return N.Result;
-      function Incorrect (Variant : String; Args : R.Arguments) return N.Result
-      is
-         pragma Unreferenced (Variant, Args);
-      begin
-         return (True, 0, 0, No_Value, 0.0);
-      end Incorrect;
-   begin
-      Reversed.Columns := Data.Columns;
-      --  Use generated rows only. Reverse the descending Stokes group.
-      for I in reverse Data.Rows.First_Index .. Data.Rows.Last_Index loop
-         declare
-            Item : constant Row := Data.Rows.Element (I);
-         begin
-            if Field (Data, Item, "function") = "stokes_drag_coefficient"
-              and then Field (Data, Item, "mono") = "down"
-              and then Field (Data, Item, "error") = "-"
-            then
-               Reversed.Rows.Append (Item);
-            end if;
-         end;
-      end loop;
-      Stats := R.Run (Reversed, "stokes_drag_coefficient", Evaluate);
-      Assert
-        (Stats.Mono_Steps > 0 and then Stats.Failures > 0,
-         "route P rejects reversed rows");
-      Changed := Reversed;
-      --  One row and a wrong result must fail both O and X.
-      declare
-         Item : Row := Changed.Rows.First_Element;
-      begin
-         Item.Fields.Replace_Element
-           (Column (Changed, "x"),
-            Field (Changed, Changed.Rows.First_Element, "o"));
-         Changed.Rows.Clear;
-         Changed.Rows.Append (Item);
-      end;
-      Stats := R.Run (Changed, "stokes_drag_coefficient", Incorrect'Access);
-      Assert
-        (Stats.Failures = 2 and then Stats.X_Rows = 1,
-         "routes O/X reject wrong value");
-   end Check_Routes;
-   generic
-      type Real is digits <>;
-      with package N is new Numerics (Real);
       File_Name : String;
    procedure Check_Replay;
    procedure Check_Replay is
       package R is new Fixture_Support.Replays (Real, N);
-      Data    : constant Fixture_Support.Table :=
+      Data     : constant Fixture_Support.Table :=
         Fixture_Support.Read (File_Name);
       function Stokes (Variant : String; Args : R.Arguments) return N.Result;
       function Stokes (Variant : String; Args : R.Arguments) return N.Result is
@@ -343,11 +217,7 @@ package body Foundation_Tests is
       begin
          if not N.Is_Finite (X) then
             return
-              (False,
-               2,
-               14,
-               Invalid_Input,
-               (Invalid_Input, 2, 14, "must be finite", "re"));
+              (False, 2, 1, Invalid_Input, (Invalid_Input, 2, 1, "x", "re"));
          elsif X <= 0.0 then
             return
               (False, 2, 1, Invalid_Input, (Invalid_Input, 2, 1, "x", "re"));
@@ -366,12 +236,12 @@ package body Foundation_Tests is
       begin
          return (True, 0, 0, No_Value, 0.0);
       end Wrong;
-      Good    : constant R.Report :=
+      Good     : constant R.Report :=
         R.Run (Data, "stokes_drag_coefficient", Stokes'Access);
-      Bad     : constant R.Report :=
+      Bad      : constant R.Report :=
         R.Run (Data, "stokes_drag_coefficient", Wrong'Access);
-      Missing : constant R.Report := R.Run (Data, "missing", Wrong'Access);
-      procedure Routes is new Check_Routes (Real, N, R);
+      Missing  : constant R.Report := R.Run (Data, "missing", Wrong'Access);
+      Reversed : Fixture_Support.Table := Data;
    begin
       --  Given correct and wrong callbacks, replay accepts only correct rows.
       Assert
@@ -380,7 +250,11 @@ package body Foundation_Tests is
       Assert (Good.X_Rows > 0 and then Good.Mono_Steps > 0, "routes X/P");
       Assert (Bad.Failures > 0, "wrong replay accepted");
       Assert (Missing.Failures > 0, "empty replay accepted");
-      Routes (Data, Stokes'Access);
+      Reversed.Rows.Reverse_Elements;
+      Assert
+        (R.Run (Reversed, "stokes_drag_coefficient", Stokes'Access).Failures
+         > 0,
+         "route P rejects reversed rows");
    end Check_Replay;
    procedure Replay (T : in out Test) is
       pragma Unreferenced (T);

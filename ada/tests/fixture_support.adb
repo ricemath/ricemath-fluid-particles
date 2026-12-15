@@ -1,17 +1,17 @@
 with Ada.Characters.Handling;
 with Ada.Containers.Indefinite_Hashed_Maps;
 with Ada.Strings.Hash;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 
 package body Fixture_Support is
-   function Split (Text : String) return Strings.Vector;
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
-   function Split (Text : String) return Strings.Vector is
+   function Split (Text : String; Separator : Character) return Strings.Vector
+   is
       Result : Strings.Vector;
       Start  : Positive := Text'First;
    begin
       for I in Text'Range loop
-         if Text (I) = ASCII.HT then
+         if Text (I) = Separator then
             Result.Append (Text (Start .. I - 1));
             Start := I + 1;
          end if;
@@ -19,78 +19,55 @@ package body Fixture_Support is
       Result.Append (Text (Start .. Text'Last));
       return Result;
    end Split;
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
-      use type Ada.Containers.Count_Type;
-   begin
-      if Text'Length > 0 and then Text (Text'First) = '#' then
-         return;
-      end if;
-      declare
-         Fields : constant Strings.Vector := Split (Text);
-      begin
-         if Data.Columns.Is_Empty then
-            Data.Columns := Fields;
-         elsif Fields.Length /= Data.Columns.Length then
-            raise Constraint_Error
-              with
-                "fixture line" & Positive'Image (Line) & ": wrong field count";
-         else
-            Data.Rows.Append (Row'(Fields, Line));
-         end if;
-      end;
-   end Add_Line;
    function Parse (Text : String) return Table is
+      use type Ada.Containers.Count_Type;
       Data  : Table;
-      Start : Positive := Text'First;
-      Line  : Positive := 1;
-      Last  : Integer;
+      Line  : Natural := 0;
+      Lines : constant Strings.Vector := Split (Text, ASCII.LF);
    begin
-      for I in Text'Range loop
-         if Text (I) = ASCII.LF then
-            Last := I - 1;
-            if Last >= Start and then Text (Last) = ASCII.CR then
-               Last := Last - 1;
+      for Raw of Lines loop
+         Line := Line + 1;
+         exit when
+           Raw = ""
+           and then Text'Length > 0
+           and then Text (Text'Last) = ASCII.LF
+           and then Line = Natural (Lines.Length);
+         declare
+            Last   : constant Integer :=
+              Raw'Last
+              - (if Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR
+                 then 1
+                 else 0);
+            Fields : constant Strings.Vector :=
+              Split (Raw (Raw'First .. Last), ASCII.HT);
+         begin
+            if Raw'Length > 0 and then Raw (Raw'First) = '#' then
+               null;
+            elsif Data.Columns.Is_Empty then
+               Data.Columns := Fields;
+            elsif Fields.Length /= Data.Columns.Length then
+               raise Constraint_Error
+                 with "fixture line" & Line'Image & ": wrong field count";
+            else
+               Data.Rows.Append (Row'(Fields, Line));
             end if;
-            Add_Line (Data, Text (Start .. Last), Line);
-            Start := I + 1;
-            Line := Line + 1;
-         end if;
+         end;
       end loop;
-      if Start <= Text'Last then
-         Last := Text'Last;
-         if Text (Last) = ASCII.CR then
-            Last := Last - 1;
-         end if;
-         Add_Line (Data, Text (Start .. Last), Line);
-      end if;
-      if Data.Columns.Is_Empty then
+      if Text = "" or else Data.Columns.Is_Empty then
          raise Constraint_Error with "fixture line 1: no header";
       end if;
       return Data;
    end Parse;
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
-      Data : Table;
-      Line : Positive := 1;
+      Text : Unbounded_String;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
-         declare
-            Text : constant String := Ada.Text_IO.Get_Line (File);
-            Last : Integer := Text'Last;
-         begin
-            if Last > 0 and then Text (Last) = ASCII.CR then
-               Last := Last - 1;
-            end if;
-            Add_Line (Data, Text (Text'First .. Last), Line);
-         end;
-         Line := Line + 1;
+         Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
       end loop;
       Ada.Text_IO.Close (File);
-      if Data.Columns.Is_Empty then
-         raise Constraint_Error with "fixture line 1: no header";
-      end if;
-      return Data;
+      return Parse (To_String (Text));
    exception
       when others =>
          if Ada.Text_IO.Is_Open (File) then
@@ -107,10 +84,8 @@ package body Fixture_Support is
       end loop;
       raise Constraint_Error with "no fixture column " & Name;
    end Column;
-   function Field (Data : Table; Item : Row; Name : String) return String is
-   begin
-      return Item.Fields.Element (Column (Data, Name));
-   end Field;
+   function Field (Data : Table; Item : Row; Name : String) return String
+   is (Item.Fields.Element (Column (Data, Name)));
    function Number (Text : String; Line : Positive) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
       package N renames Ricemath_Fluid_Particles.Double;
@@ -126,8 +101,7 @@ package body Fixture_Support is
    exception
       when Constraint_Error =>
          raise Constraint_Error
-           with
-             "fixture line" & Positive'Image (Line) & ": bad number " & Text;
+           with "fixture line" & Line'Image & ": bad number " & Text;
    end Number;
    package body Replays is
       type Previous is record
@@ -139,15 +113,6 @@ package body Fixture_Support is
            Previous,
            Ada.Strings.Hash,
            "=");
-      function Matches (Want : String; Got : N.Result) return Boolean;
-      procedure Check (Stats : in out Report; OK : Boolean);
-      procedure Value_Row
-        (Data  : Table;
-         Item  : Row;
-         Y     : Long_Float;
-         Stats : in out Report;
-         Last  : in out Groups.Map);
-      function Get_Args (Data : Table; Item : Row) return Arguments;
       function Matches (Want : String; Got : N.Result) return Boolean is
          use Ricemath_Fluid_Particles;
       begin
@@ -223,24 +188,6 @@ package body Fixture_Support is
          end if;
          Last.Include (Key, (Y, Bound));
       end Value_Row;
-      function Get_Args (Data : Table; Item : Row) return Arguments is
-         Values : Arguments (1 .. 5);
-         Count  : Natural := 0;
-      begin
-         for I in 1 .. 5 loop
-            declare
-               Name : constant String :=
-                 "a" & Character'Val (Character'Pos ('0') + I);
-               Text : constant String := Field (Data, Item, Name);
-            begin
-               if Text /= "-" then
-                  Count := Count + 1;
-                  Values (Count) := Real (Number (Text, Item.Line));
-               end if;
-            end;
-         end loop;
-         return Values (1 .. Count);
-      end Get_Args;
       function Run
         (Data     : Table;
          Name     : String;
@@ -256,20 +203,39 @@ package body Fixture_Support is
             if Field (Data, Item, "function") = Name then
                Stats.Rows := Stats.Rows + 1;
                declare
-                  Got  : constant N.Result :=
-                    Evaluate
-                      (Field (Data, Item, "variant"), Get_Args (Data, Item));
-                  Want : constant String := Field (Data, Item, "error");
+                  Args  : Arguments (1 .. 5);
+                  Count : Natural := 0;
+                  Want  : constant String := Field (Data, Item, "error");
                begin
-                  if Want /= "-" then
-                     Stats.Error_Rows := Stats.Error_Rows + 1;
-                     Check (Stats, Matches (Want, Got));
-                  elsif Got.Success then
-                     Value_Row
-                       (Data, Item, Long_Float (Got.Value), Stats, Last);
-                  else
-                     Check (Stats, False);
-                  end if;
+                  for I in 1 .. 5 loop
+                     declare
+                        Text : constant String :=
+                          Field
+                            (Data,
+                             Item,
+                             "a" & Character'Val (Character'Pos ('0') + I));
+                     begin
+                        if Text /= "-" then
+                           Count := Count + 1;
+                           Args (Count) := Real (Number (Text, Item.Line));
+                        end if;
+                     end;
+                  end loop;
+                  declare
+                     Got : constant N.Result :=
+                       Evaluate
+                         (Field (Data, Item, "variant"), Args (1 .. Count));
+                  begin
+                     if Want /= "-" then
+                        Stats.Error_Rows := Stats.Error_Rows + 1;
+                        Check (Stats, Matches (Want, Got));
+                     elsif Got.Success then
+                        Value_Row
+                          (Data, Item, Long_Float (Got.Value), Stats, Last);
+                     else
+                        Check (Stats, False);
+                     end if;
+                  end;
                end;
             end if;
          end loop;
