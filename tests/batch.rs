@@ -29,7 +29,7 @@ fn length_errors<T: ricemath_fluid_particles::Float>(batch: Batch<T>) {
 }
 
 macro_rules! precision_tests {
-    ($test:ident, $ty:ty) => {
+    ($test:ident, $ty:ty, $bits:ty) => {
         #[test]
         fn $test() {
             let names = ["stokes", "oseen", "rouse"];
@@ -59,7 +59,7 @@ macro_rules! precision_tests {
                     .map(|row| common::args::<$ty>(&table, row)[0])
                     .collect();
                 // Given each row at every offset, chunk boundaries must preserve bits/errors.
-                for count in [0, 1, 63, 64, 65, 200] {
+                for count in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
                     for offset in 0..inputs.len() {
                         let re: Vec<_> = (0..count)
                             .map(|lane| inputs[(offset + lane) % inputs.len()])
@@ -75,14 +75,28 @@ macro_rules! precision_tests {
                         check(&re);
                     }
                 }
+                // Given generated bit patterns and offset slices, vector loads preserve every lane.
+                let mut bits: $bits = 1;
+                let samples: Vec<$ty> = (0..4096)
+                    .map(|_| {
+                        bits = bits.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                        <$ty>::from_bits(bits)
+                    })
+                    .collect();
+                for offset in 0..8 {
+                    check(&samples[offset..]);
+                }
+                for low in 1..=16 {
+                    check(&[<$ty>::from_bits(low); 17]);
+                }
                 length_errors(batch);
             }
         }
     };
 }
 
-precision_tests!(f64_lanes_match_scalar_bits_and_errors, f64);
-precision_tests!(f32_lanes_match_scalar_bits_and_errors, f32);
+precision_tests!(f64_lanes_match_scalar_bits_and_errors, f64, u64);
+precision_tests!(f32_lanes_match_scalar_bits_and_errors, f32, u32);
 
 #[test]
 fn given_scalar_implementation_when_queried_then_scalar_is_reported() {

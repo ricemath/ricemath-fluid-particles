@@ -374,7 +374,7 @@ def self_test(root: pathlib.Path) -> list[str]:
             if new == "" or rel == "src/batch.rs" or new == "#![deny(unsafe_code)]":
                 rejected = unsafe_policy(copy)
             if not rejected:
-                faults.append(f"self-test: the mutation {new.splitlines()[-1]!r} passes")
+                faults.append(f"self-test: the mutation {(new or old).splitlines()[-1]!r} passes")
             path.write_text(text, encoding="utf-8")
     return faults
 
