@@ -158,6 +158,13 @@ package body Numbers_Tests is
          Assert
            (Num.Particle_Reynolds_Number (-One, D, Rf, Mu).Value = Re, "sign");
          Assert
+           (Num.Particle_Reynolds_Number (One, Two * D, Rf, Mu).Value
+            = Two * Re,
+            "diameter scaling");
+         Assert
+           (Num.Particle_Reynolds_Number (Zero, D, Rf, Mu).Value = Zero,
+            "zero speed");
+         Assert
            (Num.Particle_Reynolds_Number (Two, D, Rf, Mu).Value = Two * Re,
             "Re scaling");
          Assert
@@ -168,6 +175,10 @@ package body Numbers_Tests is
          Assert
            (Num.Archimedes_Number (D, Rf, Rf, Mu, G).Value = Zero,
             "equal densities");
+         Assert
+           (Num.Archimedes_Number (D, F64 (500.0), Rf, Mu, G).Value
+            = Num.Archimedes_Number (D, F64 (1500.0), Rf, Mu, G).Value,
+            "rising and settling");
          Assert
            (Num.Packed_Bed_Reynolds_Number (One, D, Rf, Mu, Half).Value
             = Two * Re,
