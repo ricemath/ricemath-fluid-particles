@@ -32,52 +32,64 @@ package body Law is
    function Drag_Coefficient (Item : Drag_Law; Re : Real) return Result is
    begin
       case Item.Kind is
-         when Stokes                  =>
+         when Stokes
+         =>
             return Basic.Stokes_Drag_Coefficient (Re);
 
-         when Oseen                   =>
+         when Oseen
+         =>
             return Basic.Oseen_Drag_Coefficient (Re);
 
-         when Schiller_Naumann        =>
+         when Schiller_Naumann
+         =>
             return Basic.Schiller_Naumann_Drag_Coefficient (Re);
 
-         when Clift_Gauvin            =>
+         when Clift_Gauvin
+         =>
             return Curve.Clift_Gauvin_Drag_Coefficient (Re);
 
-         when Haider_Levenspiel       =>
+         when Haider_Levenspiel
+         =>
             return Curve.Haider_Levenspiel_Drag_Coefficient (Re);
 
-         when Morrison                =>
+         when Morrison
+         =>
             return Curve.Morrison_Drag_Coefficient (Re);
 
-         when Cheng                   =>
+         when Cheng
+         =>
             return Simple.Cheng_Drag_Coefficient (Re);
 
-         when Khan_Richardson         =>
+         when Khan_Richardson
+         =>
             return Simple.Khan_Richardson_Drag_Coefficient (Re);
 
-         when Swamee_Ojha             =>
+         when Swamee_Ojha
+         =>
             return Simple.Swamee_Ojha_Drag_Coefficient (Re);
 
-         when Rouse                   =>
+         when Rouse
+         =>
             return Simple.Rouse_Drag_Coefficient (Re);
 
-         when Engelund_Hansen         =>
+         when Engelund_Hansen
+         =>
             return Simple.Engelund_Hansen_Drag_Coefficient (Re);
 
-         when Graf                    =>
+         when Graf
+         =>
             return Simple.Graf_Drag_Coefficient (Re);
 
-         when Mikhailov_Freire        =>
+         when Mikhailov_Freire
+         =>
             return Simple.Mikhailov_Freire_Drag_Coefficient (Re);
 
-         when Almedeij                =>
+         when Almedeij
+         =>
             return Curve.Almedeij_Drag_Coefficient (Re);
 
-         when Holzer_Sommerfeld
-            | Tran_Cong
-            | Haider_Levenspiel_Shape
-            | Ganser                  =>
+         when Holzer_Sommerfeld | Tran_Cong | Haider_Levenspiel_Shape | Ganser
+         =>
             --  Drag_Shape has no Ada port yet; report it as a value.
             return
               Failure
@@ -85,8 +97,8 @@ package body Law is
       end case;
    end Drag_Coefficient;
    function Settling_Velocity
-     (Item                                     : Drag_Law;
-      Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
+     (Item : Drag_Law; Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real)
+      return Result
    is
       function Cd (Re : Real) return Result;
       function Cd (Re : Real) return Result
@@ -94,7 +106,6 @@ package body Law is
    begin
       return
         Term.Terminal_Velocity
-          (Diameter, Rho_Particle, Rho_Fluid, Mu, G, Re_Max (Item),
-           Cd'Access);
+          (Diameter, Rho_Particle, Rho_Fluid, Mu, G, Re_Max (Item), Cd'Access);
    end Settling_Velocity;
 end Law;

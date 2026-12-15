@@ -19,6 +19,6 @@ package Law with SPARK_Mode => Off is
    --  of the law. Inputs: m, kg/m3, kg/m3, Pa s, m/s2. Speed in m/s.
    --  Errors: those of Terminal_Velocity; law errors pass unchanged.
    function Settling_Velocity
-     (Item                                     : Drag_Law;
-      Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
+     (Item : Drag_Law; Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real)
+      return Result;
 end Law;

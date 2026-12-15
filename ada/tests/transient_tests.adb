@@ -33,12 +33,10 @@ package body Transient_Tests is
                return T.Stokes_Relaxation_Time (A (1), A (2), A (3));
 
             when Stokes_Transient_Velocity =>
-               return
-                 T.Stokes_Transient_Velocity (A (1), A (2), A (3), A (4));
+               return T.Stokes_Transient_Velocity (A (1), A (2), A (3), A (4));
 
             when Stokes_Transient_Distance =>
-               return
-                 T.Stokes_Transient_Distance (A (1), A (2), A (3), A (4));
+               return T.Stokes_Transient_Distance (A (1), A (2), A (3), A (4));
          end case;
       end Evaluate;
       procedure Run is
