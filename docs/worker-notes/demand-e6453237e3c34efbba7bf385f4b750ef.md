@@ -3,3 +3,4 @@ Read the repository plan and existing Ada patterns before making changes.
 Write fixture replay and behavior tests first, then implement the formulas and checks.
 Keep the change within the row budget and verify with the Ada tests and full gate.
 The modules contain eleven public functions; complete ports and tests exceed 400 added lines. Use the authorized continuation boundary: port all numbers and their shared scaled arithmetic first; packed-bed remains for continuation.
+- 2026-12-15T08:53:08Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/tests/numbers_tests.adb, ada/tests/numbers_tests.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-e6453237e3c34efbba7bf385f4b750ef.md.
