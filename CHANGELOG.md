@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Rust: Stokes, Oseen and Rouse batch functions accept slices and return each scalar result with identical bits. Length errors leave output unchanged. `batch_kernel()` returns `"scalar"`.
+
 ## 0.1.1 (2026-12-13)
 
 - Python: `pyrmathfluidparticles` 0.1.1 is on PyPI (2026-12-13). It calls the C library through `ctypes` and uses only the Python standard library. Every test value gives the same bits as the Rust core.

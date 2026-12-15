@@ -671,6 +671,48 @@ These two functions let you pick the drag law with one value of the type `DragLa
 
 **Method:** It runs the terminal velocity solver with the drag function of the law.
 
+## Rust batch functions
+
+### `stokes_drag_coefficient_batch`
+
+- **In plain words:** Calculates Stokes drag for many Reynolds numbers in one call.
+- **Call:** `stokes_drag_coefficient_batch(re, out)`.
+- **Inputs:** Dimensionless Reynolds numbers in `(0, 1]` and an equally long output slice.
+- **Result:** `Ok(())`; each lane holds its scalar result.
+- **Errors:** `BatchError::LengthMismatch` writes nothing. Each lane can hold the scalar law's errors.
+- **Example:** `let mut out = [Ok(0.0)]; stokes_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
+- **Method:** Calls the scalar law in chunks of at most 64; bits and errors stay the same.
+
+### `oseen_drag_coefficient_batch`
+
+- **In plain words:** Calculates Oseen drag for many Reynolds numbers in one call.
+- **Call:** `oseen_drag_coefficient_batch(re, out)`.
+- **Inputs:** Dimensionless Reynolds numbers in `(0, 5]` and an equally long output slice.
+- **Result:** `Ok(())`; each lane holds its scalar result.
+- **Errors:** `BatchError::LengthMismatch` writes nothing. Each lane can hold the scalar law's errors.
+- **Example:** `let mut out = [Ok(0.0)]; oseen_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
+- **Method:** Calls the scalar law in chunks of at most 64; bits and errors stay the same.
+
+### `rouse_drag_coefficient_batch`
+
+- **In plain words:** Calculates Rouse drag for many Reynolds numbers in one call.
+- **Call:** `rouse_drag_coefficient_batch(re, out)`.
+- **Inputs:** Dimensionless Reynolds numbers in `(0, 200000]` and an equally long output slice.
+- **Result:** `Ok(())`; each lane holds its scalar result.
+- **Errors:** `BatchError::LengthMismatch` writes nothing. Each lane can hold the scalar law's errors.
+- **Example:** `let mut out = [Ok(0.0)]; rouse_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
+- **Method:** Calls the scalar law in chunks of at most 64; bits and errors stay the same.
+
+### `batch_kernel`
+
+- **In plain words:** Tells you which implementation the batch functions use.
+- **Call:** `batch_kernel()`.
+- **Inputs:** None.
+- **Result:** The string `"scalar"`.
+- **Errors:** None.
+- **Example:** `assert_eq!(batch_kernel(), "scalar");`.
+- **Method:** Returns the implementation name.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

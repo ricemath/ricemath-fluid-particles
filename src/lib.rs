@@ -83,6 +83,7 @@
 mod error;
 mod float;
 
+pub mod batch;
 pub mod drag_basic;
 pub mod drag_curve;
 pub mod drag_shape;
@@ -95,6 +96,10 @@ pub mod packed_bed;
 pub mod terminal;
 pub mod transient;
 
+pub use batch::{
+    BatchError, batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch,
+    stokes_drag_coefficient_batch,
+};
 pub use error::Error;
 pub use float::Float;
 
