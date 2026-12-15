@@ -9,3 +9,4 @@ AUnit hindered replay and properties passed in both precisions. Enabling the com
 Matched the simple-drag Stokes-limit assertion to tests/drag_simple.rs by excluding Khan-Richardson, whose empirical fit has no exact Stokes limit. All fixture replay checks remain in place.
 Full gate remains in progress; focused Ada suite passed all seven tests. Waiting for the declared gate result.
 Full gate remains in progress; focused Ada suite passed all seven tests. Waiting for the declared gate result.
+Full gate remains in progress; focused Ada suite passed all seven tests. Waiting for the declared gate result.
