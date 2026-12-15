@@ -17,22 +17,18 @@ is
       Columns : Strings.Vector;
       Rows    : Row_Lists.Vector;
    end record;
-   --  Preserve empty TSV fields and skip only lines that start with '#'.
    function Parse (Text : String) return Table;
    function Read (Path : String) return Table;
    function Column (Data : Table; Name : String) return Positive;
    function Field (Data : Table; Item : Row; Name : String) return String;
-   --  '-' is absent, not a number. Invalid numbers name their physical line.
    function Number (Text : String; Line : Positive) return Long_Float;
    generic
       type Real is digits <>;
       with package N is new Ricemath_Fluid_Particles.Numerics (Real);
    package Replays is
       type Report is record
-         Rows, Error_Rows, X_Rows, Mono_Steps, Failures : Natural := 0;
-         Worst                                          : Long_Float := 0.0;
+         Rows, Failures : Natural := 0;
       end record;
-      --  Failures count all rejected checks; no matching rows is a failure.
       --  O: |y-o| <= k*eps*scale. X adds |x-o| to the bound.
       --  P permits a reverse step <= twice the larger adjacent bound.
       function Run

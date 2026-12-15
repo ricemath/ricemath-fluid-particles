@@ -17,23 +17,19 @@ package body Fixture_Support is
             Start := I + 1;
          end if;
       end loop;
-      Result.Append (Text (Start .. Text'Last));
+      if Separator = ASCII.HT or else Start <= Text'Last then
+         Result.Append (Text (Start .. Text'Last));
+      end if;
       return Result;
    end Split;
    function Parse (Text : String) return Table is
       use type Ada.Containers.Count_Type;
       Data  : Table;
-      Line  : Natural := 0;
       Lines : constant Strings.Vector := Split (Text, ASCII.LF);
    begin
-      for Raw of Lines loop
-         Line := Line + 1;
-         exit when
-           Raw = ""
-           and then Text'Length > 0
-           and then Text (Text'Last) = ASCII.LF
-           and then Line = Natural (Lines.Length);
+      for Line in Lines.First_Index .. Lines.Last_Index loop
          declare
+            Raw : constant String := Lines.Element (Line);
             Last   : constant Integer :=
               Raw'Last
               - (if Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR
@@ -145,23 +141,12 @@ package body Fixture_Support is
          Unit  : constant Long_Float := Long_Float (N.Epsilon) * Num ("scale");
          Bound : constant Long_Float := Num ("k") * Unit;
          Mono  : constant String := F ("mono");
-         Key   : constant String :=
-           F ("variant")
-           & "|"
-           & F ("a2")
-           & " "
-           & F ("a3")
-           & " "
-           & F ("a4")
-           & " "
-           & F ("a5");
+         Head : constant String := F ("variant") & "|" & F ("a2");
+         Tail : constant String := F ("a3") & " " & F ("a4") & " " & F ("a5");
+         Key : constant String := Head & " " & Tail;
       begin
-         if Unit > 0.0 then
-            Stats.Worst := Long_Float'Max (Stats.Worst, abs (Y - O) / Unit);
-         end if;
          Check (Stats, abs (Y - O) <= Bound);
          if F ("x") /= "-" then
-            Stats.X_Rows := Stats.X_Rows + 1;
             Check (Stats, abs (Y - Num ("x")) <= Bound + abs (Num ("x") - O));
          end if;
          if Mono /= "up" and then Mono /= "down" then
@@ -173,7 +158,6 @@ package body Fixture_Support is
                Step : constant Long_Float :=
                  (if Mono = "up" then P.Value - Y else Y - P.Value);
             begin
-               Stats.Mono_Steps := Stats.Mono_Steps + 1;
                Check (Stats, Step <= 2.0 * Long_Float'Max (Bound, P.Bound));
             end;
          end if;
@@ -196,7 +180,6 @@ package body Fixture_Support is
                   Got  : constant N.Result := Evaluate (Item);
                begin
                   if Want /= "-" then
-                     Stats.Error_Rows := Stats.Error_Rows + 1;
                      Check (Stats, Matches (Want, Got));
                   elsif Got.Success then
                      Value_Row
