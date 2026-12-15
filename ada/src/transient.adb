@@ -16,40 +16,30 @@ package body Transient is
    --  Checks in the order time, tau, v0, v_terminal.
    function Check_State (Time, Tau, V0, V_Terminal : Real) return Result;
    function Check_State (Time, Tau, V0, V_Terminal : Real) return Result is
-      R : Result := Finite_Check ("time", Time);
+      T  : constant Result := Finite_Check ("time", Time);
+      Ta : constant Result := Positive_Check ("tau", Tau);
+      V  : constant Result := Finite_Check ("v0", V0);
    begin
-      if not R.Success then
-         return R;
-      elsif Time < Zero then
-         return Failure (Invalid_Input, "time", "must be at least 0");
-      end if;
-      R := Positive_Check ("tau", Tau);
-      if not R.Success then
-         return R;
-      end if;
-      R := Finite_Check ("v0", V0);
-      if not R.Success then
-         return R;
-      end if;
-      return Finite_Check ("v_terminal", V_Terminal);
+      return
+        (if not T.Success then T
+         elsif Time < Zero
+         then Failure (Invalid_Input, "time", "must be at least 0")
+         elsif not Ta.Success then Ta
+         elsif not V.Success then V
+         else Finite_Check ("v_terminal", V_Terminal));
    end Check_State;
    function Stokes_Relaxation_Time
      (Diameter, Rho_Particle, Mu : Real) return Result
    is
-      R : Result := Positive_Check ("diameter", Diameter);
+      D : constant Result := Positive_Check ("diameter", Diameter);
+      P : constant Result := Positive_Check ("rho_particle", Rho_Particle);
+      M : constant Result := Positive_Check ("mu", Mu);
    begin
-      if not R.Success then
-         return R;
-      end if;
-      R := Positive_Check ("rho_particle", Rho_Particle);
-      if not R.Success then
-         return R;
-      end if;
-      R := Positive_Check ("mu", Mu);
-      if not R.Success then
-         return R;
-      end if;
-      return Value (Rho_Particle * Diameter * (Diameter / Mu) / F64 (18.0));
+      return
+        (if not D.Success then D
+         elsif not P.Success then P
+         elsif not M.Success then M
+         else Value (Rho_Particle * Diameter * (Diameter / Mu) / F64 (18.0)));
    end Stokes_Relaxation_Time;
    function Stokes_Transient_Velocity
      (Time, Tau, V0, V_Terminal : Real) return Result
