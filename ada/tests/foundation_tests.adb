@@ -195,20 +195,21 @@ package body Foundation_Tests is
       Check_Single;
       Check_Double;
    end Helpers;
-   procedure Replay (T : in out Test) is
-      pragma Unreferenced (T);
-      package R is new Fixture_Support.Replays (Long_Float, Double);
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+      File_Name : String;
+   procedure Check_Replay;
+   procedure Check_Replay is
+      package R is new Fixture_Support.Replays (Real, N);
       Data    : constant Fixture_Support.Table :=
-        Fixture_Support.Read ("tests/fixtures/values.tsv");
-      function Stokes
-        (Variant : String; Args : R.Arguments) return Double.Result;
-      function Stokes
-        (Variant : String; Args : R.Arguments) return Double.Result
-      is
+        Fixture_Support.Read (File_Name);
+      function Stokes (Variant : String; Args : R.Arguments) return N.Result;
+      function Stokes (Variant : String; Args : R.Arguments) return N.Result is
          pragma Unreferenced (Variant);
-         X : constant Long_Float := Args (1);
+         X : constant Real := Args (1);
       begin
-         if not Double.Is_Finite (X) then
+         if not N.Is_Finite (X) then
             return
               (False,
                2,
@@ -224,11 +225,8 @@ package body Foundation_Tests is
          end if;
          return (True, 0, 0, No_Value, 24.0 / X);
       end Stokes;
-      function Wrong
-        (Variant : String; Args : R.Arguments) return Double.Result;
-      function Wrong
-        (Variant : String; Args : R.Arguments) return Double.Result
-      is
+      function Wrong (Variant : String; Args : R.Arguments) return N.Result;
+      function Wrong (Variant : String; Args : R.Arguments) return N.Result is
          pragma Unreferenced (Variant, Args);
       begin
          return (True, 0, 0, No_Value, 0.0);
@@ -246,5 +244,15 @@ package body Foundation_Tests is
       Assert (Good.X_Rows > 0 and then Good.Mono_Steps > 0, "routes X/P");
       Assert (Bad.Failures > 0, "wrong replay accepted");
       Assert (Missing.Failures > 0, "empty replay accepted");
+   end Check_Replay;
+   procedure Replay (T : in out Test) is
+      pragma Unreferenced (T);
+      procedure Check_Single is new
+        Check_Replay (Float, Single, "tests/fixtures/values_f32.tsv");
+      procedure Check_Double is new
+        Check_Replay (Long_Float, Double, "tests/fixtures/values.tsv");
+   begin
+      Check_Single;
+      Check_Double;
    end Replay;
 end Foundation_Tests;
