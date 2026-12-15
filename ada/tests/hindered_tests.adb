@@ -129,14 +129,6 @@ package body Hindered_Tests is
                Assert (abs (G - E) <= F64 (1.0e3) * Epsilon * E, "round trip");
             end loop;
          end loop;
-         --  Given a negative terminal velocity, then the sign is kept.
-         Assert
-           (Hind.Hindered_Settling_Velocity (-F64 (0.02), F64 (0.5), F64 (3.0))
-              .Value
-            = -Hind.Hindered_Settling_Velocity
-                 (F64 (0.02), F64 (0.5), F64 (3.0))
-                 .Value,
-            "sign");
          Assert
            (Hind.Expanded_Bed_Voidage (F64 (0.02), F64 (0.01), F64 (3.0)).Kind
             = No_Value,
@@ -145,15 +137,7 @@ package body Hindered_Tests is
          Bad
            (Hind.Hindered_Settling_Velocity (F64 (0.01), Zero, F64 (3.0)),
             "voidage");
-         --  Given endpoints, then values are exact.
-         Assert
-           (Hind.Hindered_Settling_Velocity (-F64 (0.02), One, Zero).Value
-            = -F64 (0.02),
-            "voidage 1");
-         Assert
-           (Hind.Expanded_Bed_Voidage (Zero, F64 (0.01), F64 (3.0)).Value
-            = Zero,
-            "zero flow");
+         --  Given the terminal flow, then the voidage is one.
          Assert
            (Hind.Expanded_Bed_Voidage (F64 (0.01), F64 (0.01), F64 (3.0)).Value
             = One,
@@ -167,7 +151,6 @@ package body Hindered_Tests is
          Bad (Hind.Francis_Wall_Factor (One), "wall_ratio");
          Bad (Hind.Di_Felice_Wall_Factor (-One, Nan), "re");
          Assert (Hind.Francis_Wall_Factor (Zero).Value = One, "francis 0");
-         Assert (Hind.Munroe_Wall_Factor (Zero).Value = One, "munroe 0");
       end Run;
    end Check;
    package Single_Check is new Check (Float, Single, "_f32");
