@@ -75,6 +75,10 @@ package body Law_Tests is
            (L.Re_Max ((Kind => Ganser, Sphericity => Half)) = F64 (1.0e5),
             "Ganser limit");
          Assert
+           (L.Drag_Coefficient ((Kind => Stokes), F64 (0.5)).Value
+            = F64 (48.0),
+            "Stokes 48");
+         Assert
            (L.Settling_Velocity
               ((Kind => Stokes),
                F64 (1.0 / 2048.0),

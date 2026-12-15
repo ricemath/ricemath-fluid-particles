@@ -32,34 +32,63 @@ package body Law is
    function Drag_Coefficient (Item : Drag_Law; Re : Real) return Result is
    begin
       case Item.Kind is
-         when Stokes => return Basic.Stokes_Drag_Coefficient (Re);
-         when Oseen => return Basic.Oseen_Drag_Coefficient (Re);
-         when Schiller_Naumann =>
+         when Stokes                  =>
+            return Basic.Stokes_Drag_Coefficient (Re);
+
+         when Oseen                   =>
+            return Basic.Oseen_Drag_Coefficient (Re);
+
+         when Schiller_Naumann        =>
             return Basic.Schiller_Naumann_Drag_Coefficient (Re);
-         when Clift_Gauvin => return Curve.Clift_Gauvin_Drag_Coefficient (Re);
-         when Haider_Levenspiel =>
+
+         when Clift_Gauvin            =>
+            return Curve.Clift_Gauvin_Drag_Coefficient (Re);
+
+         when Haider_Levenspiel       =>
             return Curve.Haider_Levenspiel_Drag_Coefficient (Re);
-         when Morrison => return Curve.Morrison_Drag_Coefficient (Re);
-         when Cheng => return Simple.Cheng_Drag_Coefficient (Re);
-         when Khan_Richardson =>
+
+         when Morrison                =>
+            return Curve.Morrison_Drag_Coefficient (Re);
+
+         when Cheng                   =>
+            return Simple.Cheng_Drag_Coefficient (Re);
+
+         when Khan_Richardson         =>
             return Simple.Khan_Richardson_Drag_Coefficient (Re);
-         when Swamee_Ojha => return Simple.Swamee_Ojha_Drag_Coefficient (Re);
-         when Rouse => return Simple.Rouse_Drag_Coefficient (Re);
-         when Engelund_Hansen =>
+
+         when Swamee_Ojha             =>
+            return Simple.Swamee_Ojha_Drag_Coefficient (Re);
+
+         when Rouse                   =>
+            return Simple.Rouse_Drag_Coefficient (Re);
+
+         when Engelund_Hansen         =>
             return Simple.Engelund_Hansen_Drag_Coefficient (Re);
-         when Graf => return Simple.Graf_Drag_Coefficient (Re);
-         when Mikhailov_Freire =>
+
+         when Graf                    =>
+            return Simple.Graf_Drag_Coefficient (Re);
+
+         when Mikhailov_Freire        =>
             return Simple.Mikhailov_Freire_Drag_Coefficient (Re);
-         when Almedeij => return Curve.Almedeij_Drag_Coefficient (Re);
-         when Holzer_Sommerfeld | Tran_Cong | Haider_Levenspiel_Shape
-            | Ganser =>
-            return Failure (No_Value, "", "shape drag laws not yet ported");
+
+         when Almedeij                =>
+            return Curve.Almedeij_Drag_Coefficient (Re);
+
+         when Holzer_Sommerfeld
+            | Tran_Cong
+            | Haider_Levenspiel_Shape
+            | Ganser                  =>
+            --  Drag_Shape has no Ada port yet; report it as a value.
+            return
+              Failure
+                (No_Value, "", "shape drag laws are not yet ported to Ada");
       end case;
    end Drag_Coefficient;
    function Settling_Velocity
      (Item                                     : Drag_Law;
       Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
    is
+      function Cd (Re : Real) return Result;
       function Cd (Re : Real) return Result
       is (Drag_Coefficient (Item, Re));
    begin
