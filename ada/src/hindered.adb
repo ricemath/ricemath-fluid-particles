@@ -1,4 +1,5 @@
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
+
 package body Hindered is
    function Check_Finite (Name : String; V : Real) return Result
    is (if Is_Finite (V)
