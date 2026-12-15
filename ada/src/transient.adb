@@ -14,6 +14,7 @@ package body Transient is
        then Pass
        else Failure (Invalid_Input, Name, "must be finite"));
    --  Checks in the order time, tau, v0, v_terminal.
+   function Check_State (Time, Tau, V0, V_Terminal : Real) return Result;
    function Check_State (Time, Tau, V0, V_Terminal : Real) return Result is
       T  : constant Result := Finite_Check ("time", Time);
       Ta : constant Result := Positive_Check ("tau", Tau);
