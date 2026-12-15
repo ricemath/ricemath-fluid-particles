@@ -1,8 +1,5 @@
-with Ada.Numerics.Generic_Elementary_Functions;
-
 package body Drag_Basic is
-   package Wide_Math is new
-     Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   package Wide_Math renames Ricemath_Fluid_Particles.Double.Math;
    function Stokes_Drag_Coefficient (Re : Real) return Result
    is (declare
          Check : constant Result := Check_Reynolds (Re, Stokes_Re_Max);

@@ -268,9 +268,25 @@ package body Foundation_Tests is
            "function" & H & "a1" & H & "error" & H & "o" & H & "k" & H & "x");
       Data    : Table;
       Current : Law := Stokes;
-      function Evaluate (Item : Row) return Result
-      is (D.Call (Current)
-            (F64 (Number (Field (Data, Item, "a1"), Item.Line))));
+      function Evaluate (Item : Row) return Result;
+      function Evaluate (Item : Row) return Result is
+         X   : constant Real :=
+           F64 (Number (Field (Data, Item, "a1"), Item.Line));
+         Got : constant Result := D.Call (Current) (X);
+      begin
+         if Got.Success then
+            declare
+               Ref : constant Long_Float :=
+                 W.Call (Current) (To_F64 (X)).Value;
+            begin
+               Assert
+                 (abs (To_F64 (Got.Value) - Ref)
+                  <= 16.0 * To_F64 (Epsilon) * Ref,
+                  "precision agreement");
+            end;
+         end if;
+         return Got;
+      end Evaluate;
       function V (L : Law; X : Real) return Real
       is (D.Call (L) (X).Value);
       procedure Properties;
@@ -279,19 +295,6 @@ package body Foundation_Tests is
          Small             : constant Samples := [1.0e-12, 1.0e-9, 1.0e-6];
          Order             : constant Samples :=
            [1.0e-9, 1.0e-4, 0.01, 0.3, One];
-         Grid              : constant Samples :=
-           [1.0e-6,
-            0.001,
-            0.01,
-            0.7,
-            0.9,
-            One,
-            3.0,
-            50.0,
-            77.0,
-            100.0,
-            999.0,
-            2.0e4];
          Previous, Re, Now : Real;
       begin
          --  Given small Re, then each applicable fit tends to Stokes.
@@ -333,22 +336,6 @@ package body Foundation_Tests is
                   Now := V (L, Re);
                   Assert (Now < Previous, Name (L) & " falls");
                   Previous := Now;
-               end if;
-            end loop;
-            for X of Grid loop
-               if (L /= Ceylan or else X >= Ceylan_Re_Min)
-                 and then (L /= Schiller_Naumann
-                           or else X <= Schiller_Naumann_Re_Max)
-               then
-                  declare
-                     Ref : constant Long_Float :=
-                       W.Call (L) (To_F64 (X)).Value;
-                  begin
-                     Assert
-                       (abs (To_F64 (V (L, X)) - Ref)
-                        <= 16.0 * To_F64 (Epsilon) * Ref,
-                        Name (L) & " precision agreement");
-                  end;
                end if;
             end loop;
          end loop;
