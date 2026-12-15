@@ -16,3 +16,4 @@ Gate rerun continues with writable tool caches under target/; the Ada suite has 
 Gate rerun continues with writable tool caches under target/; the Ada suite has passed all seven tests. Waiting for completion.
 Gate rerun continues with writable tool caches under target/; the Ada suite has passed all seven tests. Waiting for completion.
 Go lint and race tests passed. The standalone module step failed because the launcher Git shim emits an archive with a bad checksum; verified /usr/bin/git archive works. Rerun with system Git first on PATH and writable caches.
+Gate rerun continues with system Git for valid archives and writable local caches. Ada tests passed; awaiting the complete gate result.
