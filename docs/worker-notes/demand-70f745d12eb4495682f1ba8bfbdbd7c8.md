@@ -5,3 +5,4 @@ Formatting passes locally; the focused AUnit hindered test passes. The first sui
 I shortened two private input checks with equivalent expression functions; all seven AUnit tests and the Ada formatting check pass after rebuilding.
 The full gate has passed lint, fixture integrity, Rust/C tests and SIMD checks so far; I am waiting for the remaining checks.
 The gate also passed C smoke, WebAssembly replay and Python tests; remaining language checks are still running.
+The gate stopped on a read-only Staticcheck cache. I will rerun with Go lint caches under target/.
