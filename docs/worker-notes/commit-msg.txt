@@ -1,0 +1,3 @@
+FPART-README-INPUTS-AS-LISTS: keep clift_gauvin signature on one line
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
