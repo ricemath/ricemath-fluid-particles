@@ -60,16 +60,8 @@ is
       Bound : constant Long_Float := Num ("k") * Unit;
       X     : constant Optional_Number := Number (F ("x"));
       Mono  : constant String := F ("mono");
-      Key   : constant String :=
-        F ("variant")
-        & "|"
-        & F ("a2")
-        & " "
-        & F ("a3")
-        & " "
-        & F ("a4")
-        & " "
-        & F ("a5");
+      Tail  : constant String := F ("a3") & " " & F ("a4") & " " & F ("a5");
+      Key   : constant String := F ("variant") & "|" & F ("a2") & " " & Tail;
    begin
       if Unit > 0.0 then
          State.Worst := Long_Float'Max (State.Worst, abs (Y - O) / Unit);

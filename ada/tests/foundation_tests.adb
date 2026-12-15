@@ -123,19 +123,11 @@ package body Foundation_Tests is
                > 0,
                "diagnostic names line");
       end Bad;
-      Tab  : constant Character := ASCII.HT;
-      Data : constant Table :=
-        Parse
-          ("# comment"
-           & ASCII.LF
-           & "a"
-           & Tab
-           & "b"
-           & ASCII.LF
-           & Tab
-           & "x"
-           & ASCII.CR
-           & ASCII.LF);
+      Tab         : constant Character := ASCII.HT;
+      Header      : constant String :=
+        "# comment" & ASCII.LF & "a" & Tab & "b";
+      Record_Text : constant String := Tab & "x" & ASCII.CR & ASCII.LF;
+      Data        : constant Table := Parse (Header & ASCII.LF & Record_Text);
    begin
       Check_File ("values.tsv", 2162);
       Check_File ("values_f32.tsv", 2160);
