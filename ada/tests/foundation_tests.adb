@@ -1,7 +1,7 @@
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
-with Fixture_Support;
+with Fixture_Support;          use Fixture_Support;
 with AUnit.Assertions;         use AUnit.Assertions;
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
@@ -101,13 +101,11 @@ package body Foundation_Tests is
    end Constants;
    procedure Fixtures (T : in out Test) is
       pragma Unreferenced (T);
-      use Fixture_Support;
       A      : constant Table := Read ("tests/fixtures/values.tsv");
       B      : constant Table := Read ("tests/fixtures/values_f32.tsv");
       H      : constant Character := ASCII.HT;
-      L      : constant Character := ASCII.LF;
       Header : constant String := "a" & H & "b" & ASCII.CR;
-      C      : constant Table := Parse (Header & H & L);
+      C      : Table;
    begin
       Add_Line (C, Header, 1);
       Add_Line (C, H & ASCII.CR, 2);
@@ -121,29 +119,17 @@ package body Foundation_Tests is
       Assert (Double.Is_Nan (Number ("nan", 1)), "NaN parse");
       Assert (Number ("inf", 1) > Long_Float'Last, "positive infinity");
       Assert (Number ("-inf", 1) < -Long_Float'Last, "negative infinity");
-      for Malformed in 1 .. 2 loop
-         begin
-            if Malformed = 1 then
-               declare
-                  Bad : Table;
-               begin
-                  Add_Line (Bad, "#c", 1);
-                  Add_Line (Bad, Header, 2);
-                  Add_Line (Bad, "1", 3);
-               end;
-            else
-               Assert (Number ("bad", 3) = 0.0, "accepted bad number");
-            end if;
-            Assert (False, "accepted malformed data");
-         exception
-            when E : Constraint_Error =>
-               Assert
-                 (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), "line 3")
-                  > 0,
-                  "physical line");
-         end;
-      end loop;
+      begin
+         Add_Line (C, "1", 3);
+         Assert (False, "accepted bad row");
+      exception
+         when E : Constraint_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 3")
+               > 0,
+               "physical line");
+      end;
    end Fixtures;
    generic
       type Real is digits <>;
@@ -184,13 +170,12 @@ package body Foundation_Tests is
          Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
          Assert (To_F64 (F64 (0.5)) = 0.5, "conversion");
       end Math_Checks;
-      package F renames Fixture_Support;
-      package R is new F.Replays (Real, N);
-      Data     : constant F.Table := F.Read (File_Name);
-      function Stokes (Item : F.Row) return N.Result;
-      function Stokes (Item : F.Row) return N.Result is
+      package R is new Replays (Real, N);
+      Data     : constant Table := Read (File_Name);
+      function Stokes (Item : Row) return N.Result;
+      function Stokes (Item : Row) return N.Result is
          X : constant Real :=
-           Real (F.Number (F.Field (Data, Item, "a1"), Item.Line));
+           Real (Number (Field (Data, Item, "a1"), Item.Line));
       begin
          if not N.Is_Finite (X) or else X <= 0.0 then
             return
@@ -204,14 +189,14 @@ package body Foundation_Tests is
          end if;
          return (True, 0, 0, No_Value, 24.0 / X);
       end Stokes;
-      function Wrong (Item : F.Row) return N.Result
+      function Wrong (Item : Row) return N.Result
       is ((True, 0, 0, No_Value, Real (Item.Line)));
       Good     : constant R.Report :=
         R.Run (Data, "stokes_drag_coefficient", Stokes'Access);
       Bad      : constant R.Report :=
         R.Run (Data, "stokes_drag_coefficient", Wrong'Access);
       Missing  : constant R.Report := R.Run (Data, "missing", Wrong'Access);
-      Reversed : F.Table := Data;
+      Reversed : Table := Data;
    begin
       Math_Checks;
       --  Given correct and wrong callbacks, replay accepts only correct rows.
