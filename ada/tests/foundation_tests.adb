@@ -111,7 +111,7 @@ package body Foundation_Tests is
       Add_Line (C, H & ASCII.CR, 2);
       Assert (Natural (A.Rows.Length) = 2162, "binary64 Go count");
       Assert (Natural (B.Rows.Length) = 2160, "binary32 Go count");
-      Assert (Column (A, "mono") = 14, "named column");
+      Assert (A.Columns.Find_Index ("mono") = 14, "named column");
       Assert (C.Columns.Element (2) = "b", "CRLF");
       Assert (C.Rows.First_Element.Fields.Element (1) = "", "empty field");
       Assert (C.Rows.First_Element.Fields.Element (2) = "", "trailing field");

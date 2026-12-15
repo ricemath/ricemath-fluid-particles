@@ -4,6 +4,7 @@ with Ada.Strings.Hash;
 with Ada.Text_IO;
 
 package body Fixture_Support is
+   use Ricemath_Fluid_Particles;
    function Split (Text : String) return Strings.Vector;
    function Split (Text : String) return Strings.Vector is
       Result : Strings.Vector;
@@ -58,31 +59,27 @@ package body Fixture_Support is
          end if;
          raise;
    end Read;
-   function Column (Data : Table; Name : String) return Positive
-   is (Positive (Data.Columns.Find_Index (Name)));
    function Field (Data : Table; Item : Row; Name : String) return String
-   is (Item.Fields.Element (Column (Data, Name)));
+   is (Item.Fields.Element (Positive (Data.Columns.Find_Index (Name))));
    function Number (Text : String; Line : Positive) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
       package N renames Ricemath_Fluid_Particles.Double;
    begin
-      if Lower = "nan" then
-         return N.Nan;
-      elsif Lower = "inf" or else Lower = "+inf" then
-         return N.Infinity;
-      elsif Lower = "-inf" then
-         return -N.Infinity;
-      end if;
-      return Long_Float'Value (Text);
+      return
+        (if Lower = "nan"
+         then N.Nan
+         elsif Lower = "inf" or else Lower = "+inf"
+         then N.Infinity
+         elsif Lower = "-inf"
+         then -N.Infinity
+         else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Constraint_Error
            with "fixture line" & Line'Image & ": bad number " & Text;
    end Number;
    package body Replays is
-      type Previous is record
-         Value, Bound : Long_Float;
-      end record;
+      type Previous is array (Positive range 1 .. 2) of Long_Float;
       package Groups is new
         Ada.Containers.Indefinite_Hashed_Maps
           (String,
@@ -92,19 +89,16 @@ package body Fixture_Support is
       function Matches (Want : String; Got : N.Result) return Boolean
       is (not Got.Success
           and then (case Got.Kind is
-                      when Ricemath_Fluid_Particles.Invalid_Input  =>
+                      when Invalid_Input  =>
                         Want = "InvalidInput:" & Got.Problem.Name,
-                      when Ricemath_Fluid_Particles.Out_Of_Range   =>
+                      when Out_Of_Range   =>
                         Want = "OutOfRange:" & Got.Problem.Name,
-                      when Ricemath_Fluid_Particles.No_Value       =>
-                        Want = "NoValue",
-                      when Ricemath_Fluid_Particles.No_Convergence => False));
+                      when No_Value       => Want = "NoValue",
+                      when No_Convergence => False));
       procedure Check (Stats : in out Report; OK : Boolean);
       procedure Check (Stats : in out Report; OK : Boolean) is
       begin
-         if not OK then
-            Stats.Failures := Stats.Failures + 1;
-         end if;
+         Stats.Failures := Stats.Failures + Boolean'Pos (not OK);
       end Check;
       procedure Value_Row
         (Data  : Table;
@@ -142,12 +136,12 @@ package body Fixture_Support is
             declare
                P    : constant Previous := Last.Element (Key);
                Step : constant Long_Float :=
-                 (if Mono = "up" then P.Value - Y else Y - P.Value);
+                 (if Mono = "up" then P (1) - Y else Y - P (1));
             begin
-               Check (Stats, Step <= 2.0 * Long_Float'Max (Bound, P.Bound));
+               Check (Stats, Step <= 2.0 * Long_Float'Max (Bound, P (2)));
             end;
          end if;
-         Last.Include (Key, (Y, Bound));
+         Last.Include (Key, [Y, Bound]);
       end Value_Row;
       function Run
         (Data     : Table;
