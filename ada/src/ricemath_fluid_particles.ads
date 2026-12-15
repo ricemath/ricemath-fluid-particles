@@ -106,31 +106,18 @@ is
       is (Divide (1.0, 0.0));
       --  Shared Rust checks. A successful check carries no computed value.
       function Failure (Kind : Error_Kind; Name, Reason : String) return Result
-      is (case Kind is
-            when Invalid_Input  =>
-              (False,
-               Name'Length,
-               Reason'Length,
-               Invalid_Input,
-               (Invalid_Input, Name'Length, Reason'Length, Reason, Name)),
-            when Out_Of_Range   =>
-              (False,
-               Name'Length,
-               Reason'Length,
-               Out_Of_Range,
-               (Out_Of_Range, Name'Length, Reason'Length, Reason, Name)),
-            when No_Value       =>
-              (False,
-               0,
-               Reason'Length,
-               No_Value,
-               (No_Value, 0, Reason'Length, Reason)),
-            when No_Convergence =>
-              (False,
-               0,
-               Reason'Length,
-               No_Convergence,
-               (No_Convergence, 0, Reason'Length, Reason)));
+      is ((False,
+           (if Kind in Invalid_Input | Out_Of_Range then Name'Length else 0),
+           Reason'Length,
+           Kind,
+           (case Kind is
+              when Invalid_Input  =>
+                (Invalid_Input, Name'Length, Reason'Length, Reason, Name),
+              when Out_Of_Range   =>
+                (Out_Of_Range, Name'Length, Reason'Length, Reason, Name),
+              when No_Value       => (No_Value, 0, Reason'Length, Reason),
+              when No_Convergence =>
+                (No_Convergence, 0, Reason'Length, Reason))));
       function Check_Reynolds (Re, Upper : Real) return Result
       is (if not Is_Finite (Re)
           then Failure (Invalid_Input, "re", "must be finite")

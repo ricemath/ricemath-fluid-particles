@@ -264,6 +264,8 @@ package body Foundation_Tests is
       function Evaluate (Item : Row) return Result
       is (D.Call (Current)
             (F64 (Number (Field (Data, Item, "a1"), Item.Line))));
+      function V (L : Law; X : Real) return Real
+      is (V (L, X));
       procedure Append_More;
       procedure Append_More is
          More  : Table :=
@@ -277,33 +279,34 @@ package body Foundation_Tests is
             declare
                F         : Strings.Vector renames Item.Fields;
                Converted : Row := Item;
-               function Field_Value (Column : String) return String
-               is (if Column = "function"
-                   then F.Element (1)
-                   elsif Column = "a1"
-                   then F.Element (2)
-                   elsif Column = "error"
-                   then
-                     F.Element (3)
-                     & (if F.Element (3) in "InvalidInput" | "OutOfRange"
-                        then ":re"
-                        else "")
-                   elsif Column in "o" | "scale"
-                   then F.Element (4)
-                   elsif Column = "k"
-                   then F.Element (5)
-                   elsif Column = "x"
-                   then F.Element (6)
-                   else "-");
+               procedure Set (Column : String; Value : String);
+               procedure Set (Column : String; Value : String) is
+               begin
+                  Converted.Fields.Replace_Element
+                    (Positive (Data.Columns.Find_Index (Column)), Value);
+               end Set;
             begin
-               Converted.Fields.Clear;
+               Converted.Fields := Data.Columns;
                for Column of Data.Columns loop
-                  Converted.Fields.Append (Field_Value (Column));
+                  Set (Column, "-");
                end loop;
+               Set ("function", F.Element (1));
+               Set ("a1", F.Element (2));
+               Set
+                 ("error",
+                  F.Element (3)
+                  & (if F.Element (3) in "InvalidInput" | "OutOfRange"
+                     then ":re"
+                     else ""));
+               Set ("o", F.Element (4));
+               Set ("scale", F.Element (4));
+               Set ("k", F.Element (5));
+               Set ("x", F.Element (6));
                Data.Rows.Append (Converted);
             end;
          end loop;
       end Append_More;
+      procedure Properties;
       procedure Properties is
          type Samples is array (Positive range <>) of Real;
          Small             : constant Samples :=
@@ -329,48 +332,42 @@ package body Foundation_Tests is
          for X of Small loop
             for L in Law range Stokes .. Almedeij loop
                Assert
-                 (abs (D.Call (L) (X).Value / (F64 (24.0) / X) - One)
-                  <= F64 (1.0e-3),
+                 (abs (V (L, X) / (F64 (24.0) / X) - One) <= F64 (1.0e-3),
                   Name (L) & " Stokes limit");
             end loop;
             Assert
-              (abs (D.Call (Oseen) (X).Value / D.Call (Stokes) (X).Value - One)
-               <= X + 4.0 * Epsilon,
+              (abs (V (Oseen, X) / V (Stokes, X) - One) <= X + 4.0 * Epsilon,
                "Oseen limit");
             Assert
-              (abs (D.Call (Schiller_Naumann) (X).Value
-                    / D.Call (Stokes) (X).Value
-                    - One)
+              (abs (V (Schiller_Naumann, X) / V (Stokes, X) - One)
                <= F64 (0.2) * Powf (X, F64 (0.687)) + 4.0 * Epsilon,
                "Schiller limit");
          end loop;
          for X of Order loop
             Assert
-              (D.Call (Stokes) (X).Value <= D.Call (Schiller_Naumann) (X).Value
-               and then abs ((D.Call (Oseen) (X).Value
-                              - D.Call (Stokes) (X).Value)
-                             - F64 (4.5))
-                        <= 4.0 * Epsilon * D.Call (Oseen) (X).Value,
+              (V (Stokes, X) <= V (Schiller_Naumann, X)
+               and then abs ((V (Oseen, X) - V (Stokes, X)) - F64 (4.5))
+                        <= 4.0 * Epsilon * V (Oseen, X),
                "basic order and correction");
          end loop;
          Assert
-           (abs (D.Call (Schiller_Naumann) (Small (1)).Value
-                 / D.Call (Stokes) (Small (1)).Value
-                 - One)
+           (abs (V (Schiller_Naumann, Small (1)) / V (Stokes, Small (1)) - One)
             <= F64 (1.0e-8),
             "Schiller tiny limit");
          Assert
-           (D.Call (Schiller_Naumann) (Schiller_Naumann_Re_Max).Value
+           (V (Schiller_Naumann, Schiller_Naumann_Re_Max)
             in F64 (0.43) .. F64 (0.44),
             "Newton limit");
          --  Given increasing Re below the minimum, then Cd falls.
          for L in Law range Schiller_Naumann .. Ceylan loop
             Previous := Max_Value;
-            for Step in 0 .. 40 loop
-               Re := Powf (F64 (10.0), Real (Step) / F64 (10.0) - One);
-               Now := D.Call (L) (Re).Value;
-               Assert (Now < Previous, Name (L) & " falls");
-               Previous := Now;
+            for Step in 0 .. 60 loop
+               Re := Powf (F64 (10.0), Real (Step) / F64 (10.0) - F64 (3.0));
+               if L /= Ceylan or else Re >= Ceylan_Re_Min then
+                  Now := V (L, Re);
+                  Assert (Now < Previous, Name (L) & " falls");
+                  Previous := Now;
+               end if;
             end loop;
             for X of Grid loop
                declare
