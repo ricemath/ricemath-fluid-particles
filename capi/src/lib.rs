@@ -401,38 +401,6 @@ scalar!("Computes the Saxena Vogel dimensionless minimum fluidization Reynolds n
 scalar!("Computes the Babu dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds, ar);
 #[rustfmt::skip]
 scalar!("Computes the Thonglimp dimensionless minimum fluidization Reynolds number.", rm_fluidparticles_thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32, ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds, ar);
-#[rustfmt::skip]
-scalar!("Computes the power law particle Reynolds number.", rm_fluidparticles_power_law_particle_reynolds_number, rm_fluidparticles_power_law_particle_reynolds_number_f32, ricemath_fluid_particles::non_newtonian::power_law_particle_reynolds_number, velocity, diameter, rho_fluid, consistency, flow_index);
-#[rustfmt::skip]
-scalar!("Computes the power law drag coefficient with the AMU fit.", rm_fluidparticles_power_law_drag_coefficient_amu, rm_fluidparticles_power_law_drag_coefficient_amu_f32, ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_amu, re, flow_index);
-#[rustfmt::skip]
-scalar!("Computes the power law drag coefficient with the KMY fit.", rm_fluidparticles_power_law_drag_coefficient_kmy, rm_fluidparticles_power_law_drag_coefficient_kmy_f32, ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_kmy, re, flow_index);
-#[rustfmt::skip]
-scalar!("Computes the power law terminal velocity with the AMU drag fit.", rm_fluidparticles_power_law_terminal_velocity_amu, rm_fluidparticles_power_law_terminal_velocity_amu_f32, ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_amu, diameter, rho_particle, rho_fluid, consistency, flow_index, g);
-#[rustfmt::skip]
-scalar!("Computes the power law terminal velocity with the KMY drag fit.", rm_fluidparticles_power_law_terminal_velocity_kmy, rm_fluidparticles_power_law_terminal_velocity_kmy_f32, ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_kmy, diameter, rho_particle, rho_fluid, consistency, flow_index, g);
-#[rustfmt::skip]
-scalar!("Computes the gravity yield number of a sphere.", rm_fluidparticles_gravity_yield_number, rm_fluidparticles_gravity_yield_number_f32, ricemath_fluid_particles::non_newtonian::gravity_yield_number, yield_stress, diameter, rho_particle, rho_fluid, g);
-#[rustfmt::skip]
-scalar!("Computes the Eotvos number.", rm_fluidparticles_eotvos_number, rm_fluidparticles_eotvos_number_f32, ricemath_fluid_particles::fluid_particle::eotvos_number, diameter, rho_particle, rho_fluid, surface_tension, g);
-#[rustfmt::skip]
-scalar!("Computes the Morton number.", rm_fluidparticles_morton_number, rm_fluidparticles_morton_number_f32, ricemath_fluid_particles::fluid_particle::morton_number, rho_particle, rho_fluid, mu, surface_tension, g);
-#[rustfmt::skip]
-scalar!("Computes the Mendelson rise velocity of a bubble.", rm_fluidparticles_mendelson_bubble_velocity, rm_fluidparticles_mendelson_bubble_velocity_f32, ricemath_fluid_particles::fluid_particle::mendelson_bubble_velocity, diameter, rho_fluid, surface_tension, g);
-#[rustfmt::skip]
-scalar!("Computes the Davies-Taylor rise velocity of a spherical cap bubble.", rm_fluidparticles_davies_taylor_bubble_velocity, rm_fluidparticles_davies_taylor_bubble_velocity_f32, ricemath_fluid_particles::fluid_particle::davies_taylor_bubble_velocity, curvature_radius, g);
-#[rustfmt::skip]
-scalar!("Computes the Tomiyama bubble drag coefficient for a clean system.", rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean, rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32, ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_clean, re, eotvos);
-#[rustfmt::skip]
-scalar!("Computes the Tomiyama bubble drag coefficient for a contaminated system.", rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated, rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32, ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_contaminated, re, eotvos);
-#[rustfmt::skip]
-scalar!("Computes the Ishii-Zuber drag coefficient of a distorted particle.", rm_fluidparticles_distorted_drag_coefficient_ishii_zuber, rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32, ricemath_fluid_particles::fluid_particle::distorted_drag_coefficient_ishii_zuber, eotvos);
-#[rustfmt::skip]
-scalar!("Computes the Grace terminal velocity of a bubble or drop.", rm_fluidparticles_grace_terminal_velocity, rm_fluidparticles_grace_terminal_velocity_f32, ricemath_fluid_particles::fluid_particle::grace_terminal_velocity, diameter, rho_particle, rho_fluid, mu, surface_tension, g);
-#[rustfmt::skip]
-scalar!("Computes the voidage of a random bed of spheres with the Jeschar fit.", rm_fluidparticles_random_bed_voidage_jeschar, rm_fluidparticles_random_bed_voidage_jeschar_f32, ricemath_fluid_particles::random_bed::random_bed_voidage_jeschar, diameter_ratio);
-#[rustfmt::skip]
-scalar!("Computes the voidage of a random bed of spheres with the Dixon fit.", rm_fluidparticles_random_bed_voidage_dixon, rm_fluidparticles_random_bed_voidage_dixon_f32, ricemath_fluid_particles::random_bed::random_bed_voidage_dixon, diameter_ratio);
 
 macro_rules! law {
     ($doc:literal, $c64:ident, $c32:ident, $core:path, $($arg:ident),+) => {
