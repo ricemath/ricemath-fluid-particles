@@ -1,0 +1,176 @@
+//! Unsteady motion of a sphere: the Basset history force and a trajectory step.
+//!
+//! The history force is that of A. B. Basset (1888); the trajectory uses the equation of
+//! motion with drag, buoyancy and added mass (coefficient 1/2) and the classical fourth-order
+//! Runge-Kutta method. Commonly quoted forms; no source text was read (`read: none`,
+//! locator `missing`).
+
+use crate::error::{Error, check_finite, check_positive, value};
+use crate::float::Float;
+
+/// The Basset history force on a sphere at the time of the last sample.
+///
+/// `F = -(3/2) d^2 sqrt(pi rho_fluid mu) [ w(0)/sqrt(t) + integral_0^t w'(s)/sqrt(t - s) ds ]`,
+/// where `w` is the particle velocity minus the fluid velocity. `w` is taken as linear
+/// between samples, and each piece is integrated exactly. The `w(0)` term is the jump from
+/// rest at time 0.
+///
+/// # Usage
+///
+/// `relative_velocity` holds at least 2 samples (m/s) at equal time steps `dt` (s) from time
+/// 0. SI: m, kg/m^3, Pa s; result N, positive in the direction of positive velocity. Creeping
+/// flow is assumed. The cost is linear in the number of samples.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for fewer than 2 samples, a nonfinite sample or a non-positive
+/// scalar; [`Error::NoValue`] on overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::particle_motion::basset_history_force;
+/// // No relative motion gives no force.
+/// assert_eq!(basset_history_force(&[0.0_f64, 0.0], 0.1, 1e-3, 1000.0, 1e-3), Ok(-0.0));
+/// ```
+///
+/// Precision: all arithmetic is in `T`; roots use `libm`.
+///
+/// # See also
+///
+/// - [`particle_trajectory_step`], which does not include this force.
+pub fn basset_history_force<T: Float>(
+    relative_velocity: &[T],
+    dt: T,
+    diameter: T,
+    rho_fluid: T,
+    mu: T,
+) -> Result<T, Error> {
+    let (Some(&first), Some(&last)) = (relative_velocity.first(), relative_velocity.last()) else {
+        return Err(Error::InvalidInput {
+            name: "relative_velocity",
+            reason: "needs at least 2 samples",
+        });
+    };
+    if relative_velocity.len() < 2 {
+        return Err(Error::InvalidInput {
+            name: "relative_velocity",
+            reason: "needs at least 2 samples",
+        });
+    }
+    check_finite("relative_velocity", first)?;
+    check_finite("relative_velocity", last)?;
+    check_positive("dt", dt)?;
+    check_positive("diameter", diameter)?;
+    check_positive("rho_fluid", rho_fluid)?;
+    check_positive("mu", mu)?;
+    // Sum from the newest interval back: `age` counts steps before the final time.
+    let mut sum = T::ZERO;
+    let mut age = T::ZERO;
+    let mut root = T::ZERO;
+    let mut newer = last;
+    for &older in relative_velocity.iter().rev().skip(1) {
+        check_finite("relative_velocity", older)?;
+        age = age + T::ONE;
+        let next = age.sqrt();
+        // sqrt(age) - sqrt(age - 1), written without cancellation.
+        sum = sum + (newer - older) / (next + root);
+        root = next;
+        newer = older;
+    }
+    let integral = T::TWO * sum / dt.sqrt() + first / (dt.sqrt() * root);
+    let factor = T::from_f64(1.5)
+        * diameter
+        * diameter
+        * (T::from_f64(core::f64::consts::PI) * rho_fluid * mu).sqrt();
+    value(-(factor * integral))
+}
+
+/// One Runge-Kutta step of the motion of a sphere in a uniform, steady fluid stream.
+///
+/// The state is `[x, y, vx, vy]`; gravity `g` acts in the positive `y` direction. The model
+/// is `(rho_particle + rho_fluid/2) dv/dt = (rho_particle - rho_fluid) g
+/// - (3/4) (rho_fluid / d) Cd(Re) |w| w`, with `w = v - fluid_velocity`.
+///
+/// # Usage
+///
+/// SI: m, m/s, kg/m^3, Pa s, m/s^2, s. `drag_law` gives `Cd` for `Re > 0`, for example
+/// [`crate::schiller_naumann_drag_coefficient`]; it is not called at `Re = 0`. Choose `dt`
+/// well below the relaxation time. Call again with the result to follow the path.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an input outside its domain; an error of `drag_law` is
+/// returned unchanged; [`Error::NoValue`] on overflow or an unstable step.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::particle_motion::particle_trajectory_step;
+/// use ricemath_fluid_particles::stokes_drag_coefficient;
+/// let next = particle_trajectory_step(
+///     [0.0_f64; 4], 1e-4, 2650.0, 1000.0, 1e-3, 9.81, [0.0, 0.0], 1e-4,
+///     |re| stokes_drag_coefficient(re),
+/// )
+/// .unwrap();
+/// assert!(next[3] > 0.0);
+/// ```
+///
+/// Precision: all arithmetic is in `T`; roots use `libm`.
+///
+/// # See also
+///
+/// - [`crate::stokes_transient_velocity`]: closed form for Stokes drag without added mass.
+/// - [`basset_history_force`]: not included in this step.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the physical inputs of one step, in the order of the other functions"
+)]
+pub fn particle_trajectory_step<T: Float>(
+    state: [T; 4],
+    diameter: T,
+    rho_particle: T,
+    rho_fluid: T,
+    mu: T,
+    g: T,
+    fluid_velocity: [T; 2],
+    dt: T,
+    drag_law: impl Fn(T) -> Result<T, Error>,
+) -> Result<[T; 4], Error> {
+    for part in state {
+        check_finite("state", part)?;
+    }
+    check_positive("diameter", diameter)?;
+    check_positive("rho_particle", rho_particle)?;
+    check_positive("rho_fluid", rho_fluid)?;
+    check_positive("mu", mu)?;
+    check_finite("g", g)?;
+    check_finite("fluid_velocity", fluid_velocity[0])?;
+    check_finite("fluid_velocity", fluid_velocity[1])?;
+    check_positive("dt", dt)?;
+    let mass = rho_particle + T::HALF * rho_fluid;
+    let weight = (rho_particle - rho_fluid) / mass * g;
+    let rate = |s: [T; 4]| -> Result<[T; 4], Error> {
+        let wx = s[2] - fluid_velocity[0];
+        let wy = s[3] - fluid_velocity[1];
+        let speed = (wx * wx + wy * wy).sqrt();
+        let mut k = T::ZERO;
+        if speed > T::ZERO {
+            let cd = drag_law(value(rho_fluid * speed * (diameter / mu))?)?;
+            k = T::from_f64(0.75) * cd * speed / diameter * (rho_fluid / mass);
+        }
+        Ok([s[2], s[3], -(k * wx), weight - k * wy])
+    };
+    let advance = |k: [T; 4], h: T| core::array::from_fn(|i| state[i] + h * k[i]);
+    let k1 = rate(state)?;
+    let k2 = rate(advance(k1, T::HALF * dt))?;
+    let k3 = rate(advance(k2, T::HALF * dt))?;
+    let k4 = rate(advance(k3, dt))?;
+    let sixth = dt / T::from_f64(6.0);
+    let next: [T; 4] =
+        core::array::from_fn(|i| state[i] + sixth * (k1[i] + T::TWO * (k2[i] + k3[i]) + k4[i]));
+    for part in next {
+        value(part)?;
+    }
+    Ok(next)
+}
