@@ -1163,7 +1163,7 @@ fn inertial_voidage_tiny_sphericity_out_of_range() {
 
 /// The test suites in `tests/` that replay generated rows (D7.3). Each suite is listed with its
 /// source, so a new suite with a local replay fails `later_suites_call_common_replay`.
-const ROW_SUITES: [(&str, &str); 23] = [
+const ROW_SUITES: [(&str, &str); 24] = [
     ("bed_voidage", include_str!("bed_voidage.rs")),
     ("drag_basic", include_str!("drag_basic.rs")),
     ("drag_curve", include_str!("drag_curve.rs")),
@@ -1185,6 +1185,7 @@ const ROW_SUITES: [(&str, &str); 23] = [
     ("terminal", include_str!("terminal.rs")),
     ("transient", include_str!("transient.rs")),
     ("wall_factor", include_str!("wall_factor.rs")),
+    ("x34", include_str!("x34.rs")),
     ("sverif", include_str!("sverif.rs")),
     ("fixtures", include_str!("fixtures.rs")),
 ];
@@ -1215,6 +1216,7 @@ fn row_suite_scan_is_complete() {
         "law_more",
         "settling_numbers",
         "wall_factor",
+        "x34",
     ];
     assert!(local.iter().all(|name| known.contains(name)), "{local:?}");
     let names: Vec<_> = ROW_SUITES.iter().map(|(name, _)| *name).collect();
