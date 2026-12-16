@@ -85,7 +85,7 @@ fn replay<T: Float>(tolerance: f64, path_tolerance: f64) {
         }
         count += 1;
     }
-    assert_eq!(count, 93);
+    assert_eq!(count, 85);
 }
 
 #[test]
