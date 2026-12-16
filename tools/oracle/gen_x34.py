@@ -140,9 +140,9 @@ def motion_rows(out: list[str]) -> None:
         args = ["0.01", "0.001", "1000", "0.001"]
         force = basset([F(s) for s in samples], [F(a) for a in args])
         out.append(line("basset", [*args, *samples], [force]))
-    for args in (["0.0002", "2500", "1000", "0.001", "9.81", "0.1", "0", "0.05"],
-                 ["0.001", "2500", "1.2", "0.000018", "9.81", "2", "0", "0.5"]):
-        out.append(line("path", args, path([float(a) for a in args])))
+    cases = (["0.0002", "2500", "1000", "0.001", "9.81", "0.1", "0", "0.05"],
+             ["0.001", "2500", "1.2", "0.000018", "9.81", "2", "0", "0.5"])
+    out.extend(line("path", args, path([float(a) for a in args])) for args in cases)
 
 
 def main() -> None:

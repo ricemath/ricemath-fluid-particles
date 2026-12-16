@@ -54,8 +54,8 @@ fn trajectory<T: Float>(a: &[f64]) -> [T; 4] {
     };
     let mut state = [T::ZERO; 4];
     for _ in 0..steps {
-        state = particle_trajectory_step(state, sphere, dt, schiller_naumann_drag_coefficient)
-            .unwrap();
+        state =
+            particle_trajectory_step(state, sphere, dt, schiller_naumann_drag_coefficient).unwrap();
     }
     state
 }
@@ -148,11 +148,6 @@ fn neutral_particle_stays_at_rest() {
         g: 9.81,
         fluid_velocity: [0.0; 2],
     };
-    let state = particle_trajectory_step(
-        [0.0; 4],
-        sphere,
-        0.1,
-        schiller_naumann_drag_coefficient,
-    );
+    let state = particle_trajectory_step([0.0; 4], sphere, 0.1, schiller_naumann_drag_coefficient);
     assert_eq!(state, Ok([0.0; 4]));
 }
