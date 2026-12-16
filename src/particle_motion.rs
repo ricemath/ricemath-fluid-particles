@@ -86,11 +86,22 @@ pub fn basset_history_force<T: Float>(
     value(-(factor * integral))
 }
 
+/// `a + h * b`, part by part.
+fn add_scaled<T: Float>(a: [T; 4], b: [T; 4], h: T) -> [T; 4] {
+    let [a0, a1, a2, a3] = a;
+    let [b0, b1, b2, b3] = b;
+    [a0 + h * b0, a1 + h * b1, a2 + h * b2, a3 + h * b3]
+}
+
 /// One Runge-Kutta step of the motion of a sphere in a uniform, steady fluid stream.
 ///
-/// The state is `[x, y, vx, vy]`; gravity `g` acts in the positive `y` direction. The model
-/// is `(rho_particle + rho_fluid/2) dv/dt = (rho_particle - rho_fluid) g
-/// - (3/4) (rho_fluid / d) Cd(Re) |w| w`, with `w = v - fluid_velocity`.
+/// The state is `[x, y, vx, vy]`; gravity `g` acts in the positive `y` direction. With
+/// `w = v - fluid_velocity`, the model is:
+///
+/// ```text
+/// (rho_particle + rho_fluid/2) dv/dt = (rho_particle - rho_fluid) g
+///                                      - (3/4) (rho_fluid / d) Cd(Re) |w| w
+/// ```
 ///
 /// # Usage
 ///
@@ -161,14 +172,14 @@ pub fn particle_trajectory_step<T: Float>(
         }
         Ok([s[2], s[3], -(k * wx), weight - k * wy])
     };
-    let advance = |k: [T; 4], h: T| core::array::from_fn(|i| state[i] + h * k[i]);
+    let advance = |k: [T; 4], h: T| add_scaled(state, k, h);
     let k1 = rate(state)?;
     let k2 = rate(advance(k1, T::HALF * dt))?;
     let k3 = rate(advance(k2, T::HALF * dt))?;
     let k4 = rate(advance(k3, dt))?;
     let sixth = dt / T::from_f64(6.0);
-    let next: [T; 4] =
-        core::array::from_fn(|i| state[i] + sixth * (k1[i] + T::TWO * (k2[i] + k3[i]) + k4[i]));
+    let inner = add_scaled(add_scaled(k1, k2, T::TWO), k3, T::TWO);
+    let next = add_scaled(state, add_scaled(inner, k4, T::ONE), sixth);
     for part in next {
         value(part)?;
     }

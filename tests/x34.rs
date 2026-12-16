@@ -53,7 +53,7 @@ fn trajectory<T: Float>(a: &[f64]) -> [T; 4] {
             v[4],
             [v[5], v[6]],
             dt,
-            |re| schiller_naumann_drag_coefficient(re),
+            schiller_naumann_drag_coefficient,
         )
         .unwrap();
     }
@@ -149,7 +149,7 @@ fn neutral_particle_stays_at_rest() {
         9.81,
         [0.0; 2],
         0.1,
-        |re| schiller_naumann_drag_coefficient(re),
+        schiller_naumann_drag_coefficient,
     );
     assert_eq!(state, Ok([0.0; 4]));
 }
