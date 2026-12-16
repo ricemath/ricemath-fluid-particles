@@ -118,8 +118,8 @@ fn page_examples_print_what_the_page_shows() -> Result<(), String> {
     let prelude_code = prelude.iter().map(|b| b.code.as_str()).collect::<String>();
     let examples: Vec<&Block> = all.iter().filter(|b| b.kind == "example").collect();
     assert!(
-        examples.len() >= 62,
-        "each of the 62 functions has an example"
+        examples.len() >= 78,
+        "each of the 78 functions has an example"
     );
 
     let mut source = format!("{HEADER}{prelude_code}\n\n");
@@ -188,6 +188,6 @@ fn page_has_a_section_for_each_function_of_the_header() -> Result<(), String> {
             "no index link for {name}"
         );
     }
-    assert_eq!(count, 62);
+    assert_eq!(count, 78);
     Ok(())
 }
