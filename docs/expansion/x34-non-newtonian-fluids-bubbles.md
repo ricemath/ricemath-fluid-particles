@@ -42,8 +42,8 @@ random_bed
   random_bed_voidage_dixon(diameter_ratio)                // 0 < d/D <= 0.5
 particle_motion
   basset_history_force(relative_velocity: &[T], dt, diameter, rho_fluid, mu)
-  particle_trajectory_step(state: [T; 4], diameter, rho_particle, rho_fluid, mu, g,
-                           fluid_velocity: [T; 2], dt, drag_law) -> [x, y, vx, vy]
+  particle_trajectory_step(state: [T; 4], sphere: SphereInFluid<T>, dt, drag_law) -> [x, y, vx, vy]
+  struct SphereInFluid { diameter, rho_particle, rho_fluid, mu, g, fluid_velocity: [T; 2] }
 ```
 
 ## Sources and checking

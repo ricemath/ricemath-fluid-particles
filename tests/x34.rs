@@ -3,7 +3,9 @@
 
 use ricemath_fluid_particles::fluid_particle as fp;
 use ricemath_fluid_particles::non_newtonian as nn;
-use ricemath_fluid_particles::particle_motion::{basset_history_force, particle_trajectory_step};
+use ricemath_fluid_particles::particle_motion::{
+    SphereInFluid, basset_history_force, particle_trajectory_step,
+};
 use ricemath_fluid_particles::random_bed as rb;
 use ricemath_fluid_particles::{Error, Float, schiller_naumann_drag_coefficient};
 
@@ -42,20 +44,18 @@ fn trajectory<T: Float>(a: &[f64]) -> [T; 4] {
     let v: [T; 8] = core::array::from_fn(|i| T::from_f64(a[i]));
     let steps = 2000_u32;
     let dt = v[7] / T::from_f64(f64::from(steps));
+    let sphere = SphereInFluid {
+        diameter: v[0],
+        rho_particle: v[1],
+        rho_fluid: v[2],
+        mu: v[3],
+        g: v[4],
+        fluid_velocity: [v[5], v[6]],
+    };
     let mut state = [T::ZERO; 4];
     for _ in 0..steps {
-        state = particle_trajectory_step(
-            state,
-            v[0],
-            v[1],
-            v[2],
-            v[3],
-            v[4],
-            [v[5], v[6]],
-            dt,
-            schiller_naumann_drag_coefficient,
-        )
-        .unwrap();
+        state = particle_trajectory_step(state, sphere, dt, schiller_naumann_drag_coefficient)
+            .unwrap();
     }
     state
 }
@@ -140,14 +140,17 @@ fn errors_name_the_argument() {
 /// Given equal particle and fluid density and no relative motion, when stepped, then at rest.
 #[test]
 fn neutral_particle_stays_at_rest() {
+    let sphere = SphereInFluid {
+        diameter: 1e-3_f64,
+        rho_particle: 1000.0,
+        rho_fluid: 1000.0,
+        mu: 1e-3,
+        g: 9.81,
+        fluid_velocity: [0.0; 2],
+    };
     let state = particle_trajectory_step(
-        [0.0_f64; 4],
-        1e-3,
-        1000.0,
-        1000.0,
-        1e-3,
-        9.81,
-        [0.0; 2],
+        [0.0; 4],
+        sphere,
         0.1,
         schiller_naumann_drag_coefficient,
     );

@@ -86,6 +86,23 @@ pub fn basset_history_force<T: Float>(
     value(-(factor * integral))
 }
 
+/// The sphere, the fluid and gravity for [`particle_trajectory_step`]. SI units.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SphereInFluid<T: Float> {
+    /// Sphere diameter, m.
+    pub diameter: T,
+    /// Sphere density, kg/m^3.
+    pub rho_particle: T,
+    /// Fluid density, kg/m^3.
+    pub rho_fluid: T,
+    /// Dynamic viscosity of the fluid, Pa s.
+    pub mu: T,
+    /// Gravity in the positive `y` direction, m/s^2 (any sign).
+    pub g: T,
+    /// Uniform, steady velocity of the fluid `[x, y]`, m/s.
+    pub fluid_velocity: [T; 2],
+}
+
 /// `a + h * b`, part by part.
 fn add_scaled<T: Float>(a: [T; 4], b: [T; 4], h: T) -> [T; 4] {
     let [a0, a1, a2, a3] = a;
@@ -117,13 +134,17 @@ fn add_scaled<T: Float>(a: [T; 4], b: [T; 4], h: T) -> [T; 4] {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_particles::particle_motion::particle_trajectory_step;
+/// use ricemath_fluid_particles::particle_motion::{SphereInFluid, particle_trajectory_step};
 /// use ricemath_fluid_particles::stokes_drag_coefficient;
-/// let next = particle_trajectory_step(
-///     [0.0_f64; 4], 1e-4, 2650.0, 1000.0, 1e-3, 9.81, [0.0, 0.0], 1e-4,
-///     |re| stokes_drag_coefficient(re),
-/// )
-/// .unwrap();
+/// let sand = SphereInFluid {
+///     diameter: 1e-4_f64,
+///     rho_particle: 2650.0,
+///     rho_fluid: 1000.0,
+///     mu: 1e-3,
+///     g: 9.81,
+///     fluid_velocity: [0.0, 0.0],
+/// };
+/// let next = particle_trajectory_step([0.0; 4], sand, 1e-4, stokes_drag_coefficient).unwrap();
 /// assert!(next[3] > 0.0);
 /// ```
 ///
@@ -133,21 +154,20 @@ fn add_scaled<T: Float>(a: [T; 4], b: [T; 4], h: T) -> [T; 4] {
 ///
 /// - [`crate::stokes_transient_velocity`]: closed form for Stokes drag without added mass.
 /// - [`basset_history_force`]: not included in this step.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the physical inputs of one step, in the order of the other functions"
-)]
 pub fn particle_trajectory_step<T: Float>(
     state: [T; 4],
-    diameter: T,
-    rho_particle: T,
-    rho_fluid: T,
-    mu: T,
-    g: T,
-    fluid_velocity: [T; 2],
+    sphere: SphereInFluid<T>,
     dt: T,
     drag_law: impl Fn(T) -> Result<T, Error>,
 ) -> Result<[T; 4], Error> {
+    let SphereInFluid {
+        diameter,
+        rho_particle,
+        rho_fluid,
+        mu,
+        g,
+        fluid_velocity,
+    } = sphere;
     for part in state {
         check_finite("state", part)?;
     }
