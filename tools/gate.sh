@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -621,6 +621,14 @@ else
   node excel/tools/addin.mjs build target/excel/dist
 fi
 
+step "R: generated files match the C header (r/)"
+python3 -I r/tools/gen.py --check
+step "R: build the package, testthat (fixtures, C results, errors) and the example"
+require_tool R
+require_tool Rscript
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
+bash r/tools/test.sh
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu

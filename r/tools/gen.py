@@ -23,6 +23,7 @@ SAMPLE = {
 }
 # Inputs that differ for one function, to stay in its range.
 OVERRIDE = {
+    "kta_pressure_gradient": {"voidage": 0.4},
     "terminal_reynolds_number": {"ar": 10},
     "hadamard_rybczynski_terminal_velocity": {"diameter": 0.00001},
 }
