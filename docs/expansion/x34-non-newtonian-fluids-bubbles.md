@@ -75,3 +75,10 @@ particle_motion
 
 All 19 functions and `SphereInFluid` are ported to `go/` in Go style (for example `PowerLawDragCoefficientAMU`).
 `go/x34_test.go` replays `tests/data/x34.tsv` for `float64` and `float32` with the tolerances of `tests/x34.rs`.
+
+## C, WebAssembly and R
+
+The 16 functions with number inputs are in the C ABI, the WebAssembly module (with its JavaScript
+and TypeScript types) and the R package, in `f64` and `f32`. `basset_history_force` (a slice input)
+and `particle_trajectory_step` (a state array, a struct and a drag law) are not exported to C,
+WebAssembly or R. The Excel custom functions for the 16 functions are a continuation task.
