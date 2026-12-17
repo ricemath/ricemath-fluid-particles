@@ -1,18 +1,13 @@
+/* Test implementation of the fixture replay; only harness.c includes it. */
+#ifndef FLUIDPARTICLES_XLL_TEST_REPLAY_H
+#define FLUIDPARTICLES_XLL_TEST_REPLAY_H
+
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
-
-/* The gate includes this file; standalone builds expose the test entry points. */
-#ifdef XLL_TEST_IMPLEMENTATION
-#define REPLAY_ENTRY static
-#else
-#define REPLAY_ENTRY
-unsigned coverage(void);
-unsigned replay(HMODULE module, const char *path);
-#endif
 
 /* Given native R records, replay registered f64 UDFs with exact result bits. */
 #include <stdlib.h>
@@ -97,7 +92,7 @@ static const replay_row *lookup(const char *name) {
   return NULL;
 }
 /* Independent required exports: deleting a UDF row must fail by name. */
-REPLAY_ENTRY unsigned coverage(void) {
+static unsigned coverage(void) {
   static const char *const required[] = {
     "particle_reynolds_number", "packed_bed_reynolds_number", "archimedes_number",
     "stokes_drag_coefficient", "oseen_drag_coefficient", "schiller_naumann_drag_coefficient",
@@ -181,7 +176,7 @@ static int record_match(HMODULE module, char **cells) {
   if (strcmp(cells[1], "f32") == 0) { return -2; }
   return strcmp(cells[1], "f64") == 0 ? replay_record(module, cells) : 0;
 }
-REPLAY_ENTRY unsigned replay(HMODULE module, const char *path) {
+static unsigned replay(HMODULE module, const char *path) {
   FILE *file = path == NULL ? NULL : fopen(path, "r");
   if (file == NULL) { (void)fprintf(stderr, "Missing results file\n"); return 1; }
   char line[2048] = {0};
@@ -219,4 +214,4 @@ REPLAY_ENTRY unsigned replay(HMODULE module, const char *path) {
   return differences;
 }
 
-#undef REPLAY_ENTRY
+#endif

@@ -554,6 +554,19 @@ cp -R perl/. "$cpan_src/"
 tar -xzf "$cpan_src/Math-RiceMath-FluidParticles-v0.1.1.tar.gz" -C "$cpan_out"
 (cd "$cpan_out/Math-RiceMath-FluidParticles-v0.1.1" && perl Makefile.PL && RICEMATH_FLUID_PARTICLES_LIB="$cpan_lib" make test)
 rm -rf "$cpan_src" "$cpan_out"
+step "COBOL: cobc is GnuCOBOL 3 or later"
+require_tool cobc
+cobc_major=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9].*/\1/p')
+[ "${cobc_major:-0}" -ge 3 ] || fail "required tool cobc must be GnuCOBOL 3 or later"
+step "COBOL: replay.cob matches the C header"
+python3 -I cobol/tools/gen_replay.py --check
+step "COBOL: build and run the example and the replay of the fixture results (cobol/)"
+mkdir -p target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/cobol/fixture_results.tsv
+cobc -x -free -fstatic-call -I cobol/copy -o target/cobol/example cobol/examples/example.cob -L target/release -lricemath_fluid_particles_capi
+cobc -x -free -fstatic-call -I cobol/copy -o target/cobol/replay cobol/tests/replay.cob -L target/release -lricemath_fluid_particles_capi
+LD_LIBRARY_PATH="$PWD/target/release" target/cobol/example | diff -u cobol/examples/example.out -
+LD_LIBRARY_PATH="$PWD/target/release" RICEMATH_FLUID_PARTICLES_RESULTS="$PWD/target/cobol/fixture_results.tsv" target/cobol/replay
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"

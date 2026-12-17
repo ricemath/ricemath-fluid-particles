@@ -1,0 +1,750 @@
+# fluidparticles, for COBOL
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-particles/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-particles/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-particles/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-particles/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-particles/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/ada.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-particles/blob/main/cobol/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#vb)
+
+This library calculates how small particles move through a fluid. A fluid is a gas or a liquid. For example, you can ask how fast a grain of sand sinks in a river. You can also ask how much pressure you lose when water flows through a tube that is full of gravel. Engineers, scientists and students use it to size filters, settling tanks and fluidized beds. You give it sizes, densities and fluid properties in SI units (metres, kilograms, seconds). It gives you a number back, or an error that says what is wrong with your input. It never guesses outside the range where a published method is valid.
+
+The COBOL files call the C library of this project with `CALL`. They need GnuCOBOL 3 or later (`cobc`).
+
+## Install
+
+The COBOL files are not released yet. Use them from a checkout of the repository.
+
+1. Install GnuCOBOL 3 or later. Check it with `cobc --version`.
+2. Build the C library: `cargo build --release -p ricemath-fluid-particles-capi`. This makes `libricemath_fluid_particles_capi` in the folder `target/release`.
+3. Copy the three copybooks of the folder `cobol/copy` next to your program, or give their folder to `cobc` with `-I`.
+4. Compile your program and link the C library:
+
+```sh
+cobc -x -free -fstatic-call -I cobol/copy -o myprogram myprogram.cob -L target/release -lricemath_fluid_particles_capi
+LD_LIBRARY_PATH=target/release ./myprogram
+```
+
+The copybooks are:
+
+- `RMSTATUS`: the status codes (`RM-STATUS-OK` and the error kinds).
+- `RMLAW`: the codes of the drag laws, for `drag_coefficient` and `settling_velocity`.
+- `RMDETAIL`: the record `RM-ERROR-DETAIL` and the flags of its `RM-DETAIL-SET` field.
+
+## How a call looks
+
+Each function of the C library is one `CALL`. Write the numbers `BY VALUE`. A C `double` is `COMP-2`. A drag law code is `BINARY-LONG`. Write the result field and the detail record `BY REFERENCE`. The function returns a status, so write `RETURNING` with a `BINARY-LONG` field. Use the free source format (`-free`).
+
+Give `RM-ERROR-DETAIL` as the last argument to learn which input was wrong. You can give `NULL` when you do not need the detail: use a `POINTER` field that you set `TO NULL`, and pass it `BY VALUE`.
+
+## Example
+
+This program calculates the drag coefficient of a sphere at the particle Reynolds number 10. `Cd` is the drag coefficient.
+
+```cobol
+*> Example: the drag coefficient of a sphere at Reynolds number 10.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXAMPLE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY RMSTATUS.
+COPY RMDETAIL.
+01 WS-RE     USAGE COMP-2 VALUE 10.0.
+01 WS-CD     USAGE COMP-2.
+01 WS-STATUS USAGE BINARY-LONG.
+01 WS-SHOWN  PIC 9.99.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    CALL "rm_fluidparticles_schiller_naumann_drag_coefficient"
+        USING BY VALUE WS-RE
+              BY REFERENCE WS-CD
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    IF WS-STATUS = RM-STATUS-OK
+        MOVE WS-CD TO WS-SHOWN
+        DISPLAY "Cd = " WS-SHOWN
+    ELSE
+        DISPLAY "status " WS-STATUS " field " RM-DETAIL-FIELD
+    END-IF
+    STOP RUN.
+```
+
+The output is:
+
+```text
+Cd = 4.15
+```
+
+## How to read an error
+
+Every function returns a status. The status 0 (`RM-STATUS-OK`) means success: the result field has the answer. Any other status means the result field is not changed.
+
+- The kind of the error is the status modulo 256: 1 `RM-STATUS-INVALID-INPUT`, 2 `RM-STATUS-OUT-OF-RANGE`, 3 `RM-STATUS-NO-VALUE`, 4 `RM-STATUS-NO-CONVERGENCE`, 5 `RM-STATUS-NULL-POINTER`, 6 `RM-STATUS-PANIC`, 7 `RM-STATUS-UNKNOWN-ERROR`.
+- The status divided by 256, minus 1, is the place of the input that caused the error. The first input is 0.
+- With a detail record, `RM-DETAIL-FIELD` names the input and `RM-DETAIL-REASON` says in words what is wrong.
+- A bad input never stops your program. You always get a status.
+
+## Functions
+
+Each function takes SI units: metres, kilograms, seconds, pascals. The names below are the names of the C library without the prefix `rm_fluidparticles_`. Write the full name in the `CALL`.
+
+### `oseen_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It is the Stokes value with one correction term.
+
+**COBOL call:** `CALL "rm_fluidparticles_oseen_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `schiller_naumann_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. It is a good default for many sand and droplet jobs.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1000.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1000 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It is the Stokes value with a correction for faster flow.
+
+**COBOL call:** `CALL "rm_fluidparticles_schiller_naumann_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `stokes_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It divides 24 by the Reynolds number.
+
+**COBOL call:** `CALL "rm_fluidparticles_stokes_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `clift_gauvin_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 3e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 3e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It uses a published curve fit of measured data.
+
+**COBOL call:** `CALL "rm_fluidparticles_clift_gauvin_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `haider_levenspiel_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2.6e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 2.6e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It uses a published curve fit of measured data.
+
+**COBOL call:** `CALL "rm_fluidparticles_haider_levenspiel_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `morrison_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere for the widest range of the sphere fits of this library.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1e6.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1e6 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It uses a published curve fit of measured data.
+
+**COBOL call:** `CALL "rm_fluidparticles_morrison_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `ganser_drag_coefficient`
+
+**In plain words:** Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1e5.
+- `sphericity`: how close the particle is to a sphere (no unit). 1 is a sphere. It must be at least 0.1 and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInput`).
+- `re` is above 1e5 (`OutOfRange`).
+- `sphericity` is below 0.1 (`OutOfRange`).
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It uses a published curve fit for isometric particles.
+
+**COBOL call:** `CALL "rm_fluidparticles_ganser_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `haider_levenspiel_shape_drag_coefficient`
+
+**In plain words:** Gives the drag on a grain that is not round, when you know its sphericity.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2.6e5.
+- `sphericity`: how close the particle is to a sphere (no unit). 1 is a sphere. It must be at least 0.026 and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInput`).
+- `re` is above 2.6e5 (`OutOfRange`).
+- `sphericity` is below 0.026 (`OutOfRange`).
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It uses a published curve fit that has the sphericity as a parameter.
+
+**COBOL call:** `CALL "rm_fluidparticles_haider_levenspiel_shape_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `cheng_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with a short formula by Cheng. Use it when you want a simple explicit formula.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It adds two simple terms that follow the Reynolds number.
+
+**COBOL call:** `CALL "rm_fluidparticles_cheng_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `khan_richardson_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with a short formula by Khan and Richardson.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It uses a published explicit curve fit.
+
+**COBOL call:** `CALL "rm_fluidparticles_khan_richardson_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `rouse_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with the simple formula that Rouse proposed.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It uses a published explicit curve fit.
+
+**COBOL call:** `CALL "rm_fluidparticles_rouse_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `swamee_ojha_drag_coefficient`
+
+**In plain words:** Gives the drag on a sphere with a short formula by Swamee and Ojha.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1.5e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1.5e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It uses a published explicit curve fit.
+
+**COBOL call:** `CALL "rm_fluidparticles_swamee_ojha_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `chitester_minimum_fluidization_reynolds`
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Chitester and others. You only need the Archimedes number.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- `ar` is not finite or is negative (`InvalidInput`).
+
+**Method:** It uses a published curve fit.
+
+**COBOL call:** `CALL "rm_fluidparticles_chitester_minimum_fluidization_reynolds"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `ergun_minimum_fluidization_reynolds`
+
+**In plain words:** Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+- `voidage`: the empty part of the bed at that point (no unit). It must be more than 0 and less than 1.
+- `sphericity`: how close the grain is to a sphere (no unit). It must be more than 0 and at most 1.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+**Method:** It solves the Ergun balance between the weight of the bed and the pressure drop.
+
+**COBOL call:** `CALL "rm_fluidparticles_ergun_minimum_fluidization_reynolds"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `grace_minimum_fluidization_reynolds`
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- `ar` is not finite or is negative (`InvalidInput`).
+
+**Method:** It uses a published curve fit.
+
+**COBOL call:** `CALL "rm_fluidparticles_grace_minimum_fluidization_reynolds"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `wen_yu_minimum_fluidization_reynolds`
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- `ar` is not finite or is negative (`InvalidInput`).
+
+**Method:** It uses a published curve fit.
+
+**COBOL call:** `CALL "rm_fluidparticles_wen_yu_minimum_fluidization_reynolds"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `expanded_bed_voidage`
+
+**In plain words:** Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
+
+**Inputs:**
+- `velocity`: the upward fluid speed, in m/s. It must be finite and 0 or more.
+- `v_terminal`: the speed of one particle alone, in m/s. It must be more than 0.
+- `n`: the exponent (no unit). It must be more than 0.
+
+**Result:** The voidage (no unit).
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+- `velocity` is above `v_terminal` (`NoValue`).
+
+**Method:** It reverses the hindered settling formula: the voidage is the speed ratio to the power 1 over `n`.
+
+**COBOL call:** `CALL "rm_fluidparticles_expanded_bed_voidage"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `garside_al_dibouni_exponent`
+
+**In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite and 0 or more.
+
+**Result:** The exponent `n` (no unit).
+
+**It fails when:**
+- `re` is not finite or is negative (`InvalidInput`).
+
+**Method:** It uses the published Garside and Al-Dibouni fit.
+
+**COBOL call:** `CALL "rm_fluidparticles_garside_al_dibouni_exponent"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `hindered_settling_velocity`
+
+**In plain words:** Tells you how fast a particle settles in a crowd, when you know how fast it settles alone.
+
+**Inputs:**
+- `v_terminal`: the speed of one particle alone, in m/s. It must be finite.
+- `voidage`: the part of the volume that is fluid (no unit). It must be more than 0 and at most 1.
+- `n`: the exponent from one of the exponent functions (no unit). It must be 0 or more.
+
+**Result:** The hindered speed, in m/s.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+**Method:** It multiplies the single-particle speed by the voidage to the power `n`.
+
+**COBOL call:** `CALL "rm_fluidparticles_hindered_settling_velocity"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `richardson_zaki_exponent`
+
+**In plain words:** Gives the exponent that tells how strongly a crowd of particles slows the settling. It also counts the effect of the tube wall.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite and 0 or more.
+- `wall_ratio`: particle diameter divided by tube diameter (no unit). It must be 0 or more and less than 1.
+
+**Result:** The exponent `n` (no unit).
+
+**It fails when:**
+- `re` or `wall_ratio` is not finite or is out of its limits (`InvalidInput`).
+
+**Method:** It uses the published Richardson and Zaki fit.
+
+**COBOL call:** `CALL "rm_fluidparticles_richardson_zaki_exponent"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `rowe_exponent`
+
+**In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite and 0 or more.
+
+**Result:** The exponent `n` (no unit).
+
+**It fails when:**
+- `re` is not finite or is negative (`InvalidInput`).
+
+**Method:** It uses the published Rowe fit.
+
+**COBOL call:** `CALL "rm_fluidparticles_rowe_exponent"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `drag_coefficient`
+
+**In plain words:** Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
+
+**Inputs:**
+- `law`: the drag law (`DragLaw`). Some laws carry a sphericity or other shape values.
+- `re`: the particle Reynolds number (no unit). It must be more than 0 and in the range of the law.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- An input is not valid for the law (`InvalidInput`).
+- An input is outside the range of the law (`OutOfRange`).
+
+**Method:** It calls the function of the law that you choose.
+
+**COBOL call:** `CALL "rm_fluidparticles_drag_coefficient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `settling_velocity`
+
+**In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
+
+**Inputs:**
+- `law`: the drag law (`DragLaw`). The law `Ceylan` is not allowed here.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The steady speed, in m/s.
+
+**It fails when:**
+- An input is not valid (`InvalidInput`).
+- The answer is outside the range of the law (`OutOfRange`).
+
+**Method:** It runs the terminal velocity solver with the drag function of the law.
+
+**COBOL call:** `CALL "rm_fluidparticles_settling_velocity"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `archimedes_number`
+
+**In plain words:** Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The Archimedes number `Ar` (no unit).
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It combines the density difference, gravity, diameter and viscosity in one number.
+
+**COBOL call:** `CALL "rm_fluidparticles_archimedes_number"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `packed_bed_reynolds_number`
+
+**In plain words:** Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
+
+**Inputs:**
+- `velocity`: speed of the fluid if the bed were empty, in m/s. It must be finite.
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+
+**Result:** The bed Reynolds number `Re'` (no unit).
+
+**It fails when:**
+- An input is not finite, or a positive input is 0 or less (`InvalidInput`).
+- `voidage` is 0 or less, or 1 or more (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It takes the particle Reynolds number and divides it by one minus the voidage.
+
+**COBOL call:** `CALL "rm_fluidparticles_packed_bed_reynolds_number"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `particle_reynolds_number`
+
+**In plain words:** Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.
+
+**Inputs:**
+- `velocity`: speed of the particle against the fluid, in m/s. It must be finite.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The Reynolds number `Re` (no unit).
+
+**It fails when:**
+- An input is not finite, or a positive input is 0 or less (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+**Method:** It multiplies density, speed and diameter, and divides by the viscosity.
+
+**COBOL call:** `CALL "rm_fluidparticles_particle_reynolds_number"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `ergun_pressure_gradient`
+
+**In plain words:** Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
+
+**Inputs:**
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+- `velocity`: speed of the fluid if the bed were empty, in m/s. It must be 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The pressure drop for each metre of bed, in Pa/m.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+**Method:** It adds a viscous term and an inertial term (the Ergun equation).
+
+**COBOL call:** `CALL "rm_fluidparticles_ergun_pressure_gradient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `ergun_superficial_velocity`
+
+**In plain words:** Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
+
+**Inputs:**
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+- `gradient`: the allowed pressure drop for each metre, in Pa/m. It must be 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The speed of the fluid if the bed were empty, in m/s.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+**Method:** It solves the Ergun equation for the speed.
+
+**COBOL call:** `CALL "rm_fluidparticles_ergun_superficial_velocity"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `kozeny_carman_pressure_gradient`
+
+**In plain words:** Tells you the pressure loss for each metre of a packed bed when the flow is slow.
+
+**Inputs:**
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+- `velocity`: speed of the fluid if the bed were empty, in m/s. It must be 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The pressure drop for each metre of bed, in Pa/m.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+- The bed Reynolds number is above 10 (`OutOfRange`, named `velocity`).
+
+**Method:** It uses the Kozeny-Carman equation, which holds for slow flow.
+
+**COBOL call:** `CALL "rm_fluidparticles_kozeny_carman_pressure_gradient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `kta_pressure_gradient`
+
+**In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
+
+**Inputs:**
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+- `velocity`: speed of the fluid if the bed were empty, in m/s. It must be 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The pressure drop for each metre of bed, in Pa/m.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+- `voidage` is below 0.36 or above 0.42 (`OutOfRange`).
+- The bed Reynolds number is outside 1 to 1e5 (`OutOfRange`, named `velocity`).
+
+**Method:** It uses the KTA correlation.
+
+**COBOL call:** `CALL "rm_fluidparticles_kta_pressure_gradient"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `stokes_terminal_velocity`
+
+**In plain words:** Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The steady speed, in m/s.
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The particle Reynolds number of the answer is above 1 (`OutOfRange`, named `diameter`).
+
+**Method:** It uses the Stokes formula: gravity times diameter squared times the density difference, divided by 18 times the viscosity.
+
+**COBOL call:** `CALL "rm_fluidparticles_stokes_terminal_velocity"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `stokes_relaxation_time`
+
+**In plain words:** Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The relaxation time `tau`, in s.
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+
+**Method:** It uses the Stokes formula: density times diameter squared, divided by 18 times the viscosity.
+
+**COBOL call:** `CALL "rm_fluidparticles_stokes_relaxation_time"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `stokes_transient_distance`
+
+**In plain words:** Tells you how far a particle has moved some time after it starts to fall or to slow down.
+
+**Inputs:**
+- `time`: time since the start, in s. It must be 0 or more.
+- `tau`: the relaxation time, in s. It must be more than 0.
+- `v0`: the speed at the start, in m/s. It must be finite.
+- `v_terminal`: the steady speed, in m/s. It must be finite.
+
+**Result:** The distance moved, in m.
+
+**It fails when:**
+- An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`).
+
+**Method:** It adds up the speed over time in closed form.
+
+**COBOL call:** `CALL "rm_fluidparticles_stokes_transient_distance"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `stokes_transient_velocity`
+
+**In plain words:** Tells you how fast a particle moves some time after it starts to fall or to slow down.
+
+**Inputs:**
+- `time`: time since the start, in s. It must be 0 or more.
+- `tau`: the relaxation time, in s. It must be more than 0.
+- `v0`: the speed at the start, in m/s. It must be finite.
+- `v_terminal`: the steady speed, in m/s. It must be finite.
+
+**Result:** The speed at `time`, in m/s.
+
+**It fails when:**
+- An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`).
+
+**Method:** The speed moves from `v0` to `v_terminal` with an exponential decay.
+
+**COBOL call:** `CALL "rm_fluidparticles_stokes_transient_velocity"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+## Not in this language
+
+These functions cannot be called from COBOL in this release.
+
+- `terminal_reynolds_number` and `terminal_velocity` need a callback that gets a `double` by value and gives a `double` back. A COBOL program cannot take a `double` by value or return one, so a `PROCEDURE-POINTER` to a COBOL program does not fit the C callback.
+- The batch functions and `batch_kernel` are not part of the C library.
+- The `_f32` functions of the C library (single precision) are not bound. Use the `COMP-2` functions.
+
+Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch, terminal_reynolds_number, terminal_velocity
+
+## Release notes
+
+Newest first.
+
+- 0.1.1 (2026-12-17): the first COBOL version.
+  - It has copybooks for the status codes, the drag law codes and the error detail record of the C library.
+  - It calls the double precision functions of the C library, with the exception of the two functions that need a callback.
+  - It is not released yet. Build it from a checkout, as the Install section shows.
+- 0.1.0 (2026-12-08): the Rust library only. There was no COBOL version.
+
+## Source
+
+The source files are in the folder [cobol](https://github.com/ricemath/ricemath-fluid-particles/tree/main/cobol).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

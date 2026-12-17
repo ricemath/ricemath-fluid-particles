@@ -208,7 +208,7 @@ It runs `clang-tidy` with `excel-xll/.clang-tidy`, warnings as errors and
 `--target=x86_64-w64-mingw32`, using the MinGW system include directory. It also
 runs `cppcheck --platform=win64 --enable=warning,style,performance,portability
 --error-exitcode=1 --inline-suppr --std=c11` on the XLL and harness.
-The included `replay.c` and `docs.c` are checked through the harness translation
+The included `replay.h` and `docs.h` are checked through the harness translation
 unit. Lint exceptions use only `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>`, on the smallest applicable item.
 
@@ -223,7 +223,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The harness checks registration of every UDF, lifecycle callbacks, error mapping
 and exact f64 result bits against fixture replay. The document check in
-`excel-xll/tests/docs.c` calls exported UDFs, prints the following example with
+`excel-xll/tests/docs.h` calls exported UDFs, prints the following example with
 12 significant digits and compares its lines to this document. A changed line
 fails with the first differing line and its line number. It also requires each
 registered Excel name once in the function table. A missing document fails.
