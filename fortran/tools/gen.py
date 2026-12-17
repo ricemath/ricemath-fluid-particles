@@ -1,0 +1,1924 @@
+"""Generate the Fortran iso_c_binding package from the C header.
+
+Run from the repository root:
+
+    python3 -I fortran/tools/gen.py
+    python3 -I fortran/tools/gen.py --check
+
+The check writes the same sources to a temporary directory and compares them.
+It does not rewrite fortran/README.md, which holds the example output.
+"""
+
+import pathlib
+import re
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+HEADER = ROOT / "capi" / "include" / "ricemath_fluidparticles.h"
+FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
+LIB_RS = ROOT / "src" / "lib.rs"
+
+X34 = {
+    "re_pl": "power_law_particle_reynolds_number",
+    "cd_amu": "power_law_drag_coefficient_amu",
+    "cd_kmy": "power_law_drag_coefficient_kmy",
+    "vt_amu": "power_law_terminal_velocity_amu",
+    "vt_kmy": "power_law_terminal_velocity_kmy",
+    "yield": "gravity_yield_number",
+    "eotvos": "eotvos_number",
+    "morton": "morton_number",
+    "mendelson": "mendelson_bubble_velocity",
+    "davies_taylor": "davies_taylor_bubble_velocity",
+    "tom_clean": "bubble_drag_coefficient_tomiyama_clean",
+    "tom_dirty": "bubble_drag_coefficient_tomiyama_contaminated",
+    "ishii_zuber": "distorted_drag_coefficient_ishii_zuber",
+    "grace": "grace_terminal_velocity",
+    "jeschar": "random_bed_voidage_jeschar",
+    "dixon": "random_bed_voidage_dixon",
+}
+
+NOT_IN = (
+    "stokes_drag_coefficient_batch",
+    "oseen_drag_coefficient_batch",
+    "rouse_drag_coefficient_batch",
+    "batch_kernel",
+)
+
+OLD_FORTRAN = (
+    "[Fortran (under construction)]"
+    "(https://github.com/ricemath/ricemath-fluid-particles/blob/main/"
+    "docs/pages/under-construction.md#fortran)"
+)
+NEW_FORTRAN = (
+    "[Fortran]"
+    "(https://github.com/ricemath/ricemath-fluid-particles/blob/main/fortran/README.md)"
+)
+
+FORTRAN_SECTION = """<a id="fortran"></a>
+
+## Fortran
+
+Under construction. The Fortran package will let you call the same functions as the other languages, with the same results. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md).
+
+"""
+
+GATE_BLOCK = r"""
+step "Fortran: generated sources match the C header (fortran/)"
+python3 -I fortran/tools/gen.py --check
+step "Fortran: fpm build and fixture replay (fortran/)"
+require_tool gfortran
+require_tool fpm
+cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
+export LIBRARY_PATH="$PWD/target/release${LIBRARY_PATH:+:$LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export RICEMATH_FLUIDPARTICLES_ROOT="$PWD"
+nice -n 10 fpm test --compiler gfortran --build-dir "$PWD/target/fortran" \
+  --flag "-std=f2018 -Wall -Wextra" \
+  --link-flag "-L$PWD/target/release -Wl,-rpath,$PWD/target/release" \
+  --directory fortran
+"""
+
+
+def public_functions(lib_text):
+    """Return lowercase names re-exported at the crate root."""
+    names = []
+    for block in re.findall(
+        r"pub use [a-z_]+::\{(.*?)\};|pub use [a-z_]+::(\w+);", lib_text, re.S
+    ):
+        items = re.split(r"[,\s]+", block[0] or block[1])
+        names += [item for item in items if item and item[0].islower()]
+    return names
+
+
+def parse_header(text):
+    """Return law codes and C function prototypes."""
+    laws = []
+    for line in text.splitlines():
+        match = re.match(r"#define RM_FLUIDPARTICLES_LAW_([A-Z0-9_]+) (\d+)", line)
+        if match:
+            laws.append((match.group(1).lower(), int(match.group(2))))
+    functions = []
+    for line in text.splitlines():
+        match = re.match(
+            r"^(int32_t|const char \*) (rm_fluidparticles_[A-Za-z0-9_]+)\((.*)\);$",
+            line.strip(),
+        )
+        if not match:
+            continue
+        ret, c_name, args = match.group(1), match.group(2), match.group(3)
+        name = c_name[len("rm_fluidparticles_") :]
+        parsed = []
+        for raw in args.split(","):
+            raw = raw.strip()
+            if raw == "void":
+                continue
+            parsed.append(classify_arg(raw))
+        functions.append(
+            {"ret": ret, "c_name": c_name, "name": name, "args": parsed}
+        )
+    return laws, functions
+
+
+def classify_arg(raw):
+    """Classify one C parameter."""
+    if raw.startswith("rm_fluidparticles_drag_fn_f32 "):
+        return {"kind": "fun32", "name": raw.split()[-1]}
+    if raw.startswith("rm_fluidparticles_drag_fn "):
+        return {"kind": "fun64", "name": raw.split()[-1]}
+    if raw.startswith("rm_fluidparticles_error_detail *"):
+        return {"kind": "detail", "name": "detail"}
+    if raw.startswith("void *"):
+        return {"kind": "ctx", "name": raw.split()[-1]}
+    if raw.startswith("double *"):
+        return {"kind": "out64", "name": raw.split()[-1]}
+    if raw.startswith("float *"):
+        return {"kind": "out32", "name": raw.split()[-1]}
+    if raw.startswith("double "):
+        return {"kind": "f64", "name": raw.split()[-1]}
+    if raw.startswith("float "):
+        return {"kind": "f32", "name": raw.split()[-1]}
+    if raw.startswith("int32_t "):
+        return {"kind": "i32", "name": raw.split()[-1]}
+    raise SystemExit(f"unparsed C argument: {raw}")
+
+
+def role(fn):
+    """Return scalar, law, callback or special."""
+    kinds = [arg["kind"] for arg in fn["args"]]
+    if fn["name"] in ("error_kind", "error_kind_name", "version"):
+        return "special"
+    if "fun64" in kinds or "fun32" in kinds:
+        return "callback"
+    if kinds and kinds[0] == "i32":
+        return "law"
+    return "scalar"
+
+
+def base_name(name):
+    """Drop a trailing _f32."""
+    if name.endswith("_f32"):
+        return name[: -len("_f32")]
+    return name
+
+
+def is_f32(name):
+    """Return true for a single-precision C function."""
+    return name.endswith("_f32")
+
+
+def inputs(fn):
+    """Return value arguments, excluding the output and the detail."""
+    return [arg for arg in fn["args"] if arg["kind"] not in ("out64", "out32", "detail")]
+
+
+def numeric_inputs(fn):
+    """Return floating inputs."""
+    return [arg for arg in inputs(fn) if arg["kind"] in ("f64", "f32")]
+
+
+def f64_functions(functions):
+    """Return double-precision numeric functions in header order."""
+    return [
+        fn
+        for fn in functions
+        if role(fn) != "special" and not is_f32(fn["name"])
+    ]
+
+
+def pair(functions, name):
+    """Return the f64 and f32 prototypes of one base name."""
+    f64 = next(fn for fn in functions if fn["name"] == name)
+    f32 = next(fn for fn in functions if fn["name"] == name + "_f32")
+    return f64, f32
+
+
+def wrap_call(prefix, items, suffix, indent=4):
+    """Join a call and break it so a line stays under 100 characters."""
+    pad = " " * indent
+    line = pad + prefix + ", ".join(items) + suffix
+    if len(line) <= 100 or not items:
+        return line
+    parts = []
+    current = pad + prefix
+    for index, item in enumerate(items):
+        piece = item + (", " if index + 1 < len(items) else "")
+        if len(current) + len(piece) > 96:
+            parts.append(current.rstrip() + " &")
+            current = pad + "  " + piece
+        else:
+            current += piece
+    parts.append(current + suffix)
+    return "\n".join(parts)
+
+
+def c_interface(fn):
+    """Return the Fortran interface body of one C function."""
+    imports = ["c_int32_t", "rm_c_detail"]
+    decls = []
+    for arg in fn["args"]:
+        kind = arg["kind"]
+        name = arg["name"]
+        if kind == "f64":
+            imports.append("c_double")
+            decls.append(f"real(c_double), value :: {name}")
+        elif kind == "f32":
+            imports.append("c_float")
+            decls.append(f"real(c_float), value :: {name}")
+        elif kind == "i32":
+            decls.append(f"integer(c_int32_t), value :: {name}")
+        elif kind == "out64":
+            imports.append("c_double")
+            decls.append(f"real(c_double), intent(out) :: {name}")
+        elif kind == "out32":
+            imports.append("c_float")
+            decls.append(f"real(c_float), intent(out) :: {name}")
+        elif kind == "detail":
+            decls.append(f"type(rm_c_detail), intent(out) :: {name}")
+        elif kind in ("fun64", "fun32"):
+            imports.append("c_funptr")
+            decls.append(f"type(c_funptr), value :: {name}")
+        elif kind == "ctx":
+            imports.append("c_ptr")
+            decls.append(f"type(c_ptr), value :: {name}")
+    ordered = []
+    for item in imports:
+        if item not in ordered:
+            ordered.append(item)
+    c_name = "c_" + fn["name"]
+    lines = [
+        f"function {c_name}({', '.join(arg['name'] for arg in fn['args'])}) &",
+        f'    bind(C, name="{fn["c_name"]}") result(status)',
+        f"  import {', '.join(ordered)}",
+        "  implicit none",
+    ]
+    lines.extend(f"  {decl}" for decl in decls)
+    lines.append("  integer(c_int32_t) :: status")
+    lines.append("end function")
+    return "\n".join(lines)
+
+
+def wrapper(fn):
+    """Return the Fortran wrapper of one numeric C function."""
+    name = fn["name"]
+    result = "rm_result32" if is_f32(name) else "rm_result"
+    real = "c_float" if is_f32(name) else "c_double"
+    zero = "0.0_c_float" if is_f32(name) else "0.0_c_double"
+    pack = "pack32" if is_f32(name) else "pack64"
+    args = inputs(fn)
+    arg_names = [arg["name"] for arg in args if arg["kind"] != "ctx"]
+    if any(arg["kind"] == "ctx" for arg in args):
+        arg_names.append("ctx")
+    decls = []
+    c_args = []
+    for arg in args:
+        kind = arg["kind"]
+        aname = arg["name"]
+        if kind in ("f64", "f32"):
+            decls.append(f"real({real}), intent(in) :: {aname}")
+            c_args.append(aname)
+        elif kind == "i32":
+            decls.append(f"integer(c_int32_t), intent(in) :: {aname}")
+            c_args.append(aname)
+        elif kind in ("fun64", "fun32"):
+            decls.append(f"type(c_funptr), intent(in) :: {aname}")
+            c_args.append(aname)
+        elif kind == "ctx":
+            decls.append(f"type(c_ptr), intent(in), optional :: {aname}")
+            c_args.append("ctx_c")
+    lines = [f"function {name}({', '.join(arg_names)}) result(res)"]
+    lines.extend(f"  {decl}" for decl in decls)
+    lines.append(f"  type({result}) :: res")
+    lines.append("  type(rm_c_detail) :: detail")
+    lines.append(f"  real({real}) :: out")
+    lines.append("  integer(c_int32_t) :: status")
+    if any(arg["kind"] == "ctx" for arg in args):
+        lines.append("  type(c_ptr) :: ctx_c")
+        lines.append("  if (present(ctx)) then")
+        lines.append("    ctx_c = ctx")
+        lines.append("  else")
+        lines.append("    ctx_c = c_null_ptr")
+        lines.append("  end if")
+    lines.append(f"  out = {zero}")
+    lines.append("  call clear_detail(detail)")
+    call = wrap_call(
+        f"status = c_{name}(",
+        c_args + ["out", "detail"],
+        ")",
+        indent=2,
+    )
+    lines.append(call)
+    lines.append(f"  res = {pack}(status, out, detail)")
+    lines.append("end function")
+    return "\n".join(lines)
+
+
+def module_text(laws, functions):
+    """Return the library module source."""
+    numeric = [fn for fn in functions if role(fn) != "special"]
+    names = [fn["name"] for fn in numeric]
+    law_params = "\n".join(
+        f"  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_LAW_{code.upper()} = {value}"
+        for code, value in laws
+    )
+    publics = ", &\n    ".join(names)
+    interfaces = "\n\n".join(c_interface(fn) for fn in numeric)
+    wrappers = "\n\n".join(wrapper(fn) for fn in numeric)
+    return f"""! Generated by fortran/tools/gen.py from capi/include/ricemath_fluidparticles.h.
+! Do not edit by hand. The module calls the C library. It holds no error state.
+module ricemath_fluidparticles
+  use, intrinsic :: iso_c_binding, only: c_int32_t, c_int64_t, c_double, c_float, &
+    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer
+  implicit none
+  private
+  public :: rm_result, rm_result32
+  public :: rm_drag_fn, rm_drag_fn_f32
+  public :: error_kind, error_kind_name, version
+  public :: RM_FLUIDPARTICLES_OK, RM_FLUIDPARTICLES_INVALID_INPUT
+  public :: RM_FLUIDPARTICLES_OUT_OF_RANGE, RM_FLUIDPARTICLES_NO_VALUE
+  public :: RM_FLUIDPARTICLES_NO_CONVERGENCE, RM_FLUIDPARTICLES_NULL_POINTER
+  public :: RM_FLUIDPARTICLES_PANIC, RM_FLUIDPARTICLES_UNKNOWN_ERROR
+  public :: {", &\n    ".join(f"RM_FLUIDPARTICLES_LAW_{code.upper()}" for code, _value in laws)}
+  public :: {publics}
+
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_OK = 0
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_INVALID_INPUT = 1
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_OUT_OF_RANGE = 2
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_NO_VALUE = 3
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_NO_CONVERGENCE = 4
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_NULL_POINTER = 5
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_PANIC = 6
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_UNKNOWN_ERROR = 7
+{law_params}
+
+  type, bind(C) :: rm_c_detail
+    integer(c_int32_t) :: code
+    integer(c_int32_t) :: bits
+    integer(c_int64_t) :: expected
+    integer(c_int64_t) :: found
+    integer(c_int64_t) :: item_index
+    real(c_double) :: expected_value
+    real(c_double) :: found_value
+    character(kind=c_char, len=1) :: field(32)
+    character(kind=c_char, len=1) :: reason(128)
+  end type rm_c_detail
+
+  type :: rm_result
+    integer(c_int32_t) :: status = 0
+    real(c_double) :: value = 0.0_c_double
+    integer(c_int32_t) :: kind = 0
+    integer(c_int32_t) :: position = -1
+    character(len=32) :: field = ""
+    character(len=128) :: reason = ""
+  end type rm_result
+
+  type :: rm_result32
+    integer(c_int32_t) :: status = 0
+    real(c_float) :: value = 0.0_c_float
+    integer(c_int32_t) :: kind = 0
+    integer(c_int32_t) :: position = -1
+    character(len=32) :: field = ""
+    character(len=128) :: reason = ""
+  end type rm_result32
+
+  abstract interface
+    function rm_drag_fn(re, ctx) bind(C) result(cd)
+      import c_double, c_ptr
+      real(c_double), value :: re
+      type(c_ptr), value :: ctx
+      real(c_double) :: cd
+    end function rm_drag_fn
+    function rm_drag_fn_f32(re, ctx) bind(C) result(cd)
+      import c_float, c_ptr
+      real(c_float), value :: re
+      type(c_ptr), value :: ctx
+      real(c_float) :: cd
+    end function rm_drag_fn_f32
+  end interface
+
+  interface
+    function c_error_kind(code) bind(C, name="rm_fluidparticles_error_kind") result(kind)
+      import c_int32_t
+      implicit none
+      integer(c_int32_t), value :: code
+      integer(c_int32_t) :: kind
+    end function c_error_kind
+    function c_error_kind_name(code) bind(C, name="rm_fluidparticles_error_kind_name") &
+        result(ptr)
+      import c_int32_t, c_ptr
+      implicit none
+      integer(c_int32_t), value :: code
+      type(c_ptr) :: ptr
+    end function c_error_kind_name
+    function c_version() bind(C, name="rm_fluidparticles_version") result(ptr)
+      import c_ptr
+      implicit none
+      type(c_ptr) :: ptr
+    end function c_version
+{indent_block(interfaces, 4)}
+  end interface
+
+contains
+
+  subroutine clear_detail(detail)
+    type(rm_c_detail), intent(out) :: detail
+    detail%code = 0
+    detail%bits = 0
+    detail%expected = 0
+    detail%found = 0
+    detail%item_index = 0
+    detail%expected_value = 0.0_c_double
+    detail%found_value = 0.0_c_double
+    detail%field = c_null_char
+    detail%reason = c_null_char
+  end subroutine clear_detail
+
+  function chars_to_text(chars, n) result(text)
+    character(kind=c_char), intent(in) :: chars(:)
+    integer, intent(in) :: n
+    character(len=n) :: text
+    integer :: i
+    text = ""
+    do i = 1, min(n, size(chars))
+      if (chars(i) == c_null_char) exit
+      text(i:i) = chars(i)
+    end do
+  end function chars_to_text
+
+  function text_from_ptr(ptr, n) result(text)
+    type(c_ptr), intent(in) :: ptr
+    integer, intent(in) :: n
+    character(len=n) :: text
+    character(kind=c_char), pointer :: chars(:)
+    if (.not. c_associated(ptr)) then
+      text = ""
+      return
+    end if
+    call c_f_pointer(ptr, chars, [n])
+    text = chars_to_text(chars, n)
+  end function text_from_ptr
+
+  function pack64(status, out, detail) result(res)
+    integer(c_int32_t), intent(in) :: status
+    real(c_double), intent(in) :: out
+    type(rm_c_detail), intent(in) :: detail
+    type(rm_result) :: res
+    res%status = status
+    res%kind = iand(status, 255_c_int32_t)
+    if (status == 0_c_int32_t) then
+      res%value = out
+      res%position = -1
+      res%field = ""
+      res%reason = ""
+    else
+      res%value = 0.0_c_double
+      res%position = status / 256 - 1
+      res%field = chars_to_text(detail%field, 32)
+      res%reason = chars_to_text(detail%reason, 128)
+    end if
+  end function pack64
+
+  function pack32(status, out, detail) result(res)
+    integer(c_int32_t), intent(in) :: status
+    real(c_float), intent(in) :: out
+    type(rm_c_detail), intent(in) :: detail
+    type(rm_result32) :: res
+    res%status = status
+    res%kind = iand(status, 255_c_int32_t)
+    if (status == 0_c_int32_t) then
+      res%value = out
+      res%position = -1
+      res%field = ""
+      res%reason = ""
+    else
+      res%value = 0.0_c_float
+      res%position = status / 256 - 1
+      res%field = chars_to_text(detail%field, 32)
+      res%reason = chars_to_text(detail%reason, 128)
+    end if
+  end function pack32
+
+  function error_kind(code) result(kind)
+    integer(c_int32_t), intent(in) :: code
+    integer(c_int32_t) :: kind
+    kind = c_error_kind(code)
+  end function error_kind
+
+  function error_kind_name(code) result(text)
+    integer(c_int32_t), intent(in) :: code
+    character(len=32) :: text
+    text = text_from_ptr(c_error_kind_name(code), 32)
+  end function error_kind_name
+
+  function version() result(text)
+    character(len=32) :: text
+    text = text_from_ptr(c_version(), 32)
+  end function version
+
+{wrappers}
+
+end module ricemath_fluidparticles
+"""
+
+
+def indent_block(text, spaces):
+    """Indent a block that is already indented for an interface body."""
+    pad = " " * spaces
+    return "\n".join(pad + line if line else line for line in text.splitlines())
+
+
+def call_case(fn, prec):
+    """Return one select-case arm that calls a wrapper."""
+    name = base_name(fn["name"])
+    src = "args" if prec == 64 else "a"
+    res = "res64" if prec == 64 else "res32"
+    seen = "seen64" if prec == 64 else "seen32"
+    nums = numeric_inputs(fn)
+    kind = role(fn)
+    mark = f"{seen}(fun_index('{name}')) = .true."
+    if kind == "callback":
+        drag = "seed_drag_f64" if prec == 64 else "seed_drag_f32"
+        passed = ", ".join(f"{src}({i})" for i in range(1, len(nums)))
+        # The last numeric of the C function is re_max, supplied from the law.
+        body = [
+            "call select_seed(variant)",
+            "if (re_max_of(variant) < 0.0_c_double) then",
+            "  known = .false.",
+            "  return",
+            "end if",
+        ]
+        items = [f"c_funloc({drag})"]
+        if passed:
+            items.append(passed)
+        items.append("re_max_of(variant)" if prec == 64 else "real(re_max_of(variant), c_float)")
+        body.append(wrap_call(f"{res} = {fn['name']}(", items, ")"))
+        body.append(mark)
+    elif kind == "law":
+        shape = "shape_of(variant)" if prec == 64 else "real(shape_of(variant), c_float)"
+        items = ["law_code_of(variant)", shape]
+        items.extend(f"{src}({i})" for i in range(1, len(nums)))
+        body = [
+            "if (law_code_of(variant) < 0_c_int32_t) then",
+            "  known = .false.",
+            "  return",
+            "end if",
+            wrap_call(f"{res} = {fn['name']}(", items, ")"),
+            mark,
+        ]
+    else:
+        items = [f"{src}({i})" for i in range(1, len(nums) + 1)]
+        body = [wrap_call(f"{res} = {fn['name']}(", items, ")"), mark]
+    inner = "\n".join("      " + line if not line.startswith(" ") else "    " + line for line in body)
+    # body lines from wrap_call already have indent 4. Rebuild simply.
+    rebuilt = "\n".join("    " + line for line in body)
+    return f'  case ("{name}")\n{rebuilt}'
+
+
+def support_text(laws, functions):
+    """Return the test module that dispatches fixture rows."""
+    bases = f64_functions(functions)
+    f32s = {fn["name"]: fn for fn in functions if is_f32(fn["name"])}
+    names = [fn["name"] for fn in bases]
+    name_array = ", &\n    ".join(f'"{name}"' for name in names)
+    arms64 = "\n".join(call_case(fn, 64) for fn in bases)
+    arms32 = "\n".join(call_case(f32s[fn["name"] + "_f32"], 32) for fn in bases)
+    arity_arms = "\n".join(
+        f'  case ("{fn["name"]}"); arity_of = {len(numeric_inputs(fn))}' for fn in bases
+    )
+    law_arms = "\n".join(
+        f'  case ("{code}"); law_code_of = {value}_c_int32_t' for code, value in laws
+    )
+    alias_arms = "\n".join(f'  case ("{alias}"); canonical = "{full}"' for alias, full in X34.items())
+    index_arms = "\n".join(f'  case ("{name}"); fun_index = {i}' for i, name in enumerate(names, 1))
+    return f"""! Generated by fortran/tools/gen.py. Do not edit by hand.
+! Fixture dispatch for the Fortran bindings. The callbacks keep the chosen
+! drag law in this module only for the duration of one test call.
+module replay_support
+  use, intrinsic :: iso_c_binding, only: c_double, c_float, c_int32_t, c_ptr, c_funloc, &
+    c_associated
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_positive_inf, &
+    ieee_negative_inf
+  use ricemath_fluidparticles
+  implicit none
+  integer, parameter :: nfun = {len(names)}
+  character(len=64), parameter :: fun_names(nfun) = [ &
+    {name_array}]
+  logical :: seen64(nfun) = .false.
+  logical :: seen32(nfun) = .false.
+  integer(c_int32_t), volatile :: seed_which = 0_c_int32_t
+contains
+
+  function fun_index(name) result(k)
+    character(len=*), intent(in) :: name
+    integer :: k
+    select case (trim(name))
+{index_arms}
+    case default
+      k = 0
+    end select
+  end function fun_index
+
+  function canonical(name) result(out)
+    character(len=*), intent(in) :: name
+    character(len=64) :: out
+    select case (trim(name))
+{alias_arms}
+    case default
+      out = name
+    end select
+  end function canonical
+
+  function arity_of(name) result(n)
+    character(len=*), intent(in) :: name
+    integer :: n
+    select case (trim(name))
+{arity_arms}
+    case default
+      n = -1
+    end select
+  end function arity_of
+
+  function law_code_of(variant) result(code)
+    character(len=*), intent(in) :: variant
+    integer(c_int32_t) :: code
+    character(len=64) :: name
+    integer :: slash
+    slash = index(variant, "/")
+    if (slash > 0) then
+      name = variant(1:slash - 1)
+    else
+      name = variant
+    end if
+    select case (trim(name))
+{law_arms}
+    case default
+      code = -1_c_int32_t
+    end select
+  end function law_code_of
+
+  function shape_of(variant) result(shape)
+    character(len=*), intent(in) :: variant
+    real(c_double) :: shape
+    integer :: slash, ios
+    slash = index(variant, "/")
+    if (slash == 0) then
+      shape = ieee_value(shape, ieee_quiet_nan)
+      return
+    end if
+    read(variant(slash + 1:), *, iostat=ios) shape
+    if (ios /= 0) shape = ieee_value(shape, ieee_quiet_nan)
+  end function shape_of
+
+  subroutine select_seed(variant)
+    character(len=*), intent(in) :: variant
+    select case (trim(variant))
+    case ("stokes")
+      seed_which = 1_c_int32_t
+    case ("oseen")
+      seed_which = 2_c_int32_t
+    case ("schiller_naumann")
+      seed_which = 3_c_int32_t
+    case default
+      seed_which = 0_c_int32_t
+    end select
+  end subroutine select_seed
+
+  function re_max_of(variant) result(re_max)
+    character(len=*), intent(in) :: variant
+    real(c_double) :: re_max
+    ! The ends match STOKES_RE_MAX, OSEEN_RE_MAX and SCHILLER_NAUMANN_RE_MAX.
+    select case (trim(variant))
+    case ("stokes")
+      re_max = 1.0_c_double
+    case ("oseen")
+      re_max = 5.0_c_double
+    case ("schiller_naumann")
+      re_max = 1000.0_c_double
+    case default
+      re_max = -1.0_c_double
+    end select
+  end function re_max_of
+
+  function seed_drag_f64(re, ctx) bind(C) result(cd)
+    real(c_double), value :: re
+    type(c_ptr), value :: ctx
+    real(c_double) :: cd
+    type(rm_result) :: res
+    logical :: ignored
+    ignored = c_associated(ctx)
+    if (ignored) then
+      res%status = 1_c_int32_t
+    else if (seed_which == 1_c_int32_t) then
+      res = stokes_drag_coefficient(re)
+    else if (seed_which == 2_c_int32_t) then
+      res = oseen_drag_coefficient(re)
+    else if (seed_which == 3_c_int32_t) then
+      res = schiller_naumann_drag_coefficient(re)
+    else
+      res%status = 1_c_int32_t
+    end if
+    if (res%status == 0_c_int32_t) then
+      cd = res%value
+    else
+      cd = ieee_value(cd, ieee_quiet_nan)
+    end if
+  end function seed_drag_f64
+
+  function seed_drag_f32(re, ctx) bind(C) result(cd)
+    real(c_float), value :: re
+    type(c_ptr), value :: ctx
+    real(c_float) :: cd
+    type(rm_result32) :: res
+    logical :: ignored
+    ignored = c_associated(ctx)
+    if (ignored) then
+      res%status = 1_c_int32_t
+    else if (seed_which == 1_c_int32_t) then
+      res = stokes_drag_coefficient_f32(re)
+    else if (seed_which == 2_c_int32_t) then
+      res = oseen_drag_coefficient_f32(re)
+    else if (seed_which == 3_c_int32_t) then
+      res = schiller_naumann_drag_coefficient_f32(re)
+    else
+      res%status = 1_c_int32_t
+    end if
+    if (res%status == 0_c_int32_t) then
+      cd = res%value
+    else
+      cd = ieee_value(cd, ieee_quiet_nan)
+    end if
+  end function seed_drag_f32
+
+  subroutine call_named(name, prec, variant, args, res64, res32, known)
+    character(len=*), intent(in) :: name, variant
+    integer, intent(in) :: prec
+    real(c_double), intent(in) :: args(8)
+    type(rm_result), intent(out) :: res64
+    type(rm_result32), intent(out) :: res32
+    logical, intent(out) :: known
+    real(c_float) :: a(8)
+    integer :: i
+    known = .true.
+    res64%status = -1_c_int32_t
+    res32%status = -1_c_int32_t
+    do i = 1, 8
+      a(i) = real(args(i), c_float)
+    end do
+    if (prec == 64) then
+      select case (trim(name))
+{arms64}
+      case default
+        known = .false.
+      end select
+    else
+      select case (trim(name))
+{arms32}
+      case default
+        known = .false.
+      end select
+    end if
+  end subroutine call_named
+
+end module replay_support
+"""
+
+
+def replay_program():
+    """Return the fixture replay program."""
+    return r"""! Given each function of the header, when it is called from fortran/,
+! then its result agrees with the repository fixtures.
+program replay
+  use, intrinsic :: iso_c_binding, only: c_double, c_float
+  use, intrinsic :: iso_fortran_env, only: error_unit
+  use replay_support
+  implicit none
+  character(len=512) :: root
+  integer :: rows, faults
+  rows = 0
+  faults = 0
+  call find_root(root)
+  call replay_file(root, "tests/fixtures/values.tsv", "standard", 64, rows, faults)
+  call replay_file(root, "tests/fixtures/values_f32.tsv", "standard", 32, rows, faults)
+  call replay_file(root, "tests/data/drag_more_curve.tsv", "arity", 64, rows, faults)
+  call replay_file(root, "tests/data/drag_more_curve_f32.tsv", "arity", 32, rows, faults)
+  call replay_file(root, "tests/data/drag_more_simple.tsv", "arity", 64, rows, faults)
+  call replay_file(root, "tests/data/drag_more_simple_f32.tsv", "arity", 32, rows, faults)
+  call replay_file(root, "tests/data/drag_more_shape.tsv", "arity", 64, rows, faults)
+  call replay_file(root, "tests/data/drag_more_shape_f32.tsv", "arity", 32, rows, faults)
+  call replay_file(root, "tests/data/fluidization_more.tsv", "arity", 64, rows, faults)
+  call replay_file(root, "tests/data/fluidization_more_f32.tsv", "arity", 32, rows, faults)
+  call replay_file(root, "tests/data/settling_numbers.tsv", "five", 64, rows, faults)
+  call replay_file(root, "tests/data/settling_numbers_f32.tsv", "five", 32, rows, faults)
+  call replay_file(root, "tests/data/wall_factor.tsv", "wall", 64, rows, faults)
+  call replay_file(root, "tests/data/wall_factor_f32.tsv", "wall", 32, rows, faults)
+  call replay_file(root, "tests/data/bed_voidage.tsv", "bed", 64, rows, faults)
+  call replay_file(root, "tests/data/bed_voidage_f32.tsv", "bed", 32, rows, faults)
+  call replay_file(root, "tests/data/fluid_sphere.tsv", "sphere", 64, rows, faults)
+  call replay_file(root, "tests/data/fluid_sphere_f32.tsv", "sphere", 32, rows, faults)
+  call replay_file(root, "tests/data/x34.tsv", "x34", 64, rows, faults)
+  call replay_file(root, "tests/data/x34.tsv", "x34", 32, rows, faults)
+  call require_seen(faults)
+  if (rows < 4000) then
+    write(error_unit, "(a, i0)") "too few fixture rows: ", rows
+    faults = faults + 1
+  end if
+  if (faults /= 0) then
+    write(error_unit, "(a, i0)") "replay faults ", faults
+    error stop 1
+  end if
+  write(*, "(a, i0)") "replay ok ", rows
+contains
+
+  subroutine find_root(root)
+    character(len=*), intent(out) :: root
+    character(len=512) :: env
+    integer :: n
+    logical :: ok
+    call get_environment_variable("RICEMATH_FLUIDPARTICLES_ROOT", env, length=n)
+    if (n > 0) then
+      root = env(1:n)
+      if (root_ok(root)) return
+    end if
+    if (root_ok("..")) then
+      root = ".."
+      return
+    end if
+    if (root_ok(".")) then
+      root = "."
+      return
+    end if
+    error stop "cannot find tests/fixtures/values.tsv"
+  end subroutine find_root
+
+  function root_ok(root) result(ok)
+    character(len=*), intent(in) :: root
+    logical :: ok
+    inquire(file=trim(root)//"/tests/fixtures/values.tsv", exist=ok)
+  end function root_ok
+
+  subroutine replay_file(root, rel, kind, prec, rows, faults)
+    character(len=*), intent(in) :: root, rel, kind
+    integer, intent(in) :: prec
+    integer, intent(inout) :: rows, faults
+    character(len=8192) :: line
+    character(len=512) :: path
+    integer :: unit, ios
+    path = trim(root)//"/"//rel
+    open(newunit=unit, file=trim(path), status="old", action="read", iostat=ios)
+    if (ios /= 0) then
+      write(error_unit, "(a)") "cannot open "//trim(path)
+      error stop 1
+    end if
+    do
+      read(unit, "(A)", iostat=ios) line
+      if (ios /= 0) exit
+      if (len_trim(line) == 0) cycle
+      if (line(1:1) == "#") cycle
+      if (line(1:9) == "function"//achar(9)) cycle
+      call replay_line(trim(line), kind, prec, rel, rows, faults)
+      if (faults >= 8) exit
+    end do
+    close(unit)
+  end subroutine replay_file
+
+  subroutine replay_line(line, kind, prec, rel, rows, faults)
+    character(len=*), intent(in) :: line, kind, rel
+    integer, intent(in) :: prec
+    integer, intent(inout) :: rows, faults
+    character(len=512) :: fields(16)
+    integer :: nfields
+    call split_on(line, achar(9), fields, nfields)
+    if (kind == "standard") then
+      call play_standard(fields, nfields, prec, line, rows, faults)
+    else if (kind == "arity") then
+      call play_arity(fields, nfields, prec, line, rows, faults)
+    else if (kind == "five") then
+      call play_five(fields, nfields, prec, line, rows, faults)
+    else if (kind == "wall") then
+      call play_wall(fields, nfields, prec, line, rows, faults)
+    else if (kind == "bed") then
+      call play_bed(fields, nfields, prec, line, rows, faults)
+    else if (kind == "sphere") then
+      call play_sphere(fields, nfields, prec, line, rows, faults)
+    else if (kind == "x34") then
+      call play_x34(fields, nfields, prec, line, rows, faults)
+    else
+      write(error_unit, "(a)") "unknown kind "//kind//" in "//rel
+      faults = faults + 1
+    end if
+  end subroutine replay_line
+
+  subroutine play_standard(fields, nfields, prec, line, rows, faults)
+    character(len=512), intent(in) :: fields(16)
+    integer, intent(in) :: nfields, prec
+    character(len=*), intent(in) :: line
+    integer, intent(inout) :: rows, faults
+    real(c_double) :: args(8), oracle, scale, kval
+    integer :: i, n
+    logical :: ok
+    character(len=64) :: name, variant
+    if (nfields < 12) then
+      call fault(line, "short row", rows, faults)
+      return
+    end if
+    name = fields(1)
+    variant = fields(2)
+    n = 0
+    args = 0.0_c_double
+    do i = 3, 7
+      if (trim(fields(i)) == "-") cycle
+      n = n + 1
+      if (.not. parse_real(fields(i), args(n))) then
+        call fault(line, "bad number", rows, faults)
+        return
+      end if
+    end do
+    if (trim(fields(8)) == "-") then
+      if (.not. parse_real(fields(9), oracle)) then
+        call fault(line, "bad oracle", rows, faults)
+        return
+      end if
+      if (.not. parse_real(fields(11), scale)) then
+        call fault(line, "bad scale", rows, faults)
+        return
+      end if
+      if (.not. parse_real(fields(12), kval)) then
+        call fault(line, "bad k", rows, faults)
+        return
+      end if
+      call check_value(name, prec, variant, args, oracle, scale, kval, .false., line, rows, faults)
+    else
+      call check_error(name, prec, variant, args, fields(8), line, rows, faults)
+    end if
+    ok = .true.
+  end subroutine play_standard
+
+  subroutine play_arity(fields, nfields, prec, line, rows, faults)
+    character(len=512), intent(in) :: fields(16)
+    integer, intent(in) :: nfields, prec
+    character(len=*), intent(in) :: line
+    integer, intent(inout) :: rows, faults
+    real(c_double) :: args(8), oracle, kval
+    integer :: n, i
+    character(len=64) :: name
+    name = fields(1)
+    n = arity_of(name)
+    if (n < 0 .or. nfields < n + 4) then
+      call fault(line, "arity row", rows, faults)
+      return
+    end if
+    args = 0.0_c_double
+    do i = 1, n
+      if (.not. parse_real(fields(i + 1), args(i))) then
+        call fault(line, "bad number", rows, faults)
+        return
+      end if
+    end do
+    if (trim(fields(n + 2)) == "-") then
+      if (.not. parse_real(fields(n + 3), oracle)) then
+        call fault(line, "bad oracle", rows, faults)
+        return
+      end if
+      if (.not. parse_real(fields(n + 4), kval)) then
+        call fault(line, "bad k", rows, faults)
+        return
+      end if
+      call check_value(name, prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
+    else
+      call check_error(name, prec, "-", args, fields(n + 2), line, rows, faults)
+    end if
+  end subroutine play_arity
+
+  subroutine play_five(fields, nfields, prec, line, rows, faults)
+    character(len=512), intent(in) :: fields(16)
+    integer, intent(in) :: nfields, prec
+    character(len=*), intent(in) :: line
+    integer, intent(inout) :: rows, faults
+    real(c_double) :: args(8), oracle, kval
+    integer :: i
+    if (nfields < 9) then
+      call fault(line, "five row", rows, faults)
+      return
+    end if
+    args = 0.0_c_double
+    do i = 1, 5
+      if (.not. parse_real(fields(i + 1), args(i))) then
+        call fault(line, "bad number", rows, faults)
+        return
+      end if
+    end do
+    if (trim(fields(7)) == "-") then
+      if (.not. parse_real(fields(8), oracle) .or. .not. parse_real(fields(9), kval)) then
+        call fault(line, "bad oracle", rows, faults)
+        return
+      end if
+      call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
+    else
+      call check_error(fields(1), prec, "-", args, fields(7), line, rows, faults)
+    end if
+  end subroutine play_five
+
+  subroutine play_wall(fields, nfields, prec, line, rows, faults)
+    character(len=512), intent(in) :: fields(16)
+    integer, intent(in) :: nfields, prec
+    character(len=*), intent(in) :: line
+    integer, intent(inout) :: rows, faults
+    real(c_double) :: args(8), re, wall, oracle, kval
+    integer :: n
+    if (nfields < 6) then
+      call fault(line, "wall row", rows, faults)
+      return
+    end if
+    if (.not. parse_real(fields(2), re) .or. .not. parse_real(fields(3), wall)) then
+      call fault(line, "bad number", rows, faults)
+      return
+    end if
+    n = arity_of(fields(1))
+    args = 0.0_c_double
+    if (n == 1) then
+      args(1) = wall
+    else
+      args(1) = re
+      args(2) = wall
+    end if
+    if (trim(fields(4)) == "-") then
+      if (.not. parse_real(fields(5), oracle) .or. .not. parse_real(fields(6), kval)) then
+        call fault(line, "bad oracle", rows, faults)
+        return
+      end if
+      call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
+    else
+      call check_error(fields(1), prec, "-", args, fields(4), line, rows, faults)
+    end if
+  end subroutine play_wall
+
+  subroutine play_bed(fields, nfields, prec, line, rows, faults)
+    character(len=512), intent(in) :: fields(16)
+    integer, intent(in) :: nfields, prec
+    character(len=*), intent(in) :: line
+    integer, intent(inout) :: rows, faults
+    real(c_double) :: args(8), oracle, kval, scale
+    integer :: n, i
+    n = arity_of(fields(1))
+    if (n < 0 .or. nfields < n + 3) then
+      call fault(line, "bed row", rows, faults)
+      return
+    end if
+    args = 0.0_c_double
+    do i = 1, n
+      if (.not. parse_real(fields(i + 1), args(i))) then
+        call fault(line, "bad number", rows, faults)
+        return
+      end if
+    end do
+    if (.not. parse_real(fields(n + 2), oracle) .or. .not. parse_real(fields(n + 3), kval)) then
+      call fault(line, "bad oracle", rows, faults)
+      return
+    end if
+    scale = max(abs(oracle), 1.0_c_double)
+    call check_value(fields(1), prec, "-", args, oracle, scale, kval, .false., line, rows, faults)
+  end subroutine play_bed
+
+  subroutine play_sphere(fields, nfields, prec, line, rows, faults)
+    character(len=512), intent(in) :: fields(16)
+    integer, intent(in) :: nfields, prec
+    character(len=*), intent(in) :: line
+    integer, intent(inout) :: rows, faults
+    real(c_double) :: args(8), oracle, kval, scale, rp, rf
+    integer :: i
+    character(len=64) :: name
+    name = fields(1)
+    args = 0.0_c_double
+    if (trim(name) == "hadamard_rybczynski_terminal_velocity") then
+      if (nfields < 9) then
+        call fault(line, "terminal row", rows, faults)
+        return
+      end if
+      do i = 1, 6
+        if (.not. parse_real(fields(i + 1), args(i))) then
+          call fault(line, "bad number", rows, faults)
+          return
+        end if
+      end do
+      if (.not. parse_real(fields(8), oracle) .or. .not. parse_real(fields(9), kval)) then
+        call fault(line, "bad oracle", rows, faults)
+        return
+      end if
+      rp = args(2)
+      rf = args(3)
+      if (abs(rp - rf) == 0.0_c_double) then
+        scale = max(abs(oracle), 1.0_c_double)
+      else
+        scale = abs(oracle) + abs(oracle) * (abs(rp) + abs(rf)) / abs(rp - rf)
+      end if
+      call check_value(name, prec, "-", args, oracle, scale, kval, .false., line, rows, faults)
+      return
+    end if
+    if (nfields < 7) then
+      call fault(line, "sphere row", rows, faults)
+      return
+    end if
+    if (trim(fields(4)) == "X") return
+    if (trim(name) == "hadamard_rybczynski_factor") then
+      if (.not. parse_real(fields(2), args(1))) then
+        call fault(line, "bad number", rows, faults)
+        return
+      end if
+    else
+      if (.not. parse_real(fields(2), args(1)) .or. .not. parse_real(fields(3), args(2))) then
+        call fault(line, "bad number", rows, faults)
+        return
+      end if
+    end if
+    if (trim(fields(5)) == "-") then
+      if (.not. parse_real(fields(6), oracle) .or. .not. parse_real(fields(7), kval)) then
+        call fault(line, "bad oracle", rows, faults)
+        return
+      end if
+      call check_value(name, prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
+    else
+      call check_error(name, prec, "-", args, fields(5), line, rows, faults)
+    end if
+  end subroutine play_sphere
+
+  subroutine play_x34(fields, nfields, prec, line, rows, faults)
+    character(len=512), intent(in) :: fields(16)
+    integer, intent(in) :: nfields, prec
+    character(len=*), intent(in) :: line
+    integer, intent(inout) :: rows, faults
+    character(len=512) :: parts(8)
+    character(len=64) :: name
+    real(c_double) :: args(8), want, tol
+    integer :: nparts, i, k
+    if (nfields < 3) return
+    name = canonical(fields(1))
+    k = fun_index(name)
+    if (k == 0) return
+    call split_on(fields(2), ",", parts, nparts)
+    if (nparts > 8) then
+      call fault(line, "too many args", rows, faults)
+      return
+    end if
+    args = 0.0_c_double
+    do i = 1, nparts
+      if (.not. parse_real(parts(i), args(i))) then
+        call fault(line, "bad number", rows, faults)
+        return
+      end if
+    end do
+    if (.not. parse_real(fields(3), want)) then
+      call fault(line, "bad oracle", rows, faults)
+      return
+    end if
+    if (prec == 64) then
+      tol = 1.0e-13_c_double
+    else
+      tol = 3.0e-5_c_double
+    end if
+    call check_value(name, prec, "-", args, want, max(abs(want), 1.0e-12_c_double), &
+      tol, .true., line, rows, faults)
+  end subroutine play_x34
+
+  subroutine check_value(name, prec, variant, args, oracle, scale, kval, direct, line, rows, faults)
+    character(len=*), intent(in) :: name, variant, line
+    integer, intent(in) :: prec
+    real(c_double), intent(in) :: args(8), oracle, scale, kval
+    logical, intent(in) :: direct
+    integer, intent(inout) :: rows, faults
+    type(rm_result) :: res64
+    type(rm_result32) :: res32
+    real(c_double) :: got, eps, bound
+    integer :: status, kind
+    logical :: known
+    call call_named(name, prec, variant, args, res64, res32, known)
+    rows = rows + 1
+    if (.not. known) then
+      call fault(line, "unknown function", rows, faults)
+      return
+    end if
+    if (prec == 64) then
+      status = res64%status
+      got = res64%value
+      eps = epsilon(1.0_c_double)
+    else
+      status = res32%status
+      got = real(res32%value, c_double)
+      eps = real(epsilon(1.0_c_float), c_double)
+    end if
+    if (status /= 0) then
+      call fault(line, "unexpected status", rows, faults)
+      return
+    end if
+    if (direct) then
+      bound = kval * scale
+    else if (scale == 0.0_c_double) then
+      if (got /= oracle) call fault(line, "not exact", rows, faults)
+      return
+    else
+      bound = kval * eps * scale
+    end if
+    if (abs(got - oracle) > bound) call fault(line, "outside bound", rows, faults)
+    kind = status
+  end subroutine check_value
+
+  subroutine check_error(name, prec, variant, args, expect, line, rows, faults)
+    character(len=*), intent(in) :: name, variant, expect, line
+    integer, intent(in) :: prec
+    real(c_double), intent(in) :: args(8)
+    integer, intent(inout) :: rows, faults
+    type(rm_result) :: res64
+    type(rm_result32) :: res32
+    character(len=64) :: label, field, got_field
+    integer :: status, kind, slash
+    logical :: known
+    call call_named(name, prec, variant, args, res64, res32, known)
+    rows = rows + 1
+    if (.not. known) then
+      call fault(line, "unknown function", rows, faults)
+      return
+    end if
+    if (prec == 64) then
+      status = res64%status
+      kind = res64%kind
+      got_field = res64%field
+    else
+      status = res32%status
+      kind = res32%kind
+      got_field = res32%field
+    end if
+    if (status == 0) then
+      call fault(line, "missing error", rows, faults)
+      return
+    end if
+    slash = index(expect, ":")
+    if (slash == 0) then
+      label = expect
+      field = ""
+    else
+      label = expect(1:slash - 1)
+      field = expect(slash + 1:)
+    end if
+    if (kind_label(kind) /= trim(label)) then
+      call fault(line, "wrong kind", rows, faults)
+      return
+    end if
+    if (field /= "" .and. trim(got_field) /= trim(field)) then
+      call fault(line, "wrong field "//trim(got_field), rows, faults)
+    end if
+  end subroutine check_error
+
+  function kind_label(kind) result(label)
+    integer, intent(in) :: kind
+    character(len=16) :: label
+    select case (kind)
+    case (1)
+      label = "InvalidInput"
+    case (2)
+      label = "OutOfRange"
+    case (3)
+      label = "NoValue"
+    case (4)
+      label = "NoConvergence"
+    case default
+      label = "Other"
+    end select
+  end function kind_label
+
+  subroutine require_seen(faults)
+    integer, intent(inout) :: faults
+    integer :: i
+    do i = 1, nfun
+      if (.not. seen64(i) .or. .not. seen32(i)) then
+        write(error_unit, "(a)") "function not replayed: "//trim(fun_names(i))
+        faults = faults + 1
+      end if
+    end do
+  end subroutine require_seen
+
+  subroutine fault(line, why, rows, faults)
+    character(len=*), intent(in) :: line, why
+    integer, intent(inout) :: rows, faults
+    faults = faults + 1
+    if (faults <= 8) write(error_unit, "(a)") trim(why)//": "//line(1:min(len_trim(line), 240))
+  end subroutine fault
+
+  subroutine split_on(line, sep, fields, nfields)
+    character(len=*), intent(in) :: line, sep
+    character(len=512), intent(out) :: fields(16)
+    integer, intent(out) :: nfields
+    integer :: i, start, n
+    n = len_trim(line)
+    nfields = 0
+    start = 1
+    do i = 1, n
+      if (line(i:i) == sep) then
+        nfields = nfields + 1
+        if (nfields <= 16) fields(nfields) = line(start:i - 1)
+        start = i + 1
+      end if
+    end do
+    nfields = nfields + 1
+    if (nfields <= 16) fields(nfields) = line(start:n)
+    if (nfields > 16) nfields = 16
+  end subroutine split_on
+
+  function parse_real(text, x) result(ok)
+    character(len=*), intent(in) :: text
+    real(c_double), intent(out) :: x
+    logical :: ok
+    character(len=128) :: buf
+    integer :: ios
+    buf = adjustl(text)
+    ok = .false.
+    if (buf == "" .or. trim(buf) == "-") return
+    if (lower(trim(buf)) == "nan") then
+      x = ieee_quiet(x)
+      ok = .true.
+      return
+    end if
+    if (lower(trim(buf)) == "inf" .or. lower(trim(buf)) == "+inf") then
+      x = ieee_positive_inf_value(x)
+      ok = .true.
+      return
+    end if
+    if (lower(trim(buf)) == "-inf") then
+      x = ieee_negative_inf_value(x)
+      ok = .true.
+      return
+    end if
+    read(buf, *, iostat=ios) x
+    ok = ios == 0
+  end function parse_real
+
+  function lower(text) result(out)
+    character(len=*), intent(in) :: text
+    character(len=len(text)) :: out
+    integer :: i, c
+    out = text
+    do i = 1, len(text)
+      c = iachar(text(i:i))
+      if (c >= iachar("A") .and. c <= iachar("Z")) out(i:i) = achar(c + 32)
+    end do
+  end function lower
+
+  function ieee_quiet(x) result(y)
+    real(c_double), intent(in) :: x
+    real(c_double) :: y
+    y = ieee_value(x, ieee_quiet_nan)
+  end function ieee_quiet
+
+  function ieee_positive_inf_value(x) result(y)
+    real(c_double), intent(in) :: x
+    real(c_double) :: y
+    y = ieee_value(x, ieee_positive_inf)
+  end function ieee_positive_inf_value
+
+  function ieee_negative_inf_value(x) result(y)
+    real(c_double), intent(in) :: x
+    real(c_double) :: y
+    y = ieee_value(x, ieee_negative_inf)
+  end function ieee_negative_inf_value
+
+end program replay
+"""
+
+
+def errors_program():
+    """Return the error-status program."""
+    return """! Given input the C library rejects, when a function is called, then the
+! caller gets a status and the process does not stop.
+program errors
+  use, intrinsic :: iso_c_binding, only: c_double, c_float, c_int32_t
+  use, intrinsic :: iso_fortran_env, only: error_unit
+  use ricemath_fluidparticles
+  implicit none
+  type(rm_result) :: bad, good, later
+  type(rm_result32) :: bad32, good32
+  character(len=32) :: text
+
+  bad = stokes_drag_coefficient(10.0_c_double)
+  if (bad%status == 0_c_int32_t) call die("stokes 10 returned a value")
+  if (bad%kind /= RM_FLUIDPARTICLES_OUT_OF_RANGE) call die("stokes 10 kind")
+  if (trim(bad%field) /= "re") call die("stokes 10 field")
+  if (trim(error_kind_name(bad%status)) /= "out_of_range") call die("kind name")
+  if (error_kind(bad%status) /= RM_FLUIDPARTICLES_OUT_OF_RANGE) call die("error_kind")
+  good = stokes_drag_coefficient(0.5_c_double)
+  if (good%status /= 0_c_int32_t) call die("call after out_of_range failed")
+
+  bad32 = stokes_drag_coefficient_f32(10.0_c_float)
+  if (bad32%status == 0_c_int32_t) call die("f32 stokes 10 returned a value")
+  if (bad32%kind /= RM_FLUIDPARTICLES_OUT_OF_RANGE) call die("f32 kind")
+  good32 = stokes_drag_coefficient_f32(0.5_c_float)
+  if (good32%status /= 0_c_int32_t) call die("f32 call after error failed")
+
+  later = particle_reynolds_number(1.0_c_double, -1.0_c_double, 1000.0_c_double, 0.001_c_double)
+  if (later%kind /= RM_FLUIDPARTICLES_INVALID_INPUT) call die("invalid kind")
+  if (trim(later%field) /= "diameter") call die("invalid field")
+  good = particle_reynolds_number(0.0_c_double, 1.0e-4_c_double, 1000.0_c_double, 0.001_c_double)
+  if (good%status /= 0_c_int32_t) call die("call after invalid input failed")
+
+  text = version()
+  if (index(text, ".") == 0) call die("version")
+  write(*, "(a)") "errors ok"
+contains
+  subroutine die(msg)
+    character(len=*), intent(in) :: msg
+    write(error_unit, "(a)") msg
+    error stop 1
+  end subroutine die
+end program errors
+"""
+
+
+def example_program():
+    """Return the user example."""
+    return """program example
+  use, intrinsic :: iso_c_binding, only: c_double
+  use ricemath_fluidparticles
+  implicit none
+  type(rm_result) :: speed, re, bad, good
+  speed = settling_velocity(RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN, 1.0_c_double, &
+    0.0001_c_double, 2650.0_c_double, 1000.0_c_double, 0.001_c_double, 9.80665_c_double)
+  re = particle_reynolds_number(speed%value, 0.0001_c_double, 1000.0_c_double, 0.001_c_double)
+  if (speed%status == 0_c_int32_t .and. re%status == 0_c_int32_t) then
+    write(*, "(a, f8.6, a)") "settling speed: ", speed%value, " m/s"
+    write(*, "(a, f6.4)") "Reynolds number: ", re%value
+  else
+    write(*, "(a)") "error"
+  end if
+  bad = stokes_drag_coefficient(10.0_c_double)
+  write(*, "(a, a, a, a)") trim(error_kind_name(bad%status)), " ", trim(bad%field), &
+    " "//trim(bad%reason)
+  good = stokes_drag_coefficient(0.5_c_double)
+  write(*, "(a, f0.1)") "Stokes Cd: ", good%value
+end program example
+"""
+
+
+def page_program():
+    """Return the program that checks the README example block."""
+    return r"""program page
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+  use, intrinsic :: iso_fortran_env, only: error_unit
+  use ricemath_fluidparticles
+  implicit none
+  type(rm_result) :: speed, re, bad, good
+  character(len=512) :: root, path
+  character(len=8192) :: text
+  character(len=160) :: line1, line2, line3, line4
+  integer :: unit, ios, n
+  character(len=512) :: env
+  call get_environment_variable("RICEMATH_FLUIDPARTICLES_ROOT", env, length=n)
+  if (n > 0) then
+    root = env(1:n)
+  else
+    root = ".."
+  end if
+  path = trim(root)//"/fortran/README.md"
+  open(newunit=unit, file=trim(path), status="old", action="read", iostat=ios)
+  if (ios /= 0) then
+    write(error_unit, "(a)") "cannot open "//trim(path)
+    error stop 1
+  end if
+  text = ""
+  do
+    read(unit, "(A)", iostat=ios) line1
+    if (ios /= 0) exit
+    if (len_trim(text) + len_trim(line1) + 1 < len(text)) then
+      text = trim(text)//new_line("a")//trim(line1)
+    end if
+  end do
+  close(unit)
+  speed = settling_velocity(RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN, 1.0_c_double, &
+    0.0001_c_double, 2650.0_c_double, 1000.0_c_double, 0.001_c_double, 9.80665_c_double)
+  re = particle_reynolds_number(speed%value, 0.0001_c_double, 1000.0_c_double, 0.001_c_double)
+  write(line1, "(a, f8.6, a)") "settling speed: ", speed%value, " m/s"
+  write(line2, "(a, f6.4)") "Reynolds number: ", re%value
+  bad = stokes_drag_coefficient(10.0_c_double)
+  write(line3, "(a, a, a, a)") trim(error_kind_name(bad%status)), " ", trim(bad%field), &
+    " "//trim(bad%reason)
+  good = stokes_drag_coefficient(0.5_c_double)
+  write(line4, "(a, f0.1)") "Stokes Cd: ", good%value
+  if (index(text, trim(line1)) == 0) call missing(line1)
+  if (index(text, trim(line2)) == 0) call missing(line2)
+  if (index(text, trim(line3)) == 0) call missing(line3)
+  if (index(text, trim(line4)) == 0) call missing(line4)
+  if (speed%status /= 0_c_int32_t .or. good%status /= 0_c_int32_t) error stop 1
+  if (bad%status == 0_c_int32_t) error stop 1
+  write(*, "(a)") "page ok"
+contains
+  subroutine missing(line)
+    character(len=*), intent(in) :: line
+    write(error_unit, "(a)") "README is missing: "//trim(line)
+    error stop 1
+  end subroutine missing
+end program page
+"""
+
+
+def fpm_toml():
+    """Return fpm.toml."""
+    return """name = "ricemath_fluidparticles"
+version = "0.1.1"
+license = "MIT"
+author = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Particles in a fluid: drag, settling, packed beds and fluidization."
+
+[library]
+source-dir = "src"
+
+[build]
+auto-executables = true
+auto-tests = true
+auto-examples = true
+link = ["ricemath_fluid_particles_capi"]
+"""
+
+
+def function_sections(md):
+    """Return (name, body) for each ### section, body without Method."""
+    found = []
+    for part in re.split(r"^### ", md, flags=re.M)[1:]:
+        head, _, body = part.partition("\n")
+        body = re.split(r"^## ", body, flags=re.M)[0]
+        name = re.split(r"[\s(]", head.replace("`", "").strip())[0]
+        body = re.split(r"^\*\*Method:\*\*", body, flags=re.M)[0].strip()
+        found.append((name, body))
+    return found
+
+
+def fortran_sig(fn):
+    """Return a short Fortran call for the README."""
+    name = fn["name"]
+    args = []
+    for arg in inputs(fn):
+        if arg["kind"] == "ctx":
+            continue
+        if arg["kind"] in ("fun64", "fun32"):
+            args.append("drag")
+        else:
+            args.append(arg["name"])
+    result = "rm_result32" if is_f32(name) else "rm_result"
+    return f"`{name}({', '.join(args)})` returns `{result}`."
+
+
+def readme_text(laws, functions, lang, foot, intro):
+    """Return the user page. Example numbers are filled after the example runs."""
+    sections = {name: body for name, body in function_sections(FUNCTIONS.read_text(encoding="utf-8"))}
+    by_name = {fn["name"]: fn for fn in functions}
+    documented = []
+    for name, _body in function_sections(FUNCTIONS.read_text(encoding="utf-8")):
+        if name in NOT_IN or name not in by_name:
+            continue
+        fn = by_name[name]
+        if is_f32(name) or role(fn) == "special":
+            continue
+        documented.append(name)
+    chunks = []
+    for name in documented:
+        fn = by_name[name]
+        f32 = by_name[name + "_f32"]
+        chunks.append(f"### `{name}`\n\n{sections[name]}\n\n**Fortran:** {fortran_sig(fn)}\n")
+        chunks.append(f"The single precision form is {fortran_sig(f32)}\n")
+    extra = []
+    for fn in f64_functions(functions):
+        if fn["name"] in documented:
+            continue
+        comment = fn.get("comment") or "Gives the result of this function."
+        args = "\n".join(
+            f"- `{arg['name']}`: input, in SI units (m, kg/m^3, Pa s, m/s, m/s^2, s or Pa/m) or with no unit."
+            for arg in inputs(fn)
+            if arg["kind"] not in ("ctx", "fun64", "fun32")
+        )
+        if any(arg["kind"] in ("fun64", "fun32") for arg in inputs(fn)):
+            args = "- `drag`: a `bind(C)` function of the Reynolds number. Pass it with `c_funloc`.\n" + args
+        extra.append(
+            f"### `{fn['name']}`\n\n**In plain words:** {comment}\n\n"
+            f"**Inputs:**\n{args}\n\n**Result:** One number. A status other than 0 means the input was rejected.\n\n"
+            f"**Fortran:** {fortran_sig(fn)}\n\n"
+            f"The single precision form is {fortran_sig(by_name[fn['name'] + '_f32'])}\n"
+        )
+    law_line = ", ".join(f"`{code}` = {value}" for code, value in laws)
+    not_in = ", ".join(NOT_IN)
+    return f"""# Fluid and particle calculations for Fortran
+
+{lang}
+
+{intro}
+
+This page tells you how to call the library from Fortran. The package calls the ricemath C library. You give sizes, densities and fluid properties in SI units (metres, kilograms, seconds). Each function returns a result. When the input is not valid, the status is not zero and your program keeps running.
+
+## Install
+
+You need gfortran, the Fortran Package Manager (`fpm`) and a C toolchain. Build the C library, then test this package.
+
+```sh
+git clone https://github.com/ricemath/ricemath-fluid-particles
+cd ricemath-fluid-particles
+cargo build --release -p ricemath-fluid-particles-capi
+export RICEMATH_LIB="$PWD/target/release"
+export LIBRARY_PATH="$RICEMATH_LIB${{LIBRARY_PATH:+:$LIBRARY_PATH}}"
+export LD_LIBRARY_PATH="$RICEMATH_LIB${{LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}"
+cd fortran
+fpm test --link-flag "-L$RICEMATH_LIB -Wl,-rpath,$RICEMATH_LIB"
+```
+
+To use the module in your own fpm project, add `fortran/` as a path dependency and link `ricemath_fluid_particles_capi` from the same `RICEMATH_LIB` directory. The shared library is `libricemath_fluid_particles_capi.so`. The static library is `libricemath_fluid_particles_capi.a`.
+
+## Example
+
+How fast does a sand grain of 0.1 mm settle in water?
+
+```fortran
+program sand
+  use iso_c_binding, only: c_double
+  use ricemath_fluidparticles, only: rm_result, settling_velocity, &
+    particle_reynolds_number, RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN
+  implicit none
+  type(rm_result) :: speed, re
+  speed = settling_velocity(RM_FLUIDPARTICLES_LAW_SCHILLER_NAUMANN, 1.0_c_double, &
+    0.0001_c_double, 2650.0_c_double, 1000.0_c_double, 0.001_c_double, 9.80665_c_double)
+  re = particle_reynolds_number(speed%value, 0.0001_c_double, 1000.0_c_double, 0.001_c_double)
+  if (speed%status == 0 .and. re%status == 0) then
+    write(*, "(a, f8.6, a)") "settling speed: ", speed%value, " m/s"
+    write(*, "(a, f6.4)") "Reynolds number: ", re%value
+  else
+    write(*, "(a)") "error"
+  end if
+end program
+```
+
+Output:
+
+```text
+settling speed: PENDING m/s
+Reynolds number: PENDING
+```
+
+## Errors
+
+Each function returns `rm_result`. The `_f32` form returns `rm_result32`. `status` is 0 when the call worked, and `value` then holds the number. When `status` is not 0, the call failed, `value` is 0, and your program keeps running. `kind` is the error class. `field` is the name of the input. `reason` is a short explanation. `position` is the zero-based input index.
+
+| kind | name | meaning |
+|---|---|---|
+| 0 | ok | The call worked. |
+| 1 | invalid_input | An input is not allowed. |
+| 2 | out_of_range | The input is outside the range of the method. |
+| 3 | no_value | The result is not a finite number. |
+| 4 | no_convergence | The solver did not finish. |
+
+`error_kind(status)` returns the kind. `error_kind_name(status)` returns the name. `version()` returns the version text.
+
+```fortran
+bad = stokes_drag_coefficient(10.0_c_double)
+write(*, "(a, a, a, a)") trim(error_kind_name(bad%status)), " ", trim(bad%field), &
+  " "//trim(bad%reason)
+good = stokes_drag_coefficient(0.5_c_double)
+write(*, "(a, f0.1)") "Stokes Cd: ", good%value
+```
+
+Output:
+
+```text
+PENDING error line
+Stokes Cd: PENDING
+```
+
+The second call runs after the rejected call. The process does not stop.
+
+## Functions
+
+Each function below has a double precision form and a form whose name ends in `_f32`. Inputs and results use SI units: metre, kilogram, second and pascal. A velocity is in m/s. A density is in kg/m^3. A viscosity is in Pa s. Gravity is in m/s^2. A pressure gradient is in Pa/m. A time is in s. A number with no unit is a pure number.
+
+A drag law is an integer code: {law_line}. For a sphere law, pass a quiet NaN as `sphericity`. For `haider_levenspiel_shape` and `ganser`, pass the sphericity. A function that takes `drag` wants `c_funloc` of a `bind(C)` function. That function takes the Reynolds number by value and a `type(c_ptr)` context, and it returns the drag coefficient. `ctx` is optional and defaults to a null pointer.
+
+{chr(10).join(chunks)}
+
+## More functions
+
+These functions use the same result type and the same units.
+
+{chr(10).join(extra)}
+
+Not in this language: {not_in}.
+
+## Release notes
+
+- 0.1.1: first Fortran package. It calls the C library. Each function has a double precision form and an `_f32` form.
+
+## Source
+
+The source of this package is in [the fortran folder](https://github.com/ricemath/ricemath-fluid-particles/tree/main/fortran).
+
+{foot}
+"""
+
+
+def attach_comments(header, functions):
+    """Copy the C comment above each prototype onto the function."""
+    lines = header.splitlines()
+    pending = ""
+    for index, line in enumerate(lines):
+        if line.startswith("/*") and line.endswith("*/"):
+            pending = line.strip()[2:-2].strip()
+        match = re.match(r"^(int32_t|const char \*) (rm_fluidparticles_[A-Za-z0-9_]+)\(", line)
+        if not match:
+            continue
+        name = match.group(2)[len("rm_fluidparticles_") :]
+        for fn in functions:
+            if fn["name"] == name and not is_f32(name):
+                fn["comment"] = pending.rstrip(".") + "."
+        if not line.startswith("/*"):
+            pending = ""
+
+
+def sources(laws, functions):
+    """Return the generated Fortran files, relative to fortran/."""
+    return {
+        "fpm.toml": fpm_toml(),
+        "src/ricemath_fluidparticles.f90": module_text(laws, functions),
+        "test/replay_support.f90": support_text(laws, functions),
+        "test/replay.f90": replay_program(),
+        "test/errors.f90": errors_program(),
+        "test/page.f90": page_program(),
+        "example/example.f90": example_program(),
+        ".gitignore": "build/\n",
+    }
+
+
+def coverage(functions):
+    """Fail if a header function has no fixture file."""
+    covered64 = set()
+    covered32 = set()
+
+    def take(path, dest, aliases=False):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("#") or line.startswith("function\t"):
+                continue
+            name = line.split("\t", 1)[0]
+            if aliases:
+                if name not in X34:
+                    continue
+                name = X34[name]
+            dest.add(name)
+
+    pairs = [
+        ("tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv", False),
+        ("tests/data/drag_more_curve.tsv", "tests/data/drag_more_curve_f32.tsv", False),
+        ("tests/data/drag_more_simple.tsv", "tests/data/drag_more_simple_f32.tsv", False),
+        ("tests/data/drag_more_shape.tsv", "tests/data/drag_more_shape_f32.tsv", False),
+        ("tests/data/fluidization_more.tsv", "tests/data/fluidization_more_f32.tsv", False),
+        ("tests/data/settling_numbers.tsv", "tests/data/settling_numbers_f32.tsv", False),
+        ("tests/data/wall_factor.tsv", "tests/data/wall_factor_f32.tsv", False),
+        ("tests/data/bed_voidage.tsv", "tests/data/bed_voidage_f32.tsv", False),
+        ("tests/data/fluid_sphere.tsv", "tests/data/fluid_sphere_f32.tsv", False),
+    ]
+    for left, right, _alias in pairs:
+        take(ROOT / left, covered64)
+        take(ROOT / right, covered32)
+    take(ROOT / "tests/data/x34.tsv", covered64, aliases=True)
+    take(ROOT / "tests/data/x34.tsv", covered32, aliases=True)
+    missing = []
+    for fn in f64_functions(functions):
+        if fn["name"] not in covered64 or fn["name"] not in covered32:
+            missing.append(fn["name"])
+    if missing:
+        raise SystemExit("no fixture for: " + ", ".join(missing))
+
+
+def patch_tree():
+    """Update the gate, the page check and the Languages lines."""
+    pages = ROOT / "tools" / "check_pages.py"
+    text = pages.read_text(encoding="utf-8")
+    text2 = text.replace("Fortran|#fortran|", "Fortran|fortran/README.md|")
+    text2 = text2.replace(
+        'NAMES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")',
+        'NAMES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", '
+        '"r/README.md", "fortran/README.md")',
+    )
+    if text2 != text:
+        pages.write_text(text2, encoding="utf-8")
+    under = ROOT / "docs" / "pages" / "under-construction.md"
+    body = under.read_text(encoding="utf-8")
+    if FORTRAN_SECTION in body:
+        under.write_text(body.replace(FORTRAN_SECTION, ""), encoding="utf-8")
+    for path in ROOT.rglob("*.md"):
+        if ".git" in path.parts:
+            continue
+        body = path.read_text(encoding="utf-8")
+        if OLD_FORTRAN in body:
+            path.write_text(body.replace(OLD_FORTRAN, NEW_FORTRAN), encoding="utf-8")
+    agents = ROOT / "AGENTS.md"
+    agents_text = agents.read_text(encoding="utf-8")
+    marker = "12. Fortran rows edit only `fortran/`"
+    if marker not in agents_text:
+        agents_text = agents_text.replace(
+            "\n## 7. Where things are\n",
+            "\n12. Fortran rows edit only `fortran/` (this foundation row also edits this file, "
+            "`PLAN.md`, `tools/gate.sh`, `tools/check_pages.py` and the Languages line of the user pages). "
+            "The package is an `iso_c_binding` module over `capi/` with `fpm` and no other dependency. "
+            "Keep the Fortran steps of `tools/gate.sh` green. Link the C library; do not copy its code.\n"
+            "\n## 7. Where things are\n",
+        )
+        agents.write_text(agents_text, encoding="utf-8")
+    plan = ROOT / "PLAN.md"
+    plan_text = plan.read_text(encoding="utf-8")
+    old = "they and the C library `capi/` are not published."
+    new = (
+        "they and the C library `capi/` are not published. "
+        "The Fortran package `fortran/` calls that C library through `iso_c_binding`."
+    )
+    if old in plan_text and "The Fortran package `fortran/`" not in plan_text:
+        plan.write_text(plan_text.replace(old, new), encoding="utf-8")
+    gate = ROOT / "tools" / "gate.sh"
+    gate_text = gate.read_text(encoding="utf-8")
+    gate_text = gate_text.replace(
+        'export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:'
+        '$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"',
+        'export PATH="$HOME/.local/rlang/bin:$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:'
+        '$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"',
+    )
+    if 'step "Fortran: generated sources match the C header (fortran/)"' not in gate_text:
+        gate_text = gate_text.replace(
+            "bash r/tools/test.sh\n",
+            "bash r/tools/test.sh\n" + GATE_BLOCK,
+        )
+    gate.write_text(gate_text, encoding="utf-8")
+
+
+def write_readme(laws, functions):
+    """Write fortran/README.md from the page check's Languages line."""
+    spec = ROOT / "tools" / "check_pages.py"
+    ns = {}
+    exec(spec.read_text(encoding="utf-8").split('def norm')[0], ns)  # noqa: S102
+    # The exec above is avoided. Build LANG by import.
+    raise AssertionError("unused")
+
+
+def load_pages():
+    """Load LANG and FOOT from tools/check_pages.py."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools" / "check_pages.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.LANG, module.FOOT
+
+
+def intro_paragraph():
+    """Return the plain description from functions.md."""
+    text = FUNCTIONS.read_text(encoding="utf-8")
+    match = re.search(r"## In plain words\n\n(.+?)\n\n## ", text, re.S)
+    if not match:
+        raise SystemExit("functions.md has no plain-words introduction")
+    return match.group(1).strip()
+
+
+def emit(directory, laws, functions):
+    """Write generated sources under directory (a fortran/ folder)."""
+    for rel, text in sources(laws, functions).items():
+        path = directory / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def check(laws, functions):
+    """Compare generated sources with the files on disk."""
+    with tempfile.TemporaryDirectory() as tmp:
+        emit(pathlib.Path(tmp), laws, functions)
+        failed = False
+        for rel in sources(laws, functions):
+            got = (ROOT / "fortran" / rel).read_text(encoding="utf-8")
+            want = (pathlib.Path(tmp) / rel).read_text(encoding="utf-8")
+            if got != want:
+                sys.stderr.write(f"fortran/{rel} does not match the generator\n")
+                failed = True
+        if failed:
+            raise SystemExit(1)
+    sys.stdout.write("fortran generator check ok\n")
+
+
+def main():
+    """Generate the package, or check that the sources match."""
+    header = HEADER.read_text(encoding="utf-8")
+    laws, functions = parse_header(header)
+    attach_comments(header, functions)
+    coverage(functions)
+    if "--check" in sys.argv:
+        check(laws, functions)
+        return
+    patch_tree()
+    emit(ROOT / "fortran", laws, functions)
+    lang, foot = load_pages()
+    readme = readme_text(laws, functions, lang, foot, intro_paragraph())
+    readme_path = ROOT / "fortran" / "README.md"
+    if readme_path.exists() and "PENDING" not in readme_path.read_text(encoding="utf-8"):
+        sys.stdout.write("fortran/README.md already has example output; left it in place\n")
+    else:
+        readme_path.write_text(readme, encoding="utf-8")
+    sys.stdout.write(f"generated {len(f64_functions(functions))} functions\n")
+
+
+if __name__ == "__main__":
+    main()
