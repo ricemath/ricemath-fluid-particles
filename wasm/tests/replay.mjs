@@ -62,8 +62,8 @@ try {
   }
   const total = counts.f64 + counts.f32;
   assert.equal(total, end, 'END count');
-  assert.equal(total, 4662, 'fixture count');
-  assert.deepEqual(counts, { f64: 2332, f32: 2330 }, 'precision counts');
+  assert.equal(total, 4822, 'fixture count');
+  assert.deepEqual(counts, { f64: 2412, f32: 2410 }, 'precision counts');
   assert.equal(m.functionNames.length, 65, 'function count');
   for (const name of m.functionNames) assert.ok(seen.has(name), `no fixture for ${name}`);
   if (differences.length) {
