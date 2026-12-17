@@ -1,6 +1,7 @@
 Revision history for Math-RiceMath-FluidParticles
 
 v0.1.1
+    - Add the functions for power-law fluids, bubbles and drops and random-bed voidage.
     - Use the strict version v0.1.1.
     - Find the native library on Linux (.so), macOS (.dylib) and Windows (.dll).
     - Add the metadata for CPAN: author, license, repository and bug tracker.

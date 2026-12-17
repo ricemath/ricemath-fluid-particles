@@ -61,6 +61,37 @@ my @TABLE = (
     [ 'stokes_relaxation_time',             'diameter', 'rho_particle',   'mu' ],
     [ 'stokes_transient_velocity',          'time',     'tau',            'v0', 'v_terminal' ],
     [ 'stokes_transient_distance',          'time',     'tau',            'v0', 'v_terminal' ],
+    [   'power_law_particle_reynolds_number', 'velocity',
+        'diameter',                           'rho_fluid',
+        'consistency',                        'flow_index'
+    ],
+    [ 'power_law_drag_coefficient_amu', 're', 'flow_index' ],
+    [ 'power_law_drag_coefficient_kmy', 're', 'flow_index' ],
+    [   'power_law_terminal_velocity_amu', 'diameter',
+        'rho_particle',                    'rho_fluid',
+        'consistency',                     'flow_index',
+        'g'
+    ],
+    [   'power_law_terminal_velocity_kmy', 'diameter',
+        'rho_particle',                    'rho_fluid',
+        'consistency',                     'flow_index',
+        'g'
+    ],
+    [ 'gravity_yield_number', 'yield_stress', 'diameter',     'rho_particle', 'rho_fluid',    'g' ],
+    [ 'eotvos_number',        'diameter',     'rho_particle', 'rho_fluid', 'surface_tension', 'g' ],
+    [ 'morton_number',        'rho_particle', 'rho_fluid',    'mu',        'surface_tension', 'g' ],
+    [ 'mendelson_bubble_velocity', 'diameter', 'rho_fluid',   'surface_tension', 'g' ],
+    [ 'davies_taylor_bubble_velocity',                 'curvature_radius', 'g' ],
+    [ 'bubble_drag_coefficient_tomiyama_clean',        're',               'eotvos' ],
+    [ 'bubble_drag_coefficient_tomiyama_contaminated', 're',               'eotvos' ],
+    [ 'distorted_drag_coefficient_ishii_zuber',        'eotvos' ],
+    [   'grace_terminal_velocity', 'diameter',
+        'rho_particle',            'rho_fluid',
+        'mu',                      'surface_tension',
+        'g'
+    ],
+    [ 'random_bed_voidage_jeschar', 'diameter_ratio' ],
+    [ 'random_bed_voidage_dixon',   'diameter_ratio' ],
 );
 
 # Functions that take a drag law first: the law is a name, a code, or [ name, sphericity ].
@@ -1569,6 +1600,500 @@ Example:
     use Math::RiceMath::FluidParticles qw(settling_velocity settling_velocity_f32);
     printf "%.6g\n", settling_velocity('schiller_naumann', 0.0001, 2650, 1000, 0.001, 9.80665);
     printf "%.6g\n", settling_velocity_f32('schiller_naumann', 0.0001, 2650, 1000, 0.001, 9.80665);
+
+=head2 power_law_particle_reynolds_number, power_law_particle_reynolds_number_f32
+
+Gives the particle Reynolds number in a power-law fluid.
+
+Call form: C<power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index)>. The single precision call is C<power_law_particle_reynolds_number_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<velocity>: velocity (number, unit: m/s). Limits: It must be finite.
+
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<consistency>: consistency of the power-law fluid (number, unit: Pa s^n). Limits: It must be more than 0.
+
+Input C<flow_index>: flow index n (number, unit: no unit). Limits: It must be more than 0.
+
+Returns: a Perl number. No unit. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(power_law_particle_reynolds_number power_law_particle_reynolds_number_f32);
+    printf "%.6g\n", power_law_particle_reynolds_number(0.01, 0.001, 1000, 1, 0.8);
+    printf "%.6g\n", power_law_particle_reynolds_number_f32(0.01, 0.001, 1000, 1, 0.8);
+
+=head2 power_law_drag_coefficient_amu, power_law_drag_coefficient_amu_f32
+
+Gives the creeping-flow drag coefficient in a power-law fluid (Acharya and others).
+
+Call form: C<power_law_drag_coefficient_amu(re, flow_index)>. The single precision call is C<power_law_drag_coefficient_amu_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<re>: Reynolds number (number, unit: no unit). Limits: It must be more than 0 and at most 1.
+
+Input C<flow_index>: flow index n (number, unit: no unit). Limits: It must be from 0.1 to 1.
+
+Returns: a Perl number. Dimensionless factor. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(power_law_drag_coefficient_amu power_law_drag_coefficient_amu_f32);
+    printf "%.6g\n", power_law_drag_coefficient_amu(0.5, 0.8);
+    printf "%.6g\n", power_law_drag_coefficient_amu_f32(0.5, 0.8);
+
+=head2 power_law_drag_coefficient_kmy, power_law_drag_coefficient_kmy_f32
+
+Gives the creeping-flow drag coefficient in a power-law fluid (Kawase and Moo-Young).
+
+Call form: C<power_law_drag_coefficient_kmy(re, flow_index)>. The single precision call is C<power_law_drag_coefficient_kmy_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<re>: Reynolds number (number, unit: no unit). Limits: It must be more than 0 and at most 1.
+
+Input C<flow_index>: flow index n (number, unit: no unit). Limits: It must be from 0.1 to 1.
+
+Returns: a Perl number. Dimensionless factor. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(power_law_drag_coefficient_kmy power_law_drag_coefficient_kmy_f32);
+    printf "%.6g\n", power_law_drag_coefficient_kmy(0.5, 0.8);
+    printf "%.6g\n", power_law_drag_coefficient_kmy_f32(0.5, 0.8);
+
+=head2 power_law_terminal_velocity_amu, power_law_terminal_velocity_amu_f32
+
+Gives the creeping terminal velocity in a power-law fluid (Acharya and others).
+
+Call form: C<power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g)>. The single precision call is C<power_law_terminal_velocity_amu_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<consistency>: consistency of the power-law fluid (number, unit: Pa s^n). Limits: It must be more than 0.
+
+Input C<flow_index>: flow index n (number, unit: no unit). Limits: It must be from 0.1 to 1.
+
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+Returns: a Perl number. Speed (m/s). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(power_law_terminal_velocity_amu power_law_terminal_velocity_amu_f32);
+    printf "%.6g\n", power_law_terminal_velocity_amu(0.001, 2500, 1000, 1, 0.8, 9.81);
+    printf "%.6g\n", power_law_terminal_velocity_amu_f32(0.001, 2500, 1000, 1, 0.8, 9.81);
+
+=head2 power_law_terminal_velocity_kmy, power_law_terminal_velocity_kmy_f32
+
+Gives the creeping terminal velocity in a power-law fluid (Kawase and Moo-Young).
+
+Call form: C<power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)>. The single precision call is C<power_law_terminal_velocity_kmy_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<consistency>: consistency of the power-law fluid (number, unit: Pa s^n). Limits: It must be more than 0.
+
+Input C<flow_index>: flow index n (number, unit: no unit). Limits: It must be from 0.1 to 1.
+
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+Returns: a Perl number. Speed (m/s). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(power_law_terminal_velocity_kmy power_law_terminal_velocity_kmy_f32);
+    printf "%.6g\n", power_law_terminal_velocity_kmy(0.001, 2500, 1000, 1, 0.8, 9.81);
+    printf "%.6g\n", power_law_terminal_velocity_kmy_f32(0.001, 2500, 1000, 1, 0.8, 9.81);
+
+=head2 gravity_yield_number, gravity_yield_number_f32
+
+Gives the gravity yield number of a sphere. The two densities must differ.
+
+Call form: C<gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)>. The single precision call is C<gravity_yield_number_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<yield_stress>: yield stress (number, unit: Pa). Limits: It must be at least 0.
+
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+Returns: a Perl number. No unit. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(gravity_yield_number gravity_yield_number_f32);
+    printf "%.6g\n", gravity_yield_number(5, 0.001, 2500, 1000, 9.81);
+    printf "%.6g\n", gravity_yield_number_f32(5, 0.001, 2500, 1000, 9.81);
+
+=head2 eotvos_number, eotvos_number_f32
+
+Gives the Eotvos number.
+
+Call form: C<eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g)>. The single precision call is C<eotvos_number_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<surface_tension>: surface tension (number, unit: N/m). Limits: It must be more than 0.
+
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+Returns: a Perl number. No unit. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(eotvos_number eotvos_number_f32);
+    printf "%.6g\n", eotvos_number(0.001, 2500, 1000, 0.072, 9.81);
+    printf "%.6g\n", eotvos_number_f32(0.001, 2500, 1000, 0.072, 9.81);
+
+=head2 morton_number, morton_number_f32
+
+Gives the Morton number.
+
+Call form: C<morton_number(rho_particle, rho_fluid, mu, surface_tension, g)>. The single precision call is C<morton_number_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<mu>: viscosity of the continuous phase (number, unit: Pa s). Limits: It must be more than 0.
+
+Input C<surface_tension>: surface tension (number, unit: N/m). Limits: It must be more than 0.
+
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+Returns: a Perl number. No unit. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(morton_number morton_number_f32);
+    printf "%.6g\n", morton_number(2500, 1000, 0.001, 0.072, 9.81);
+    printf "%.6g\n", morton_number_f32(2500, 1000, 0.001, 0.072, 9.81);
+
+=head2 mendelson_bubble_velocity, mendelson_bubble_velocity_f32
+
+Gives the bubble rise velocity of Mendelson.
+
+Call form: C<mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g)>. The single precision call is C<mendelson_bubble_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<surface_tension>: surface tension (number, unit: N/m). Limits: It must be more than 0.
+
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+Returns: a Perl number. Speed (m/s). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(mendelson_bubble_velocity mendelson_bubble_velocity_f32);
+    printf "%.6g\n", mendelson_bubble_velocity(0.001, 1000, 0.072, 9.81);
+    printf "%.6g\n", mendelson_bubble_velocity_f32(0.001, 1000, 0.072, 9.81);
+
+=head2 davies_taylor_bubble_velocity, davies_taylor_bubble_velocity_f32
+
+Gives the rise velocity of a spherical-cap bubble.
+
+Call form: C<davies_taylor_bubble_velocity(curvature_radius, g)>. The single precision call is C<davies_taylor_bubble_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<curvature_radius>: radius of curvature of the cap (number, unit: m). Limits: It must be more than 0.
+
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+Returns: a Perl number. Speed (m/s). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(davies_taylor_bubble_velocity davies_taylor_bubble_velocity_f32);
+    printf "%.6g\n", davies_taylor_bubble_velocity(0.02, 9.81);
+    printf "%.6g\n", davies_taylor_bubble_velocity_f32(0.02, 9.81);
+
+=head2 bubble_drag_coefficient_tomiyama_clean, bubble_drag_coefficient_tomiyama_clean_f32
+
+Gives the bubble drag coefficient of Tomiyama for a pure system.
+
+Call form: C<bubble_drag_coefficient_tomiyama_clean(re, eotvos)>. The single precision call is C<bubble_drag_coefficient_tomiyama_clean_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<re>: Reynolds number (number, unit: no unit). Limits: It must be more than 0.
+
+Input C<eotvos>: Eotvos number (number, unit: no unit). Limits: It must be at least 0.
+
+Returns: a Perl number. Dimensionless factor. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(bubble_drag_coefficient_tomiyama_clean bubble_drag_coefficient_tomiyama_clean_f32);
+    printf "%.6g\n", bubble_drag_coefficient_tomiyama_clean(100, 4);
+    printf "%.6g\n", bubble_drag_coefficient_tomiyama_clean_f32(100, 4);
+
+=head2 bubble_drag_coefficient_tomiyama_contaminated, bubble_drag_coefficient_tomiyama_contaminated_f32
+
+Gives the bubble drag coefficient of Tomiyama for a contaminated system.
+
+Call form: C<bubble_drag_coefficient_tomiyama_contaminated(re, eotvos)>. The single precision call is C<bubble_drag_coefficient_tomiyama_contaminated_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<re>: Reynolds number (number, unit: no unit). Limits: It must be more than 0.
+
+Input C<eotvos>: Eotvos number (number, unit: no unit). Limits: It must be at least 0.
+
+Returns: a Perl number. Dimensionless factor. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(bubble_drag_coefficient_tomiyama_contaminated bubble_drag_coefficient_tomiyama_contaminated_f32);
+    printf "%.6g\n", bubble_drag_coefficient_tomiyama_contaminated(100, 4);
+    printf "%.6g\n", bubble_drag_coefficient_tomiyama_contaminated_f32(100, 4);
+
+=head2 distorted_drag_coefficient_ishii_zuber, distorted_drag_coefficient_ishii_zuber_f32
+
+Gives the drag coefficient of a distorted bubble or drop (Ishii and Zuber).
+
+Call form: C<distorted_drag_coefficient_ishii_zuber(eotvos)>. The single precision call is C<distorted_drag_coefficient_ishii_zuber_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<eotvos>: Eotvos number (number, unit: no unit). Limits: It must be more than 0.
+
+Returns: a Perl number. Dimensionless factor. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(distorted_drag_coefficient_ishii_zuber distorted_drag_coefficient_ishii_zuber_f32);
+    printf "%.6g\n", distorted_drag_coefficient_ishii_zuber(4);
+    printf "%.6g\n", distorted_drag_coefficient_ishii_zuber_f32(4);
+
+=head2 grace_terminal_velocity, grace_terminal_velocity_f32
+
+Gives the terminal velocity of a bubble or drop by the correlation of Grace. It needs Mo < 1e-3, Eo < 40, H > 2 and Re > 0.1.
+
+Call form: C<grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g)>. The single precision call is C<grace_terminal_velocity_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+
+Input C<rho_particle>: particle density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<mu>: viscosity of the continuous phase (number, unit: Pa s). Limits: It must be more than 0.
+
+Input C<surface_tension>: surface tension (number, unit: N/m). Limits: It must be more than 0.
+
+Input C<g>: gravity (number, unit: m/s^2). Limits: It must be more than 0.
+
+Returns: a Perl number. Speed (m/s). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(grace_terminal_velocity grace_terminal_velocity_f32);
+    printf "%.6g\n", grace_terminal_velocity(0.005, 1.2, 998, 0.001, 0.072, 9.81);
+    printf "%.6g\n", grace_terminal_velocity_f32(0.005, 1.2, 998, 0.001, 0.072, 9.81);
+
+=head2 random_bed_voidage_jeschar, random_bed_voidage_jeschar_f32
+
+Gives the voidage of a random bed of spheres (Jeschar).
+
+Call form: C<random_bed_voidage_jeschar(diameter_ratio)>. The single precision call is C<random_bed_voidage_jeschar_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<diameter_ratio>: particle diameter over vessel diameter (number, unit: no unit). Limits: It must be more than 0 and at most 0.5.
+
+Returns: a Perl number. Voidage (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(random_bed_voidage_jeschar random_bed_voidage_jeschar_f32);
+    printf "%.6g\n", random_bed_voidage_jeschar(0.1);
+    printf "%.6g\n", random_bed_voidage_jeschar_f32(0.1);
+
+=head2 random_bed_voidage_dixon, random_bed_voidage_dixon_f32
+
+Gives the voidage of a random bed of spheres (Dixon).
+
+Call form: C<random_bed_voidage_dixon(diameter_ratio)>. The single precision call is C<random_bed_voidage_dixon_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<diameter_ratio>: particle diameter over vessel diameter (number, unit: no unit). Limits: It must be more than 0 and at most 0.5.
+
+Returns: a Perl number. Voidage (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(random_bed_voidage_dixon random_bed_voidage_dixon_f32);
+    printf "%.6g\n", random_bed_voidage_dixon(0.1);
+    printf "%.6g\n", random_bed_voidage_dixon_f32(0.1);
 
 =head1 ERRORS
 

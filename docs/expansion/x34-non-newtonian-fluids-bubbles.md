@@ -90,3 +90,13 @@ functions (Office.js, namespace `FLUIDPARTICLES`) and in the XLL. `matlab/tests/
 `excel/tests/x34.test.ts` and `excel-xll/tests/replay.c` check that they agree with Rust.
 `basset_history_force` and `particle_trajectory_step` are not in MATLAB, Octave or Excel: these
 parts call the C library or the WebAssembly module, which do not export the two functions.
+
+## Ada and Perl
+
+All 19 functions and `SphereInFluid` are ported to Ada in `ada/src/` (packages `Non_Newtonian`,
+`Fluid_Particle`, `Random_Bed` and `Particle_Motion`, for `Float` and `Long_Float`).
+`ada/tests/x34_tests.adb` replays `tests/data/x34.tsv` with the tolerances of `tests/x34.rs`.
+
+Perl binds the C library, so it has the 16 functions of the C ABI, in `f64` and `f32`
+(`perl/t/04-x34.t` replays their rows). Perl does not have `basset_history_force` or
+`particle_trajectory_step`, because the C library does not export them.
