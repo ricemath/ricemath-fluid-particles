@@ -5,7 +5,7 @@ from collections.abc import Callable
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import ERROR_DETAIL, LIB, PROTOTYPES
+from ._native import ERROR_DETAIL, LIB, PROTOTYPES, X34_PROTOTYPES
 
 
 def _make(name: str, parameters: str, suffix: str) -> Callable[..., float]:
@@ -41,5 +41,12 @@ FUNCTIONS = {
 SETTLING_FUNCTIONS = {
     name + suffix: _make(name, parameters, suffix)
     for name, parameters in list(PROTOTYPES.items())[15:32]
+    for suffix in ("", "_f32")
+}
+
+
+X34_FUNCTIONS = {
+    name + suffix: _make(name, parameters, suffix)
+    for name, parameters in X34_PROTOTYPES.items()
     for suffix in ("", "_f32")
 }
