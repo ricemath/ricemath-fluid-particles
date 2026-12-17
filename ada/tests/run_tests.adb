@@ -11,6 +11,7 @@ with Terminal_Tests;
 with Law_Tests;
 with Transient_Tests;
 with Docs_Tests;
+with X34_Tests;
 
 procedure Run_Tests is
    use AUnit.Test_Suites;
@@ -22,6 +23,7 @@ procedure Run_Tests is
    package Law_Caller is new AUnit.Test_Caller (Law_Tests.Test);
    package Transient_Caller is new AUnit.Test_Caller (Transient_Tests.Test);
    package Docs_Caller is new AUnit.Test_Caller (Docs_Tests.Test);
+   package X34_Caller is new AUnit.Test_Caller (X34_Tests.Test);
    function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
       S : constant Access_Test_Suite := new Test_Suite;
@@ -60,6 +62,9 @@ procedure Run_Tests is
       S.Add_Test
         (Docs_Caller.Create
            ("Ada page and index", Docs_Tests.Page_And_Index'Access));
+      S.Add_Test
+        (X34_Caller.Create
+           ("X34 replay and errors", X34_Tests.Replay_And_Errors'Access));
       return S;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
