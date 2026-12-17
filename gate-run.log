@@ -660,3 +660,89 @@ lint standard v1: self-test ok, 7 mutations rejected
 7953 warnings generated.
 
 == JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-particles v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137174-9d6509ddb48c461882368a489c25ca19/demand-bcbb4fd5d0c5484898ba3ce22a66641b-20261217-043415/work)
+   Compiling ricemath-fluid-particles-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137174-9d6509ddb48c461882368a489c25ca19/demand-bcbb4fd5d0c5484898ba3ce22a66641b-20261217-043415/work/capi)
+   Compiling ricemath-fluid-particles-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137174-9d6509ddb48c461882368a489c25ca19/demand-bcbb4fd5d0c5484898ba3ce22a66641b-20261217-043415/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.27s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-particles/bc92748d48a552c9/out/ricemath_fluid_particles-bc92748d48a552c9)
+
+running 13 tests
+test drag_basic::tests::drag_falls_with_re ... ok
+test drag_basic::tests::ends_of_the_ranges ... ok
+test drag_basic::tests::small_re_limit_is_stokes ... ok
+test error::tests::checks ... ok
+test error::tests::range_checks ... ok
+test error::tests::errors_display ... ok
+test float::tests::constants ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test numbers::tests::errors_in_argument_order ... ok
+test numbers::tests::packed_bed_number_is_the_particle_number_over_one_minus_voidage ... ok
+test numbers::tests::sign_of_the_velocity_and_equal_densities ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-fluid-particles/26420f2e8e6e1f04/out/batch-26420f2e8e6e1f04)
+
+running 4 tests
+test given_scalar_implementation_when_queried_then_scalar_is_reported ... ok
+test common::helpers_are_used ... ok
+test f64_lanes_match_scalar_bits_and_errors ... ok
+test f32_lanes_match_scalar_bits_and_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/bed_voidage.rs (target/debug/build/ricemath-fluid-particles/55c14f0b571f7d02/out/bed_voidage-55c14f0b571f7d02)
+
+running 2 tests
+test inertial_voidage_rejection_boundary ... ok
+test replay_rows_and_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-fluid-particles/57198ea8a95e504f/out/doc_examples-57198ea8a95e504f)
+
+running 16 tests
+Cd: Haider-Levenspiel 1.718734713004356; Ganser 1.9274169355740116
+Cd = 1.091731091094873
+n = 2.80776018293686; velocity = 0.010688823844625984 m/s; voidage = 0.8
+test guide_drag_coefficient_of_a_non_spherical_particle_block_1 ... ok
+Wen-Yu: Re_mf = 0.009793586997829612, U_mf = 0.00009793586997829611 m/s; other Re_mf: 0.011503896062854516, 0.013922407805938763, 0.01213302330414524
+test guide_drag_coefficient_of_a_sphere_block_1 ... ok
+test guide_hindered_settling_and_bed_expansion_block_1 ... ok
+test guide_minimum_fluidization_reynolds_number_block_1 ... ok
+tau = 0.0014722222222222224 s; velocity = 0.0056824029883830686 m/s; displacement = 0.000004868677429139742 m
+Ergun = 219.14062499999997 Pa/m; KTA = 237.46736461732326 Pa/m; Kozeny-Carman = 253.12499999999994 Pa/m
+test guide_transient_settling_under_stokes_drag_block_1 ... ok
+Terminal speed = 0.007967111493586062 m/s
+test guide_packed_bed_pressure_drop_block_1 ... ok
+test guide_terminal_settling_velocity_block_1 ... ok
+test public_numerical_constants_have_documented_units_and_examples ... ok
+test readme_errors_out_of_range_and_invalid_input ... ok
+test guide_index_covers_readme_task_groups_and_questions ... ok
+test readme_f32_same_call_as_f64 ... ok
+test readme_quick_start_settling_velocity_of_sand_in_water ... ok
+test guide_pages_have_matching_runnable_examples ... ok
+test readme_and_guide_links_resolve_to_repository_files ... ok
+test public_numerical_functions_have_precision_and_compiled_examples ... ok
+test readme_examples_print_the_block_after_them ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.97s
+
+     Running tests/drag_basic.rs (target/debug/build/ricemath-fluid-particles/32461709694c71fb/out/drag_basic-32461709694c71fb)
+
+running 6 tests
+test ends_of_the_ranges ... ok
+test f32_agrees_with_f64 ... ok
+test order_and_limits ... ok
