@@ -3,3 +3,4 @@
 - Found: the 16 number-input functions are already in MATLAB, Excel (Office.js) and XLL, with replay tests.
 - Missing: `basset_history_force` and `particle_trajectory_step`. They are not in the C ABI or wasm, which these three call, and `capi/` and `wasm/` are not in the task scope.
 - Plan: correct the stale text in the x34 doc, file an owner question, run tools/gate.sh.
+- 2026-12-17T14:36:15Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-418b5da63bfa4c6c9e35fd822c3314aa.md.
