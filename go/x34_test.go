@@ -2,7 +2,6 @@ package fluidparticles
 
 import (
 	"math"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -29,14 +28,10 @@ func x34Rows[T Float]() map[string]func(a []T) (T, error) {
 	}
 }
 
-func x34Floats[T Float](t *testing.T, fields []string) []T {
+func x34Floats[T Float](fields []string) []T {
 	out := make([]T, len(fields))
 	for i, s := range fields {
-		f, err := strconv.ParseFloat(s, 64)
-		if err != nil {
-			t.Fatal(err)
-		}
-		out[i] = T(f)
+		out[i] = T(num(s))
 	}
 	return out
 }
@@ -53,7 +48,7 @@ func x34Replay[T Float](t *testing.T, tol, pathTol float64) {
 			continue
 		}
 		fields := strings.Split(line, "\t")
-		v, want := x34Floats[T](t, strings.Split(fields[1], ",")), x34Floats[T](t, fields[2:])
+		v, want := x34Floats[T](strings.Split(fields[1], ",")), x34Floats[T](fields[2:])
 		count++
 		if fields[0] != "path" {
 			got, err := rows[fields[0]](v)

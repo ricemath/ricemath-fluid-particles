@@ -50,8 +50,7 @@ func powerLawDrag[T Float](re, n T, amu bool) (T, error) {
 }
 
 func powerLawTerminal[T Float](diameter, rhoParticle, rhoFluid, consistency, n, g T, amu bool) (T, error) {
-	if err := firstErr(checkPositives("diameter,rho_particle,rho_fluid,consistency,g",
-		diameter, rhoParticle, rhoFluid, consistency, g), checkFlowIndex(n)); err != nil {
+	if err := firstErr(checkPositives("diameter,rho_particle,rho_fluid,consistency,g", diameter, rhoParticle, rhoFluid, consistency, g), checkFlowIndex(n)); err != nil {
 		return 0, err
 	}
 	if rhoParticle < rhoFluid {
@@ -72,8 +71,7 @@ func powerLawTerminal[T Float](diameter, rhoParticle, rhoFluid, consistency, n, 
 
 // PowerLawParticleReynoldsNumber returns rho*|v|^(2-n)*d^n/K (dimensionless).
 func PowerLawParticleReynoldsNumber[T Float](velocity, diameter, rhoFluid, consistency, flowIndex T) (T, error) {
-	if err := firstErr(checkNonNegative("velocity", abs(velocity)), checkPositives("diameter,rho_fluid,consistency,flow_index",
-		diameter, rhoFluid, consistency, flowIndex)); err != nil {
+	if err := firstErr(checkNonNegative("velocity", abs(velocity)), checkPositives("diameter,rho_fluid,consistency,flow_index", diameter, rhoFluid, consistency, flowIndex)); err != nil {
 		return 0, err
 	}
 	speed := powf(abs(velocity), 2-flowIndex)

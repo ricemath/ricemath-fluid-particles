@@ -2,8 +2,7 @@ package fluidparticles
 
 // EotvosNumber returns g*|drho|*d*(d/sigma) (dimensionless).
 func EotvosNumber[T Float](diameter, rhoParticle, rhoFluid, surfaceTension, g T) (T, error) {
-	if err := checkPositives("diameter,rho_particle,rho_fluid,surface_tension,g",
-		diameter, rhoParticle, rhoFluid, surfaceTension, g); err != nil {
+	if err := checkPositives("diameter,rho_particle,rho_fluid,surface_tension,g", diameter, rhoParticle, rhoFluid, surfaceTension, g); err != nil {
 		return 0, err
 	}
 	return value(g * abs(rhoParticle-rhoFluid) * diameter * (diameter / surfaceTension))
@@ -11,8 +10,7 @@ func EotvosNumber[T Float](diameter, rhoParticle, rhoFluid, surfaceTension, g T)
 
 // MortonNumber returns g*(|drho|/sigma)*(mu/sigma)^2*(mu/rhoFluid)^2 (dimensionless).
 func MortonNumber[T Float](rhoParticle, rhoFluid, mu, surfaceTension, g T) (T, error) {
-	if err := checkPositives("rho_particle,rho_fluid,mu,surface_tension,g",
-		rhoParticle, rhoFluid, mu, surfaceTension, g); err != nil {
+	if err := checkPositives("rho_particle,rho_fluid,mu,surface_tension,g", rhoParticle, rhoFluid, mu, surfaceTension, g); err != nil {
 		return 0, err
 	}
 	a, b := mu/surfaceTension, mu/rhoFluid
@@ -35,13 +33,13 @@ func DaviesTaylorBubbleVelocity[T Float](curvatureRadius, g T) (T, error) {
 	return value(2 * sqrt(g*curvatureRadius) / fromF64[T](3))
 }
 
-func tomiyama[T Float](re, eotvos T, lead, limit float64, capped bool) (T, error) {
+func tomiyama[T Float](re, eotvos T, lead, limit float64) (T, error) {
 	if err := firstErr(checkPositive("re", re), checkNonNegative("eotvos", eotvos)); err != nil {
 		return 0, err
 	}
 	c := fromF64[T]
 	viscous := c(lead) / re * (1 + c(0.15)*powf(re, c(0.687)))
-	if capped {
+	if limit > 0 {
 		viscous = fmin(viscous, c(limit)/re)
 	}
 	return value(fmax(viscous, c(8)/c(3)*(eotvos/(eotvos+c(4)))))
@@ -49,12 +47,12 @@ func tomiyama[T Float](re, eotvos T, lead, limit float64, capped bool) (T, error
 
 // BubbleDragCoefficientTomiyamaClean returns the drag coefficient of a clean bubble.
 func BubbleDragCoefficientTomiyamaClean[T Float](re, eotvos T) (T, error) {
-	return tomiyama(re, eotvos, 16, 48, true)
+	return tomiyama(re, eotvos, 16, 48)
 }
 
 // BubbleDragCoefficientTomiyamaContaminated returns the drag coefficient of a contaminated bubble.
 func BubbleDragCoefficientTomiyamaContaminated[T Float](re, eotvos T) (T, error) {
-	return tomiyama(re, eotvos, 24, 0, false)
+	return tomiyama(re, eotvos, 24, 0)
 }
 
 // DistortedDragCoefficientIshiiZuber returns (2/3)*sqrt(Eo).

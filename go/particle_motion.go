@@ -2,14 +2,12 @@ package fluidparticles
 
 import "math"
 
-// BassetHistoryForce returns the Basset history force (N) from equally spaced
-// relative-velocity samples (oldest first, step dt).
+// BassetHistoryForce returns the Basset force (N) from samples (oldest first, step dt).
 func BassetHistoryForce[T Float](relativeVelocity []T, dt, diameter, rhoFluid, mu T) (T, error) {
 	if len(relativeVelocity) < 2 {
 		return 0, &InvalidInputError{"relative_velocity", "needs at least 2 samples"}
 	}
-	first := relativeVelocity[0]
-	newer := relativeVelocity[len(relativeVelocity)-1]
+	first, newer := relativeVelocity[0], relativeVelocity[len(relativeVelocity)-1]
 	if err := checkPositives("dt,diameter,rho_fluid,mu", dt, diameter, rhoFluid, mu); err != nil {
 		return 0, err
 	}
@@ -50,8 +48,7 @@ func ParticleTrajectoryStep[T Float](state [4]T, sphere SphereInFluid[T], dt T, 
 			return state, err
 		}
 	}
-	if err := checkPositives("diameter,rho_particle,rho_fluid,mu,dt",
-		sphere.Diameter, sphere.RhoParticle, sphere.RhoFluid, sphere.Mu, dt); err != nil {
+	if err := checkPositives("diameter,rho_particle,rho_fluid,mu,dt", sphere.Diameter, sphere.RhoParticle, sphere.RhoFluid, sphere.Mu, dt); err != nil {
 		return state, err
 	}
 	d, rf, mu := sphere.Diameter, sphere.RhoFluid, sphere.Mu
