@@ -99,7 +99,9 @@ package body X34_Tests is
             Line & ": got" & Got'Image);
       end Close;
 
+      --  Recursion: one call per comma of a short fixture line.
       function Parse (Text : String; Line : Positive) return Args;
+      --  Recursion: one call per comma of a short fixture line.
       function Parse (Text : String; Line : Positive) return Args is
          Comma : constant Natural := Ada.Strings.Fixed.Index (Text, ",");
       begin
