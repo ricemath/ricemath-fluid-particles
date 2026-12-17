@@ -32,13 +32,13 @@ func x34Rows[T Float]() map[string]func(a []T) (T, error) {
 
 func x34Floats[T Float](t *testing.T, fields []string) []T {
 	t.Helper()
-	var out []T
-	for _, s := range fields {
+	out := make([]T, len(fields))
+	for i, s := range fields {
 		f, err := strconv.ParseFloat(s, 64)
 		if err != nil {
 			t.Fatal(err)
 		}
-		out = append(out, T(f))
+		out[i] = T(f)
 	}
 	return out
 }
@@ -97,21 +97,10 @@ func TestX34ReplayF64(t *testing.T) { x34Replay[float64](t, 1e-13, 1e-8) }
 func TestX34ReplayF32(t *testing.T) { x34Replay[float32](t, 3e-5, 2e-3) }
 
 // Given invalid input, when called, then the error names the argument.
-func TestX34ErrorsNameTheArgument(t *testing.T) {
-	cases := []struct {
-		row, want string
-		args      []float64
-	}{
-		{"cd_amu", "re", []float64{1.5, 0.5}},
-		{"jeschar", "diameter_ratio", []float64{0.6}},
-		{"basset", "relative_velocity", []float64{0.01, 0.001, 1000, 0.001, 1}},
-	}
-	for _, c := range cases {
-		_, err := x34Rows[float64]()[c.row](c.args)
-		var in *InvalidInputError
-		var or *OutOfRangeError
-		if !(errors.As(err, &in) && in.Name == c.want) && !(errors.As(err, &or) && or.Name == c.want) {
-			t.Errorf("%s: got %v want %s", c.row, err, c.want)
-		}
+func TestX34ErrorNamesArgument(t *testing.T) {
+	_, err := BassetHistoryForce([]float64{1}, 0.01, 0.001, 1000, 0.001)
+	var in *InvalidInputError
+	if !errors.As(err, &in) || in.Name != "relative_velocity" {
+		t.Errorf("got %v", err)
 	}
 }

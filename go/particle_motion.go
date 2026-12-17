@@ -9,23 +9,18 @@ func BassetHistoryForce[T Float](relativeVelocity []T, dt, diameter, rhoFluid, m
 		return 0, &InvalidInputError{"relative_velocity", "needs at least 2 samples"}
 	}
 	first := relativeVelocity[0]
-	last := relativeVelocity[len(relativeVelocity)-1]
+	newer := relativeVelocity[len(relativeVelocity)-1]
 	if err := checkPositives("dt,diameter,rho_fluid,mu", dt, diameter, rhoFluid, mu); err != nil {
 		return 0, err
 	}
-	if err := checkFinite("relative_velocity", first); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("relative_velocity", last); err != nil {
-		return 0, err
-	}
-	var sum, age, root T
-	newer := last
-	for i := len(relativeVelocity) - 2; i >= 0; i-- {
-		older := relativeVelocity[i]
-		if err := checkFinite("relative_velocity", older); err != nil {
+	for _, v := range relativeVelocity {
+		if err := checkFinite("relative_velocity", v); err != nil {
 			return 0, err
 		}
+	}
+	var sum, age, root T
+	for i := len(relativeVelocity) - 2; i >= 0; i-- {
+		older := relativeVelocity[i]
 		age++
 		next := sqrt(age)
 		sum += (newer - older) / (next + root)
@@ -50,19 +45,14 @@ func addScaled[T Float](a, b [4]T, h T) [4]T {
 // ParticleTrajectoryStep advances state [x, y, vx, vy] by dt with one RK4 step,
 // using dragLaw(re) for the drag coefficient.
 func ParticleTrajectoryStep[T Float](state [4]T, sphere SphereInFluid[T], dt T, dragLaw func(T) (T, error)) ([4]T, error) {
-	for _, part := range state {
-		if err := checkFinite("state", part); err != nil {
+	for _, v := range append(state[:], sphere.G, sphere.FluidVelocity[0], sphere.FluidVelocity[1]) {
+		if err := checkFinite("state", v); err != nil {
 			return state, err
 		}
 	}
 	if err := checkPositives("diameter,rho_particle,rho_fluid,mu,dt",
 		sphere.Diameter, sphere.RhoParticle, sphere.RhoFluid, sphere.Mu, dt); err != nil {
 		return state, err
-	}
-	for _, v := range []T{sphere.G, sphere.FluidVelocity[0], sphere.FluidVelocity[1]} {
-		if err := checkFinite("fluid_velocity", v); err != nil {
-			return state, err
-		}
 	}
 	d, rf, mu := sphere.Diameter, sphere.RhoFluid, sphere.Mu
 	mass := sphere.RhoParticle + fromF64[T](0.5)*rf
@@ -97,10 +87,7 @@ func ParticleTrajectoryStep[T Float](state [4]T, sphere SphereInFluid[T], dt T, 
 			return state, err
 		}
 	}
-	k1, k2, k3, k4 := k[0], k[1], k[2], k[3]
-	sixth := dt / fromF64[T](6)
-	inner := addScaled(addScaled(k1, k2, 2), k3, 2)
-	next := addScaled(state, addScaled(inner, k4, 1), sixth)
+	next := addScaled(state, addScaled(addScaled(addScaled(k[0], k[1], 2), k[2], 2), k[3], 1), dt/fromF64[T](6))
 	for _, part := range next {
 		if _, err := value(part); err != nil {
 			return state, err
