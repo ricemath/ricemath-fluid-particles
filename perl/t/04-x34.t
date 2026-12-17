@@ -56,8 +56,9 @@ is( [ sort keys %seen ], [ sort keys %name ], 'every function has a reference ro
 for my $case ( [ 'power_law_drag_coefficient_amu', 1.5, 0.5 ], [ 'random_bed_voidage_dixon', 0.6 ] )
 {
     my ( $function, @args ) = @{$case};
-    my $call = Math::RiceMath::FluidParticles->can($function);
-    ok( !eval { $call->(@args); 1 }, "$function rejects its input" );
-    isa_ok( $@, ['Math::RiceMath::FluidParticles::Error::OutOfRange'], "$function error class" );
+    my $call  = Math::RiceMath::FluidParticles->can($function);
+    my $error = dies { $call->(@args) };
+    isa_ok( $error, ['Math::RiceMath::FluidParticles::Error::OutOfRange'],
+        "$function error class" );
 }
 done_testing;
