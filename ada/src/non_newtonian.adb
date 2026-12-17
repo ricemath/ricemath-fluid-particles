@@ -13,11 +13,13 @@ package body Non_Newtonian is
        then Failure (Out_Of_Range, "flow_index", "must be from 0.1 to 1")
        else Pass);
 
+   function Correction (Index : Real; Method : Factor) return Real;
    function Correction (Index : Real; Method : Factor) return Real is
       Power : constant Real := Powf (F64 (3.0), F64 (1.5) * (Index - One));
       Tail  : constant Real := (Index + Two) * (Two * Index + One);
       Top   : constant Real :=
-        (((F64 (33.0) * Index - F64 (63.0)) * Index - F64 (11.0)) * Index
+        (((F64 (33.0) * Index - F64 (63.0)) * Index - F64 (11.0))
+         * Index
          + F64 (97.0))
         * Index
         + F64 (16.0);
@@ -34,6 +36,7 @@ package body Non_Newtonian is
       end case;
    end Correction;
 
+   function Drag (Re, Index : Real; Method : Factor) return Result;
    function Drag (Re, Index : Real; Method : Factor) return Result is
       Done : constant Result :=
         Both (Check_Reynolds (Re, One), Flow_Index_Check (Index));
@@ -44,6 +47,10 @@ package body Non_Newtonian is
       return Value (F64 (24.0) * Correction (Index, Method) / Re);
    end Drag;
 
+   function Terminal_Speed
+     (Diameter, Rho_Particle, Rho_Fluid, Consistency, Index, G : Real;
+      Method                                                   : Factor)
+      return Result;
    function Terminal_Speed
      (Diameter, Rho_Particle, Rho_Fluid, Consistency, Index, G : Real;
       Method                                                   : Factor)
@@ -167,7 +174,6 @@ package body Non_Newtonian is
               "must differ from the fluid density");
       end if;
       return
-        Value
-          (Yield_Stress / (G * Diameter * abs (Rho_Particle - Rho_Fluid)));
+        Value (Yield_Stress / (G * Diameter * abs (Rho_Particle - Rho_Fluid)));
    end Gravity_Yield_Number;
 end Non_Newtonian;

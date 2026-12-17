@@ -34,8 +34,7 @@ package body Particle_Motion is
       end if;
       Newer := Relative_Velocity (Relative_Velocity'Last);
       declare
-         First : constant Real :=
-           Relative_Velocity (Relative_Velocity'First);
+         First : constant Real := Relative_Velocity (Relative_Velocity'First);
          Done  : constant Result :=
            Basset_Inputs (First, Newer, Dt, Diameter, Rho_Fluid, Mu);
       begin
@@ -43,8 +42,8 @@ package body Particle_Motion is
             return Done;
          end if;
          --  Sum from the newest interval back.
-         for Index in
-           reverse Relative_Velocity'First .. Relative_Velocity'Last - 1
+         for Index in reverse
+           Relative_Velocity'First .. Relative_Velocity'Last - 1
          loop
             declare
                Older : constant Real := Relative_Velocity (Index);
@@ -70,11 +69,7 @@ package body Particle_Motion is
    end Basset_History_Force;
 
    function Failed (Item : Result) return Step_Result
-   is ((False,
-        Item.Name_Length,
-        Item.Reason_Length,
-        Item.Kind,
-        Item.Problem));
+   is ((False, Item.Name_Length, Item.Reason_Length, Item.Kind, Item.Problem));
 
    function Done_State (Item : State) return Step_Result
    is ((True, 0, 0, Invalid_Input, Item));
@@ -87,8 +82,7 @@ package body Particle_Motion is
          (Finite ("state", Item (1)),
           Both
             (Finite ("state", Item (2)),
-             Both
-               (Finite ("state", Item (3)), Finite ("state", Item (4))))));
+             Both (Finite ("state", Item (3)), Finite ("state", Item (4))))));
 
    function Step_Inputs
      (Start : State; Sphere : Sphere_In_Fluid; Dt : Real) return Result
@@ -109,8 +103,7 @@ package body Particle_Motion is
                               ("fluid_velocity", Sphere.Fluid_Velocity (1)),
                             Both
                               (Finite
-                                 ("fluid_velocity",
-                                  Sphere.Fluid_Velocity (2)),
+                                 ("fluid_velocity", Sphere.Fluid_Velocity (2)),
                                Positive_Value ("dt", Dt))))))))));
 
    --  The time derivative of the state, carried in Next.
@@ -118,10 +111,14 @@ package body Particle_Motion is
      (S        : State;
       Sphere   : Sphere_In_Fluid;
       Drag_Law : not null access function (Re : Real) return Result)
+      return Step_Result;
+   function Rate
+     (S        : State;
+      Sphere   : Sphere_In_Fluid;
+      Drag_Law : not null access function (Re : Real) return Result)
       return Step_Result
    is
-      Mass   : constant Real :=
-        Sphere.Rho_Particle + Half * Sphere.Rho_Fluid;
+      Mass   : constant Real := Sphere.Rho_Particle + Half * Sphere.Rho_Fluid;
       Weight : constant Real :=
         (Sphere.Rho_Particle - Sphere.Rho_Fluid) / Mass * Sphere.G;
       Wx     : constant Real := S (3) - Sphere.Fluid_Velocity (1);
@@ -175,8 +172,7 @@ package body Particle_Motion is
          end if;
          declare
             K2 : constant Step_Result :=
-              Rate
-                (Add_Scaled (Start, K1.Next, Half * Dt), Sphere, Drag_Law);
+              Rate (Add_Scaled (Start, K1.Next, Half * Dt), Sphere, Drag_Law);
          begin
             if not K2.Success then
                return K2;
@@ -191,8 +187,7 @@ package body Particle_Motion is
                end if;
                declare
                   K4 : constant Step_Result :=
-                    Rate
-                      (Add_Scaled (Start, K3.Next, Dt), Sphere, Drag_Law);
+                    Rate (Add_Scaled (Start, K3.Next, Dt), Sphere, Drag_Law);
                begin
                   if not K4.Success then
                      return K4;

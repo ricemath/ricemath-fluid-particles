@@ -31,6 +31,7 @@ package body X34_Tests is
 
       type Args is array (Natural range <>) of Real;
 
+      function Scalar (Name : String; A : Args) return Result;
       function Scalar (Name : String; A : Args) return Result is
          function X (I : Natural) return Real
          is (A (A'First + I));
@@ -52,8 +53,7 @@ package body X34_Tests is
               Nn.Power_Law_Terminal_Velocity_Kmy
                 (X (0), X (1), X (2), X (3), X (4), X (5));
          elsif Name = "yield" then
-            return
-              Nn.Gravity_Yield_Number (X (0), X (1), X (2), X (3), X (4));
+            return Nn.Gravity_Yield_Number (X (0), X (1), X (2), X (3), X (4));
          elsif Name = "eotvos" then
             return Fp.Eotvos_Number (X (0), X (1), X (2), X (3), X (4));
          elsif Name = "morton" then
@@ -84,15 +84,14 @@ package body X34_Tests is
                for I in W'Range loop
                   W (I) := X (I + 4);
                end loop;
-               return
-                 Pm.Basset_History_Force (W, X (0), X (1), X (2), X (3));
+               return Pm.Basset_History_Force (W, X (0), X (1), X (2), X (3));
             end;
          end if;
          return Failure (No_Value, "", "unknown row " & Name);
       end Scalar;
 
-      procedure Close
-        (Got : Real; Want, Bound : Long_Float; Line : String) is
+      procedure Close (Got : Real; Want, Bound : Long_Float; Line : String);
+      procedure Close (Got : Real; Want, Bound : Long_Float; Line : String) is
       begin
          Assert
            (abs (Long_Float (Got) - Want)
@@ -100,6 +99,7 @@ package body X34_Tests is
             Line & ": got" & Got'Image);
       end Close;
 
+      function Parse (Text : String; Line : Positive) return Args;
       function Parse (Text : String; Line : Positive) return Args is
          Comma : constant Natural := Ada.Strings.Fixed.Index (Text, ",");
       begin
@@ -111,6 +111,7 @@ package body X34_Tests is
            & Parse (Text (Comma + 1 .. Text'Last), Line);
       end Parse;
 
+      procedure Path (A : Args; Wants, Line : String; Row : Positive);
       procedure Path (A : Args; Wants, Line : String; Row : Positive) is
          function X (I : Natural) return Real
          is (A (A'First + I));
@@ -151,6 +152,7 @@ package body X34_Tests is
          end loop;
       end Path;
 
+      procedure Replay;
       procedure Replay is
          File        : Ada.Text_IO.File_Type;
          Rows, Count : Natural := 0;
@@ -168,8 +170,7 @@ package body X34_Tests is
                      Two_ : constant Natural :=
                        Ada.Strings.Fixed.Index
                          (Line, [1 => ASCII.HT], From => One_ + 1);
-                     Name : constant String :=
-                       Line (Line'First .. One_ - 1);
+                     Name : constant String := Line (Line'First .. One_ - 1);
                      A    : constant Args :=
                        Parse (Line (One_ + 1 .. Two_ - 1), Rows);
                      Rest : constant String := Line (Two_ + 1 .. Line'Last);
@@ -182,10 +183,7 @@ package body X34_Tests is
                         begin
                            Assert (Got.Success, Line);
                            Close
-                             (Got.Value,
-                              Number (Rest, Rows),
-                              Tolerance,
-                              Line);
+                             (Got.Value, Number (Rest, Rows), Tolerance, Line);
                         end;
                      end if;
                      Count := Count + 1;
@@ -197,6 +195,7 @@ package body X34_Tests is
          Assert (Count = 85, "row count" & Count'Image);
       end Replay;
 
+      procedure Bad (Name : String; A : Args; Argument : String);
       procedure Bad (Name : String; A : Args; Argument : String) is
          Got : constant Result := Scalar (Name, A);
       begin
@@ -257,8 +256,9 @@ package body X34_Tests is
            ("basset",
             [F (0.01), F (0.001), F (1000.0), F (0.001), One, Nan],
             "relative_velocity");
-         Assert (Rest.Success and then Rest.Next = [0.0, 0.0, 0.0, 0.0],
-                 "neutral particle stays at rest");
+         Assert
+           (Rest.Success and then Rest.Next = [0.0, 0.0, 0.0, 0.0],
+            "neutral particle stays at rest");
          Assert
            (not Bad_D.Success and then Bad_D.Kind = Invalid_Input,
             "step needs a positive dt");

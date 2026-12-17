@@ -81,7 +81,10 @@ package body Fluid_Particle is
       return
         Value
           (Sqrt
-             (Two * Surface_Tension / Rho_Fluid / Diameter
+             (Two
+              * Surface_Tension
+              / Rho_Fluid
+              / Diameter
               + G * Diameter * Half));
    end Mendelson_Bubble_Velocity;
 
@@ -147,10 +150,11 @@ package body Fluid_Particle is
    end Distorted_Drag_Coefficient_Ishii_Zuber;
 
    function Grace_Outside return Result
-   is (Failure (Out_Of_Range, "diameter", "needs Eo < 40, H > 2 and Re > 0.1"));
+   is (Failure
+         (Out_Of_Range, "diameter", "needs Eo < 40, H > 2 and Re > 0.1"));
 
-   function Grace_Speed
-     (Eo, Mo, Diameter, Rho_Fluid, Mu : Real) return Result
+   function Grace_Speed (Eo, Mo, Diameter, Rho_Fluid, Mu : Real) return Result;
+   function Grace_Speed (Eo, Mo, Diameter, Rho_Fluid, Mu : Real) return Result
    is
       Group : constant Real := Powf (Mo, F64 (-0.149));
       H     : constant Real :=
@@ -182,8 +186,7 @@ package body Fluid_Particle is
       return Result
    is
       Eo : constant Result :=
-        Eotvos_Number
-          (Diameter, Rho_Particle, Rho_Fluid, Surface_Tension, G);
+        Eotvos_Number (Diameter, Rho_Particle, Rho_Fluid, Surface_Tension, G);
    begin
       if not Eo.Success then
          return Eo;
