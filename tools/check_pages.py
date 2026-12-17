@@ -15,8 +15,9 @@ _LANGS = re.split(
     r"\|",
     "Rust|README.md|Go|go/README.md|Python|python/README.md|"
     "JavaScript and TypeScript|wasm/js/README.md|C|docs/c-api.md|R|r/README.md|Perl|docs/perl.md|"
-    "Java|#java|Ada|docs/ada.md|COBOL|cobol/README.md|Kotlin|#kotlin|Fortran|#fortran|MATLAB and Octave|docs/matlab.md|"
-    "C# and .NET|#csharp|Excel|docs/excel.md|PHP|#php|Swift|#swift|Visual Basic|#vb"
+    "Java|#java|Ada|docs/ada.md|COBOL|cobol/README.md|Kotlin|#kotlin|Fortran|#fortran|"
+    "MATLAB and Octave|docs/matlab.md|"
+    "C# and .NET|#csharp|Excel|docs/excel.md|PHP|#php|Swift|#swift|Visual Basic|#vb",
 )
 
 
@@ -40,9 +41,16 @@ MARK = "<!-- user-page -->"
 BANNED = re.split(
     r"\|",
     "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
-    "not yet published|names no overlap"
+    "not yet published|names no overlap",
 )
-NAMES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md")
+NAMES = (
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+    "cobol/README.md",
+)
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
