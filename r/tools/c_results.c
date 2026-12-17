@@ -328,13 +328,13 @@ int main(void) {
   }
   {
     double out = 0;
-    int32_t status = rm_fluidparticles_kta_pressure_gradient((double)0.0001, (double)0.45, (double)0.01, (double)1000, (double)0.001, &out, 0);
-    printf("kta_pressure_gradient\t0.0001,0.45,0.01,1000,0.001\t%d\t%.17g\n", (int)status, (double)out);
+    int32_t status = rm_fluidparticles_kta_pressure_gradient((double)0.0001, (double)0.4, (double)0.01, (double)1000, (double)0.001, &out, 0);
+    printf("kta_pressure_gradient\t0.0001,0.4,0.01,1000,0.001\t%d\t%.17g\n", (int)status, (double)out);
   }
   {
     float out = 0;
-    int32_t status = rm_fluidparticles_kta_pressure_gradient_f32((float)0.0001, (float)0.45, (float)0.01, (float)1000, (float)0.001, &out, 0);
-    printf("kta_pressure_gradient_f32\t0.0001,0.45,0.01,1000,0.001\t%d\t%.17g\n", (int)status, (double)out);
+    int32_t status = rm_fluidparticles_kta_pressure_gradient_f32((float)0.0001, (float)0.4, (float)0.01, (float)1000, (float)0.001, &out, 0);
+    printf("kta_pressure_gradient_f32\t0.0001,0.4,0.01,1000,0.001\t%d\t%.17g\n", (int)status, (double)out);
   }
   {
     double out = 0;
