@@ -931,6 +931,166 @@ A function that takes `drag` accepts your own R function of the Reynolds number.
 
 **Result:** One number.
 
+### `power_law_particle_reynolds_number`
+
+`power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index)`
+
+**In plain words:** Computes the power-law particle Reynolds number.
+
+**Inputs:** `velocity`, `diameter`, `rho_fluid`, `consistency`, `flow_index` (SI units).
+
+**Result:** One number.
+
+### `power_law_drag_coefficient_amu`
+
+`power_law_drag_coefficient_amu(re, flow_index)`
+
+**In plain words:** Computes the power-law drag coefficient (AMU form).
+
+**Inputs:** `re`, `flow_index` (SI units).
+
+**Result:** One number.
+
+### `power_law_drag_coefficient_kmy`
+
+`power_law_drag_coefficient_kmy(re, flow_index)`
+
+**In plain words:** Computes the power-law drag coefficient (KMY form).
+
+**Inputs:** `re`, `flow_index` (SI units).
+
+**Result:** One number.
+
+### `power_law_terminal_velocity_amu`
+
+`power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`
+
+**In plain words:** Computes the power-law terminal velocity (AMU form).
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `consistency`, `flow_index`, `g` (SI units).
+
+**Result:** One number.
+
+### `power_law_terminal_velocity_kmy`
+
+`power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`
+
+**In plain words:** Computes the power-law terminal velocity (KMY form).
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `consistency`, `flow_index`, `g` (SI units).
+
+**Result:** One number.
+
+### `gravity_yield_number`
+
+`gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)`
+
+**In plain words:** Computes the dimensionless gravity yield number.
+
+**Inputs:** `yield_stress`, `diameter`, `rho_particle`, `rho_fluid`, `g` (SI units).
+
+**Result:** One number.
+
+### `eotvos_number`
+
+`eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g)`
+
+**In plain words:** Computes the dimensionless Eotvos number.
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `surface_tension`, `g` (SI units).
+
+**Result:** One number.
+
+### `morton_number`
+
+`morton_number(rho_particle, rho_fluid, mu, surface_tension, g)`
+
+**In plain words:** Computes the dimensionless Morton number.
+
+**Inputs:** `rho_particle`, `rho_fluid`, `mu`, `surface_tension`, `g` (SI units).
+
+**Result:** One number.
+
+### `mendelson_bubble_velocity`
+
+`mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g)`
+
+**In plain words:** Computes the Mendelson bubble rise velocity.
+
+**Inputs:** `diameter`, `rho_fluid`, `surface_tension`, `g` (SI units).
+
+**Result:** One number.
+
+### `davies_taylor_bubble_velocity`
+
+`davies_taylor_bubble_velocity(curvature_radius, g)`
+
+**In plain words:** Computes the Davies-Taylor bubble rise velocity.
+
+**Inputs:** `curvature_radius`, `g` (SI units).
+
+**Result:** One number.
+
+### `bubble_drag_coefficient_tomiyama_clean`
+
+`bubble_drag_coefficient_tomiyama_clean(re, eotvos)`
+
+**In plain words:** Computes the Tomiyama bubble drag coefficient, clean liquid.
+
+**Inputs:** `re`, `eotvos` (SI units).
+
+**Result:** One number.
+
+### `bubble_drag_coefficient_tomiyama_contaminated`
+
+`bubble_drag_coefficient_tomiyama_contaminated(re, eotvos)`
+
+**In plain words:** Computes the Tomiyama bubble drag coefficient, contaminated liquid.
+
+**Inputs:** `re`, `eotvos` (SI units).
+
+**Result:** One number.
+
+### `distorted_drag_coefficient_ishii_zuber`
+
+`distorted_drag_coefficient_ishii_zuber(eotvos)`
+
+**In plain words:** Computes the Ishii-Zuber distorted-bubble drag coefficient.
+
+**Inputs:** `eotvos` (SI units).
+
+**Result:** One number.
+
+### `grace_terminal_velocity`
+
+`grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g)`
+
+**In plain words:** Computes the Grace terminal velocity of a bubble or drop.
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `mu`, `surface_tension`, `g` (SI units).
+
+**Result:** One number.
+
+### `random_bed_voidage_jeschar`
+
+`random_bed_voidage_jeschar(diameter_ratio)`
+
+**In plain words:** Computes the Jeschar random-bed voidage.
+
+**Inputs:** `diameter_ratio` (SI units).
+
+**Result:** One number.
+
+### `random_bed_voidage_dixon`
+
+`random_bed_voidage_dixon(diameter_ratio)`
+
+**In plain words:** Computes the Dixon random-bed voidage.
+
+**Inputs:** `diameter_ratio` (SI units).
+
+**Result:** One number.
+
 Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch
 
 ## Release notes

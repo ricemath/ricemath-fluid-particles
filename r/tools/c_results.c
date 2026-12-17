@@ -626,5 +626,165 @@ int main(void) {
     int32_t status = rm_fluidparticles_tran_cong_drag_coefficient_f32((float)0.5, (float)1.1, (float)0.8, &out, 0);
     printf("tran_cong_drag_coefficient_f32\t0.5,1.1,0.8\t%d\t%.17g\n", (int)status, (double)out);
   }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_power_law_particle_reynolds_number((double)0.01, (double)0.0001, (double)1000, (double)0.1, (double)0.8, &out, 0);
+    printf("power_law_particle_reynolds_number\t0.01,0.0001,1000,0.1,0.8\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_power_law_particle_reynolds_number_f32((float)0.01, (float)0.0001, (float)1000, (float)0.1, (float)0.8, &out, 0);
+    printf("power_law_particle_reynolds_number_f32\t0.01,0.0001,1000,0.1,0.8\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_power_law_drag_coefficient_amu((double)0.5, (double)0.8, &out, 0);
+    printf("power_law_drag_coefficient_amu\t0.5,0.8\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_power_law_drag_coefficient_amu_f32((float)0.5, (float)0.8, &out, 0);
+    printf("power_law_drag_coefficient_amu_f32\t0.5,0.8\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_power_law_drag_coefficient_kmy((double)0.5, (double)0.8, &out, 0);
+    printf("power_law_drag_coefficient_kmy\t0.5,0.8\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_power_law_drag_coefficient_kmy_f32((float)0.5, (float)0.8, &out, 0);
+    printf("power_law_drag_coefficient_kmy_f32\t0.5,0.8\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_power_law_terminal_velocity_amu((double)0.0001, (double)2650, (double)1000, (double)0.1, (double)0.8, (double)9.80665, &out, 0);
+    printf("power_law_terminal_velocity_amu\t0.0001,2650,1000,0.1,0.8,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_power_law_terminal_velocity_amu_f32((float)0.0001, (float)2650, (float)1000, (float)0.1, (float)0.8, (float)9.80665, &out, 0);
+    printf("power_law_terminal_velocity_amu_f32\t0.0001,2650,1000,0.1,0.8,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_power_law_terminal_velocity_kmy((double)0.0001, (double)2650, (double)1000, (double)0.1, (double)0.8, (double)9.80665, &out, 0);
+    printf("power_law_terminal_velocity_kmy\t0.0001,2650,1000,0.1,0.8,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_power_law_terminal_velocity_kmy_f32((float)0.0001, (float)2650, (float)1000, (float)0.1, (float)0.8, (float)9.80665, &out, 0);
+    printf("power_law_terminal_velocity_kmy_f32\t0.0001,2650,1000,0.1,0.8,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_gravity_yield_number((double)1, (double)0.0001, (double)2650, (double)1000, (double)9.80665, &out, 0);
+    printf("gravity_yield_number\t1,0.0001,2650,1000,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_gravity_yield_number_f32((float)1, (float)0.0001, (float)2650, (float)1000, (float)9.80665, &out, 0);
+    printf("gravity_yield_number_f32\t1,0.0001,2650,1000,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_eotvos_number((double)0.0001, (double)2650, (double)1000, (double)0.072, (double)9.80665, &out, 0);
+    printf("eotvos_number\t0.0001,2650,1000,0.072,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_eotvos_number_f32((float)0.0001, (float)2650, (float)1000, (float)0.072, (float)9.80665, &out, 0);
+    printf("eotvos_number_f32\t0.0001,2650,1000,0.072,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_morton_number((double)2650, (double)1000, (double)0.001, (double)0.072, (double)9.80665, &out, 0);
+    printf("morton_number\t2650,1000,0.001,0.072,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_morton_number_f32((float)2650, (float)1000, (float)0.001, (float)0.072, (float)9.80665, &out, 0);
+    printf("morton_number_f32\t2650,1000,0.001,0.072,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_mendelson_bubble_velocity((double)0.0001, (double)1000, (double)0.072, (double)9.80665, &out, 0);
+    printf("mendelson_bubble_velocity\t0.0001,1000,0.072,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_mendelson_bubble_velocity_f32((float)0.0001, (float)1000, (float)0.072, (float)9.80665, &out, 0);
+    printf("mendelson_bubble_velocity_f32\t0.0001,1000,0.072,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_davies_taylor_bubble_velocity((double)0.01, (double)9.80665, &out, 0);
+    printf("davies_taylor_bubble_velocity\t0.01,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_davies_taylor_bubble_velocity_f32((float)0.01, (float)9.80665, &out, 0);
+    printf("davies_taylor_bubble_velocity_f32\t0.01,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean((double)0.5, (double)5, &out, 0);
+    printf("bubble_drag_coefficient_tomiyama_clean\t0.5,5\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32((float)0.5, (float)5, &out, 0);
+    printf("bubble_drag_coefficient_tomiyama_clean_f32\t0.5,5\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated((double)0.5, (double)5, &out, 0);
+    printf("bubble_drag_coefficient_tomiyama_contaminated\t0.5,5\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32((float)0.5, (float)5, &out, 0);
+    printf("bubble_drag_coefficient_tomiyama_contaminated_f32\t0.5,5\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_distorted_drag_coefficient_ishii_zuber((double)5, &out, 0);
+    printf("distorted_drag_coefficient_ishii_zuber\t5\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32((float)5, &out, 0);
+    printf("distorted_drag_coefficient_ishii_zuber_f32\t5\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_grace_terminal_velocity((double)0.005, (double)1.2, (double)1000, (double)0.001, (double)0.072, (double)9.80665, &out, 0);
+    printf("grace_terminal_velocity\t0.005,1.2,1000,0.001,0.072,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_grace_terminal_velocity_f32((float)0.005, (float)1.2, (float)1000, (float)0.001, (float)0.072, (float)9.80665, &out, 0);
+    printf("grace_terminal_velocity_f32\t0.005,1.2,1000,0.001,0.072,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_random_bed_voidage_jeschar((double)0.1, &out, 0);
+    printf("random_bed_voidage_jeschar\t0.1\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_random_bed_voidage_jeschar_f32((float)0.1, &out, 0);
+    printf("random_bed_voidage_jeschar_f32\t0.1\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    double out = 0;
+    int32_t status = rm_fluidparticles_random_bed_voidage_dixon((double)0.1, &out, 0);
+    printf("random_bed_voidage_dixon\t0.1\t%d\t%.17g\n", (int)status, (double)out);
+  }
+  {
+    float out = 0;
+    int32_t status = rm_fluidparticles_random_bed_voidage_dixon_f32((float)0.1, &out, 0);
+    printf("random_bed_voidage_dixon_f32\t0.1\t%d\t%.17g\n", (int)status, (double)out);
+  }
   return 0;
 }
