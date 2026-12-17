@@ -12,8 +12,7 @@
 #include <winnls.h>
 #include "xll_abi.h"
 
-#define XLL_TEST_IMPLEMENTATION(name) name // NOLINT(bugprone-suspicious-include): The fixed gate compiles one harness translation unit.
-#include XLL_TEST_IMPLEMENTATION("replay.c")
+#include "replay.h"
 
 static unsigned failures;
 static unsigned registrations;
@@ -142,8 +141,7 @@ static void check_udf(HMODULE module, const row *entry) {
   if (failures != before) { (void)fprintf(stderr, "%s: smoke check failed\n", dispatch->name); }
 }
 
-#include XLL_TEST_IMPLEMENTATION("docs.c")
-#undef XLL_TEST_IMPLEMENTATION
+#include "docs.h"
 
 int main(int argc, char **argv) {
   failures += coverage();
