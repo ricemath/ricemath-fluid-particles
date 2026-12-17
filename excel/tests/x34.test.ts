@@ -43,7 +43,11 @@ await test("Every x34 wasm export has an Excel custom function", async (): Promi
     if (!name) continue;
     const fn = bound[name] ?? assert.fail(`no custom function ${name}`);
     const id = name.toUpperCase();
-    assert.ok(register.includes(`  ${id}: functions.${name},\n`), `${id} is not registered`);
+    assert.match(
+      register,
+      new RegExp(`\\b${id}:\\s+functions\\.${name},`),
+      `${id} is not registered`,
+    );
     const args = list.split(",").map(Number);
     assert.equal(bits(fn(...args)), bits(wrapper.f64.call(name, args)), line);
     seen.add(name);

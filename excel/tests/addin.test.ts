@@ -41,7 +41,7 @@ await test("Given the JSDoc, when checked, then metadata and registration match 
     functions: { id: string }[];
   };
   const registration = readFileSync(join(root, "src/register.ts"), "utf8");
-  const ids = [...registration.matchAll(/^\s+([A-Z][A-Z_0-9]*): functions\./gm)].map((m) => m[1]);
+  const ids = [...registration.matchAll(/^\s+([A-Z][A-Z_0-9]*):\s+functions\./gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
   const source = readFileSync(join(root, "src/functions.ts"), "utf8");
   const declared = [...source.matchAll(/@customfunction\s+(\w+)/g)].map((m) => m[1]);
