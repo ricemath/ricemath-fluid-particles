@@ -33,13 +33,16 @@ TOLERANCE = {"": 1e-13, "_f32": 3e-5}
 
 def rows() -> list[tuple[str, list[float], float]]:
     """Read the scalar oracle rows."""
-    found = []
-    for line in DATA.read_text(encoding="utf-8").splitlines():
-        if line and not line.startswith("#"):
-            short, inputs, want = line.split("\t")[:3]
-            if short in NAMES:
-                found.append((NAMES[short], [float(x) for x in inputs.split(",")], float(want)))
-    return found
+    fields = [
+        line.split("\t")[:3]
+        for line in DATA.read_text(encoding="utf-8").splitlines()
+        if line and not line.startswith("#")
+    ]
+    return [
+        (NAMES[short], [float(x) for x in inputs.split(",")], float(want))
+        for short, inputs, want in fields
+        if short in NAMES
+    ]
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
