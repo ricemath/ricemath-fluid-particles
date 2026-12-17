@@ -70,3 +70,8 @@ particle_motion
 | Basset force inside the trajectory step | it needs the whole velocity history; a coupled solver is a separate task |
 | Window kernels for the history force, lift forces, turbulent dispersion | not named by the task |
 | C, WebAssembly, Python and other bindings | the task asks for the Rust crate only |
+
+## Go port
+
+All 19 functions and `SphereInFluid` are ported to `go/` in Go style (for example `PowerLawDragCoefficientAMU`).
+`go/x34_test.go` replays `tests/data/x34.tsv` for `float64` and `float32` with the tolerances of `tests/x34.rs`.
