@@ -81,7 +81,15 @@ All 19 functions and `SphereInFluid` are ported to `go/` in Go style (for exampl
 The 16 functions with number inputs are in the C ABI, the WebAssembly module (with its JavaScript
 and TypeScript types) and the R package, in `f64` and `f32`. `basset_history_force` (a slice input)
 and `particle_trajectory_step` (a state array, a struct and a drag law) are not exported to C,
-WebAssembly or R. The Excel custom functions for the 16 functions are a continuation task.
+WebAssembly or R.
+
+## MATLAB, Octave and Excel
+
+The same 16 functions are in MATLAB and Octave (`ricemath.fluidparticles`), in the Excel custom
+functions (Office.js, namespace `FLUIDPARTICLES`) and in the XLL. `matlab/tests/test_replay.m`,
+`excel/tests/x34.test.ts` and `excel-xll/tests/replay.c` check that they agree with Rust.
+`basset_history_force` and `particle_trajectory_step` are not in MATLAB, Octave or Excel: these
+parts call the C library or the WebAssembly module, which do not export the two functions.
 
 ## Ada and Perl
 
