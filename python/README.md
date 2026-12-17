@@ -115,6 +115,22 @@ The table below is the index. Each name links to its section.
 | [`settling_velocity`](#settling_velocity) | Tells you how fast a particle falls at a steady speed, with the drag law that you choose. |
 | [`terminal_reynolds_number`](#terminal_reynolds_number) | Finds the Reynolds number of a particle that falls at its steady speed. |
 | [`terminal_velocity`](#terminal_velocity) | Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. |
+| [`power_law_particle_reynolds_number`](#power_law_particle_reynolds_number) | Finds the Reynolds number of a particle in a power-law fluid. |
+| [`power_law_drag_coefficient_amu`](#power_law_drag_coefficient_amu) | Gives the drag coefficient of a sphere in a power-law fluid, with the AMU fit. |
+| [`power_law_drag_coefficient_kmy`](#power_law_drag_coefficient_kmy) | Gives the drag coefficient of a sphere in a power-law fluid, with the KMY fit. |
+| [`power_law_terminal_velocity_amu`](#power_law_terminal_velocity_amu) | Tells you how fast a sphere falls in a power-law fluid, with the AMU drag fit. |
+| [`power_law_terminal_velocity_kmy`](#power_law_terminal_velocity_kmy) | Tells you how fast a sphere falls in a power-law fluid, with the KMY drag fit. |
+| [`gravity_yield_number`](#gravity_yield_number) | Compares the yield stress of a fluid with the weight of a particle in it. |
+| [`eotvos_number`](#eotvos_number) | Compares the weight of a bubble or drop with its surface tension. |
+| [`morton_number`](#morton_number) | Combines the fluid properties that set the shape of a bubble or drop. |
+| [`mendelson_bubble_velocity`](#mendelson_bubble_velocity) | Tells you how fast a large bubble rises, with the wave rule of Mendelson. |
+| [`davies_taylor_bubble_velocity`](#davies_taylor_bubble_velocity) | Tells you how fast a spherical-cap bubble rises, with the rule of Davies and Taylor. |
+| [`bubble_drag_coefficient_tomiyama_clean`](#bubble_drag_coefficient_tomiyama_clean) | Gives the drag coefficient of a bubble in a clean fluid, with the model of Tomiyama. |
+| [`bubble_drag_coefficient_tomiyama_contaminated`](#bubble_drag_coefficient_tomiyama_contaminated) | Gives the drag coefficient of a bubble in a fluid with some dirt, with the model of Tomiyama. |
+| [`distorted_drag_coefficient_ishii_zuber`](#distorted_drag_coefficient_ishii_zuber) | Gives the drag coefficient of a bubble with a distorted shape, with the model of Ishii and Zuber. |
+| [`grace_terminal_velocity`](#grace_terminal_velocity) | Tells you how fast a bubble or drop rises or falls, with the method of Grace. |
+| [`random_bed_voidage_jeschar`](#random_bed_voidage_jeschar) | Tells you how open a random bed of equal spheres is in a tube, with the fit of Jeschar. |
+| [`random_bed_voidage_dixon`](#random_bed_voidage_dixon) | Tells you how open a random bed of equal spheres is in a tube, with the fit of Dixon. |
 | [`drag_law`](#drag_law) | Makes a drag function from a `DragLaw`. |
 
 ### `DragLaw`
@@ -1807,6 +1823,811 @@ The members `HAIDER_LEVENSPIEL_SHAPE` and `GANSER` use the sphericity of the par
   ```
 
 - **Method:** It finds the Reynolds number from the force balance, then turns it into a speed.
+
+### `power_law_particle_reynolds_number`
+
+**In plain words:** Finds the Reynolds number of a particle in a power-law fluid.
+
+- **Call:**
+
+  ```python
+  power_law_particle_reynolds_number(
+      velocity: float,
+      diameter: float,
+      rho_fluid: float,
+      consistency: float,
+      flow_index: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `velocity` | `float` | m/s | Speed of the particle against the fluid | It must be finite. |
+  | `diameter` | `float` | m | Particle or bubble diameter | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `consistency` | `float` | Pa s^n | Consistency of the power-law fluid | It must be more than 0. |
+  | `flow_index` | `float` | none | Flow index `n` of the power-law fluid | It must be from 0.1 to 1. |
+
+- **Result:** `float`. The result is a Reynolds number (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `power_law_particle_reynolds_number_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.power_law_particle_reynolds_number(
+      velocity=0.01,
+      diameter=0.001,
+      rho_fluid=1000.0,
+      consistency=0.5,
+      flow_index=0.8,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.0316979
+  ```
+
+- **Method:** It uses the density, the speed to the power of 2 minus the flow index, and the consistency.
+
+### `power_law_drag_coefficient_amu`
+
+**In plain words:** Gives the drag coefficient of a sphere in a power-law fluid, with the AMU fit. It works for `Re` of 1 or less.
+
+- **Call:**
+
+  ```python
+  power_law_drag_coefficient_amu(
+      re: float,
+      flow_index: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | Reynolds number | It must be more than 0. For the power-law drag it must be 1 or less. |
+  | `flow_index` | `float` | none | Flow index `n` of the power-law fluid | It must be from 0.1 to 1. |
+
+- **Result:** `float`. The drag coefficient (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `power_law_drag_coefficient_amu_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.power_law_drag_coefficient_amu(
+      re=0.5,
+      flow_index=0.8,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  55.8359
+  ```
+
+- **Method:** It evaluates the fit of the paper from the inputs.
+
+### `power_law_drag_coefficient_kmy`
+
+**In plain words:** Gives the drag coefficient of a sphere in a power-law fluid, with the KMY fit. It works for `Re` of 1 or less.
+
+- **Call:**
+
+  ```python
+  power_law_drag_coefficient_kmy(
+      re: float,
+      flow_index: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | Reynolds number | It must be more than 0. For the power-law drag it must be 1 or less. |
+  | `flow_index` | `float` | none | Flow index `n` of the power-law fluid | It must be from 0.1 to 1. |
+
+- **Result:** `float`. The drag coefficient (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `power_law_drag_coefficient_kmy_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.power_law_drag_coefficient_kmy(
+      re=0.5,
+      flow_index=0.8,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  65.9156
+  ```
+
+- **Method:** It evaluates the fit of the paper from the inputs.
+
+### `power_law_terminal_velocity_amu`
+
+**In plain words:** Tells you how fast a sphere falls in a power-law fluid, with the AMU drag fit.
+
+- **Call:**
+
+  ```python
+  power_law_terminal_velocity_amu(
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      consistency: float,
+      flow_index: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Particle or bubble diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Density of the particle, drop or bubble | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `consistency` | `float` | Pa s^n | Consistency of the power-law fluid | It must be more than 0. |
+  | `flow_index` | `float` | none | Flow index `n` of the power-law fluid | It must be from 0.1 to 1. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The steady speed in m/s.
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `power_law_terminal_velocity_amu_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.power_law_terminal_velocity_amu(
+      diameter=0.001,
+      rho_particle=2500.0,
+      rho_fluid=1000.0,
+      consistency=1.0,
+      flow_index=0.8,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.000643456
+  ```
+
+- **Method:** It solves the balance of gravity and drag.
+
+### `power_law_terminal_velocity_kmy`
+
+**In plain words:** Tells you how fast a sphere falls in a power-law fluid, with the KMY drag fit.
+
+- **Call:**
+
+  ```python
+  power_law_terminal_velocity_kmy(
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      consistency: float,
+      flow_index: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Particle or bubble diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Density of the particle, drop or bubble | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `consistency` | `float` | Pa s^n | Consistency of the power-law fluid | It must be more than 0. |
+  | `flow_index` | `float` | none | Flow index `n` of the power-law fluid | It must be from 0.1 to 1. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The steady speed in m/s.
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `power_law_terminal_velocity_kmy_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.power_law_terminal_velocity_kmy(
+      diameter=0.001,
+      rho_particle=2500.0,
+      rho_fluid=1000.0,
+      consistency=1.0,
+      flow_index=0.8,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.000522909
+  ```
+
+- **Method:** It solves the balance of gravity and drag.
+
+### `gravity_yield_number`
+
+**In plain words:** Compares the yield stress of a fluid with the weight of a particle in it.
+
+- **Call:**
+
+  ```python
+  gravity_yield_number(
+      yield_stress: float,
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `yield_stress` | `float` | Pa | Yield stress of the fluid | It must be finite and 0 or more. |
+  | `diameter` | `float` | m | Particle or bubble diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Density of the particle, drop or bubble | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The yield number (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `gravity_yield_number_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.gravity_yield_number(
+      yield_stress=10.0,
+      diameter=0.002,
+      rho_particle=2500.0,
+      rho_fluid=1000.0,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.339789
+  ```
+
+- **Method:** It divides the yield stress by the net weight per area of the particle.
+
+### `eotvos_number`
+
+**In plain words:** Compares the weight of a bubble or drop with its surface tension.
+
+- **Call:**
+
+  ```python
+  eotvos_number(
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      surface_tension: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Particle or bubble diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Density of the particle, drop or bubble | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `surface_tension` | `float` | N/m | Surface tension | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The Eotvos number (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `eotvos_number_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.eotvos_number(
+      diameter=0.005,
+      rho_particle=1.2,
+      rho_fluid=1000.0,
+      surface_tension=0.072,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  3.40216
+  ```
+
+- **Method:** It multiplies the density difference, gravity and the square of the diameter, and divides by the surface tension.
+
+### `morton_number`
+
+**In plain words:** Combines the fluid properties that set the shape of a bubble or drop.
+
+- **Call:**
+
+  ```python
+  morton_number(
+      rho_particle: float,
+      rho_fluid: float,
+      mu: float,
+      surface_tension: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `rho_particle` | `float` | kg/m^3 | Density of the particle, drop or bubble | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+  | `surface_tension` | `float` | N/m | Surface tension | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The Morton number (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `morton_number_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.morton_number(
+      rho_particle=1.2,
+      rho_fluid=1000.0,
+      mu=0.001,
+      surface_tension=0.072,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  2.62513e-11
+  ```
+
+- **Method:** It combines gravity, viscosity, density difference and surface tension in one number.
+
+### `mendelson_bubble_velocity`
+
+**In plain words:** Tells you how fast a large bubble rises, with the wave rule of Mendelson.
+
+- **Call:**
+
+  ```python
+  mendelson_bubble_velocity(
+      diameter: float,
+      rho_fluid: float,
+      surface_tension: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Particle or bubble diameter | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `surface_tension` | `float` | N/m | Surface tension | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The rise speed in m/s.
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `mendelson_bubble_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.mendelson_bubble_velocity(
+      diameter=0.02,
+      rho_fluid=1000.0,
+      surface_tension=0.072,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.3245
+  ```
+
+- **Method:** It adds a surface-tension wave term and a gravity wave term.
+
+### `davies_taylor_bubble_velocity`
+
+**In plain words:** Tells you how fast a spherical-cap bubble rises, with the rule of Davies and Taylor.
+
+- **Call:**
+
+  ```python
+  davies_taylor_bubble_velocity(
+      curvature_radius: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `curvature_radius` | `float` | m | Radius of curvature of the nose of the bubble | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The rise speed in m/s.
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `davies_taylor_bubble_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.davies_taylor_bubble_velocity(
+      curvature_radius=0.01,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.208806
+  ```
+
+- **Method:** It multiplies a constant by the square root of gravity times the radius of curvature.
+
+### `bubble_drag_coefficient_tomiyama_clean`
+
+**In plain words:** Gives the drag coefficient of a bubble in a clean fluid, with the model of Tomiyama.
+
+- **Call:**
+
+  ```python
+  bubble_drag_coefficient_tomiyama_clean(
+      re: float,
+      eotvos: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | Reynolds number | It must be more than 0. For the power-law drag it must be 1 or less. |
+  | `eotvos` | `float` | none | Eotvos number | It must be finite and 0 or more. |
+
+- **Result:** `float`. The drag coefficient (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `bubble_drag_coefficient_tomiyama_clean_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.bubble_drag_coefficient_tomiyama_clean(
+      re=100.0,
+      eotvos=1.0,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.533333
+  ```
+
+- **Method:** It evaluates the fit of the paper from the inputs.
+
+### `bubble_drag_coefficient_tomiyama_contaminated`
+
+**In plain words:** Gives the drag coefficient of a bubble in a fluid with some dirt, with the model of Tomiyama.
+
+- **Call:**
+
+  ```python
+  bubble_drag_coefficient_tomiyama_contaminated(
+      re: float,
+      eotvos: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | Reynolds number | It must be more than 0. For the power-law drag it must be 1 or less. |
+  | `eotvos` | `float` | none | Eotvos number | It must be finite and 0 or more. |
+
+- **Result:** `float`. The drag coefficient (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `bubble_drag_coefficient_tomiyama_contaminated_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.bubble_drag_coefficient_tomiyama_contaminated(
+      re=100.0,
+      eotvos=1.0,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  1.09173
+  ```
+
+- **Method:** It evaluates the fit of the paper from the inputs.
+
+### `distorted_drag_coefficient_ishii_zuber`
+
+**In plain words:** Gives the drag coefficient of a bubble with a distorted shape, with the model of Ishii and Zuber.
+
+- **Call:**
+
+  ```python
+  distorted_drag_coefficient_ishii_zuber(
+      eotvos: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `eotvos` | `float` | none | Eotvos number | It must be finite and 0 or more. |
+
+- **Result:** `float`. The drag coefficient (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `distorted_drag_coefficient_ishii_zuber_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.distorted_drag_coefficient_ishii_zuber(
+      eotvos=2.0,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.942809
+  ```
+
+- **Method:** It evaluates the model from the Eotvos number.
+
+### `grace_terminal_velocity`
+
+**In plain words:** Tells you how fast a bubble or drop rises or falls, with the method of Grace.
+
+- **Call:**
+
+  ```python
+  grace_terminal_velocity(
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      mu: float,
+      surface_tension: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | Particle or bubble diameter | It must be more than 0. |
+  | `rho_particle` | `float` | kg/m^3 | Density of the particle, drop or bubble | It must be more than 0. |
+  | `rho_fluid` | `float` | kg/m^3 | Fluid density | It must be more than 0. |
+  | `mu` | `float` | Pa s | Fluid viscosity | It must be more than 0. |
+  | `surface_tension` | `float` | N/m | Surface tension | It must be more than 0. |
+  | `g` | `float` | m/s^2 | Gravity | It must be more than 0. |
+
+- **Result:** `float`. The steady speed in m/s.
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `grace_terminal_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.grace_terminal_velocity(
+      diameter=0.005,
+      rho_particle=1.2,
+      rho_fluid=1000.0,
+      mu=0.001,
+      surface_tension=0.072,
+      g=9.81,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.24107
+  ```
+
+- **Method:** It finds the Reynolds number from the Eotvos and Morton numbers with the fit of Grace.
+
+### `random_bed_voidage_jeschar`
+
+**In plain words:** Tells you how open a random bed of equal spheres is in a tube, with the fit of Jeschar.
+
+- **Call:**
+
+  ```python
+  random_bed_voidage_jeschar(
+      diameter_ratio: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter_ratio` | `float` | none | Particle diameter divided by tube diameter, `d/D` | It must be more than 0 and 0.5 or less. |
+
+- **Result:** `float`. The voidage, a fraction from 0 to 1 (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `random_bed_voidage_jeschar_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.random_bed_voidage_jeschar(
+      diameter_ratio=0.1,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.409
+  ```
+
+- **Method:** It evaluates the fit from the ratio of the particle to the tube diameter.
+
+### `random_bed_voidage_dixon`
+
+**In plain words:** Tells you how open a random bed of equal spheres is in a tube, with the fit of Dixon.
+
+- **Call:**
+
+  ```python
+  random_bed_voidage_dixon(
+      diameter_ratio: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter_ratio` | `float` | none | Particle diameter divided by tube diameter, `d/D` | It must be more than 0 and 0.5 or less. |
+
+- **Result:** `float`. The voidage, a fraction from 0 to 1 (no unit).
+- **Errors:**
+  - An input is not finite, or it is outside its limits (`InvalidInputError`, a `ValueError`).
+  - A limit of the method is broken (`OutOfRangeError`, a `ValueError`).
+  - The result is too large for the number type (`NoValueError`, a `ArithmeticError`).
+- **Also:** `random_bed_voidage_dixon_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.random_bed_voidage_dixon(
+      diameter_ratio=0.1,
+  )
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.40912
+  ```
+
+- **Method:** It evaluates the fit from the ratio of the particle to the tube diameter.
 
 ### `drag_law`
 

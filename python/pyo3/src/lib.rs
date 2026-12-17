@@ -434,6 +434,39 @@ scalar!(stokes_terminal_velocity, stokes_terminal_velocity_f32, ricemath_fluid_p
 law!(drag_coefficient, drag_coefficient_f32, ricemath_fluid_particles::law::drag_coefficient, re);
 #[rustfmt::skip]
 law!(settling_velocity, settling_velocity_f32, ricemath_fluid_particles::law::settling_velocity, diameter, rho_particle, rho_fluid, mu, g);
+// x34
+#[rustfmt::skip]
+scalar!(power_law_particle_reynolds_number, power_law_particle_reynolds_number_f32, ricemath_fluid_particles::non_newtonian::power_law_particle_reynolds_number, velocity, diameter, rho_fluid, consistency, flow_index);
+#[rustfmt::skip]
+scalar!(power_law_drag_coefficient_amu, power_law_drag_coefficient_amu_f32, ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_amu, re, flow_index);
+#[rustfmt::skip]
+scalar!(power_law_drag_coefficient_kmy, power_law_drag_coefficient_kmy_f32, ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_kmy, re, flow_index);
+#[rustfmt::skip]
+scalar!(power_law_terminal_velocity_amu, power_law_terminal_velocity_amu_f32, ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_amu, diameter, rho_particle, rho_fluid, consistency, flow_index, g);
+#[rustfmt::skip]
+scalar!(power_law_terminal_velocity_kmy, power_law_terminal_velocity_kmy_f32, ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_kmy, diameter, rho_particle, rho_fluid, consistency, flow_index, g);
+#[rustfmt::skip]
+scalar!(gravity_yield_number, gravity_yield_number_f32, ricemath_fluid_particles::non_newtonian::gravity_yield_number, yield_stress, diameter, rho_particle, rho_fluid, g);
+#[rustfmt::skip]
+scalar!(eotvos_number, eotvos_number_f32, ricemath_fluid_particles::fluid_particle::eotvos_number, diameter, rho_particle, rho_fluid, surface_tension, g);
+#[rustfmt::skip]
+scalar!(morton_number, morton_number_f32, ricemath_fluid_particles::fluid_particle::morton_number, rho_particle, rho_fluid, mu, surface_tension, g);
+#[rustfmt::skip]
+scalar!(mendelson_bubble_velocity, mendelson_bubble_velocity_f32, ricemath_fluid_particles::fluid_particle::mendelson_bubble_velocity, diameter, rho_fluid, surface_tension, g);
+#[rustfmt::skip]
+scalar!(davies_taylor_bubble_velocity, davies_taylor_bubble_velocity_f32, ricemath_fluid_particles::fluid_particle::davies_taylor_bubble_velocity, curvature_radius, g);
+#[rustfmt::skip]
+scalar!(bubble_drag_coefficient_tomiyama_clean, bubble_drag_coefficient_tomiyama_clean_f32, ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_clean, re, eotvos);
+#[rustfmt::skip]
+scalar!(bubble_drag_coefficient_tomiyama_contaminated, bubble_drag_coefficient_tomiyama_contaminated_f32, ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_contaminated, re, eotvos);
+#[rustfmt::skip]
+scalar!(distorted_drag_coefficient_ishii_zuber, distorted_drag_coefficient_ishii_zuber_f32, ricemath_fluid_particles::fluid_particle::distorted_drag_coefficient_ishii_zuber, eotvos);
+#[rustfmt::skip]
+scalar!(grace_terminal_velocity, grace_terminal_velocity_f32, ricemath_fluid_particles::fluid_particle::grace_terminal_velocity, diameter, rho_particle, rho_fluid, mu, surface_tension, g);
+#[rustfmt::skip]
+scalar!(random_bed_voidage_jeschar, random_bed_voidage_jeschar_f32, ricemath_fluid_particles::random_bed::random_bed_voidage_jeschar, diameter_ratio);
+#[rustfmt::skip]
+scalar!(random_bed_voidage_dixon, random_bed_voidage_dixon_f32, ricemath_fluid_particles::random_bed::random_bed_voidage_dixon, diameter_ratio);
 // terminal, with a Python callback
 #[rustfmt::skip]
 drag_callback!(terminal_reynolds_number, terminal_reynolds_number_f32, ricemath_fluid_particles::terminal::terminal_reynolds_number, ar, re_max);
@@ -467,6 +500,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_functions!(m, names,ergun_pressure_gradient, ergun_pressure_gradient_f32, kta_pressure_gradient, kta_pressure_gradient_f32, kozeny_carman_pressure_gradient, kozeny_carman_pressure_gradient_f32, ergun_superficial_velocity, ergun_superficial_velocity_f32);
     add_functions!(m, names,stokes_relaxation_time, stokes_relaxation_time_f32, stokes_transient_velocity, stokes_transient_velocity_f32, stokes_transient_distance, stokes_transient_distance_f32, stokes_terminal_velocity, stokes_terminal_velocity_f32);
     add_functions!(m, names,drag_coefficient, drag_coefficient_f32, settling_velocity, settling_velocity_f32, terminal_reynolds_number, terminal_reynolds_number_f32, terminal_velocity, terminal_velocity_f32);
+    add_functions!(m, names,power_law_particle_reynolds_number, power_law_particle_reynolds_number_f32, power_law_drag_coefficient_amu, power_law_drag_coefficient_amu_f32, power_law_drag_coefficient_kmy, power_law_drag_coefficient_kmy_f32, power_law_terminal_velocity_amu, power_law_terminal_velocity_amu_f32, power_law_terminal_velocity_kmy, power_law_terminal_velocity_kmy_f32, gravity_yield_number, gravity_yield_number_f32, eotvos_number, eotvos_number_f32, morton_number, morton_number_f32, mendelson_bubble_velocity, mendelson_bubble_velocity_f32, davies_taylor_bubble_velocity, davies_taylor_bubble_velocity_f32, bubble_drag_coefficient_tomiyama_clean, bubble_drag_coefficient_tomiyama_clean_f32, bubble_drag_coefficient_tomiyama_contaminated, bubble_drag_coefficient_tomiyama_contaminated_f32, distorted_drag_coefficient_ishii_zuber, distorted_drag_coefficient_ishii_zuber_f32, grace_terminal_velocity, grace_terminal_velocity_f32, random_bed_voidage_jeschar, random_bed_voidage_jeschar_f32, random_bed_voidage_dixon, random_bed_voidage_dixon_f32);
     m.add("_FUNCTION_NAMES", pyo3::types::PyTuple::new(py, names)?)?;
     py.run(TABLE, Some(&m.dict()), None)?;
     Ok(())

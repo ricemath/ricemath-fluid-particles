@@ -140,6 +140,22 @@ names the Python f32 twin followed by its C entry point.
 | `settling_velocity` | `rm_fluidparticles_settling_velocity` | `settling_velocity_f32` / `rm_fluidparticles_settling_velocity_f32` |
 | `terminal_reynolds_number` | `rm_fluidparticles_terminal_reynolds_number` | `terminal_reynolds_number_f32` / `rm_fluidparticles_terminal_reynolds_number_f32` |
 | `terminal_velocity` | `rm_fluidparticles_terminal_velocity` | `terminal_velocity_f32` / `rm_fluidparticles_terminal_velocity_f32` |
+| `power_law_particle_reynolds_number` | `rm_fluidparticles_power_law_particle_reynolds_number` | `power_law_particle_reynolds_number_f32` / `rm_fluidparticles_power_law_particle_reynolds_number_f32` |
+| `power_law_drag_coefficient_amu` | `rm_fluidparticles_power_law_drag_coefficient_amu` | `power_law_drag_coefficient_amu_f32` / `rm_fluidparticles_power_law_drag_coefficient_amu_f32` |
+| `power_law_drag_coefficient_kmy` | `rm_fluidparticles_power_law_drag_coefficient_kmy` | `power_law_drag_coefficient_kmy_f32` / `rm_fluidparticles_power_law_drag_coefficient_kmy_f32` |
+| `power_law_terminal_velocity_amu` | `rm_fluidparticles_power_law_terminal_velocity_amu` | `power_law_terminal_velocity_amu_f32` / `rm_fluidparticles_power_law_terminal_velocity_amu_f32` |
+| `power_law_terminal_velocity_kmy` | `rm_fluidparticles_power_law_terminal_velocity_kmy` | `power_law_terminal_velocity_kmy_f32` / `rm_fluidparticles_power_law_terminal_velocity_kmy_f32` |
+| `gravity_yield_number` | `rm_fluidparticles_gravity_yield_number` | `gravity_yield_number_f32` / `rm_fluidparticles_gravity_yield_number_f32` |
+| `eotvos_number` | `rm_fluidparticles_eotvos_number` | `eotvos_number_f32` / `rm_fluidparticles_eotvos_number_f32` |
+| `morton_number` | `rm_fluidparticles_morton_number` | `morton_number_f32` / `rm_fluidparticles_morton_number_f32` |
+| `mendelson_bubble_velocity` | `rm_fluidparticles_mendelson_bubble_velocity` | `mendelson_bubble_velocity_f32` / `rm_fluidparticles_mendelson_bubble_velocity_f32` |
+| `davies_taylor_bubble_velocity` | `rm_fluidparticles_davies_taylor_bubble_velocity` | `davies_taylor_bubble_velocity_f32` / `rm_fluidparticles_davies_taylor_bubble_velocity_f32` |
+| `bubble_drag_coefficient_tomiyama_clean` | `rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean` | `bubble_drag_coefficient_tomiyama_clean_f32` / `rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32` |
+| `bubble_drag_coefficient_tomiyama_contaminated` | `rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated` | `bubble_drag_coefficient_tomiyama_contaminated_f32` / `rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32` |
+| `distorted_drag_coefficient_ishii_zuber` | `rm_fluidparticles_distorted_drag_coefficient_ishii_zuber` | `distorted_drag_coefficient_ishii_zuber_f32` / `rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32` |
+| `grace_terminal_velocity` | `rm_fluidparticles_grace_terminal_velocity` | `grace_terminal_velocity_f32` / `rm_fluidparticles_grace_terminal_velocity_f32` |
+| `random_bed_voidage_jeschar` | `rm_fluidparticles_random_bed_voidage_jeschar` | `random_bed_voidage_jeschar_f32` / `rm_fluidparticles_random_bed_voidage_jeschar_f32` |
+| `random_bed_voidage_dixon` | `rm_fluidparticles_random_bed_voidage_dixon` | `random_bed_voidage_dixon_f32` / `rm_fluidparticles_random_bed_voidage_dixon_f32` |
 
 Other public exports:
 
