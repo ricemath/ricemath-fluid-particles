@@ -5,3 +5,4 @@ I will add an iso_c_binding Fortran module under fortran/ that calls capi/includ
 Why: owner request is a Fortran binding laid out like python/ and go/, gated, and documented for ricemath.com users.
 - 2026-12-17T14:15:40Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-7d8ed7aea9e547778d736aa9e0749dca.md.
 - 2026-12-17T14:16:41Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-7d8ed7aea9e547778d736aa9e0749dca.md.
+- 2026-12-17T14:17:41Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-7d8ed7aea9e547778d736aa9e0749dca.md.
