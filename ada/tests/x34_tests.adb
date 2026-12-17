@@ -160,20 +160,20 @@ package body X34_Tests is
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/x34.tsv");
          while not Ada.Text_IO.End_Of_File (File) loop
             declare
-               Line : constant String := Ada.Text_IO.Get_Line (File);
-               One_ : constant Natural :=
+               Line  : constant String := Ada.Text_IO.Get_Line (File);
+               Tab_1 : constant Natural :=
                  Ada.Strings.Fixed.Index (Line, [1 => ASCII.HT]);
             begin
                Rows := Rows + 1;
                if Line (Line'First) /= '#' then
                   declare
-                     Two_ : constant Natural :=
+                     Tab_2 : constant Natural :=
                        Ada.Strings.Fixed.Index
-                         (Line, [1 => ASCII.HT], From => One_ + 1);
-                     Name : constant String := Line (Line'First .. One_ - 1);
-                     A    : constant Args :=
-                       Parse (Line (One_ + 1 .. Two_ - 1), Rows);
-                     Rest : constant String := Line (Two_ + 1 .. Line'Last);
+                         (Line, [1 => ASCII.HT], From => Tab_1 + 1);
+                     Name  : constant String := Line (Line'First .. Tab_1 - 1);
+                     A     : constant Args :=
+                       Parse (Line (Tab_1 + 1 .. Tab_2 - 1), Rows);
+                     Rest  : constant String := Line (Tab_2 + 1 .. Line'Last);
                   begin
                      if Name = "path" then
                         Path (A, Rest, Line, Rows);
