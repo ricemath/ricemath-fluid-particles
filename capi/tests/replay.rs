@@ -649,6 +649,14 @@ fn replay_added_exports() {
             "hadamard_rybczynski_factor", "hadamard_rybczynski_drag_coefficient",
             "hadamard_rybczynski_terminal_velocity", "holzer_sommerfeld_drag_coefficient",
             "tran_cong_drag_coefficient",
+            // x34 rows: no supplemental f64/f32 fixture; fresh rows cross C in the next test.
+            "power_law_particle_reynolds_number", "power_law_drag_coefficient_kmy",
+            "power_law_drag_coefficient_amu", "power_law_terminal_velocity_kmy",
+            "power_law_terminal_velocity_amu", "eotvos_number", "morton_number",
+            "gravity_yield_number", "bubble_drag_coefficient_tomiyama_clean",
+            "bubble_drag_coefficient_tomiyama_contaminated", "davies_taylor_bubble_velocity",
+            "mendelson_bubble_velocity", "distorted_drag_coefficient_ishii_zuber",
+            "grace_terminal_velocity", "random_bed_voidage_jeschar", "random_bed_voidage_dixon",
         ];
         assert_eq!(seen, ADDED_FUNCTIONS.iter().copied()
             .filter(|name| !fresh_only.contains(name)).collect());
