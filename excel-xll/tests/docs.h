@@ -1,17 +1,12 @@
+/* Test implementation of the document check; only harness.c includes it. */
+#pragma once
+
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
-
-/* Keep standalone compilation and the included harness on the same implementation. */
-#ifdef XLL_TEST_IMPLEMENTATION
-#define DOCS_ENTRY static
-#else
-#define DOCS_ENTRY
-unsigned docs(HMODULE module);
-#endif
 
 /* Given the document, the registered names and exported example must agree. */
 static const char docs_marker[] = "<!-- expected output of the XLL harness example -->";
@@ -90,7 +85,7 @@ static const char *const docs_names[] = {
 };
 #undef UDF
 
-DOCS_ENTRY unsigned docs(HMODULE module) {
+static unsigned docs(HMODULE module) {
   char output[4][256] = {{0}};
   if (docs_examples(module, output) != 0) {
     (void)fprintf(stderr, "XLL documentation example returned an unexpected type\n");
@@ -132,5 +127,3 @@ DOCS_ENTRY unsigned docs(HMODULE module) {
   }
   return differences;
 }
-
-#undef DOCS_ENTRY
