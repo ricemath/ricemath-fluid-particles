@@ -73,7 +73,5 @@ particle_motion
 
 ## Go port
 
-All 19 functions and `SphereInFluid` above are ported to `go/` (`non_newtonian.go`, `fluid_particle.go`,
-`random_bed.go`, `particle_motion.go`), named in Go style (for example `PowerLawDragCoefficientAMU`,
-`ParticleTrajectoryStep`). `go/x34_test.go` replays `tests/data/x34.tsv` for `float64` and `float32`
-with the same tolerances as `tests/x34.rs`.
+All 19 functions and `SphereInFluid` are ported to `go/` in Go style (for example `PowerLawDragCoefficientAMU`).
+`go/x34_test.go` replays `tests/data/x34.tsv` for `float64` and `float32` with the tolerances of `tests/x34.rs`.
