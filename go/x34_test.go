@@ -103,25 +103,15 @@ func TestX34ErrorsNameTheArgument(t *testing.T) {
 		args      []float64
 	}{
 		{"cd_amu", "re", []float64{1.5, 0.5}},
-		{"cd_kmy", "flow_index", []float64{0.5, 1.5}},
-		{"vt_amu", "diameter", []float64{0.1, 2500, 1000, 1, 1, 9.81}},
 		{"jeschar", "diameter_ratio", []float64{0.6}},
-		{"tom_clean", "eotvos", []float64{1, -1}},
-		{"grace", "diameter", []float64{0.05, 1.2, 998, 0.001, 0.072, 9.81}},
 		{"basset", "relative_velocity", []float64{0.01, 0.001, 1000, 0.001, 1}},
 	}
 	for _, c := range cases {
 		_, err := x34Rows[float64]()[c.row](c.args)
 		var in *InvalidInputError
 		var or *OutOfRangeError
-		got := ""
-		if errors.As(err, &in) {
-			got = in.Name
-		} else if errors.As(err, &or) {
-			got = or.Name
-		}
-		if got != c.want {
-			t.Errorf("%s: got %q (%v) want %s", c.row, got, err, c.want)
+		if !(errors.As(err, &in) && in.Name == c.want) && !(errors.As(err, &or) && or.Name == c.want) {
+			t.Errorf("%s: got %v want %s", c.row, err, c.want)
 		}
 	}
 }

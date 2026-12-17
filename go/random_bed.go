@@ -1,13 +1,10 @@
 package fluidparticles
 
 func checkDiameterRatio[T Float](ratio T) error {
-	if err := checkPositive("diameter_ratio", ratio); err != nil {
+	if err := checkPositive("diameter_ratio", ratio); err != nil || ratio <= fromF64[T](0.5) {
 		return err
 	}
-	if ratio > fromF64[T](0.5) {
-		return &OutOfRangeError{"diameter_ratio", "must be at most 0.5"}
-	}
-	return nil
+	return &OutOfRangeError{"diameter_ratio", "must be at most 0.5"}
 }
 
 // RandomBedVoidageJeschar returns 0.375+0.34*d/D (dimensionless) for d/D in (0,0.5].
