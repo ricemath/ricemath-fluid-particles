@@ -43,49 +43,40 @@ func x34Floats[T Float](t *testing.T, fields []string) []T {
 	return out
 }
 
-func x34Close[T Float](t *testing.T, got, want T, tol float64, line string) {
-	t.Helper()
-	if math.Abs(float64(got-want)) > tol*math.Max(math.Abs(float64(want)), 1e-12) {
-		t.Fatalf("%s: got %v", line, got)
-	}
-}
-
-func x34Trajectory[T Float](t *testing.T, v []T) [4]T {
-	t.Helper()
-	const steps = 2000
-	sphere := SphereInFluid[T]{v[0], v[1], v[2], v[3], v[4], [2]T{v[5], v[6]}}
-	var state [4]T
-	for i := 0; i < steps; i++ {
-		var err error
-		if state, err = ParticleTrajectoryStep(state, sphere, v[7]/steps, SchillerNaumannDragCoefficient[T]); err != nil {
-			t.Fatal(err)
-		}
-	}
-	return state
-}
-
 func x34Replay[T Float](t *testing.T, tol, pathTol float64) {
 	t.Helper()
 	rows, count := x34Rows[T](), 0
+	close := func(got, want T, tol float64, line string) {
+		if math.Abs(float64(got-want)) > tol*math.Max(math.Abs(float64(want)), 1e-12) {
+			t.Fatalf("%s: got %v", line, got)
+		}
+	}
 	for _, line := range strings.Split(string(repoFile(t, "tests/data/x34.tsv")), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
 		fields := strings.Split(line, "\t")
-		args, want := x34Floats[T](t, strings.Split(fields[1], ",")), x34Floats[T](t, fields[2:])
-		if fields[0] == "path" {
-			got := x34Trajectory(t, args)
-			for i := range want {
-				x34Close(t, got[i], want[i], pathTol, line)
-			}
-		} else {
-			got, err := rows[fields[0]](args)
+		v, want := x34Floats[T](t, strings.Split(fields[1], ",")), x34Floats[T](t, fields[2:])
+		count++
+		if fields[0] != "path" {
+			got, err := rows[fields[0]](v)
 			if err != nil {
 				t.Fatalf("%s: %v", line, err)
 			}
-			x34Close(t, got, want[0], tol, line)
+			close(got, want[0], tol, line)
+			continue
 		}
-		count++
+		sphere := SphereInFluid[T]{v[0], v[1], v[2], v[3], v[4], [2]T{v[5], v[6]}}
+		var state [4]T
+		for i := 0; i < 2000; i++ {
+			var err error
+			if state, err = ParticleTrajectoryStep(state, sphere, v[7]/2000, SchillerNaumannDragCoefficient[T]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for i := range want {
+			close(state[i], want[i], pathTol, line)
+		}
 	}
 	if count != 85 {
 		t.Fatalf("rows %d, want 85", count)

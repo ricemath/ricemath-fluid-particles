@@ -6,8 +6,7 @@ func EotvosNumber[T Float](diameter, rhoParticle, rhoFluid, surfaceTension, g T)
 		diameter, rhoParticle, rhoFluid, surfaceTension, g); err != nil {
 		return 0, err
 	}
-	drho := abs(rhoParticle - rhoFluid)
-	return value(g * drho * diameter * (diameter / surfaceTension))
+	return value(g * abs(rhoParticle-rhoFluid) * diameter * (diameter / surfaceTension))
 }
 
 // MortonNumber returns g*(|drho|/sigma)*(mu/sigma)^2*(mu/rhoFluid)^2 (dimensionless).
@@ -16,10 +15,8 @@ func MortonNumber[T Float](rhoParticle, rhoFluid, mu, surfaceTension, g T) (T, e
 		rhoParticle, rhoFluid, mu, surfaceTension, g); err != nil {
 		return 0, err
 	}
-	drho := abs(rhoParticle - rhoFluid)
-	a := mu / surfaceTension
-	b := mu / rhoFluid
-	return value(g * (drho / surfaceTension) * (a * a) * (b * b))
+	a, b := mu/surfaceTension, mu/rhoFluid
+	return value(g * (abs(rhoParticle-rhoFluid) / surfaceTension) * (a * a) * (b * b))
 }
 
 // MendelsonBubbleVelocity returns sqrt(2*sigma/(rho*d)+g*d/2) in m/s.
@@ -39,10 +36,7 @@ func DaviesTaylorBubbleVelocity[T Float](curvatureRadius, g T) (T, error) {
 }
 
 func tomiyama[T Float](re, eotvos T, lead, limit float64, capped bool) (T, error) {
-	if err := checkPositive("re", re); err != nil {
-		return 0, err
-	}
-	if err := checkNonNegative("eotvos", eotvos); err != nil {
+	if err := firstErr(checkPositive("re", re), checkNonNegative("eotvos", eotvos)); err != nil {
 		return 0, err
 	}
 	c := fromF64[T]
@@ -82,9 +76,6 @@ func GraceTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, surface
 		return 0, err
 	}
 	c := fromF64[T]
-	if mo <= 0 {
-		return 0, &InvalidInputError{"rho_particle", "the Morton number must be greater than 0"}
-	}
 	if mo >= c(1e-3) {
 		return 0, &OutOfRangeError{"mu", "the Morton number must be below 1e-3"}
 	}

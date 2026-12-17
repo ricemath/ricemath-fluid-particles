@@ -12,6 +12,15 @@ func checkPositives[T Float](names string, vals ...T) error {
 	return nil
 }
 
+func firstErr(errs ...error) error {
+	for _, err := range errs {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func checkFlowIndex[T Float](n T) error {
 	if err := checkPositive("flow_index", n); err != nil {
 		return err
@@ -34,21 +43,15 @@ func powerLawCorrection[T Float](n T, amu bool) T {
 }
 
 func powerLawDrag[T Float](re, n T, amu bool) (T, error) {
-	if err := checkReynolds(re, 1); err != nil {
-		return 0, err
-	}
-	if err := checkFlowIndex(n); err != nil {
+	if err := firstErr(checkReynolds(re, 1), checkFlowIndex(n)); err != nil {
 		return 0, err
 	}
 	return value(fromF64[T](24) * powerLawCorrection(n, amu) / re)
 }
 
 func powerLawTerminal[T Float](diameter, rhoParticle, rhoFluid, consistency, n, g T, amu bool) (T, error) {
-	if err := checkPositives("diameter,rho_particle,rho_fluid,consistency,g",
-		diameter, rhoParticle, rhoFluid, consistency, g); err != nil {
-		return 0, err
-	}
-	if err := checkFlowIndex(n); err != nil {
+	if err := firstErr(checkPositives("diameter,rho_particle,rho_fluid,consistency,g",
+		diameter, rhoParticle, rhoFluid, consistency, g), checkFlowIndex(n)); err != nil {
 		return 0, err
 	}
 	if rhoParticle < rhoFluid {
@@ -69,11 +72,8 @@ func powerLawTerminal[T Float](diameter, rhoParticle, rhoFluid, consistency, n, 
 
 // PowerLawParticleReynoldsNumber returns rho*|v|^(2-n)*d^n/K (dimensionless).
 func PowerLawParticleReynoldsNumber[T Float](velocity, diameter, rhoFluid, consistency, flowIndex T) (T, error) {
-	if err := checkNonNegative("velocity", abs(velocity)); err != nil {
-		return 0, err
-	}
-	if err := checkPositives("diameter,rho_fluid,consistency,flow_index",
-		diameter, rhoFluid, consistency, flowIndex); err != nil {
+	if err := firstErr(checkNonNegative("velocity", abs(velocity)), checkPositives("diameter,rho_fluid,consistency,flow_index",
+		diameter, rhoFluid, consistency, flowIndex)); err != nil {
 		return 0, err
 	}
 	speed := powf(abs(velocity), 2-flowIndex)
@@ -102,10 +102,8 @@ func PowerLawTerminalVelocityKMY[T Float](diameter, rhoParticle, rhoFluid, consi
 
 // GravityYieldNumber returns yieldStress/(g*d*|rhoParticle-rhoFluid|) (dimensionless).
 func GravityYieldNumber[T Float](yieldStress, diameter, rhoParticle, rhoFluid, g T) (T, error) {
-	if err := checkNonNegative("yield_stress", yieldStress); err != nil {
-		return 0, err
-	}
-	if err := checkPositives("diameter,rho_particle,rho_fluid,g", diameter, rhoParticle, rhoFluid, g); err != nil {
+	if err := firstErr(checkNonNegative("yield_stress", yieldStress),
+		checkPositives("diameter,rho_particle,rho_fluid,g", diameter, rhoParticle, rhoFluid, g)); err != nil {
 		return 0, err
 	}
 	drho := abs(rhoParticle - rhoFluid)
