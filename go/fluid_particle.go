@@ -1,80 +1,38 @@
 package fluidparticles
 
-func densityDifference[T Float](rhoParticle, rhoFluid T) (T, error) {
-	if err := checkPositive("rho_particle", rhoParticle); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	return abs(rhoParticle - rhoFluid), nil
-}
-
 // EotvosNumber returns g*|drho|*d*(d/sigma) (dimensionless).
-// Errors: InvalidInputError for nonpositive arguments; NoValueError.
 func EotvosNumber[T Float](diameter, rhoParticle, rhoFluid, surfaceTension, g T) (T, error) {
-	if err := checkPositive("diameter", diameter); err != nil {
+	if err := checkPositives("diameter,rho_particle,rho_fluid,surface_tension,g",
+		diameter, rhoParticle, rhoFluid, surfaceTension, g); err != nil {
 		return 0, err
 	}
-	drho, err := densityDifference(rhoParticle, rhoFluid)
-	if err != nil {
-		return 0, err
-	}
-	if err := checkPositive("surface_tension", surfaceTension); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
-		return 0, err
-	}
+	drho := abs(rhoParticle - rhoFluid)
 	return value(g * drho * diameter * (diameter / surfaceTension))
 }
 
 // MortonNumber returns g*(|drho|/sigma)*(mu/sigma)^2*(mu/rhoFluid)^2 (dimensionless).
-// Errors: InvalidInputError for nonpositive arguments; NoValueError.
 func MortonNumber[T Float](rhoParticle, rhoFluid, mu, surfaceTension, g T) (T, error) {
-	drho, err := densityDifference(rhoParticle, rhoFluid)
-	if err != nil {
+	if err := checkPositives("rho_particle,rho_fluid,mu,surface_tension,g",
+		rhoParticle, rhoFluid, mu, surfaceTension, g); err != nil {
 		return 0, err
 	}
-	if err := checkPositive("mu", mu); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("surface_tension", surfaceTension); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
-		return 0, err
-	}
+	drho := abs(rhoParticle - rhoFluid)
 	a := mu / surfaceTension
 	b := mu / rhoFluid
 	return value(g * (drho / surfaceTension) * (a * a) * (b * b))
 }
 
 // MendelsonBubbleVelocity returns sqrt(2*sigma/(rho*d)+g*d/2) in m/s.
-// Errors: InvalidInputError for nonpositive arguments; NoValueError.
 func MendelsonBubbleVelocity[T Float](diameter, rhoFluid, surfaceTension, g T) (T, error) {
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("surface_tension", surfaceTension); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
+	if err := checkPositives("diameter,rho_fluid,surface_tension,g", diameter, rhoFluid, surfaceTension, g); err != nil {
 		return 0, err
 	}
 	return value(sqrt(2*surfaceTension/rhoFluid/diameter + g*diameter*fromF64[T](0.5)))
 }
 
 // DaviesTaylorBubbleVelocity returns (2/3)*sqrt(g*R) in m/s.
-// Errors: InvalidInputError for nonpositive arguments; NoValueError.
 func DaviesTaylorBubbleVelocity[T Float](curvatureRadius, g T) (T, error) {
-	if err := checkPositive("curvature_radius", curvatureRadius); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
+	if err := checkPositives("curvature_radius,g", curvatureRadius, g); err != nil {
 		return 0, err
 	}
 	return value(2 * sqrt(g*curvatureRadius) / fromF64[T](3))
@@ -96,19 +54,16 @@ func tomiyama[T Float](re, eotvos T, lead, limit float64, capped bool) (T, error
 }
 
 // BubbleDragCoefficientTomiyamaClean returns the drag coefficient of a clean bubble.
-// Errors: InvalidInputError for re <= 0 or negative eotvos; NoValueError.
 func BubbleDragCoefficientTomiyamaClean[T Float](re, eotvos T) (T, error) {
 	return tomiyama(re, eotvos, 16, 48, true)
 }
 
 // BubbleDragCoefficientTomiyamaContaminated returns the drag coefficient of a contaminated bubble.
-// Errors: InvalidInputError for re <= 0 or negative eotvos; NoValueError.
 func BubbleDragCoefficientTomiyamaContaminated[T Float](re, eotvos T) (T, error) {
 	return tomiyama(re, eotvos, 24, 0, false)
 }
 
 // DistortedDragCoefficientIshiiZuber returns (2/3)*sqrt(Eo).
-// Errors: InvalidInputError for eotvos <= 0; NoValueError.
 func DistortedDragCoefficientIshiiZuber[T Float](eotvos T) (T, error) {
 	if err := checkPositive("eotvos", eotvos); err != nil {
 		return 0, err
@@ -117,8 +72,6 @@ func DistortedDragCoefficientIshiiZuber[T Float](eotvos T) (T, error) {
 }
 
 // GraceTerminalVelocity returns the terminal velocity of a drop or bubble (m/s)
-// for Morton number below 1e-3, Eo < 40, H > 2 and Re > 0.1.
-// Errors: InvalidInputError, OutOfRangeError, NoValueError.
 func GraceTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, surfaceTension, g T) (T, error) {
 	eo, err := EotvosNumber(diameter, rhoParticle, rhoFluid, surfaceTension, g)
 	if err != nil {

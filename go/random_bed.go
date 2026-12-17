@@ -11,7 +11,6 @@ func checkDiameterRatio[T Float](ratio T) error {
 }
 
 // RandomBedVoidageJeschar returns 0.375+0.34*d/D (dimensionless) for d/D in (0,0.5].
-// Errors: InvalidInputError, OutOfRangeError.
 func RandomBedVoidageJeschar[T Float](diameterRatio T) (T, error) {
 	if err := checkDiameterRatio(diameterRatio); err != nil {
 		return 0, err
@@ -20,7 +19,6 @@ func RandomBedVoidageJeschar[T Float](diameterRatio T) (T, error) {
 }
 
 // RandomBedVoidageDixon returns 0.4+0.05*r+0.412*r^2 (dimensionless) for r=d/D in (0,0.5].
-// Errors: InvalidInputError, OutOfRangeError.
 func RandomBedVoidageDixon[T Float](diameterRatio T) (T, error) {
 	if err := checkDiameterRatio(diameterRatio); err != nil {
 		return 0, err

@@ -1,11 +1,16 @@
 package fluidparticles
 
-type ppFactor int
+import "strings"
 
-const (
-	factorAmu ppFactor = iota
-	factorKmy
-)
+// checkPositives checks that every value is positive; names is a comma list.
+func checkPositives[T Float](names string, vals ...T) error {
+	for i, n := range strings.Split(names, ",") {
+		if err := checkPositive(n, vals[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 func checkFlowIndex[T Float](n T) error {
 	if err := checkPositive("flow_index", n); err != nil {
@@ -17,18 +22,18 @@ func checkFlowIndex[T Float](n T) error {
 	return nil
 }
 
-func powerLawCorrection[T Float](n T, m ppFactor) T {
+func powerLawCorrection[T Float](n T, amu bool) T {
 	c := fromF64[T]
 	power := powf(c(3), c(1.5)*(n-1))
 	tail := (n + 2) * (2*n + 1)
-	if m == factorAmu {
+	if amu {
 		top := (((c(33)*n-c(63))*n-c(11))*n+c(97))*n + c(16)
 		return power * top / (c(4) * n * (n + 1) * tail)
 	}
 	return power * ((c(29)-c(22)*n)*n + 2) / (n * tail)
 }
 
-func powerLawDrag[T Float](re, n T, m ppFactor) (T, error) {
+func powerLawDrag[T Float](re, n T, amu bool) (T, error) {
 	if err := checkReynolds(re, 1); err != nil {
 		return 0, err
 	}
@@ -38,23 +43,12 @@ func powerLawDrag[T Float](re, n T, m ppFactor) (T, error) {
 	return value(fromF64[T](24) * powerLawCorrection(n, m) / re)
 }
 
-func powerLawTerminal[T Float](diameter, rhoParticle, rhoFluid, consistency, n, g T, m ppFactor) (T, error) {
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_particle", rhoParticle); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("consistency", consistency); err != nil {
+func powerLawTerminal[T Float](diameter, rhoParticle, rhoFluid, consistency, n, g T, amu bool) (T, error) {
+	if err := checkPositives("diameter,rho_particle,rho_fluid,consistency,g",
+		diameter, rhoParticle, rhoFluid, consistency, g); err != nil {
 		return 0, err
 	}
 	if err := checkFlowIndex(n); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
 		return 0, err
 	}
 	if rhoParticle < rhoFluid {
@@ -74,21 +68,12 @@ func powerLawTerminal[T Float](diameter, rhoParticle, rhoFluid, consistency, n, 
 }
 
 // PowerLawParticleReynoldsNumber returns rho*|v|^(2-n)*d^n/K (dimensionless).
-// Errors: InvalidInputError for invalid arguments; NoValueError for a nonfinite result.
 func PowerLawParticleReynoldsNumber[T Float](velocity, diameter, rhoFluid, consistency, flowIndex T) (T, error) {
 	if err := checkNonNegative("velocity", abs(velocity)); err != nil {
 		return 0, err
 	}
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("consistency", consistency); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("flow_index", flowIndex); err != nil {
+	if err := checkPositives("diameter,rho_fluid,consistency,flow_index",
+		diameter, rhoFluid, consistency, flowIndex); err != nil {
 		return 0, err
 	}
 	speed := powf(abs(velocity), 2-flowIndex)
@@ -96,43 +81,31 @@ func PowerLawParticleReynoldsNumber[T Float](velocity, diameter, rhoFluid, consi
 }
 
 // PowerLawDragCoefficientAMU returns the creeping-flow power-law drag coefficient
-// for re in (0,1] and flowIndex in [0.1,1].
 func PowerLawDragCoefficientAMU[T Float](re, flowIndex T) (T, error) {
-	return powerLawDrag(re, flowIndex, factorAmu)
+	return powerLawDrag(re, flowIndex, true)
 }
 
 // PowerLawDragCoefficientKMY is PowerLawDragCoefficientAMU with the KMY factor.
 func PowerLawDragCoefficientKMY[T Float](re, flowIndex T) (T, error) {
-	return powerLawDrag(re, flowIndex, factorKmy)
+	return powerLawDrag(re, flowIndex, false)
 }
 
 // PowerLawTerminalVelocityAMU returns the creeping-flow terminal velocity in a power-law fluid.
-// Errors: InvalidInputError, OutOfRangeError (Re above 1), NoValueError.
 func PowerLawTerminalVelocityAMU[T Float](diameter, rhoParticle, rhoFluid, consistency, flowIndex, g T) (T, error) {
-	return powerLawTerminal(diameter, rhoParticle, rhoFluid, consistency, flowIndex, g, factorAmu)
+	return powerLawTerminal(diameter, rhoParticle, rhoFluid, consistency, flowIndex, g, true)
 }
 
 // PowerLawTerminalVelocityKMY is PowerLawTerminalVelocityAMU with the KMY factor.
 func PowerLawTerminalVelocityKMY[T Float](diameter, rhoParticle, rhoFluid, consistency, flowIndex, g T) (T, error) {
-	return powerLawTerminal(diameter, rhoParticle, rhoFluid, consistency, flowIndex, g, factorKmy)
+	return powerLawTerminal(diameter, rhoParticle, rhoFluid, consistency, flowIndex, g, false)
 }
 
 // GravityYieldNumber returns yieldStress/(g*d*|rhoParticle-rhoFluid|) (dimensionless).
-// Errors: InvalidInputError for invalid arguments or equal densities; NoValueError.
 func GravityYieldNumber[T Float](yieldStress, diameter, rhoParticle, rhoFluid, g T) (T, error) {
 	if err := checkNonNegative("yield_stress", yieldStress); err != nil {
 		return 0, err
 	}
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_particle", rhoParticle); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("g", g); err != nil {
+	if err := checkPositives("diameter,rho_particle,rho_fluid,g", diameter, rhoParticle, rhoFluid, g); err != nil {
 		return 0, err
 	}
 	drho := abs(rhoParticle - rhoFluid)

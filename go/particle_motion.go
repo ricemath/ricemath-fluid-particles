@@ -4,29 +4,19 @@ import "math"
 
 // BassetHistoryForce returns the Basset history force (N) from equally spaced
 // relative-velocity samples (oldest first, step dt).
-// Errors: InvalidInputError for fewer than 2 samples or invalid arguments; NoValueError.
 func BassetHistoryForce[T Float](relativeVelocity []T, dt, diameter, rhoFluid, mu T) (T, error) {
 	if len(relativeVelocity) < 2 {
 		return 0, &InvalidInputError{"relative_velocity", "needs at least 2 samples"}
 	}
 	first := relativeVelocity[0]
 	last := relativeVelocity[len(relativeVelocity)-1]
+	if err := checkPositives("dt,diameter,rho_fluid,mu", dt, diameter, rhoFluid, mu); err != nil {
+		return 0, err
+	}
 	if err := checkFinite("relative_velocity", first); err != nil {
 		return 0, err
 	}
 	if err := checkFinite("relative_velocity", last); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("dt", dt); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("diameter", diameter); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("rho_fluid", rhoFluid); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("mu", mu); err != nil {
 		return 0, err
 	}
 	var sum, age, root T
@@ -59,35 +49,18 @@ func addScaled[T Float](a, b [4]T, h T) [4]T {
 
 // ParticleTrajectoryStep advances state [x, y, vx, vy] by dt with one RK4 step,
 // using dragLaw(re) for the drag coefficient.
-// Errors: InvalidInputError for invalid arguments, errors of dragLaw, NoValueError.
 func ParticleTrajectoryStep[T Float](state [4]T, sphere SphereInFluid[T], dt T, dragLaw func(T) (T, error)) ([4]T, error) {
 	for _, part := range state {
 		if err := checkFinite("state", part); err != nil {
 			return state, err
 		}
 	}
-	checks := []struct {
-		name string
-		v    T
-		pos  bool
-	}{
-		{"diameter", sphere.Diameter, true},
-		{"rho_particle", sphere.RhoParticle, true},
-		{"rho_fluid", sphere.RhoFluid, true},
-		{"mu", sphere.Mu, true},
-		{"g", sphere.G, false},
-		{"fluid_velocity", sphere.FluidVelocity[0], false},
-		{"fluid_velocity", sphere.FluidVelocity[1], false},
-		{"dt", dt, true},
+	if err := checkPositives("diameter,rho_particle,rho_fluid,mu,dt",
+		sphere.Diameter, sphere.RhoParticle, sphere.RhoFluid, sphere.Mu, dt); err != nil {
+		return state, err
 	}
-	for _, c := range checks {
-		var err error
-		if c.pos {
-			err = checkPositive(c.name, c.v)
-		} else {
-			err = checkFinite(c.name, c.v)
-		}
-		if err != nil {
+	for _, v := range []T{sphere.G, sphere.FluidVelocity[0], sphere.FluidVelocity[1]} {
+		if err := checkFinite("fluid_velocity", v); err != nil {
 			return state, err
 		}
 	}
@@ -112,23 +85,19 @@ func ParticleTrajectoryStep[T Float](state [4]T, sphere SphereInFluid[T], dt T, 
 		}
 		return [4]T{s[2], s[3], -(k * wx), weight - k*wy}, nil
 	}
-	k1, err := rate(state)
-	if err != nil {
-		return state, err
-	}
+	var k [4][4]T
+	var err error
 	half := fromF64[T](0.5) * dt
-	k2, err := rate(addScaled(state, k1, half))
-	if err != nil {
-		return state, err
+	for i, h := range [4]T{0, half, half, dt} {
+		in := state
+		if i > 0 {
+			in = addScaled(state, k[i-1], h)
+		}
+		if k[i], err = rate(in); err != nil {
+			return state, err
+		}
 	}
-	k3, err := rate(addScaled(state, k2, half))
-	if err != nil {
-		return state, err
-	}
-	k4, err := rate(addScaled(state, k3, dt))
-	if err != nil {
-		return state, err
-	}
+	k1, k2, k3, k4 := k[0], k[1], k[2], k[3]
 	sixth := dt / fromF64[T](6)
 	inner := addScaled(addScaled(k1, k2, 2), k3, 2)
 	next := addScaled(state, addScaled(inner, k4, 1), sixth)
