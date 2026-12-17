@@ -2294,3 +2294,126 @@ perl/t/03-part3.t syntax OK
 perl/t/10-replay.t syntax OK
 perl/t/20-docs.t syntax OK
 perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/lib/Math/RiceMath/FluidParticles/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/FluidParticles/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/FluidParticles.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/FluidParticles/Error.pm source OK
+perl/lib/Math/RiceMath/FluidParticles/FFI.pm source OK
+perl/lib/Math/RiceMath/FluidParticles.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=858,  2 wallclock secs ( 0.13 usr  0.03 sys +  2.04 cusr  0.39 csys =  2.59 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::FluidParticles
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-FluidParticles-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-FluidParticles-v0.1.1', 'best');"
+mkdir Math-RiceMath-FluidParticles-v0.1.1
+mkdir Math-RiceMath-FluidParticles-v0.1.1/t
+mkdir Math-RiceMath-FluidParticles-v0.1.1/lib
+mkdir Math-RiceMath-FluidParticles-v0.1.1/lib/Math
+mkdir Math-RiceMath-FluidParticles-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-FluidParticles-v0.1.1/lib/Math/RiceMath/FluidParticles
+mkdir Math-RiceMath-FluidParticles-v0.1.1/examples
+mkdir Math-RiceMath-FluidParticles-v0.1.1/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-FluidParticles-v0.1.1.tar Math-RiceMath-FluidParticles-v0.1.1
+Math-RiceMath-FluidParticles-v0.1.1/
+Math-RiceMath-FluidParticles-v0.1.1/META.json
+Math-RiceMath-FluidParticles-v0.1.1/META.yml
+Math-RiceMath-FluidParticles-v0.1.1/Changes
+Math-RiceMath-FluidParticles-v0.1.1/.perltidyrc
+Math-RiceMath-FluidParticles-v0.1.1/examples/
+Math-RiceMath-FluidParticles-v0.1.1/examples/example.pl
+Math-RiceMath-FluidParticles-v0.1.1/LICENSE
+Math-RiceMath-FluidParticles-v0.1.1/.perlcriticrc
+Math-RiceMath-FluidParticles-v0.1.1/MANIFEST
+Math-RiceMath-FluidParticles-v0.1.1/README.md
+Math-RiceMath-FluidParticles-v0.1.1/Makefile.PL
+Math-RiceMath-FluidParticles-v0.1.1/lib/
+Math-RiceMath-FluidParticles-v0.1.1/lib/Math/
+Math-RiceMath-FluidParticles-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-FluidParticles-v0.1.1/lib/Math/RiceMath/FluidParticles.pm
+Math-RiceMath-FluidParticles-v0.1.1/lib/Math/RiceMath/FluidParticles/
+Math-RiceMath-FluidParticles-v0.1.1/lib/Math/RiceMath/FluidParticles/FFI.pm
+Math-RiceMath-FluidParticles-v0.1.1/lib/Math/RiceMath/FluidParticles/Error.pm
+Math-RiceMath-FluidParticles-v0.1.1/t/
+Math-RiceMath-FluidParticles-v0.1.1/t/22-pod.t
+Math-RiceMath-FluidParticles-v0.1.1/t/03-part3.t
+Math-RiceMath-FluidParticles-v0.1.1/t/10-replay.t
+Math-RiceMath-FluidParticles-v0.1.1/t/lib/
+Math-RiceMath-FluidParticles-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-FluidParticles-v0.1.1/t/02-part2.t
+Math-RiceMath-FluidParticles-v0.1.1/t/01-smoke.t
+Math-RiceMath-FluidParticles-v0.1.1/t/00-dist.t
+Math-RiceMath-FluidParticles-v0.1.1/t/20-docs.t
+Math-RiceMath-FluidParticles-v0.1.1/t/21-dist.t
+rm -rf Math-RiceMath-FluidParticles-v0.1.1
+gzip --best Math-RiceMath-FluidParticles-v0.1.1.tar
+Created Math-RiceMath-FluidParticles-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::FluidParticles
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/FluidParticles/FFI.pm blib/lib/Math/RiceMath/FluidParticles/FFI.pm
+cp lib/Math/RiceMath/FluidParticles.pm blib/lib/Math/RiceMath/FluidParticles.pm
+cp lib/Math/RiceMath/FluidParticles/Error.pm blib/lib/Math/RiceMath/FluidParticles/Error.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+# Skipping repository-only workflow checks outside a repository checkout
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... skipped: RICEMATH_FLUID_PARTICLES_RESULTS is not set
+t/03-part3.t ... skipped: RICEMATH_FLUID_PARTICLES_RESULTS is not set
+t/10-replay.t .. skipped: repository checkout or RICEMATH_FLUID_PARTICLES_RESULTS required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=127,  2 wallclock secs ( 0.06 usr  0.02 sys +  1.13 cusr  0.19 csys =  1.40 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 79 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 79 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 79 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
