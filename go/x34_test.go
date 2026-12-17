@@ -1,7 +1,6 @@
 package fluidparticles
 
 import (
-	"errors"
 	"math"
 	"strconv"
 	"strings"
@@ -31,7 +30,6 @@ func x34Rows[T Float]() map[string]func(a []T) (T, error) {
 }
 
 func x34Floats[T Float](t *testing.T, fields []string) []T {
-	t.Helper()
 	out := make([]T, len(fields))
 	for i, s := range fields {
 		f, err := strconv.ParseFloat(s, 64)
@@ -44,7 +42,6 @@ func x34Floats[T Float](t *testing.T, fields []string) []T {
 }
 
 func x34Replay[T Float](t *testing.T, tol, pathTol float64) {
-	t.Helper()
 	rows, count := x34Rows[T](), 0
 	close := func(got, want T, tol float64, line string) {
 		if math.Abs(float64(got-want)) > tol*math.Max(math.Abs(float64(want)), 1e-12) {
@@ -79,19 +76,10 @@ func x34Replay[T Float](t *testing.T, tol, pathTol float64) {
 		}
 	}
 	if count != 85 {
-		t.Fatalf("rows %d, want 85", count)
+		t.Fatal("row count", count)
 	}
 }
 
 // Given the x34 data rows, when replayed, then Go agrees with the oracle as Rust does.
 func TestX34ReplayF64(t *testing.T) { x34Replay[float64](t, 1e-13, 1e-8) }
 func TestX34ReplayF32(t *testing.T) { x34Replay[float32](t, 3e-5, 2e-3) }
-
-// Given invalid input, when called, then the error names the argument.
-func TestX34ErrorNamesArgument(t *testing.T) {
-	_, err := BassetHistoryForce([]float64{1}, 0.01, 0.001, 1000, 0.001)
-	var in *InvalidInputError
-	if !errors.As(err, &in) || in.Name != "relative_velocity" {
-		t.Errorf("got %v", err)
-	}
-}

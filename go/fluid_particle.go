@@ -68,11 +68,8 @@ func DistortedDragCoefficientIshiiZuber[T Float](eotvos T) (T, error) {
 // GraceTerminalVelocity returns the terminal velocity of a drop or bubble (m/s)
 func GraceTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, surfaceTension, g T) (T, error) {
 	eo, err := EotvosNumber(diameter, rhoParticle, rhoFluid, surfaceTension, g)
-	if err != nil {
-		return 0, err
-	}
-	mo, err := MortonNumber(rhoParticle, rhoFluid, mu, surfaceTension, g)
-	if err != nil {
+	mo, err2 := MortonNumber(rhoParticle, rhoFluid, mu, surfaceTension, g)
+	if err = firstErr(err, err2); err != nil {
 		return 0, err
 	}
 	c := fromF64[T]
@@ -85,11 +82,9 @@ func GraceTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, surface
 	if eo >= c(40) || h <= 2 {
 		return 0, outside
 	}
-	var j T
+	j := c(3.42) * powf(h, c(0.441))
 	if h <= c(59.3) {
 		j = c(0.94) * powf(h, c(0.757))
-	} else {
-		j = c(3.42) * powf(h, c(0.441))
 	}
 	re := group * (j - c(0.857))
 	if re <= c(0.1) {
