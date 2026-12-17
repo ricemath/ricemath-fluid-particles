@@ -466,6 +466,22 @@ dispatch! {
     scalar saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32, (ar);
     scalar babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds_f32, (ar);
     scalar thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32, (ar);
+    scalar power_law_particle_reynolds_number, core_api::non_newtonian::power_law_particle_reynolds_number, rm_fluidparticles_power_law_particle_reynolds_number, rm_fluidparticles_power_law_particle_reynolds_number_f32, (velocity, diameter, rho_fluid, consistency, flow_index);
+    scalar power_law_drag_coefficient_amu, core_api::non_newtonian::power_law_drag_coefficient_amu, rm_fluidparticles_power_law_drag_coefficient_amu, rm_fluidparticles_power_law_drag_coefficient_amu_f32, (re, flow_index);
+    scalar power_law_drag_coefficient_kmy, core_api::non_newtonian::power_law_drag_coefficient_kmy, rm_fluidparticles_power_law_drag_coefficient_kmy, rm_fluidparticles_power_law_drag_coefficient_kmy_f32, (re, flow_index);
+    scalar power_law_terminal_velocity_amu, core_api::non_newtonian::power_law_terminal_velocity_amu, rm_fluidparticles_power_law_terminal_velocity_amu, rm_fluidparticles_power_law_terminal_velocity_amu_f32, (diameter, rho_particle, rho_fluid, consistency, flow_index, g);
+    scalar power_law_terminal_velocity_kmy, core_api::non_newtonian::power_law_terminal_velocity_kmy, rm_fluidparticles_power_law_terminal_velocity_kmy, rm_fluidparticles_power_law_terminal_velocity_kmy_f32, (diameter, rho_particle, rho_fluid, consistency, flow_index, g);
+    scalar gravity_yield_number, core_api::non_newtonian::gravity_yield_number, rm_fluidparticles_gravity_yield_number, rm_fluidparticles_gravity_yield_number_f32, (yield_stress, diameter, rho_particle, rho_fluid, g);
+    scalar eotvos_number, core_api::fluid_particle::eotvos_number, rm_fluidparticles_eotvos_number, rm_fluidparticles_eotvos_number_f32, (diameter, rho_particle, rho_fluid, surface_tension, g);
+    scalar morton_number, core_api::fluid_particle::morton_number, rm_fluidparticles_morton_number, rm_fluidparticles_morton_number_f32, (rho_particle, rho_fluid, mu, surface_tension, g);
+    scalar mendelson_bubble_velocity, core_api::fluid_particle::mendelson_bubble_velocity, rm_fluidparticles_mendelson_bubble_velocity, rm_fluidparticles_mendelson_bubble_velocity_f32, (diameter, rho_fluid, surface_tension, g);
+    scalar davies_taylor_bubble_velocity, core_api::fluid_particle::davies_taylor_bubble_velocity, rm_fluidparticles_davies_taylor_bubble_velocity, rm_fluidparticles_davies_taylor_bubble_velocity_f32, (curvature_radius, g);
+    scalar bubble_drag_coefficient_tomiyama_clean, core_api::fluid_particle::bubble_drag_coefficient_tomiyama_clean, rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean, rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32, (re, eotvos);
+    scalar bubble_drag_coefficient_tomiyama_contaminated, core_api::fluid_particle::bubble_drag_coefficient_tomiyama_contaminated, rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated, rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32, (re, eotvos);
+    scalar distorted_drag_coefficient_ishii_zuber, core_api::fluid_particle::distorted_drag_coefficient_ishii_zuber, rm_fluidparticles_distorted_drag_coefficient_ishii_zuber, rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32, (eotvos);
+    scalar grace_terminal_velocity, core_api::fluid_particle::grace_terminal_velocity, rm_fluidparticles_grace_terminal_velocity, rm_fluidparticles_grace_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, surface_tension, g);
+    scalar random_bed_voidage_jeschar, core_api::random_bed::random_bed_voidage_jeschar, rm_fluidparticles_random_bed_voidage_jeschar, rm_fluidparticles_random_bed_voidage_jeschar_f32, (diameter_ratio);
+    scalar random_bed_voidage_dixon, core_api::random_bed::random_bed_voidage_dixon, rm_fluidparticles_random_bed_voidage_dixon, rm_fluidparticles_random_bed_voidage_dixon_f32, (diameter_ratio);
     scalar francis_wall_factor, core_api::hindered::francis_wall_factor, rm_fluidparticles_francis_wall_factor, rm_fluidparticles_francis_wall_factor_f32, (wall_ratio);
     scalar haberman_sayre_wall_factor, core_api::hindered::haberman_sayre_wall_factor, rm_fluidparticles_haberman_sayre_wall_factor, rm_fluidparticles_haberman_sayre_wall_factor_f32, (wall_ratio);
     scalar munroe_wall_factor, core_api::hindered::munroe_wall_factor, rm_fluidparticles_munroe_wall_factor, rm_fluidparticles_munroe_wall_factor_f32, (wall_ratio);
@@ -633,6 +649,14 @@ fn replay_added_exports() {
             "hadamard_rybczynski_factor", "hadamard_rybczynski_drag_coefficient",
             "hadamard_rybczynski_terminal_velocity", "holzer_sommerfeld_drag_coefficient",
             "tran_cong_drag_coefficient",
+            // x34 rows: no supplemental f64/f32 fixture; fresh rows cross C in the next test.
+            "power_law_particle_reynolds_number", "power_law_drag_coefficient_kmy",
+            "power_law_drag_coefficient_amu", "power_law_terminal_velocity_kmy",
+            "power_law_terminal_velocity_amu", "eotvos_number", "morton_number",
+            "gravity_yield_number", "bubble_drag_coefficient_tomiyama_clean",
+            "bubble_drag_coefficient_tomiyama_contaminated", "davies_taylor_bubble_velocity",
+            "mendelson_bubble_velocity", "distorted_drag_coefficient_ishii_zuber",
+            "grace_terminal_velocity", "random_bed_voidage_jeschar", "random_bed_voidage_dixon",
         ];
         assert_eq!(seen, ADDED_FUNCTIONS.iter().copied()
             .filter(|name| !fresh_only.contains(name)).collect());

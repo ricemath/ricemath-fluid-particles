@@ -150,6 +150,22 @@ Each call returns an `int32_t` status and writes the result through `out`. Use o
 | [`hadamard_rybczynski_terminal_velocity`](#hadamard_rybczynski_terminal_velocity) | Tells you how fast a drop or a bubble rises or falls at a steady speed in slow flow. |
 | [`holzer_sommerfeld_drag_coefficient`](#holzer_sommerfeld_drag_coefficient) | Gives the drag coefficient of a particle that is not round, with the Holzer-Sommerfeld formula. |
 | [`tran_cong_drag_coefficient`](#tran_cong_drag_coefficient) | Gives the drag coefficient of a particle that is not round, with the Tran-Cong formula. |
+| [`power_law_particle_reynolds_number`](#power_law_particle_reynolds_number) | Gives the Reynolds number of a sphere in a power law fluid. |
+| [`power_law_drag_coefficient_amu`](#power_law_drag_coefficient_amu) | Gives the drag coefficient of a sphere in a power law fluid, with the AMU fit. |
+| [`power_law_drag_coefficient_kmy`](#power_law_drag_coefficient_kmy) | Gives the drag coefficient of a sphere in a power law fluid, with the KMY fit. |
+| [`power_law_terminal_velocity_amu`](#power_law_terminal_velocity_amu) | Gives the steady fall speed of a sphere in a power law fluid, with the AMU fit. |
+| [`power_law_terminal_velocity_kmy`](#power_law_terminal_velocity_kmy) | Gives the steady fall speed of a sphere in a power law fluid, with the KMY fit. |
+| [`gravity_yield_number`](#gravity_yield_number) | Gives the ratio of the yield stress to the weight of a sphere in the fluid. |
+| [`eotvos_number`](#eotvos_number) | Gives the Eotvos number of a bubble or a drop. |
+| [`morton_number`](#morton_number) | Gives the Morton number of a bubble or a drop in a fluid. |
+| [`mendelson_bubble_velocity`](#mendelson_bubble_velocity) | Gives the rise speed of a large bubble, with the Mendelson formula. |
+| [`davies_taylor_bubble_velocity`](#davies_taylor_bubble_velocity) | Gives the rise speed of a spherical cap bubble, with the Davies and Taylor formula. |
+| [`bubble_drag_coefficient_tomiyama_clean`](#bubble_drag_coefficient_tomiyama_clean) | Gives the drag coefficient of a bubble in a clean liquid, with the Tomiyama fit. |
+| [`bubble_drag_coefficient_tomiyama_contaminated`](#bubble_drag_coefficient_tomiyama_contaminated) | Gives the drag coefficient of a bubble in a contaminated liquid, with the Tomiyama fit. |
+| [`distorted_drag_coefficient_ishii_zuber`](#distorted_drag_coefficient_ishii_zuber) | Gives the drag coefficient of a distorted bubble or drop, with the Ishii and Zuber formula. |
+| [`grace_terminal_velocity`](#grace_terminal_velocity) | Gives the steady rise speed of a bubble or a drop, with the Grace fit. |
+| [`random_bed_voidage_jeschar`](#random_bed_voidage_jeschar) | Gives the void fraction of a random bed of spheres in a tube, with the Jeschar fit. |
+| [`random_bed_voidage_dixon`](#random_bed_voidage_dixon) | Gives the void fraction of a random bed of spheres in a tube, with the Dixon fit. |
 
 ### Drag laws and callbacks
 
@@ -2708,6 +2724,669 @@ f32: status=0 result=247.4012
 ```
 
 - **Method:** It evaluates the Tran-Cong correlation of the drag coefficient against the Reynolds number, the diameter ratio and the circularity.
+
+### `power_law_particle_reynolds_number`
+
+- **In plain words:** Gives the Reynolds number of a sphere in a power law fluid.
+
+- **Call:** `int32_t rm_fluidparticles_power_law_particle_reynolds_number(double velocity, double diameter, double rho_fluid, double consistency, double flow_index, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_power_law_particle_reynolds_number_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `velocity` | `double` (`float` in `_f32`) | m/s | relative speed | finite; the library checks the domain |
+| `diameter` | `double` (`float` in `_f32`) | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | finite; the library checks the domain |
+| `consistency` | `double` (`float` in `_f32`) | Pa s^n | consistency of the fluid | finite; the library checks the domain |
+| `flow_index` | `double` (`float` in `_f32`) | 1 | flow index of the fluid | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_power_law_particle_reynolds_number(0.01, 0.002, 1000.0, 0.5, 0.8, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_power_law_particle_reynolds_number_f32(0.01f, 0.002f, 1000.0f, 0.5f, 0.8f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.0551891864584486
+f32: status=0 result=0.05518917
+```
+
+- **Method:** It uses the particle Reynolds number of a fluid with a power law viscosity.
+
+### `power_law_drag_coefficient_amu`
+
+- **In plain words:** Gives the drag coefficient of a sphere in a power law fluid, with the AMU fit.
+
+- **Call:** `int32_t rm_fluidparticles_power_law_drag_coefficient_amu(double re, double flow_index, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_power_law_drag_coefficient_amu_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | `double` (`float` in `_f32`) | 1 | Reynolds number | finite; the library checks the domain |
+| `flow_index` | `double` (`float` in `_f32`) | 1 | flow index of the fluid | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_power_law_drag_coefficient_amu(0.5, 0.8, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_power_law_drag_coefficient_amu_f32(0.5f, 0.8f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=55.8359495968028
+f32: status=0 result=55.83596
+```
+
+- **Method:** It evaluates the AMU fit of the drag coefficient against the Reynolds number and the flow index.
+
+### `power_law_drag_coefficient_kmy`
+
+- **In plain words:** Gives the drag coefficient of a sphere in a power law fluid, with the KMY fit.
+
+- **Call:** `int32_t rm_fluidparticles_power_law_drag_coefficient_kmy(double re, double flow_index, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_power_law_drag_coefficient_kmy_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | `double` (`float` in `_f32`) | 1 | Reynolds number | finite; the library checks the domain |
+| `flow_index` | `double` (`float` in `_f32`) | 1 | flow index of the fluid | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_power_law_drag_coefficient_kmy(0.5, 0.8, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_power_law_drag_coefficient_kmy_f32(0.5f, 0.8f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=65.9156109706524
+f32: status=0 result=65.91562
+```
+
+- **Method:** It evaluates the KMY fit of the drag coefficient against the Reynolds number and the flow index.
+
+### `power_law_terminal_velocity_amu`
+
+- **In plain words:** Gives the steady fall speed of a sphere in a power law fluid, with the AMU fit.
+
+- **Call:** `int32_t rm_fluidparticles_power_law_terminal_velocity_amu(double diameter, double rho_particle, double rho_fluid, double consistency, double flow_index, double g, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_power_law_terminal_velocity_amu_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | `double` (`float` in `_f32`) | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | `double` (`float` in `_f32`) | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | finite; the library checks the domain |
+| `consistency` | `double` (`float` in `_f32`) | Pa s^n | consistency of the fluid | finite; the library checks the domain |
+| `flow_index` | `double` (`float` in `_f32`) | 1 | flow index of the fluid | finite; the library checks the domain |
+| `g` | `double` (`float` in `_f32`) | m/s^2 | gravity | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: m/s. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_power_law_terminal_velocity_amu(0.002, 2500.0, 1000.0, 0.5, 0.8, 9.81, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_power_law_terminal_velocity_amu_f32(0.002f, 2500.0f, 1000.0f, 0.5f, 0.8f, 9.81f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.00727987378908763
+f32: status=0 result=0.007279877
+```
+
+- **Method:** It solves the force balance with the AMU fit of the drag coefficient.
+
+### `power_law_terminal_velocity_kmy`
+
+- **In plain words:** Gives the steady fall speed of a sphere in a power law fluid, with the KMY fit.
+
+- **Call:** `int32_t rm_fluidparticles_power_law_terminal_velocity_kmy(double diameter, double rho_particle, double rho_fluid, double consistency, double flow_index, double g, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_power_law_terminal_velocity_kmy_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | `double` (`float` in `_f32`) | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | `double` (`float` in `_f32`) | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | finite; the library checks the domain |
+| `consistency` | `double` (`float` in `_f32`) | Pa s^n | consistency of the fluid | finite; the library checks the domain |
+| `flow_index` | `double` (`float` in `_f32`) | 1 | flow index of the fluid | finite; the library checks the domain |
+| `g` | `double` (`float` in `_f32`) | m/s^2 | gravity | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: m/s. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_power_law_terminal_velocity_kmy(0.002, 2500.0, 1000.0, 0.5, 0.8, 9.81, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_power_law_terminal_velocity_kmy_f32(0.002f, 2500.0f, 1000.0f, 0.5f, 0.8f, 9.81f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.00591603699101975
+f32: status=0 result=0.00591604
+```
+
+- **Method:** It solves the force balance with the KMY fit of the drag coefficient.
+
+### `gravity_yield_number`
+
+- **In plain words:** Gives the ratio of the yield stress to the weight of a sphere in the fluid.
+
+- **Call:** `int32_t rm_fluidparticles_gravity_yield_number(double yield_stress, double diameter, double rho_particle, double rho_fluid, double g, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_gravity_yield_number_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `yield_stress` | `double` (`float` in `_f32`) | Pa | yield stress | finite; the library checks the domain |
+| `diameter` | `double` (`float` in `_f32`) | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | `double` (`float` in `_f32`) | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | finite; the library checks the domain |
+| `g` | `double` (`float` in `_f32`) | m/s^2 | gravity | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_gravity_yield_number(5.0, 0.002, 2500.0, 1000.0, 9.81, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_gravity_yield_number_f32(5.0f, 0.002f, 2500.0f, 1000.0f, 9.81f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.169894665307509
+f32: status=0 result=0.1698947
+```
+
+- **Method:** It divides the yield stress by the buoyant weight per area of the sphere.
+
+### `eotvos_number`
+
+- **In plain words:** Gives the Eotvos number of a bubble or a drop.
+
+- **Call:** `int32_t rm_fluidparticles_eotvos_number(double diameter, double rho_particle, double rho_fluid, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_eotvos_number_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | `double` (`float` in `_f32`) | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | `double` (`float` in `_f32`) | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | finite; the library checks the domain |
+| `surface_tension` | `double` (`float` in `_f32`) | N/m | surface tension | finite; the library checks the domain |
+| `g` | `double` (`float` in `_f32`) | m/s^2 | gravity | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_eotvos_number(0.004, 1.2, 1000.0, 0.072, 9.81, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_eotvos_number_f32(0.004f, 1.2f, 1000.0f, 0.072f, 9.81f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=2.177384
+f32: status=0 result=2.177384
+```
+
+- **Method:** It compares the buoyancy force with the surface tension force.
+
+### `morton_number`
+
+- **In plain words:** Gives the Morton number of a bubble or a drop in a fluid.
+
+- **Call:** `int32_t rm_fluidparticles_morton_number(double rho_particle, double rho_fluid, double mu, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_morton_number_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rho_particle` | `double` (`float` in `_f32`) | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | finite; the library checks the domain |
+| `mu` | `double` (`float` in `_f32`) | Pa s | dynamic viscosity | finite; the library checks the domain |
+| `surface_tension` | `double` (`float` in `_f32`) | N/m | surface tension | finite; the library checks the domain |
+| `g` | `double` (`float` in `_f32`) | m/s^2 | gravity | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_morton_number(1.2, 1000.0, 0.001, 0.072, 9.81, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_morton_number_f32(1.2f, 1000.0f, 0.001f, 0.072f, 9.81f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=2.62512538580247e-11
+f32: status=0 result=2.625126e-11
+```
+
+- **Method:** It combines the fluid properties into one number that does not depend on the size.
+
+### `mendelson_bubble_velocity`
+
+- **In plain words:** Gives the rise speed of a large bubble, with the Mendelson formula.
+
+- **Call:** `int32_t rm_fluidparticles_mendelson_bubble_velocity(double diameter, double rho_fluid, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_mendelson_bubble_velocity_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | `double` (`float` in `_f32`) | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | finite; the library checks the domain |
+| `surface_tension` | `double` (`float` in `_f32`) | N/m | surface tension | finite; the library checks the domain |
+| `g` | `double` (`float` in `_f32`) | m/s^2 | gravity | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: m/s. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_mendelson_bubble_velocity(0.02, 1000.0, 0.072, 9.81, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_mendelson_bubble_velocity_f32(0.02f, 1000.0f, 0.072f, 9.81f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.324499614791759
+f32: status=0 result=0.3244996
+```
+
+- **Method:** It adds the wave speed of surface tension and of gravity.
+
+### `davies_taylor_bubble_velocity`
+
+- **In plain words:** Gives the rise speed of a spherical cap bubble, with the Davies and Taylor formula.
+
+- **Call:** `int32_t rm_fluidparticles_davies_taylor_bubble_velocity(double curvature_radius, double g, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_davies_taylor_bubble_velocity_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `curvature_radius` | `double` (`float` in `_f32`) | m | radius of curvature of the cap | finite; the library checks the domain |
+| `g` | `double` (`float` in `_f32`) | m/s^2 | gravity | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: m/s. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_davies_taylor_bubble_velocity(0.02, 9.81, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_davies_taylor_bubble_velocity_f32(0.02f, 9.81f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.295296461204668
+f32: status=0 result=0.2952965
+```
+
+- **Method:** It uses a factor times the root of the gravity and the radius of curvature.
+
+### `bubble_drag_coefficient_tomiyama_clean`
+
+- **In plain words:** Gives the drag coefficient of a bubble in a clean liquid, with the Tomiyama fit.
+
+- **Call:** `int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean(double re, double eotvos, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | `double` (`float` in `_f32`) | 1 | Reynolds number | finite; the library checks the domain |
+| `eotvos` | `double` (`float` in `_f32`) | 1 | Eotvos number | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean(100.0, 1.0, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32(100.0f, 1.0f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.533333333333333
+f32: status=0 result=0.5333334
+```
+
+- **Method:** It takes the larger of the viscous and the shape terms of the fit.
+
+### `bubble_drag_coefficient_tomiyama_contaminated`
+
+- **In plain words:** Gives the drag coefficient of a bubble in a contaminated liquid, with the Tomiyama fit.
+
+- **Call:** `int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated(double re, double eotvos, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | `double` (`float` in `_f32`) | 1 | Reynolds number | finite; the library checks the domain |
+| `eotvos` | `double` (`float` in `_f32`) | 1 | Eotvos number | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated(100.0, 1.0, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32(100.0f, 1.0f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=1.09173109109487
+f32: status=0 result=1.091731
+```
+
+- **Method:** It takes the larger of the viscous and the shape terms of the fit.
+
+### `distorted_drag_coefficient_ishii_zuber`
+
+- **In plain words:** Gives the drag coefficient of a distorted bubble or drop, with the Ishii and Zuber formula.
+
+- **Call:** `int32_t rm_fluidparticles_distorted_drag_coefficient_ishii_zuber(double eotvos, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eotvos` | `double` (`float` in `_f32`) | 1 | Eotvos number | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_distorted_drag_coefficient_ishii_zuber(2.0, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32(2.0f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.942809041582063
+f32: status=0 result=0.942809
+```
+
+- **Method:** It evaluates a formula that depends on the Eotvos number only.
+
+### `grace_terminal_velocity`
+
+- **In plain words:** Gives the steady rise speed of a bubble or a drop, with the Grace fit.
+
+- **Call:** `int32_t rm_fluidparticles_grace_terminal_velocity(double diameter, double rho_particle, double rho_fluid, double mu, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_grace_terminal_velocity_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | `double` (`float` in `_f32`) | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | `double` (`float` in `_f32`) | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | finite; the library checks the domain |
+| `mu` | `double` (`float` in `_f32`) | Pa s | dynamic viscosity | finite; the library checks the domain |
+| `surface_tension` | `double` (`float` in `_f32`) | N/m | surface tension | finite; the library checks the domain |
+| `g` | `double` (`float` in `_f32`) | m/s^2 | gravity | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: m/s. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_grace_terminal_velocity(0.004, 1.2, 1000.0, 0.001, 0.072, 9.81, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_grace_terminal_velocity_f32(0.004f, 1.2f, 1000.0f, 0.001f, 0.072f, 9.81f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.246058407711861
+f32: status=0 result=0.2460584
+```
+
+- **Method:** It uses the Eotvos number and the Morton number to find the speed.
+
+### `random_bed_voidage_jeschar`
+
+- **In plain words:** Gives the void fraction of a random bed of spheres in a tube, with the Jeschar fit.
+
+- **Call:** `int32_t rm_fluidparticles_random_bed_voidage_jeschar(double diameter_ratio, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_random_bed_voidage_jeschar_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter_ratio` | `double` (`float` in `_f32`) | 1 | sphere diameter divided by tube diameter | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_random_bed_voidage_jeschar(0.2, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_random_bed_voidage_jeschar_f32(0.2f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.443
+f32: status=0 result=0.443
+```
+
+- **Method:** It evaluates the fit against the ratio of the sphere diameter to the tube diameter.
+
+### `random_bed_voidage_dixon`
+
+- **In plain words:** Gives the void fraction of a random bed of spheres in a tube, with the Dixon fit.
+
+- **Call:** `int32_t rm_fluidparticles_random_bed_voidage_dixon(double diameter_ratio, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_random_bed_voidage_dixon_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter_ratio` | `double` (`float` in `_f32`) | 1 | sphere diameter divided by tube diameter | finite; the library checks the domain |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: no unit. The result of the function. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite or outside its domain (`invalid_input`). Correct the input that `detail.field` names.
+  - An input is outside the range of the correlation (`out_of_range`). Use an input inside the range.
+  - `out` is NULL (`null_pointer`, field `out`). Pass the address of a variable.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+int32_t status = rm_fluidparticles_random_bed_voidage_dixon(0.2, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_random_bed_voidage_dixon_f32(0.2f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=0.42648
+f32: status=0 result=0.42648
+```
+
+- **Method:** It evaluates the fit against the ratio of the sphere diameter to the tube diameter.
 
 ## Prebuilt archives
 

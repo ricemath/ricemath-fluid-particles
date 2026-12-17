@@ -1993,6 +1993,70 @@ All use the prefix `ricemath:fluidparticles:`. `version()` accepts one output an
 
 Difference between MATLAB and Octave: the calls and the error identifiers are the same. The package install (`pkg`) exists in Octave only. In MATLAB, you use `addpath`.
 
+### `power_law_particle_reynolds_number`
+
+Gives the Reynolds number of a particle that moves in a power-law fluid. Call: `out = ricemath.fluidparticles.power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.power_law_particle_reynolds_number(2, 1, 3, 6, 1));` prints `1`.
+
+### `power_law_drag_coefficient_amu`
+
+Gives the creeping drag on a sphere in a power-law fluid, with the factor of Acharya and others. Call: `out = ricemath.fluidparticles.power_law_drag_coefficient_amu(re, flow_index)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.power_law_drag_coefficient_amu(0.5, 0.8));` prints `55.8359495968`.
+
+### `power_law_drag_coefficient_kmy`
+
+Gives the creeping drag on a sphere in a power-law fluid, with the factor of Kawase and Moo-Young. Call: `out = ricemath.fluidparticles.power_law_drag_coefficient_kmy(re, flow_index)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.power_law_drag_coefficient_kmy(0.5, 0.8));` prints `65.9156109707`.
+
+### `power_law_terminal_velocity_amu`
+
+Gives the settling speed of a sphere in a power-law fluid, with the factor of Acharya and others. Call: `out = ricemath.fluidparticles.power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.power_law_terminal_velocity_amu(1e-3, 2500, 1000, 1, 0.8, 9.81));` prints `0.000643456015306`.
+
+### `power_law_terminal_velocity_kmy`
+
+Gives the settling speed of a sphere in a power-law fluid, with the factor of Kawase and Moo-Young. Call: `out = ricemath.fluidparticles.power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.power_law_terminal_velocity_kmy(1e-3, 2500, 1000, 1, 0.8, 9.81));` prints `0.000522908734263`.
+
+### `gravity_yield_number`
+
+Gives the ratio of the yield stress to the weight of a particle in a fluid. Call: `out = ricemath.fluidparticles.gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.gravity_yield_number(5, 1e-3, 2500, 1000, 9.81));` prints `0.339789330615`.
+
+### `eotvos_number`
+
+Gives the Eotvos number of a bubble or drop. Call: `out = ricemath.fluidparticles.eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.eotvos_number(3e-3, 1000, 1.2, 0.072, 9.81));` prints `1.2247785`.
+
+### `morton_number`
+
+Gives the Morton number of a bubble or drop in a fluid. Call: `out = ricemath.fluidparticles.morton_number(rho_particle, rho_fluid, mu, surface_tension, g)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.morton_number(1000, 1.2, 1e-3, 0.072, 9.81));` prints `1.82300374014e-05`.
+
+### `mendelson_bubble_velocity`
+
+Gives the rise speed of a large bubble with the formula of Mendelson. Call: `out = ricemath.fluidparticles.mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.mendelson_bubble_velocity(0.01, 1000, 0.072, 9.81));` prints `0.251892834356`.
+
+### `davies_taylor_bubble_velocity`
+
+Gives the rise speed of a spherical-cap bubble with the formula of Davies and Taylor. Call: `out = ricemath.fluidparticles.davies_taylor_bubble_velocity(curvature_radius, g)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.davies_taylor_bubble_velocity(0.01, 9.81));` prints `0.208806130178`.
+
+### `bubble_drag_coefficient_tomiyama_clean`
+
+Gives the drag on a bubble in a clean fluid, with the formula of Tomiyama. Call: `out = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_clean(re, eotvos)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_clean(100, 1));` prints `0.533333333333`.
+
+### `bubble_drag_coefficient_tomiyama_contaminated`
+
+Gives the drag on a bubble in a fluid with some dirt, with the formula of Tomiyama. Call: `out = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_contaminated(re, eotvos)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_contaminated(100, 1));` prints `1.09173109109`.
+
+### `distorted_drag_coefficient_ishii_zuber`
+
+Gives the drag on a distorted bubble, with the formula of Ishii and Zuber. Call: `out = ricemath.fluidparticles.distorted_drag_coefficient_ishii_zuber(eotvos)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.distorted_drag_coefficient_ishii_zuber(2));` prints `0.942809041582`.
+
+### `grace_terminal_velocity`
+
+Gives the rise or fall speed of a bubble or drop, with the method of Grace. Call: `out = ricemath.fluidparticles.grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.grace_terminal_velocity(3e-3, 1.2, 1000, 1e-3, 0.072, 9.81));` prints `0.252139968987`.
+
+### `random_bed_voidage_jeschar`
+
+Gives the voidage of a random bed of equal spheres in a tube, with the formula of Jeschar. Call: `out = ricemath.fluidparticles.random_bed_voidage_jeschar(diameter_ratio)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.random_bed_voidage_jeschar(0.2));` prints `0.443`.
+
+### `random_bed_voidage_dixon`
+
+Gives the voidage of a random bed of equal spheres in a tube, with the formula of Dixon. Call: `out = ricemath.fluidparticles.random_bed_voidage_dixon(diameter_ratio)`. Inputs and result follow the [rules above](#errors); an error gives `invalid_input`, `out_of_range` or `no_value`. Example: `fprintf('%.12g\n', ricemath.fluidparticles.random_bed_voidage_dixon(0.2));` prints `0.42648`.
+
 ## Number types
 
 - Inputs are `double` or `single`. Integer and logical inputs are accepted and count as `double`.

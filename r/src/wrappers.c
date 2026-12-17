@@ -1041,6 +1041,262 @@ static SEXP w_tran_cong_drag_coefficient_f32(SEXP a_re, SEXP a_diameter_ratio, S
   return rm_r_result(status, (double)out, &detail);
 }
 
+static SEXP w_power_law_particle_reynolds_number(SEXP a_velocity, SEXP a_diameter, SEXP a_rho_fluid, SEXP a_consistency, SEXP a_flow_index) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_particle_reynolds_number((double)Rf_asReal(a_velocity), (double)Rf_asReal(a_diameter), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_consistency), (double)Rf_asReal(a_flow_index), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_power_law_particle_reynolds_number_f32(SEXP a_velocity, SEXP a_diameter, SEXP a_rho_fluid, SEXP a_consistency, SEXP a_flow_index) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_particle_reynolds_number_f32((float)Rf_asReal(a_velocity), (float)Rf_asReal(a_diameter), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_consistency), (float)Rf_asReal(a_flow_index), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_power_law_drag_coefficient_amu(SEXP a_re, SEXP a_flow_index) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_drag_coefficient_amu((double)Rf_asReal(a_re), (double)Rf_asReal(a_flow_index), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_power_law_drag_coefficient_amu_f32(SEXP a_re, SEXP a_flow_index) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_drag_coefficient_amu_f32((float)Rf_asReal(a_re), (float)Rf_asReal(a_flow_index), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_power_law_drag_coefficient_kmy(SEXP a_re, SEXP a_flow_index) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_drag_coefficient_kmy((double)Rf_asReal(a_re), (double)Rf_asReal(a_flow_index), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_power_law_drag_coefficient_kmy_f32(SEXP a_re, SEXP a_flow_index) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_drag_coefficient_kmy_f32((float)Rf_asReal(a_re), (float)Rf_asReal(a_flow_index), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_power_law_terminal_velocity_amu(SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_consistency, SEXP a_flow_index, SEXP a_g) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_terminal_velocity_amu((double)Rf_asReal(a_diameter), (double)Rf_asReal(a_rho_particle), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_consistency), (double)Rf_asReal(a_flow_index), (double)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_power_law_terminal_velocity_amu_f32(SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_consistency, SEXP a_flow_index, SEXP a_g) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_terminal_velocity_amu_f32((float)Rf_asReal(a_diameter), (float)Rf_asReal(a_rho_particle), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_consistency), (float)Rf_asReal(a_flow_index), (float)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_power_law_terminal_velocity_kmy(SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_consistency, SEXP a_flow_index, SEXP a_g) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_terminal_velocity_kmy((double)Rf_asReal(a_diameter), (double)Rf_asReal(a_rho_particle), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_consistency), (double)Rf_asReal(a_flow_index), (double)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_power_law_terminal_velocity_kmy_f32(SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_consistency, SEXP a_flow_index, SEXP a_g) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_power_law_terminal_velocity_kmy_f32((float)Rf_asReal(a_diameter), (float)Rf_asReal(a_rho_particle), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_consistency), (float)Rf_asReal(a_flow_index), (float)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_gravity_yield_number(SEXP a_yield_stress, SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_g) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_gravity_yield_number((double)Rf_asReal(a_yield_stress), (double)Rf_asReal(a_diameter), (double)Rf_asReal(a_rho_particle), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_gravity_yield_number_f32(SEXP a_yield_stress, SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_g) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_gravity_yield_number_f32((float)Rf_asReal(a_yield_stress), (float)Rf_asReal(a_diameter), (float)Rf_asReal(a_rho_particle), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_eotvos_number(SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_surface_tension, SEXP a_g) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_eotvos_number((double)Rf_asReal(a_diameter), (double)Rf_asReal(a_rho_particle), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_surface_tension), (double)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_eotvos_number_f32(SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_surface_tension, SEXP a_g) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_eotvos_number_f32((float)Rf_asReal(a_diameter), (float)Rf_asReal(a_rho_particle), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_surface_tension), (float)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_morton_number(SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_mu, SEXP a_surface_tension, SEXP a_g) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_morton_number((double)Rf_asReal(a_rho_particle), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_mu), (double)Rf_asReal(a_surface_tension), (double)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_morton_number_f32(SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_mu, SEXP a_surface_tension, SEXP a_g) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_morton_number_f32((float)Rf_asReal(a_rho_particle), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_mu), (float)Rf_asReal(a_surface_tension), (float)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_mendelson_bubble_velocity(SEXP a_diameter, SEXP a_rho_fluid, SEXP a_surface_tension, SEXP a_g) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_mendelson_bubble_velocity((double)Rf_asReal(a_diameter), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_surface_tension), (double)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_mendelson_bubble_velocity_f32(SEXP a_diameter, SEXP a_rho_fluid, SEXP a_surface_tension, SEXP a_g) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_mendelson_bubble_velocity_f32((float)Rf_asReal(a_diameter), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_surface_tension), (float)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_davies_taylor_bubble_velocity(SEXP a_curvature_radius, SEXP a_g) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_davies_taylor_bubble_velocity((double)Rf_asReal(a_curvature_radius), (double)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_davies_taylor_bubble_velocity_f32(SEXP a_curvature_radius, SEXP a_g) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_davies_taylor_bubble_velocity_f32((float)Rf_asReal(a_curvature_radius), (float)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_bubble_drag_coefficient_tomiyama_clean(SEXP a_re, SEXP a_eotvos) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean((double)Rf_asReal(a_re), (double)Rf_asReal(a_eotvos), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_bubble_drag_coefficient_tomiyama_clean_f32(SEXP a_re, SEXP a_eotvos) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32((float)Rf_asReal(a_re), (float)Rf_asReal(a_eotvos), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_bubble_drag_coefficient_tomiyama_contaminated(SEXP a_re, SEXP a_eotvos) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated((double)Rf_asReal(a_re), (double)Rf_asReal(a_eotvos), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_bubble_drag_coefficient_tomiyama_contaminated_f32(SEXP a_re, SEXP a_eotvos) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32((float)Rf_asReal(a_re), (float)Rf_asReal(a_eotvos), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_distorted_drag_coefficient_ishii_zuber(SEXP a_eotvos) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_distorted_drag_coefficient_ishii_zuber((double)Rf_asReal(a_eotvos), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_distorted_drag_coefficient_ishii_zuber_f32(SEXP a_eotvos) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32((float)Rf_asReal(a_eotvos), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_grace_terminal_velocity(SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_mu, SEXP a_surface_tension, SEXP a_g) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_grace_terminal_velocity((double)Rf_asReal(a_diameter), (double)Rf_asReal(a_rho_particle), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_mu), (double)Rf_asReal(a_surface_tension), (double)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_grace_terminal_velocity_f32(SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_mu, SEXP a_surface_tension, SEXP a_g) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_grace_terminal_velocity_f32((float)Rf_asReal(a_diameter), (float)Rf_asReal(a_rho_particle), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_mu), (float)Rf_asReal(a_surface_tension), (float)Rf_asReal(a_g), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_random_bed_voidage_jeschar(SEXP a_diameter_ratio) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_random_bed_voidage_jeschar((double)Rf_asReal(a_diameter_ratio), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_random_bed_voidage_jeschar_f32(SEXP a_diameter_ratio) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_random_bed_voidage_jeschar_f32((float)Rf_asReal(a_diameter_ratio), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_random_bed_voidage_dixon(SEXP a_diameter_ratio) {
+  double out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_random_bed_voidage_dixon((double)Rf_asReal(a_diameter_ratio), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_random_bed_voidage_dixon_f32(SEXP a_diameter_ratio) {
+  float out = 0;
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_random_bed_voidage_dixon_f32((float)Rf_asReal(a_diameter_ratio), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
 static const R_CallMethodDef calls[] = {
     {"w_version", (DL_FUNC)&w_version, 0},
     {"w_particle_reynolds_number", (DL_FUNC)&w_particle_reynolds_number, 4},
@@ -1167,6 +1423,38 @@ static const R_CallMethodDef calls[] = {
     {"w_holzer_sommerfeld_drag_coefficient_f32", (DL_FUNC)&w_holzer_sommerfeld_drag_coefficient_f32, 3},
     {"w_tran_cong_drag_coefficient", (DL_FUNC)&w_tran_cong_drag_coefficient, 3},
     {"w_tran_cong_drag_coefficient_f32", (DL_FUNC)&w_tran_cong_drag_coefficient_f32, 3},
+    {"w_power_law_particle_reynolds_number", (DL_FUNC)&w_power_law_particle_reynolds_number, 5},
+    {"w_power_law_particle_reynolds_number_f32", (DL_FUNC)&w_power_law_particle_reynolds_number_f32, 5},
+    {"w_power_law_drag_coefficient_amu", (DL_FUNC)&w_power_law_drag_coefficient_amu, 2},
+    {"w_power_law_drag_coefficient_amu_f32", (DL_FUNC)&w_power_law_drag_coefficient_amu_f32, 2},
+    {"w_power_law_drag_coefficient_kmy", (DL_FUNC)&w_power_law_drag_coefficient_kmy, 2},
+    {"w_power_law_drag_coefficient_kmy_f32", (DL_FUNC)&w_power_law_drag_coefficient_kmy_f32, 2},
+    {"w_power_law_terminal_velocity_amu", (DL_FUNC)&w_power_law_terminal_velocity_amu, 6},
+    {"w_power_law_terminal_velocity_amu_f32", (DL_FUNC)&w_power_law_terminal_velocity_amu_f32, 6},
+    {"w_power_law_terminal_velocity_kmy", (DL_FUNC)&w_power_law_terminal_velocity_kmy, 6},
+    {"w_power_law_terminal_velocity_kmy_f32", (DL_FUNC)&w_power_law_terminal_velocity_kmy_f32, 6},
+    {"w_gravity_yield_number", (DL_FUNC)&w_gravity_yield_number, 5},
+    {"w_gravity_yield_number_f32", (DL_FUNC)&w_gravity_yield_number_f32, 5},
+    {"w_eotvos_number", (DL_FUNC)&w_eotvos_number, 5},
+    {"w_eotvos_number_f32", (DL_FUNC)&w_eotvos_number_f32, 5},
+    {"w_morton_number", (DL_FUNC)&w_morton_number, 5},
+    {"w_morton_number_f32", (DL_FUNC)&w_morton_number_f32, 5},
+    {"w_mendelson_bubble_velocity", (DL_FUNC)&w_mendelson_bubble_velocity, 4},
+    {"w_mendelson_bubble_velocity_f32", (DL_FUNC)&w_mendelson_bubble_velocity_f32, 4},
+    {"w_davies_taylor_bubble_velocity", (DL_FUNC)&w_davies_taylor_bubble_velocity, 2},
+    {"w_davies_taylor_bubble_velocity_f32", (DL_FUNC)&w_davies_taylor_bubble_velocity_f32, 2},
+    {"w_bubble_drag_coefficient_tomiyama_clean", (DL_FUNC)&w_bubble_drag_coefficient_tomiyama_clean, 2},
+    {"w_bubble_drag_coefficient_tomiyama_clean_f32", (DL_FUNC)&w_bubble_drag_coefficient_tomiyama_clean_f32, 2},
+    {"w_bubble_drag_coefficient_tomiyama_contaminated", (DL_FUNC)&w_bubble_drag_coefficient_tomiyama_contaminated, 2},
+    {"w_bubble_drag_coefficient_tomiyama_contaminated_f32", (DL_FUNC)&w_bubble_drag_coefficient_tomiyama_contaminated_f32, 2},
+    {"w_distorted_drag_coefficient_ishii_zuber", (DL_FUNC)&w_distorted_drag_coefficient_ishii_zuber, 1},
+    {"w_distorted_drag_coefficient_ishii_zuber_f32", (DL_FUNC)&w_distorted_drag_coefficient_ishii_zuber_f32, 1},
+    {"w_grace_terminal_velocity", (DL_FUNC)&w_grace_terminal_velocity, 6},
+    {"w_grace_terminal_velocity_f32", (DL_FUNC)&w_grace_terminal_velocity_f32, 6},
+    {"w_random_bed_voidage_jeschar", (DL_FUNC)&w_random_bed_voidage_jeschar, 1},
+    {"w_random_bed_voidage_jeschar_f32", (DL_FUNC)&w_random_bed_voidage_jeschar_f32, 1},
+    {"w_random_bed_voidage_dixon", (DL_FUNC)&w_random_bed_voidage_dixon, 1},
+    {"w_random_bed_voidage_dixon_f32", (DL_FUNC)&w_random_bed_voidage_dixon_f32, 1},
     {NULL, NULL, 0}};
 
 void R_init_ricemathfluidparticles(DllInfo *dll) {

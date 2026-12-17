@@ -878,3 +878,241 @@ tran_cong_drag_coefficient_f32 <- function(re, diameter_ratio, circularity) {
     rm_number(diameter_ratio, "diameter_ratio"),
     rm_number(circularity, "circularity")))
 }
+
+power_law_particle_reynolds_number <- function(velocity, diameter, rho_fluid, consistency, flow_index) {
+  rm_check(.Call(w_power_law_particle_reynolds_number,
+    rm_number(velocity, "velocity"),
+    rm_number(diameter, "diameter"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(consistency, "consistency"),
+    rm_number(flow_index, "flow_index")))
+}
+
+power_law_particle_reynolds_number_f32 <- function(velocity, diameter, rho_fluid, consistency, flow_index) {
+  rm_check(.Call(w_power_law_particle_reynolds_number_f32,
+    rm_number(velocity, "velocity"),
+    rm_number(diameter, "diameter"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(consistency, "consistency"),
+    rm_number(flow_index, "flow_index")))
+}
+
+power_law_drag_coefficient_amu <- function(re, flow_index) {
+  rm_check(.Call(w_power_law_drag_coefficient_amu,
+    rm_number(re, "re"),
+    rm_number(flow_index, "flow_index")))
+}
+
+power_law_drag_coefficient_amu_f32 <- function(re, flow_index) {
+  rm_check(.Call(w_power_law_drag_coefficient_amu_f32,
+    rm_number(re, "re"),
+    rm_number(flow_index, "flow_index")))
+}
+
+power_law_drag_coefficient_kmy <- function(re, flow_index) {
+  rm_check(.Call(w_power_law_drag_coefficient_kmy,
+    rm_number(re, "re"),
+    rm_number(flow_index, "flow_index")))
+}
+
+power_law_drag_coefficient_kmy_f32 <- function(re, flow_index) {
+  rm_check(.Call(w_power_law_drag_coefficient_kmy_f32,
+    rm_number(re, "re"),
+    rm_number(flow_index, "flow_index")))
+}
+
+power_law_terminal_velocity_amu <- function(diameter, rho_particle, rho_fluid, consistency, flow_index, g) {
+  rm_check(.Call(w_power_law_terminal_velocity_amu,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(consistency, "consistency"),
+    rm_number(flow_index, "flow_index"),
+    rm_number(g, "g")))
+}
+
+power_law_terminal_velocity_amu_f32 <- function(diameter, rho_particle, rho_fluid, consistency, flow_index, g) {
+  rm_check(.Call(w_power_law_terminal_velocity_amu_f32,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(consistency, "consistency"),
+    rm_number(flow_index, "flow_index"),
+    rm_number(g, "g")))
+}
+
+power_law_terminal_velocity_kmy <- function(diameter, rho_particle, rho_fluid, consistency, flow_index, g) {
+  rm_check(.Call(w_power_law_terminal_velocity_kmy,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(consistency, "consistency"),
+    rm_number(flow_index, "flow_index"),
+    rm_number(g, "g")))
+}
+
+power_law_terminal_velocity_kmy_f32 <- function(diameter, rho_particle, rho_fluid, consistency, flow_index, g) {
+  rm_check(.Call(w_power_law_terminal_velocity_kmy_f32,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(consistency, "consistency"),
+    rm_number(flow_index, "flow_index"),
+    rm_number(g, "g")))
+}
+
+gravity_yield_number <- function(yield_stress, diameter, rho_particle, rho_fluid, g) {
+  rm_check(.Call(w_gravity_yield_number,
+    rm_number(yield_stress, "yield_stress"),
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(g, "g")))
+}
+
+gravity_yield_number_f32 <- function(yield_stress, diameter, rho_particle, rho_fluid, g) {
+  rm_check(.Call(w_gravity_yield_number_f32,
+    rm_number(yield_stress, "yield_stress"),
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(g, "g")))
+}
+
+eotvos_number <- function(diameter, rho_particle, rho_fluid, surface_tension, g) {
+  rm_check(.Call(w_eotvos_number,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(surface_tension, "surface_tension"),
+    rm_number(g, "g")))
+}
+
+eotvos_number_f32 <- function(diameter, rho_particle, rho_fluid, surface_tension, g) {
+  rm_check(.Call(w_eotvos_number_f32,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(surface_tension, "surface_tension"),
+    rm_number(g, "g")))
+}
+
+morton_number <- function(rho_particle, rho_fluid, mu, surface_tension, g) {
+  rm_check(.Call(w_morton_number,
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu"),
+    rm_number(surface_tension, "surface_tension"),
+    rm_number(g, "g")))
+}
+
+morton_number_f32 <- function(rho_particle, rho_fluid, mu, surface_tension, g) {
+  rm_check(.Call(w_morton_number_f32,
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu"),
+    rm_number(surface_tension, "surface_tension"),
+    rm_number(g, "g")))
+}
+
+mendelson_bubble_velocity <- function(diameter, rho_fluid, surface_tension, g) {
+  rm_check(.Call(w_mendelson_bubble_velocity,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(surface_tension, "surface_tension"),
+    rm_number(g, "g")))
+}
+
+mendelson_bubble_velocity_f32 <- function(diameter, rho_fluid, surface_tension, g) {
+  rm_check(.Call(w_mendelson_bubble_velocity_f32,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(surface_tension, "surface_tension"),
+    rm_number(g, "g")))
+}
+
+davies_taylor_bubble_velocity <- function(curvature_radius, g) {
+  rm_check(.Call(w_davies_taylor_bubble_velocity,
+    rm_number(curvature_radius, "curvature_radius"),
+    rm_number(g, "g")))
+}
+
+davies_taylor_bubble_velocity_f32 <- function(curvature_radius, g) {
+  rm_check(.Call(w_davies_taylor_bubble_velocity_f32,
+    rm_number(curvature_radius, "curvature_radius"),
+    rm_number(g, "g")))
+}
+
+bubble_drag_coefficient_tomiyama_clean <- function(re, eotvos) {
+  rm_check(.Call(w_bubble_drag_coefficient_tomiyama_clean,
+    rm_number(re, "re"),
+    rm_number(eotvos, "eotvos")))
+}
+
+bubble_drag_coefficient_tomiyama_clean_f32 <- function(re, eotvos) {
+  rm_check(.Call(w_bubble_drag_coefficient_tomiyama_clean_f32,
+    rm_number(re, "re"),
+    rm_number(eotvos, "eotvos")))
+}
+
+bubble_drag_coefficient_tomiyama_contaminated <- function(re, eotvos) {
+  rm_check(.Call(w_bubble_drag_coefficient_tomiyama_contaminated,
+    rm_number(re, "re"),
+    rm_number(eotvos, "eotvos")))
+}
+
+bubble_drag_coefficient_tomiyama_contaminated_f32 <- function(re, eotvos) {
+  rm_check(.Call(w_bubble_drag_coefficient_tomiyama_contaminated_f32,
+    rm_number(re, "re"),
+    rm_number(eotvos, "eotvos")))
+}
+
+distorted_drag_coefficient_ishii_zuber <- function(eotvos) {
+  rm_check(.Call(w_distorted_drag_coefficient_ishii_zuber,
+    rm_number(eotvos, "eotvos")))
+}
+
+distorted_drag_coefficient_ishii_zuber_f32 <- function(eotvos) {
+  rm_check(.Call(w_distorted_drag_coefficient_ishii_zuber_f32,
+    rm_number(eotvos, "eotvos")))
+}
+
+grace_terminal_velocity <- function(diameter, rho_particle, rho_fluid, mu, surface_tension, g) {
+  rm_check(.Call(w_grace_terminal_velocity,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu"),
+    rm_number(surface_tension, "surface_tension"),
+    rm_number(g, "g")))
+}
+
+grace_terminal_velocity_f32 <- function(diameter, rho_particle, rho_fluid, mu, surface_tension, g) {
+  rm_check(.Call(w_grace_terminal_velocity_f32,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu"),
+    rm_number(surface_tension, "surface_tension"),
+    rm_number(g, "g")))
+}
+
+random_bed_voidage_jeschar <- function(diameter_ratio) {
+  rm_check(.Call(w_random_bed_voidage_jeschar,
+    rm_number(diameter_ratio, "diameter_ratio")))
+}
+
+random_bed_voidage_jeschar_f32 <- function(diameter_ratio) {
+  rm_check(.Call(w_random_bed_voidage_jeschar_f32,
+    rm_number(diameter_ratio, "diameter_ratio")))
+}
+
+random_bed_voidage_dixon <- function(diameter_ratio) {
+  rm_check(.Call(w_random_bed_voidage_dixon,
+    rm_number(diameter_ratio, "diameter_ratio")))
+}
+
+random_bed_voidage_dixon_f32 <- function(diameter_ratio) {
+  rm_check(.Call(w_random_bed_voidage_dixon_f32,
+    rm_number(diameter_ratio, "diameter_ratio")))
+}

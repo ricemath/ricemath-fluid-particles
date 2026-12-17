@@ -19,13 +19,18 @@ SAMPLE = {
     "diameter_ratio": 1.1, "circularity": 0.8, "wall_ratio": 0.1, "viscosity_ratio": 2,
     "ar": 1000, "gradient": 1000, "time": 0.01, "tau": 0.1, "v0": 0, "v_terminal": 0.1,
     "n": 3, "height": 1, "height0": 1, "voidage0": 0.4, "length": 0.1, "d_star": 10,
-    "c1": 18, "c2": 1, "mu_particle": 0.002, "re_max": 1, "law": 2,
+    "c1": 18, "c2": 1, "mu_particle": 0.002, "re_max": 1, "law": 2, "consistency": 0.1,
+    "flow_index": 0.8, "yield_stress": 1, "surface_tension": 0.072, "curvature_radius": 0.01,
+    "eotvos": 5,
 }
 # Inputs that differ for one function, to stay in its range.
 OVERRIDE = {
     "kta_pressure_gradient": {"voidage": 0.4},
     "terminal_reynolds_number": {"ar": 10},
     "hadamard_rybczynski_terminal_velocity": {"diameter": 0.00001},
+    "random_bed_voidage_jeschar": {"diameter_ratio": 0.1},
+    "random_bed_voidage_dixon": {"diameter_ratio": 0.1},
+    "grace_terminal_velocity": {"diameter": 0.005, "rho_particle": 1.2},
 }
 
 
