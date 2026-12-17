@@ -60,6 +60,24 @@ PROTOTYPES = {
     "terminal_reynolds_number": "drag ctx ar re_max",
     "terminal_velocity": "drag ctx diameter rho_particle rho_fluid mu g re_max",
 }
+X34_PROTOTYPES = {
+    "power_law_particle_reynolds_number": "velocity diameter rho_fluid consistency flow_index",
+    "power_law_drag_coefficient_amu": "re flow_index",
+    "power_law_drag_coefficient_kmy": "re flow_index",
+    "power_law_terminal_velocity_amu": "diameter rho_particle rho_fluid consistency flow_index g",
+    "power_law_terminal_velocity_kmy": "diameter rho_particle rho_fluid consistency flow_index g",
+    "gravity_yield_number": "yield_stress diameter rho_particle rho_fluid g",
+    "eotvos_number": "diameter rho_particle rho_fluid surface_tension g",
+    "morton_number": "rho_particle rho_fluid mu surface_tension g",
+    "mendelson_bubble_velocity": "diameter rho_fluid surface_tension g",
+    "davies_taylor_bubble_velocity": "curvature_radius g",
+    "bubble_drag_coefficient_tomiyama_clean": "re eotvos",
+    "bubble_drag_coefficient_tomiyama_contaminated": "re eotvos",
+    "distorted_drag_coefficient_ishii_zuber": "eotvos",
+    "grace_terminal_velocity": "diameter rho_particle rho_fluid mu surface_tension g",
+    "random_bed_voidage_jeschar": "diameter_ratio",
+    "random_bed_voidage_dixon": "diameter_ratio",
+}
 
 
 def load() -> ct.CDLL:
@@ -95,7 +113,7 @@ def load() -> ct.CDLL:
             f"fallback={fallback}: {'; '.join(errors)}"
         )
         raise LibraryNotFoundError(message)
-    for name, parameters in PROTOTYPES.items():
+    for name, parameters in (PROTOTYPES | X34_PROTOTYPES).items():
         for suffix, scalar, callback in (
             ("", ct.c_double, rm_fluidparticles_drag_fn),
             ("_f32", ct.c_float, rm_fluidparticles_drag_fn_f32),
