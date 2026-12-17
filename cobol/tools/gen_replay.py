@@ -23,7 +23,7 @@ def functions() -> list[tuple[str, list[str]]]:
         short = name[len(PREFIX):]
         if short in PLAIN_ONLY or short.endswith("_f32") or "drag_fn" in args:
             continue
-        types = [a.strip().split()[0] for a in args.split(",")]
+        types = [a.strip().split()[0] for a in args.split(",") if "*" not in a]
         found.append((short, [t for t in types if t in ("double", "int32_t")]))
     return found
 
@@ -98,6 +98,7 @@ COPY RMDETAIL.
 01 WS-HEX-OUT PIC X(8).
 01 WS-I       PIC 9(4).
 01 WS-J       PIC 9(4).
+01 WS-K       PIC 9(4).
 01 WS-HI      PIC 9(4).
 01 WS-LO      PIC 9(4).
 01 WS-CH      PIC X.
@@ -172,7 +173,7 @@ ONE-ROW.
     IF WS-TAG NOT = "R" OR WS-TYPE NOT = "f64"
         EXIT PARAGRAPH
     END-IF
-    UNSTRING WS-ARGS DELIMITED BY "," OR SPACE
+    UNSTRING WS-ARGS DELIMITED BY ","
         INTO HX(1) HX(2) HX(3) HX(4) HX(5) HX(6) HX(7) HX(8) HX(9) HX(10)
     PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 10
         IF HX(WS-I) = SPACES
@@ -222,11 +223,11 @@ REPORT-FAIL.
 *> WS-HEX-IN is 16 hex digits, most significant byte first; WS-HEX-OUT is the 8 bytes in memory order.
 HEX-TO-BYTES.
     PERFORM VARYING WS-J FROM 1 BY 1 UNTIL WS-J > 8
-        COMPUTE WS-I = 2 * (8 - WS-J) + 1
-        MOVE WS-HEX-IN(WS-I:1) TO WS-CH
+        COMPUTE WS-K = 2 * (8 - WS-J) + 1
+        MOVE WS-HEX-IN(WS-K:1) TO WS-CH
         PERFORM HEX-DIGIT
         MOVE WS-DIGIT TO WS-HI
-        MOVE WS-HEX-IN(WS-I + 1:1) TO WS-CH
+        MOVE WS-HEX-IN(WS-K + 1:1) TO WS-CH
         PERFORM HEX-DIGIT
         MOVE WS-DIGIT TO WS-LO
         MOVE FUNCTION CHAR(WS-HI * 16 + WS-LO + 1) TO WS-HEX-OUT(WS-J:1)

@@ -40,6 +40,7 @@ COPY RMDETAIL.
 01 WS-HEX-OUT PIC X(8).
 01 WS-I       PIC 9(4).
 01 WS-J       PIC 9(4).
+01 WS-K       PIC 9(4).
 01 WS-HI      PIC 9(4).
 01 WS-LO      PIC 9(4).
 01 WS-CH      PIC X.
@@ -114,7 +115,7 @@ ONE-ROW.
     IF WS-TAG NOT = "R" OR WS-TYPE NOT = "f64"
         EXIT PARAGRAPH
     END-IF
-    UNSTRING WS-ARGS DELIMITED BY "," OR SPACE
+    UNSTRING WS-ARGS DELIMITED BY ","
         INTO HX(1) HX(2) HX(3) HX(4) HX(5) HX(6) HX(7) HX(8) HX(9) HX(10)
     PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 10
         IF HX(WS-I) = SPACES
@@ -239,11 +240,11 @@ REPORT-FAIL.
 *> WS-HEX-IN is 16 hex digits, most significant byte first; WS-HEX-OUT is the 8 bytes in memory order.
 HEX-TO-BYTES.
     PERFORM VARYING WS-J FROM 1 BY 1 UNTIL WS-J > 8
-        COMPUTE WS-I = 2 * (8 - WS-J) + 1
-        MOVE WS-HEX-IN(WS-I:1) TO WS-CH
+        COMPUTE WS-K = 2 * (8 - WS-J) + 1
+        MOVE WS-HEX-IN(WS-K:1) TO WS-CH
         PERFORM HEX-DIGIT
         MOVE WS-DIGIT TO WS-HI
-        MOVE WS-HEX-IN(WS-I + 1:1) TO WS-CH
+        MOVE WS-HEX-IN(WS-K + 1:1) TO WS-CH
         PERFORM HEX-DIGIT
         MOVE WS-DIGIT TO WS-LO
         MOVE FUNCTION CHAR(WS-HI * 16 + WS-LO + 1) TO WS-HEX-OUT(WS-J:1)
@@ -265,7 +266,6 @@ CALL-000.
               BY VALUE AD(2)
               BY VALUE AD(3)
               BY VALUE AD(4)
-              BY VALUE AD(5)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -278,7 +278,6 @@ CALL-001.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -291,7 +290,6 @@ CALL-002.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -300,7 +298,6 @@ CALL-002.
 CALL-003.
     CALL "rm_fluidparticles_stokes_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -309,7 +306,6 @@ CALL-003.
 CALL-004.
     CALL "rm_fluidparticles_oseen_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -318,7 +314,6 @@ CALL-004.
 CALL-005.
     CALL "rm_fluidparticles_schiller_naumann_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -327,7 +322,6 @@ CALL-005.
 CALL-006.
     CALL "rm_fluidparticles_clift_gauvin_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -336,7 +330,6 @@ CALL-006.
 CALL-007.
     CALL "rm_fluidparticles_haider_levenspiel_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -345,7 +338,6 @@ CALL-007.
 CALL-008.
     CALL "rm_fluidparticles_morrison_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -354,7 +346,6 @@ CALL-008.
 CALL-009.
     CALL "rm_fluidparticles_almedeij_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -363,7 +354,6 @@ CALL-009.
 CALL-010.
     CALL "rm_fluidparticles_ceylan_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -372,7 +362,6 @@ CALL-010.
 CALL-011.
     CALL "rm_fluidparticles_cheng_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -381,7 +370,6 @@ CALL-011.
 CALL-012.
     CALL "rm_fluidparticles_khan_richardson_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -390,7 +378,6 @@ CALL-012.
 CALL-013.
     CALL "rm_fluidparticles_swamee_ojha_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -399,7 +386,6 @@ CALL-013.
 CALL-014.
     CALL "rm_fluidparticles_rouse_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -408,7 +394,6 @@ CALL-014.
 CALL-015.
     CALL "rm_fluidparticles_engelund_hansen_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -417,7 +402,6 @@ CALL-015.
 CALL-016.
     CALL "rm_fluidparticles_graf_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -426,7 +410,6 @@ CALL-016.
 CALL-017.
     CALL "rm_fluidparticles_mikhailov_freire_drag_coefficient"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -436,7 +419,6 @@ CALL-018.
     CALL "rm_fluidparticles_haider_levenspiel_shape_drag_coefficient"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -446,7 +428,6 @@ CALL-019.
     CALL "rm_fluidparticles_ganser_drag_coefficient"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -457,7 +438,6 @@ CALL-020.
         USING BY VALUE AD(1)
               BY VALUE AD(2)
               BY VALUE AD(3)
-              BY VALUE AD(4)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -466,7 +446,6 @@ CALL-020.
 CALL-021.
     CALL "rm_fluidparticles_wen_yu_minimum_fluidization_reynolds"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -475,7 +454,6 @@ CALL-021.
 CALL-022.
     CALL "rm_fluidparticles_chitester_minimum_fluidization_reynolds"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -484,7 +462,6 @@ CALL-022.
 CALL-023.
     CALL "rm_fluidparticles_grace_minimum_fluidization_reynolds"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -493,7 +470,6 @@ CALL-023.
 CALL-024.
     CALL "rm_fluidparticles_wen_yu_voidage_inertial"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -502,7 +478,6 @@ CALL-024.
 CALL-025.
     CALL "rm_fluidparticles_wen_yu_voidage_viscous"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -512,7 +487,6 @@ CALL-026.
     CALL "rm_fluidparticles_richardson_zaki_exponent"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -521,7 +495,6 @@ CALL-026.
 CALL-027.
     CALL "rm_fluidparticles_garside_al_dibouni_exponent"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -530,7 +503,6 @@ CALL-027.
 CALL-028.
     CALL "rm_fluidparticles_rowe_exponent"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -541,7 +513,6 @@ CALL-029.
         USING BY VALUE AD(1)
               BY VALUE AD(2)
               BY VALUE AD(3)
-              BY VALUE AD(4)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -552,7 +523,6 @@ CALL-030.
         USING BY VALUE AD(1)
               BY VALUE AD(2)
               BY VALUE AD(3)
-              BY VALUE AD(4)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -565,7 +535,6 @@ CALL-031.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -578,7 +547,6 @@ CALL-032.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -591,7 +559,6 @@ CALL-033.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -604,7 +571,6 @@ CALL-034.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -615,7 +581,6 @@ CALL-035.
         USING BY VALUE AD(1)
               BY VALUE AD(2)
               BY VALUE AD(3)
-              BY VALUE AD(4)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -627,7 +592,6 @@ CALL-036.
               BY VALUE AD(2)
               BY VALUE AD(3)
               BY VALUE AD(4)
-              BY VALUE AD(5)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -639,7 +603,6 @@ CALL-037.
               BY VALUE AD(2)
               BY VALUE AD(3)
               BY VALUE AD(4)
-              BY VALUE AD(5)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -652,7 +615,6 @@ CALL-038.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -665,7 +627,6 @@ CALL-039.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -676,7 +637,6 @@ CALL-040.
         USING BY VALUE AD(1)
               BY VALUE AD(2)
               BY VALUE AD(3)
-              BY VALUE AD(4)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -685,7 +645,6 @@ CALL-040.
 CALL-041.
     CALL "rm_fluidparticles_richardson_minimum_fluidization_reynolds"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -694,7 +653,6 @@ CALL-041.
 CALL-042.
     CALL "rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -703,7 +661,6 @@ CALL-042.
 CALL-043.
     CALL "rm_fluidparticles_babu_minimum_fluidization_reynolds"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -712,7 +669,6 @@ CALL-043.
 CALL-044.
     CALL "rm_fluidparticles_thonglimp_minimum_fluidization_reynolds"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -724,7 +680,6 @@ CALL-045.
         USING BY VALUE WS-LAW
               BY VALUE AD(2)
               BY VALUE AD(3)
-              BY VALUE AD(4)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -740,7 +695,6 @@ CALL-046.
               BY VALUE AD(5)
               BY VALUE AD(6)
               BY VALUE AD(7)
-              BY VALUE AD(8)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -749,7 +703,6 @@ CALL-046.
 CALL-047.
     CALL "rm_fluidparticles_francis_wall_factor"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -758,7 +711,6 @@ CALL-047.
 CALL-048.
     CALL "rm_fluidparticles_haberman_sayre_wall_factor"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -767,7 +719,6 @@ CALL-048.
 CALL-049.
     CALL "rm_fluidparticles_munroe_wall_factor"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -777,7 +728,6 @@ CALL-050.
     CALL "rm_fluidparticles_di_felice_wall_factor"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -790,7 +740,6 @@ CALL-051.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -803,7 +752,6 @@ CALL-052.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -816,7 +764,6 @@ CALL-053.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -827,7 +774,6 @@ CALL-054.
         USING BY VALUE AD(1)
               BY VALUE AD(2)
               BY VALUE AD(3)
-              BY VALUE AD(4)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -836,7 +782,6 @@ CALL-054.
 CALL-055.
     CALL "rm_fluidparticles_hadamard_rybczynski_factor"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -846,7 +791,6 @@ CALL-056.
     CALL "rm_fluidparticles_hadamard_rybczynski_drag_coefficient"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -860,7 +804,6 @@ CALL-057.
               BY VALUE AD(4)
               BY VALUE AD(5)
               BY VALUE AD(6)
-              BY VALUE AD(7)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -871,7 +814,6 @@ CALL-058.
         USING BY VALUE AD(1)
               BY VALUE AD(2)
               BY VALUE AD(3)
-              BY VALUE AD(4)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -882,7 +824,6 @@ CALL-059.
         USING BY VALUE AD(1)
               BY VALUE AD(2)
               BY VALUE AD(3)
-              BY VALUE AD(4)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -895,7 +836,6 @@ CALL-060.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -905,7 +845,6 @@ CALL-061.
     CALL "rm_fluidparticles_power_law_drag_coefficient_amu"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -915,7 +854,6 @@ CALL-062.
     CALL "rm_fluidparticles_power_law_drag_coefficient_kmy"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -929,7 +867,6 @@ CALL-063.
               BY VALUE AD(4)
               BY VALUE AD(5)
               BY VALUE AD(6)
-              BY VALUE AD(7)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -943,7 +880,6 @@ CALL-064.
               BY VALUE AD(4)
               BY VALUE AD(5)
               BY VALUE AD(6)
-              BY VALUE AD(7)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -956,7 +892,6 @@ CALL-065.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -969,7 +904,6 @@ CALL-066.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -982,7 +916,6 @@ CALL-067.
               BY VALUE AD(3)
               BY VALUE AD(4)
               BY VALUE AD(5)
-              BY VALUE AD(6)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -994,7 +927,6 @@ CALL-068.
               BY VALUE AD(2)
               BY VALUE AD(3)
               BY VALUE AD(4)
-              BY VALUE AD(5)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -1004,7 +936,6 @@ CALL-069.
     CALL "rm_fluidparticles_davies_taylor_bubble_velocity"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -1014,7 +945,6 @@ CALL-070.
     CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -1024,7 +954,6 @@ CALL-071.
     CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
-              BY VALUE AD(3)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -1033,7 +962,6 @@ CALL-071.
 CALL-072.
     CALL "rm_fluidparticles_distorted_drag_coefficient_ishii_zuber"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -1047,7 +975,6 @@ CALL-073.
               BY VALUE AD(4)
               BY VALUE AD(5)
               BY VALUE AD(6)
-              BY VALUE AD(7)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -1056,7 +983,6 @@ CALL-073.
 CALL-074.
     CALL "rm_fluidparticles_random_bed_voidage_jeschar"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
@@ -1065,7 +991,6 @@ CALL-074.
 CALL-075.
     CALL "rm_fluidparticles_random_bed_voidage_dixon"
         USING BY VALUE AD(1)
-              BY VALUE AD(2)
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS
