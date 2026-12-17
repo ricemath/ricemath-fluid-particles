@@ -1993,6 +1993,484 @@ All use the prefix `ricemath:fluidparticles:`. `version()` accepts one output an
 
 Difference between MATLAB and Octave: the calls and the error identifiers are the same. The package install (`pkg`) exists in Octave only. In MATLAB, you use `addpath`.
 
+### `power_law_particle_reynolds_number`
+
+- **In plain words:** Gives the Reynolds number of a particle that moves in a power-law fluid.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index)` or `[out, err] = ricemath.fluidparticles.power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `velocity` | double or single, scalar or array | m/s | The speed of the particle | It must be finite and at least 0 |
+| `diameter` | double or single, scalar or array | m | The particle diameter | It must be finite and more than 0 |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | The density of the fluid | It must be finite and more than 0 |
+| `consistency` | double or single, scalar or array | Pa s^n | The consistency of the power-law fluid | It must be finite and more than 0 |
+| `flow_index` | double or single, scalar or array | none | The flow index n | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The particle Reynolds number (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_particle_reynolds_number(2, 1, 3, 6, 1));
+```
+
+```text
+1
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `power_law_drag_coefficient_amu`
+
+- **In plain words:** Gives the creeping drag on a sphere in a power-law fluid, with the factor of Acharya and others.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_drag_coefficient_amu(re, flow_index)` or `[out, err] = ricemath.fluidparticles.power_law_drag_coefficient_amu(re, flow_index)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | double or single, scalar or array | none | The power-law particle Reynolds number | It must be finite and in 0 to 1, more than 0 |
+| `flow_index` | double or single, scalar or array | none | The flow index n of the power-law fluid | It must be finite and in 0.1 to 1 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The drag coefficient `Cd` (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - An input is outside the range of the method (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range of the method.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_drag_coefficient_amu(0.5, 0.8));
+```
+
+```text
+55.8359495968
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `power_law_drag_coefficient_kmy`
+
+- **In plain words:** Gives the creeping drag on a sphere in a power-law fluid, with the factor of Kawase and Moo-Young.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_drag_coefficient_kmy(re, flow_index)` or `[out, err] = ricemath.fluidparticles.power_law_drag_coefficient_kmy(re, flow_index)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | double or single, scalar or array | none | The power-law particle Reynolds number | It must be finite and in 0 to 1, more than 0 |
+| `flow_index` | double or single, scalar or array | none | The flow index n of the power-law fluid | It must be finite and in 0.1 to 1 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The drag coefficient `Cd` (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - An input is outside the range of the method (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range of the method.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_drag_coefficient_kmy(0.5, 0.8));
+```
+
+```text
+65.9156109707
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `power_law_terminal_velocity_amu`
+
+- **In plain words:** Gives the settling speed of a sphere in a power-law fluid, with the factor of Acharya and others.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g)` or `[out, err] = ricemath.fluidparticles.power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | The particle diameter | It must be finite and more than 0 |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | The density of the particle | It must be finite and more than 0 |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | The density of the fluid | It must be finite and more than 0 |
+| `consistency` | double or single, scalar or array | Pa s^n | The consistency of the power-law fluid | It must be finite and more than 0 |
+| `flow_index` | double or single, scalar or array | none | The flow index n of the power-law fluid | It must be finite and in 0.1 to 1 |
+| `g` | double or single, scalar or array | m/s^2 | The gravity | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The terminal velocity (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - An input is outside the range of the method (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range of the method.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_terminal_velocity_amu(1e-3, 2500, 1000, 1, 0.8, 9.81));
+```
+
+```text
+0.000643456015306
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `power_law_terminal_velocity_kmy`
+
+- **In plain words:** Gives the settling speed of a sphere in a power-law fluid, with the factor of Kawase and Moo-Young.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)` or `[out, err] = ricemath.fluidparticles.power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | The particle diameter | It must be finite and more than 0 |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | The density of the particle | It must be finite and more than 0 |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | The density of the fluid | It must be finite and more than 0 |
+| `consistency` | double or single, scalar or array | Pa s^n | The consistency of the power-law fluid | It must be finite and more than 0 |
+| `flow_index` | double or single, scalar or array | none | The flow index n of the power-law fluid | It must be finite and in 0.1 to 1 |
+| `g` | double or single, scalar or array | m/s^2 | The gravity | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The terminal velocity (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - An input is outside the range of the method (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range of the method.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_terminal_velocity_kmy(1e-3, 2500, 1000, 1, 0.8, 9.81));
+```
+
+```text
+0.000522908734263
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `gravity_yield_number`
+
+- **In plain words:** Gives the ratio of the yield stress to the weight of a particle in a fluid.
+
+- **Call:** `out = ricemath.fluidparticles.gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)` or `[out, err] = ricemath.fluidparticles.gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `yield_stress` | double or single, scalar or array | Pa | The yield stress of the fluid | It must be finite and more than 0 |
+| `diameter` | double or single, scalar or array | m | The particle diameter | It must be finite and more than 0 |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | The density of the particle | It must be finite and more than 0 |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | The density of the fluid | It must be finite and more than 0 |
+| `g` | double or single, scalar or array | m/s^2 | The gravity | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The gravity yield number (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.gravity_yield_number(5, 1e-3, 2500, 1000, 9.81));
+```
+
+```text
+0.339789330615
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `eotvos_number`
+
+- **In plain words:** Gives the Eotvos number of a bubble or drop.
+
+- **Call:** `out = ricemath.fluidparticles.eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g)` or `[out, err] = ricemath.fluidparticles.eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | The particle diameter | It must be finite and more than 0 |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | The density of the particle | It must be finite and more than 0 |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | The density of the fluid | It must be finite and more than 0 |
+| `surface_tension` | double or single, scalar or array | N/m | The surface tension | It must be finite and more than 0 |
+| `g` | double or single, scalar or array | m/s^2 | The gravity | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The Eotvos number (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.eotvos_number(3e-3, 1000, 1.2, 0.072, 9.81));
+```
+
+```text
+1.2247785
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `morton_number`
+
+- **In plain words:** Gives the Morton number of a bubble or drop in a fluid.
+
+- **Call:** `out = ricemath.fluidparticles.morton_number(rho_particle, rho_fluid, mu, surface_tension, g)` or `[out, err] = ricemath.fluidparticles.morton_number(rho_particle, rho_fluid, mu, surface_tension, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rho_particle` | double or single, scalar or array | kg/m^3 | The density of the particle | It must be finite and more than 0 |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | The density of the fluid | It must be finite and more than 0 |
+| `mu` | double or single, scalar or array | Pa s | The dynamic viscosity of the fluid | It must be finite and more than 0 |
+| `surface_tension` | double or single, scalar or array | N/m | The surface tension | It must be finite and more than 0 |
+| `g` | double or single, scalar or array | m/s^2 | The gravity | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The Morton number (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.morton_number(1000, 1.2, 1e-3, 0.072, 9.81));
+```
+
+```text
+1.82300374014e-05
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `mendelson_bubble_velocity`
+
+- **In plain words:** Gives the rise speed of a large bubble with the formula of Mendelson.
+
+- **Call:** `out = ricemath.fluidparticles.mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g)` or `[out, err] = ricemath.fluidparticles.mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | The particle diameter | It must be finite and more than 0 |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | The density of the fluid | It must be finite and more than 0 |
+| `surface_tension` | double or single, scalar or array | N/m | The surface tension | It must be finite and more than 0 |
+| `g` | double or single, scalar or array | m/s^2 | The gravity | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The rise velocity (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.mendelson_bubble_velocity(0.01, 1000, 0.072, 9.81));
+```
+
+```text
+0.251892834356
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `davies_taylor_bubble_velocity`
+
+- **In plain words:** Gives the rise speed of a spherical-cap bubble with the formula of Davies and Taylor.
+
+- **Call:** `out = ricemath.fluidparticles.davies_taylor_bubble_velocity(curvature_radius, g)` or `[out, err] = ricemath.fluidparticles.davies_taylor_bubble_velocity(curvature_radius, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `curvature_radius` | double or single, scalar or array | m | The radius of curvature of the cap | It must be finite and more than 0 |
+| `g` | double or single, scalar or array | m/s^2 | The gravity | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The rise velocity (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.davies_taylor_bubble_velocity(0.01, 9.81));
+```
+
+```text
+0.208806130178
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `bubble_drag_coefficient_tomiyama_clean`
+
+- **In plain words:** Gives the drag on a bubble in a clean fluid, with the formula of Tomiyama.
+
+- **Call:** `out = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_clean(re, eotvos)` or `[out, err] = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_clean(re, eotvos)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | double or single, scalar or array | none | The bubble Reynolds number | It must be finite and more than 0 |
+| `eotvos` | double or single, scalar or array | none | The Eotvos number | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The drag coefficient `Cd` (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_clean(100, 1));
+```
+
+```text
+0.533333333333
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `bubble_drag_coefficient_tomiyama_contaminated`
+
+- **In plain words:** Gives the drag on a bubble in a fluid with some dirt, with the formula of Tomiyama.
+
+- **Call:** `out = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_contaminated(re, eotvos)` or `[out, err] = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_contaminated(re, eotvos)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | double or single, scalar or array | none | The bubble Reynolds number | It must be finite and more than 0 |
+| `eotvos` | double or single, scalar or array | none | The Eotvos number | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The drag coefficient `Cd` (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_contaminated(100, 1));
+```
+
+```text
+1.09173109109
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `distorted_drag_coefficient_ishii_zuber`
+
+- **In plain words:** Gives the drag on a distorted bubble, with the formula of Ishii and Zuber.
+
+- **Call:** `out = ricemath.fluidparticles.distorted_drag_coefficient_ishii_zuber(eotvos)` or `[out, err] = ricemath.fluidparticles.distorted_drag_coefficient_ishii_zuber(eotvos)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eotvos` | double or single, scalar or array | none | The Eotvos number | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The drag coefficient `Cd` (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.distorted_drag_coefficient_ishii_zuber(2));
+```
+
+```text
+0.942809041582
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `grace_terminal_velocity`
+
+- **In plain words:** Gives the rise or fall speed of a bubble or drop, with the method of Grace.
+
+- **Call:** `out = ricemath.fluidparticles.grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g)` or `[out, err] = ricemath.fluidparticles.grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | The particle diameter | It must be finite and more than 0 |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | The density of the particle | It must be finite and more than 0 |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | The density of the fluid | It must be finite and more than 0 |
+| `mu` | double or single, scalar or array | Pa s | The dynamic viscosity of the fluid | It must be finite and more than 0 |
+| `surface_tension` | double or single, scalar or array | N/m | The surface tension | It must be finite and more than 0 |
+| `g` | double or single, scalar or array | m/s^2 | The gravity | It must be finite and more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The terminal velocity (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - An input is outside the range of the method (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range of the method.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.grace_terminal_velocity(3e-3, 1.2, 1000, 1e-3, 0.072, 9.81));
+```
+
+```text
+0.252139968987
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `random_bed_voidage_jeschar`
+
+- **In plain words:** Gives the voidage of a random bed of equal spheres in a tube, with the formula of Jeschar.
+
+- **Call:** `out = ricemath.fluidparticles.random_bed_voidage_jeschar(diameter_ratio)` or `[out, err] = ricemath.fluidparticles.random_bed_voidage_jeschar(diameter_ratio)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter_ratio` | double or single, scalar or array | none | The particle diameter divided by the tube diameter | It must be finite and in 0 to 0.5, more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The voidage (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - An input is outside the range of the method (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range of the method.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.random_bed_voidage_jeschar(0.2));
+```
+
+```text
+0.443
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
+### `random_bed_voidage_dixon`
+
+- **In plain words:** Gives the voidage of a random bed of equal spheres in a tube, with the formula of Dixon.
+
+- **Call:** `out = ricemath.fluidparticles.random_bed_voidage_dixon(diameter_ratio)` or `[out, err] = ricemath.fluidparticles.random_bed_voidage_dixon(diameter_ratio)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter_ratio` | double or single, scalar or array | none | The particle diameter divided by the tube diameter | It must be finite and in 0 to 0.5, more than 0 |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The voidage (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite, or is outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Give a finite value that is inside the limits of the input.
+  - An input is outside the range of the method (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range of the method.
+  - The result is too large for the number type (`NoValue`). Identifier: `ricemath:fluidparticles:no_value`. To fix it: Use smaller values, so that the result fits the number type.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.random_bed_voidage_dixon(0.2));
+```
+
+```text
+0.42648
+```
+
+- **Method:** It uses a commonly quoted published formula. A person must check it against the paper before release.
+
 ## Number types
 
 - Inputs are `double` or `single`. Integer and logical inputs are accepted and count as `double`.
