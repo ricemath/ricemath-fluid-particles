@@ -24,7 +24,6 @@ package body Docs_Tests is
       To_Unbounded_String ("law"),
       To_Unbounded_String ("transient")];
 
-   function Read_Lines (Path : String) return Vector;
    function Read_Lines (Path : String) return Vector is
       File  : Ada.Text_IO.File_Type;
       Lines : Vector;
@@ -37,7 +36,6 @@ package body Docs_Tests is
       return Lines;
    end Read_Lines;
 
-   function Split (Text : String) return Vector;
    function Split (Text : String) return Vector is
       Lines : Vector;
       First : Positive := Text'First;
@@ -52,7 +50,6 @@ package body Docs_Tests is
    end Split;
 
    --  Index of the first line inside the block after the marker line.
-   function Block_Start (Doc : Vector; Marker : String) return Positive;
    function Block_Start (Doc : Vector; Marker : String) return Positive is
    begin
       for I in 1 .. Natural (Doc.Length) loop
@@ -65,28 +62,24 @@ package body Docs_Tests is
    end Block_Start;
 
    --  The page block must hold exactly the lines of Expected.
-   procedure Compare (Doc, Expected : Vector; Marker : String);
    procedure Compare (Doc, Expected : Vector; Marker : String) is
       Start : constant Positive := Block_Start (Doc, Marker);
    begin
       for I in 1 .. Natural (Expected.Length) loop
          declare
-            Number  : constant Natural := Start + I - 1;
-            Shown   : constant String := Number'Image;
-            --  A named constant avoids a GNAT 14.3 compiler crash.
-            Message : constant String :=
-              Page
-              & " line"
-              & Shown
-              & " differs from "
-              & Marker
-              & ": expected "
-              & To_String (Expected (I));
+            Number : constant Natural := Start + I - 1;
+            Shown  : constant String := Number'Image;
          begin
             Assert
               (Number <= Natural (Doc.Length)
                and then Doc (Number) = Expected (I),
-               Message);
+               Page
+               & " line"
+               & Shown
+               & " differs from "
+               & Marker
+               & ": expected "
+               & To_String (Expected (I)));
          end;
       end loop;
       Assert
@@ -94,7 +87,6 @@ package body Docs_Tests is
          Page & ": block is longer than " & Marker);
    end Compare;
 
-   procedure Check_Names (Doc : Vector);
    procedure Check_Names (Doc : Vector) is
    begin
       for Unit of Units loop
@@ -126,7 +118,6 @@ package body Docs_Tests is
       end loop;
    end Check_Names;
 
-   procedure Check_Index;
    procedure Check_Index is
       Lines : constant Vector := Read_Lines ("ada/alire.toml");
       Keys  : constant array (1 .. 9) of Unbounded_String :=
@@ -165,7 +156,6 @@ package body Docs_Tests is
       end loop;
    end Check_Index;
 
-   procedure Page_And_Index (T : in out Test);
    procedure Page_And_Index (T : in out Test) is
       pragma Unreferenced (T);
       Doc : constant Vector := Read_Lines (Page);
