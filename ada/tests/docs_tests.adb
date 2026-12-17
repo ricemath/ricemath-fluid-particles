@@ -71,19 +71,22 @@ package body Docs_Tests is
    begin
       for I in 1 .. Natural (Expected.Length) loop
          declare
-            Number : constant Natural := Start + I - 1;
-            Shown  : constant String := Number'Image;
+            Number  : constant Natural := Start + I - 1;
+            Shown   : constant String := Number'Image;
+            --  A named constant avoids a GNAT 14.3 compiler crash.
+            Message : constant String :=
+              Page
+              & " line"
+              & Shown
+              & " differs from "
+              & Marker
+              & ": expected "
+              & To_String (Expected (I));
          begin
             Assert
               (Number <= Natural (Doc.Length)
                and then Doc (Number) = Expected (I),
-               Page
-               & " line"
-               & Shown
-               & " differs from "
-               & Marker
-               & ": expected "
-               & To_String (Expected (I)));
+               Message);
          end;
       end loop;
       Assert
