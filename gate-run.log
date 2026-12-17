@@ -2288,3 +2288,41 @@ ok  	ricemath.com/fluid-particles/cgo	0.018s
 ?   	ricemath.com/fluid-particles/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/fluid-particles	1.338s
+?   	ricemath.com/fluid-particles/cgo	[no test files]
+?   	ricemath.com/fluid-particles/internal/fixture	[no test files]
+
+== Ada: gate regression tests
+Ada gate regression checks passed
+
+== Ada: gprbuild
+Setup
+   [mkdir]        object directory for project Ricemath_Fluid_Particles
+   [mkdir]        library directory for project Ricemath_Fluid_Particles
+Compile
+   [Ada]          transient.adb
+   [Ada]          terminal.adb
+   [Ada]          numbers.adb
+   [Ada]          ricemath_fluid_particles.ads
+   [Ada]          drag_curve.adb
+   [Ada]          law.adb
+   [Ada]          drag_basic.adb
+   [Ada]          fluidization.adb
+   [Ada]          drag_simple.adb
+   [Ada]          hindered.adb
+Build Libraries
+   [gprlib]       ricemath_fluid_particles.lexch
+   [archive]      libricemath_fluid_particles.a
+   [index]        libricemath_fluid_particles.a
+
+== Ada: gnatformat
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
