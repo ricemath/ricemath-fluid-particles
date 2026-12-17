@@ -2488,3 +2488,173 @@ warning: called from
     test_pkg at line 35 column 5
 
 test_pkg: 2 of 2 passed, 0 skipped
+MATLAB replay: 4822 rows (f64 2412, f32 2410), 0 differences
+test_replay: 2 of 2 passed, 0 skipped
+test_shapes: 7 of 7 passed, 0 skipped
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given the JSDoc, when checked, then metadata and registration match every custom function
+ok 1 - Given the JSDoc, when checked, then metadata and registration match every custom function
+  ---
+  duration_ms: 61.214652
+  type: 'test'
+  ...
+# Subtest: Given changed parameter text, when checked, then it names the function and differing line
+ok 2 - Given changed parameter text, when checked, then it names the function and differing line
+  ---
+  duration_ms: 323.478197
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when validated, then wrong namespace, missing resources and malformed XML fail
+ok 3 - Given a manifest, when validated, then wrong namespace, missing resources and malformed XML fail
+  ---
+  duration_ms: 332.045858
+  type: 'test'
+  ...
+# Subtest: Given tsc, when built, then the page, metadata, manifest and relative wrapper are present
+ok 4 - Given tsc, when built, then the page, metadata, manifest and relative wrapper are present
+  ---
+  duration_ms: 1741.335708
+  type: 'test'
+  ...
+# Subtest: engine rejects access before initialization
+ok 5 - engine rejects access before initialization
+  ---
+  duration_ms: 2.564352
+  type: 'test'
+  ...
+# Subtest: stokes_drag_coefficient preserves f64 bits and errors
+ok 6 - stokes_drag_coefficient preserves f64 bits and errors
+  ---
+  duration_ms: 4.579489
+  type: 'test'
+  ...
+# Subtest: oseen_drag_coefficient preserves f64 bits and errors
+ok 7 - oseen_drag_coefficient preserves f64 bits and errors
+  ---
+  duration_ms: 1.313935
+  type: 'test'
+  ...
+# Subtest: schiller_naumann_drag_coefficient preserves f64 bits and errors
+ok 8 - schiller_naumann_drag_coefficient preserves f64 bits and errors
+  ---
+  duration_ms: 1.462613
+  type: 'test'
+  ...
+# Subtest: clift_gauvin_drag_coefficient preserves f64 bits and errors
+ok 9 - clift_gauvin_drag_coefficient preserves f64 bits and errors
+  ---
+  duration_ms: 1.305972
+  type: 'test'
+  ...
+# Subtest: call maps wrapper kinds and preserves other exceptions
+ok 10 - call maps wrapper kinds and preserves other exceptions
+  ---
+  duration_ms: 1.811425
+  type: 'test'
+  ...
+# Subtest: error factory receives Excel code and input detail
+ok 11 - error factory receives Excel code and input detail
+  ---
+  duration_ms: 0.706016
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects missing prerequisites and preserves package files
+ok 12 - Excel gate rejects missing prerequisites and preserves package files
+  ---
+  duration_ms: 13.909182
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects lint suppressions without a rule or reason
+ok 13 - Excel gate rejects lint suppressions without a rule or reason
+  ---
+  duration_ms: 481.679133
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then its output and source equal the document
+ok 14 - Given the head, when the example runs, then its output and source equal the document
+  ---
+  duration_ms: 142.247899
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the failure names that line
+ok 15 - Given a changed output line, when compared, then the failure names that line
+  ---
+  duration_ms: 7.458915
+  type: 'test'
+  ...
+# Subtest: Given the document, when checked, then every function id and required section is present
+ok 16 - Given the document, when checked, then every function id and required section is present
+  ---
+  duration_ms: 2.273352
+  type: 'test'
+  ...
+# Subtest: Given the page examples, when they run, then each Example block equals the output
+ok 17 - Given the page examples, when they run, then each Example block equals the output
+  ---
+  duration_ms: 166.509115
+  type: 'test'
+  ...
+# Subtest: part 3 functions equal the wrapper members
+ok 18 - part 3 functions equal the wrapper members
+  ---
+  duration_ms: 8.502816
+  type: 'test'
+  ...
+# Subtest: part 3 functions map errors
+ok 19 - part 3 functions map errors
+  ---
+  duration_ms: 1.661381
+  type: 'test'
+  ...
+# Subtest: every bound fixture row preserves bits or Excel error
+not ok 20 - every bound fixture row preserves bits or Excel error
+  ---
+  duration_ms: 34.648771
+  type: 'test'
+  location: '/home/kevin/.cache/skybuild-keeper-runs/run-137174-9d6509ddb48c461882368a489c25ca19/demand-bcbb4fd5d0c5484898ba3ce22a66641b-20261217-043415/work/excel/tests/replay.test.ts:9:7'
+  failureType: 'testCodeFailure'
+  error: 'no custom function for powerLawParticleReynoldsNumber'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-137174-9d6509ddb48c461882368a489c25ca19/demand-bcbb4fd5d0c5484898ba3ce22a66641b-20261217-043415/work/excel/tests/replay.test.ts:21:35)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+    async file:///home/kevin/.cache/skybuild-keeper-runs/run-137174-9d6509ddb48c461882368a489c25ca19/demand-bcbb4fd5d0c5484898ba3ce22a66641b-20261217-043415/work/excel/tests/replay.test.ts:9:1
+  ...
+# Subtest: missing native results fails replay
+ok 21 - missing native results fails replay
+  ---
+  duration_ms: 4.113171
+  type: 'test'
+  ...
+# Subtest: bit conversion preserves signed zero and nonfinite values
+ok 22 - bit conversion preserves signed zero and nonfinite values
+  ---
+  duration_ms: 1.184078
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 21
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2645.981469
