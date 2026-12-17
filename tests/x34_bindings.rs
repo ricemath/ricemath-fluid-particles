@@ -36,7 +36,10 @@ fn x34_later_work_list_is_fixed() {
         .expect("doc line on later work");
     assert!(line.contains("not in MATLAB"));
     assert!(doc.contains(LATER_WORK[0]) && doc.contains(LATER_WORK[1]));
-    assert_eq!(LATER_WORK, ["basset_history_force", "particle_trajectory_step"]);
+    assert_eq!(
+        LATER_WORK,
+        ["basset_history_force", "particle_trajectory_step"]
+    );
 }
 
 #[test]
