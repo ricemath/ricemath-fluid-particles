@@ -24,7 +24,7 @@ const BUILT: [&str; 16] = [
 ];
 
 fn read(path: &str) -> String {
-    fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {}", path, e))
+    fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
 #[test]
@@ -48,13 +48,13 @@ fn x34_functions_have_bindings_and_later_work_has_none() {
     let udf = read("excel-xll/src/udf_list.h").to_lowercase();
     let funcs = read("excel/generated/functions.json").to_lowercase();
     for f in BUILT {
-        assert!(table.contains(f), "matlab {}", f);
-        assert!(funcs.contains(f), "office.js {}", f);
-        assert!(udf.contains(f), "xll {}", f);
+        assert!(table.contains(f), "matlab {f}");
+        assert!(funcs.contains(f), "office.js {f}");
+        assert!(udf.contains(f), "xll {f}");
     }
     for f in LATER_WORK {
-        assert!(!table.contains(f), "matlab {}", f);
-        assert!(!funcs.contains(f), "office.js {}", f);
-        assert!(!udf.contains(f), "xll {}", f);
+        assert!(!table.contains(f), "matlab {f}");
+        assert!(!funcs.contains(f), "office.js {f}");
+        assert!(!udf.contains(f), "xll {f}");
     }
 }
