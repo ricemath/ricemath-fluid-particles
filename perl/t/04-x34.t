@@ -61,4 +61,10 @@ for my $case ( [ 'power_law_drag_coefficient_amu', 1.5, 0.5 ], [ 'random_bed_voi
     isa_ok( $error, ['Math::RiceMath::FluidParticles::Error::OutOfRange'],
         "$function error class" );
 }
+# Given the 19 functions of the part, when the C ABI list is checked, then exactly these two have
+# no C ABI entry and no Perl binding. The test fails if this list changes.
+my @no_c_abi = qw(basset_history_force particle_trajectory_step);
+is( [ grep { !Math::RiceMath::FluidParticles->can($_) } @no_c_abi ],
+    [@no_c_abi], 'basset_history_force and particle_trajectory_step are not bound' );
+is( scalar( keys %name ), 16, 'Perl binds the 16 functions of the C ABI' );
 done_testing;
