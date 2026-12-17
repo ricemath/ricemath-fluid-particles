@@ -478,13 +478,13 @@ int main(void) {
   }
   {
     double out = 0;
-    int32_t status = rm_fluidparticles_terminal_reynolds_number(drag, 0, (double)1000, (double)1, &out, 0);
-    printf("terminal_reynolds_number\t1000,1\t%d\t%.17g\n", (int)status, (double)out);
+    int32_t status = rm_fluidparticles_terminal_reynolds_number(drag, 0, (double)10, (double)1, &out, 0);
+    printf("terminal_reynolds_number\t10,1\t%d\t%.17g\n", (int)status, (double)out);
   }
   {
     float out = 0;
-    int32_t status = rm_fluidparticles_terminal_reynolds_number_f32(drag_f32, 0, (float)1000, (float)1, &out, 0);
-    printf("terminal_reynolds_number_f32\t1000,1\t%d\t%.17g\n", (int)status, (double)out);
+    int32_t status = rm_fluidparticles_terminal_reynolds_number_f32(drag_f32, 0, (float)10, (float)1, &out, 0);
+    printf("terminal_reynolds_number_f32\t10,1\t%d\t%.17g\n", (int)status, (double)out);
   }
   {
     double out = 0;
@@ -598,13 +598,13 @@ int main(void) {
   }
   {
     double out = 0;
-    int32_t status = rm_fluidparticles_hadamard_rybczynski_terminal_velocity((double)0.0001, (double)2650, (double)1000, (double)0.001, (double)0.002, (double)9.80665, &out, 0);
-    printf("hadamard_rybczynski_terminal_velocity\t0.0001,2650,1000,0.001,0.002,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+    int32_t status = rm_fluidparticles_hadamard_rybczynski_terminal_velocity((double)1e-05, (double)2650, (double)1000, (double)0.001, (double)0.002, (double)9.80665, &out, 0);
+    printf("hadamard_rybczynski_terminal_velocity\t1e-05,2650,1000,0.001,0.002,9.80665\t%d\t%.17g\n", (int)status, (double)out);
   }
   {
     float out = 0;
-    int32_t status = rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32((float)0.0001, (float)2650, (float)1000, (float)0.001, (float)0.002, (float)9.80665, &out, 0);
-    printf("hadamard_rybczynski_terminal_velocity_f32\t0.0001,2650,1000,0.001,0.002,9.80665\t%d\t%.17g\n", (int)status, (double)out);
+    int32_t status = rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32((float)1e-05, (float)2650, (float)1000, (float)0.001, (float)0.002, (float)9.80665, &out, 0);
+    printf("hadamard_rybczynski_terminal_velocity_f32\t1e-05,2650,1000,0.001,0.002,9.80665\t%d\t%.17g\n", (int)status, (double)out);
   }
   {
     double out = 0;

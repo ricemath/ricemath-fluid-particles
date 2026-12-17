@@ -21,6 +21,11 @@ SAMPLE = {
     "n": 3, "height": 1, "height0": 1, "voidage0": 0.4, "length": 0.1, "d_star": 10,
     "c1": 18, "c2": 1, "mu_particle": 0.002, "re_max": 1, "law": 2,
 }
+# Inputs that differ for one function, to stay in its range.
+OVERRIDE = {
+    "terminal_reynolds_number": {"ar": 10},
+    "hadamard_rybczynski_terminal_velocity": {"diameter": 0.00001},
+}
 
 
 def header():
@@ -261,7 +266,7 @@ def c_results(funcs):
             if arg == "drag":
                 passed += ["drag_f32" if narrow else "drag", "0"]
                 continue
-            value = SAMPLE[arg]
+            value = OVERRIDE.get(name.removesuffix("_f32"), {}).get(arg, SAMPLE[arg])
             shown.append(f"{value}")
             passed.append(f"{value}" if kind == "int32_t" else f"({real}){value}")
         out += ["  {", f"    {real} out = 0;",
