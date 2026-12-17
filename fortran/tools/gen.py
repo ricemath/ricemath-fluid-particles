@@ -1847,6 +1847,7 @@ def patch_tree():
     gate.write_text(gate_text, encoding="utf-8")
 
 
+def load_pages():
     """Load LANG and FOOT from tools/check_pages.py."""
     import importlib.util
 
