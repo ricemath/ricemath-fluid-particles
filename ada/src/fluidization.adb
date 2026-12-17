@@ -1,0 +1,192 @@
+package body Fluidization is
+   use Ricemath_Fluid_Particles;
+   package Wide_Math renames Ricemath_Fluid_Particles.Double.Math;
+   Pass : constant Result := (True, 0, 0, Invalid_Input, 0.0);
+   --  Run-time f64 operations keep the Rust rounding of folded constants.
+   function Mul (A, B : Long_Float) return Long_Float
+   is (A * B);
+   function Div (A, B : Long_Float) return Long_Float
+   is (A / B);
+   function First (A, B : Result) return Result
+   is (if A.Success then B else A);
+   function Check_Non_Negative (Name : String; V : Real) return Result
+   is (if not Is_Finite (V)
+       then Failure (Invalid_Input, Name, "must be finite")
+       elsif V < Zero
+       then Failure (Invalid_Input, Name, "must be at least 0")
+       else Pass);
+   function Check_Positive (Name : String; V : Real) return Result;
+   function Check_Open_Unit (Name : String; V : Real) return Result;
+   function Check_Sphericity (V : Real) return Result;
+   function Fit (Ar : Real; C1, C2 : Long_Float) return Result;
+   function Check_Positive (Name : String; V : Real) return Result is
+      Base : constant Result := Check_Non_Negative (Name, V);
+   begin
+      if not Base.Success then
+         return Base;
+      elsif V > Zero then
+         return Pass;
+      end if;
+      return Failure (Invalid_Input, Name, "must be greater than 0");
+   end Check_Positive;
+   function Check_Open_Unit (Name : String; V : Real) return Result is
+      Base : constant Result := Check_Positive (Name, V);
+   begin
+      if not Base.Success then
+         return Base;
+      elsif V < One then
+         return Pass;
+      end if;
+      return Failure (Invalid_Input, Name, "must be less than 1");
+   end Check_Open_Unit;
+   function Check_Sphericity (V : Real) return Result is
+      Base : constant Result := Check_Positive ("sphericity", V);
+   begin
+      if Base.Success and then V > One then
+         return Failure (Invalid_Input, "sphericity", "must be at most 1");
+      end if;
+      return Base;
+   end Check_Sphericity;
+   function Wen_Yu_Voidage_Inertial (Sphericity : Real) return Result is
+      Check : constant Result := Check_Sphericity (Sphericity);
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      declare
+         E : constant Real :=
+           F64
+             (Wide_Math."**"
+                (Div (Mul (1.75, 0.0408), To_F64 (Sphericity)),
+                 Div (1.0, 3.0)));
+      begin
+         if E >= One then
+            return
+              Failure
+                (Out_Of_Range,
+                 "sphericity",
+                 "the inertial fit gives a voidage of 1 or more below a "
+                 & "sphericity of about 0.0714");
+         end if;
+         return Value (E);
+      end;
+   end Wen_Yu_Voidage_Inertial;
+   function Wen_Yu_Voidage_Viscous (Sphericity : Real) return Result is
+      Check : constant Result := Check_Sphericity (Sphericity);
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      declare
+         P2  : constant Real := Sphericity * Sphericity;
+         Rhs : constant Real := F64 (Div (Mul (2.0, 33.7), 0.0408)) * P2;
+         Lo  : Real := Zero;
+         Hi  : Real := One;
+         Mid : Real;
+      begin
+         for Step in 1 .. 128 loop
+            Mid := (Lo + Hi) * Half;
+            if F64 (150.0) * (One - Mid) < Rhs * Mid * Mid * Mid then
+               Hi := Mid;
+            else
+               Lo := Mid;
+            end if;
+         end loop;
+         return Value ((Lo + Hi) * Half);
+      end;
+   end Wen_Yu_Voidage_Viscous;
+   function Fluidized_Bed_Pressure_Drop
+     (Height, Voidage, Rho_Particle, Rho_Fluid, G : Real) return Result
+   is
+      Check : constant Result :=
+        First
+          (Check_Positive ("height", Height),
+           First
+             (Check_Open_Unit ("voidage", Voidage),
+              First
+                (Check_Positive ("rho_particle", Rho_Particle),
+                 First
+                   (Check_Positive ("rho_fluid", Rho_Fluid),
+                    Check_Positive ("g", G)))));
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      if Rho_Particle <= Rho_Fluid then
+         return
+           Failure (Invalid_Input, "rho_particle", "must exceed rho_fluid");
+      end if;
+      return Value (Height * (One - Voidage) * (Rho_Particle - Rho_Fluid) * G);
+   end Fluidized_Bed_Pressure_Drop;
+   function Bed_Height_At_Voidage
+     (Height0, Voidage0, Voidage : Real) return Result
+   is
+      Check : constant Result :=
+        First
+          (Check_Positive ("height0", Height0),
+           First
+             (Check_Open_Unit ("voidage0", Voidage0),
+              Check_Open_Unit ("voidage", Voidage)));
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      return Value (Height0 * (One - Voidage0) / (One - Voidage));
+   end Bed_Height_At_Voidage;
+   function Ergun_Minimum_Fluidization_Reynolds
+     (Ar, Voidage, Sphericity : Real) return Result
+   is
+      Check : constant Result :=
+        First
+          (Check_Non_Negative ("ar", Ar),
+           First
+             (Check_Open_Unit ("voidage", Voidage),
+              Check_Sphericity (Sphericity)));
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      declare
+         M : constant Real := One - Voidage;
+         B : constant Real :=
+           F64 (150.0)
+           * M
+           / (Sphericity * Sphericity * Voidage * Voidage * Voidage);
+         Q : constant Real :=
+           (F64 (7.0) * Sphericity / (F64 (150.0) * M)) * (Ar / B);
+      begin
+         return Value (Two * (Ar / B) / (One + Sqrt (One + Q)));
+      end;
+   end Ergun_Minimum_Fluidization_Reynolds;
+   function Fit (Ar : Real; C1, C2 : Long_Float) return Result is
+      Check : constant Result := Check_Non_Negative ("ar", Ar);
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      declare
+         A : constant Long_Float := To_F64 (Ar);
+      begin
+         return
+           Value
+             (F64
+                (Mul (C2, A)
+                 / (Wide_Math.Sqrt (Mul (C1, C1) + Mul (C2, A)) + C1)));
+      end;
+   end Fit;
+   function Wen_Yu_Minimum_Fluidization_Reynolds (Ar : Real) return Result
+   is (Fit (Ar, 33.7, 0.0408));
+   function Chitester_Minimum_Fluidization_Reynolds (Ar : Real) return Result
+   is (Fit (Ar, 28.7, 0.0494));
+   function Grace_Minimum_Fluidization_Reynolds (Ar : Real) return Result
+   is (Fit (Ar, 27.2, 0.0408));
+   function Richardson_Minimum_Fluidization_Reynolds (Ar : Real) return Result
+   is (Fit (Ar, 25.7, 0.0365));
+   function Saxena_Vogel_Minimum_Fluidization_Reynolds
+     (Ar : Real) return Result
+   is (Fit (Ar, 25.28, 0.0571));
+   function Babu_Minimum_Fluidization_Reynolds (Ar : Real) return Result
+   is (Fit (Ar, 25.25, 0.0651));
+   function Thonglimp_Minimum_Fluidization_Reynolds (Ar : Real) return Result
+   is (Fit (Ar, 31.6, 0.0425));
+end Fluidization;

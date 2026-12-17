@@ -1,4 +1,10 @@
+with Drag_Basic;
+with Drag_Curve;
+with Ada.Characters.Handling;
 with Ada.Command_Line;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Fixture_Support;          use Fixture_Support;
 with AUnit.Assertions;         use AUnit.Assertions;
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
@@ -96,4 +102,272 @@ package body Foundation_Tests is
       Single_Check;
       Double_Check;
    end Constants;
+   procedure Fixtures (T : in out Test) is
+      pragma Unreferenced (T);
+      A      : constant Table := Read ("tests/fixtures/values.tsv");
+      B      : constant Table := Read ("tests/fixtures/values_f32.tsv");
+      H      : constant Character := ASCII.HT;
+      Header : constant String := "a" & H & "b" & ASCII.CR;
+      C      : Table;
+   begin
+      Add_Line (C, Header, 1);
+      Add_Line (C, H & ASCII.CR, 2);
+      Assert (Natural (A.Rows.Length) = 2162, "binary64 Go count");
+      Assert (Natural (B.Rows.Length) = 2160, "binary32 Go count");
+      Assert (C.Columns.Element (2) = "b", "CRLF");
+      Assert (C.Rows.First_Element.Fields.Element (1) = "", "empty field");
+      Assert (C.Rows.First_Element.Fields.Element (2) = "", "trailing field");
+      Assert (Double.Is_Nan (Number ("nan", 1)), "NaN parse");
+      Assert (Number ("inf", 1) > Long_Float'Last, "positive infinity");
+      Assert (Number ("-inf", 1) < -Long_Float'Last, "negative infinity");
+      begin
+         Add_Line (C, "1", 3);
+         Assert (False, "accepted bad row");
+      exception
+         when E : Constraint_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 3")
+               > 0,
+               "physical line");
+      end;
+   end Fixtures;
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+      File_Name : String;
+   procedure Check_Replay;
+   procedure Check_Replay is
+      use N;
+      procedure Near (Actual, Expected : Real);
+      procedure Near (Actual, Expected : Real) is
+      begin
+         Assert
+           (abs (Actual - Expected) <= 16.0 * Epsilon * abs Expected,
+            "helper tolerance");
+      end Near;
+      procedure Math_Checks;
+      procedure Math_Checks is
+      begin
+         --  Given Go inputs, helpers agree within tolerance.
+         Near (Absolute (-2.5), 2.5);
+         Near (Sqrt (9.0), 3.0);
+         Near (Ln (1.0), 0.0);
+         Near (Log10 (100.0), 2.0);
+         Near (Exp_M1 (0.0), 0.0);
+         Near (Exp (1.0), F64 (2.718281828459045));
+         Near (Powf (9.0, 0.5), 3.0);
+         Near (Exp_M1 (F64 (1.0e-20)), F64 (1.0e-20));
+         Near (Exp_M1 (-F64 (1.0e-20)), -F64 (1.0e-20));
+         Near (Exp_M1 (Ln (0.75)), -0.25);
+         Near (Minimum (3.0, 2.0), 2.0);
+         Near (Maximum (1.0, 2.0), 2.0);
+         Assert (Is_Nan (Nan) and then not Is_Finite (Nan), "NaN flags");
+         Assert (Is_Finite (1.0) and then not Is_Finite (Infinity), "finite");
+         Assert (Minimum (Nan, 1.0) = 1.0, "minimum first NaN");
+         Assert (Is_Nan (Minimum (1.0, Nan)), "minimum second NaN");
+         Assert (Maximum (Nan, 1.0) = 1.0, "maximum first NaN");
+         Assert (Is_Nan (Maximum (1.0, Nan)), "maximum second NaN");
+         Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
+         Assert (To_F64 (F64 (0.5)) = 0.5, "conversion");
+      end Math_Checks;
+      package R is new Replays (Real, N);
+      Data     : constant Table := Read (File_Name);
+      function Stokes (Item : Row) return N.Result;
+      function Stokes (Item : Row) return N.Result is
+         X : constant Real :=
+           Real (Number (Field (Data, Item, "a1"), Item.Line));
+      begin
+         if not N.Is_Finite (X) or else X <= 0.0 then
+            return
+              (False, 2, 1, Invalid_Input, (Invalid_Input, 2, 1, "x", "re"));
+         elsif X > 1.0 then
+            return
+              (False, 2, 1, Out_Of_Range, (Out_Of_Range, 2, 1, "x", "re"));
+         end if;
+         if not N.Is_Finite (24.0 / X) then
+            return (False, 0, 1, No_Value, (No_Value, 0, 1, "x"));
+         end if;
+         return (True, 0, 0, No_Value, 24.0 / X);
+      end Stokes;
+      function Wrong (Item : Row) return N.Result
+      is ((True, 0, 0, No_Value, Real (Item.Line)));
+      Good     : constant R.Report :=
+        R.Run (Data, "stokes_drag_coefficient", Stokes'Access);
+      Bad      : constant R.Report :=
+        R.Run (Data, "stokes_drag_coefficient", Wrong'Access);
+      Missing  : constant R.Report := R.Run (Data, "missing", Wrong'Access);
+      Reversed : Table := Data;
+   begin
+      Math_Checks;
+      --  Given correct and wrong callbacks, replay accepts only correct rows.
+      Assert (Good.Rows > 0 and then Good.Failures = 0, "correct replay");
+      Assert (Bad.Failures > 0, "wrong replay accepted");
+      Assert (Missing.Failures > 0, "empty replay accepted");
+      Reversed.Rows.Reverse_Elements;
+      Assert
+        (R.Run (Reversed, "stokes_drag_coefficient", Stokes'Access).Failures
+         > 0,
+         "route P rejects reversed rows");
+   end Check_Replay;
+   procedure Helpers (T : in out Test) is
+      pragma Unreferenced (T);
+      procedure Check_Single is new
+        Check_Replay (Float, Single, "tests/fixtures/values_f32.tsv");
+      procedure Check_Double is new
+        Check_Replay (Long_Float, Double, "tests/fixtures/values.tsv");
+   begin
+      Check_Single;
+      Check_Double;
+   end Helpers;
+   type Law is
+     (Stokes,
+      Oseen,
+      Schiller_Naumann,
+      Clift_Gauvin,
+      Haider_Levenspiel,
+      Morrison,
+      Almedeij,
+      Ceylan);
+   function Name (L : Law) return String
+   is (Ada.Characters.Handling.To_Lower (L'Image) & "_drag_coefficient");
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+   package Fits is
+      package Basic is new Drag_Basic (Real, N);
+      package Curve is new Drag_Curve (Real, N);
+      type Callback is access function (Re : Real) return N.Result;
+      Call : constant array (Law) of Callback :=
+        [Basic.Stokes_Drag_Coefficient'Access,
+         Basic.Oseen_Drag_Coefficient'Access,
+         Basic.Schiller_Naumann_Drag_Coefficient'Access,
+         Curve.Clift_Gauvin_Drag_Coefficient'Access,
+         Curve.Haider_Levenspiel_Drag_Coefficient'Access,
+         Curve.Morrison_Drag_Coefficient'Access,
+         Curve.Almedeij_Drag_Coefficient'Access,
+         Curve.Ceylan_Drag_Coefficient'Access];
+   end Fits;
+   package W is new Fits (Long_Float, Double);
+   package Narrow is new Fits (Float, Single);
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+      with package D is new Fits (Real, N);
+      Suffix : String;
+   package Check_Drag is
+      procedure Run;
+   end Check_Drag;
+   package body Check_Drag is
+      use N;
+      package Replay is new Replays (Real, N);
+      Main    : constant Table :=
+        Read ("tests/fixtures/values" & Suffix & ".tsv");
+      H       : constant Character := ASCII.HT;
+      More    : constant Table :=
+        Read
+          ("tests/data/drag_more_curve" & Suffix & ".tsv",
+           "function" & H & "a1" & H & "error" & H & "o" & H & "k" & H & "x");
+      Data    : Table;
+      Current : Law := Stokes;
+      function Evaluate (Item : Row) return Result;
+      function Evaluate (Item : Row) return Result is
+         X   : constant Real :=
+           F64 (Number (Field (Data, Item, "a1"), Item.Line));
+         Got : constant Result := D.Call (Current) (X);
+      begin
+         if Got.Success then
+            declare
+               Ref : constant Long_Float :=
+                 W.Call (Current) (To_F64 (X)).Value;
+            begin
+               Assert
+                 (abs (To_F64 (Got.Value) - Ref)
+                  <= 16.0 * To_F64 (Epsilon) * Ref,
+                  "precision agreement");
+            end;
+         end if;
+         return Got;
+      end Evaluate;
+      function V (L : Law; X : Real) return Real
+      is (D.Call (L) (X).Value);
+      procedure Properties;
+      procedure Properties is
+         type Samples is array (Positive range <>) of Real;
+         Small             : constant Samples := [1.0e-12, 1.0e-9, 1.0e-6];
+         Order             : constant Samples :=
+           [1.0e-9, 1.0e-4, 0.01, 0.3, One];
+         Previous, Re, Now : Real;
+      begin
+         --  Given small Re, then each applicable fit tends to Stokes.
+         for X of Small loop
+            for L in Law range Stokes .. Almedeij loop
+               Assert
+                 (abs (V (L, X) / (F64 (24.0) / X) - One) <= F64 (1.0e-3),
+                  Name (L) & " Stokes limit");
+            end loop;
+            Assert
+              (abs (V (Oseen, X) / V (Stokes, X) - One) <= X + 4.0 * Epsilon,
+               "Oseen limit");
+            Assert
+              (abs (V (Schiller_Naumann, X) / V (Stokes, X) - One)
+               <= F64 (0.2) * Powf (X, F64 (0.687)) + 4.0 * Epsilon,
+               "Schiller limit");
+         end loop;
+         for X of Order loop
+            Assert
+              (V (Stokes, X) <= V (Schiller_Naumann, X)
+               and then abs ((V (Oseen, X) - V (Stokes, X)) - F64 (4.5))
+                        <= 4.0 * Epsilon * V (Oseen, X),
+               "basic order and correction");
+         end loop;
+         Assert
+           (abs (V (Schiller_Naumann, Small (1)) / V (Stokes, Small (1)) - One)
+            <= F64 (1.0e-8),
+            "Schiller tiny limit");
+         Assert
+           (V (Schiller_Naumann, Schiller_Naumann_Re_Max)
+            in F64 (0.43) .. F64 (0.44),
+            "Newton limit");
+         --  Given increasing Re below the minimum, then Cd falls.
+         for L in Law range Schiller_Naumann .. Ceylan loop
+            Previous := Max_Value;
+            for Step in 0 .. 60 loop
+               Re := Powf (F64 (10.0), Real (Step) / F64 (10.0) - F64 (3.0));
+               if L /= Ceylan or else Re >= Ceylan_Re_Min then
+                  Now := V (L, Re);
+                  Assert (Now < Previous, Name (L) & " falls");
+                  Previous := Now;
+               end if;
+            end loop;
+         end loop;
+      end Properties;
+      Counts  : constant array (Law) of Natural :=
+        [16, 18, 25, 35, 34, 37, 21, 15];
+      procedure Run is
+      begin
+         --  Given generated rows, replay O/X/P and named errors.
+         for L in Law loop
+            Current := L;
+            Data := (if L in Almedeij | Ceylan then More else Main);
+            declare
+               R : constant Replay.Report :=
+                 Replay.Run (Data, Name (L), Evaluate'Access);
+            begin
+               Assert
+                 (R.Rows = Counts (L) and then R.Failures = 0,
+                  Name (L) & " replay" & R.Rows'Image & R.Failures'Image);
+            end;
+         end loop;
+         Properties;
+      end Run;
+   end Check_Drag;
+   procedure Drag (T : in out Test) is
+      pragma Unreferenced (T);
+      package Check_Single is new Check_Drag (Float, Single, Narrow, "_f32");
+      package Check_Double is new Check_Drag (Long_Float, Double, W, "");
+   begin
+      Check_Single.Run;
+      Check_Double.Run;
+   end Drag;
 end Foundation_Tests;

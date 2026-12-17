@@ -1,0 +1,34 @@
+with Ricemath_Fluid_Particles;
+
+--  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
+--  Explicit sphere drag fits. They use native elementary functions.
+
+generic
+   type Real is digits <>;
+   with package N is new Ricemath_Fluid_Particles.Numerics (Real);
+package Drag_Simple with SPARK_Mode => Off is
+   use N;
+   --  Cd = 24/Re (1 + 0.27 Re)**0.43 - 0.47 (1 - exp (-0.04 Re**0.38)).
+   --  No units. Range: 0 < Re <= 2e5.
+   --  Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
+   function Cheng_Drag_Coefficient (Re : Real) return Result;
+   --  Cd = (2.49 Re**-0.328 + 0.34 Re**0.067)**3.18. Range: 0 < Re <= 1e5.
+   --  No units. Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
+   function Khan_Richardson_Drag_Coefficient (Re : Real) return Result;
+   --  Swamee-Ojha form: Cd = (24/Re) (1+R)**0.625 (1+Q)**0.25.
+   --  No units. Range: 0 < Re <= 1.5e5.
+   --  Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
+   function Swamee_Ojha_Drag_Coefficient (Re : Real) return Result;
+   --  Cd = 24/Re + 3/sqrt (Re) + 0.34. Range: 0 < Re <= 2e5.
+   --  No units. Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
+   function Rouse_Drag_Coefficient (Re : Real) return Result;
+   --  Cd = 24/Re + 1.5. Range: 0 < Re <= 2e5.
+   --  No units. Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
+   function Engelund_Hansen_Drag_Coefficient (Re : Real) return Result;
+   --  Cd = 24/Re + 7.3/(1 + sqrt (Re)) + 0.25. Range: 0 < Re <= 2e5.
+   --  No units. Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
+   function Graf_Drag_Coefficient (Re : Real) return Result;
+   --  Rational fit Cd = (3808/681) A / B / Re. Range: 0 < Re <= 118300.
+   --  No units. Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
+   function Mikhailov_Freire_Drag_Coefficient (Re : Real) return Result;
+end Drag_Simple;

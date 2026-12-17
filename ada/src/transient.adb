@@ -1,0 +1,97 @@
+package body Transient is
+   use Ricemath_Fluid_Particles;
+   Pass : constant Result := (True, 0, 0, Invalid_Input, 0.0);
+   function Positive_Check (Name : String; V : Real) return Result
+   is (if not Is_Finite (V)
+       then Failure (Invalid_Input, Name, "must be finite")
+       elsif V < Zero
+       then Failure (Invalid_Input, Name, "must be at least 0")
+       elsif V = Zero
+       then Failure (Invalid_Input, Name, "must be greater than 0")
+       else Pass);
+   function Finite_Check (Name : String; V : Real) return Result
+   is (if Is_Finite (V)
+       then Pass
+       else Failure (Invalid_Input, Name, "must be finite"));
+   --  Checks in the order time, tau, v0, v_terminal.
+   function Check_State (Time, Tau, V0, V_Terminal : Real) return Result;
+   function Check_State (Time, Tau, V0, V_Terminal : Real) return Result is
+      R : Result := Finite_Check ("time", Time);
+   begin
+      if not R.Success then
+         return R;
+      elsif Time < Zero then
+         return Failure (Invalid_Input, "time", "must be at least 0");
+      end if;
+      R := Positive_Check ("tau", Tau);
+      if not R.Success then
+         return R;
+      end if;
+      R := Finite_Check ("v0", V0);
+      if not R.Success then
+         return R;
+      end if;
+      return Finite_Check ("v_terminal", V_Terminal);
+   end Check_State;
+   function Stokes_Relaxation_Time
+     (Diameter, Rho_Particle, Mu : Real) return Result
+   is
+      R : Result := Positive_Check ("diameter", Diameter);
+   begin
+      if not R.Success then
+         return R;
+      end if;
+      R := Positive_Check ("rho_particle", Rho_Particle);
+      if not R.Success then
+         return R;
+      end if;
+      R := Positive_Check ("mu", Mu);
+      if not R.Success then
+         return R;
+      end if;
+      return Value (Rho_Particle * Diameter * (Diameter / Mu) / F64 (18.0));
+   end Stokes_Relaxation_Time;
+   function Stokes_Transient_Velocity
+     (Time, Tau, V0, V_Terminal : Real) return Result
+   is
+      R : constant Result := Check_State (Time, Tau, V0, V_Terminal);
+   begin
+      if not R.Success then
+         return R;
+      end if;
+      declare
+         X : constant Real := Time / Tau;
+         P : constant Real := -Exp_M1 (-X);
+      begin
+         return Value (V0 * Exp (-X) + V_Terminal * P);
+      end;
+   end Stokes_Transient_Velocity;
+   function Stokes_Transient_Distance
+     (Time, Tau, V0, V_Terminal : Real) return Result
+   is
+      R : constant Result := Check_State (Time, Tau, V0, V_Terminal);
+   begin
+      if not R.Success then
+         return R;
+      end if;
+      declare
+         X : constant Real := Time / Tau;
+         P : constant Real := -Exp_M1 (-X);
+      begin
+         if X < Half then
+            declare
+               Term : Real := X * X / Two;
+               Q    : Real := Term;
+            begin
+               for K in 3 .. 41 loop
+                  Term := -Term * X / Real (K);
+                  Q := Q + Term;
+                  exit when abs Term <= Epsilon * abs Q;
+               end loop;
+               return Value (Tau * (V0 * P + V_Terminal * Q));
+            end;
+         end if;
+         return Value (Tau * V0 * P + V_Terminal * (Time - Tau * P));
+      end;
+   end Stokes_Transient_Distance;
+end Transient;
