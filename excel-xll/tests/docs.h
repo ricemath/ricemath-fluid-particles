@@ -1,5 +1,6 @@
 /* Test implementation of the document check; only harness.c includes it. */
-#pragma once
+#ifndef FLUIDPARTICLES_XLL_TEST_DOCS_H
+#define FLUIDPARTICLES_XLL_TEST_DOCS_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -127,3 +128,5 @@ static unsigned docs(HMODULE module) {
   }
   return differences;
 }
+
+#endif

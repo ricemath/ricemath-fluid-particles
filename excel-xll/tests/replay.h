@@ -1,5 +1,6 @@
 /* Test implementation of the fixture replay; only harness.c includes it. */
-#pragma once
+#ifndef FLUIDPARTICLES_XLL_TEST_REPLAY_H
+#define FLUIDPARTICLES_XLL_TEST_REPLAY_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -212,3 +213,5 @@ static unsigned replay(HMODULE module, const char *path) {
   (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total records)\n", checked, skipped, differences, total);
   return differences;
 }
+
+#endif
