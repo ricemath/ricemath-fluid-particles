@@ -2242,4 +2242,17 @@ All checks passed!
 
 == Python: package tests under pytest (ctypes over the C library)
 ........................................................................ [ 28%]
-........................
+.........................................................ss............. [ 56%]
+........................................................................ [ 84%]
+........................................                                 [100%]
+254 passed, 2 skipped in 16.51s
+
+== Python: pyo3 module tests (python/pyo3, pyrmathfluidparticles._native_pyo3) under pytest
+.................................                                        [100%]
+33 passed in 0.80s
+
+== Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options locked, bindings from pyproject.toml
