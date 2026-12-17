@@ -18,3 +18,4 @@ Read the C header (284 lines, iso_c_binding targets), fixtures in tests/fixtures
 - 2026-12-17T14:25:51Z launcher: no commit for 60 s; 701 s elapsed. Files changed so far: docs/worker-notes/demand-7d8ed7aea9e547778d736aa9e0749dca.md.
 - 2026-12-17T14:27:53Z launcher: no commit for 60 s; 823 s elapsed. Files changed so far: docs/worker-notes/demand-7d8ed7aea9e547778d736aa9e0749dca.md.
 - 2026-12-17T14:28:55Z launcher: no commit for 60 s; 885 s elapsed. Files changed so far: docs/worker-notes/demand-7d8ed7aea9e547778d736aa9e0749dca.md.
+- 2026-12-17T14:29:57Z launcher: no commit for 60 s; 946 s elapsed. Files changed so far: docs/worker-notes/demand-7d8ed7aea9e547778d736aa9e0749dca.md.
