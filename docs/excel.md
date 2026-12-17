@@ -10,7 +10,7 @@ In Excel, you use the library as worksheet functions. You type a formula such as
 
 Nothing is published for Excel. There is no package registry and no AppSource entry. You build the add-in from a checkout of this repository. Two add-ins exist. They have the same function names, `FLUIDPARTICLES.<NAME>`. Choose one:
 
-- **Office add-in (Office.js):** works in Excel on the web, on Mac and on Windows. It needs a small local web server (HTTPS, `localhost:3000`). It runs the library as a WebAssembly module (a compact program that runs inside the add-in). It has all 49 functions of this page. Steps are below.
+- **Office add-in (Office.js):** works in Excel on the web, on Mac and on Windows. It needs a small local web server (HTTPS, `localhost:3000`). It runs the library as a WebAssembly module (a compact program that runs inside the add-in). It has all 65 functions of this page. Steps are below.
 - **XLL add-in:** works in 64-bit Excel for Windows only. It needs no web server. An XLL is a native Excel add-in file that Excel loads directly. It is not signed. The install steps are in [the XLL page](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel-xll.md).
 
 Load only one of the two add-ins at a time. If you load both, the function names clash.
@@ -152,6 +152,22 @@ Index of the functions:
 - [`STOKES_RELAXATION_TIME`](#stokes_relaxation_time)
 - [`STOKES_TRANSIENT_VELOCITY`](#stokes_transient_velocity)
 - [`STOKES_TRANSIENT_DISTANCE`](#stokes_transient_distance)
+- [`POWER_LAW_PARTICLE_REYNOLDS_NUMBER`](#power_law_particle_reynolds_number)
+- [`POWER_LAW_DRAG_COEFFICIENT_AMU`](#power_law_drag_coefficient_amu)
+- [`POWER_LAW_DRAG_COEFFICIENT_KMY`](#power_law_drag_coefficient_kmy)
+- [`POWER_LAW_TERMINAL_VELOCITY_AMU`](#power_law_terminal_velocity_amu)
+- [`POWER_LAW_TERMINAL_VELOCITY_KMY`](#power_law_terminal_velocity_kmy)
+- [`GRAVITY_YIELD_NUMBER`](#gravity_yield_number)
+- [`EOTVOS_NUMBER`](#eotvos_number)
+- [`MORTON_NUMBER`](#morton_number)
+- [`MENDELSON_BUBBLE_VELOCITY`](#mendelson_bubble_velocity)
+- [`DAVIES_TAYLOR_BUBBLE_VELOCITY`](#davies_taylor_bubble_velocity)
+- [`BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN`](#bubble_drag_coefficient_tomiyama_clean)
+- [`BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED`](#bubble_drag_coefficient_tomiyama_contaminated)
+- [`DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER`](#distorted_drag_coefficient_ishii_zuber)
+- [`GRACE_TERMINAL_VELOCITY`](#grace_terminal_velocity)
+- [`RANDOM_BED_VOIDAGE_JESCHAR`](#random_bed_voidage_jeschar)
+- [`RANDOM_BED_VOIDAGE_DIXON`](#random_bed_voidage_dixon)
 
 ### `STOKES_DRAG_COEFFICIENT`
 
@@ -1398,6 +1414,445 @@ Index of the functions:
   ```
 
 - **Method:** It adds up the speed over time in closed form.
+
+### `POWER_LAW_PARTICLE_REYNOLDS_NUMBER`
+
+- **In plain words:** Tells how a power-law fluid, such as a paint or a slurry, flows around a particle.
+
+- **Call:** `=FLUIDPARTICLES.POWER_LAW_PARTICLE_REYNOLDS_NUMBER(velocity, diameter, rho_fluid, consistency, flow_index)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `velocity` | number (one cell or value) | m/s | Relative velocity | finite |
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `consistency` | number (one cell or value) | Pa s^n | Consistency index of the power law | finite, > 0 |
+  | `flow_index` | number (one cell or value) | dimensionless | Flow behaviour index | finite, > 0 |
+
+- **Result:** one number: Reynolds number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.POWER_LAW_PARTICLE_REYNOLDS_NUMBER(0.01,0.002,1000,0.5,0.6) | 0.0761461575486
+  ```
+
+- **Method:** It uses the size of the velocity in the power-law form of the Reynolds number.
+
+### `POWER_LAW_DRAG_COEFFICIENT_AMU`
+
+- **In plain words:** Gives the drag on a sphere that moves very slowly through a power-law fluid.
+
+- **Call:** `=FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_AMU(re, flow_index)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number of a power-law fluid | 0 < re <= 1 |
+  | `flow_index` | number (one cell or value) | dimensionless | Flow behaviour index | 0.1 <= flow_index <= 1 |
+
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_AMU(0.5,0.5) | 78.5257494395
+  ```
+
+- **Method:** It multiplies the Stokes value by a correction factor for the flow index.
+
+### `POWER_LAW_DRAG_COEFFICIENT_KMY`
+
+- **In plain words:** Gives the same drag with a second published correction, so you can compare.
+
+- **Call:** `=FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_KMY(re, flow_index)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number of a power-law fluid | 0 < re <= 1 |
+  | `flow_index` | number (one cell or value) | dimensionless | Flow behaviour index | 0.1 <= flow_index <= 1 |
+
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_KMY(0.5,0.5) | 92.6516105119
+  ```
+
+- **Method:** It multiplies the Stokes value by a second correction factor for the flow index.
+
+### `POWER_LAW_TERMINAL_VELOCITY_AMU`
+
+- **In plain words:** Tells how fast a small particle sinks in a power-law fluid.
+
+- **Call:** `=FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_AMU(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, >= rho_fluid |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `consistency` | number (one cell or value) | Pa s^n | Consistency index of the power law | finite, > 0 |
+  | `flow_index` | number (one cell or value) | dimensionless | Flow behaviour index | 0.1 <= flow_index <= 1 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_AMU(0.001,2500,1000,1,0.5,9.81) | 0.000249708782706
+  ```
+
+- **Method:** It solves the balance of weight and drag in closed form. The Reynolds number must be 1 or less.
+
+### `POWER_LAW_TERMINAL_VELOCITY_KMY`
+
+- **In plain words:** Tells how fast a small particle sinks, with the second correction factor.
+
+- **Call:** `=FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_KMY(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, >= rho_fluid |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `consistency` | number (one cell or value) | Pa s^n | Consistency index of the power law | finite, > 0 |
+  | `flow_index` | number (one cell or value) | dimensionless | Flow behaviour index | 0.1 <= flow_index <= 1 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_KMY(0.001,2500,1000,1,0.5,9.81) | 0.000179370926655
+  ```
+
+- **Method:** It solves the balance of weight and drag in closed form. The Reynolds number must be 1 or less.
+
+### `GRAVITY_YIELD_NUMBER`
+
+- **In plain words:** Compares the yield stress of a fluid with the weight of a particle in it.
+
+- **Call:** `=FLUIDPARTICLES.GRAVITY_YIELD_NUMBER(yield_stress, diameter, rho_particle, rho_fluid, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `yield_stress` | number (one cell or value) | Pa | Yield stress | finite, >= 0 |
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0, not equal to rho_fluid |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: Yield number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.GRAVITY_YIELD_NUMBER(5,0.01,2500,1000,9.81) | 0.0339789330615
+  ```
+
+- **Method:** It divides the yield stress by gravity, diameter and the density difference.
+
+### `EOTVOS_NUMBER`
+
+- **In plain words:** Compares gravity with surface tension for a bubble or a drop.
+
+- **Call:** `=FLUIDPARTICLES.EOTVOS_NUMBER(diameter, rho_particle, rho_fluid, surface_tension, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `surface_tension` | number (one cell or value) | N/m | Surface tension | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: Eotvos number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.EOTVOS_NUMBER(0.004,1.2,998,0.072,9.81) | 2.17302400000
+  ```
+
+- **Method:** It uses the size of the density difference.
+
+### `MORTON_NUMBER`
+
+- **In plain words:** Describes the fluids around a bubble or a drop with one number.
+
+- **Call:** `=FLUIDPARTICLES.MORTON_NUMBER(rho_particle, rho_fluid, mu, surface_tension, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+  | `surface_tension` | number (one cell or value) | N/m | Surface tension | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: Morton number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.MORTON_NUMBER(1.2,998,0.001,0.072,9.81) | 2.63037982494e-11
+  ```
+
+- **Method:** It uses the size of the density difference.
+
+### `MENDELSON_BUBBLE_VELOCITY`
+
+- **In plain words:** Estimates how fast a bubble rises.
+
+- **Call:** `=FLUIDPARTICLES.MENDELSON_BUBBLE_VELOCITY(diameter, rho_fluid, surface_tension, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `surface_tension` | number (one cell or value) | N/m | Surface tension | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.MENDELSON_BUBBLE_VELOCITY(0.002,998,0.072,9.81) | 0.286276594533
+  ```
+
+- **Method:** It treats the bubble like a wave on a liquid surface.
+
+### `DAVIES_TAYLOR_BUBBLE_VELOCITY`
+
+- **In plain words:** Tells how fast a large bubble with a round cap rises.
+
+- **Call:** `=FLUIDPARTICLES.DAVIES_TAYLOR_BUBBLE_VELOCITY(curvature_radius, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `curvature_radius` | number (one cell or value) | m | Radius of curvature of the cap | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.DAVIES_TAYLOR_BUBBLE_VELOCITY(0.002,9.81) | 0.0933809402394
+  ```
+
+- **Method:** It takes two thirds of the root of gravity times the radius.
+
+### `BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN`
+
+- **In plain words:** Gives the drag on a bubble in very clean liquid.
+
+- **Call:** `=FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN(re, eotvos)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Bubble Reynolds number | finite, > 0 |
+  | `eotvos` | number (one cell or value) | dimensionless | Eotvos number | finite, >= 0 |
+
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN(100,1) | 0.533333333333
+  ```
+
+- **Method:** It takes the larger of a viscous value and a shape value.
+
+### `BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED`
+
+- **In plain words:** Gives the drag on a bubble in liquid that is not clean.
+
+- **Call:** `=FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED(re, eotvos)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Bubble Reynolds number | finite, > 0 |
+  | `eotvos` | number (one cell or value) | dimensionless | Eotvos number | finite, >= 0 |
+
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED(100,1) | 1.09173109109
+  ```
+
+- **Method:** It takes the larger of a viscous value and a shape value.
+
+### `DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER`
+
+- **In plain words:** Gives the drag on a bubble or drop that is not round.
+
+- **Call:** `=FLUIDPARTICLES.DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER(eotvos)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `eotvos` | number (one cell or value) | dimensionless | Eotvos number | finite, > 0 |
+
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER(0.5) | 0.471404520791
+  ```
+
+- **Method:** It takes two thirds of the root of the Eotvos number.
+
+### `GRACE_TERMINAL_VELOCITY`
+
+- **In plain words:** Tells how fast a bubble rises or a drop falls in a liquid.
+
+- **Call:** `=FLUIDPARTICLES.GRACE_TERMINAL_VELOCITY(diameter, rho_particle, rho_fluid, mu, surface_tension, g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | finite, > 0 |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | finite, > 0 |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | finite, > 0 |
+  | `mu` | number (one cell or value) | Pa s | Dynamic viscosity | finite, > 0 |
+  | `surface_tension` | number (one cell or value) | N/m | Surface tension | finite, > 0 |
+  | `g` | number (one cell or value) | m/s^2 | Gravity | finite, > 0 |
+
+- **Result:** one number: Velocity (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.GRACE_TERMINAL_VELOCITY(0.002,1.2,998,0.001,0.072,9.81) | 0.198524216332
+  ```
+
+- **Method:** It uses the Grace correlation. It needs a Morton number below 0.001, an Eotvos number below 40, H above 2 and a Reynolds number above 0.1.
+
+### `RANDOM_BED_VOIDAGE_JESCHAR`
+
+- **In plain words:** Tells what share of a packed tube is empty space.
+
+- **Call:** `=FLUIDPARTICLES.RANDOM_BED_VOIDAGE_JESCHAR(diameter_ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter_ratio` | number (one cell or value) | dimensionless | Particle diameter divided by bed diameter | 0 < diameter_ratio <= 0.5 |
+
+- **Result:** one number: Voidage (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.RANDOM_BED_VOIDAGE_JESCHAR(0.1) | 0.409000000000
+  ```
+
+- **Method:** It is a straight line in the diameter ratio.
+
+### `RANDOM_BED_VOIDAGE_DIXON`
+
+- **In plain words:** Gives a second estimate of the empty space in a packed tube.
+
+- **Call:** `=FLUIDPARTICLES.RANDOM_BED_VOIDAGE_DIXON(diameter_ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter_ratio` | number (one cell or value) | dimensionless | Particle diameter divided by bed diameter | 0 < diameter_ratio <= 0.5 |
+
+- **Result:** one number: Voidage (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.RANDOM_BED_VOIDAGE_DIXON(0.1) | 0.409120000000
+  ```
+
+- **Method:** It is a quadratic in the diameter ratio.
 
 Correlation limits that go beyond the table:
 

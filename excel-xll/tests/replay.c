@@ -115,6 +115,22 @@ REPLAY_ENTRY unsigned coverage(void) {
     "dimensionless_velocity", "stokes_number", "ferguson_church_dimensionless_velocity",
     "hadamard_rybczynski_factor", "hadamard_rybczynski_drag_coefficient", "hadamard_rybczynski_terminal_velocity",
     "holzer_sommerfeld_drag_coefficient", "tran_cong_drag_coefficient",
+    "power_law_particle_reynolds_number",
+    "power_law_drag_coefficient_amu",
+    "power_law_drag_coefficient_kmy",
+    "power_law_terminal_velocity_amu",
+    "power_law_terminal_velocity_kmy",
+    "gravity_yield_number",
+    "eotvos_number",
+    "morton_number",
+    "mendelson_bubble_velocity",
+    "davies_taylor_bubble_velocity",
+    "bubble_drag_coefficient_tomiyama_clean",
+    "bubble_drag_coefficient_tomiyama_contaminated",
+    "distorted_drag_coefficient_ishii_zuber",
+    "grace_terminal_velocity",
+    "random_bed_voidage_jeschar",
+    "random_bed_voidage_dixon",
   };
   unsigned missing = 0;
   for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) {

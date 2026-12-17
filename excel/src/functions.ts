@@ -525,3 +525,236 @@ export function stokes_transient_distance(
 ): number {
   return call(() => engine().f64.stokesTransientDistance(time, tau, v0, v_terminal));
 }
+/** Particle Reynolds number in a power-law fluid.
+ * @customfunction POWER_LAW_PARTICLE_REYNOLDS_NUMBER
+ * @param velocity Relative velocity (m/s), finite.
+ * @param diameter Particle diameter (m), finite, > 0.
+ * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
+ * @param consistency Consistency index of the power law (Pa s^n), finite, > 0.
+ * @param flow_index Flow behaviour index (dimensionless), finite, > 0.
+ * @returns Reynolds number (dimensionless). */
+export function power_law_particle_reynolds_number(
+  velocity: number,
+  diameter: number,
+  rho_fluid: number,
+  consistency: number,
+  flow_index: number,
+): number {
+  return call(() =>
+    engine().f64.powerLawParticleReynoldsNumber(
+      velocity,
+      diameter,
+      rho_fluid,
+      consistency,
+      flow_index,
+    ),
+  );
+}
+/** Creeping-flow drag coefficient of a sphere in a power-law fluid, first correction factor.
+ * @customfunction POWER_LAW_DRAG_COEFFICIENT_AMU
+ * @param re Particle Reynolds number of a power-law fluid (dimensionless), 0 < re <= 1.
+ * @param flow_index Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.
+ * @returns Drag coefficient (dimensionless). */
+export function power_law_drag_coefficient_amu(re: number, flow_index: number): number {
+  return call(() => engine().f64.powerLawDragCoefficientAmu(re, flow_index));
+}
+/** Creeping-flow drag coefficient of a sphere in a power-law fluid, second correction factor.
+ * @customfunction POWER_LAW_DRAG_COEFFICIENT_KMY
+ * @param re Particle Reynolds number of a power-law fluid (dimensionless), 0 < re <= 1.
+ * @param flow_index Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.
+ * @returns Drag coefficient (dimensionless). */
+export function power_law_drag_coefficient_kmy(re: number, flow_index: number): number {
+  return call(() => engine().f64.powerLawDragCoefficientKmy(re, flow_index));
+}
+/** Creeping-flow terminal velocity of a sphere in a power-law fluid, first correction factor.
+ * @customfunction POWER_LAW_TERMINAL_VELOCITY_AMU
+ * @param diameter Particle diameter (m), finite, > 0.
+ * @param rho_particle Particle density (kg/m^3), finite, >= rho_fluid.
+ * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
+ * @param consistency Consistency index of the power law (Pa s^n), finite, > 0.
+ * @param flow_index Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.
+ * @param g Gravity (m/s^2), finite, > 0.
+ * @returns Velocity (m/s). */
+export function power_law_terminal_velocity_amu(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  consistency: number,
+  flow_index: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.powerLawTerminalVelocityAmu(
+      diameter,
+      rho_particle,
+      rho_fluid,
+      consistency,
+      flow_index,
+      g,
+    ),
+  );
+}
+/** Creeping-flow terminal velocity of a sphere in a power-law fluid, second correction factor.
+ * @customfunction POWER_LAW_TERMINAL_VELOCITY_KMY
+ * @param diameter Particle diameter (m), finite, > 0.
+ * @param rho_particle Particle density (kg/m^3), finite, >= rho_fluid.
+ * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
+ * @param consistency Consistency index of the power law (Pa s^n), finite, > 0.
+ * @param flow_index Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.
+ * @param g Gravity (m/s^2), finite, > 0.
+ * @returns Velocity (m/s). */
+export function power_law_terminal_velocity_kmy(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  consistency: number,
+  flow_index: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.powerLawTerminalVelocityKmy(
+      diameter,
+      rho_particle,
+      rho_fluid,
+      consistency,
+      flow_index,
+      g,
+    ),
+  );
+}
+/** Gravity yield number of a particle in a fluid with a yield stress.
+ * @customfunction GRAVITY_YIELD_NUMBER
+ * @param yield_stress Yield stress (Pa), finite, >= 0.
+ * @param diameter Particle diameter (m), finite, > 0.
+ * @param rho_particle Particle density (kg/m^3), finite, > 0, not equal to rho_fluid.
+ * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
+ * @param g Gravity (m/s^2), finite, > 0.
+ * @returns Yield number (dimensionless). */
+export function gravity_yield_number(
+  yield_stress: number,
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.gravityYieldNumber(yield_stress, diameter, rho_particle, rho_fluid, g),
+  );
+}
+/** Eotvos number of a bubble or drop.
+ * @customfunction EOTVOS_NUMBER
+ * @param diameter Particle diameter (m), finite, > 0.
+ * @param rho_particle Particle density (kg/m^3), finite, > 0.
+ * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
+ * @param surface_tension Surface tension (N/m), finite, > 0.
+ * @param g Gravity (m/s^2), finite, > 0.
+ * @returns Eotvos number (dimensionless). */
+export function eotvos_number(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  surface_tension: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.eotvosNumber(diameter, rho_particle, rho_fluid, surface_tension, g),
+  );
+}
+/** Morton number of a bubble or drop system.
+ * @customfunction MORTON_NUMBER
+ * @param rho_particle Particle density (kg/m^3), finite, > 0.
+ * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
+ * @param mu Dynamic viscosity (Pa s), finite, > 0.
+ * @param surface_tension Surface tension (N/m), finite, > 0.
+ * @param g Gravity (m/s^2), finite, > 0.
+ * @returns Morton number (dimensionless). */
+export function morton_number(
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  surface_tension: number,
+  g: number,
+): number {
+  return call(() => engine().f64.mortonNumber(rho_particle, rho_fluid, mu, surface_tension, g));
+}
+/** Rise velocity of a bubble by the Mendelson wave analogy.
+ * @customfunction MENDELSON_BUBBLE_VELOCITY
+ * @param diameter Particle diameter (m), finite, > 0.
+ * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
+ * @param surface_tension Surface tension (N/m), finite, > 0.
+ * @param g Gravity (m/s^2), finite, > 0.
+ * @returns Velocity (m/s). */
+export function mendelson_bubble_velocity(
+  diameter: number,
+  rho_fluid: number,
+  surface_tension: number,
+  g: number,
+): number {
+  return call(() => engine().f64.mendelsonBubbleVelocity(diameter, rho_fluid, surface_tension, g));
+}
+/** Rise velocity of a spherical-cap bubble by Davies and Taylor.
+ * @customfunction DAVIES_TAYLOR_BUBBLE_VELOCITY
+ * @param curvature_radius Radius of curvature of the cap (m), finite, > 0.
+ * @param g Gravity (m/s^2), finite, > 0.
+ * @returns Velocity (m/s). */
+export function davies_taylor_bubble_velocity(curvature_radius: number, g: number): number {
+  return call(() => engine().f64.daviesTaylorBubbleVelocity(curvature_radius, g));
+}
+/** Drag coefficient of a bubble in a clean system by Tomiyama.
+ * @customfunction BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN
+ * @param re Bubble Reynolds number (dimensionless), finite, > 0.
+ * @param eotvos Eotvos number (dimensionless), finite, >= 0.
+ * @returns Drag coefficient (dimensionless). */
+export function bubble_drag_coefficient_tomiyama_clean(re: number, eotvos: number): number {
+  return call(() => engine().f64.bubbleDragCoefficientTomiyamaClean(re, eotvos));
+}
+/** Drag coefficient of a bubble in a contaminated system by Tomiyama.
+ * @customfunction BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED
+ * @param re Bubble Reynolds number (dimensionless), finite, > 0.
+ * @param eotvos Eotvos number (dimensionless), finite, >= 0.
+ * @returns Drag coefficient (dimensionless). */
+export function bubble_drag_coefficient_tomiyama_contaminated(re: number, eotvos: number): number {
+  return call(() => engine().f64.bubbleDragCoefficientTomiyamaContaminated(re, eotvos));
+}
+/** Drag coefficient of a distorted bubble or drop by Ishii and Zuber.
+ * @customfunction DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER
+ * @param eotvos Eotvos number (dimensionless), finite, > 0.
+ * @returns Drag coefficient (dimensionless). */
+export function distorted_drag_coefficient_ishii_zuber(eotvos: number): number {
+  return call(() => engine().f64.distortedDragCoefficientIshiiZuber(eotvos));
+}
+/** Terminal velocity of a bubble or drop by the Grace correlation.
+ * @customfunction GRACE_TERMINAL_VELOCITY
+ * @param diameter Particle diameter (m), finite, > 0.
+ * @param rho_particle Particle density (kg/m^3), finite, > 0.
+ * @param rho_fluid Fluid density (kg/m^3), finite, > 0.
+ * @param mu Dynamic viscosity (Pa s), finite, > 0.
+ * @param surface_tension Surface tension (N/m), finite, > 0.
+ * @param g Gravity (m/s^2), finite, > 0.
+ * @returns Velocity (m/s). */
+export function grace_terminal_velocity(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  surface_tension: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.graceTerminalVelocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g),
+  );
+}
+/** Voidage of a random bed of spheres by the Jeschar relation.
+ * @customfunction RANDOM_BED_VOIDAGE_JESCHAR
+ * @param diameter_ratio Particle diameter divided by bed diameter (dimensionless), 0 < diameter_ratio <= 0.5.
+ * @returns Voidage (dimensionless). */
+export function random_bed_voidage_jeschar(diameter_ratio: number): number {
+  return call(() => engine().f64.randomBedVoidageJeschar(diameter_ratio));
+}
+/** Voidage of a random bed of spheres by the Dixon relation.
+ * @customfunction RANDOM_BED_VOIDAGE_DIXON
+ * @param diameter_ratio Particle diameter divided by bed diameter (dimensionless), 0 < diameter_ratio <= 0.5.
+ * @returns Voidage (dimensionless). */
+export function random_bed_voidage_dixon(diameter_ratio: number): number {
+  return call(() => engine().f64.randomBedVoidageDixon(diameter_ratio));
+}

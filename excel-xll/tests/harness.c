@@ -90,6 +90,22 @@ static void check_law(const replay_row *dispatch, FARPROC address, double *a) {
     a[0] = saved;
   }
 }
+/* Valid inputs of the X34 functions, whose domains exclude the shared defaults. */
+typedef struct { const char *name; double a[6]; } sample;
+static const sample samples[] = {
+  {"power_law_particle_reynolds_number", {0.01, 0.002, 1000, 0.5, 0.6}},
+  {"power_law_terminal_velocity_amu", {0.001, 2500, 1000, 1, 0.5, 9.81}},
+  {"power_law_terminal_velocity_kmy", {0.001, 2500, 1000, 1, 0.5, 9.81}},
+  {"gravity_yield_number", {5, 0.01, 2500, 1000, 9.81}},
+  {"eotvos_number", {0.004, 1.2, 998, 0.072, 9.81}},
+  {"morton_number", {1.2, 998, 0.001, 0.072, 9.81}},
+  {"grace_terminal_velocity", {0.002, 1.2, 998, 0.001, 0.072, 9.81}},
+};
+static void sample_inputs(const char *name, double *a) {
+  for (uint64_t i = 0; i < sizeof samples / sizeof samples[0]; ++i) {
+    if (strcmp(name, samples[i].name) == 0) { memcpy(a, samples[i].a, sizeof samples[i].a); }
+  }
+}
 static void check_udf(HMODULE module, const row *entry) {
   const unsigned before = failures;
   const replay_row *dispatch = lookup(entry->procedure + 4);
@@ -111,12 +127,13 @@ static void check_udf(HMODULE module, const row *entry) {
   }
   if (count == 7) { a[0] = 2; a[1] = 1; a[2] = 1e-4; a[3] = 2650; a[4] = 1000; a[5] = 1e-3; a[6] = 9.81; }
   if (strcmp(dispatch->name, "drag_coefficient") == 0) { a[0] = 0; a[1] = 1; }
+  sample_inputs(dispatch->name, a);
   check_law(dispatch, address, a);
   double expected = 0;
   const int32_t status = dispatch->core(a, &expected);
   check(status == 0);
   check(same_result(dispatch->call(address, a), status, number_bits(expected)));
-  if (count == 1 && strstr(dispatch->name, "drag_coefficient") != NULL) {
+  if (count == 1 && strstr(dispatch->name, "drag_coefficient") != NULL && strstr(dispatch->name, "distorted") == NULL) {
     check_error(dispatch->call(address, (double[]){0}), xlerrNum);
     check_error(dispatch->call(address, (double[]){-1}), xlerrNum);
     check_error(dispatch->call(address, (double[]){DBL_MIN}), xlerrNum);

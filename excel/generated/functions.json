@@ -1264,6 +1264,512 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "POWER_LAW_PARTICLE_REYNOLDS_NUMBER",
+      "name": "POWER_LAW_PARTICLE_REYNOLDS_NUMBER",
+      "description": "Particle Reynolds number in a power-law fluid.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Relative velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "consistency",
+          "description": "Consistency index of the power law (Pa s^n), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_LAW_DRAG_COEFFICIENT_AMU",
+      "name": "POWER_LAW_DRAG_COEFFICIENT_AMU",
+      "description": "Creeping-flow drag coefficient of a sphere in a power-law fluid, first correction factor.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number of a power-law fluid (dimensionless), 0 < re <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_LAW_DRAG_COEFFICIENT_KMY",
+      "name": "POWER_LAW_DRAG_COEFFICIENT_KMY",
+      "description": "Creeping-flow drag coefficient of a sphere in a power-law fluid, second correction factor.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number of a power-law fluid (dimensionless), 0 < re <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_LAW_TERMINAL_VELOCITY_AMU",
+      "name": "POWER_LAW_TERMINAL_VELOCITY_AMU",
+      "description": "Creeping-flow terminal velocity of a sphere in a power-law fluid, first correction factor.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, >= rho_fluid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "consistency",
+          "description": "Consistency index of the power law (Pa s^n), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_LAW_TERMINAL_VELOCITY_KMY",
+      "name": "POWER_LAW_TERMINAL_VELOCITY_KMY",
+      "description": "Creeping-flow terminal velocity of a sphere in a power-law fluid, second correction factor.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, >= rho_fluid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "consistency",
+          "description": "Consistency index of the power law (Pa s^n), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRAVITY_YIELD_NUMBER",
+      "name": "GRAVITY_YIELD_NUMBER",
+      "description": "Gravity yield number of a particle in a fluid with a yield stress.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress (Pa), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0, not equal to rho_fluid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EOTVOS_NUMBER",
+      "name": "EOTVOS_NUMBER",
+      "description": "Eotvos number of a bubble or drop.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension",
+          "description": "Surface tension (N/m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MORTON_NUMBER",
+      "name": "MORTON_NUMBER",
+      "description": "Morton number of a bubble or drop system.",
+      "parameters": [
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension",
+          "description": "Surface tension (N/m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MENDELSON_BUBBLE_VELOCITY",
+      "name": "MENDELSON_BUBBLE_VELOCITY",
+      "description": "Rise velocity of a bubble by the Mendelson wave analogy.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension",
+          "description": "Surface tension (N/m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DAVIES_TAYLOR_BUBBLE_VELOCITY",
+      "name": "DAVIES_TAYLOR_BUBBLE_VELOCITY",
+      "description": "Rise velocity of a spherical-cap bubble by Davies and Taylor.",
+      "parameters": [
+        {
+          "name": "curvature_radius",
+          "description": "Radius of curvature of the cap (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN",
+      "name": "BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN",
+      "description": "Drag coefficient of a bubble in a clean system by Tomiyama.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Bubble Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eotvos",
+          "description": "Eotvos number (dimensionless), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED",
+      "name": "BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED",
+      "description": "Drag coefficient of a bubble in a contaminated system by Tomiyama.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Bubble Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eotvos",
+          "description": "Eotvos number (dimensionless), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER",
+      "name": "DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER",
+      "description": "Drag coefficient of a distorted bubble or drop by Ishii and Zuber.",
+      "parameters": [
+        {
+          "name": "eotvos",
+          "description": "Eotvos number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRACE_TERMINAL_VELOCITY",
+      "name": "GRACE_TERMINAL_VELOCITY",
+      "description": "Terminal velocity of a bubble or drop by the Grace correlation.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension",
+          "description": "Surface tension (N/m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RANDOM_BED_VOIDAGE_JESCHAR",
+      "name": "RANDOM_BED_VOIDAGE_JESCHAR",
+      "description": "Voidage of a random bed of spheres by the Jeschar relation.",
+      "parameters": [
+        {
+          "name": "diameter_ratio",
+          "description": "Particle diameter divided by bed diameter (dimensionless), 0 < diameter_ratio <= 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RANDOM_BED_VOIDAGE_DIXON",
+      "name": "RANDOM_BED_VOIDAGE_DIXON",
+      "description": "Voidage of a random bed of spheres by the Dixon relation.",
+      "parameters": [
+        {
+          "name": "diameter_ratio",
+          "description": "Particle diameter divided by bed diameter (dimensionless), 0 < diameter_ratio <= 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

@@ -59,6 +59,23 @@ export const registrations = {
   STOKES_RELAXATION_TIME: functions.stokes_relaxation_time,
   STOKES_TRANSIENT_VELOCITY: functions.stokes_transient_velocity,
   STOKES_TRANSIENT_DISTANCE: functions.stokes_transient_distance,
+  POWER_LAW_PARTICLE_REYNOLDS_NUMBER: functions.power_law_particle_reynolds_number,
+  POWER_LAW_DRAG_COEFFICIENT_AMU: functions.power_law_drag_coefficient_amu,
+  POWER_LAW_DRAG_COEFFICIENT_KMY: functions.power_law_drag_coefficient_kmy,
+  POWER_LAW_TERMINAL_VELOCITY_AMU: functions.power_law_terminal_velocity_amu,
+  POWER_LAW_TERMINAL_VELOCITY_KMY: functions.power_law_terminal_velocity_kmy,
+  GRAVITY_YIELD_NUMBER: functions.gravity_yield_number,
+  EOTVOS_NUMBER: functions.eotvos_number,
+  MORTON_NUMBER: functions.morton_number,
+  MENDELSON_BUBBLE_VELOCITY: functions.mendelson_bubble_velocity,
+  DAVIES_TAYLOR_BUBBLE_VELOCITY: functions.davies_taylor_bubble_velocity,
+  BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN: functions.bubble_drag_coefficient_tomiyama_clean,
+  BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED:
+    functions.bubble_drag_coefficient_tomiyama_contaminated,
+  DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER: functions.distorted_drag_coefficient_ishii_zuber,
+  GRACE_TERMINAL_VELOCITY: functions.grace_terminal_velocity,
+  RANDOM_BED_VOIDAGE_JESCHAR: functions.random_bed_voidage_jeschar,
+  RANDOM_BED_VOIDAGE_DIXON: functions.random_bed_voidage_dixon,
 };
 
 Office.onReady(async (): Promise<void> => {
