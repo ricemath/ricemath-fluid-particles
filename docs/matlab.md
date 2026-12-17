@@ -151,6 +151,22 @@ Each function has its own section. This index gives the first sentence of each d
 | [`tran_cong_drag_coefficient`](#tran_cong_drag_coefficient) | Gives the drag coefficient of a particle that is not round, with the fit of Tran-Cong. |
 | [`wen_yu_voidage_inertial`](#wen_yu_voidage_inertial) | Gives the voidage of a bed at minimum fluidization when inertia rules the flow, with the Wen-Yu fit. |
 | [`wen_yu_voidage_viscous`](#wen_yu_voidage_viscous) | Gives the voidage of a bed at minimum fluidization when viscosity rules the flow, with the Wen-Yu fit. |
+| [`power_law_particle_reynolds_number`](#power_law_particle_reynolds_number) | Gives the Reynolds number of a sphere in a power law fluid. |
+| [`power_law_drag_coefficient_amu`](#power_law_drag_coefficient_amu) | Gives the drag coefficient of a sphere in a power law fluid, with the AMU fit. |
+| [`power_law_drag_coefficient_kmy`](#power_law_drag_coefficient_kmy) | Gives the drag coefficient of a sphere in a power law fluid, with the KMY fit. |
+| [`power_law_terminal_velocity_amu`](#power_law_terminal_velocity_amu) | Gives the steady fall speed of a sphere in a power law fluid, with the AMU fit. |
+| [`power_law_terminal_velocity_kmy`](#power_law_terminal_velocity_kmy) | Gives the steady fall speed of a sphere in a power law fluid, with the KMY fit. |
+| [`gravity_yield_number`](#gravity_yield_number) | Gives the ratio of the yield stress to the weight of a sphere in the fluid. |
+| [`eotvos_number`](#eotvos_number) | Gives the Eotvos number of a bubble or a drop. |
+| [`morton_number`](#morton_number) | Gives the Morton number of a bubble or a drop in a fluid. |
+| [`mendelson_bubble_velocity`](#mendelson_bubble_velocity) | Gives the rise speed of a large bubble, with the Mendelson formula. |
+| [`davies_taylor_bubble_velocity`](#davies_taylor_bubble_velocity) | Gives the rise speed of a spherical cap bubble, with the Davies and Taylor formula. |
+| [`bubble_drag_coefficient_tomiyama_clean`](#bubble_drag_coefficient_tomiyama_clean) | Gives the drag coefficient of a bubble in a clean liquid, with the Tomiyama fit. |
+| [`bubble_drag_coefficient_tomiyama_contaminated`](#bubble_drag_coefficient_tomiyama_contaminated) | Gives the drag coefficient of a bubble in a contaminated liquid, with the Tomiyama fit. |
+| [`distorted_drag_coefficient_ishii_zuber`](#distorted_drag_coefficient_ishii_zuber) | Gives the drag coefficient of a distorted bubble or drop, with the Ishii and Zuber formula. |
+| [`grace_terminal_velocity`](#grace_terminal_velocity) | Gives the steady rise speed of a bubble or a drop, with the Grace fit. |
+| [`random_bed_voidage_jeschar`](#random_bed_voidage_jeschar) | Gives the void fraction of a random bed of spheres in a tube, with the Jeschar fit. |
+| [`random_bed_voidage_dixon`](#random_bed_voidage_dixon) | Gives the void fraction of a random bed of spheres in a tube, with the Dixon fit. |
 | [`version`](#version) | Tells you which version of the library you use. |
 
 ### Calls, arrays and drag laws
@@ -1939,6 +1955,477 @@ fprintf('%.12g\n', ricemath.fluidparticles.wen_yu_voidage_viscous(0.8));
 ```
 
 - **Method:** It solves 150 (1 - e) 0.0408 = 2 * 33.7 * sphericity^2 * e^3 for the voidage e.
+
+### `power_law_particle_reynolds_number`
+
+- **In plain words:** Gives the Reynolds number of a sphere in a power law fluid.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index)` or `[out, err] = ricemath.fluidparticles.power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `velocity` | double or single, scalar or array | m/s | relative speed | finite; the library checks the domain |
+| `diameter` | double or single, scalar or array | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | fluid density | finite; the library checks the domain |
+| `consistency` | double or single, scalar or array | Pa s^n | consistency of the fluid | finite; the library checks the domain |
+| `flow_index` | double or single, scalar or array | 1 | flow index of the fluid | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_particle_reynolds_number(0.01, 0.002, 1000.0, 0.5, 0.8));
+```
+
+```text
+0.0551891864584
+```
+
+- **Method:** It uses the particle Reynolds number of a fluid with a power law viscosity.
+
+### `power_law_drag_coefficient_amu`
+
+- **In plain words:** Gives the drag coefficient of a sphere in a power law fluid, with the AMU fit.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_drag_coefficient_amu(re, flow_index)` or `[out, err] = ricemath.fluidparticles.power_law_drag_coefficient_amu(re, flow_index)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | double or single, scalar or array | 1 | Reynolds number | finite; the library checks the domain |
+| `flow_index` | double or single, scalar or array | 1 | flow index of the fluid | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_drag_coefficient_amu(0.5, 0.8));
+```
+
+```text
+55.8359495968
+```
+
+- **Method:** It evaluates the AMU fit of the drag coefficient against the Reynolds number and the flow index.
+
+### `power_law_drag_coefficient_kmy`
+
+- **In plain words:** Gives the drag coefficient of a sphere in a power law fluid, with the KMY fit.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_drag_coefficient_kmy(re, flow_index)` or `[out, err] = ricemath.fluidparticles.power_law_drag_coefficient_kmy(re, flow_index)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | double or single, scalar or array | 1 | Reynolds number | finite; the library checks the domain |
+| `flow_index` | double or single, scalar or array | 1 | flow index of the fluid | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_drag_coefficient_kmy(0.5, 0.8));
+```
+
+```text
+65.9156109707
+```
+
+- **Method:** It evaluates the KMY fit of the drag coefficient against the Reynolds number and the flow index.
+
+### `power_law_terminal_velocity_amu`
+
+- **In plain words:** Gives the steady fall speed of a sphere in a power law fluid, with the AMU fit.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g)` or `[out, err] = ricemath.fluidparticles.power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | fluid density | finite; the library checks the domain |
+| `consistency` | double or single, scalar or array | Pa s^n | consistency of the fluid | finite; the library checks the domain |
+| `flow_index` | double or single, scalar or array | 1 | flow index of the fluid | finite; the library checks the domain |
+| `g` | double or single, scalar or array | m/s^2 | gravity | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_terminal_velocity_amu(0.002, 2500.0, 1000.0, 0.5, 0.8, 9.81));
+```
+
+```text
+0.00727987378909
+```
+
+- **Method:** It solves the force balance with the AMU fit of the drag coefficient.
+
+### `power_law_terminal_velocity_kmy`
+
+- **In plain words:** Gives the steady fall speed of a sphere in a power law fluid, with the KMY fit.
+
+- **Call:** `out = ricemath.fluidparticles.power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)` or `[out, err] = ricemath.fluidparticles.power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | fluid density | finite; the library checks the domain |
+| `consistency` | double or single, scalar or array | Pa s^n | consistency of the fluid | finite; the library checks the domain |
+| `flow_index` | double or single, scalar or array | 1 | flow index of the fluid | finite; the library checks the domain |
+| `g` | double or single, scalar or array | m/s^2 | gravity | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.power_law_terminal_velocity_kmy(0.002, 2500.0, 1000.0, 0.5, 0.8, 9.81));
+```
+
+```text
+0.00591603699102
+```
+
+- **Method:** It solves the force balance with the KMY fit of the drag coefficient.
+
+### `gravity_yield_number`
+
+- **In plain words:** Gives the ratio of the yield stress to the weight of a sphere in the fluid.
+
+- **Call:** `out = ricemath.fluidparticles.gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)` or `[out, err] = ricemath.fluidparticles.gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `yield_stress` | double or single, scalar or array | Pa | yield stress | finite; the library checks the domain |
+| `diameter` | double or single, scalar or array | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | fluid density | finite; the library checks the domain |
+| `g` | double or single, scalar or array | m/s^2 | gravity | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.gravity_yield_number(5.0, 0.002, 2500.0, 1000.0, 9.81));
+```
+
+```text
+0.169894665308
+```
+
+- **Method:** It divides the yield stress by the buoyant weight per area of the sphere.
+
+### `eotvos_number`
+
+- **In plain words:** Gives the Eotvos number of a bubble or a drop.
+
+- **Call:** `out = ricemath.fluidparticles.eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g)` or `[out, err] = ricemath.fluidparticles.eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | fluid density | finite; the library checks the domain |
+| `surface_tension` | double or single, scalar or array | N/m | surface tension | finite; the library checks the domain |
+| `g` | double or single, scalar or array | m/s^2 | gravity | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.eotvos_number(0.004, 1.2, 1000.0, 0.072, 9.81));
+```
+
+```text
+2.177384
+```
+
+- **Method:** It compares the buoyancy force with the surface tension force.
+
+### `morton_number`
+
+- **In plain words:** Gives the Morton number of a bubble or a drop in a fluid.
+
+- **Call:** `out = ricemath.fluidparticles.morton_number(rho_particle, rho_fluid, mu, surface_tension, g)` or `[out, err] = ricemath.fluidparticles.morton_number(rho_particle, rho_fluid, mu, surface_tension, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `rho_particle` | double or single, scalar or array | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | fluid density | finite; the library checks the domain |
+| `mu` | double or single, scalar or array | Pa s | dynamic viscosity | finite; the library checks the domain |
+| `surface_tension` | double or single, scalar or array | N/m | surface tension | finite; the library checks the domain |
+| `g` | double or single, scalar or array | m/s^2 | gravity | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.morton_number(1.2, 1000.0, 0.001, 0.072, 9.81));
+```
+
+```text
+2.6251253858e-11
+```
+
+- **Method:** It combines the fluid properties into one number that does not depend on the size.
+
+### `mendelson_bubble_velocity`
+
+- **In plain words:** Gives the rise speed of a large bubble, with the Mendelson formula.
+
+- **Call:** `out = ricemath.fluidparticles.mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g)` or `[out, err] = ricemath.fluidparticles.mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | fluid density | finite; the library checks the domain |
+| `surface_tension` | double or single, scalar or array | N/m | surface tension | finite; the library checks the domain |
+| `g` | double or single, scalar or array | m/s^2 | gravity | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.mendelson_bubble_velocity(0.02, 1000.0, 0.072, 9.81));
+```
+
+```text
+0.324499614792
+```
+
+- **Method:** It adds the wave speed of surface tension and of gravity.
+
+### `davies_taylor_bubble_velocity`
+
+- **In plain words:** Gives the rise speed of a spherical cap bubble, with the Davies and Taylor formula.
+
+- **Call:** `out = ricemath.fluidparticles.davies_taylor_bubble_velocity(curvature_radius, g)` or `[out, err] = ricemath.fluidparticles.davies_taylor_bubble_velocity(curvature_radius, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `curvature_radius` | double or single, scalar or array | m | radius of curvature of the cap | finite; the library checks the domain |
+| `g` | double or single, scalar or array | m/s^2 | gravity | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.davies_taylor_bubble_velocity(0.02, 9.81));
+```
+
+```text
+0.295296461205
+```
+
+- **Method:** It uses a factor times the root of the gravity and the radius of curvature.
+
+### `bubble_drag_coefficient_tomiyama_clean`
+
+- **In plain words:** Gives the drag coefficient of a bubble in a clean liquid, with the Tomiyama fit.
+
+- **Call:** `out = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_clean(re, eotvos)` or `[out, err] = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_clean(re, eotvos)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | double or single, scalar or array | 1 | Reynolds number | finite; the library checks the domain |
+| `eotvos` | double or single, scalar or array | 1 | Eotvos number | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_clean(100.0, 1.0));
+```
+
+```text
+0.533333333333
+```
+
+- **Method:** It takes the larger of the viscous and the shape terms of the fit.
+
+### `bubble_drag_coefficient_tomiyama_contaminated`
+
+- **In plain words:** Gives the drag coefficient of a bubble in a contaminated liquid, with the Tomiyama fit.
+
+- **Call:** `out = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_contaminated(re, eotvos)` or `[out, err] = ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_contaminated(re, eotvos)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | double or single, scalar or array | 1 | Reynolds number | finite; the library checks the domain |
+| `eotvos` | double or single, scalar or array | 1 | Eotvos number | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.bubble_drag_coefficient_tomiyama_contaminated(100.0, 1.0));
+```
+
+```text
+1.09173109109
+```
+
+- **Method:** It takes the larger of the viscous and the shape terms of the fit.
+
+### `distorted_drag_coefficient_ishii_zuber`
+
+- **In plain words:** Gives the drag coefficient of a distorted bubble or drop, with the Ishii and Zuber formula.
+
+- **Call:** `out = ricemath.fluidparticles.distorted_drag_coefficient_ishii_zuber(eotvos)` or `[out, err] = ricemath.fluidparticles.distorted_drag_coefficient_ishii_zuber(eotvos)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `eotvos` | double or single, scalar or array | 1 | Eotvos number | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.distorted_drag_coefficient_ishii_zuber(2.0));
+```
+
+```text
+0.942809041582
+```
+
+- **Method:** It evaluates a formula that depends on the Eotvos number only.
+
+### `grace_terminal_velocity`
+
+- **In plain words:** Gives the steady rise speed of a bubble or a drop, with the Grace fit.
+
+- **Call:** `out = ricemath.fluidparticles.grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g)` or `[out, err] = ricemath.fluidparticles.grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter` | double or single, scalar or array | m | sphere or bubble diameter | finite; the library checks the domain |
+| `rho_particle` | double or single, scalar or array | kg/m^3 | particle density | finite; the library checks the domain |
+| `rho_fluid` | double or single, scalar or array | kg/m^3 | fluid density | finite; the library checks the domain |
+| `mu` | double or single, scalar or array | Pa s | dynamic viscosity | finite; the library checks the domain |
+| `surface_tension` | double or single, scalar or array | N/m | surface tension | finite; the library checks the domain |
+| `g` | double or single, scalar or array | m/s^2 | gravity | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (m/s).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.grace_terminal_velocity(0.004, 1.2, 1000.0, 0.001, 0.072, 9.81));
+```
+
+```text
+0.246058407712
+```
+
+- **Method:** It uses the Eotvos number and the Morton number to find the speed.
+
+### `random_bed_voidage_jeschar`
+
+- **In plain words:** Gives the void fraction of a random bed of spheres in a tube, with the Jeschar fit.
+
+- **Call:** `out = ricemath.fluidparticles.random_bed_voidage_jeschar(diameter_ratio)` or `[out, err] = ricemath.fluidparticles.random_bed_voidage_jeschar(diameter_ratio)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter_ratio` | double or single, scalar or array | 1 | sphere diameter divided by tube diameter | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.random_bed_voidage_jeschar(0.2));
+```
+
+```text
+0.443
+```
+
+- **Method:** It evaluates the fit against the ratio of the sphere diameter to the tube diameter.
+
+### `random_bed_voidage_dixon`
+
+- **In plain words:** Gives the void fraction of a random bed of spheres in a tube, with the Dixon fit.
+
+- **Call:** `out = ricemath.fluidparticles.random_bed_voidage_dixon(diameter_ratio)` or `[out, err] = ricemath.fluidparticles.random_bed_voidage_dixon(diameter_ratio)`
+- **Inputs:**
+
+| Name | Class and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `diameter_ratio` | double or single, scalar or array | 1 | sphere diameter divided by tube diameter | finite; the library checks the domain |
+
+- **Result:** `out` is a real array with the shape of the inputs. Its class is `double`, or `single` when an input is `single`. The result of the function. (no unit).
+- **Errors:** with one output, the call throws the error. With two outputs, the error is in `err` (see [Errors](#errors)).
+  - An input is not finite or outside its domain (`InvalidInput`). Identifier: `ricemath:fluidparticles:invalid_input`. To fix it: Correct the input that the error text names.
+  - An input is outside the range of the correlation (`OutOfRange`). Identifier: `ricemath:fluidparticles:out_of_range`. To fix it: Use an input inside the range.
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.fluidparticles.random_bed_voidage_dixon(0.2));
+```
+
+```text
+0.42648
+```
+
+- **Method:** It evaluates the fit against the ratio of the sphere diameter to the tube diameter.
 
 ### `version`
 
