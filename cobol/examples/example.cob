@@ -8,7 +8,7 @@ COPY RMDETAIL.
 01 WS-RE     USAGE COMP-2 VALUE 10.0.
 01 WS-CD     USAGE COMP-2.
 01 WS-STATUS USAGE BINARY-LONG.
-01 WS-SHOWN  PIC -9(4).9(6).
+01 WS-SHOWN  PIC 9.99.
 PROCEDURE DIVISION.
 MAIN-PARA.
     CALL "rm_fluidparticles_schiller_naumann_drag_coefficient"
