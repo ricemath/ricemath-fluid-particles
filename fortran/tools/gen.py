@@ -1847,16 +1847,6 @@ def patch_tree():
     gate.write_text(gate_text, encoding="utf-8")
 
 
-def write_readme(laws, functions):
-    """Write fortran/README.md from the page check's Languages line."""
-    spec = ROOT / "tools" / "check_pages.py"
-    ns = {}
-    exec(spec.read_text(encoding="utf-8").split('def norm')[0], ns)  # noqa: S102
-    # The exec above is avoided. Build LANG by import.
-    raise AssertionError("unused")
-
-
-def load_pages():
     """Load LANG and FOOT from tools/check_pages.py."""
     import importlib.util
 
