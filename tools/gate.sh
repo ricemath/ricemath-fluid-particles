@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -29,7 +29,7 @@ ada_checks() {
 with "aunit";
 with "$PWD/ada/ricemath_fluid_particles.gpr";
 project Tests is
-   for Source_Dirs use ("$PWD/ada/tests");
+   for Source_Dirs use ("$PWD/ada/tests", "$PWD/ada/examples");
    for Object_Dir use "$ADA_BUILD_ROOT/tests/obj";
    for Exec_Dir use "$ADA_BUILD_ROOT/tests/bin";
    for Main use ("run_tests.adb");
@@ -143,10 +143,11 @@ check_workflow_runners() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
+  qemu-aarch64 aarch64-linux-gnu-gcc; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
@@ -398,6 +399,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark documentation"
+cargo test --offline --locked $J --bench batch
+
 step "validation report equals docs/validation-report.json"
 mkdir -p target
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
@@ -405,6 +409,19 @@ cmp target/validation-report.json docs/validation-report.json
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
+
+step "SIMD: clippy, batch tests and no_std fallback"
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --features simd --test batch
+RICEMATH_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --features simd --doc
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "SIMD: clippy and batch tests for aarch64 (NEON) under qemu"
+cargo clippy --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+  cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test batch
 
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
@@ -496,7 +513,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -603,6 +621,14 @@ else
   node excel/tools/addin.mjs build target/excel/dist
 fi
 
+step "R: generated files match the C header (r/)"
+python3 -I r/tools/gen.py --check
+step "R: build the package, testthat (fixtures, C results, errors) and the example"
+require_tool R
+require_tool Rscript
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
+bash r/tools/test.sh
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu

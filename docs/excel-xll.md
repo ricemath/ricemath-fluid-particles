@@ -81,6 +81,22 @@ internally; these are not worksheet inputs. Callback-based C functions and the
 | `FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY` | diameter (m), rho_particle (kg/m^3), rho_fluid (kg/m^3), mu (Pa s), mu_particle (Pa s), g (m/s^2). Result: m/s. | `rm_fluidparticles_hadamard_rybczynski_terminal_velocity` |
 | `FLUIDPARTICLES.HOLZER_SOMMERFELD_DRAG_COEFFICIENT` | re (1), sphericity (1), crosswise_sphericity (1). Result: 1. | `rm_fluidparticles_holzer_sommerfeld_drag_coefficient` |
 | `FLUIDPARTICLES.TRAN_CONG_DRAG_COEFFICIENT` | re (1), diameter_ratio (1), circularity (1). Result: 1. | `rm_fluidparticles_tran_cong_drag_coefficient` |
+| `FLUIDPARTICLES.POWER_LAW_PARTICLE_REYNOLDS_NUMBER` | velocity (m/s), diameter (m), rho_fluid (kg/m^3), consistency (Pa s^n), flow_index (1). Result: 1. | `rm_fluidparticles_power_law_particle_reynolds_number` |
+| `FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_AMU` | re (1), flow_index (1). Result: 1. | `rm_fluidparticles_power_law_drag_coefficient_amu` |
+| `FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_KMY` | re (1), flow_index (1). Result: 1. | `rm_fluidparticles_power_law_drag_coefficient_kmy` |
+| `FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_AMU` | diameter (m), rho_particle (kg/m^3), rho_fluid (kg/m^3), consistency (Pa s^n), flow_index (1), g (m/s^2). Result: m/s. | `rm_fluidparticles_power_law_terminal_velocity_amu` |
+| `FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_KMY` | diameter (m), rho_particle (kg/m^3), rho_fluid (kg/m^3), consistency (Pa s^n), flow_index (1), g (m/s^2). Result: m/s. | `rm_fluidparticles_power_law_terminal_velocity_kmy` |
+| `FLUIDPARTICLES.GRAVITY_YIELD_NUMBER` | yield_stress (Pa), diameter (m), rho_particle (kg/m^3), rho_fluid (kg/m^3), g (m/s^2). Result: 1. | `rm_fluidparticles_gravity_yield_number` |
+| `FLUIDPARTICLES.EOTVOS_NUMBER` | diameter (m), rho_particle (kg/m^3), rho_fluid (kg/m^3), surface_tension (N/m), g (m/s^2). Result: 1. | `rm_fluidparticles_eotvos_number` |
+| `FLUIDPARTICLES.MORTON_NUMBER` | rho_particle (kg/m^3), rho_fluid (kg/m^3), mu (Pa s), surface_tension (N/m), g (m/s^2). Result: 1. | `rm_fluidparticles_morton_number` |
+| `FLUIDPARTICLES.MENDELSON_BUBBLE_VELOCITY` | diameter (m), rho_fluid (kg/m^3), surface_tension (N/m), g (m/s^2). Result: m/s. | `rm_fluidparticles_mendelson_bubble_velocity` |
+| `FLUIDPARTICLES.DAVIES_TAYLOR_BUBBLE_VELOCITY` | curvature_radius (m), g (m/s^2). Result: m/s. | `rm_fluidparticles_davies_taylor_bubble_velocity` |
+| `FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN` | re (1), eotvos (1). Result: 1. | `rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean` |
+| `FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED` | re (1), eotvos (1). Result: 1. | `rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated` |
+| `FLUIDPARTICLES.DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER` | eotvos (1). Result: 1. | `rm_fluidparticles_distorted_drag_coefficient_ishii_zuber` |
+| `FLUIDPARTICLES.GRACE_TERMINAL_VELOCITY` | diameter (m), rho_particle (kg/m^3), rho_fluid (kg/m^3), mu (Pa s), surface_tension (N/m), g (m/s^2). Result: m/s. | `rm_fluidparticles_grace_terminal_velocity` |
+| `FLUIDPARTICLES.RANDOM_BED_VOIDAGE_JESCHAR` | diameter_ratio (1). Result: 1. | `rm_fluidparticles_random_bed_voidage_jeschar` |
+| `FLUIDPARTICLES.RANDOM_BED_VOIDAGE_DIXON` | diameter_ratio (1). Result: 1. | `rm_fluidparticles_random_bed_voidage_dixon` |
 
 `law` is an integer code, with these values:
 

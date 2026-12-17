@@ -29,7 +29,7 @@ fn length_errors<T: ricemath_fluid_particles::Float>(batch: Batch<T>) {
 }
 
 macro_rules! precision_tests {
-    ($test:ident, $ty:ty) => {
+    ($test:ident, $ty:ty, $bits:ty) => {
         #[test]
         fn $test() {
             let names = ["stokes", "oseen", "rouse"];
@@ -59,7 +59,7 @@ macro_rules! precision_tests {
                     .map(|row| common::args::<$ty>(&table, row)[0])
                     .collect();
                 // Given each row at every offset, chunk boundaries must preserve bits/errors.
-                for count in [0, 1, 63, 64, 65, 200] {
+                for count in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
                     for offset in 0..inputs.len() {
                         let re: Vec<_> = (0..count)
                             .map(|lane| inputs[(offset + lane) % inputs.len()])
@@ -75,18 +75,50 @@ macro_rules! precision_tests {
                         check(&re);
                     }
                 }
+                // Given generated bit patterns and offset slices, vector loads preserve every lane.
+                let mut bits: $bits = 1;
+                let samples: Vec<$ty> = (0..4096)
+                    .map(|_| {
+                        bits = bits.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                        <$ty>::from_bits(bits)
+                    })
+                    .collect();
+                for offset in 0..8 {
+                    check(&samples[offset..]);
+                }
+                for low in 1..=16 {
+                    check(&[<$ty>::from_bits(low); 17]);
+                }
                 length_errors(batch);
             }
         }
     };
 }
 
-precision_tests!(f64_lanes_match_scalar_bits_and_errors, f64);
-precision_tests!(f32_lanes_match_scalar_bits_and_errors, f32);
+precision_tests!(f64_lanes_match_scalar_bits_and_errors, f64, u64);
+precision_tests!(f32_lanes_match_scalar_bits_and_errors, f32, u32);
 
 #[test]
 fn given_scalar_implementation_when_queried_then_scalar_is_reported() {
-    assert_eq!(batch_kernel(), "scalar");
+    let expected = if cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "x86_64"
+    )) && option_env!("RICEMATH_FORCE_SCALAR").is_none()
+        && avx2_available()
+    {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    let expected = if cfg!(all(feature = "simd", target_arch = "aarch64"))
+        && option_env!("RICEMATH_FORCE_SCALAR").is_none()
+    {
+        "neon"
+    } else {
+        expected
+    };
+    assert_eq!(batch_kernel(), expected);
     let error = BatchError::LengthMismatch {
         input_len: 2,
         output_len: 1,
@@ -96,4 +128,25 @@ fn given_scalar_implementation_when_queried_then_scalar_is_reported() {
         error.to_string(),
         "batch length mismatch: input 2, output 1"
     );
+}
+
+fn avx2_available() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        std::is_x86_feature_detected!("avx2")
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        false
+    }
+}
+
+#[cfg(feature = "simd")]
+#[test]
+fn given_forced_scalar_when_batch_tests_run_then_bits_and_errors_match() {
+    if option_env!("RICEMATH_FORCE_SCALAR").is_some() {
+        assert_eq!(batch_kernel(), "scalar");
+        f32_lanes_match_scalar_bits_and_errors();
+        f64_lanes_match_scalar_bits_and_errors();
+    }
 }

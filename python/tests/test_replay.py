@@ -83,6 +83,22 @@ UNBOUND = {
     "saxena_vogel_minimum_fluidization_reynolds",
     "babu_minimum_fluidization_reynolds",
     "thonglimp_minimum_fluidization_reynolds",
+    "bubble_drag_coefficient_tomiyama_clean",
+    "bubble_drag_coefficient_tomiyama_contaminated",
+    "davies_taylor_bubble_velocity",
+    "distorted_drag_coefficient_ishii_zuber",
+    "eotvos_number",
+    "grace_terminal_velocity",
+    "gravity_yield_number",
+    "mendelson_bubble_velocity",
+    "morton_number",
+    "power_law_drag_coefficient_amu",
+    "power_law_drag_coefficient_kmy",
+    "power_law_particle_reynolds_number",
+    "power_law_terminal_velocity_amu",
+    "power_law_terminal_velocity_kmy",
+    "random_bed_voidage_dixon",
+    "random_bed_voidage_jeschar",
 }
 
 
@@ -152,14 +168,14 @@ def test_fixture_rows_replay() -> None:
 
 
 def test_every_function_covered() -> None:
-    """Given the file, when counted, then 49 functions and 4662 R rows occur."""
+    """Given the file, when counted, then 65 functions and 4822 R rows occur."""
     rows, end = read_fixture_rows()
     assert len(FUNCTIONS) == 36
-    assert len(UNBOUND) == 13
+    assert len(UNBOUND) == 29
     assert not UNBOUND.intersection(FUNCTIONS)
     assert {row[2] for row in rows} == set(FUNCTIONS) | UNBOUND
-    assert len(rows) == end == 4662
-    assert Counter(row[1] for row in rows) == {"f64": 2332, "f32": 2330}
+    assert len(rows) == end == 4822
+    assert Counter(row[1] for row in rows) == {"f64": 2412, "f32": 2410}
     for precision in ("f64", "f32"):
         assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS) | UNBOUND
     assert sum(row[2] not in UNBOUND for row in rows) == 4322

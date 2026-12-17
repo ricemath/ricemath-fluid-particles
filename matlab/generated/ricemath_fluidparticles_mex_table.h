@@ -52,6 +52,32 @@ static int32_t rm_call_bed_height_at_voidage(const double *a, int single, double
   return rm_fluidparticles_bed_height_at_voidage(a[0], a[1], a[2], out, d);
 }
 
+static int32_t rm_call_bubble_drag_coefficient_tomiyama_clean(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32((float)a[0], (float)a[1], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean(a[0], a[1], out, d);
+}
+
+static int32_t rm_call_bubble_drag_coefficient_tomiyama_contaminated(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32((float)a[0], (float)a[1], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated(a[0], a[1], out, d);
+}
+
 static int32_t rm_call_ceylan_drag_coefficient(const double *a, int single, double *out,
                             rm_callback *cb, rm_fluidparticles_error_detail *d)
 {
@@ -104,6 +130,19 @@ static int32_t rm_call_clift_gauvin_drag_coefficient(const double *a, int single
   return rm_fluidparticles_clift_gauvin_drag_coefficient(a[0], out, d);
 }
 
+static int32_t rm_call_davies_taylor_bubble_velocity(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_davies_taylor_bubble_velocity_f32((float)a[0], (float)a[1], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_davies_taylor_bubble_velocity(a[0], a[1], out, d);
+}
+
 static int32_t rm_call_di_felice_wall_factor(const double *a, int single, double *out,
                             rm_callback *cb, rm_fluidparticles_error_detail *d)
 {
@@ -143,6 +182,19 @@ static int32_t rm_call_dimensionless_velocity(const double *a, int single, doubl
   return rm_fluidparticles_dimensionless_velocity(a[0], a[1], a[2], a[3], a[4], out, d);
 }
 
+static int32_t rm_call_distorted_drag_coefficient_ishii_zuber(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32((float)a[0], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_distorted_drag_coefficient_ishii_zuber(a[0], out, d);
+}
+
 static int32_t rm_call_drag_coefficient(const double *a, int single, double *out,
                             rm_callback *cb, rm_fluidparticles_error_detail *d)
 {
@@ -167,6 +219,19 @@ static int32_t rm_call_engelund_hansen_drag_coefficient(const double *a, int sin
     return s;
   }
   return rm_fluidparticles_engelund_hansen_drag_coefficient(a[0], out, d);
+}
+
+static int32_t rm_call_eotvos_number(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_eotvos_number_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_eotvos_number(a[0], a[1], a[2], a[3], a[4], out, d);
 }
 
 static int32_t rm_call_ergun_minimum_fluidization_reynolds(const double *a, int single, double *out,
@@ -299,6 +364,19 @@ static int32_t rm_call_grace_minimum_fluidization_reynolds(const double *a, int 
   return rm_fluidparticles_grace_minimum_fluidization_reynolds(a[0], out, d);
 }
 
+static int32_t rm_call_grace_terminal_velocity(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_grace_terminal_velocity_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_grace_terminal_velocity(a[0], a[1], a[2], a[3], a[4], a[5], out, d);
+}
+
 static int32_t rm_call_graf_drag_coefficient(const double *a, int single, double *out,
                             rm_callback *cb, rm_fluidparticles_error_detail *d)
 {
@@ -310,6 +388,19 @@ static int32_t rm_call_graf_drag_coefficient(const double *a, int single, double
     return s;
   }
   return rm_fluidparticles_graf_drag_coefficient(a[0], out, d);
+}
+
+static int32_t rm_call_gravity_yield_number(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_gravity_yield_number_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_gravity_yield_number(a[0], a[1], a[2], a[3], a[4], out, d);
 }
 
 static int32_t rm_call_haberman_sayre_wall_factor(const double *a, int single, double *out,
@@ -455,6 +546,19 @@ static int32_t rm_call_kta_pressure_gradient(const double *a, int single, double
   return rm_fluidparticles_kta_pressure_gradient(a[0], a[1], a[2], a[3], a[4], out, d);
 }
 
+static int32_t rm_call_mendelson_bubble_velocity(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_mendelson_bubble_velocity_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_mendelson_bubble_velocity(a[0], a[1], a[2], a[3], out, d);
+}
+
 static int32_t rm_call_mikhailov_freire_drag_coefficient(const double *a, int single, double *out,
                             rm_callback *cb, rm_fluidparticles_error_detail *d)
 {
@@ -479,6 +583,19 @@ static int32_t rm_call_morrison_drag_coefficient(const double *a, int single, do
     return s;
   }
   return rm_fluidparticles_morrison_drag_coefficient(a[0], out, d);
+}
+
+static int32_t rm_call_morton_number(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_morton_number_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_morton_number(a[0], a[1], a[2], a[3], a[4], out, d);
 }
 
 static int32_t rm_call_munroe_wall_factor(const double *a, int single, double *out,
@@ -531,6 +648,97 @@ static int32_t rm_call_particle_reynolds_number(const double *a, int single, dou
     return s;
   }
   return rm_fluidparticles_particle_reynolds_number(a[0], a[1], a[2], a[3], out, d);
+}
+
+static int32_t rm_call_power_law_drag_coefficient_amu(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_power_law_drag_coefficient_amu_f32((float)a[0], (float)a[1], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_power_law_drag_coefficient_amu(a[0], a[1], out, d);
+}
+
+static int32_t rm_call_power_law_drag_coefficient_kmy(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_power_law_drag_coefficient_kmy_f32((float)a[0], (float)a[1], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_power_law_drag_coefficient_kmy(a[0], a[1], out, d);
+}
+
+static int32_t rm_call_power_law_particle_reynolds_number(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_power_law_particle_reynolds_number_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_power_law_particle_reynolds_number(a[0], a[1], a[2], a[3], a[4], out, d);
+}
+
+static int32_t rm_call_power_law_terminal_velocity_amu(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_power_law_terminal_velocity_amu_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_power_law_terminal_velocity_amu(a[0], a[1], a[2], a[3], a[4], a[5], out, d);
+}
+
+static int32_t rm_call_power_law_terminal_velocity_kmy(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_power_law_terminal_velocity_kmy_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_power_law_terminal_velocity_kmy(a[0], a[1], a[2], a[3], a[4], a[5], out, d);
+}
+
+static int32_t rm_call_random_bed_voidage_dixon(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_random_bed_voidage_dixon_f32((float)a[0], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_random_bed_voidage_dixon(a[0], out, d);
+}
+
+static int32_t rm_call_random_bed_voidage_jeschar(const double *a, int single, double *out,
+                            rm_callback *cb, rm_fluidparticles_error_detail *d)
+{
+  (void)cb;
+  if (single != 0) {
+    float o = 0.0F;
+    const int32_t s = rm_fluidparticles_random_bed_voidage_jeschar_f32((float)a[0], &o, d);
+    *out = (double)o;
+    return s;
+  }
+  return rm_fluidparticles_random_bed_voidage_jeschar(a[0], out, d);
 }
 
 static int32_t rm_call_richardson_minimum_fluidization_reynolds(const double *a, int single, double *out,
@@ -809,15 +1017,20 @@ static const rm_entry rm_table[] = {
   {"archimedes_number", 5U, 0, rm_call_archimedes_number},
   {"babu_minimum_fluidization_reynolds", 1U, 0, rm_call_babu_minimum_fluidization_reynolds},
   {"bed_height_at_voidage", 3U, 0, rm_call_bed_height_at_voidage},
+  {"bubble_drag_coefficient_tomiyama_clean", 2U, 0, rm_call_bubble_drag_coefficient_tomiyama_clean},
+  {"bubble_drag_coefficient_tomiyama_contaminated", 2U, 0, rm_call_bubble_drag_coefficient_tomiyama_contaminated},
   {"ceylan_drag_coefficient", 1U, 0, rm_call_ceylan_drag_coefficient},
   {"cheng_drag_coefficient", 1U, 0, rm_call_cheng_drag_coefficient},
   {"chitester_minimum_fluidization_reynolds", 1U, 0, rm_call_chitester_minimum_fluidization_reynolds},
   {"clift_gauvin_drag_coefficient", 1U, 0, rm_call_clift_gauvin_drag_coefficient},
+  {"davies_taylor_bubble_velocity", 2U, 0, rm_call_davies_taylor_bubble_velocity},
   {"di_felice_wall_factor", 2U, 0, rm_call_di_felice_wall_factor},
   {"dimensionless_diameter", 5U, 0, rm_call_dimensionless_diameter},
   {"dimensionless_velocity", 5U, 0, rm_call_dimensionless_velocity},
+  {"distorted_drag_coefficient_ishii_zuber", 1U, 0, rm_call_distorted_drag_coefficient_ishii_zuber},
   {"drag_coefficient", 3U, 0, rm_call_drag_coefficient},
   {"engelund_hansen_drag_coefficient", 1U, 0, rm_call_engelund_hansen_drag_coefficient},
+  {"eotvos_number", 5U, 0, rm_call_eotvos_number},
   {"ergun_minimum_fluidization_reynolds", 3U, 0, rm_call_ergun_minimum_fluidization_reynolds},
   {"ergun_pressure_gradient", 5U, 0, rm_call_ergun_pressure_gradient},
   {"ergun_superficial_velocity", 5U, 0, rm_call_ergun_superficial_velocity},
@@ -828,7 +1041,9 @@ static const rm_entry rm_table[] = {
   {"ganser_drag_coefficient", 2U, 0, rm_call_ganser_drag_coefficient},
   {"garside_al_dibouni_exponent", 1U, 0, rm_call_garside_al_dibouni_exponent},
   {"grace_minimum_fluidization_reynolds", 1U, 0, rm_call_grace_minimum_fluidization_reynolds},
+  {"grace_terminal_velocity", 6U, 0, rm_call_grace_terminal_velocity},
   {"graf_drag_coefficient", 1U, 0, rm_call_graf_drag_coefficient},
+  {"gravity_yield_number", 5U, 0, rm_call_gravity_yield_number},
   {"haberman_sayre_wall_factor", 1U, 0, rm_call_haberman_sayre_wall_factor},
   {"hadamard_rybczynski_drag_coefficient", 2U, 0, rm_call_hadamard_rybczynski_drag_coefficient},
   {"hadamard_rybczynski_factor", 1U, 0, rm_call_hadamard_rybczynski_factor},
@@ -840,12 +1055,21 @@ static const rm_entry rm_table[] = {
   {"khan_richardson_drag_coefficient", 1U, 0, rm_call_khan_richardson_drag_coefficient},
   {"kozeny_carman_pressure_gradient", 5U, 0, rm_call_kozeny_carman_pressure_gradient},
   {"kta_pressure_gradient", 5U, 0, rm_call_kta_pressure_gradient},
+  {"mendelson_bubble_velocity", 4U, 0, rm_call_mendelson_bubble_velocity},
   {"mikhailov_freire_drag_coefficient", 1U, 0, rm_call_mikhailov_freire_drag_coefficient},
   {"morrison_drag_coefficient", 1U, 0, rm_call_morrison_drag_coefficient},
+  {"morton_number", 5U, 0, rm_call_morton_number},
   {"munroe_wall_factor", 1U, 0, rm_call_munroe_wall_factor},
   {"oseen_drag_coefficient", 1U, 0, rm_call_oseen_drag_coefficient},
   {"packed_bed_reynolds_number", 5U, 0, rm_call_packed_bed_reynolds_number},
   {"particle_reynolds_number", 4U, 0, rm_call_particle_reynolds_number},
+  {"power_law_drag_coefficient_amu", 2U, 0, rm_call_power_law_drag_coefficient_amu},
+  {"power_law_drag_coefficient_kmy", 2U, 0, rm_call_power_law_drag_coefficient_kmy},
+  {"power_law_particle_reynolds_number", 5U, 0, rm_call_power_law_particle_reynolds_number},
+  {"power_law_terminal_velocity_amu", 6U, 0, rm_call_power_law_terminal_velocity_amu},
+  {"power_law_terminal_velocity_kmy", 6U, 0, rm_call_power_law_terminal_velocity_kmy},
+  {"random_bed_voidage_dixon", 1U, 0, rm_call_random_bed_voidage_dixon},
+  {"random_bed_voidage_jeschar", 1U, 0, rm_call_random_bed_voidage_jeschar},
   {"richardson_minimum_fluidization_reynolds", 1U, 0, rm_call_richardson_minimum_fluidization_reynolds},
   {"richardson_zaki_exponent", 2U, 0, rm_call_richardson_zaki_exponent},
   {"rouse_drag_coefficient", 1U, 0, rm_call_rouse_drag_coefficient},

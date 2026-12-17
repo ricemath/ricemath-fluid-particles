@@ -62,9 +62,9 @@ try {
   }
   const total = counts.f64 + counts.f32;
   assert.equal(total, end, 'END count');
-  assert.equal(total, 4662, 'fixture count');
-  assert.deepEqual(counts, { f64: 2332, f32: 2330 }, 'precision counts');
-  assert.equal(m.functionNames.length, 49, 'function count');
+  assert.equal(total, 4822, 'fixture count');
+  assert.deepEqual(counts, { f64: 2412, f32: 2410 }, 'precision counts');
+  assert.equal(m.functionNames.length, 65, 'function count');
   for (const name of m.functionNames) assert.ok(seen.has(name), `no fixture for ${name}`);
   if (differences.length) {
     console.error(differences.slice(0, 20).join('\n'));
@@ -115,6 +115,30 @@ try {
     assert.ok(Math.abs(value - Number(c[8])) <= bound, `independent ${type} ${name}: ${value} vs ${c[8]} bound ${bound}`);
     independent[type].add(name);
     freshRows++;
+  }
+  // Given the X34 mpmath oracle rows, when each scalar wasm function runs, then it is within the Rust test tolerance.
+  const x34 = {
+    re_pl: 'power_law_particle_reynolds_number', cd_amu: 'power_law_drag_coefficient_amu',
+    cd_kmy: 'power_law_drag_coefficient_kmy', vt_amu: 'power_law_terminal_velocity_amu',
+    vt_kmy: 'power_law_terminal_velocity_kmy', yield: 'gravity_yield_number', eotvos: 'eotvos_number',
+    morton: 'morton_number', mendelson: 'mendelson_bubble_velocity', davies_taylor: 'davies_taylor_bubble_velocity',
+    tom_clean: 'bubble_drag_coefficient_tomiyama_clean', tom_dirty: 'bubble_drag_coefficient_tomiyama_contaminated',
+    ishii_zuber: 'distorted_drag_coefficient_ishii_zuber', grace: 'grace_terminal_velocity',
+    jeschar: 'random_bed_voidage_jeschar', dixon: 'random_bed_voidage_dixon',
+  };
+  const tolerance = { f64: 1e-13, f32: 3e-5 };
+  const oracle = (await readFile(new URL('../../tests/data/x34.tsv', import.meta.url), 'utf8')).split('\n').filter(l => l && !l.startsWith('#'));
+  for (const line of oracle) {
+    const [short, list, want] = line.split('\t');
+    const name = x34[short];
+    if (!name) continue;
+    for (const type of ['f64', 'f32']) {
+      const value = m[type].call(name, list.split(',').map(Number));
+      const expected = Number(want);
+      assert.ok(Math.abs(value - expected) <= tolerance[type] * Math.max(Math.abs(expected), 1e-300) + 1e-300, `x34 ${type} ${name}: ${value} vs ${want}`);
+      independent[type].add(name);
+      freshRows++;
+    }
   }
   for (const type of ['f64', 'f32']) {
     for (const name of m.functionNames) assert.ok(independent[type].has(name), `no independent ${type} point for ${name}`);

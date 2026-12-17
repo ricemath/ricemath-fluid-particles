@@ -26,7 +26,7 @@ def pyo3_library() -> Path:
         cwd=ROOT / "python" / "pyo3",
         env=os.environ | {"CARGO_TARGET_DIR": str(target)},
         check=True,
-        timeout=55,
+        timeout=170,
     )
     return target / "debug" / "lib_native_pyo3.so"
 

@@ -230,6 +230,54 @@ int32_t rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32(float re, float
 /* Computes the Tran-Cong drag coefficient (1). */
 int32_t rm_fluidparticles_tran_cong_drag_coefficient(double re, double diameter_ratio, double circularity, double *out, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_tran_cong_drag_coefficient_f32(float re, float diameter_ratio, float circularity, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the power-law particle Reynolds number. */
+int32_t rm_fluidparticles_power_law_particle_reynolds_number(double velocity, double diameter, double rho_fluid, double consistency, double flow_index, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_particle_reynolds_number_f32(float velocity, float diameter, float rho_fluid, float consistency, float flow_index, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the power-law drag coefficient (AMU form). */
+int32_t rm_fluidparticles_power_law_drag_coefficient_amu(double re, double flow_index, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_drag_coefficient_amu_f32(float re, float flow_index, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the power-law drag coefficient (KMY form). */
+int32_t rm_fluidparticles_power_law_drag_coefficient_kmy(double re, double flow_index, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_drag_coefficient_kmy_f32(float re, float flow_index, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the power-law terminal velocity (AMU form). */
+int32_t rm_fluidparticles_power_law_terminal_velocity_amu(double diameter, double rho_particle, double rho_fluid, double consistency, double flow_index, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_terminal_velocity_amu_f32(float diameter, float rho_particle, float rho_fluid, float consistency, float flow_index, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the power-law terminal velocity (KMY form). */
+int32_t rm_fluidparticles_power_law_terminal_velocity_kmy(double diameter, double rho_particle, double rho_fluid, double consistency, double flow_index, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_terminal_velocity_kmy_f32(float diameter, float rho_particle, float rho_fluid, float consistency, float flow_index, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the dimensionless gravity yield number. */
+int32_t rm_fluidparticles_gravity_yield_number(double yield_stress, double diameter, double rho_particle, double rho_fluid, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_gravity_yield_number_f32(float yield_stress, float diameter, float rho_particle, float rho_fluid, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the dimensionless Eotvos number. */
+int32_t rm_fluidparticles_eotvos_number(double diameter, double rho_particle, double rho_fluid, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_eotvos_number_f32(float diameter, float rho_particle, float rho_fluid, float surface_tension, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the dimensionless Morton number. */
+int32_t rm_fluidparticles_morton_number(double rho_particle, double rho_fluid, double mu, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_morton_number_f32(float rho_particle, float rho_fluid, float mu, float surface_tension, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Mendelson bubble rise velocity. */
+int32_t rm_fluidparticles_mendelson_bubble_velocity(double diameter, double rho_fluid, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_mendelson_bubble_velocity_f32(float diameter, float rho_fluid, float surface_tension, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Davies-Taylor bubble rise velocity. */
+int32_t rm_fluidparticles_davies_taylor_bubble_velocity(double curvature_radius, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_davies_taylor_bubble_velocity_f32(float curvature_radius, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Tomiyama bubble drag coefficient, clean liquid. */
+int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean(double re, double eotvos, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32(float re, float eotvos, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Tomiyama bubble drag coefficient, contaminated liquid. */
+int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated(double re, double eotvos, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32(float re, float eotvos, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Ishii-Zuber distorted-bubble drag coefficient. */
+int32_t rm_fluidparticles_distorted_drag_coefficient_ishii_zuber(double eotvos, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32(float eotvos, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Grace terminal velocity of a bubble or drop. */
+int32_t rm_fluidparticles_grace_terminal_velocity(double diameter, double rho_particle, double rho_fluid, double mu, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_grace_terminal_velocity_f32(float diameter, float rho_particle, float rho_fluid, float mu, float surface_tension, float g, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Jeschar random-bed voidage. */
+int32_t rm_fluidparticles_random_bed_voidage_jeschar(double diameter_ratio, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_random_bed_voidage_jeschar_f32(float diameter_ratio, float *out, rm_fluidparticles_error_detail *detail);
+/* Computes the Dixon random-bed voidage. */
+int32_t rm_fluidparticles_random_bed_voidage_dixon(double diameter_ratio, double *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_random_bed_voidage_dixon_f32(float diameter_ratio, float *out, rm_fluidparticles_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

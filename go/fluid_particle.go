@@ -1,0 +1,92 @@
+package fluidparticles
+
+// EotvosNumber returns g*|drho|*d*(d/sigma) (dimensionless).
+func EotvosNumber[T Float](diameter, rhoParticle, rhoFluid, surfaceTension, g T) (T, error) {
+	if err := checkPositives("diameter,rho_particle,rho_fluid,surface_tension,g", diameter, rhoParticle, rhoFluid, surfaceTension, g); err != nil {
+		return 0, err
+	}
+	return value(g * abs(rhoParticle-rhoFluid) * diameter * (diameter / surfaceTension))
+}
+
+// MortonNumber returns g*(|drho|/sigma)*(mu/sigma)^2*(mu/rhoFluid)^2 (dimensionless).
+func MortonNumber[T Float](rhoParticle, rhoFluid, mu, surfaceTension, g T) (T, error) {
+	if err := checkPositives("rho_particle,rho_fluid,mu,surface_tension,g", rhoParticle, rhoFluid, mu, surfaceTension, g); err != nil {
+		return 0, err
+	}
+	a, b := mu/surfaceTension, mu/rhoFluid
+	return value(g * (abs(rhoParticle-rhoFluid) / surfaceTension) * (a * a) * (b * b))
+}
+
+// MendelsonBubbleVelocity returns sqrt(2*sigma/(rho*d)+g*d/2) in m/s.
+func MendelsonBubbleVelocity[T Float](diameter, rhoFluid, surfaceTension, g T) (T, error) {
+	if err := checkPositives("diameter,rho_fluid,surface_tension,g", diameter, rhoFluid, surfaceTension, g); err != nil {
+		return 0, err
+	}
+	return value(sqrt(2*surfaceTension/rhoFluid/diameter + g*diameter*fromF64[T](0.5)))
+}
+
+// DaviesTaylorBubbleVelocity returns (2/3)*sqrt(g*R) in m/s.
+func DaviesTaylorBubbleVelocity[T Float](curvatureRadius, g T) (T, error) {
+	if err := checkPositives("curvature_radius,g", curvatureRadius, g); err != nil {
+		return 0, err
+	}
+	return value(2 * sqrt(g*curvatureRadius) / fromF64[T](3))
+}
+
+func tomiyama[T Float](re, eotvos T, lead, limit float64) (T, error) {
+	if err := firstErr(checkPositive("re", re), checkNonNegative("eotvos", eotvos)); err != nil {
+		return 0, err
+	}
+	c := fromF64[T]
+	viscous := c(lead) / re * (1 + c(0.15)*powf(re, c(0.687)))
+	if limit > 0 {
+		viscous = fmin(viscous, c(limit)/re)
+	}
+	return value(fmax(viscous, c(8)/c(3)*(eotvos/(eotvos+c(4)))))
+}
+
+// BubbleDragCoefficientTomiyamaClean returns the drag coefficient of a clean bubble.
+func BubbleDragCoefficientTomiyamaClean[T Float](re, eotvos T) (T, error) {
+	return tomiyama(re, eotvos, 16, 48)
+}
+
+// BubbleDragCoefficientTomiyamaContaminated returns the drag coefficient of a contaminated bubble.
+func BubbleDragCoefficientTomiyamaContaminated[T Float](re, eotvos T) (T, error) {
+	return tomiyama(re, eotvos, 24, 0)
+}
+
+// DistortedDragCoefficientIshiiZuber returns (2/3)*sqrt(Eo).
+func DistortedDragCoefficientIshiiZuber[T Float](eotvos T) (T, error) {
+	if err := checkPositive("eotvos", eotvos); err != nil {
+		return 0, err
+	}
+	return value(2 * sqrt(eotvos) / fromF64[T](3))
+}
+
+// GraceTerminalVelocity returns the terminal velocity of a drop or bubble (m/s)
+func GraceTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, surfaceTension, g T) (T, error) {
+	eo, err := EotvosNumber(diameter, rhoParticle, rhoFluid, surfaceTension, g)
+	mo, err2 := MortonNumber(rhoParticle, rhoFluid, mu, surfaceTension, g)
+	if err = firstErr(err, err2); err != nil {
+		return 0, err
+	}
+	c := fromF64[T]
+	if mo >= c(1e-3) {
+		return 0, &OutOfRangeError{"mu", "the Morton number must be below 1e-3"}
+	}
+	outside := &OutOfRangeError{"diameter", "needs Eo < 40, H > 2 and Re > 0.1"}
+	group := powf(mo, c(-0.149))
+	h := c(4) / c(3) * eo * group * powf(mu/c(0.0009), c(-0.14))
+	if eo >= c(40) || h <= 2 {
+		return 0, outside
+	}
+	j := c(3.42) * powf(h, c(0.441))
+	if h <= c(59.3) {
+		j = c(0.94) * powf(h, c(0.757))
+	}
+	re := group * (j - c(0.857))
+	if re <= c(0.1) {
+		return 0, outside
+	}
+	return value(mu / rhoFluid / diameter * re)
+}

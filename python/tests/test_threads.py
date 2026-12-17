@@ -39,7 +39,7 @@ def test_concurrent_calls_equal_serial_bits() -> None:
     """Given all R rows, when eight threads replay four times, then serial bits agree."""
     started = time.monotonic()
     rows, end = read_fixture_rows()
-    assert len(rows) == end == 4662
+    assert len(rows) == end == 4822
     rows = [row for row in rows if row[2] not in UNBOUND]
     assert len(rows) == 4322
     serial = [outcome(row) for row in rows]

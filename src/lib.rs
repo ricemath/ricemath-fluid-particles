@@ -22,7 +22,9 @@
 //! drag fits, fluid-sphere drag and speed, wall factors, settling numbers and
 //! Ferguson-Church velocity, additional fluidization fits, and bed voidage/pressure/height.
 //! For example, use [`numbers::dimensionless_diameter`] or
-//! [`fluidization::wen_yu_voidage_inertial`]. The current Rust API has 62 numerical functions.
+//! [`fluidization::wen_yu_voidage_inertial`]. Power-law fluids, bubbles and drops, random-bed voidage, the Basset force and
+//! trajectories are in [`non_newtonian`], [`fluid_particle`], [`random_bed`] and
+//! [`particle_motion`]. The current Rust API has 80 numerical functions.
 //!
 //! # Precision
 //!
@@ -78,21 +80,36 @@
 //! assert!((ar - 16.180_972_5).abs() < 1e-9);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod error;
 mod float;
+
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 pub mod batch;
 pub mod drag_basic;
 pub mod drag_curve;
 pub mod drag_shape;
 pub mod drag_simple;
+pub mod fluid_particle;
 pub mod fluidization;
 pub mod hindered;
 pub mod law;
+pub mod non_newtonian;
 pub mod numbers;
 pub mod packed_bed;
+pub mod particle_motion;
+pub mod random_bed;
 pub mod terminal;
 pub mod transient;
 

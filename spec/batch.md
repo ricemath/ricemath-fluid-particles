@@ -6,10 +6,11 @@ Row: FPART-SIMD-1-BATCH-API-SCALAR-KERNELS. Module: `batch`. Types: `f32`, `f64`
 | `stokes_drag_coefficient_batch` | `drag_basic.yaml`, `stokes_drag_coefficient` | `pub fn stokes_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
 | `oseen_drag_coefficient_batch` | `drag_basic.yaml`, `oseen_drag_coefficient` | `pub fn oseen_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
 | `rouse_drag_coefficient_batch` | `drag_simple.yaml`, `rouse_drag_coefficient` | `pub fn rouse_drag_coefficient_batch<T: Float>(re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>` |
-| `batch_kernel` | No numerical formula | `pub const fn batch_kernel() -> &'static str` |
-Equal lengths (including empty) return `Ok(())` and write independent scalar results in unchanged arithmetic order. Unequal lengths write nothing and return `BatchError::LengthMismatch { input_len: re.len(), output_len: out.len() }`, which implements `Display` and `core::error::Error`. `batch_kernel()` returns `"scalar"`; chunks have at most 64 lanes. No allocation, SIMD, dependency or unsafe code; `no_std` works.
+| `batch_kernel` | No numerical formula | `pub fn batch_kernel() -> &'static str` |
+Equal lengths (including empty) return `Ok(())` and write independent scalar results in unchanged arithmetic order. Unequal lengths write nothing and return `BatchError::LengthMismatch { input_len: re.len(), output_len: out.len() }`, which implements `Display` and `core::error::Error`. `batch_kernel()` reports the active kernel; chunks have at most 64 lanes.
+There is no allocation or new dependency. `no_std` selects the scalar kernel.
 Validation: `tests/batch.rs`, tests `f64_lanes_match_scalar_bits_and_errors` and `f32_lanes_match_scalar_bits_and_errors`:
-Routes O/X/P use `tests/common::replay`: O checks generated mpmath values within existing bounds, X checks the independent float64 column, P checks monotonicity. Scalar bits/errors match at lengths 0, 1, 63, 64, 65 and 200 with every fixture offset in `values.tsv` and `values_f32.tsv`.
+Routes O/X/P use `tests/common::replay`: O checks generated mpmath values within existing bounds, X checks the independent float64 column, P checks monotonicity. Scalar bits/errors match at lengths 0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65 and 200 with every fixture offset in `values.tsv` and `values_f32.tsv`.
 - Isolated NaN, infinity, negative, signed zero and above-range lanes cover chunk boundaries and the tail; shorter/longer outputs report typed lengths and stay unchanged.
 `given_scalar_implementation_when_queried_then_scalar_is_reported` checks the kernel name, error interface and display. Citations: scalar specifications apply; no new source text was read (`read: none`, `locator: missing`).
 ## Function selection
@@ -27,3 +28,17 @@ Three one-input sphere drag laws cover division, arithmetic and square root. Oth
 | `wen_yu_minimum_fluidization_reynolds`, `chitester_minimum_fluidization_reynolds`, `grace_minimum_fluidization_reynolds`, `richardson_minimum_fluidization_reynolds`, `saxena_vogel_minimum_fluidization_reynolds`, `babu_minimum_fluidization_reynolds`, `thonglimp_minimum_fluidization_reynolds` | Left out: valid arithmetic/root candidates; retain the three comparable sphere drag laws for this first part. |
 | `wen_yu_voidage_inertial`, `wen_yu_voidage_viscous` | Left out: a fractional power or repeated bisection. |
 | `drag_coefficient` | Left out: dispatches between laws with different arithmetic, including transcendental fits. |
+
+## Optional AVX2 kernel
+With `simd` and `std` on x86_64, runtime AVX2 detection selects `"avx2"`.
+Other builds select `"scalar"`. `simd` is off by default.
+AVX2 uses 8 f32 lanes or 4 f64 lanes. The scalar kernel handles the tail.
+Each lane keeps scalar operation order and uses libm for Rouse roots.
+`RICEMATH_FORCE_SCALAR` forces scalar dispatch when set at compile time.
+The gate runs the batch tests with and without this test hook.
+Given AVX2 and the feature, when `tests/batch.rs` runs, then both precision tests
+check scalar bits and errors. Given the scalar hook, when
+`given_forced_scalar_when_batch_tests_run_then_bits_and_errors_match` runs,
+then the same tests pass with scalar dispatch. Given default features, when
+the gate builds the crate, then the forbid policy rejects unsafe code.
+`tests/lint_standard.rs` also checks that policy and its rejection self-tests.

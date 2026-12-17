@@ -1,12 +1,12 @@
 # ricemath-fluid-particles
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-particles/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-particles/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-particles/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-particles/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-particles/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-particles/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-particles/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-particles/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-particles/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates how small particles move through a fluid. A fluid is a gas or a liquid. For example, you can ask how fast a grain of sand sinks in a river. You can also ask how much pressure you lose when water flows through a tube that is full of gravel. Engineers, scientists and students use it to size filters, settling tanks and fluidized beds. You give it sizes, densities and fluid properties in SI units (metres, kilograms, seconds). It gives you a number back, or an error that says what is wrong with your input. It never guesses outside the range where a published method is valid.
 
 - `no_std` when you disable the default feature `std`. (`no_std` means that the crate does not need the Rust standard library.)
 - No allocation: the functions do not ask for heap memory.
-- No `unsafe` code.
+- No `unsafe` code with the default features.
 - Generic over `f32` and `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`. (A transcendental function is, for example, `exp` or `ln`.)
 - No extrapolation: a correlation outside its stated range returns an error. (A correlation is a formula that was fitted to measured data.)
@@ -14,6 +14,8 @@ This library calculates how small particles move through a fluid. A fluid is a g
 ## Install
 
 For Perl, install the binding with [`cpanm Math::RiceMath::FluidParticles`](https://metacpan.org/pod/Math::RiceMath::FluidParticles). Read [the Perl install guide](docs/perl.md) to install its C library.
+
+For Ada, run `alr with ricemath_fluid_particles`. Read [the Ada page](docs/ada.md).
 
 Run this command in your project folder:
 
@@ -31,6 +33,18 @@ ricemath-fluid-particles = "0.1"
 - Rust: version 1.85 or newer, edition 2024.
 - Platforms: all platforms that Rust supports, also targets without an operating system. The results have the same bits on every platform.
 - For `no_std`, set `default-features = false` on the dependency.
+
+The `simd` feature is off by default. To turn it on, use:
+
+```toml
+ricemath-fluid-particles = { version = "0.1", features = ["simd"] }
+```
+
+The Stokes, Oseen and Rouse batch functions can use AVX2 on x86-64 with `std`,
+or NEON on ARM64. Other targets use the scalar kernel. Each batch result has the
+same bits as the scalar function. Errors also stay the same. The optional kernels
+use checked, documented `unsafe` intrinsics. Speed depends on the function and
+batch size. Read the [measurements and repeat commands](docs/benchmarks.md).
 
 Import the functions that you need from the crate root:
 
@@ -1010,14 +1024,12 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
   The enum `DragLaw<T>` chooses the law. Its unit variants are `Stokes`, `Oseen`, `SchillerNaumann`, `CliftGauvin`, `HaiderLevenspiel`, `Morrison`, `Cheng`, `KhanRichardson`, `SwameeOjha`, `Rouse`, `EngelundHansen`, `Graf`, `MikhailovFreire`, `Almedeij` and `Ceylan`. The variants with fields are:
 
-  | Variant | Field | Type | Meaning |
-  |---|---|---|---|
-  | `HolzerSommerfeld` | `sphericity` | `T` | Surface of the equal-volume sphere divided by the particle surface, in (0, 1]. |
-  | `HolzerSommerfeld` | `crosswise_sphericity` | `T` | Cross section of the equal-volume sphere divided by the projected area, in (0, 1]. |
-  | `TranCong` | `diameter_ratio` | `T` | Area diameter divided by the equal-volume diameter. Finite and positive. |
-  | `TranCong` | `circularity` | `T` | Circularity, in (0, 1]. |
-  | `HaiderLevenspielShape` | `sphericity` | `T` | Surface of the equal-volume sphere divided by the particle surface. |
-  | `Ganser` | `sphericity` | `T` | Surface of the equal-volume sphere divided by the particle surface. |
+  - `HolzerSommerfeld`: field `sphericity` (`T`). Surface of the equal-volume sphere divided by the particle surface, in (0, 1].
+  - `HolzerSommerfeld`: field `crosswise_sphericity` (`T`). Cross section of the equal-volume sphere divided by the projected area, in (0, 1].
+  - `TranCong`: field `diameter_ratio` (`T`). Area diameter divided by the equal-volume diameter. Finite and positive.
+  - `TranCong`: field `circularity` (`T`). Circularity, in (0, 1].
+  - `HaiderLevenspielShape`: field `sphericity` (`T`). Surface of the equal-volume sphere divided by the particle surface.
+  - `Ganser`: field `sphericity` (`T`). Surface of the equal-volume sphere divided by the particle surface.
 
 - **Errors:**
 

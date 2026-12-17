@@ -6,6 +6,8 @@
 - Rust: new batch functions `stokes_drag_coefficient_batch`, `oseen_drag_coefficient_batch` and `rouse_drag_coefficient_batch`. Each one takes a slice of Reynolds numbers and fills a slice of results. Each result has the same bits as the function for one value. If the two slices have different lengths, you get `BatchError::LengthMismatch` and the output does not change. `batch_kernel()` tells you which code the batch functions use. It returns `"scalar"`.
 - `fluidization::wen_yu_voidage_inertial`: a very small sphericity now gives the error `OutOfRange` for `sphericity`. Before, it gave `NoValue`.
 - Python: `pyrmathfluidparticles` 0.1.2 has the new pages. No change to its functions or their results.
+- Rust: Stokes, Oseen and Rouse batch functions accept slices and return each scalar result with identical bits. Length errors leave output unchanged. `batch_kernel()` returns `"scalar"`.
+- Rust: with the `simd` feature, ARM64 builds use NEON kernels (`batch_kernel()` returns `"neon"`) with the same result bits. The gate checks them under qemu-aarch64.
 
 ## 0.1.1 (2026-12-13)
 

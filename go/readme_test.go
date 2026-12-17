@@ -53,12 +53,12 @@ func runExample(t *testing.T, gomod, name, code, want string) {
 	dir := t.TempDir()
 	root, err := os.OpenRoot(dir)
 	require(t, err == nil, err)
-	defer func() { _ = root.Close() }()
+	defer func() { require(t, root.Close() == nil, "close root") }()
 	for name, text := range map[string]string{"go.mod": gomod, "main.go": code} {
-		file, err := root.Create(name)
-		require(t, err == nil, err)
-		_, err = file.WriteString(text)
-		require(t, err == nil, err)
+		file, createErr := root.Create(name)
+		require(t, createErr == nil, createErr)
+		_, writeErr := file.WriteString(text)
+		require(t, writeErr == nil, writeErr)
 		require(t, file.Close() == nil, name)
 	}
 	cmd := exec.Command("go", "run", ".")

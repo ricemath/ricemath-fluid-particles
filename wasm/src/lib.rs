@@ -79,7 +79,7 @@ macro_rules! expected {
 macro_rules! dispatch {
     ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
         /// Function names in numbered call order, as static NUL-terminated strings.
-        pub const FUNCTION_NAMES: [&CStr; 49] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
+        pub const FUNCTION_NAMES: [&CStr; 65] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
         dispatch!(@one dispatch64, f64, drag64; $($mode $name, $c64, ($($arg),+);)+);
         dispatch!(@one dispatch32, f32, drag32; $($mode $name, $c32, ($($arg),+);)+);
         #[cfg(test)]
@@ -151,6 +151,22 @@ dispatch! {
     scalar saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32, (ar);
     scalar babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds, rm_fluidparticles_babu_minimum_fluidization_reynolds_f32, (ar);
     scalar thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32, (ar);
+    scalar power_law_particle_reynolds_number, core_api::non_newtonian::power_law_particle_reynolds_number, rm_fluidparticles_power_law_particle_reynolds_number, rm_fluidparticles_power_law_particle_reynolds_number_f32, (velocity, diameter, rho_fluid, consistency, flow_index);
+    scalar power_law_drag_coefficient_amu, core_api::non_newtonian::power_law_drag_coefficient_amu, rm_fluidparticles_power_law_drag_coefficient_amu, rm_fluidparticles_power_law_drag_coefficient_amu_f32, (re, flow_index);
+    scalar power_law_drag_coefficient_kmy, core_api::non_newtonian::power_law_drag_coefficient_kmy, rm_fluidparticles_power_law_drag_coefficient_kmy, rm_fluidparticles_power_law_drag_coefficient_kmy_f32, (re, flow_index);
+    scalar power_law_terminal_velocity_amu, core_api::non_newtonian::power_law_terminal_velocity_amu, rm_fluidparticles_power_law_terminal_velocity_amu, rm_fluidparticles_power_law_terminal_velocity_amu_f32, (diameter, rho_particle, rho_fluid, consistency, flow_index, g);
+    scalar power_law_terminal_velocity_kmy, core_api::non_newtonian::power_law_terminal_velocity_kmy, rm_fluidparticles_power_law_terminal_velocity_kmy, rm_fluidparticles_power_law_terminal_velocity_kmy_f32, (diameter, rho_particle, rho_fluid, consistency, flow_index, g);
+    scalar gravity_yield_number, core_api::non_newtonian::gravity_yield_number, rm_fluidparticles_gravity_yield_number, rm_fluidparticles_gravity_yield_number_f32, (yield_stress, diameter, rho_particle, rho_fluid, g);
+    scalar eotvos_number, core_api::fluid_particle::eotvos_number, rm_fluidparticles_eotvos_number, rm_fluidparticles_eotvos_number_f32, (diameter, rho_particle, rho_fluid, surface_tension, g);
+    scalar morton_number, core_api::fluid_particle::morton_number, rm_fluidparticles_morton_number, rm_fluidparticles_morton_number_f32, (rho_particle, rho_fluid, mu, surface_tension, g);
+    scalar mendelson_bubble_velocity, core_api::fluid_particle::mendelson_bubble_velocity, rm_fluidparticles_mendelson_bubble_velocity, rm_fluidparticles_mendelson_bubble_velocity_f32, (diameter, rho_fluid, surface_tension, g);
+    scalar davies_taylor_bubble_velocity, core_api::fluid_particle::davies_taylor_bubble_velocity, rm_fluidparticles_davies_taylor_bubble_velocity, rm_fluidparticles_davies_taylor_bubble_velocity_f32, (curvature_radius, g);
+    scalar bubble_drag_coefficient_tomiyama_clean, core_api::fluid_particle::bubble_drag_coefficient_tomiyama_clean, rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean, rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32, (re, eotvos);
+    scalar bubble_drag_coefficient_tomiyama_contaminated, core_api::fluid_particle::bubble_drag_coefficient_tomiyama_contaminated, rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated, rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32, (re, eotvos);
+    scalar distorted_drag_coefficient_ishii_zuber, core_api::fluid_particle::distorted_drag_coefficient_ishii_zuber, rm_fluidparticles_distorted_drag_coefficient_ishii_zuber, rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32, (eotvos);
+    scalar grace_terminal_velocity, core_api::fluid_particle::grace_terminal_velocity, rm_fluidparticles_grace_terminal_velocity, rm_fluidparticles_grace_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, surface_tension, g);
+    scalar random_bed_voidage_jeschar, core_api::random_bed::random_bed_voidage_jeschar, rm_fluidparticles_random_bed_voidage_jeschar, rm_fluidparticles_random_bed_voidage_jeschar_f32, (diameter_ratio);
+    scalar random_bed_voidage_dixon, core_api::random_bed::random_bed_voidage_dixon, rm_fluidparticles_random_bed_voidage_dixon, rm_fluidparticles_random_bed_voidage_dixon_f32, (diameter_ratio);
 }
 /// Calls one numbered C function, replacing results on success and clearing them on failure.
 /// # Errors
@@ -209,7 +225,7 @@ exports! {
     "Returns the result address, valid until the next call.", rm_fluidparticles_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
     "Returns the result count (zero or one).", rm_fluidparticles_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     "Returns the address of the last call detail (208 bytes).", rm_fluidparticles_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
-    "Returns the number of numbered functions.", rm_fluidparticles_wasm_function_count() -> u32, 49;
+    "Returns the number of numbered functions.", rm_fluidparticles_wasm_function_count() -> u32, 65;
     "Returns a static function name, or zero for an unknown number.", rm_fluidparticles_wasm_function_name(function: u32) -> u32, usize::try_from(function) .ok() .and_then(|i| FUNCTION_NAMES.get(i)) .map_or(0, |n| address(n.as_ptr()));
     "Returns a static NUL-terminated status name.", rm_fluidparticles_wasm_status_name(status: i32) -> u32, address(status_name(status));
     "Returns the static NUL-terminated core version.", rm_fluidparticles_wasm_version() -> u32, address(c::rm_fluidparticles_version());
@@ -273,7 +289,7 @@ mod tests {
         let source = include_str!("../../capi/tests/replay.rs"); let table = source.split("dispatch! {").nth(1).unwrap().split('}').next().unwrap();
         let names: Vec<_> = table.lines().filter_map(|line| line.split(',').next()?.split_whitespace().nth(1)).collect();
         assert_eq!(FUNCTION_NAMES.iter().map(|n| n.to_str().unwrap()).take(36).collect::<Vec<_>>(), names);
-        assert_eq!(rm_fluidparticles_wasm_function_count(), 49); assert_eq!(rm_fluidparticles_wasm_function_name(49), 0);
+        assert_eq!(rm_fluidparticles_wasm_function_count(), 65); assert_eq!(rm_fluidparticles_wasm_function_name(65), 0);
         // SAFETY: status_name returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(status_name(100)) }, c"bad_call");
         // SAFETY: status_name returns a static NUL-terminated string.

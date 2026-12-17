@@ -37,15 +37,41 @@ impl core::error::Error for BatchError {}
 /// The name of the active batch kernel.
 /// # Usage
 /// Identifies the active batch implementation.
+/// Precision: every selected kernel preserves scalar result bits and errors.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_fluid_particles::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_fluid_particles::batch_kernel()));
 /// ```
 /// # See also
 /// [`stokes_drag_coefficient_batch`].
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::active() {
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
+    }
     "scalar"
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum Law {
+    Stokes,
+    Oseen,
+    Rouse,
+}
+
+impl Law {
+    pub(crate) fn scalar<T: Float>(self, re: T) -> Result<T, Error> {
+        match self {
+            Self::Stokes => crate::stokes_drag_coefficient(re),
+            Self::Oseen => crate::oseen_drag_coefficient(re),
+            Self::Rouse => crate::rouse_drag_coefficient(re),
+        }
+    }
 }
 
 /// Stokes drag for a slice of particle Reynolds numbers.
@@ -67,7 +93,7 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
     re: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(re, out, crate::stokes_drag_coefficient)
+    kernel::unary(re, out, Law::Stokes)
 }
 
 /// Oseen drag for a slice of particle Reynolds numbers.
@@ -89,7 +115,7 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
     re: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(re, out, crate::oseen_drag_coefficient)
+    kernel::unary(re, out, Law::Oseen)
 }
 
 /// Rouse drag for a slice of particle Reynolds numbers.
@@ -111,5 +137,5 @@ pub fn rouse_drag_coefficient_batch<T: Float>(
     re: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::unary(re, out, crate::rouse_drag_coefficient)
+    kernel::unary(re, out, Law::Rouse)
 }

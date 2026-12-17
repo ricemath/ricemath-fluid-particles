@@ -1,0 +1,76 @@
+package fluidparticles
+
+import (
+	"math"
+	"strings"
+	"testing"
+)
+
+func x34Rows[T Float]() map[string]func(a []T) (T, error) {
+	return map[string]func(a []T) (T, error){
+		"re_pl":         func(a []T) (T, error) { return PowerLawParticleReynoldsNumber(a[0], a[1], a[2], a[3], a[4]) },
+		"cd_amu":        func(a []T) (T, error) { return PowerLawDragCoefficientAMU(a[0], a[1]) },
+		"cd_kmy":        func(a []T) (T, error) { return PowerLawDragCoefficientKMY(a[0], a[1]) },
+		"vt_amu":        func(a []T) (T, error) { return PowerLawTerminalVelocityAMU(a[0], a[1], a[2], a[3], a[4], a[5]) },
+		"vt_kmy":        func(a []T) (T, error) { return PowerLawTerminalVelocityKMY(a[0], a[1], a[2], a[3], a[4], a[5]) },
+		"yield":         func(a []T) (T, error) { return GravityYieldNumber(a[0], a[1], a[2], a[3], a[4]) },
+		"eotvos":        func(a []T) (T, error) { return EotvosNumber(a[0], a[1], a[2], a[3], a[4]) },
+		"morton":        func(a []T) (T, error) { return MortonNumber(a[0], a[1], a[2], a[3], a[4]) },
+		"mendelson":     func(a []T) (T, error) { return MendelsonBubbleVelocity(a[0], a[1], a[2], a[3]) },
+		"davies_taylor": func(a []T) (T, error) { return DaviesTaylorBubbleVelocity(a[0], a[1]) },
+		"tom_clean":     func(a []T) (T, error) { return BubbleDragCoefficientTomiyamaClean(a[0], a[1]) },
+		"tom_dirty":     func(a []T) (T, error) { return BubbleDragCoefficientTomiyamaContaminated(a[0], a[1]) },
+		"ishii_zuber":   func(a []T) (T, error) { return DistortedDragCoefficientIshiiZuber(a[0]) },
+		"grace":         func(a []T) (T, error) { return GraceTerminalVelocity(a[0], a[1], a[2], a[3], a[4], a[5]) },
+		"jeschar":       func(a []T) (T, error) { return RandomBedVoidageJeschar(a[0]) },
+		"dixon":         func(a []T) (T, error) { return RandomBedVoidageDixon(a[0]) },
+		"basset":        func(a []T) (T, error) { return BassetHistoryForce(a[4:], a[0], a[1], a[2], a[3]) },
+	}
+}
+
+func x34Floats[T Float](fields []string) []T {
+	out := make([]T, len(fields))
+	for i, s := range fields {
+		out[i] = T(num(s))
+	}
+	return out
+}
+
+func x34Replay[T Float](t *testing.T, tol, pathTol float64) {
+	rows := x34Rows[T]()
+	near := func(got, want T, tol float64, line string) {
+		if math.Abs(float64(got-want)) > tol*math.Max(math.Abs(float64(want)), 1e-12) {
+			t.Fatalf("%s: got %v", line, got)
+		}
+	}
+	for _, line := range strings.Split(string(repoFile(t, "tests/data/x34.tsv")), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		fields := strings.Split(line, "\t")
+		v, want := x34Floats[T](strings.Split(fields[1], ",")), x34Floats[T](fields[2:])
+		if fields[0] != "path" {
+			got, err := rows[fields[0]](v)
+			if err != nil {
+				t.Fatalf("%s: %v", line, err)
+			}
+			near(got, want[0], tol, line)
+			continue
+		}
+		sphere := SphereInFluid[T]{v[0], v[1], v[2], v[3], v[4], [2]T{v[5], v[6]}}
+		var state [4]T
+		for i := 0; i < 2000; i++ {
+			var err error
+			if state, err = ParticleTrajectoryStep(state, sphere, v[7]/2000, SchillerNaumannDragCoefficient[T]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for i := range want {
+			near(state[i], want[i], pathTol, line)
+		}
+	}
+}
+
+// Given the x34 data rows, when replayed, then Go agrees with the oracle as Rust does.
+func TestX34ReplayF64(t *testing.T) { x34Replay[float64](t, 1e-13, 1e-8) }
+func TestX34ReplayF32(t *testing.T) { x34Replay[float32](t, 3e-5, 2e-3) }

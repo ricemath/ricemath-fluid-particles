@@ -80,6 +80,22 @@ fn reference<T: Float>(name: &str, args: &[f64], law: DragLaw<T>, maximum: f64) 
         "saxena_vogel_minimum_fluidization_reynolds" => scalar!(saxena_vogel_minimum_fluidization_reynolds, core_api::fluidization::saxena_vogel_minimum_fluidization_reynolds, args, (ar)),
         "babu_minimum_fluidization_reynolds" => scalar!(babu_minimum_fluidization_reynolds, core_api::fluidization::babu_minimum_fluidization_reynolds, args, (ar)),
         "thonglimp_minimum_fluidization_reynolds" => scalar!(thonglimp_minimum_fluidization_reynolds, core_api::fluidization::thonglimp_minimum_fluidization_reynolds, args, (ar)),
+        "power_law_particle_reynolds_number" => scalar!(power_law_particle_reynolds_number, core_api::non_newtonian::power_law_particle_reynolds_number, args, (velocity, diameter, rho_fluid, consistency, flow_index)),
+        "power_law_drag_coefficient_amu" => scalar!(power_law_drag_coefficient_amu, core_api::non_newtonian::power_law_drag_coefficient_amu, args, (re, flow_index)),
+        "power_law_drag_coefficient_kmy" => scalar!(power_law_drag_coefficient_kmy, core_api::non_newtonian::power_law_drag_coefficient_kmy, args, (re, flow_index)),
+        "power_law_terminal_velocity_amu" => scalar!(power_law_terminal_velocity_amu, core_api::non_newtonian::power_law_terminal_velocity_amu, args, (diameter, rho_particle, rho_fluid, consistency, flow_index, g)),
+        "power_law_terminal_velocity_kmy" => scalar!(power_law_terminal_velocity_kmy, core_api::non_newtonian::power_law_terminal_velocity_kmy, args, (diameter, rho_particle, rho_fluid, consistency, flow_index, g)),
+        "gravity_yield_number" => scalar!(gravity_yield_number, core_api::non_newtonian::gravity_yield_number, args, (yield_stress, diameter, rho_particle, rho_fluid, g)),
+        "eotvos_number" => scalar!(eotvos_number, core_api::fluid_particle::eotvos_number, args, (diameter, rho_particle, rho_fluid, surface_tension, g)),
+        "morton_number" => scalar!(morton_number, core_api::fluid_particle::morton_number, args, (rho_particle, rho_fluid, mu, surface_tension, g)),
+        "mendelson_bubble_velocity" => scalar!(mendelson_bubble_velocity, core_api::fluid_particle::mendelson_bubble_velocity, args, (diameter, rho_fluid, surface_tension, g)),
+        "davies_taylor_bubble_velocity" => scalar!(davies_taylor_bubble_velocity, core_api::fluid_particle::davies_taylor_bubble_velocity, args, (curvature_radius, g)),
+        "bubble_drag_coefficient_tomiyama_clean" => scalar!(bubble_drag_coefficient_tomiyama_clean, core_api::fluid_particle::bubble_drag_coefficient_tomiyama_clean, args, (re, eotvos)),
+        "bubble_drag_coefficient_tomiyama_contaminated" => scalar!(bubble_drag_coefficient_tomiyama_contaminated, core_api::fluid_particle::bubble_drag_coefficient_tomiyama_contaminated, args, (re, eotvos)),
+        "distorted_drag_coefficient_ishii_zuber" => scalar!(distorted_drag_coefficient_ishii_zuber, core_api::fluid_particle::distorted_drag_coefficient_ishii_zuber, args, (eotvos)),
+        "grace_terminal_velocity" => scalar!(grace_terminal_velocity, core_api::fluid_particle::grace_terminal_velocity, args, (diameter, rho_particle, rho_fluid, mu, surface_tension, g)),
+        "random_bed_voidage_jeschar" => scalar!(random_bed_voidage_jeschar, core_api::random_bed::random_bed_voidage_jeschar, args, (diameter_ratio)),
+        "random_bed_voidage_dixon" => scalar!(random_bed_voidage_dixon, core_api::random_bed::random_bed_voidage_dixon, args, (diameter_ratio)),
         _ => Err(Error::NoValue { reason: "unknown fixture function" }),
     }
 }
@@ -148,6 +164,35 @@ fn replay<T: Float>(file: &str, input: &str, precision: &str, expected: usize) -
     Ok(count)
 }
 
+// Given each scalar X34 oracle row, when replayed natively, then the dispatcher agrees with the core.
+#[rustfmt::skip]
+fn replay_x34<T: Float>(precision: &str) -> Result<usize, Failure> {
+    let mut count = 0;
+    let mut failed = false;
+    for (line, text) in include_str!("../../tests/data/x34.tsv").lines().enumerate().filter(|(_, l)| !l.starts_with('#')) {
+        let mut cells = text.split('\t');
+        let short = cells.next().ok_or("missing function")?;
+        let name = match short {
+            "re_pl" => "power_law_particle_reynolds_number", "cd_amu" => "power_law_drag_coefficient_amu",
+            "cd_kmy" => "power_law_drag_coefficient_kmy", "vt_amu" => "power_law_terminal_velocity_amu",
+            "vt_kmy" => "power_law_terminal_velocity_kmy", "yield" => "gravity_yield_number",
+            "eotvos" => "eotvos_number", "morton" => "morton_number",
+            "mendelson" => "mendelson_bubble_velocity", "davies_taylor" => "davies_taylor_bubble_velocity",
+            "tom_clean" => "bubble_drag_coefficient_tomiyama_clean",
+            "tom_dirty" => "bubble_drag_coefficient_tomiyama_contaminated",
+            "ishii_zuber" => "distorted_drag_coefficient_ishii_zuber", "grace" => "grace_terminal_velocity",
+            "jeschar" => "random_bed_voidage_jeschar", "dixon" => "random_bed_voidage_dixon",
+            "path" | "basset" => continue,
+            _ => return Err("unknown x34 row".into()),
+        };
+        let args = cells.next().ok_or("missing arguments")?.split(',').map(str::parse::<f64>).collect::<Result<Vec<_>, _>>()?;
+        failed |= !emit::<T>(name, "-", "-", args, &format!("x34.tsv:{}", line + 1), precision)?;
+        count += 1;
+    }
+    if failed { return Err(format!("{precision} x34 rows failed").into()); }
+    Ok(count)
+}
+
 #[rustfmt::skip]
 fn main() -> Result<(), Failure> {
     let a = replay::<f64>("values.tsv", include_str!("../../tests/fixtures/values.tsv"), "f64", 2162);
@@ -158,6 +203,7 @@ fn main() -> Result<(), Failure> {
         total += replay::<f32>(concat!($file, "_f32.tsv"), include_str!(concat!("../../tests/data/", $file, "_f32.tsv")), "f32", 0)?;
     }; }
     pair!("bed_voidage"); pair!("drag_more_curve"); pair!("drag_more_simple"); pair!("fluidization_more");
+    total += replay_x34::<f64>("f64")? + replay_x34::<f32>("f32")?;
     writeln!(io::stdout(), "END {total}")?;
     Ok(())
 }
