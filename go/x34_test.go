@@ -38,7 +38,7 @@ func x34Floats[T Float](fields []string) []T {
 
 func x34Replay[T Float](t *testing.T, tol, pathTol float64) {
 	rows := x34Rows[T]()
-	close := func(got, want T, tol float64, line string) {
+	near := func(got, want T, tol float64, line string) {
 		if math.Abs(float64(got-want)) > tol*math.Max(math.Abs(float64(want)), 1e-12) {
 			t.Fatalf("%s: got %v", line, got)
 		}
@@ -54,7 +54,7 @@ func x34Replay[T Float](t *testing.T, tol, pathTol float64) {
 			if err != nil {
 				t.Fatalf("%s: %v", line, err)
 			}
-			close(got, want[0], tol, line)
+			near(got, want[0], tol, line)
 			continue
 		}
 		sphere := SphereInFluid[T]{v[0], v[1], v[2], v[3], v[4], [2]T{v[5], v[6]}}
@@ -66,7 +66,7 @@ func x34Replay[T Float](t *testing.T, tol, pathTol float64) {
 			}
 		}
 		for i := range want {
-			close(state[i], want[i], pathTol, line)
+			near(state[i], want[i], pathTol, line)
 		}
 	}
 }
