@@ -40,7 +40,7 @@ func powerLawDrag[T Float](re, n T, amu bool) (T, error) {
 	if err := checkFlowIndex(n); err != nil {
 		return 0, err
 	}
-	return value(fromF64[T](24) * powerLawCorrection(n, m) / re)
+	return value(fromF64[T](24) * powerLawCorrection(n, amu) / re)
 }
 
 func powerLawTerminal[T Float](diameter, rhoParticle, rhoFluid, consistency, n, g T, amu bool) (T, error) {
@@ -55,7 +55,7 @@ func powerLawTerminal[T Float](diameter, rhoParticle, rhoFluid, consistency, n, 
 		return 0, &InvalidInputError{"rho_particle", "must be at least the fluid density"}
 	}
 	base := g * (rhoParticle - rhoFluid) / consistency * powf(diameter, n+1) /
-		(fromF64[T](18) * powerLawCorrection(n, m))
+		(fromF64[T](18) * powerLawCorrection(n, amu))
 	speed, err := value(powf(base, 1/n))
 	if err != nil {
 		return 0, err
