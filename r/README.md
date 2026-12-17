@@ -1,0 +1,949 @@
+# Fluid and particle calculations for R
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-particles/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-particles/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-particles/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-particles/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/under-construction.md#vb)
+
+This package computes how particles move in a gas or a liquid: drag, settling speed, hindered
+settling, packed beds and fluidized beds. All inputs and results use SI units. The package calls
+the ricemath C library.
+
+## Install
+
+You need R 4.0 or newer, a C compiler and Rust. Get the source, build the C library, then
+install the package.
+
+```sh
+git clone https://github.com/ricemath/ricemath-fluid-particles
+cd ricemath-fluid-particles
+cargo build --release -p ricemath-fluid-particles-capi
+export RICEMATH_FLUIDPARTICLES_INCLUDE="$PWD/capi/include"
+export RICEMATH_FLUIDPARTICLES_LIB="$PWD/target/release/libricemath_fluid_particles_capi.a"
+R CMD INSTALL r
+```
+
+## Example
+
+How fast does a sand grain of 0.1 mm settle in water?
+
+```r
+library(ricemathfluidparticles)
+
+# diameter (m), particle and water density (kg/m^3), viscosity (Pa s), gravity (m/s^2)
+speed <- settling_velocity("schiller_naumann", 1, 0.0001, 2650, 1000, 0.001, 9.80665)
+cat(sprintf("settling speed: %.6f m/s\n", speed))
+cat(sprintf("Reynolds number: %.4f\n", particle_reynolds_number(speed, 0.0001, 1000, 0.001)))
+```
+
+Output:
+
+<!-- expected output of r/tests/example.R -->
+```text
+settling speed: 0.007967 m/s
+Reynolds number: 0.7967
+```
+
+## Errors
+
+When the library rejects an input, the function raises an R error. Your session goes on.
+The message names the kind of error, the input and the reason. The classes of the error are
+`ricemath_<kind>` and `ricemath_error`. The kinds are `invalid_input`, `out_of_range`,
+`no_value`, `no_convergence` and `panic`. The error also has the fields `status`, `name`
+and `reason`.
+
+```r
+result <- tryCatch(stokes_drag_coefficient(10),
+  ricemath_out_of_range = function(e) conditionMessage(e))
+```
+
+If your own drag function raises an error, you get that error back.
+
+## Functions
+
+Each function takes single numbers and gives one number. Each function also has a form that
+ends in `_f32` and computes in single precision. `version()` gives the version of the library.
+`drag_law` holds the codes of the drag laws, for example `drag_law[["MORRISON"]]`.
+A function that takes `law` accepts a code or a name, such as `"morrison"`.
+A function that takes `drag` accepts your own R function of the Reynolds number.
+
+### `particle_reynolds_number`
+
+`particle_reynolds_number(velocity, diameter, rho_fluid, mu)`
+
+**In plain words:** Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.
+
+**Inputs:**
+- `velocity`: speed of the particle against the fluid, in m/s. It must be finite.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The Reynolds number `Re` (no unit).
+
+**It fails when:**
+- An input is not finite, or a positive input is 0 or less (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+### `packed_bed_reynolds_number`
+
+`packed_bed_reynolds_number(velocity, diameter, rho_fluid, mu, voidage)`
+
+**In plain words:** Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
+
+**Inputs:**
+- `velocity`: speed of the fluid if the bed were empty, in m/s. It must be finite.
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+
+**Result:** The bed Reynolds number `Re'` (no unit).
+
+**It fails when:**
+- An input is not finite, or a positive input is 0 or less (`InvalidInput`).
+- `voidage` is 0 or less, or 1 or more (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+### `archimedes_number`
+
+`archimedes_number(diameter, rho_particle, rho_fluid, mu, g)`
+
+**In plain words:** Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The Archimedes number `Ar` (no unit).
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+### `stokes_drag_coefficient`
+
+`stokes_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `oseen_drag_coefficient`
+
+`oseen_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `schiller_naumann_drag_coefficient`
+
+`schiller_naumann_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. It is a good default for many sand and droplet jobs.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1000.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1000 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `clift_gauvin_drag_coefficient`
+
+`clift_gauvin_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 3e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 3e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `haider_levenspiel_drag_coefficient`
+
+`haider_levenspiel_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2.6e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 2.6e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `morrison_drag_coefficient`
+
+`morrison_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere for the widest range of the sphere fits of this library.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1e6.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1e6 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `almedeij_drag_coefficient`
+
+`almedeij_drag_coefficient(re)`
+
+**In plain words:** Computes the Almedeij dimensionless result (1).
+
+**Inputs:** `re` (SI units).
+
+**Result:** One number.
+
+### `ceylan_drag_coefficient`
+
+`ceylan_drag_coefficient(re)`
+
+**In plain words:** Computes the Ceylan dimensionless result (1).
+
+**Inputs:** `re` (SI units).
+
+**Result:** One number.
+
+### `cheng_drag_coefficient`
+
+`cheng_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere with a short formula by Cheng. Use it when you want a simple explicit formula.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `khan_richardson_drag_coefficient`
+
+`khan_richardson_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere with a short formula by Khan and Richardson.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `swamee_ojha_drag_coefficient`
+
+`swamee_ojha_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere with a short formula by Swamee and Ojha.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1.5e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 1.5e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `rouse_drag_coefficient`
+
+`rouse_drag_coefficient(re)`
+
+**In plain words:** Gives the drag on a sphere with the simple formula that Rouse proposed.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2e5.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` is not finite, or is 0 or less (`InvalidInput`).
+- `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+### `engelund_hansen_drag_coefficient`
+
+`engelund_hansen_drag_coefficient(re)`
+
+**In plain words:** Computes the Engelund hansen dimensionless result (1).
+
+**Inputs:** `re` (SI units).
+
+**Result:** One number.
+
+### `graf_drag_coefficient`
+
+`graf_drag_coefficient(re)`
+
+**In plain words:** Computes the Graf dimensionless result (1).
+
+**Inputs:** `re` (SI units).
+
+**Result:** One number.
+
+### `mikhailov_freire_drag_coefficient`
+
+`mikhailov_freire_drag_coefficient(re)`
+
+**In plain words:** Computes the Mikhailov freire dimensionless result (1).
+
+**Inputs:** `re` (SI units).
+
+**Result:** One number.
+
+### `haider_levenspiel_shape_drag_coefficient`
+
+`haider_levenspiel_shape_drag_coefficient(re, sphericity)`
+
+**In plain words:** Gives the drag on a grain that is not round, when you know its sphericity.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 2.6e5.
+- `sphericity`: how close the particle is to a sphere (no unit). 1 is a sphere. It must be at least 0.026 and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInput`).
+- `re` is above 2.6e5 (`OutOfRange`).
+- `sphericity` is below 0.026 (`OutOfRange`).
+- The result is too large for the number type (`NoValue`).
+
+### `ganser_drag_coefficient`
+
+`ganser_drag_coefficient(re, sphericity)`
+
+**In plain words:** Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1e5.
+- `sphericity`: how close the particle is to a sphere (no unit). 1 is a sphere. It must be at least 0.1 and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInput`).
+- `re` is above 1e5 (`OutOfRange`).
+- `sphericity` is below 0.1 (`OutOfRange`).
+- The result is too large for the number type (`NoValue`).
+
+### `ergun_minimum_fluidization_reynolds`
+
+`ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)`
+
+**In plain words:** Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+- `voidage`: the empty part of the bed at that point (no unit). It must be more than 0 and less than 1.
+- `sphericity`: how close the grain is to a sphere (no unit). It must be more than 0 and at most 1.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+### `wen_yu_minimum_fluidization_reynolds`
+
+`wen_yu_minimum_fluidization_reynolds(ar)`
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- `ar` is not finite or is negative (`InvalidInput`).
+
+### `chitester_minimum_fluidization_reynolds`
+
+`chitester_minimum_fluidization_reynolds(ar)`
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Chitester and others. You only need the Archimedes number.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- `ar` is not finite or is negative (`InvalidInput`).
+
+### `grace_minimum_fluidization_reynolds`
+
+`grace_minimum_fluidization_reynolds(ar)`
+
+**In plain words:** Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+
+**Result:** The Reynolds number at minimum fluidization (no unit).
+
+**It fails when:**
+- `ar` is not finite or is negative (`InvalidInput`).
+
+### `wen_yu_voidage_inertial`
+
+`wen_yu_voidage_inertial(sphericity)`
+
+**In plain words:** Computes the Wen yu voidage inertial dimensionless result (1).
+
+**Inputs:** `sphericity` (SI units).
+
+**Result:** One number.
+
+### `wen_yu_voidage_viscous`
+
+`wen_yu_voidage_viscous(sphericity)`
+
+**In plain words:** Computes the Wen yu voidage viscous dimensionless result (1).
+
+**Inputs:** `sphericity` (SI units).
+
+**Result:** One number.
+
+### `richardson_zaki_exponent`
+
+`richardson_zaki_exponent(re, wall_ratio)`
+
+**In plain words:** Gives the exponent that tells how strongly a crowd of particles slows the settling. It also counts the effect of the tube wall.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite and 0 or more.
+- `wall_ratio`: particle diameter divided by tube diameter (no unit). It must be 0 or more and less than 1.
+
+**Result:** The exponent `n` (no unit).
+
+**It fails when:**
+- `re` or `wall_ratio` is not finite or is out of its limits (`InvalidInput`).
+
+### `garside_al_dibouni_exponent`
+
+`garside_al_dibouni_exponent(re)`
+
+**In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite and 0 or more.
+
+**Result:** The exponent `n` (no unit).
+
+**It fails when:**
+- `re` is not finite or is negative (`InvalidInput`).
+
+### `rowe_exponent`
+
+`rowe_exponent(re)`
+
+**In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite and 0 or more.
+
+**Result:** The exponent `n` (no unit).
+
+**It fails when:**
+- `re` is not finite or is negative (`InvalidInput`).
+
+### `hindered_settling_velocity`
+
+`hindered_settling_velocity(v_terminal, voidage, n)`
+
+**In plain words:** Tells you how fast a particle settles in a crowd, when you know how fast it settles alone.
+
+**Inputs:**
+- `v_terminal`: the speed of one particle alone, in m/s. It must be finite.
+- `voidage`: the part of the volume that is fluid (no unit). It must be more than 0 and at most 1.
+- `n`: the exponent from one of the exponent functions (no unit). It must be 0 or more.
+
+**Result:** The hindered speed, in m/s.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+### `expanded_bed_voidage`
+
+`expanded_bed_voidage(velocity, v_terminal, n)`
+
+**In plain words:** Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
+
+**Inputs:**
+- `velocity`: the upward fluid speed, in m/s. It must be finite and 0 or more.
+- `v_terminal`: the speed of one particle alone, in m/s. It must be more than 0.
+- `n`: the exponent (no unit). It must be more than 0.
+
+**Result:** The voidage (no unit).
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+- `velocity` is above `v_terminal` (`NoValue`).
+
+### `ergun_pressure_gradient`
+
+`ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)`
+
+**In plain words:** Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
+
+**Inputs:**
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+- `velocity`: speed of the fluid if the bed were empty, in m/s. It must be 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The pressure drop for each metre of bed, in Pa/m.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+### `kta_pressure_gradient`
+
+`kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)`
+
+**In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
+
+**Inputs:**
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+- `velocity`: speed of the fluid if the bed were empty, in m/s. It must be 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The pressure drop for each metre of bed, in Pa/m.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+- `voidage` is below 0.36 or above 0.42 (`OutOfRange`).
+- The bed Reynolds number is outside 1 to 1e5 (`OutOfRange`, named `velocity`).
+
+### `kozeny_carman_pressure_gradient`
+
+`kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)`
+
+**In plain words:** Tells you the pressure loss for each metre of a packed bed when the flow is slow.
+
+**Inputs:**
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+- `velocity`: speed of the fluid if the bed were empty, in m/s. It must be 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The pressure drop for each metre of bed, in Pa/m.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+- The bed Reynolds number is above 10 (`OutOfRange`, named `velocity`).
+
+### `ergun_superficial_velocity`
+
+`ergun_superficial_velocity(diameter, voidage, gradient, rho_fluid, mu)`
+
+**In plain words:** Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
+
+**Inputs:**
+- `diameter`: grain diameter, in m. It must be more than 0.
+- `voidage`: the part of the bed volume that is empty (no unit). It must be more than 0 and less than 1.
+- `gradient`: the allowed pressure drop for each metre, in Pa/m. It must be 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The speed of the fluid if the bed were empty, in m/s.
+
+**It fails when:**
+- An input is not finite or is out of its limits (`InvalidInput`).
+
+### `stokes_relaxation_time`
+
+`stokes_relaxation_time(diameter, rho_particle, mu)`
+
+**In plain words:** Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The relaxation time `tau`, in s.
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+
+### `stokes_transient_velocity`
+
+`stokes_transient_velocity(time, tau, v0, v_terminal)`
+
+**In plain words:** Tells you how fast a particle moves some time after it starts to fall or to slow down.
+
+**Inputs:**
+- `time`: time since the start, in s. It must be 0 or more.
+- `tau`: the relaxation time, in s. It must be more than 0.
+- `v0`: the speed at the start, in m/s. It must be finite.
+- `v_terminal`: the steady speed, in m/s. It must be finite.
+
+**Result:** The speed at `time`, in m/s.
+
+**It fails when:**
+- An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`).
+
+### `stokes_transient_distance`
+
+`stokes_transient_distance(time, tau, v0, v_terminal)`
+
+**In plain words:** Tells you how far a particle has moved some time after it starts to fall or to slow down.
+
+**Inputs:**
+- `time`: time since the start, in s. It must be 0 or more.
+- `tau`: the relaxation time, in s. It must be more than 0.
+- `v0`: the speed at the start, in m/s. It must be finite.
+- `v_terminal`: the steady speed, in m/s. It must be finite.
+
+**Result:** The distance moved, in m.
+
+**It fails when:**
+- An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`).
+
+### `stokes_terminal_velocity`
+
+`stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)`
+
+**In plain words:** Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The steady speed, in m/s.
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The particle Reynolds number of the answer is above 1 (`OutOfRange`, named `diameter`).
+
+### `fluidized_bed_pressure_drop`
+
+`fluidized_bed_pressure_drop(height, voidage, rho_particle, rho_fluid, g)`
+
+**In plain words:** Computes the pressure drop across a fluidized bed.
+
+**Inputs:** `height`, `voidage`, `rho_particle`, `rho_fluid`, `g` (SI units).
+
+**Result:** One number.
+
+### `bed_height_at_voidage`
+
+`bed_height_at_voidage(height0, voidage0, voidage)`
+
+**In plain words:** Computes the bed height after expansion.
+
+**Inputs:** `height0`, `voidage0`, `voidage` (SI units).
+
+**Result:** One number.
+
+### `richardson_minimum_fluidization_reynolds`
+
+`richardson_minimum_fluidization_reynolds(ar)`
+
+**In plain words:** Computes the Richardson dimensionless minimum fluidization Reynolds number.
+
+**Inputs:** `ar` (SI units).
+
+**Result:** One number.
+
+### `saxena_vogel_minimum_fluidization_reynolds`
+
+`saxena_vogel_minimum_fluidization_reynolds(ar)`
+
+**In plain words:** Computes the Saxena Vogel dimensionless minimum fluidization Reynolds number.
+
+**Inputs:** `ar` (SI units).
+
+**Result:** One number.
+
+### `babu_minimum_fluidization_reynolds`
+
+`babu_minimum_fluidization_reynolds(ar)`
+
+**In plain words:** Computes the Babu dimensionless minimum fluidization Reynolds number.
+
+**Inputs:** `ar` (SI units).
+
+**Result:** One number.
+
+### `thonglimp_minimum_fluidization_reynolds`
+
+`thonglimp_minimum_fluidization_reynolds(ar)`
+
+**In plain words:** Computes the Thonglimp dimensionless minimum fluidization Reynolds number.
+
+**Inputs:** `ar` (SI units).
+
+**Result:** One number.
+
+### `drag_coefficient`
+
+`drag_coefficient(law, sphericity, re)`
+
+**In plain words:** Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
+
+**Inputs:**
+- `law`: the drag law (`DragLaw`). Some laws carry a sphericity or other shape values.
+- `re`: the particle Reynolds number (no unit). It must be more than 0 and in the range of the law.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- An input is not valid for the law (`InvalidInput`).
+- An input is outside the range of the law (`OutOfRange`).
+
+### `settling_velocity`
+
+`settling_velocity(law, sphericity, diameter, rho_particle, rho_fluid, mu, g)`
+
+**In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
+
+**Inputs:**
+- `law`: the drag law (`DragLaw`). The law `Ceylan` is not allowed here.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The steady speed, in m/s.
+
+**It fails when:**
+- An input is not valid (`InvalidInput`).
+- The answer is outside the range of the law (`OutOfRange`).
+
+### `terminal_reynolds_number`
+
+`terminal_reynolds_number(drag, ar, re_max)`
+
+**In plain words:** Finds the Reynolds number of a particle that falls at its steady speed. Use it when you pick the drag law yourself.
+
+**Inputs:**
+- `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
+- `re_max`: the largest Reynolds number that your drag law accepts (no unit). It must be finite and more than 0.
+- `drag`: your drag function. It takes `Re` and gives `Cd`, or an error.
+
+**Result:** The Reynolds number at the steady speed (no unit).
+
+**It fails when:**
+- `ar` or `re_max` is not valid (`InvalidInput`).
+- The answer is above `re_max` (`OutOfRange`).
+- Your drag function gives an error. The function passes that error on.
+
+### `terminal_velocity`
+
+`terminal_velocity(drag, diameter, rho_particle, rho_fluid, mu, g, re_max)`
+
+**In plain words:** Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+- `re_max`: the largest Reynolds number that your drag law accepts (no unit). It must be more than 0.
+- `drag`: your drag function. It takes `Re` and gives `Cd`, or an error.
+
+**Result:** The steady speed, in m/s.
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The answer is above `re_max` (`OutOfRange`).
+- Your drag function gives an error. The function passes that error on.
+
+### `francis_wall_factor`
+
+`francis_wall_factor(wall_ratio)`
+
+**In plain words:** Computes the Francis wall factor (1).
+
+**Inputs:** `wall_ratio` (SI units).
+
+**Result:** One number.
+
+### `haberman_sayre_wall_factor`
+
+`haberman_sayre_wall_factor(wall_ratio)`
+
+**In plain words:** Computes the Haberman-Sayre wall factor (1).
+
+**Inputs:** `wall_ratio` (SI units).
+
+**Result:** One number.
+
+### `munroe_wall_factor`
+
+`munroe_wall_factor(wall_ratio)`
+
+**In plain words:** Computes the Munroe wall factor (1).
+
+**Inputs:** `wall_ratio` (SI units).
+
+**Result:** One number.
+
+### `di_felice_wall_factor`
+
+`di_felice_wall_factor(re, wall_ratio)`
+
+**In plain words:** Computes the Di Felice wall factor (1).
+
+**Inputs:** `re`, `wall_ratio` (SI units).
+
+**Result:** One number.
+
+### `dimensionless_diameter`
+
+`dimensionless_diameter(diameter, rho_particle, rho_fluid, mu, g)`
+
+**In plain words:** Computes the dimensionless diameter (1).
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `mu`, `g` (SI units).
+
+**Result:** One number.
+
+### `dimensionless_velocity`
+
+`dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)`
+
+**In plain words:** Computes the dimensionless velocity (1).
+
+**Inputs:** `velocity`, `rho_particle`, `rho_fluid`, `mu`, `g` (SI units).
+
+**Result:** One number.
+
+### `stokes_number`
+
+`stokes_number(velocity, diameter, rho_particle, mu, length)`
+
+**In plain words:** Computes the Stokes number (1).
+
+**Inputs:** `velocity`, `diameter`, `rho_particle`, `mu`, `length` (SI units).
+
+**Result:** One number.
+
+### `ferguson_church_dimensionless_velocity`
+
+`ferguson_church_dimensionless_velocity(d_star, c1, c2)`
+
+**In plain words:** Computes the Ferguson-Church dimensionless velocity (1).
+
+**Inputs:** `d_star`, `c1`, `c2` (SI units).
+
+**Result:** One number.
+
+### `hadamard_rybczynski_factor`
+
+`hadamard_rybczynski_factor(viscosity_ratio)`
+
+**In plain words:** Computes the Hadamard-Rybczynski factor (1).
+
+**Inputs:** `viscosity_ratio` (SI units).
+
+**Result:** One number.
+
+### `hadamard_rybczynski_drag_coefficient`
+
+`hadamard_rybczynski_drag_coefficient(re, viscosity_ratio)`
+
+**In plain words:** Computes the Hadamard-Rybczynski drag coefficient (1).
+
+**Inputs:** `re`, `viscosity_ratio` (SI units).
+
+**Result:** One number.
+
+### `hadamard_rybczynski_terminal_velocity`
+
+`hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_fluid, mu, mu_particle, g)`
+
+**In plain words:** Computes the Hadamard-Rybczynski terminal velocity (m/s).
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `mu`, `mu_particle`, `g` (SI units).
+
+**Result:** One number.
+
+### `holzer_sommerfeld_drag_coefficient`
+
+`holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphericity)`
+
+**In plain words:** Computes the Holzer-Sommerfeld drag coefficient (1).
+
+**Inputs:** `re`, `sphericity`, `crosswise_sphericity` (SI units).
+
+**Result:** One number.
+
+### `tran_cong_drag_coefficient`
+
+`tran_cong_drag_coefficient(re, diameter_ratio, circularity)`
+
+**In plain words:** Computes the Tran-Cong drag coefficient (1).
+
+**Inputs:** `re`, `diameter_ratio`, `circularity` (SI units).
+
+**Result:** One number.
+
+Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch
+
+## Release notes
+
+- 0.1.1: first R package.
+
+## Source
+
+The source of this package is in [the r folder](https://github.com/ricemath/ricemath-fluid-particles/tree/main/r).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
