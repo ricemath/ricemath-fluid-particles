@@ -170,6 +170,22 @@ Use SI units in all inputs: metres, kilograms, seconds and pascals. Inputs must 
 | [`settling_velocity`](#settling_velocity), `settling_velocity_f32` | `(law, diameter, rho_particle, rho_fluid, mu, g)` | Velocity (m/s) |
 | [`terminal_reynolds_number`](#terminal_reynolds_number), `terminal_reynolds_number_f32` | `(ar, re_max, drag)` | Terminal Re |
 | [`terminal_velocity`](#terminal_velocity), `terminal_velocity_f32` | `(diameter, rho_particle, rho_fluid, mu, g, re_max, drag)` | Velocity (m/s) |
+| [`power_law_particle_reynolds_number`](#power_law_particle_reynolds_number), `power_law_particle_reynolds_number_f32` | `(velocity, diameter, rho_fluid, consistency, flow_index)` | No unit |
+| [`power_law_drag_coefficient_amu`](#power_law_drag_coefficient_amu), `power_law_drag_coefficient_amu_f32` | `(re, flow_index)` | Dimensionless factor |
+| [`power_law_drag_coefficient_kmy`](#power_law_drag_coefficient_kmy), `power_law_drag_coefficient_kmy_f32` | `(re, flow_index)` | Dimensionless factor |
+| [`power_law_terminal_velocity_amu`](#power_law_terminal_velocity_amu), `power_law_terminal_velocity_amu_f32` | `(diameter, rho_particle, rho_fluid, consistency, flow_index, g)` | Speed (m/s) |
+| [`power_law_terminal_velocity_kmy`](#power_law_terminal_velocity_kmy), `power_law_terminal_velocity_kmy_f32` | `(diameter, rho_particle, rho_fluid, consistency, flow_index, g)` | Speed (m/s) |
+| [`gravity_yield_number`](#gravity_yield_number), `gravity_yield_number_f32` | `(yield_stress, diameter, rho_particle, rho_fluid, g)` | No unit |
+| [`eotvos_number`](#eotvos_number), `eotvos_number_f32` | `(diameter, rho_particle, rho_fluid, surface_tension, g)` | No unit |
+| [`morton_number`](#morton_number), `morton_number_f32` | `(rho_particle, rho_fluid, mu, surface_tension, g)` | No unit |
+| [`mendelson_bubble_velocity`](#mendelson_bubble_velocity), `mendelson_bubble_velocity_f32` | `(diameter, rho_fluid, surface_tension, g)` | Speed (m/s) |
+| [`davies_taylor_bubble_velocity`](#davies_taylor_bubble_velocity), `davies_taylor_bubble_velocity_f32` | `(curvature_radius, g)` | Speed (m/s) |
+| [`bubble_drag_coefficient_tomiyama_clean`](#bubble_drag_coefficient_tomiyama_clean), `bubble_drag_coefficient_tomiyama_clean_f32` | `(re, eotvos)` | Dimensionless factor |
+| [`bubble_drag_coefficient_tomiyama_contaminated`](#bubble_drag_coefficient_tomiyama_contaminated), `bubble_drag_coefficient_tomiyama_contaminated_f32` | `(re, eotvos)` | Dimensionless factor |
+| [`distorted_drag_coefficient_ishii_zuber`](#distorted_drag_coefficient_ishii_zuber), `distorted_drag_coefficient_ishii_zuber_f32` | `(eotvos)` | Dimensionless factor |
+| [`grace_terminal_velocity`](#grace_terminal_velocity), `grace_terminal_velocity_f32` | `(diameter, rho_particle, rho_fluid, mu, surface_tension, g)` | Speed (m/s) |
+| [`random_bed_voidage_jeschar`](#random_bed_voidage_jeschar), `random_bed_voidage_jeschar_f32` | `(diameter_ratio)` | Voidage (no unit) |
+| [`random_bed_voidage_dixon`](#random_bed_voidage_dixon), `random_bed_voidage_dixon_f32` | `(diameter_ratio)` | Voidage (no unit) |
 
 **The `law` argument.** `drag_coefficient` and `settling_velocity` take a drag law. The `law` is a name, an integer code from 0 to 11, or an array reference `[name, sphericity]`. The codes in order are `stokes`, `oseen`, `schiller_naumann`, `clift_gauvin`, `haider_levenspiel`, `morrison`, `cheng`, `khan_richardson`, `swamee_ojha`, `rouse`, `haider_levenspiel_shape` and `ganser`. The last two need a sphericity, for example `['ganser', 0.8]`. A wrong law name throws an ordinary Perl exception.
 
@@ -1637,6 +1653,289 @@ Use SI units in all inputs: metres, kilograms, seconds and pascals. Inputs must 
   42.2251
   ```
 - **Method:** It uses a published curve fit.
+
+## Non-Newtonian fluids, bubbles and random beds
+
+The history force and the trajectory step of the Rust crate are not in the C library, so Perl does not have them.
+
+### `power_law_particle_reynolds_number`
+
+Gives the particle Reynolds number in a power-law fluid.
+
+- **Call:** `power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `power_law_particle_reynolds_number_f32(...)`. Both return one Perl number.
+- **Input** `velocity`: velocity (unit: m/s). It must be finite.
+- **Input** `diameter`: particle diameter (unit: m). It must be more than 0.
+- **Input** `rho_fluid`: fluid density (unit: kg/m^3). It must be more than 0.
+- **Input** `consistency`: consistency of the power-law fluid (unit: Pa s^n). It must be more than 0.
+- **Input** `flow_index`: flow index n (unit: no unit). It must be more than 0.
+- **Returns:** No unit.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(power_law_particle_reynolds_number power_law_particle_reynolds_number_f32);
+printf "%.6g\n", power_law_particle_reynolds_number(0.01, 0.001, 1000, 1, 0.8);
+printf "%.6g\n", power_law_particle_reynolds_number_f32(0.01, 0.001, 1000, 1, 0.8);
+```
+
+### `power_law_drag_coefficient_amu`
+
+Gives the creeping-flow drag coefficient in a power-law fluid (Acharya and others).
+
+- **Call:** `power_law_drag_coefficient_amu(re, flow_index)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `power_law_drag_coefficient_amu_f32(...)`. Both return one Perl number.
+- **Input** `re`: Reynolds number (unit: no unit). It must be more than 0 and at most 1.
+- **Input** `flow_index`: flow index n (unit: no unit). It must be from 0.1 to 1.
+- **Returns:** Dimensionless factor.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(power_law_drag_coefficient_amu power_law_drag_coefficient_amu_f32);
+printf "%.6g\n", power_law_drag_coefficient_amu(0.5, 0.8);
+printf "%.6g\n", power_law_drag_coefficient_amu_f32(0.5, 0.8);
+```
+
+### `power_law_drag_coefficient_kmy`
+
+Gives the creeping-flow drag coefficient in a power-law fluid (Kawase and Moo-Young).
+
+- **Call:** `power_law_drag_coefficient_kmy(re, flow_index)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `power_law_drag_coefficient_kmy_f32(...)`. Both return one Perl number.
+- **Input** `re`: Reynolds number (unit: no unit). It must be more than 0 and at most 1.
+- **Input** `flow_index`: flow index n (unit: no unit). It must be from 0.1 to 1.
+- **Returns:** Dimensionless factor.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(power_law_drag_coefficient_kmy power_law_drag_coefficient_kmy_f32);
+printf "%.6g\n", power_law_drag_coefficient_kmy(0.5, 0.8);
+printf "%.6g\n", power_law_drag_coefficient_kmy_f32(0.5, 0.8);
+```
+
+### `power_law_terminal_velocity_amu`
+
+Gives the creeping terminal velocity in a power-law fluid (Acharya and others).
+
+- **Call:** `power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `power_law_terminal_velocity_amu_f32(...)`. Both return one Perl number.
+- **Input** `diameter`: particle diameter (unit: m). It must be more than 0.
+- **Input** `rho_particle`: particle density (unit: kg/m^3). It must be more than 0.
+- **Input** `rho_fluid`: fluid density (unit: kg/m^3). It must be more than 0.
+- **Input** `consistency`: consistency of the power-law fluid (unit: Pa s^n). It must be more than 0.
+- **Input** `flow_index`: flow index n (unit: no unit). It must be from 0.1 to 1.
+- **Input** `g`: gravity (unit: m/s^2). It must be more than 0.
+- **Returns:** Speed (m/s).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(power_law_terminal_velocity_amu power_law_terminal_velocity_amu_f32);
+printf "%.6g\n", power_law_terminal_velocity_amu(0.001, 2500, 1000, 1, 0.8, 9.81);
+printf "%.6g\n", power_law_terminal_velocity_amu_f32(0.001, 2500, 1000, 1, 0.8, 9.81);
+```
+
+### `power_law_terminal_velocity_kmy`
+
+Gives the creeping terminal velocity in a power-law fluid (Kawase and Moo-Young).
+
+- **Call:** `power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `power_law_terminal_velocity_kmy_f32(...)`. Both return one Perl number.
+- **Input** `diameter`: particle diameter (unit: m). It must be more than 0.
+- **Input** `rho_particle`: particle density (unit: kg/m^3). It must be more than 0.
+- **Input** `rho_fluid`: fluid density (unit: kg/m^3). It must be more than 0.
+- **Input** `consistency`: consistency of the power-law fluid (unit: Pa s^n). It must be more than 0.
+- **Input** `flow_index`: flow index n (unit: no unit). It must be from 0.1 to 1.
+- **Input** `g`: gravity (unit: m/s^2). It must be more than 0.
+- **Returns:** Speed (m/s).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(power_law_terminal_velocity_kmy power_law_terminal_velocity_kmy_f32);
+printf "%.6g\n", power_law_terminal_velocity_kmy(0.001, 2500, 1000, 1, 0.8, 9.81);
+printf "%.6g\n", power_law_terminal_velocity_kmy_f32(0.001, 2500, 1000, 1, 0.8, 9.81);
+```
+
+### `gravity_yield_number`
+
+Gives the gravity yield number of a sphere. The two densities must differ.
+
+- **Call:** `gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `gravity_yield_number_f32(...)`. Both return one Perl number.
+- **Input** `yield_stress`: yield stress (unit: Pa). It must be at least 0.
+- **Input** `diameter`: particle diameter (unit: m). It must be more than 0.
+- **Input** `rho_particle`: particle density (unit: kg/m^3). It must be more than 0.
+- **Input** `rho_fluid`: fluid density (unit: kg/m^3). It must be more than 0.
+- **Input** `g`: gravity (unit: m/s^2). It must be more than 0.
+- **Returns:** No unit.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(gravity_yield_number gravity_yield_number_f32);
+printf "%.6g\n", gravity_yield_number(5, 0.001, 2500, 1000, 9.81);
+printf "%.6g\n", gravity_yield_number_f32(5, 0.001, 2500, 1000, 9.81);
+```
+
+### `eotvos_number`
+
+Gives the Eotvos number.
+
+- **Call:** `eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `eotvos_number_f32(...)`. Both return one Perl number.
+- **Input** `diameter`: particle diameter (unit: m). It must be more than 0.
+- **Input** `rho_particle`: particle density (unit: kg/m^3). It must be more than 0.
+- **Input** `rho_fluid`: fluid density (unit: kg/m^3). It must be more than 0.
+- **Input** `surface_tension`: surface tension (unit: N/m). It must be more than 0.
+- **Input** `g`: gravity (unit: m/s^2). It must be more than 0.
+- **Returns:** No unit.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(eotvos_number eotvos_number_f32);
+printf "%.6g\n", eotvos_number(0.001, 2500, 1000, 0.072, 9.81);
+printf "%.6g\n", eotvos_number_f32(0.001, 2500, 1000, 0.072, 9.81);
+```
+
+### `morton_number`
+
+Gives the Morton number.
+
+- **Call:** `morton_number(rho_particle, rho_fluid, mu, surface_tension, g)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `morton_number_f32(...)`. Both return one Perl number.
+- **Input** `rho_particle`: particle density (unit: kg/m^3). It must be more than 0.
+- **Input** `rho_fluid`: fluid density (unit: kg/m^3). It must be more than 0.
+- **Input** `mu`: viscosity of the continuous phase (unit: Pa s). It must be more than 0.
+- **Input** `surface_tension`: surface tension (unit: N/m). It must be more than 0.
+- **Input** `g`: gravity (unit: m/s^2). It must be more than 0.
+- **Returns:** No unit.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(morton_number morton_number_f32);
+printf "%.6g\n", morton_number(2500, 1000, 0.001, 0.072, 9.81);
+printf "%.6g\n", morton_number_f32(2500, 1000, 0.001, 0.072, 9.81);
+```
+
+### `mendelson_bubble_velocity`
+
+Gives the bubble rise velocity of Mendelson.
+
+- **Call:** `mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `mendelson_bubble_velocity_f32(...)`. Both return one Perl number.
+- **Input** `diameter`: particle diameter (unit: m). It must be more than 0.
+- **Input** `rho_fluid`: fluid density (unit: kg/m^3). It must be more than 0.
+- **Input** `surface_tension`: surface tension (unit: N/m). It must be more than 0.
+- **Input** `g`: gravity (unit: m/s^2). It must be more than 0.
+- **Returns:** Speed (m/s).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(mendelson_bubble_velocity mendelson_bubble_velocity_f32);
+printf "%.6g\n", mendelson_bubble_velocity(0.001, 1000, 0.072, 9.81);
+printf "%.6g\n", mendelson_bubble_velocity_f32(0.001, 1000, 0.072, 9.81);
+```
+
+### `davies_taylor_bubble_velocity`
+
+Gives the rise velocity of a spherical-cap bubble.
+
+- **Call:** `davies_taylor_bubble_velocity(curvature_radius, g)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `davies_taylor_bubble_velocity_f32(...)`. Both return one Perl number.
+- **Input** `curvature_radius`: radius of curvature of the cap (unit: m). It must be more than 0.
+- **Input** `g`: gravity (unit: m/s^2). It must be more than 0.
+- **Returns:** Speed (m/s).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(davies_taylor_bubble_velocity davies_taylor_bubble_velocity_f32);
+printf "%.6g\n", davies_taylor_bubble_velocity(0.02, 9.81);
+printf "%.6g\n", davies_taylor_bubble_velocity_f32(0.02, 9.81);
+```
+
+### `bubble_drag_coefficient_tomiyama_clean`
+
+Gives the bubble drag coefficient of Tomiyama for a pure system.
+
+- **Call:** `bubble_drag_coefficient_tomiyama_clean(re, eotvos)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `bubble_drag_coefficient_tomiyama_clean_f32(...)`. Both return one Perl number.
+- **Input** `re`: Reynolds number (unit: no unit). It must be more than 0.
+- **Input** `eotvos`: Eotvos number (unit: no unit). It must be at least 0.
+- **Returns:** Dimensionless factor.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(bubble_drag_coefficient_tomiyama_clean bubble_drag_coefficient_tomiyama_clean_f32);
+printf "%.6g\n", bubble_drag_coefficient_tomiyama_clean(100, 4);
+printf "%.6g\n", bubble_drag_coefficient_tomiyama_clean_f32(100, 4);
+```
+
+### `bubble_drag_coefficient_tomiyama_contaminated`
+
+Gives the bubble drag coefficient of Tomiyama for a contaminated system.
+
+- **Call:** `bubble_drag_coefficient_tomiyama_contaminated(re, eotvos)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `bubble_drag_coefficient_tomiyama_contaminated_f32(...)`. Both return one Perl number.
+- **Input** `re`: Reynolds number (unit: no unit). It must be more than 0.
+- **Input** `eotvos`: Eotvos number (unit: no unit). It must be at least 0.
+- **Returns:** Dimensionless factor.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(bubble_drag_coefficient_tomiyama_contaminated bubble_drag_coefficient_tomiyama_contaminated_f32);
+printf "%.6g\n", bubble_drag_coefficient_tomiyama_contaminated(100, 4);
+printf "%.6g\n", bubble_drag_coefficient_tomiyama_contaminated_f32(100, 4);
+```
+
+### `distorted_drag_coefficient_ishii_zuber`
+
+Gives the drag coefficient of a distorted bubble or drop (Ishii and Zuber).
+
+- **Call:** `distorted_drag_coefficient_ishii_zuber(eotvos)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `distorted_drag_coefficient_ishii_zuber_f32(...)`. Both return one Perl number.
+- **Input** `eotvos`: Eotvos number (unit: no unit). It must be more than 0.
+- **Returns:** Dimensionless factor.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(distorted_drag_coefficient_ishii_zuber distorted_drag_coefficient_ishii_zuber_f32);
+printf "%.6g\n", distorted_drag_coefficient_ishii_zuber(4);
+printf "%.6g\n", distorted_drag_coefficient_ishii_zuber_f32(4);
+```
+
+### `grace_terminal_velocity`
+
+Gives the terminal velocity of a bubble or drop by the correlation of Grace. It needs Mo < 1e-3, Eo < 40, H > 2 and Re > 0.1.
+
+- **Call:** `grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `grace_terminal_velocity_f32(...)`. Both return one Perl number.
+- **Input** `diameter`: particle diameter (unit: m). It must be more than 0.
+- **Input** `rho_particle`: particle density (unit: kg/m^3). It must be more than 0.
+- **Input** `rho_fluid`: fluid density (unit: kg/m^3). It must be more than 0.
+- **Input** `mu`: viscosity of the continuous phase (unit: Pa s). It must be more than 0.
+- **Input** `surface_tension`: surface tension (unit: N/m). It must be more than 0.
+- **Input** `g`: gravity (unit: m/s^2). It must be more than 0.
+- **Returns:** Speed (m/s).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(grace_terminal_velocity grace_terminal_velocity_f32);
+printf "%.6g\n", grace_terminal_velocity(0.005, 1.2, 998, 0.001, 0.072, 9.81);
+printf "%.6g\n", grace_terminal_velocity_f32(0.005, 1.2, 998, 0.001, 0.072, 9.81);
+```
+
+### `random_bed_voidage_jeschar`
+
+Gives the voidage of a random bed of spheres (Jeschar).
+
+- **Call:** `random_bed_voidage_jeschar(diameter_ratio)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `random_bed_voidage_jeschar_f32(...)`. Both return one Perl number.
+- **Input** `diameter_ratio`: particle diameter over vessel diameter (unit: no unit). It must be more than 0 and at most 0.5.
+- **Returns:** Voidage (no unit).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(random_bed_voidage_jeschar random_bed_voidage_jeschar_f32);
+printf "%.6g\n", random_bed_voidage_jeschar(0.1);
+printf "%.6g\n", random_bed_voidage_jeschar_f32(0.1);
+```
+
+### `random_bed_voidage_dixon`
+
+Gives the voidage of a random bed of spheres (Dixon).
+
+- **Call:** `random_bed_voidage_dixon(diameter_ratio)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `random_bed_voidage_dixon_f32(...)`. Both return one Perl number.
+- **Input** `diameter_ratio`: particle diameter over vessel diameter (unit: no unit). It must be more than 0 and at most 0.5.
+- **Returns:** Voidage (no unit).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(random_bed_voidage_dixon random_bed_voidage_dixon_f32);
+printf "%.6g\n", random_bed_voidage_dixon(0.1);
+printf "%.6g\n", random_bed_voidage_dixon_f32(0.1);
+```
 
 ## Choose the drag law
 
