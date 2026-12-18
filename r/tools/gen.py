@@ -42,7 +42,7 @@ def header():
 def functions():
     """Return (name, [(type, parameter)]) for each computing function of the header."""
     found = []
-    for name, params in re.findall(r"^int32_t " + PREFIX + r"(\w+)\((.*)\);$", header(), re.M):
+    for name, params in re.findall(r"^int32_t " + PREFIX + r"(\w+)\((.*)\);$", header(), re.MULTILINE):
         parts = [p.strip() for p in params.split(",")]
         if parts[-1] != DETAIL:
             continue
@@ -224,7 +224,7 @@ def r_function(name, inputs):
 
 def laws():
     """Return the drag law codes of the header as R arguments."""
-    found = re.findall(r"^#define RM_FLUIDPARTICLES_LAW_(\w+) (\d+)", header(), re.M)
+    found = re.findall(r"^#define RM_FLUIDPARTICLES_LAW_(\w+) (\d+)", header(), re.MULTILINE)
     return ",\n  ".join(f"{n} = {v}L" for n, v in found)
 
 
@@ -232,16 +232,16 @@ def plain_sections():
     """Map each function of docs/pages/functions.md to its plain words, inputs and result."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     found = {}
-    for part in re.split(r"^### ", text, flags=re.M)[1:]:
+    for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         head, _, body = part.partition("\n")
-        body = re.split(r"^#{1,3} ", body, flags=re.M)[0]
+        body = re.split(r"^#{1,3} ", body, flags=re.MULTILINE)[0]
         found[head.replace("`", "").split()[0]] = body.split("**Method:**")[0].strip()
     return found
 
 
 def comments():
     """Map each function to its comment in the header."""
-    pairs = re.findall(r"^/\* (.*?) \*/\nint32_t " + PREFIX + r"(\w+)\(", header(), re.M)
+    pairs = re.findall(r"^/\* (.*?) \*/\nint32_t " + PREFIX + r"(\w+)\(", header(), re.MULTILINE)
     return {n: c for c, n in pairs}
 
 
@@ -374,7 +374,7 @@ def readme(funcs):
 def version():
     """Return the version of the crate."""
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    return re.search(r'^version = "([^"]+)"', text, re.M).group(1)
+    return re.search(r'^version = "([^"]+)"', text, re.MULTILINE).group(1)
 
 
 def outputs():

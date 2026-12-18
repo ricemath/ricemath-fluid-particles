@@ -84,7 +84,7 @@ def public_functions(lib_text):
     """Return lowercase names re-exported at the crate root."""
     names = []
     for block in re.findall(
-        r"pub use [a-z_]+::\{(.*?)\};|pub use [a-z_]+::(\w+);", lib_text, re.S
+        r"pub use [a-z_]+::\{(.*?)\};|pub use [a-z_]+::(\w+);", lib_text, re.DOTALL
     ):
         items = re.split(r"[,\s]+", block[0] or block[1])
         names += [item for item in items if item and item[0].islower()]
@@ -1539,11 +1539,11 @@ link = ["ricemath_fluid_particles_capi"]
 def function_sections(md):
     """Return (name, body) for each ### section, body without Method."""
     found = []
-    for part in re.split(r"^### ", md, flags=re.M)[1:]:
+    for part in re.split(r"^### ", md, flags=re.MULTILINE)[1:]:
         head, _, body = part.partition("\n")
-        body = re.split(r"^## ", body, flags=re.M)[0]
+        body = re.split(r"^## ", body, flags=re.MULTILINE)[0]
         name = re.split(r"[\s(]", head.replace("`", "").strip())[0]
-        body = re.split(r"^\*\*Method:\*\*", body, flags=re.M)[0].strip()
+        body = re.split(r"^\*\*Method:\*\*", body, flags=re.MULTILINE)[0].strip()
         found.append((name, body))
     return found
 
@@ -1860,7 +1860,7 @@ def load_pages():
 def intro_paragraph():
     """Return the plain description from functions.md."""
     text = FUNCTIONS.read_text(encoding="utf-8")
-    match = re.search(r"## In plain words\n\n(.+?)\n\n## ", text, re.S)
+    match = re.search(r"## In plain words\n\n(.+?)\n\n## ", text, re.DOTALL)
     if not match:
         raise SystemExit("functions.md has no plain-words introduction")
     return match.group(1).strip()
