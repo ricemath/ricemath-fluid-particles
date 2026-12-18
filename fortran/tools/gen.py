@@ -61,7 +61,9 @@ FORTRAN_SECTION = """<a id="fortran"></a>
 
 ## Fortran
 
-Under construction. The Fortran package will let you call the same functions as the other languages, with the same results. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md).
+Under construction. The Fortran package will let you call the same functions as the other \
+languages, with the same results. Until it is ready, use the [C \
+page](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md).
 
 """
 
@@ -977,7 +979,7 @@ contains
         call fault(line, "bad k", rows, faults)
         return
       end if
-      call check_value(name, prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
+      call check_value(name, prec, "-", args, oracle, abs(oracle), kval, .false., @LRF@
     else
       call check_error(name, prec, "-", args, fields(n + 2), line, rows, faults)
     end if
@@ -1006,7 +1008,7 @@ contains
         call fault(line, "bad oracle", rows, faults)
         return
       end if
-      call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
+      call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., @LRF@
     else
       call check_error(fields(1), prec, "-", args, fields(7), line, rows, faults)
     end if
@@ -1040,7 +1042,7 @@ contains
         call fault(line, "bad oracle", rows, faults)
         return
       end if
-      call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
+      call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., @LRF@
     else
       call check_error(fields(1), prec, "-", args, fields(4), line, rows, faults)
     end if
@@ -1129,7 +1131,7 @@ contains
         call fault(line, "bad oracle", rows, faults)
         return
       end if
-      call check_value(name, prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
+      call check_value(name, prec, "-", args, oracle, abs(oracle), kval, .false., @LRF@
     else
       call check_error(name, prec, "-", args, fields(5), line, rows, faults)
     end if
@@ -1374,7 +1376,7 @@ contains
   end function ieee_negative_inf_value
 
 end program replay
-"""
+""".replace("@LRF@", "line, rows, faults)")
 
 
 def errors_program() -> str:
@@ -1601,11 +1603,15 @@ def readme_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]], la
 
 {intro}
 
-This page tells you how to call the library from Fortran. The package calls the ricemath C library. You give sizes, densities and fluid properties in SI units (metres, kilograms, seconds). Each function returns a result. When the input is not valid, the status is not zero and your program keeps running.
+This page tells you how to call the library from Fortran. The package calls the ricemath C \
+library. You give sizes, densities and fluid properties in SI units (metres, kilograms, seconds). \
+Each function returns a result. When the input is not valid, the status is not zero and your \
+program keeps running.
 
 ## Install
 
-You need gfortran, the Fortran Package Manager (`fpm`) and a C toolchain. Build the C library, then test this package.
+You need gfortran, the Fortran Package Manager (`fpm`) and a C toolchain. Build the C library, \
+then test this package.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-fluid-particles
@@ -1618,7 +1624,9 @@ cd fortran
 fpm test --link-flag "-L$RICEMATH_LIB -Wl,-rpath,$RICEMATH_LIB"
 ```
 
-To use the module in your own fpm project, add `fortran/` as a path dependency and link `ricemath_fluid_particles_capi` from the same `RICEMATH_LIB` directory. The shared library is `libricemath_fluid_particles_capi.so`. The static library is `libricemath_fluid_particles_capi.a`.
+To use the module in your own fpm project, add `fortran/` as a path dependency and link \
+`ricemath_fluid_particles_capi` from the same `RICEMATH_LIB` directory. The shared library is \
+`libricemath_fluid_particles_capi.so`. The static library is `libricemath_fluid_particles_capi.a`.
 
 ## Example
 
@@ -1652,7 +1660,10 @@ Reynolds number: PENDING
 
 ## Errors
 
-Each function returns `rm_result`. The `_f32` form returns `rm_result32`. `status` is 0 when the call worked, and `value` then holds the number. When `status` is not 0, the call failed, `value` is 0, and your program keeps running. `kind` is the error class. `field` is the name of the input. `reason` is a short explanation. `position` is the zero-based input index.
+Each function returns `rm_result`. The `_f32` form returns `rm_result32`. `status` is 0 when the \
+call worked, and `value` then holds the number. When `status` is not 0, the call failed, `value` \
+is 0, and your program keeps running. `kind` is the error class. `field` is the name of the \
+input. `reason` is a short explanation. `position` is the zero-based input index.
 
 | kind | name | meaning |
 |---|---|---|
@@ -1662,7 +1673,8 @@ Each function returns `rm_result`. The `_f32` form returns `rm_result32`. `statu
 | 3 | no_value | The result is not a finite number. |
 | 4 | no_convergence | The solver did not finish. |
 
-`error_kind(status)` returns the kind. `error_kind_name(status)` returns the name. `version()` returns the version text.
+`error_kind(status)` returns the kind. `error_kind_name(status)` returns the name. `version()` \
+returns the version text.
 
 ```fortran
 bad = stokes_drag_coefficient(10.0_c_double)
@@ -1683,9 +1695,16 @@ The second call runs after the rejected call. The process does not stop.
 
 ## Functions
 
-Each function below has a double precision form and a form whose name ends in `_f32`. Inputs and results use SI units: metre, kilogram, second and pascal. A velocity is in m/s. A density is in kg/m^3. A viscosity is in Pa s. Gravity is in m/s^2. A pressure gradient is in Pa/m. A time is in s. A number with no unit is a pure number.
+Each function below has a double precision form and a form whose name ends in `_f32`. Inputs and \
+results use SI units: metre, kilogram, second and pascal. A velocity is in m/s. A density is in \
+kg/m^3. A viscosity is in Pa s. Gravity is in m/s^2. A pressure gradient is in Pa/m. A time is in \
+s. A number with no unit is a pure number.
 
-A drag law is an integer code: {law_line}. For a sphere law, pass a quiet NaN as `sphericity`. For `haider_levenspiel_shape` and `ganser`, pass the sphericity. A function that takes `drag` wants `c_funloc` of a `bind(C)` function. That function takes the Reynolds number by value and a `type(c_ptr)` context, and it returns the drag coefficient. `ctx` is optional and defaults to a null pointer.
+A drag law is an integer code: {law_line}. For a sphere law, pass a quiet NaN as `sphericity`. \
+For `haider_levenspiel_shape` and `ganser`, pass the sphericity. A function that takes `drag` \
+wants `c_funloc` of a `bind(C)` function. That function takes the Reynolds number by value and a \
+`type(c_ptr)` context, and it returns the drag coefficient. `ctx` is optional and defaults to a \
+null pointer.
 
 {chr(10).join(chunks)}
 
@@ -1699,7 +1718,8 @@ Not in this language: {not_in}.
 
 ## Release notes
 
-- 0.1.1: first Fortran package. It calls the C library. Each function has a double precision form and an `_f32` form.
+- 0.1.1: first Fortran package. It calls the C library. Each function has a double precision form \
+and an `_f32` form.
 
 ## Source
 
