@@ -42,7 +42,8 @@ def header() -> str:
 def functions() -> list[tuple[str, list[tuple[str, str]]]]:
     """Return (name, [(type, parameter)]) for each computing function of the header."""
     found = []
-    for name, params in re.findall(r"^int32_t " + PREFIX + r"(\w+)\((.*)\);$", header(), re.MULTILINE):
+    pattern = r"^int32_t " + PREFIX + r"(\w+)\((.*)\);$"
+    for name, params in re.findall(pattern, header(), re.MULTILINE):
         parts = [p.strip() for p in params.split(",")]
         if parts[-1] != DETAIL:
             continue
