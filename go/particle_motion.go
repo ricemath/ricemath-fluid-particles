@@ -65,8 +65,8 @@ func ParticleTrajectoryStep[T Float](state [4]T, sphere SphereInFluid[T], dt T, 
 			if err == nil {
 				cd, err2 = dragLaw(re)
 			}
-			if err = firstErr(err, err2); err != nil {
-				return s, err
+			if e := firstErr(err, err2); e != nil {
+				return s, e
 			}
 			k = fromF64[T](0.75) * cd * speed / d * (rf / mass)
 		}
