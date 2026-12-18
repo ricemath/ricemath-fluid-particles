@@ -124,24 +124,25 @@ def parse_header(text: str) -> tuple[list[tuple[str, int]], list[dict[str, Any]]
 def classify_arg(raw: str) -> dict[str, str]:
     """Classify one C parameter."""
     if raw.startswith("rm_fluidparticles_drag_fn_f32 "):
-        return {"kind": "fun32", "name": raw.split()[-1]}
+        return {"kind": "fun32", "name": raw.rsplit(maxsplit=1)[-1]}
     if raw.startswith("rm_fluidparticles_drag_fn "):
-        return {"kind": "fun64", "name": raw.split()[-1]}
+        return {"kind": "fun64", "name": raw.rsplit(maxsplit=1)[-1]}
     if raw.startswith("rm_fluidparticles_error_detail *"):
         return {"kind": "detail", "name": "detail"}
     if raw.startswith("void *"):
-        return {"kind": "ctx", "name": raw.split()[-1]}
+        return {"kind": "ctx", "name": raw.rsplit(maxsplit=1)[-1]}
     if raw.startswith("double *"):
-        return {"kind": "out64", "name": raw.split()[-1]}
+        return {"kind": "out64", "name": raw.rsplit(maxsplit=1)[-1]}
     if raw.startswith("float *"):
-        return {"kind": "out32", "name": raw.split()[-1]}
+        return {"kind": "out32", "name": raw.rsplit(maxsplit=1)[-1]}
     if raw.startswith("double "):
-        return {"kind": "f64", "name": raw.split()[-1]}
+        return {"kind": "f64", "name": raw.rsplit(maxsplit=1)[-1]}
     if raw.startswith("float "):
-        return {"kind": "f32", "name": raw.split()[-1]}
+        return {"kind": "f32", "name": raw.rsplit(maxsplit=1)[-1]}
     if raw.startswith("int32_t "):
-        return {"kind": "i32", "name": raw.split()[-1]}
-    raise SystemExit(f"unparsed C argument: {raw}")
+        return {"kind": "i32", "name": raw.rsplit(maxsplit=1)[-1]}
+    msg = f"unparsed C argument: {raw}"
+    raise SystemExit(msg)
 
 
 def role(fn: dict[str, Any]) -> str:
@@ -304,7 +305,7 @@ def wrapper(fn: dict[str, Any]) -> str:
     lines.append("  call clear_detail(detail)")
     call = wrap_call(
         f"status = c_{name}(",
-        c_args + ["out", "detail"],
+        [*c_args, "out", "detail"],
         ")",
         indent=2,
     )
@@ -569,7 +570,7 @@ def call_case(fn: dict[str, Any], prec: int) -> str:
     else:
         items = [f"{src}({i})" for i in range(1, len(nums) + 1)]
         body = [wrap_call(f"{res} = {fn['name']}(", items, ")"), mark]
-    inner = "\n".join("      " + line if not line.startswith(" ") else "    " + line for line in body)
+    "\n".join("      " + line if not line.startswith(" ") else "    " + line for line in body)
     # body lines from wrap_call already have indent 4. Rebuild simply.
     rebuilt = "\n".join("    " + line for line in body)
     return f'  case ("{name}")\n{rebuilt}'
@@ -1566,7 +1567,7 @@ def fortran_sig(fn: dict[str, Any]) -> str:
 
 def readme_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]], lang: str, foot: str, intro: str) -> str:
     """Return the user page. Example numbers are filled after the example runs."""
-    sections = {name: body for name, body in function_sections(FUNCTIONS.read_text(encoding="utf-8"))}
+    sections = dict(function_sections(FUNCTIONS.read_text(encoding="utf-8")))
     by_name = {fn["name"]: fn for fn in functions}
     documented = []
     for name, _body in function_sections(FUNCTIONS.read_text(encoding="utf-8")):
@@ -1720,7 +1721,7 @@ def attach_comments(header: str, functions: list[dict[str, Any]]) -> None:
     """Copy the C comment above each prototype onto the function."""
     lines = header.splitlines()
     pending = ""
-    for index, line in enumerate(lines):
+    for _index, line in enumerate(lines):
         if line.startswith("/*") and line.endswith("*/"):
             pending = line.strip()[2:-2].strip()
         match = re.match(r"^(int32_t|const char \*) (rm_fluidparticles_[A-Za-z0-9_]+)\(", line)
@@ -1755,7 +1756,7 @@ def coverage(functions: list[dict[str, Any]]) -> None:
 
     def take(path: pathlib.Path, dest: set[str], *, aliases: bool = False) -> None:
         for line in path.read_text(encoding="utf-8").splitlines():
-            if not line or line.startswith("#") or line.startswith("function\t"):
+            if not line or line.startswith(("#", "function\t")):
                 continue
             name = line.split("\t", 1)[0]
             if aliases:
@@ -1863,7 +1864,8 @@ def intro_paragraph() -> str:
     text = FUNCTIONS.read_text(encoding="utf-8")
     match = re.search(r"## In plain words\n\n(.+?)\n\n## ", text, re.DOTALL)
     if not match:
-        raise SystemExit("functions.md has no plain-words introduction")
+        msg = "functions.md has no plain-words introduction"
+        raise SystemExit(msg)
     return match.group(1).strip()
 
 

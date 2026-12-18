@@ -4,7 +4,6 @@ import importlib.util
 import pathlib
 import re
 import sys
-from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PKG = "ricemathfluidparticles"
@@ -278,9 +277,9 @@ def c_results(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
             passed.append(f"{value}" if kind == "int32_t" else f"({real}){value}")
         out += ["  {", f"    {real} out = 0;",
                 f"    int32_t status = {PREFIX}{name}({', '.join(passed)}, &out, 0);",
-                f'    printf("{name}\\t{",".join(shown)}\\t%d\\t%.17g\\n", '
-                "(int)status, (double)out);", "  }"]
-    return "\n".join(out + ["  return 0;", "}"]) + "\n"
+                (f'    printf("{name}\\t{",".join(shown)}\\t%d\\t%.17g\\n", '
+                "(int)status, (double)out);"), "  }"]
+    return "\n".join([*out, "  return 0;", "}"]) + "\n"
 
 
 README_HEAD = """# Fluid and particle calculations for R

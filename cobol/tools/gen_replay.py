@@ -19,7 +19,7 @@ PLAIN_ONLY = ("error_kind", "error_kind_name", "version")
 def functions() -> list[tuple[str, list[str]]]:
     """Return (name, value argument types) of each double function that COBOL can call."""
     found = []
-    for ret, name, args in re.findall(r"^(\S+\s*\*?)\s*(rm_fluidparticles_\w+)\((.*)\);$", HEADER.read_text(), re.MULTILINE):
+    for _ret, name, args in re.findall(r"^(\S+\s*\*?)\s*(rm_fluidparticles_\w+)\((.*)\);$", HEADER.read_text(), re.MULTILINE):
         short = name[len(PREFIX):]
         if short in PLAIN_ONLY or short.endswith("_f32") or "drag_fn" in args:
             continue
