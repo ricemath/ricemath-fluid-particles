@@ -67,8 +67,8 @@ func DistortedDragCoefficientIshiiZuber[T Float](eotvos T) (T, error) {
 func GraceTerminalVelocity[T Float](diameter, rhoParticle, rhoFluid, mu, surfaceTension, g T) (T, error) {
 	eo, err := EotvosNumber(diameter, rhoParticle, rhoFluid, surfaceTension, g)
 	mo, err2 := MortonNumber(rhoParticle, rhoFluid, mu, surfaceTension, g)
-	if err = firstErr(err, err2); err != nil {
-		return 0, err
+	if e := firstErr(err, err2); e != nil {
+		return 0, e
 	}
 	c := fromF64[T]
 	if mo >= c(1e-3) {

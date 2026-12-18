@@ -34,15 +34,15 @@ OVERRIDE = {
 }
 
 
-def header():
+def header() -> str:
     """Return the text of the C header."""
     return (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8")
 
 
-def functions():
+def functions() -> list[tuple[str, list[tuple[str, str]]]]:
     """Return (name, [(type, parameter)]) for each computing function of the header."""
     found = []
-    for name, params in re.findall(r"^int32_t " + PREFIX + r"(\w+)\((.*)\);$", header(), re.M):
+    for name, params in re.findall(r"^int32_t " + PREFIX + r"(\w+)\((.*)\);$", header(), re.MULTILINE):
         parts = [p.strip() for p in params.split(",")]
         if parts[-1] != DETAIL:
             continue
@@ -51,7 +51,7 @@ def functions():
     return found
 
 
-def c_wrapper(name, inputs):
+def c_wrapper(name: str, inputs: list[tuple[str, str]]) -> str:
     """Return the .Call wrapper of one function."""
     narrow = name.endswith("_f32")
     real = "float" if narrow else "double"
@@ -127,7 +127,7 @@ static SEXP w_version(void) { return Rf_mkString(rm_fluidparticles_version()); }
 """
 
 
-def wrappers(funcs):
+def wrappers(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
     """Return r/src/wrappers.c."""
     parts = [C_HEAD.replace("NOTE", NOTE)]
     parts += [c_wrapper(n, i) for n, i in funcs]
@@ -203,7 +203,7 @@ version <- function() .Call(w_version)
 """
 
 
-def r_function(name, inputs):
+def r_function(name: str, inputs: list[tuple[str, str]]) -> str:
     """Return the R function of one C function."""
     args = ", ".join(a for _, a in inputs)
     passed = [f"w_{name}"]
@@ -222,30 +222,30 @@ def r_function(name, inputs):
     return f"{name} <- function({args}) {{\n{body}\n}}\n"
 
 
-def laws():
+def laws() -> str:
     """Return the drag law codes of the header as R arguments."""
-    found = re.findall(r"^#define RM_FLUIDPARTICLES_LAW_(\w+) (\d+)", header(), re.M)
+    found = re.findall(r"^#define RM_FLUIDPARTICLES_LAW_(\w+) (\d+)", header(), re.MULTILINE)
     return ",\n  ".join(f"{n} = {v}L" for n, v in found)
 
 
-def plain_sections():
+def plain_sections() -> list[tuple[str, list[tuple[str, str]]]]:
     """Map each function of docs/pages/functions.md to its plain words, inputs and result."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     found = {}
-    for part in re.split(r"^### ", text, flags=re.M)[1:]:
+    for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         head, _, body = part.partition("\n")
-        body = re.split(r"^#{1,3} ", body, flags=re.M)[0]
+        body = re.split(r"^#{1,3} ", body, flags=re.MULTILINE)[0]
         found[head.replace("`", "").split()[0]] = body.split("**Method:**")[0].strip()
     return found
 
 
-def comments():
+def comments() -> dict[str, str]:
     """Map each function to its comment in the header."""
-    pairs = re.findall(r"^/\* (.*?) \*/\nint32_t " + PREFIX + r"(\w+)\(", header(), re.M)
+    pairs = re.findall(r"^/\* (.*?) \*/\nint32_t " + PREFIX + r"(\w+)\(", header(), re.MULTILINE)
     return {n: c for c, n in pairs}
 
 
-def rd(name, inputs, says):
+def rd(name: str, inputs: list[tuple[str, str]], says: str) -> str:
     """Return the man page of one function and of its single precision form."""
     args = ", ".join(a for _, a in inputs)
     items = "\n".join(f"\\item{{{a}}}{{{a.replace('_', ' ')}, in SI units.}}" for _, a in inputs)
@@ -258,7 +258,7 @@ def rd(name, inputs, says):
             "ricemath_error.}\n")
 
 
-def c_results(funcs):
+def c_results(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
     """Return a C program that prints the result of each function for the sample inputs."""
     out = [f"/* {NOTE} */", "#include <stdio.h>", '#include "ricemath_fluidparticles.h"', "",
            "static double drag(double re, void *ctx) { (void)ctx; return 24.0 / re; }",
@@ -277,9 +277,9 @@ def c_results(funcs):
             passed.append(f"{value}" if kind == "int32_t" else f"({real}){value}")
         out += ["  {", f"    {real} out = 0;",
                 f"    int32_t status = {PREFIX}{name}({', '.join(passed)}, &out, 0);",
-                f'    printf("{name}\\t{",".join(shown)}\\t%d\\t%.17g\\n", '
-                "(int)status, (double)out);", "  }"]
-    return "\n".join(out + ["  return 0;", "}"]) + "\n"
+                (f'    printf("{name}\\t{",".join(shown)}\\t%d\\t%.17g\\n", '
+                "(int)status, (double)out);"), "  }"]
+    return "\n".join([*out, "  return 0;", "}"]) + "\n"
 
 
 README_HEAD = """# Fluid and particle calculations for R
@@ -342,7 +342,7 @@ A function that takes `drag` accepts your own R function of the Reynolds number.
 """
 
 
-def readme(funcs):
+def readme(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
     """Return r/README.md."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
     pages = importlib.util.module_from_spec(spec)
@@ -371,13 +371,13 @@ def readme(funcs):
     return "\n".join(text)
 
 
-def version():
+def version() -> str:
     """Return the version of the crate."""
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    return re.search(r'^version = "([^"]+)"', text, re.M).group(1)
+    return re.search(r'^version = "([^"]+)"', text, re.MULTILINE).group(1)
 
 
-def outputs():
+def outputs() -> dict[str, str]:
     """Map each generated path to its text."""
     funcs = functions()
     names = ["version", "drag_law"] + [n for n, _ in funcs]
@@ -411,7 +411,7 @@ def outputs():
     return found
 
 
-def main():
+def main() -> None:
     """Write the files, or with --check fail when a file differs."""
     stale = []
     for path, text in outputs().items():
