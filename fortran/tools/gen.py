@@ -9,6 +9,7 @@ The check writes the same sources to a temporary directory and compares them.
 It does not rewrite fortran/README.md, which holds the example output.
 """
 
+import importlib.util
 import pathlib
 import re
 import sys
@@ -109,38 +110,33 @@ def parse_header(text: str) -> tuple[list[tuple[str, int]], list[dict[str, Any]]
             continue
         ret, c_name, args = match.group(1), match.group(2), match.group(3)
         name = c_name[len("rm_fluidparticles_") :]
-        parsed = []
-        for raw in args.split(","):
-            raw = raw.strip()
-            if raw == "void":
-                continue
-            parsed.append(classify_arg(raw))
+        pieces = [piece.strip() for piece in args.split(",")]
+        parsed = [classify_arg(piece) for piece in pieces if piece != "void"]
         functions.append(
             {"ret": ret, "c_name": c_name, "name": name, "args": parsed}
         )
     return laws, functions
 
 
+_ARG_PREFIXES = (
+    ("rm_fluidparticles_drag_fn_f32 ", "fun32"),
+    ("rm_fluidparticles_drag_fn ", "fun64"),
+    ("rm_fluidparticles_error_detail *", "detail"),
+    ("void *", "ctx"),
+    ("double *", "out64"),
+    ("float *", "out32"),
+    ("double ", "f64"),
+    ("float ", "f32"),
+    ("int32_t ", "i32"),
+)
+
+
 def classify_arg(raw: str) -> dict[str, str]:
     """Classify one C parameter."""
-    if raw.startswith("rm_fluidparticles_drag_fn_f32 "):
-        return {"kind": "fun32", "name": raw.rsplit(maxsplit=1)[-1]}
-    if raw.startswith("rm_fluidparticles_drag_fn "):
-        return {"kind": "fun64", "name": raw.rsplit(maxsplit=1)[-1]}
-    if raw.startswith("rm_fluidparticles_error_detail *"):
-        return {"kind": "detail", "name": "detail"}
-    if raw.startswith("void *"):
-        return {"kind": "ctx", "name": raw.rsplit(maxsplit=1)[-1]}
-    if raw.startswith("double *"):
-        return {"kind": "out64", "name": raw.rsplit(maxsplit=1)[-1]}
-    if raw.startswith("float *"):
-        return {"kind": "out32", "name": raw.rsplit(maxsplit=1)[-1]}
-    if raw.startswith("double "):
-        return {"kind": "f64", "name": raw.rsplit(maxsplit=1)[-1]}
-    if raw.startswith("float "):
-        return {"kind": "f32", "name": raw.rsplit(maxsplit=1)[-1]}
-    if raw.startswith("int32_t "):
-        return {"kind": "i32", "name": raw.rsplit(maxsplit=1)[-1]}
+    for prefix, kind in _ARG_PREFIXES:
+        if raw.startswith(prefix):
+            name = "detail" if kind == "detail" else raw.rsplit(maxsplit=1)[-1]
+            return {"kind": kind, "name": name}
     msg = f"unparsed C argument: {raw}"
     raise SystemExit(msg)
 
@@ -214,35 +210,31 @@ def wrap_call(prefix: str, items: list[str], suffix: str, indent: int = 4) -> st
     return "\n".join(parts)
 
 
+_INTERFACE_KINDS = {
+    "f64": ("c_double", "real(c_double), value :: {name}"),
+    "f32": ("c_float", "real(c_float), value :: {name}"),
+    "i32": ("", "integer(c_int32_t), value :: {name}"),
+    "out64": ("c_double", "real(c_double), intent(out) :: {name}"),
+    "out32": ("c_float", "real(c_float), intent(out) :: {name}"),
+    "detail": ("", "type(rm_c_detail), intent(out) :: {name}"),
+    "fun64": ("c_funptr", "type(c_funptr), value :: {name}"),
+    "fun32": ("c_funptr", "type(c_funptr), value :: {name}"),
+    "ctx": ("c_ptr", "type(c_ptr), value :: {name}"),
+}
+
+
 def c_interface(fn: dict[str, Any]) -> str:
     """Return the Fortran interface body of one C function."""
     imports = ["c_int32_t", "rm_c_detail"]
     decls = []
     for arg in fn["args"]:
-        kind = arg["kind"]
-        name = arg["name"]
-        if kind == "f64":
-            imports.append("c_double")
-            decls.append(f"real(c_double), value :: {name}")
-        elif kind == "f32":
-            imports.append("c_float")
-            decls.append(f"real(c_float), value :: {name}")
-        elif kind == "i32":
-            decls.append(f"integer(c_int32_t), value :: {name}")
-        elif kind == "out64":
-            imports.append("c_double")
-            decls.append(f"real(c_double), intent(out) :: {name}")
-        elif kind == "out32":
-            imports.append("c_float")
-            decls.append(f"real(c_float), intent(out) :: {name}")
-        elif kind == "detail":
-            decls.append(f"type(rm_c_detail), intent(out) :: {name}")
-        elif kind in ("fun64", "fun32"):
-            imports.append("c_funptr")
-            decls.append(f"type(c_funptr), value :: {name}")
-        elif kind == "ctx":
-            imports.append("c_ptr")
-            decls.append(f"type(c_ptr), value :: {name}")
+        entry = _INTERFACE_KINDS.get(arg["kind"])
+        if entry is None:
+            continue
+        needed, template = entry
+        if needed:
+            imports.append(needed)
+        decls.append(template.format(name=arg["name"]))
     ordered = []
     for item in imports:
         if item not in ordered:
@@ -1781,10 +1773,11 @@ def coverage(functions: list[dict[str, Any]]) -> None:
         take(ROOT / right, covered32)
     take(ROOT / "tests/data/x34.tsv", covered64, aliases=True)
     take(ROOT / "tests/data/x34.tsv", covered32, aliases=True)
-    missing = []
-    for fn in f64_functions(functions):
-        if fn["name"] not in covered64 or fn["name"] not in covered32:
-            missing.append(fn["name"])
+    missing = [
+        fn["name"]
+        for fn in f64_functions(functions)
+        if fn["name"] not in covered64 or fn["name"] not in covered32
+    ]
     if missing:
         raise SystemExit("no fixture for: " + ", ".join(missing))
 
@@ -1849,10 +1842,8 @@ def patch_tree() -> None:
     gate.write_text(gate_text, encoding="utf-8")
 
 
-def load_pages() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def load_pages() -> tuple[str, str]:
     """Load LANG and FOOT from tools/check_pages.py."""
-    import importlib.util
-
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools" / "check_pages.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
