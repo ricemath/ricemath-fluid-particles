@@ -13,6 +13,7 @@ import pathlib
 import re
 import sys
 import tempfile
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_fluidparticles.h"
@@ -80,7 +81,7 @@ nice -n 10 fpm test --compiler gfortran --build-dir "$PWD/target/fortran" \
 """
 
 
-def public_functions(lib_text):
+def public_functions(lib_text: str) -> list[str]:
     """Return lowercase names re-exported at the crate root."""
     names = []
     for block in re.findall(
@@ -91,7 +92,7 @@ def public_functions(lib_text):
     return names
 
 
-def parse_header(text):
+def parse_header(text: str) -> tuple[list[tuple[str, int]], list[dict[str, Any]]]:
     """Return law codes and C function prototypes."""
     laws = []
     for line in text.splitlines():
@@ -120,7 +121,7 @@ def parse_header(text):
     return laws, functions
 
 
-def classify_arg(raw):
+def classify_arg(raw: str) -> dict[str, str]:
     """Classify one C parameter."""
     if raw.startswith("rm_fluidparticles_drag_fn_f32 "):
         return {"kind": "fun32", "name": raw.split()[-1]}
@@ -143,7 +144,7 @@ def classify_arg(raw):
     raise SystemExit(f"unparsed C argument: {raw}")
 
 
-def role(fn):
+def role(fn: dict[str, Any]) -> str:
     """Return scalar, law, callback or special."""
     kinds = [arg["kind"] for arg in fn["args"]]
     if fn["name"] in ("error_kind", "error_kind_name", "version"):
@@ -155,29 +156,29 @@ def role(fn):
     return "scalar"
 
 
-def base_name(name):
+def base_name(name: str) -> str:
     """Drop a trailing _f32."""
     if name.endswith("_f32"):
         return name[: -len("_f32")]
     return name
 
 
-def is_f32(name):
+def is_f32(name: str) -> bool:
     """Return true for a single-precision C function."""
     return name.endswith("_f32")
 
 
-def inputs(fn):
+def inputs(fn: dict[str, Any]) -> list[dict[str, Any]]:
     """Return value arguments, excluding the output and the detail."""
     return [arg for arg in fn["args"] if arg["kind"] not in ("out64", "out32", "detail")]
 
 
-def numeric_inputs(fn):
+def numeric_inputs(fn: dict[str, Any]) -> list[dict[str, Any]]:
     """Return floating inputs."""
     return [arg for arg in inputs(fn) if arg["kind"] in ("f64", "f32")]
 
 
-def f64_functions(functions):
+def f64_functions(functions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Return double-precision numeric functions in header order."""
     return [
         fn
@@ -186,14 +187,14 @@ def f64_functions(functions):
     ]
 
 
-def pair(functions, name):
+def pair(functions: list[dict[str, Any]], name: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return the f64 and f32 prototypes of one base name."""
     f64 = next(fn for fn in functions if fn["name"] == name)
     f32 = next(fn for fn in functions if fn["name"] == name + "_f32")
     return f64, f32
 
 
-def wrap_call(prefix, items, suffix, indent=4):
+def wrap_call(prefix: str, items: list[str], suffix: str, indent: int = 4) -> str:
     """Join a call and break it so a line stays under 100 characters."""
     pad = " " * indent
     line = pad + prefix + ", ".join(items) + suffix
@@ -212,7 +213,7 @@ def wrap_call(prefix, items, suffix, indent=4):
     return "\n".join(parts)
 
 
-def c_interface(fn):
+def c_interface(fn: dict[str, Any]) -> str:
     """Return the Fortran interface body of one C function."""
     imports = ["c_int32_t", "rm_c_detail"]
     decls = []
@@ -258,7 +259,7 @@ def c_interface(fn):
     return "\n".join(lines)
 
 
-def wrapper(fn):
+def wrapper(fn: dict[str, Any]) -> str:
     """Return the Fortran wrapper of one numeric C function."""
     name = fn["name"]
     result = "rm_result32" if is_f32(name) else "rm_result"
@@ -313,7 +314,7 @@ def wrapper(fn):
     return "\n".join(lines)
 
 
-def module_text(laws, functions):
+def module_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> str:
     """Return the library module source."""
     numeric = [fn for fn in functions if role(fn) != "special"]
     names = [fn["name"] for fn in numeric]
@@ -521,13 +522,13 @@ end module ricemath_fluidparticles
 """
 
 
-def indent_block(text, spaces):
+def indent_block(text: str, spaces: int) -> str:
     """Indent a block that is already indented for an interface body."""
     pad = " " * spaces
     return "\n".join(pad + line if line else line for line in text.splitlines())
 
 
-def call_case(fn, prec):
+def call_case(fn: dict[str, Any], prec: int) -> str:
     """Return one select-case arm that calls a wrapper."""
     name = base_name(fn["name"])
     src = "args" if prec == 64 else "a"
@@ -574,7 +575,7 @@ def call_case(fn, prec):
     return f'  case ("{name}")\n{rebuilt}'
 
 
-def support_text(laws, functions):
+def support_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> str:
     """Return the test module that dispatches fixture rows."""
     bases = f64_functions(functions)
     f32s = {fn["name"]: fn for fn in functions if is_f32(fn["name"])}
@@ -783,7 +784,7 @@ end module replay_support
 """
 
 
-def replay_program():
+def replay_program() -> str:
     """Return the fixture replay program."""
     return r"""! Given each function of the header, when it is called from fortran/,
 ! then its result agrees with the repository fixtures.
@@ -1383,7 +1384,7 @@ end program replay
 """
 
 
-def errors_program():
+def errors_program() -> str:
     """Return the error-status program."""
     return """! Given input the C library rejects, when a function is called, then the
 ! caller gets a status and the process does not stop.
@@ -1430,7 +1431,7 @@ end program errors
 """
 
 
-def example_program():
+def example_program() -> str:
     """Return the user example."""
     return """program example
   use, intrinsic :: iso_c_binding, only: c_double
@@ -1455,7 +1456,7 @@ end program example
 """
 
 
-def page_program():
+def page_program() -> str:
     """Return the program that checks the README example block."""
     return r"""program page
   use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
@@ -1516,7 +1517,7 @@ end program page
 """
 
 
-def fpm_toml():
+def fpm_toml() -> str:
     """Return fpm.toml."""
     return """name = "ricemath_fluidparticles"
 version = "0.1.1"
@@ -1536,7 +1537,7 @@ link = ["ricemath_fluid_particles_capi"]
 """
 
 
-def function_sections(md):
+def function_sections(md: str) -> list[tuple[str, str]]:
     """Return (name, body) for each ### section, body without Method."""
     found = []
     for part in re.split(r"^### ", md, flags=re.MULTILINE)[1:]:
@@ -1548,7 +1549,7 @@ def function_sections(md):
     return found
 
 
-def fortran_sig(fn):
+def fortran_sig(fn: dict[str, Any]) -> str:
     """Return a short Fortran call for the README."""
     name = fn["name"]
     args = []
@@ -1563,7 +1564,7 @@ def fortran_sig(fn):
     return f"`{name}({', '.join(args)})` returns `{result}`."
 
 
-def readme_text(laws, functions, lang, foot, intro):
+def readme_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]], lang: str, foot: str, intro: str) -> str:
     """Return the user page. Example numbers are filled after the example runs."""
     sections = {name: body for name, body in function_sections(FUNCTIONS.read_text(encoding="utf-8"))}
     by_name = {fn["name"]: fn for fn in functions}
@@ -1715,7 +1716,7 @@ The source of this package is in [the fortran folder](https://github.com/ricemat
 """
 
 
-def attach_comments(header, functions):
+def attach_comments(header: str, functions: list[dict[str, Any]]) -> None:
     """Copy the C comment above each prototype onto the function."""
     lines = header.splitlines()
     pending = ""
@@ -1733,7 +1734,7 @@ def attach_comments(header, functions):
             pending = ""
 
 
-def sources(laws, functions):
+def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dict[str, str]:
     """Return the generated Fortran files, relative to fortran/."""
     return {
         "fpm.toml": fpm_toml(),
@@ -1747,12 +1748,12 @@ def sources(laws, functions):
     }
 
 
-def coverage(functions):
+def coverage(functions: list[dict[str, Any]]) -> None:
     """Fail if a header function has no fixture file."""
     covered64 = set()
     covered32 = set()
 
-    def take(path, dest, aliases=False):
+    def take(path: pathlib.Path, dest: set[str], *, aliases: bool = False) -> None:
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line or line.startswith("#") or line.startswith("function\t"):
                 continue
@@ -1787,7 +1788,7 @@ def coverage(functions):
         raise SystemExit("no fixture for: " + ", ".join(missing))
 
 
-def patch_tree():
+def patch_tree() -> None:
     """Update the gate, the page check and the Languages lines."""
     pages = ROOT / "tools" / "check_pages.py"
     text = pages.read_text(encoding="utf-8")
@@ -1847,7 +1848,7 @@ def patch_tree():
     gate.write_text(gate_text, encoding="utf-8")
 
 
-def load_pages():
+def load_pages() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Load LANG and FOOT from tools/check_pages.py."""
     import importlib.util
 
@@ -1857,7 +1858,7 @@ def load_pages():
     return module.LANG, module.FOOT
 
 
-def intro_paragraph():
+def intro_paragraph() -> str:
     """Return the plain description from functions.md."""
     text = FUNCTIONS.read_text(encoding="utf-8")
     match = re.search(r"## In plain words\n\n(.+?)\n\n## ", text, re.DOTALL)
@@ -1866,7 +1867,7 @@ def intro_paragraph():
     return match.group(1).strip()
 
 
-def emit(directory, laws, functions):
+def emit(directory: pathlib.Path, laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> None:
     """Write generated sources under directory (a fortran/ folder)."""
     for rel, text in sources(laws, functions).items():
         path = directory / rel
@@ -1874,7 +1875,7 @@ def emit(directory, laws, functions):
         path.write_text(text, encoding="utf-8")
 
 
-def check(laws, functions):
+def check(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> None:
     """Compare generated sources with the files on disk."""
     with tempfile.TemporaryDirectory() as tmp:
         emit(pathlib.Path(tmp), laws, functions)
@@ -1890,7 +1891,7 @@ def check(laws, functions):
     sys.stdout.write("fortran generator check ok\n")
 
 
-def main():
+def main() -> None:
     """Generate the package, or check that the sources match."""
     header = HEADER.read_text(encoding="utf-8")
     laws, functions = parse_header(header)
