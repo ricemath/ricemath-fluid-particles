@@ -2751,6 +2751,11 @@ The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blo
 
 ## Release notes
 
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### 0.1.1 (2026-12-13)
 
 - `pyrmathfluidparticles` 0.1.1 is on PyPI (2026-12-13).

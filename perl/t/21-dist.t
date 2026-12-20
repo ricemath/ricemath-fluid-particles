@@ -59,7 +59,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
         );
     }
 }
-my @archives = glob 'Math-RiceMath-FluidParticles-v0.1.1.tar.gz';
+my @archives = glob 'Math-RiceMath-FluidParticles-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'make dist creates one tarball' );
 if (@archives) {
     my $archive = Archive::Tar->new( $archives[0], 1 );

@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 0.1.2 (2026-12-14)
 
 - Rust: Stokes, Oseen and Rouse batch functions accept slices and return each scalar result with identical bits. Length errors leave output unchanged. `batch_kernel()` returns `"scalar"`.
 - Rust: with the `simd` feature, ARM64 builds use NEON kernels (`batch_kernel()` returns `"neon"`) with the same result bits. The gate checks them under qemu-aarch64.
