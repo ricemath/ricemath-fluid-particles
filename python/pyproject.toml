@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathfluidparticles"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate how particles settle in a fluid and how a fluid flows through a bed of particles."
 keywords = ["particle", "drag", "settling velocity", "terminal velocity", "fluidization", "packed bed", "pressure drop", "Reynolds number", "fluid mechanics", "engineering"]
 readme = "README.md"

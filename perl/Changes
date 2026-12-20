@@ -1,5 +1,8 @@
 Revision history for Math-RiceMath-FluidParticles
 
+v0.1.2
+    - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+
 v0.1.1
     - Add the functions for power-law fluids, bubbles and drops and random-bed voidage.
     - Use the strict version v0.1.1.

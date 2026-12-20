@@ -1095,7 +1095,7 @@ Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coe
 
 ## Release notes
 
-- 0.1.1: first R package.
+- 0.1.2: first R package.
 
 ## Source
 

@@ -7,7 +7,7 @@ use File::Basename                        ();
 use File::Spec                            ();
 use Math::RiceMath::FluidParticles::Error ();
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 my ( $ffi, %function );
 

@@ -1946,7 +1946,7 @@ fprintf('%.12g\n', ricemath.fluidparticles.wen_yu_voidage_viscous(0.8));
 
 - **Call:** `out = ricemath.fluidparticles.version()`
 - **Inputs:** none.
-- **Result:** a char row vector, such as `0.1.1`.
+- **Result:** a char row vector, such as `0.1.2`.
 - **Errors:** none. It accepts one output and has no error form.
 - **Example:**
 
@@ -1955,7 +1955,7 @@ disp(ricemath.fluidparticles.version())
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version text of the C library.

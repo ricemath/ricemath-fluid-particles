@@ -5,7 +5,7 @@ with Ada.Numerics.Generic_Elementary_Functions;
 package Ricemath_Fluid_Particles
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
    type Error_Kind is (Invalid_Input, Out_Of_Range, No_Value, No_Convergence);
    --  Length discriminants preserve the full text without heap allocation.
    type Error

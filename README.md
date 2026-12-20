@@ -29,7 +29,7 @@ Or add this line to the `[dependencies]` section of `Cargo.toml`:
 ricemath-fluid-particles = "0.1"
 ```
 
-- Versions on crates.io: 0.1.0 (2026-12-08) and 0.1.1 (2026-12-08).
+- Versions on crates.io: 0.1.0 (2026-12-08), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14).
 - Rust: version 1.85 or newer, edition 2024.
 - Platforms: all platforms that Rust supports, also targets without an operating system. The results have the same bits on every platform.
 - For `no_std`, set `default-features = false` on the dependency.
@@ -1757,6 +1757,12 @@ Independent values come from `fluids` (MIT), numpy and scipy (BSD-3-Clause). The
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-particles/blob/main/CHANGELOG.md).
+
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions: `stokes_drag_coefficient_batch`, `oseen_drag_coefficient_batch`, `rouse_drag_coefficient_batch` and `batch_kernel`. Each result has the same bits as the function for one value.
+- `fluidization::wen_yu_voidage_inertial`: a very small sphericity now gives `OutOfRange`, not `NoValue`.
 
 ### 0.1.1 (2026-12-08)
 

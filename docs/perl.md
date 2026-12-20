@@ -18,7 +18,7 @@ cpanm Math::RiceMath::FluidParticles
 
 Build the C library from source only if you do not use a prebuilt or system library. The next steps use Rust and Cargo.
 
-- **Supported versions:** Perl 5.20 or later. The module is version 0.1.1.
+- **Supported versions:** Perl 5.20 or later. The module is version 0.1.2.
 - **Platforms:** Linux and macOS. On Windows, you must supply a compatible DLL yourself (see below).
 - **Needs:** the Perl module `FFI::Platypus` 2.00 or later. Tests also need `Test2::V0`. Building the C library from source needs Rust and Cargo.
 

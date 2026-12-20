@@ -1,6 +1,6 @@
 Package: ricemathfluidparticles
 Title: Fluid and Particle Calculations
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"),
     email = "noreply@ricemath.com")
 Description: Drag, settling, packed bed and fluidized bed calculations through the

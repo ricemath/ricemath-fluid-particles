@@ -551,8 +551,8 @@ cpan_src=$(mktemp -d)
 cpan_out=$(mktemp -d)
 cp -R perl/. "$cpan_src/"
 (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$cpan_src/Math-RiceMath-FluidParticles-v0.1.1.tar.gz" -C "$cpan_out"
-(cd "$cpan_out/Math-RiceMath-FluidParticles-v0.1.1" && perl Makefile.PL && RICEMATH_FLUID_PARTICLES_LIB="$cpan_lib" make test)
+tar -xzf "$cpan_src/Math-RiceMath-FluidParticles-v0.1.2.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-FluidParticles-v0.1.2" && perl Makefile.PL && RICEMATH_FLUID_PARTICLES_LIB="$cpan_lib" make test)
 rm -rf "$cpan_src" "$cpan_out"
 step "COBOL: cobc is GnuCOBOL 3 or later"
 require_tool cobc

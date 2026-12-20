@@ -106,6 +106,7 @@ fn readme_has_a_section_for_each_function() {
 #[test]
 fn readme_has_release_notes_footer_and_no_progress_table() {
     // Given the README, when it is searched, then it has dated release notes, the footer and no banned text.
+    assert!(README.contains("### 0.1.2 (2026-12-14)"));
     assert!(README.contains("### 0.1.1 (2026-12-08)"));
     assert!(README.contains("[justanyone.com](https://justanyone.com)"));
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));

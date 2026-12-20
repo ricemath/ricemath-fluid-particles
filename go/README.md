@@ -1252,7 +1252,7 @@ Results can differ from the Rust library in the last bits. Go `math` functions u
 
 Newest first. Only the changes that a Go user can see are here. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-particles/blob/main/go/CHANGELOG.md).
 
-- 0.1.1 (2026-12-13): the first Go version.
+- 0.1.2 (2026-12-14): the first Go version.
   - The package has all 62 public functions of the Rust library: dimensionless numbers, sphere and shape drag coefficients, terminal velocity, transient settling, hindered settling, wall factors, packed beds, fluidization and drag law dispatch.
   - It has the error types `InvalidInputError`, `OutOfRangeError`, `NoValueError` and `NoConvergenceError`, with their sentinel values.
   - It is not released yet. `go get` does not work. Build it from a checkout, as the Install section shows.
