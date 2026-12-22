@@ -66,6 +66,8 @@ public final class FluidParticles {
             catch (Throwable caught) { failure = caught; return Float.NaN; }
         }
 
+        // FFM upcalls are restricted by design; the stub and its arena live through the downcall.
+        @SuppressWarnings("restricted")
         Number solve(String name, boolean single, Object... inputs) {
             try (Arena arena = Arena.ofConfined()) {
                 Class<?> type = single ? float.class : double.class;
@@ -1079,6 +1081,8 @@ public final class FluidParticles {
      * @return calculated float value
      * @throws FluidParticlesException if the native library rejects the call
      */
+    // The two precision-specific callback interfaces require an explicit lambda type when ambiguous.
+    @SuppressWarnings("overloads")
     public static float terminalReynoldsNumber(DragFunctionF32 drag, float ar, float reMax) {
         return new Callback(drag).solve("terminal_reynolds_number_f32", true, ar, reMax).floatValue();
     }
@@ -1109,6 +1113,8 @@ public final class FluidParticles {
      * @return calculated float value
      * @throws FluidParticlesException if the native library rejects the call
      */
+    // The two precision-specific callback interfaces require an explicit lambda type when ambiguous.
+    @SuppressWarnings("overloads")
     public static float terminalVelocity(DragFunctionF32 drag, float diameter, float rhoParticle, float rhoFluid, float mu, float g, float reMax) {
         return new Callback(drag).solve("terminal_velocity_f32", true, diameter, rhoParticle, rhoFluid, mu, g, reMax).floatValue();
     }

@@ -54,6 +54,8 @@ final class Native {
         }
     }
 
+    // FFM requires restricted downcalls; layouts are fixed by the typed wrappers.
+    @SuppressWarnings("restricted")
     static MethodHandle handle(String name, MemoryLayout result, MemoryLayout... inputs) {
         return HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
             LIBRARY.find("rm_fluidparticles_" + key).orElseThrow(
@@ -98,6 +100,8 @@ final class Native {
         return out.get(JAVA_DOUBLE, 0);
     }
 
+    // C returns static NUL-terminated strings; reinterpret is needed to read them.
+    @SuppressWarnings("restricted")
     static String text(String name, Object... args) {
         MemoryLayout[] layouts = new MemoryLayout[args.length];
         java.util.Arrays.fill(layouts, JAVA_INT);
