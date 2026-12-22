@@ -141,7 +141,7 @@ check_workflow_runners() {
   fi
 }
 
-for tool in java javac javadoc jar c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
   qemu-aarch64 aarch64-linux-gnu-gcc; do
@@ -365,6 +365,11 @@ python3 -I tools/check_pages.py
 
 step "cargo fmt --check"
 cargo fmt --all --check
+
+# Keep Java checks after the bootstrap checks, whose regression tests use a fixed stub toolchain.
+for tool in java javac javadoc jar; do
+  require_tool "$tool"
+done
 
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings

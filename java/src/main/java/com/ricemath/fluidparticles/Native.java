@@ -22,8 +22,7 @@ final class Native {
 
     private static SymbolLookup load() {
         String file = System.mapLibraryName(BASENAME);
-        // Constants used here are literals because static initialization calls load first.
-        String chosen = System.getProperty("ricemath.fluid-particles.lib");
+        String chosen = System.getProperty(PROPERTY);
         if (chosen == null || chosen.isBlank()) chosen = System.getenv("RICEMATH_FLUID_PARTICLES_LIB");
         try {
             if (chosen != null && !chosen.isBlank()) {

@@ -294,7 +294,7 @@ Signature: `double morrisonDragCoefficient(double re)`.
 
 **Inputs:** `re` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double almedeijDragCoefficient(double re)`.
 
@@ -304,7 +304,7 @@ Signature: `double almedeijDragCoefficient(double re)`.
 
 **Inputs:** `re` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double ceylanDragCoefficient(double re)`.
 
@@ -386,7 +386,7 @@ Signature: `double rouseDragCoefficient(double re)`.
 
 **Inputs:** `re` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double engelundHansenDragCoefficient(double re)`.
 
@@ -396,7 +396,7 @@ Signature: `double engelundHansenDragCoefficient(double re)`.
 
 **Inputs:** `re` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double grafDragCoefficient(double re)`.
 
@@ -406,7 +406,7 @@ Signature: `double grafDragCoefficient(double re)`.
 
 **Inputs:** `re` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double mikhailovFreireDragCoefficient(double re)`.
 
@@ -522,7 +522,7 @@ Signature: `double graceMinimumFluidizationReynolds(double ar)`.
 
 **Inputs:** `sphericity` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double wenYuVoidageInertial(double sphericity)`.
 
@@ -532,7 +532,7 @@ Signature: `double wenYuVoidageInertial(double sphericity)`.
 
 **Inputs:** `sphericity` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double wenYuVoidageViscous(double sphericity)`.
 
@@ -808,7 +808,7 @@ Signature: `double bedHeightAtVoidage(double height0, double voidage0, double vo
 
 **Inputs:** `ar` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double richardsonMinimumFluidizationReynolds(double ar)`.
 
@@ -818,7 +818,7 @@ Signature: `double richardsonMinimumFluidizationReynolds(double ar)`.
 
 **Inputs:** `ar` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double saxenaVogelMinimumFluidizationReynolds(double ar)`.
 
@@ -828,7 +828,7 @@ Signature: `double saxenaVogelMinimumFluidizationReynolds(double ar)`.
 
 **Inputs:** `ar` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double babuMinimumFluidizationReynolds(double ar)`.
 
@@ -838,7 +838,7 @@ Signature: `double babuMinimumFluidizationReynolds(double ar)`.
 
 **Inputs:** `ar` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double thonglimpMinimumFluidizationReynolds(double ar)`.
 
@@ -847,7 +847,8 @@ Signature: `double thonglimpMinimumFluidizationReynolds(double ar)`.
 **In plain words:** Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
 
 **Inputs:**
-- `law`: the drag law (`DragLaw`). Some laws carry a sphericity or other shape values.
+- `law`: a drag law code from 0 to 11 (no unit).
+- `sphericity`: particle sphericity (no unit), in (0, 1] for codes 10 and 11. Other codes ignore it.
 - `re`: the particle Reynolds number (no unit). It must be more than 0 and in the range of the law.
 
 **Result:** The drag coefficient `Cd` (no unit).
@@ -865,7 +866,8 @@ Signature: `double dragCoefficient(int law, double sphericity, double re)`.
 **In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
 
 **Inputs:**
-- `law`: the drag law (`DragLaw`). The law `Ceylan` is not allowed here.
+- `law`: a drag law code from 0 to 11 (no unit).
+- `sphericity`: particle sphericity (no unit), in (0, 1] for codes 10 and 11. Other codes ignore it.
 - `diameter`: particle diameter, in m. It must be more than 0.
 - `rhoParticle`: particle density, in kg/m^3. It must be more than 0.
 - `rhoFluid`: fluid density, in kg/m^3. It must be more than 0.
@@ -932,7 +934,7 @@ Signature: `double terminalVelocity(DragFunction drag, double diameter, double r
 
 **Inputs:** `wallRatio` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double francisWallFactor(double wallRatio)`.
 
@@ -942,7 +944,7 @@ Signature: `double francisWallFactor(double wallRatio)`.
 
 **Inputs:** `wallRatio` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double habermanSayreWallFactor(double wallRatio)`.
 
@@ -952,7 +954,7 @@ Signature: `double habermanSayreWallFactor(double wallRatio)`.
 
 **Inputs:** `wallRatio` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double munroeWallFactor(double wallRatio)`.
 
@@ -962,7 +964,7 @@ Signature: `double munroeWallFactor(double wallRatio)`.
 
 **Inputs:** `re` (no unit), `wallRatio` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double diFeliceWallFactor(double re, double wallRatio)`.
 
@@ -972,7 +974,7 @@ Signature: `double diFeliceWallFactor(double re, double wallRatio)`.
 
 **Inputs:** `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double dimensionlessDiameter(double diameter, double rhoParticle, double rhoFluid, double mu, double g)`.
 
@@ -982,7 +984,7 @@ Signature: `double dimensionlessDiameter(double diameter, double rhoParticle, do
 
 **Inputs:** `velocity` (m/s), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2).
 
-**Result:** A single or double precision value in m/s. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double dimensionlessVelocity(double velocity, double rhoParticle, double rhoFluid, double mu, double g)`.
 
@@ -992,7 +994,7 @@ Signature: `double dimensionlessVelocity(double velocity, double rhoParticle, do
 
 **Inputs:** `velocity` (m/s), `diameter` (m), `rhoParticle` (kg/m^3), `mu` (Pa s), `length` (m).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double stokesNumber(double velocity, double diameter, double rhoParticle, double mu, double length)`.
 
@@ -1002,7 +1004,7 @@ Signature: `double stokesNumber(double velocity, double diameter, double rhoPart
 
 **Inputs:** `dStar` (no unit), `c1` (no unit), `c2` (no unit).
 
-**Result:** A single or double precision value in m/s. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double fergusonChurchDimensionlessVelocity(double dStar, double c1, double c2)`.
 
@@ -1012,7 +1014,7 @@ Signature: `double fergusonChurchDimensionlessVelocity(double dStar, double c1, 
 
 **Inputs:** `viscosityRatio` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double hadamardRybczynskiFactor(double viscosityRatio)`.
 
@@ -1022,7 +1024,7 @@ Signature: `double hadamardRybczynskiFactor(double viscosityRatio)`.
 
 **Inputs:** `re` (no unit), `viscosityRatio` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double hadamardRybczynskiDragCoefficient(double re, double viscosityRatio)`.
 
@@ -1042,7 +1044,7 @@ Signature: `double hadamardRybczynskiTerminalVelocity(double diameter, double rh
 
 **Inputs:** `re` (no unit), `sphericity` (no unit), `crosswiseSphericity` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double holzerSommerfeldDragCoefficient(double re, double sphericity, double crosswiseSphericity)`.
 
@@ -1052,7 +1054,7 @@ Signature: `double holzerSommerfeldDragCoefficient(double re, double sphericity,
 
 **Inputs:** `re` (no unit), `diameterRatio` (no unit), `circularity` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double tranCongDragCoefficient(double re, double diameterRatio, double circularity)`.
 
@@ -1062,7 +1064,7 @@ Signature: `double tranCongDragCoefficient(double re, double diameterRatio, doub
 
 **Inputs:** `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `consistency` (Pa s^flowIndex), `flowIndex` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double powerLawParticleReynoldsNumber(double velocity, double diameter, double rhoFluid, double consistency, double flowIndex)`.
 
@@ -1072,7 +1074,7 @@ Signature: `double powerLawParticleReynoldsNumber(double velocity, double diamet
 
 **Inputs:** `re` (no unit), `flowIndex` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double powerLawDragCoefficientAmu(double re, double flowIndex)`.
 
@@ -1082,7 +1084,7 @@ Signature: `double powerLawDragCoefficientAmu(double re, double flowIndex)`.
 
 **Inputs:** `re` (no unit), `flowIndex` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double powerLawDragCoefficientKmy(double re, double flowIndex)`.
 
@@ -1112,7 +1114,7 @@ Signature: `double powerLawTerminalVelocityKmy(double diameter, double rhoPartic
 
 **Inputs:** `yieldStress` (Pa), `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `g` (m/s^2).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double gravityYieldNumber(double yieldStress, double diameter, double rhoParticle, double rhoFluid, double g)`.
 
@@ -1122,7 +1124,7 @@ Signature: `double gravityYieldNumber(double yieldStress, double diameter, doubl
 
 **Inputs:** `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `surfaceTension` (N/m), `g` (m/s^2).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double eotvosNumber(double diameter, double rhoParticle, double rhoFluid, double surfaceTension, double g)`.
 
@@ -1132,7 +1134,7 @@ Signature: `double eotvosNumber(double diameter, double rhoParticle, double rhoF
 
 **Inputs:** `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `surfaceTension` (N/m), `g` (m/s^2).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double mortonNumber(double rhoParticle, double rhoFluid, double mu, double surfaceTension, double g)`.
 
@@ -1162,7 +1164,7 @@ Signature: `double daviesTaylorBubbleVelocity(double curvatureRadius, double g)`
 
 **Inputs:** `re` (no unit), `eotvos` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double bubbleDragCoefficientTomiyamaClean(double re, double eotvos)`.
 
@@ -1172,7 +1174,7 @@ Signature: `double bubbleDragCoefficientTomiyamaClean(double re, double eotvos)`
 
 **Inputs:** `re` (no unit), `eotvos` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double bubbleDragCoefficientTomiyamaContaminated(double re, double eotvos)`.
 
@@ -1182,7 +1184,7 @@ Signature: `double bubbleDragCoefficientTomiyamaContaminated(double re, double e
 
 **Inputs:** `eotvos` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double distortedDragCoefficientIshiiZuber(double eotvos)`.
 
@@ -1202,7 +1204,7 @@ Signature: `double graceTerminalVelocity(double diameter, double rhoParticle, do
 
 **Inputs:** `diameterRatio` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double randomBedVoidageJeschar(double diameterRatio)`.
 
@@ -1212,7 +1214,7 @@ Signature: `double randomBedVoidageJeschar(double diameterRatio)`.
 
 **Inputs:** `diameterRatio` (no unit).
 
-**Result:** A single or double precision value in no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+**Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
 Signature: `double randomBedVoidageDixon(double diameterRatio)`.
 
