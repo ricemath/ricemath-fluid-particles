@@ -25,19 +25,29 @@ public final class FluidParticlesException extends RuntimeException {
     }
 
     /** A value copy of all C error detail fields. Unsigned counts use Java long bits.
+     *
      * @param code encoded native status
+     *
      * @param set validity bits (1 expected, 2 found, 4 index, 8 expectedValue, 16 foundValue)
+     *
      * @param expected expected count
+     *
      * @param found found count
+     *
      * @param index failing index
+     *
      * @param expectedValue expected numeric value
+     *
      * @param foundValue observed numeric value
+     *
      * @param field core field name
+     *
      * @param reason explanation
      */
     public record Detail(int code, int set, long expected, long found, long index,
                          double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable {}
 
+    /** The detached native error data. */
     private final Detail detail;
 
     FluidParticlesException(MemorySegment memory) {
@@ -53,10 +63,13 @@ public final class FluidParticlesException extends RuntimeException {
         this.detail = detail;
     }
 
-    /** Error category. @return the native kind */
+    /** Error category.
+     * @return the native kind */
     public Kind kind() { return Kind.of(detail.code()); }
-    /** Error fields copied before the arena closes. @return all native fields */
+    /** Error fields copied before the arena closes.
+     * @return all native fields */
     public Detail detail() { return detail; }
-    /** Zero-based C argument position, or -1 if absent. @return argument position */
+    /** Zero-based C argument position, or -1 if absent.
+     * @return argument position */
     public int position() { return (detail.code() >>> 8) - 1; }
 }
