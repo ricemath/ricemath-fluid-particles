@@ -9,6 +9,8 @@ import static java.lang.foreign.ValueLayout.*;
 /** Particle drag, settling and packed-bed calculations through the C library.
  * Inputs use a consistent unit system; SI units are listed in the user page.
  * Calls use separate confined arenas and may run concurrently.
+ * Every numerical method throws {@link FluidParticlesException} when the native
+ * library rejects its inputs or cannot compute a finite result.
  */
 public final class FluidParticles {
     private FluidParticles() {}
@@ -108,7 +110,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double particleReynoldsNumber(double velocity, double diameter, double rhoFluid, double mu) {
         return Native.scalar("particle_reynolds_number", false, velocity, diameter, rhoFluid, mu).doubleValue();
@@ -120,7 +121,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float particleReynoldsNumber(float velocity, float diameter, float rhoFluid, float mu) {
         return Native.scalar("particle_reynolds_number_f32", true, velocity, diameter, rhoFluid, mu).floatValue();
@@ -133,7 +133,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param voidage voidage input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double packedBedReynoldsNumber(double velocity, double diameter, double rhoFluid, double mu, double voidage) {
         return Native.scalar("packed_bed_reynolds_number", false, velocity, diameter, rhoFluid, mu, voidage).doubleValue();
@@ -146,7 +145,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param voidage voidage input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float packedBedReynoldsNumber(float velocity, float diameter, float rhoFluid, float mu, float voidage) {
         return Native.scalar("packed_bed_reynolds_number_f32", true, velocity, diameter, rhoFluid, mu, voidage).floatValue();
@@ -159,7 +157,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double archimedesNumber(double diameter, double rhoParticle, double rhoFluid, double mu, double g) {
         return Native.scalar("archimedes_number", false, diameter, rhoParticle, rhoFluid, mu, g).doubleValue();
@@ -172,7 +169,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float archimedesNumber(float diameter, float rhoParticle, float rhoFluid, float mu, float g) {
         return Native.scalar("archimedes_number_f32", true, diameter, rhoParticle, rhoFluid, mu, g).floatValue();
@@ -181,7 +177,6 @@ public final class FluidParticles {
     /** Compute stokes drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesDragCoefficient(double re) {
         return Native.scalar("stokes_drag_coefficient", false, re).doubleValue();
@@ -190,7 +185,6 @@ public final class FluidParticles {
     /** Compute stokes drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesDragCoefficient(float re) {
         return Native.scalar("stokes_drag_coefficient_f32", true, re).floatValue();
@@ -199,7 +193,6 @@ public final class FluidParticles {
     /** Compute oseen drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double oseenDragCoefficient(double re) {
         return Native.scalar("oseen_drag_coefficient", false, re).doubleValue();
@@ -208,7 +201,6 @@ public final class FluidParticles {
     /** Compute oseen drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float oseenDragCoefficient(float re) {
         return Native.scalar("oseen_drag_coefficient_f32", true, re).floatValue();
@@ -217,7 +209,6 @@ public final class FluidParticles {
     /** Compute schiller naumann drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double schillerNaumannDragCoefficient(double re) {
         return Native.scalar("schiller_naumann_drag_coefficient", false, re).doubleValue();
@@ -226,7 +217,6 @@ public final class FluidParticles {
     /** Compute schiller naumann drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float schillerNaumannDragCoefficient(float re) {
         return Native.scalar("schiller_naumann_drag_coefficient_f32", true, re).floatValue();
@@ -235,7 +225,6 @@ public final class FluidParticles {
     /** Compute clift gauvin drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double cliftGauvinDragCoefficient(double re) {
         return Native.scalar("clift_gauvin_drag_coefficient", false, re).doubleValue();
@@ -244,7 +233,6 @@ public final class FluidParticles {
     /** Compute clift gauvin drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float cliftGauvinDragCoefficient(float re) {
         return Native.scalar("clift_gauvin_drag_coefficient_f32", true, re).floatValue();
@@ -253,7 +241,6 @@ public final class FluidParticles {
     /** Compute haider levenspiel drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double haiderLevenspielDragCoefficient(double re) {
         return Native.scalar("haider_levenspiel_drag_coefficient", false, re).doubleValue();
@@ -262,7 +249,6 @@ public final class FluidParticles {
     /** Compute haider levenspiel drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float haiderLevenspielDragCoefficient(float re) {
         return Native.scalar("haider_levenspiel_drag_coefficient_f32", true, re).floatValue();
@@ -271,7 +257,6 @@ public final class FluidParticles {
     /** Compute morrison drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double morrisonDragCoefficient(double re) {
         return Native.scalar("morrison_drag_coefficient", false, re).doubleValue();
@@ -280,7 +265,6 @@ public final class FluidParticles {
     /** Compute morrison drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float morrisonDragCoefficient(float re) {
         return Native.scalar("morrison_drag_coefficient_f32", true, re).floatValue();
@@ -289,7 +273,6 @@ public final class FluidParticles {
     /** Compute almedeij drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double almedeijDragCoefficient(double re) {
         return Native.scalar("almedeij_drag_coefficient", false, re).doubleValue();
@@ -298,7 +281,6 @@ public final class FluidParticles {
     /** Compute almedeij drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float almedeijDragCoefficient(float re) {
         return Native.scalar("almedeij_drag_coefficient_f32", true, re).floatValue();
@@ -307,7 +289,6 @@ public final class FluidParticles {
     /** Compute ceylan drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ceylanDragCoefficient(double re) {
         return Native.scalar("ceylan_drag_coefficient", false, re).doubleValue();
@@ -316,7 +297,6 @@ public final class FluidParticles {
     /** Compute ceylan drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ceylanDragCoefficient(float re) {
         return Native.scalar("ceylan_drag_coefficient_f32", true, re).floatValue();
@@ -325,7 +305,6 @@ public final class FluidParticles {
     /** Compute cheng drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double chengDragCoefficient(double re) {
         return Native.scalar("cheng_drag_coefficient", false, re).doubleValue();
@@ -334,7 +313,6 @@ public final class FluidParticles {
     /** Compute cheng drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float chengDragCoefficient(float re) {
         return Native.scalar("cheng_drag_coefficient_f32", true, re).floatValue();
@@ -343,7 +321,6 @@ public final class FluidParticles {
     /** Compute khan richardson drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double khanRichardsonDragCoefficient(double re) {
         return Native.scalar("khan_richardson_drag_coefficient", false, re).doubleValue();
@@ -352,7 +329,6 @@ public final class FluidParticles {
     /** Compute khan richardson drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float khanRichardsonDragCoefficient(float re) {
         return Native.scalar("khan_richardson_drag_coefficient_f32", true, re).floatValue();
@@ -361,7 +337,6 @@ public final class FluidParticles {
     /** Compute swamee ojha drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double swameeOjhaDragCoefficient(double re) {
         return Native.scalar("swamee_ojha_drag_coefficient", false, re).doubleValue();
@@ -370,7 +345,6 @@ public final class FluidParticles {
     /** Compute swamee ojha drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float swameeOjhaDragCoefficient(float re) {
         return Native.scalar("swamee_ojha_drag_coefficient_f32", true, re).floatValue();
@@ -379,7 +353,6 @@ public final class FluidParticles {
     /** Compute rouse drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double rouseDragCoefficient(double re) {
         return Native.scalar("rouse_drag_coefficient", false, re).doubleValue();
@@ -388,7 +361,6 @@ public final class FluidParticles {
     /** Compute rouse drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float rouseDragCoefficient(float re) {
         return Native.scalar("rouse_drag_coefficient_f32", true, re).floatValue();
@@ -397,7 +369,6 @@ public final class FluidParticles {
     /** Compute engelund hansen drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double engelundHansenDragCoefficient(double re) {
         return Native.scalar("engelund_hansen_drag_coefficient", false, re).doubleValue();
@@ -406,7 +377,6 @@ public final class FluidParticles {
     /** Compute engelund hansen drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float engelundHansenDragCoefficient(float re) {
         return Native.scalar("engelund_hansen_drag_coefficient_f32", true, re).floatValue();
@@ -415,7 +385,6 @@ public final class FluidParticles {
     /** Compute graf drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double grafDragCoefficient(double re) {
         return Native.scalar("graf_drag_coefficient", false, re).doubleValue();
@@ -424,7 +393,6 @@ public final class FluidParticles {
     /** Compute graf drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float grafDragCoefficient(float re) {
         return Native.scalar("graf_drag_coefficient_f32", true, re).floatValue();
@@ -433,7 +401,6 @@ public final class FluidParticles {
     /** Compute mikhailov freire drag coefficient in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double mikhailovFreireDragCoefficient(double re) {
         return Native.scalar("mikhailov_freire_drag_coefficient", false, re).doubleValue();
@@ -442,7 +409,6 @@ public final class FluidParticles {
     /** Compute mikhailov freire drag coefficient in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float mikhailovFreireDragCoefficient(float re) {
         return Native.scalar("mikhailov_freire_drag_coefficient_f32", true, re).floatValue();
@@ -452,7 +418,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double haiderLevenspielShapeDragCoefficient(double re, double sphericity) {
         return Native.scalar("haider_levenspiel_shape_drag_coefficient", false, re, sphericity).doubleValue();
@@ -462,7 +427,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float haiderLevenspielShapeDragCoefficient(float re, float sphericity) {
         return Native.scalar("haider_levenspiel_shape_drag_coefficient_f32", true, re, sphericity).floatValue();
@@ -472,7 +436,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ganserDragCoefficient(double re, double sphericity) {
         return Native.scalar("ganser_drag_coefficient", false, re, sphericity).doubleValue();
@@ -482,7 +445,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ganserDragCoefficient(float re, float sphericity) {
         return Native.scalar("ganser_drag_coefficient_f32", true, re, sphericity).floatValue();
@@ -493,7 +455,6 @@ public final class FluidParticles {
      * @param voidage voidage input; see the user page for units and limits
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ergunMinimumFluidizationReynolds(double ar, double voidage, double sphericity) {
         return Native.scalar("ergun_minimum_fluidization_reynolds", false, ar, voidage, sphericity).doubleValue();
@@ -504,7 +465,6 @@ public final class FluidParticles {
      * @param voidage voidage input; see the user page for units and limits
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ergunMinimumFluidizationReynolds(float ar, float voidage, float sphericity) {
         return Native.scalar("ergun_minimum_fluidization_reynolds_f32", true, ar, voidage, sphericity).floatValue();
@@ -513,7 +473,6 @@ public final class FluidParticles {
     /** Compute wen yu minimum fluidization reynolds in double precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double wenYuMinimumFluidizationReynolds(double ar) {
         return Native.scalar("wen_yu_minimum_fluidization_reynolds", false, ar).doubleValue();
@@ -522,7 +481,6 @@ public final class FluidParticles {
     /** Compute wen yu minimum fluidization reynolds in single precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float wenYuMinimumFluidizationReynolds(float ar) {
         return Native.scalar("wen_yu_minimum_fluidization_reynolds_f32", true, ar).floatValue();
@@ -531,7 +489,6 @@ public final class FluidParticles {
     /** Compute chitester minimum fluidization reynolds in double precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double chitesterMinimumFluidizationReynolds(double ar) {
         return Native.scalar("chitester_minimum_fluidization_reynolds", false, ar).doubleValue();
@@ -540,7 +497,6 @@ public final class FluidParticles {
     /** Compute chitester minimum fluidization reynolds in single precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float chitesterMinimumFluidizationReynolds(float ar) {
         return Native.scalar("chitester_minimum_fluidization_reynolds_f32", true, ar).floatValue();
@@ -549,7 +505,6 @@ public final class FluidParticles {
     /** Compute grace minimum fluidization reynolds in double precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double graceMinimumFluidizationReynolds(double ar) {
         return Native.scalar("grace_minimum_fluidization_reynolds", false, ar).doubleValue();
@@ -558,7 +513,6 @@ public final class FluidParticles {
     /** Compute grace minimum fluidization reynolds in single precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float graceMinimumFluidizationReynolds(float ar) {
         return Native.scalar("grace_minimum_fluidization_reynolds_f32", true, ar).floatValue();
@@ -567,7 +521,6 @@ public final class FluidParticles {
     /** Compute wen yu voidage inertial in double precision.
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double wenYuVoidageInertial(double sphericity) {
         return Native.scalar("wen_yu_voidage_inertial", false, sphericity).doubleValue();
@@ -576,7 +529,6 @@ public final class FluidParticles {
     /** Compute wen yu voidage inertial in single precision.
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float wenYuVoidageInertial(float sphericity) {
         return Native.scalar("wen_yu_voidage_inertial_f32", true, sphericity).floatValue();
@@ -585,7 +537,6 @@ public final class FluidParticles {
     /** Compute wen yu voidage viscous in double precision.
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double wenYuVoidageViscous(double sphericity) {
         return Native.scalar("wen_yu_voidage_viscous", false, sphericity).doubleValue();
@@ -594,7 +545,6 @@ public final class FluidParticles {
     /** Compute wen yu voidage viscous in single precision.
      * @param sphericity sphericity input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float wenYuVoidageViscous(float sphericity) {
         return Native.scalar("wen_yu_voidage_viscous_f32", true, sphericity).floatValue();
@@ -604,7 +554,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double richardsonZakiExponent(double re, double wallRatio) {
         return Native.scalar("richardson_zaki_exponent", false, re, wallRatio).doubleValue();
@@ -614,7 +563,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float richardsonZakiExponent(float re, float wallRatio) {
         return Native.scalar("richardson_zaki_exponent_f32", true, re, wallRatio).floatValue();
@@ -623,7 +571,6 @@ public final class FluidParticles {
     /** Compute garside al dibouni exponent in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double garsideAlDibouniExponent(double re) {
         return Native.scalar("garside_al_dibouni_exponent", false, re).doubleValue();
@@ -632,7 +579,6 @@ public final class FluidParticles {
     /** Compute garside al dibouni exponent in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float garsideAlDibouniExponent(float re) {
         return Native.scalar("garside_al_dibouni_exponent_f32", true, re).floatValue();
@@ -641,7 +587,6 @@ public final class FluidParticles {
     /** Compute rowe exponent in double precision.
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double roweExponent(double re) {
         return Native.scalar("rowe_exponent", false, re).doubleValue();
@@ -650,7 +595,6 @@ public final class FluidParticles {
     /** Compute rowe exponent in single precision.
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float roweExponent(float re) {
         return Native.scalar("rowe_exponent_f32", true, re).floatValue();
@@ -661,7 +605,6 @@ public final class FluidParticles {
      * @param voidage voidage input; see the user page for units and limits
      * @param n n input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double hinderedSettlingVelocity(double vTerminal, double voidage, double n) {
         return Native.scalar("hindered_settling_velocity", false, vTerminal, voidage, n).doubleValue();
@@ -672,7 +615,6 @@ public final class FluidParticles {
      * @param voidage voidage input; see the user page for units and limits
      * @param n n input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float hinderedSettlingVelocity(float vTerminal, float voidage, float n) {
         return Native.scalar("hindered_settling_velocity_f32", true, vTerminal, voidage, n).floatValue();
@@ -683,7 +625,6 @@ public final class FluidParticles {
      * @param vTerminal vTerminal input; see the user page for units and limits
      * @param n n input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double expandedBedVoidage(double velocity, double vTerminal, double n) {
         return Native.scalar("expanded_bed_voidage", false, velocity, vTerminal, n).doubleValue();
@@ -694,7 +635,6 @@ public final class FluidParticles {
      * @param vTerminal vTerminal input; see the user page for units and limits
      * @param n n input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float expandedBedVoidage(float velocity, float vTerminal, float n) {
         return Native.scalar("expanded_bed_voidage_f32", true, velocity, vTerminal, n).floatValue();
@@ -707,7 +647,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ergunPressureGradient(double diameter, double voidage, double velocity, double rhoFluid, double mu) {
         return Native.scalar("ergun_pressure_gradient", false, diameter, voidage, velocity, rhoFluid, mu).doubleValue();
@@ -720,7 +659,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ergunPressureGradient(float diameter, float voidage, float velocity, float rhoFluid, float mu) {
         return Native.scalar("ergun_pressure_gradient_f32", true, diameter, voidage, velocity, rhoFluid, mu).floatValue();
@@ -733,7 +671,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ktaPressureGradient(double diameter, double voidage, double velocity, double rhoFluid, double mu) {
         return Native.scalar("kta_pressure_gradient", false, diameter, voidage, velocity, rhoFluid, mu).doubleValue();
@@ -746,7 +683,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ktaPressureGradient(float diameter, float voidage, float velocity, float rhoFluid, float mu) {
         return Native.scalar("kta_pressure_gradient_f32", true, diameter, voidage, velocity, rhoFluid, mu).floatValue();
@@ -759,7 +695,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double kozenyCarmanPressureGradient(double diameter, double voidage, double velocity, double rhoFluid, double mu) {
         return Native.scalar("kozeny_carman_pressure_gradient", false, diameter, voidage, velocity, rhoFluid, mu).doubleValue();
@@ -772,7 +707,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float kozenyCarmanPressureGradient(float diameter, float voidage, float velocity, float rhoFluid, float mu) {
         return Native.scalar("kozeny_carman_pressure_gradient_f32", true, diameter, voidage, velocity, rhoFluid, mu).floatValue();
@@ -785,7 +719,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ergunSuperficialVelocity(double diameter, double voidage, double gradient, double rhoFluid, double mu) {
         return Native.scalar("ergun_superficial_velocity", false, diameter, voidage, gradient, rhoFluid, mu).doubleValue();
@@ -798,7 +731,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ergunSuperficialVelocity(float diameter, float voidage, float gradient, float rhoFluid, float mu) {
         return Native.scalar("ergun_superficial_velocity_f32", true, diameter, voidage, gradient, rhoFluid, mu).floatValue();
@@ -809,7 +741,6 @@ public final class FluidParticles {
      * @param rhoParticle rhoParticle input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesRelaxationTime(double diameter, double rhoParticle, double mu) {
         return Native.scalar("stokes_relaxation_time", false, diameter, rhoParticle, mu).doubleValue();
@@ -820,7 +751,6 @@ public final class FluidParticles {
      * @param rhoParticle rhoParticle input; see the user page for units and limits
      * @param mu mu input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesRelaxationTime(float diameter, float rhoParticle, float mu) {
         return Native.scalar("stokes_relaxation_time_f32", true, diameter, rhoParticle, mu).floatValue();
@@ -832,7 +762,6 @@ public final class FluidParticles {
      * @param v0 v0 input; see the user page for units and limits
      * @param vTerminal vTerminal input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesTransientVelocity(double time, double tau, double v0, double vTerminal) {
         return Native.scalar("stokes_transient_velocity", false, time, tau, v0, vTerminal).doubleValue();
@@ -844,7 +773,6 @@ public final class FluidParticles {
      * @param v0 v0 input; see the user page for units and limits
      * @param vTerminal vTerminal input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesTransientVelocity(float time, float tau, float v0, float vTerminal) {
         return Native.scalar("stokes_transient_velocity_f32", true, time, tau, v0, vTerminal).floatValue();
@@ -856,7 +784,6 @@ public final class FluidParticles {
      * @param v0 v0 input; see the user page for units and limits
      * @param vTerminal vTerminal input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesTransientDistance(double time, double tau, double v0, double vTerminal) {
         return Native.scalar("stokes_transient_distance", false, time, tau, v0, vTerminal).doubleValue();
@@ -868,7 +795,6 @@ public final class FluidParticles {
      * @param v0 v0 input; see the user page for units and limits
      * @param vTerminal vTerminal input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesTransientDistance(float time, float tau, float v0, float vTerminal) {
         return Native.scalar("stokes_transient_distance_f32", true, time, tau, v0, vTerminal).floatValue();
@@ -881,7 +807,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesTerminalVelocity(double diameter, double rhoParticle, double rhoFluid, double mu, double g) {
         return Native.scalar("stokes_terminal_velocity", false, diameter, rhoParticle, rhoFluid, mu, g).doubleValue();
@@ -894,7 +819,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesTerminalVelocity(float diameter, float rhoParticle, float rhoFluid, float mu, float g) {
         return Native.scalar("stokes_terminal_velocity_f32", true, diameter, rhoParticle, rhoFluid, mu, g).floatValue();
@@ -907,7 +831,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double fluidizedBedPressureDrop(double height, double voidage, double rhoParticle, double rhoFluid, double g) {
         return Native.scalar("fluidized_bed_pressure_drop", false, height, voidage, rhoParticle, rhoFluid, g).doubleValue();
@@ -920,7 +843,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float fluidizedBedPressureDrop(float height, float voidage, float rhoParticle, float rhoFluid, float g) {
         return Native.scalar("fluidized_bed_pressure_drop_f32", true, height, voidage, rhoParticle, rhoFluid, g).floatValue();
@@ -931,7 +853,6 @@ public final class FluidParticles {
      * @param voidage0 voidage0 input; see the user page for units and limits
      * @param voidage voidage input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double bedHeightAtVoidage(double height0, double voidage0, double voidage) {
         return Native.scalar("bed_height_at_voidage", false, height0, voidage0, voidage).doubleValue();
@@ -942,7 +863,6 @@ public final class FluidParticles {
      * @param voidage0 voidage0 input; see the user page for units and limits
      * @param voidage voidage input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float bedHeightAtVoidage(float height0, float voidage0, float voidage) {
         return Native.scalar("bed_height_at_voidage_f32", true, height0, voidage0, voidage).floatValue();
@@ -951,7 +871,6 @@ public final class FluidParticles {
     /** Compute richardson minimum fluidization reynolds in double precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double richardsonMinimumFluidizationReynolds(double ar) {
         return Native.scalar("richardson_minimum_fluidization_reynolds", false, ar).doubleValue();
@@ -960,7 +879,6 @@ public final class FluidParticles {
     /** Compute richardson minimum fluidization reynolds in single precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float richardsonMinimumFluidizationReynolds(float ar) {
         return Native.scalar("richardson_minimum_fluidization_reynolds_f32", true, ar).floatValue();
@@ -969,7 +887,6 @@ public final class FluidParticles {
     /** Compute saxena vogel minimum fluidization reynolds in double precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double saxenaVogelMinimumFluidizationReynolds(double ar) {
         return Native.scalar("saxena_vogel_minimum_fluidization_reynolds", false, ar).doubleValue();
@@ -978,7 +895,6 @@ public final class FluidParticles {
     /** Compute saxena vogel minimum fluidization reynolds in single precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float saxenaVogelMinimumFluidizationReynolds(float ar) {
         return Native.scalar("saxena_vogel_minimum_fluidization_reynolds_f32", true, ar).floatValue();
@@ -987,7 +903,6 @@ public final class FluidParticles {
     /** Compute babu minimum fluidization reynolds in double precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double babuMinimumFluidizationReynolds(double ar) {
         return Native.scalar("babu_minimum_fluidization_reynolds", false, ar).doubleValue();
@@ -996,7 +911,6 @@ public final class FluidParticles {
     /** Compute babu minimum fluidization reynolds in single precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float babuMinimumFluidizationReynolds(float ar) {
         return Native.scalar("babu_minimum_fluidization_reynolds_f32", true, ar).floatValue();
@@ -1005,7 +919,6 @@ public final class FluidParticles {
     /** Compute thonglimp minimum fluidization reynolds in double precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double thonglimpMinimumFluidizationReynolds(double ar) {
         return Native.scalar("thonglimp_minimum_fluidization_reynolds", false, ar).doubleValue();
@@ -1014,7 +927,6 @@ public final class FluidParticles {
     /** Compute thonglimp minimum fluidization reynolds in single precision.
      * @param ar ar input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float thonglimpMinimumFluidizationReynolds(float ar) {
         return Native.scalar("thonglimp_minimum_fluidization_reynolds_f32", true, ar).floatValue();
@@ -1025,7 +937,6 @@ public final class FluidParticles {
      * @param sphericity sphericity input; see the user page for units and limits
      * @param re re input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double dragCoefficient(int law, double sphericity, double re) {
         return Native.scalar("drag_coefficient", false, law, sphericity, re).doubleValue();
@@ -1036,7 +947,6 @@ public final class FluidParticles {
      * @param sphericity sphericity input; see the user page for units and limits
      * @param re re input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float dragCoefficient(int law, float sphericity, float re) {
         return Native.scalar("drag_coefficient_f32", true, law, sphericity, re).floatValue();
@@ -1051,7 +961,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double settlingVelocity(int law, double sphericity, double diameter, double rhoParticle, double rhoFluid, double mu, double g) {
         return Native.scalar("settling_velocity", false, law, sphericity, diameter, rhoParticle, rhoFluid, mu, g).doubleValue();
@@ -1066,7 +975,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float settlingVelocity(int law, float sphericity, float diameter, float rhoParticle, float rhoFluid, float mu, float g) {
         return Native.scalar("settling_velocity_f32", true, law, sphericity, diameter, rhoParticle, rhoFluid, mu, g).floatValue();
@@ -1077,7 +985,6 @@ public final class FluidParticles {
      * @param ar ar input; see the user page for units and limits
      * @param reMax reMax input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double terminalReynoldsNumber(DragFunction drag, double ar, double reMax) {
         return new Callback(drag).solve("terminal_reynolds_number", false, ar, reMax).doubleValue();
@@ -1088,7 +995,6 @@ public final class FluidParticles {
      * @param ar ar input; see the user page for units and limits
      * @param reMax reMax input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     // The two precision-specific callback interfaces require an explicit lambda type when ambiguous.
     @SuppressWarnings("overloads")
@@ -1105,7 +1011,6 @@ public final class FluidParticles {
      * @param g g input; see the user page for units and limits
      * @param reMax reMax input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double terminalVelocity(DragFunction drag, double diameter, double rhoParticle, double rhoFluid, double mu, double g, double reMax) {
         return new Callback(drag).solve("terminal_velocity", false, diameter, rhoParticle, rhoFluid, mu, g, reMax).doubleValue();
@@ -1120,7 +1025,6 @@ public final class FluidParticles {
      * @param g g input; see the user page for units and limits
      * @param reMax reMax input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     // The two precision-specific callback interfaces require an explicit lambda type when ambiguous.
     @SuppressWarnings("overloads")
@@ -1131,7 +1035,6 @@ public final class FluidParticles {
     /** Compute francis wall factor in double precision.
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double francisWallFactor(double wallRatio) {
         return Native.scalar("francis_wall_factor", false, wallRatio).doubleValue();
@@ -1140,7 +1043,6 @@ public final class FluidParticles {
     /** Compute francis wall factor in single precision.
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float francisWallFactor(float wallRatio) {
         return Native.scalar("francis_wall_factor_f32", true, wallRatio).floatValue();
@@ -1149,7 +1051,6 @@ public final class FluidParticles {
     /** Compute haberman sayre wall factor in double precision.
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double habermanSayreWallFactor(double wallRatio) {
         return Native.scalar("haberman_sayre_wall_factor", false, wallRatio).doubleValue();
@@ -1158,7 +1059,6 @@ public final class FluidParticles {
     /** Compute haberman sayre wall factor in single precision.
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float habermanSayreWallFactor(float wallRatio) {
         return Native.scalar("haberman_sayre_wall_factor_f32", true, wallRatio).floatValue();
@@ -1167,7 +1067,6 @@ public final class FluidParticles {
     /** Compute munroe wall factor in double precision.
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double munroeWallFactor(double wallRatio) {
         return Native.scalar("munroe_wall_factor", false, wallRatio).doubleValue();
@@ -1176,7 +1075,6 @@ public final class FluidParticles {
     /** Compute munroe wall factor in single precision.
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float munroeWallFactor(float wallRatio) {
         return Native.scalar("munroe_wall_factor_f32", true, wallRatio).floatValue();
@@ -1186,7 +1084,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double diFeliceWallFactor(double re, double wallRatio) {
         return Native.scalar("di_felice_wall_factor", false, re, wallRatio).doubleValue();
@@ -1196,7 +1093,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param wallRatio wallRatio input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float diFeliceWallFactor(float re, float wallRatio) {
         return Native.scalar("di_felice_wall_factor_f32", true, re, wallRatio).floatValue();
@@ -1209,7 +1105,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double dimensionlessDiameter(double diameter, double rhoParticle, double rhoFluid, double mu, double g) {
         return Native.scalar("dimensionless_diameter", false, diameter, rhoParticle, rhoFluid, mu, g).doubleValue();
@@ -1222,7 +1117,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float dimensionlessDiameter(float diameter, float rhoParticle, float rhoFluid, float mu, float g) {
         return Native.scalar("dimensionless_diameter_f32", true, diameter, rhoParticle, rhoFluid, mu, g).floatValue();
@@ -1235,7 +1129,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double dimensionlessVelocity(double velocity, double rhoParticle, double rhoFluid, double mu, double g) {
         return Native.scalar("dimensionless_velocity", false, velocity, rhoParticle, rhoFluid, mu, g).doubleValue();
@@ -1248,7 +1141,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float dimensionlessVelocity(float velocity, float rhoParticle, float rhoFluid, float mu, float g) {
         return Native.scalar("dimensionless_velocity_f32", true, velocity, rhoParticle, rhoFluid, mu, g).floatValue();
@@ -1261,7 +1153,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param length length input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesNumber(double velocity, double diameter, double rhoParticle, double mu, double length) {
         return Native.scalar("stokes_number", false, velocity, diameter, rhoParticle, mu, length).doubleValue();
@@ -1274,7 +1165,6 @@ public final class FluidParticles {
      * @param mu mu input; see the user page for units and limits
      * @param length length input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesNumber(float velocity, float diameter, float rhoParticle, float mu, float length) {
         return Native.scalar("stokes_number_f32", true, velocity, diameter, rhoParticle, mu, length).floatValue();
@@ -1285,7 +1175,6 @@ public final class FluidParticles {
      * @param c1 c1 input; see the user page for units and limits
      * @param c2 c2 input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double fergusonChurchDimensionlessVelocity(double dStar, double c1, double c2) {
         return Native.scalar("ferguson_church_dimensionless_velocity", false, dStar, c1, c2).doubleValue();
@@ -1296,7 +1185,6 @@ public final class FluidParticles {
      * @param c1 c1 input; see the user page for units and limits
      * @param c2 c2 input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float fergusonChurchDimensionlessVelocity(float dStar, float c1, float c2) {
         return Native.scalar("ferguson_church_dimensionless_velocity_f32", true, dStar, c1, c2).floatValue();
@@ -1305,7 +1193,6 @@ public final class FluidParticles {
     /** Compute hadamard rybczynski factor in double precision.
      * @param viscosityRatio viscosityRatio input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double hadamardRybczynskiFactor(double viscosityRatio) {
         return Native.scalar("hadamard_rybczynski_factor", false, viscosityRatio).doubleValue();
@@ -1314,7 +1201,6 @@ public final class FluidParticles {
     /** Compute hadamard rybczynski factor in single precision.
      * @param viscosityRatio viscosityRatio input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float hadamardRybczynskiFactor(float viscosityRatio) {
         return Native.scalar("hadamard_rybczynski_factor_f32", true, viscosityRatio).floatValue();
@@ -1324,7 +1210,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param viscosityRatio viscosityRatio input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double hadamardRybczynskiDragCoefficient(double re, double viscosityRatio) {
         return Native.scalar("hadamard_rybczynski_drag_coefficient", false, re, viscosityRatio).doubleValue();
@@ -1334,7 +1219,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param viscosityRatio viscosityRatio input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float hadamardRybczynskiDragCoefficient(float re, float viscosityRatio) {
         return Native.scalar("hadamard_rybczynski_drag_coefficient_f32", true, re, viscosityRatio).floatValue();
@@ -1348,7 +1232,6 @@ public final class FluidParticles {
      * @param muParticle muParticle input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double hadamardRybczynskiTerminalVelocity(double diameter, double rhoParticle, double rhoFluid, double mu, double muParticle, double g) {
         return Native.scalar("hadamard_rybczynski_terminal_velocity", false, diameter, rhoParticle, rhoFluid, mu, muParticle, g).doubleValue();
@@ -1362,7 +1245,6 @@ public final class FluidParticles {
      * @param muParticle muParticle input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float hadamardRybczynskiTerminalVelocity(float diameter, float rhoParticle, float rhoFluid, float mu, float muParticle, float g) {
         return Native.scalar("hadamard_rybczynski_terminal_velocity_f32", true, diameter, rhoParticle, rhoFluid, mu, muParticle, g).floatValue();
@@ -1373,7 +1255,6 @@ public final class FluidParticles {
      * @param sphericity sphericity input; see the user page for units and limits
      * @param crosswiseSphericity crosswiseSphericity input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double holzerSommerfeldDragCoefficient(double re, double sphericity, double crosswiseSphericity) {
         return Native.scalar("holzer_sommerfeld_drag_coefficient", false, re, sphericity, crosswiseSphericity).doubleValue();
@@ -1384,7 +1265,6 @@ public final class FluidParticles {
      * @param sphericity sphericity input; see the user page for units and limits
      * @param crosswiseSphericity crosswiseSphericity input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float holzerSommerfeldDragCoefficient(float re, float sphericity, float crosswiseSphericity) {
         return Native.scalar("holzer_sommerfeld_drag_coefficient_f32", true, re, sphericity, crosswiseSphericity).floatValue();
@@ -1395,7 +1275,6 @@ public final class FluidParticles {
      * @param diameterRatio diameterRatio input; see the user page for units and limits
      * @param circularity circularity input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double tranCongDragCoefficient(double re, double diameterRatio, double circularity) {
         return Native.scalar("tran_cong_drag_coefficient", false, re, diameterRatio, circularity).doubleValue();
@@ -1406,7 +1285,6 @@ public final class FluidParticles {
      * @param diameterRatio diameterRatio input; see the user page for units and limits
      * @param circularity circularity input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float tranCongDragCoefficient(float re, float diameterRatio, float circularity) {
         return Native.scalar("tran_cong_drag_coefficient_f32", true, re, diameterRatio, circularity).floatValue();
@@ -1419,7 +1297,6 @@ public final class FluidParticles {
      * @param consistency consistency input; see the user page for units and limits
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawParticleReynoldsNumber(double velocity, double diameter, double rhoFluid, double consistency, double flowIndex) {
         return Native.scalar("power_law_particle_reynolds_number", false, velocity, diameter, rhoFluid, consistency, flowIndex).doubleValue();
@@ -1432,7 +1309,6 @@ public final class FluidParticles {
      * @param consistency consistency input; see the user page for units and limits
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawParticleReynoldsNumber(float velocity, float diameter, float rhoFluid, float consistency, float flowIndex) {
         return Native.scalar("power_law_particle_reynolds_number_f32", true, velocity, diameter, rhoFluid, consistency, flowIndex).floatValue();
@@ -1442,7 +1318,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawDragCoefficientAmu(double re, double flowIndex) {
         return Native.scalar("power_law_drag_coefficient_amu", false, re, flowIndex).doubleValue();
@@ -1452,7 +1327,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawDragCoefficientAmu(float re, float flowIndex) {
         return Native.scalar("power_law_drag_coefficient_amu_f32", true, re, flowIndex).floatValue();
@@ -1462,7 +1336,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawDragCoefficientKmy(double re, double flowIndex) {
         return Native.scalar("power_law_drag_coefficient_kmy", false, re, flowIndex).doubleValue();
@@ -1472,7 +1345,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawDragCoefficientKmy(float re, float flowIndex) {
         return Native.scalar("power_law_drag_coefficient_kmy_f32", true, re, flowIndex).floatValue();
@@ -1486,7 +1358,6 @@ public final class FluidParticles {
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawTerminalVelocityAmu(double diameter, double rhoParticle, double rhoFluid, double consistency, double flowIndex, double g) {
         return Native.scalar("power_law_terminal_velocity_amu", false, diameter, rhoParticle, rhoFluid, consistency, flowIndex, g).doubleValue();
@@ -1500,7 +1371,6 @@ public final class FluidParticles {
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawTerminalVelocityAmu(float diameter, float rhoParticle, float rhoFluid, float consistency, float flowIndex, float g) {
         return Native.scalar("power_law_terminal_velocity_amu_f32", true, diameter, rhoParticle, rhoFluid, consistency, flowIndex, g).floatValue();
@@ -1514,7 +1384,6 @@ public final class FluidParticles {
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawTerminalVelocityKmy(double diameter, double rhoParticle, double rhoFluid, double consistency, double flowIndex, double g) {
         return Native.scalar("power_law_terminal_velocity_kmy", false, diameter, rhoParticle, rhoFluid, consistency, flowIndex, g).doubleValue();
@@ -1528,7 +1397,6 @@ public final class FluidParticles {
      * @param flowIndex flowIndex input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawTerminalVelocityKmy(float diameter, float rhoParticle, float rhoFluid, float consistency, float flowIndex, float g) {
         return Native.scalar("power_law_terminal_velocity_kmy_f32", true, diameter, rhoParticle, rhoFluid, consistency, flowIndex, g).floatValue();
@@ -1541,7 +1409,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double gravityYieldNumber(double yieldStress, double diameter, double rhoParticle, double rhoFluid, double g) {
         return Native.scalar("gravity_yield_number", false, yieldStress, diameter, rhoParticle, rhoFluid, g).doubleValue();
@@ -1554,7 +1421,6 @@ public final class FluidParticles {
      * @param rhoFluid rhoFluid input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float gravityYieldNumber(float yieldStress, float diameter, float rhoParticle, float rhoFluid, float g) {
         return Native.scalar("gravity_yield_number_f32", true, yieldStress, diameter, rhoParticle, rhoFluid, g).floatValue();
@@ -1567,7 +1433,6 @@ public final class FluidParticles {
      * @param surfaceTension surfaceTension input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double eotvosNumber(double diameter, double rhoParticle, double rhoFluid, double surfaceTension, double g) {
         return Native.scalar("eotvos_number", false, diameter, rhoParticle, rhoFluid, surfaceTension, g).doubleValue();
@@ -1580,7 +1445,6 @@ public final class FluidParticles {
      * @param surfaceTension surfaceTension input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float eotvosNumber(float diameter, float rhoParticle, float rhoFluid, float surfaceTension, float g) {
         return Native.scalar("eotvos_number_f32", true, diameter, rhoParticle, rhoFluid, surfaceTension, g).floatValue();
@@ -1593,7 +1457,6 @@ public final class FluidParticles {
      * @param surfaceTension surfaceTension input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double mortonNumber(double rhoParticle, double rhoFluid, double mu, double surfaceTension, double g) {
         return Native.scalar("morton_number", false, rhoParticle, rhoFluid, mu, surfaceTension, g).doubleValue();
@@ -1606,7 +1469,6 @@ public final class FluidParticles {
      * @param surfaceTension surfaceTension input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float mortonNumber(float rhoParticle, float rhoFluid, float mu, float surfaceTension, float g) {
         return Native.scalar("morton_number_f32", true, rhoParticle, rhoFluid, mu, surfaceTension, g).floatValue();
@@ -1618,7 +1480,6 @@ public final class FluidParticles {
      * @param surfaceTension surfaceTension input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double mendelsonBubbleVelocity(double diameter, double rhoFluid, double surfaceTension, double g) {
         return Native.scalar("mendelson_bubble_velocity", false, diameter, rhoFluid, surfaceTension, g).doubleValue();
@@ -1630,7 +1491,6 @@ public final class FluidParticles {
      * @param surfaceTension surfaceTension input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float mendelsonBubbleVelocity(float diameter, float rhoFluid, float surfaceTension, float g) {
         return Native.scalar("mendelson_bubble_velocity_f32", true, diameter, rhoFluid, surfaceTension, g).floatValue();
@@ -1640,7 +1500,6 @@ public final class FluidParticles {
      * @param curvatureRadius curvatureRadius input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double daviesTaylorBubbleVelocity(double curvatureRadius, double g) {
         return Native.scalar("davies_taylor_bubble_velocity", false, curvatureRadius, g).doubleValue();
@@ -1650,7 +1509,6 @@ public final class FluidParticles {
      * @param curvatureRadius curvatureRadius input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float daviesTaylorBubbleVelocity(float curvatureRadius, float g) {
         return Native.scalar("davies_taylor_bubble_velocity_f32", true, curvatureRadius, g).floatValue();
@@ -1660,7 +1518,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param eotvos eotvos input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double bubbleDragCoefficientTomiyamaClean(double re, double eotvos) {
         return Native.scalar("bubble_drag_coefficient_tomiyama_clean", false, re, eotvos).doubleValue();
@@ -1670,7 +1527,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param eotvos eotvos input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float bubbleDragCoefficientTomiyamaClean(float re, float eotvos) {
         return Native.scalar("bubble_drag_coefficient_tomiyama_clean_f32", true, re, eotvos).floatValue();
@@ -1680,7 +1536,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param eotvos eotvos input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double bubbleDragCoefficientTomiyamaContaminated(double re, double eotvos) {
         return Native.scalar("bubble_drag_coefficient_tomiyama_contaminated", false, re, eotvos).doubleValue();
@@ -1690,7 +1545,6 @@ public final class FluidParticles {
      * @param re re input; see the user page for units and limits
      * @param eotvos eotvos input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float bubbleDragCoefficientTomiyamaContaminated(float re, float eotvos) {
         return Native.scalar("bubble_drag_coefficient_tomiyama_contaminated_f32", true, re, eotvos).floatValue();
@@ -1699,7 +1553,6 @@ public final class FluidParticles {
     /** Compute distorted drag coefficient ishii zuber in double precision.
      * @param eotvos eotvos input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double distortedDragCoefficientIshiiZuber(double eotvos) {
         return Native.scalar("distorted_drag_coefficient_ishii_zuber", false, eotvos).doubleValue();
@@ -1708,7 +1561,6 @@ public final class FluidParticles {
     /** Compute distorted drag coefficient ishii zuber in single precision.
      * @param eotvos eotvos input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float distortedDragCoefficientIshiiZuber(float eotvos) {
         return Native.scalar("distorted_drag_coefficient_ishii_zuber_f32", true, eotvos).floatValue();
@@ -1722,7 +1574,6 @@ public final class FluidParticles {
      * @param surfaceTension surfaceTension input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double graceTerminalVelocity(double diameter, double rhoParticle, double rhoFluid, double mu, double surfaceTension, double g) {
         return Native.scalar("grace_terminal_velocity", false, diameter, rhoParticle, rhoFluid, mu, surfaceTension, g).doubleValue();
@@ -1736,7 +1587,6 @@ public final class FluidParticles {
      * @param surfaceTension surfaceTension input; see the user page for units and limits
      * @param g g input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float graceTerminalVelocity(float diameter, float rhoParticle, float rhoFluid, float mu, float surfaceTension, float g) {
         return Native.scalar("grace_terminal_velocity_f32", true, diameter, rhoParticle, rhoFluid, mu, surfaceTension, g).floatValue();
@@ -1745,7 +1595,6 @@ public final class FluidParticles {
     /** Compute random bed voidage jeschar in double precision.
      * @param diameterRatio diameterRatio input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double randomBedVoidageJeschar(double diameterRatio) {
         return Native.scalar("random_bed_voidage_jeschar", false, diameterRatio).doubleValue();
@@ -1754,7 +1603,6 @@ public final class FluidParticles {
     /** Compute random bed voidage jeschar in single precision.
      * @param diameterRatio diameterRatio input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float randomBedVoidageJeschar(float diameterRatio) {
         return Native.scalar("random_bed_voidage_jeschar_f32", true, diameterRatio).floatValue();
@@ -1763,7 +1611,6 @@ public final class FluidParticles {
     /** Compute random bed voidage dixon in double precision.
      * @param diameterRatio diameterRatio input; see the user page for units and limits
      * @return calculated double value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static double randomBedVoidageDixon(double diameterRatio) {
         return Native.scalar("random_bed_voidage_dixon", false, diameterRatio).doubleValue();
@@ -1772,7 +1619,6 @@ public final class FluidParticles {
     /** Compute random bed voidage dixon in single precision.
      * @param diameterRatio diameterRatio input; see the user page for units and limits
      * @return calculated float value
-     * @throws FluidParticlesException if the native library rejects the call
      */
     public static float randomBedVoidageDixon(float diameterRatio) {
         return Native.scalar("random_bed_voidage_dixon_f32", true, diameterRatio).floatValue();
