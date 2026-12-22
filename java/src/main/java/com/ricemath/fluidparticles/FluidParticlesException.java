@@ -25,23 +25,14 @@ public final class FluidParticlesException extends RuntimeException {
     }
 
     /** A value copy of all C error detail fields. Unsigned counts use Java long bits.
-     *
      * @param code encoded native status
-     *
      * @param set validity bits (1 expected, 2 found, 4 index, 8 expectedValue, 16 foundValue)
-     *
      * @param expected expected count
-     *
      * @param found found count
-     *
      * @param index failing index
-     *
      * @param expectedValue expected numeric value
-     *
      * @param foundValue observed numeric value
-     *
      * @param field core field name
-     *
      * @param reason explanation
      */
     public record Detail(int code, int set, long expected, long found, long index,

@@ -173,6 +173,15 @@ public final class ReplayTest {
         FluidParticles.DragFunctionF32 brokenFloat = re -> { throw marker; };
         try { FluidParticles.terminalVelocity(brokenFloat, 0.0001f, 2650f, 1000f, 0.001f, 9.81f, 1f); throw new AssertionError("float callback swallowed"); }
         catch (IllegalArgumentException error) { BindingTest.check(error == marker, "float callback identity"); }
+        try { FluidParticles.terminalReynoldsNumber(brokenFloat, 1.0f, 1.0f); throw new AssertionError("float Reynolds callback swallowed"); }
+        catch (IllegalArgumentException error) { BindingTest.check(error == marker, "float Reynolds callback identity"); }
+        try { FluidParticles.terminalVelocity(broken, 0.0001, 2650.0, 1000.0, 0.001, 9.81, 1.0); throw new AssertionError("double velocity callback swallowed"); }
+        catch (IllegalArgumentException error) { BindingTest.check(error == marker, "double velocity callback identity"); }
+        try { FluidParticles.terminalReynoldsNumber((FluidParticles.DragFunction) r -> Double.POSITIVE_INFINITY, 1.0, 1.0); throw new AssertionError("nonfinite callback accepted"); }
+        catch (FluidParticlesException error) { BindingTest.check(error.kind() == FluidParticlesException.Kind.NO_VALUE, "nonfinite callback kind"); }
+        var fatal = new AssertionError("callback error marker");
+        try { FluidParticles.terminalReynoldsNumber((FluidParticles.DragFunction) r -> { throw fatal; }, 1.0, 1.0); throw new AssertionError("callback Error swallowed"); }
+        catch (AssertionError error) { BindingTest.check(error == fatal, "callback Error identity"); }
         double re = FluidParticles.terminalReynoldsNumber((FluidParticles.DragFunction) r -> 24 / r, 1.0, 1.0);
         BindingTest.check(Math.abs(re - 1.0 / 18) < 1e-14, "successful callback");
         System.out.println("callbacks: successful solve and exception containment");
@@ -183,17 +192,30 @@ public final class ReplayTest {
         try (ExecutorService executor = Executors.newFixedThreadPool(4)) {
             var barrier = new CyclicBarrier(4);
             var futures = new ArrayList<Future<?>>();
-            for (int i = 0; i < 4; i++) futures.add(executor.submit(() -> {
+            for (int i = 0; i < 4; i++) {
+                int which = i;
+                futures.add(executor.submit(() -> {
                 try {
                     barrier.await(5, TimeUnit.SECONDS);
                     for (int j = 0; j < 30; j++) {
                         BindingTest.check(FluidParticles.stokesDragCoefficient(0.5) == 48, "thread value");
-                        try { FluidParticles.ganserDragCoefficient(1.0, 1.5); throw new AssertionError("thread error missing"); }
-                        catch (FluidParticlesException error) { BindingTest.check(error.detail().field().equals("sphericity"), "thread field"); }
+                        String field = switch (which) { case 0 -> "re"; case 1 -> "sphericity"; case 2 -> "mu"; default -> "diameter"; };
+                        try {
+                            switch (which) {
+                                case 0 -> FluidParticles.stokesDragCoefficient(-1.0);
+                                case 1 -> FluidParticles.ganserDragCoefficient(1.0, 1.5);
+                                case 2 -> FluidParticles.archimedesNumber(1.0, 2.0, 1.0, 0.0, 9.81);
+                                default -> FluidParticles.particleReynoldsNumber(1.0, 0.0, 1.0, 1.0);
+                            }
+                            throw new AssertionError("thread error missing");
+                        } catch (FluidParticlesException error) {
+                            BindingTest.check(error.detail().field().equals(field), "thread field: " + field);
+                        }
                         FluidParticles.terminalReynoldsNumber((FluidParticles.DragFunction) r -> 24 / r, 1.0, 1.0);
                     }
                 } catch (Exception failure) { throw new AssertionError(failure); }
-            }));
+                }));
+            }
             for (Future<?> future : futures) future.get(15, TimeUnit.SECONDS);
         }
         System.out.println("threads: 4 concurrent callers");

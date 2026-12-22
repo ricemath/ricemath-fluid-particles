@@ -48,7 +48,12 @@ public final class BindingTest {
                 else throw new AssertionError("unrecognized C input: " + part);
             }
             Method method = FluidParticles.class.getMethod(camel(base), types.toArray(Class<?>[]::new));
-            check(method.getReturnType() != void.class, name);
+            Class<?> resultType = switch (base) {
+                case "version", "error_kind_name" -> String.class;
+                case "error_kind" -> FluidParticlesException.Kind.class;
+                default -> single ? float.class : double.class;
+            };
+            check(method.getReturnType() == resultType, name + " result type");
             count++;
         }
         check(count > 100, "header coverage is unexpectedly empty");

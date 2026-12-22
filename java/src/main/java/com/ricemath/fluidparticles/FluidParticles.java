@@ -103,17 +103,11 @@ public final class FluidParticles {
     }
 
     /** Compute particle reynolds number in double precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double particleReynoldsNumber(double velocity, double diameter, double rhoFluid, double mu) {
@@ -121,17 +115,11 @@ public final class FluidParticles {
     }
 
     /** Compute particle reynolds number in single precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float particleReynoldsNumber(float velocity, float diameter, float rhoFluid, float mu) {
@@ -139,19 +127,12 @@ public final class FluidParticles {
     }
 
     /** Compute packed bed reynolds number in double precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double packedBedReynoldsNumber(double velocity, double diameter, double rhoFluid, double mu, double voidage) {
@@ -159,19 +140,12 @@ public final class FluidParticles {
     }
 
     /** Compute packed bed reynolds number in single precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float packedBedReynoldsNumber(float velocity, float diameter, float rhoFluid, float mu, float voidage) {
@@ -179,19 +153,12 @@ public final class FluidParticles {
     }
 
     /** Compute archimedes number in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double archimedesNumber(double diameter, double rhoParticle, double rhoFluid, double mu, double g) {
@@ -199,19 +166,12 @@ public final class FluidParticles {
     }
 
     /** Compute archimedes number in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float archimedesNumber(float diameter, float rhoParticle, float rhoFluid, float mu, float g) {
@@ -219,11 +179,8 @@ public final class FluidParticles {
     }
 
     /** Compute stokes drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesDragCoefficient(double re) {
@@ -231,11 +188,8 @@ public final class FluidParticles {
     }
 
     /** Compute stokes drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesDragCoefficient(float re) {
@@ -243,11 +197,8 @@ public final class FluidParticles {
     }
 
     /** Compute oseen drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double oseenDragCoefficient(double re) {
@@ -255,11 +206,8 @@ public final class FluidParticles {
     }
 
     /** Compute oseen drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float oseenDragCoefficient(float re) {
@@ -267,11 +215,8 @@ public final class FluidParticles {
     }
 
     /** Compute schiller naumann drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double schillerNaumannDragCoefficient(double re) {
@@ -279,11 +224,8 @@ public final class FluidParticles {
     }
 
     /** Compute schiller naumann drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float schillerNaumannDragCoefficient(float re) {
@@ -291,11 +233,8 @@ public final class FluidParticles {
     }
 
     /** Compute clift gauvin drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double cliftGauvinDragCoefficient(double re) {
@@ -303,11 +242,8 @@ public final class FluidParticles {
     }
 
     /** Compute clift gauvin drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float cliftGauvinDragCoefficient(float re) {
@@ -315,11 +251,8 @@ public final class FluidParticles {
     }
 
     /** Compute haider levenspiel drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double haiderLevenspielDragCoefficient(double re) {
@@ -327,11 +260,8 @@ public final class FluidParticles {
     }
 
     /** Compute haider levenspiel drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float haiderLevenspielDragCoefficient(float re) {
@@ -339,11 +269,8 @@ public final class FluidParticles {
     }
 
     /** Compute morrison drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double morrisonDragCoefficient(double re) {
@@ -351,11 +278,8 @@ public final class FluidParticles {
     }
 
     /** Compute morrison drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float morrisonDragCoefficient(float re) {
@@ -363,11 +287,8 @@ public final class FluidParticles {
     }
 
     /** Compute almedeij drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double almedeijDragCoefficient(double re) {
@@ -375,11 +296,8 @@ public final class FluidParticles {
     }
 
     /** Compute almedeij drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float almedeijDragCoefficient(float re) {
@@ -387,11 +305,8 @@ public final class FluidParticles {
     }
 
     /** Compute ceylan drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ceylanDragCoefficient(double re) {
@@ -399,11 +314,8 @@ public final class FluidParticles {
     }
 
     /** Compute ceylan drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ceylanDragCoefficient(float re) {
@@ -411,11 +323,8 @@ public final class FluidParticles {
     }
 
     /** Compute cheng drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double chengDragCoefficient(double re) {
@@ -423,11 +332,8 @@ public final class FluidParticles {
     }
 
     /** Compute cheng drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float chengDragCoefficient(float re) {
@@ -435,11 +341,8 @@ public final class FluidParticles {
     }
 
     /** Compute khan richardson drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double khanRichardsonDragCoefficient(double re) {
@@ -447,11 +350,8 @@ public final class FluidParticles {
     }
 
     /** Compute khan richardson drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float khanRichardsonDragCoefficient(float re) {
@@ -459,11 +359,8 @@ public final class FluidParticles {
     }
 
     /** Compute swamee ojha drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double swameeOjhaDragCoefficient(double re) {
@@ -471,11 +368,8 @@ public final class FluidParticles {
     }
 
     /** Compute swamee ojha drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float swameeOjhaDragCoefficient(float re) {
@@ -483,11 +377,8 @@ public final class FluidParticles {
     }
 
     /** Compute rouse drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double rouseDragCoefficient(double re) {
@@ -495,11 +386,8 @@ public final class FluidParticles {
     }
 
     /** Compute rouse drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float rouseDragCoefficient(float re) {
@@ -507,11 +395,8 @@ public final class FluidParticles {
     }
 
     /** Compute engelund hansen drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double engelundHansenDragCoefficient(double re) {
@@ -519,11 +404,8 @@ public final class FluidParticles {
     }
 
     /** Compute engelund hansen drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float engelundHansenDragCoefficient(float re) {
@@ -531,11 +413,8 @@ public final class FluidParticles {
     }
 
     /** Compute graf drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double grafDragCoefficient(double re) {
@@ -543,11 +422,8 @@ public final class FluidParticles {
     }
 
     /** Compute graf drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float grafDragCoefficient(float re) {
@@ -555,11 +431,8 @@ public final class FluidParticles {
     }
 
     /** Compute mikhailov freire drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double mikhailovFreireDragCoefficient(double re) {
@@ -567,11 +440,8 @@ public final class FluidParticles {
     }
 
     /** Compute mikhailov freire drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float mikhailovFreireDragCoefficient(float re) {
@@ -579,13 +449,9 @@ public final class FluidParticles {
     }
 
     /** Compute haider levenspiel shape drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double haiderLevenspielShapeDragCoefficient(double re, double sphericity) {
@@ -593,13 +459,9 @@ public final class FluidParticles {
     }
 
     /** Compute haider levenspiel shape drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float haiderLevenspielShapeDragCoefficient(float re, float sphericity) {
@@ -607,13 +469,9 @@ public final class FluidParticles {
     }
 
     /** Compute ganser drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ganserDragCoefficient(double re, double sphericity) {
@@ -621,13 +479,9 @@ public final class FluidParticles {
     }
 
     /** Compute ganser drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ganserDragCoefficient(float re, float sphericity) {
@@ -635,15 +489,10 @@ public final class FluidParticles {
     }
 
     /** Compute ergun minimum fluidization reynolds in double precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ergunMinimumFluidizationReynolds(double ar, double voidage, double sphericity) {
@@ -651,15 +500,10 @@ public final class FluidParticles {
     }
 
     /** Compute ergun minimum fluidization reynolds in single precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ergunMinimumFluidizationReynolds(float ar, float voidage, float sphericity) {
@@ -667,11 +511,8 @@ public final class FluidParticles {
     }
 
     /** Compute wen yu minimum fluidization reynolds in double precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double wenYuMinimumFluidizationReynolds(double ar) {
@@ -679,11 +520,8 @@ public final class FluidParticles {
     }
 
     /** Compute wen yu minimum fluidization reynolds in single precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float wenYuMinimumFluidizationReynolds(float ar) {
@@ -691,11 +529,8 @@ public final class FluidParticles {
     }
 
     /** Compute chitester minimum fluidization reynolds in double precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double chitesterMinimumFluidizationReynolds(double ar) {
@@ -703,11 +538,8 @@ public final class FluidParticles {
     }
 
     /** Compute chitester minimum fluidization reynolds in single precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float chitesterMinimumFluidizationReynolds(float ar) {
@@ -715,11 +547,8 @@ public final class FluidParticles {
     }
 
     /** Compute grace minimum fluidization reynolds in double precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double graceMinimumFluidizationReynolds(double ar) {
@@ -727,11 +556,8 @@ public final class FluidParticles {
     }
 
     /** Compute grace minimum fluidization reynolds in single precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float graceMinimumFluidizationReynolds(float ar) {
@@ -739,11 +565,8 @@ public final class FluidParticles {
     }
 
     /** Compute wen yu voidage inertial in double precision.
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double wenYuVoidageInertial(double sphericity) {
@@ -751,11 +574,8 @@ public final class FluidParticles {
     }
 
     /** Compute wen yu voidage inertial in single precision.
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float wenYuVoidageInertial(float sphericity) {
@@ -763,11 +583,8 @@ public final class FluidParticles {
     }
 
     /** Compute wen yu voidage viscous in double precision.
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double wenYuVoidageViscous(double sphericity) {
@@ -775,11 +592,8 @@ public final class FluidParticles {
     }
 
     /** Compute wen yu voidage viscous in single precision.
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float wenYuVoidageViscous(float sphericity) {
@@ -787,13 +601,9 @@ public final class FluidParticles {
     }
 
     /** Compute richardson zaki exponent in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double richardsonZakiExponent(double re, double wallRatio) {
@@ -801,13 +611,9 @@ public final class FluidParticles {
     }
 
     /** Compute richardson zaki exponent in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float richardsonZakiExponent(float re, float wallRatio) {
@@ -815,11 +621,8 @@ public final class FluidParticles {
     }
 
     /** Compute garside al dibouni exponent in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double garsideAlDibouniExponent(double re) {
@@ -827,11 +630,8 @@ public final class FluidParticles {
     }
 
     /** Compute garside al dibouni exponent in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float garsideAlDibouniExponent(float re) {
@@ -839,11 +639,8 @@ public final class FluidParticles {
     }
 
     /** Compute rowe exponent in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double roweExponent(double re) {
@@ -851,11 +648,8 @@ public final class FluidParticles {
     }
 
     /** Compute rowe exponent in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float roweExponent(float re) {
@@ -863,15 +657,10 @@ public final class FluidParticles {
     }
 
     /** Compute hindered settling velocity in double precision.
-     *
      * @param vTerminal vTerminal input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param n n input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double hinderedSettlingVelocity(double vTerminal, double voidage, double n) {
@@ -879,15 +668,10 @@ public final class FluidParticles {
     }
 
     /** Compute hindered settling velocity in single precision.
-     *
      * @param vTerminal vTerminal input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param n n input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float hinderedSettlingVelocity(float vTerminal, float voidage, float n) {
@@ -895,15 +679,10 @@ public final class FluidParticles {
     }
 
     /** Compute expanded bed voidage in double precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param vTerminal vTerminal input; see the user page for units and limits
-     *
      * @param n n input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double expandedBedVoidage(double velocity, double vTerminal, double n) {
@@ -911,15 +690,10 @@ public final class FluidParticles {
     }
 
     /** Compute expanded bed voidage in single precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param vTerminal vTerminal input; see the user page for units and limits
-     *
      * @param n n input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float expandedBedVoidage(float velocity, float vTerminal, float n) {
@@ -927,19 +701,12 @@ public final class FluidParticles {
     }
 
     /** Compute ergun pressure gradient in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ergunPressureGradient(double diameter, double voidage, double velocity, double rhoFluid, double mu) {
@@ -947,19 +714,12 @@ public final class FluidParticles {
     }
 
     /** Compute ergun pressure gradient in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ergunPressureGradient(float diameter, float voidage, float velocity, float rhoFluid, float mu) {
@@ -967,19 +727,12 @@ public final class FluidParticles {
     }
 
     /** Compute kta pressure gradient in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ktaPressureGradient(double diameter, double voidage, double velocity, double rhoFluid, double mu) {
@@ -987,19 +740,12 @@ public final class FluidParticles {
     }
 
     /** Compute kta pressure gradient in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ktaPressureGradient(float diameter, float voidage, float velocity, float rhoFluid, float mu) {
@@ -1007,19 +753,12 @@ public final class FluidParticles {
     }
 
     /** Compute kozeny carman pressure gradient in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double kozenyCarmanPressureGradient(double diameter, double voidage, double velocity, double rhoFluid, double mu) {
@@ -1027,19 +766,12 @@ public final class FluidParticles {
     }
 
     /** Compute kozeny carman pressure gradient in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float kozenyCarmanPressureGradient(float diameter, float voidage, float velocity, float rhoFluid, float mu) {
@@ -1047,19 +779,12 @@ public final class FluidParticles {
     }
 
     /** Compute ergun superficial velocity in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param gradient gradient input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double ergunSuperficialVelocity(double diameter, double voidage, double gradient, double rhoFluid, double mu) {
@@ -1067,19 +792,12 @@ public final class FluidParticles {
     }
 
     /** Compute ergun superficial velocity in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param gradient gradient input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float ergunSuperficialVelocity(float diameter, float voidage, float gradient, float rhoFluid, float mu) {
@@ -1087,15 +805,10 @@ public final class FluidParticles {
     }
 
     /** Compute stokes relaxation time in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesRelaxationTime(double diameter, double rhoParticle, double mu) {
@@ -1103,15 +816,10 @@ public final class FluidParticles {
     }
 
     /** Compute stokes relaxation time in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesRelaxationTime(float diameter, float rhoParticle, float mu) {
@@ -1119,17 +827,11 @@ public final class FluidParticles {
     }
 
     /** Compute stokes transient velocity in double precision.
-     *
      * @param time time input; see the user page for units and limits
-     *
      * @param tau tau input; see the user page for units and limits
-     *
      * @param v0 v0 input; see the user page for units and limits
-     *
      * @param vTerminal vTerminal input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesTransientVelocity(double time, double tau, double v0, double vTerminal) {
@@ -1137,17 +839,11 @@ public final class FluidParticles {
     }
 
     /** Compute stokes transient velocity in single precision.
-     *
      * @param time time input; see the user page for units and limits
-     *
      * @param tau tau input; see the user page for units and limits
-     *
      * @param v0 v0 input; see the user page for units and limits
-     *
      * @param vTerminal vTerminal input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesTransientVelocity(float time, float tau, float v0, float vTerminal) {
@@ -1155,17 +851,11 @@ public final class FluidParticles {
     }
 
     /** Compute stokes transient distance in double precision.
-     *
      * @param time time input; see the user page for units and limits
-     *
      * @param tau tau input; see the user page for units and limits
-     *
      * @param v0 v0 input; see the user page for units and limits
-     *
      * @param vTerminal vTerminal input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesTransientDistance(double time, double tau, double v0, double vTerminal) {
@@ -1173,17 +863,11 @@ public final class FluidParticles {
     }
 
     /** Compute stokes transient distance in single precision.
-     *
      * @param time time input; see the user page for units and limits
-     *
      * @param tau tau input; see the user page for units and limits
-     *
      * @param v0 v0 input; see the user page for units and limits
-     *
      * @param vTerminal vTerminal input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesTransientDistance(float time, float tau, float v0, float vTerminal) {
@@ -1191,19 +875,12 @@ public final class FluidParticles {
     }
 
     /** Compute stokes terminal velocity in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesTerminalVelocity(double diameter, double rhoParticle, double rhoFluid, double mu, double g) {
@@ -1211,19 +888,12 @@ public final class FluidParticles {
     }
 
     /** Compute stokes terminal velocity in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesTerminalVelocity(float diameter, float rhoParticle, float rhoFluid, float mu, float g) {
@@ -1231,19 +901,12 @@ public final class FluidParticles {
     }
 
     /** Compute fluidized bed pressure drop in double precision.
-     *
      * @param height height input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double fluidizedBedPressureDrop(double height, double voidage, double rhoParticle, double rhoFluid, double g) {
@@ -1251,19 +914,12 @@ public final class FluidParticles {
     }
 
     /** Compute fluidized bed pressure drop in single precision.
-     *
      * @param height height input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float fluidizedBedPressureDrop(float height, float voidage, float rhoParticle, float rhoFluid, float g) {
@@ -1271,15 +927,10 @@ public final class FluidParticles {
     }
 
     /** Compute bed height at voidage in double precision.
-     *
      * @param height0 height0 input; see the user page for units and limits
-     *
      * @param voidage0 voidage0 input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double bedHeightAtVoidage(double height0, double voidage0, double voidage) {
@@ -1287,15 +938,10 @@ public final class FluidParticles {
     }
 
     /** Compute bed height at voidage in single precision.
-     *
      * @param height0 height0 input; see the user page for units and limits
-     *
      * @param voidage0 voidage0 input; see the user page for units and limits
-     *
      * @param voidage voidage input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float bedHeightAtVoidage(float height0, float voidage0, float voidage) {
@@ -1303,11 +949,8 @@ public final class FluidParticles {
     }
 
     /** Compute richardson minimum fluidization reynolds in double precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double richardsonMinimumFluidizationReynolds(double ar) {
@@ -1315,11 +958,8 @@ public final class FluidParticles {
     }
 
     /** Compute richardson minimum fluidization reynolds in single precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float richardsonMinimumFluidizationReynolds(float ar) {
@@ -1327,11 +967,8 @@ public final class FluidParticles {
     }
 
     /** Compute saxena vogel minimum fluidization reynolds in double precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double saxenaVogelMinimumFluidizationReynolds(double ar) {
@@ -1339,11 +976,8 @@ public final class FluidParticles {
     }
 
     /** Compute saxena vogel minimum fluidization reynolds in single precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float saxenaVogelMinimumFluidizationReynolds(float ar) {
@@ -1351,11 +985,8 @@ public final class FluidParticles {
     }
 
     /** Compute babu minimum fluidization reynolds in double precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double babuMinimumFluidizationReynolds(double ar) {
@@ -1363,11 +994,8 @@ public final class FluidParticles {
     }
 
     /** Compute babu minimum fluidization reynolds in single precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float babuMinimumFluidizationReynolds(float ar) {
@@ -1375,11 +1003,8 @@ public final class FluidParticles {
     }
 
     /** Compute thonglimp minimum fluidization reynolds in double precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double thonglimpMinimumFluidizationReynolds(double ar) {
@@ -1387,11 +1012,8 @@ public final class FluidParticles {
     }
 
     /** Compute thonglimp minimum fluidization reynolds in single precision.
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float thonglimpMinimumFluidizationReynolds(float ar) {
@@ -1399,15 +1021,10 @@ public final class FluidParticles {
     }
 
     /** Compute drag coefficient in double precision.
-     *
      * @param law law input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double dragCoefficient(int law, double sphericity, double re) {
@@ -1415,15 +1032,10 @@ public final class FluidParticles {
     }
 
     /** Compute drag coefficient in single precision.
-     *
      * @param law law input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float dragCoefficient(int law, float sphericity, float re) {
@@ -1431,23 +1043,14 @@ public final class FluidParticles {
     }
 
     /** Compute settling velocity in double precision.
-     *
      * @param law law input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double settlingVelocity(int law, double sphericity, double diameter, double rhoParticle, double rhoFluid, double mu, double g) {
@@ -1455,23 +1058,14 @@ public final class FluidParticles {
     }
 
     /** Compute settling velocity in single precision.
-     *
      * @param law law input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float settlingVelocity(int law, float sphericity, float diameter, float rhoParticle, float rhoFluid, float mu, float g) {
@@ -1479,15 +1073,10 @@ public final class FluidParticles {
     }
 
     /** Compute terminal reynolds number in double precision.
-     *
      * @param drag drag coefficient callback
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @param reMax reMax input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double terminalReynoldsNumber(DragFunction drag, double ar, double reMax) {
@@ -1495,15 +1084,10 @@ public final class FluidParticles {
     }
 
     /** Compute terminal reynolds number in single precision.
-     *
      * @param drag drag coefficient callback
-     *
      * @param ar ar input; see the user page for units and limits
-     *
      * @param reMax reMax input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     // The two precision-specific callback interfaces require an explicit lambda type when ambiguous.
@@ -1513,23 +1097,14 @@ public final class FluidParticles {
     }
 
     /** Compute terminal velocity in double precision.
-     *
      * @param drag drag coefficient callback
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @param reMax reMax input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double terminalVelocity(DragFunction drag, double diameter, double rhoParticle, double rhoFluid, double mu, double g, double reMax) {
@@ -1537,23 +1112,14 @@ public final class FluidParticles {
     }
 
     /** Compute terminal velocity in single precision.
-     *
      * @param drag drag coefficient callback
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @param reMax reMax input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     // The two precision-specific callback interfaces require an explicit lambda type when ambiguous.
@@ -1563,11 +1129,8 @@ public final class FluidParticles {
     }
 
     /** Compute francis wall factor in double precision.
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double francisWallFactor(double wallRatio) {
@@ -1575,11 +1138,8 @@ public final class FluidParticles {
     }
 
     /** Compute francis wall factor in single precision.
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float francisWallFactor(float wallRatio) {
@@ -1587,11 +1147,8 @@ public final class FluidParticles {
     }
 
     /** Compute haberman sayre wall factor in double precision.
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double habermanSayreWallFactor(double wallRatio) {
@@ -1599,11 +1156,8 @@ public final class FluidParticles {
     }
 
     /** Compute haberman sayre wall factor in single precision.
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float habermanSayreWallFactor(float wallRatio) {
@@ -1611,11 +1165,8 @@ public final class FluidParticles {
     }
 
     /** Compute munroe wall factor in double precision.
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double munroeWallFactor(double wallRatio) {
@@ -1623,11 +1174,8 @@ public final class FluidParticles {
     }
 
     /** Compute munroe wall factor in single precision.
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float munroeWallFactor(float wallRatio) {
@@ -1635,13 +1183,9 @@ public final class FluidParticles {
     }
 
     /** Compute di felice wall factor in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double diFeliceWallFactor(double re, double wallRatio) {
@@ -1649,13 +1193,9 @@ public final class FluidParticles {
     }
 
     /** Compute di felice wall factor in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param wallRatio wallRatio input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float diFeliceWallFactor(float re, float wallRatio) {
@@ -1663,19 +1203,12 @@ public final class FluidParticles {
     }
 
     /** Compute dimensionless diameter in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double dimensionlessDiameter(double diameter, double rhoParticle, double rhoFluid, double mu, double g) {
@@ -1683,19 +1216,12 @@ public final class FluidParticles {
     }
 
     /** Compute dimensionless diameter in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float dimensionlessDiameter(float diameter, float rhoParticle, float rhoFluid, float mu, float g) {
@@ -1703,19 +1229,12 @@ public final class FluidParticles {
     }
 
     /** Compute dimensionless velocity in double precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double dimensionlessVelocity(double velocity, double rhoParticle, double rhoFluid, double mu, double g) {
@@ -1723,19 +1242,12 @@ public final class FluidParticles {
     }
 
     /** Compute dimensionless velocity in single precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float dimensionlessVelocity(float velocity, float rhoParticle, float rhoFluid, float mu, float g) {
@@ -1743,19 +1255,12 @@ public final class FluidParticles {
     }
 
     /** Compute stokes number in double precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param length length input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double stokesNumber(double velocity, double diameter, double rhoParticle, double mu, double length) {
@@ -1763,19 +1268,12 @@ public final class FluidParticles {
     }
 
     /** Compute stokes number in single precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param length length input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float stokesNumber(float velocity, float diameter, float rhoParticle, float mu, float length) {
@@ -1783,15 +1281,10 @@ public final class FluidParticles {
     }
 
     /** Compute ferguson church dimensionless velocity in double precision.
-     *
      * @param dStar dStar input; see the user page for units and limits
-     *
      * @param c1 c1 input; see the user page for units and limits
-     *
      * @param c2 c2 input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double fergusonChurchDimensionlessVelocity(double dStar, double c1, double c2) {
@@ -1799,15 +1292,10 @@ public final class FluidParticles {
     }
 
     /** Compute ferguson church dimensionless velocity in single precision.
-     *
      * @param dStar dStar input; see the user page for units and limits
-     *
      * @param c1 c1 input; see the user page for units and limits
-     *
      * @param c2 c2 input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float fergusonChurchDimensionlessVelocity(float dStar, float c1, float c2) {
@@ -1815,11 +1303,8 @@ public final class FluidParticles {
     }
 
     /** Compute hadamard rybczynski factor in double precision.
-     *
      * @param viscosityRatio viscosityRatio input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double hadamardRybczynskiFactor(double viscosityRatio) {
@@ -1827,11 +1312,8 @@ public final class FluidParticles {
     }
 
     /** Compute hadamard rybczynski factor in single precision.
-     *
      * @param viscosityRatio viscosityRatio input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float hadamardRybczynskiFactor(float viscosityRatio) {
@@ -1839,13 +1321,9 @@ public final class FluidParticles {
     }
 
     /** Compute hadamard rybczynski drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param viscosityRatio viscosityRatio input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double hadamardRybczynskiDragCoefficient(double re, double viscosityRatio) {
@@ -1853,13 +1331,9 @@ public final class FluidParticles {
     }
 
     /** Compute hadamard rybczynski drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param viscosityRatio viscosityRatio input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float hadamardRybczynskiDragCoefficient(float re, float viscosityRatio) {
@@ -1867,21 +1341,13 @@ public final class FluidParticles {
     }
 
     /** Compute hadamard rybczynski terminal velocity in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param muParticle muParticle input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double hadamardRybczynskiTerminalVelocity(double diameter, double rhoParticle, double rhoFluid, double mu, double muParticle, double g) {
@@ -1889,21 +1355,13 @@ public final class FluidParticles {
     }
 
     /** Compute hadamard rybczynski terminal velocity in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param muParticle muParticle input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float hadamardRybczynskiTerminalVelocity(float diameter, float rhoParticle, float rhoFluid, float mu, float muParticle, float g) {
@@ -1911,15 +1369,10 @@ public final class FluidParticles {
     }
 
     /** Compute holzer sommerfeld drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @param crosswiseSphericity crosswiseSphericity input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double holzerSommerfeldDragCoefficient(double re, double sphericity, double crosswiseSphericity) {
@@ -1927,15 +1380,10 @@ public final class FluidParticles {
     }
 
     /** Compute holzer sommerfeld drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param sphericity sphericity input; see the user page for units and limits
-     *
      * @param crosswiseSphericity crosswiseSphericity input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float holzerSommerfeldDragCoefficient(float re, float sphericity, float crosswiseSphericity) {
@@ -1943,15 +1391,10 @@ public final class FluidParticles {
     }
 
     /** Compute tran cong drag coefficient in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param diameterRatio diameterRatio input; see the user page for units and limits
-     *
      * @param circularity circularity input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double tranCongDragCoefficient(double re, double diameterRatio, double circularity) {
@@ -1959,15 +1402,10 @@ public final class FluidParticles {
     }
 
     /** Compute tran cong drag coefficient in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param diameterRatio diameterRatio input; see the user page for units and limits
-     *
      * @param circularity circularity input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float tranCongDragCoefficient(float re, float diameterRatio, float circularity) {
@@ -1975,19 +1413,12 @@ public final class FluidParticles {
     }
 
     /** Compute power law particle reynolds number in double precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param consistency consistency input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawParticleReynoldsNumber(double velocity, double diameter, double rhoFluid, double consistency, double flowIndex) {
@@ -1995,19 +1426,12 @@ public final class FluidParticles {
     }
 
     /** Compute power law particle reynolds number in single precision.
-     *
      * @param velocity velocity input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param consistency consistency input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawParticleReynoldsNumber(float velocity, float diameter, float rhoFluid, float consistency, float flowIndex) {
@@ -2015,13 +1439,9 @@ public final class FluidParticles {
     }
 
     /** Compute power law drag coefficient amu in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawDragCoefficientAmu(double re, double flowIndex) {
@@ -2029,13 +1449,9 @@ public final class FluidParticles {
     }
 
     /** Compute power law drag coefficient amu in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawDragCoefficientAmu(float re, float flowIndex) {
@@ -2043,13 +1459,9 @@ public final class FluidParticles {
     }
 
     /** Compute power law drag coefficient kmy in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawDragCoefficientKmy(double re, double flowIndex) {
@@ -2057,13 +1469,9 @@ public final class FluidParticles {
     }
 
     /** Compute power law drag coefficient kmy in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawDragCoefficientKmy(float re, float flowIndex) {
@@ -2071,21 +1479,13 @@ public final class FluidParticles {
     }
 
     /** Compute power law terminal velocity amu in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param consistency consistency input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawTerminalVelocityAmu(double diameter, double rhoParticle, double rhoFluid, double consistency, double flowIndex, double g) {
@@ -2093,21 +1493,13 @@ public final class FluidParticles {
     }
 
     /** Compute power law terminal velocity amu in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param consistency consistency input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawTerminalVelocityAmu(float diameter, float rhoParticle, float rhoFluid, float consistency, float flowIndex, float g) {
@@ -2115,21 +1507,13 @@ public final class FluidParticles {
     }
 
     /** Compute power law terminal velocity kmy in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param consistency consistency input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double powerLawTerminalVelocityKmy(double diameter, double rhoParticle, double rhoFluid, double consistency, double flowIndex, double g) {
@@ -2137,21 +1521,13 @@ public final class FluidParticles {
     }
 
     /** Compute power law terminal velocity kmy in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param consistency consistency input; see the user page for units and limits
-     *
      * @param flowIndex flowIndex input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float powerLawTerminalVelocityKmy(float diameter, float rhoParticle, float rhoFluid, float consistency, float flowIndex, float g) {
@@ -2159,19 +1535,12 @@ public final class FluidParticles {
     }
 
     /** Compute gravity yield number in double precision.
-     *
      * @param yieldStress yieldStress input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double gravityYieldNumber(double yieldStress, double diameter, double rhoParticle, double rhoFluid, double g) {
@@ -2179,19 +1548,12 @@ public final class FluidParticles {
     }
 
     /** Compute gravity yield number in single precision.
-     *
      * @param yieldStress yieldStress input; see the user page for units and limits
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float gravityYieldNumber(float yieldStress, float diameter, float rhoParticle, float rhoFluid, float g) {
@@ -2199,19 +1561,12 @@ public final class FluidParticles {
     }
 
     /** Compute eotvos number in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param surfaceTension surfaceTension input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double eotvosNumber(double diameter, double rhoParticle, double rhoFluid, double surfaceTension, double g) {
@@ -2219,19 +1574,12 @@ public final class FluidParticles {
     }
 
     /** Compute eotvos number in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param surfaceTension surfaceTension input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float eotvosNumber(float diameter, float rhoParticle, float rhoFluid, float surfaceTension, float g) {
@@ -2239,19 +1587,12 @@ public final class FluidParticles {
     }
 
     /** Compute morton number in double precision.
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param surfaceTension surfaceTension input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double mortonNumber(double rhoParticle, double rhoFluid, double mu, double surfaceTension, double g) {
@@ -2259,19 +1600,12 @@ public final class FluidParticles {
     }
 
     /** Compute morton number in single precision.
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param surfaceTension surfaceTension input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float mortonNumber(float rhoParticle, float rhoFluid, float mu, float surfaceTension, float g) {
@@ -2279,17 +1613,11 @@ public final class FluidParticles {
     }
 
     /** Compute mendelson bubble velocity in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param surfaceTension surfaceTension input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double mendelsonBubbleVelocity(double diameter, double rhoFluid, double surfaceTension, double g) {
@@ -2297,17 +1625,11 @@ public final class FluidParticles {
     }
 
     /** Compute mendelson bubble velocity in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param surfaceTension surfaceTension input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float mendelsonBubbleVelocity(float diameter, float rhoFluid, float surfaceTension, float g) {
@@ -2315,13 +1637,9 @@ public final class FluidParticles {
     }
 
     /** Compute davies taylor bubble velocity in double precision.
-     *
      * @param curvatureRadius curvatureRadius input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double daviesTaylorBubbleVelocity(double curvatureRadius, double g) {
@@ -2329,13 +1647,9 @@ public final class FluidParticles {
     }
 
     /** Compute davies taylor bubble velocity in single precision.
-     *
      * @param curvatureRadius curvatureRadius input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float daviesTaylorBubbleVelocity(float curvatureRadius, float g) {
@@ -2343,13 +1657,9 @@ public final class FluidParticles {
     }
 
     /** Compute bubble drag coefficient tomiyama clean in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param eotvos eotvos input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double bubbleDragCoefficientTomiyamaClean(double re, double eotvos) {
@@ -2357,13 +1667,9 @@ public final class FluidParticles {
     }
 
     /** Compute bubble drag coefficient tomiyama clean in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param eotvos eotvos input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float bubbleDragCoefficientTomiyamaClean(float re, float eotvos) {
@@ -2371,13 +1677,9 @@ public final class FluidParticles {
     }
 
     /** Compute bubble drag coefficient tomiyama contaminated in double precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param eotvos eotvos input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double bubbleDragCoefficientTomiyamaContaminated(double re, double eotvos) {
@@ -2385,13 +1687,9 @@ public final class FluidParticles {
     }
 
     /** Compute bubble drag coefficient tomiyama contaminated in single precision.
-     *
      * @param re re input; see the user page for units and limits
-     *
      * @param eotvos eotvos input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float bubbleDragCoefficientTomiyamaContaminated(float re, float eotvos) {
@@ -2399,11 +1697,8 @@ public final class FluidParticles {
     }
 
     /** Compute distorted drag coefficient ishii zuber in double precision.
-     *
      * @param eotvos eotvos input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double distortedDragCoefficientIshiiZuber(double eotvos) {
@@ -2411,11 +1706,8 @@ public final class FluidParticles {
     }
 
     /** Compute distorted drag coefficient ishii zuber in single precision.
-     *
      * @param eotvos eotvos input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float distortedDragCoefficientIshiiZuber(float eotvos) {
@@ -2423,21 +1715,13 @@ public final class FluidParticles {
     }
 
     /** Compute grace terminal velocity in double precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param surfaceTension surfaceTension input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double graceTerminalVelocity(double diameter, double rhoParticle, double rhoFluid, double mu, double surfaceTension, double g) {
@@ -2445,21 +1729,13 @@ public final class FluidParticles {
     }
 
     /** Compute grace terminal velocity in single precision.
-     *
      * @param diameter diameter input; see the user page for units and limits
-     *
      * @param rhoParticle rhoParticle input; see the user page for units and limits
-     *
      * @param rhoFluid rhoFluid input; see the user page for units and limits
-     *
      * @param mu mu input; see the user page for units and limits
-     *
      * @param surfaceTension surfaceTension input; see the user page for units and limits
-     *
      * @param g g input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float graceTerminalVelocity(float diameter, float rhoParticle, float rhoFluid, float mu, float surfaceTension, float g) {
@@ -2467,11 +1743,8 @@ public final class FluidParticles {
     }
 
     /** Compute random bed voidage jeschar in double precision.
-     *
      * @param diameterRatio diameterRatio input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double randomBedVoidageJeschar(double diameterRatio) {
@@ -2479,11 +1752,8 @@ public final class FluidParticles {
     }
 
     /** Compute random bed voidage jeschar in single precision.
-     *
      * @param diameterRatio diameterRatio input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float randomBedVoidageJeschar(float diameterRatio) {
@@ -2491,11 +1761,8 @@ public final class FluidParticles {
     }
 
     /** Compute random bed voidage dixon in double precision.
-     *
      * @param diameterRatio diameterRatio input; see the user page for units and limits
-     *
      * @return calculated double value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static double randomBedVoidageDixon(double diameterRatio) {
@@ -2503,11 +1770,8 @@ public final class FluidParticles {
     }
 
     /** Compute random bed voidage dixon in single precision.
-     *
      * @param diameterRatio diameterRatio input; see the user page for units and limits
-     *
      * @return calculated float value
-     *
      * @throws FluidParticlesException if the native library rejects the call
      */
     public static float randomBedVoidageDixon(float diameterRatio) {
