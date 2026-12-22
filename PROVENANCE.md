@@ -55,3 +55,4 @@ The table shows the sources that `spec/*.yaml` and the README name. The "Read" c
 | Wen and Yu (1966) | `wen_yu_minimum_fluidization_reynolds` | none |
 | Chitester and others (1984) | `chitester_minimum_fluidization_reynolds` | none |
 | Grace (1982) | `grace_minimum_fluidization_reynolds` | none |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |

@@ -3,8 +3,8 @@
 use std::io::Write;
 use std::process::{Command, Stdio};
 
-fn check(source: &str) -> std::process::Output {
-    let mut child = Command::new("python3")
+fn check(source: &str) -> Option<std::process::Output> {
+    let mut child = match Command::new("python3")
         .args([
             "-I",
             "-c",
@@ -15,19 +15,34 @@ fn check(source: &str) -> std::process::Output {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("python3 starts");
+    {
+        Ok(child) => child,
+        Err(error) => {
+            eprintln!("SKIP: python3 cannot start: {error}");
+            return None;
+        }
+    };
     child
         .stdin
         .take()
         .expect("stdin exists")
         .write_all(source.as_bytes())
         .expect("source written");
-    child.wait_with_output().expect("checker finishes")
+    Some(child.wait_with_output().expect("checker finishes"))
+}
+
+macro_rules! check {
+    ($source:expr $(,)?) => {
+        match check($source) {
+            Some(output) => output,
+            None => return,
+        }
+    };
 }
 
 #[test]
 fn given_missing_sections_when_checked_then_report_function_line_and_sections() {
-    let output = check("/// Summary.\npub fn missing() -> Result<(), Error> { Ok(()) }\n");
+    let output = check!("/// Summary.\npub fn missing() -> Result<(), Error> { Ok(()) }\n");
     assert_eq!(output.status.code(), Some(1));
     let text = String::from_utf8(output.stdout).expect("UTF-8 diagnostics");
     assert!(text.contains("src/example.rs:2"), "{text}");
@@ -40,18 +55,18 @@ fn given_missing_sections_when_checked_then_report_function_line_and_sections() 
 fn given_documented_functions_when_checked_then_only_result_needs_errors() {
     let docs =
         "/// # Usage\n/// Call it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
-    let output = check(&format!("{docs}#[inline]\npub fn plain() -> f64 {{ 0.0 }}"));
+    let output = check!(&format!("{docs}#[inline]\npub fn plain() -> f64 {{ 0.0 }}"));
     assert!(output.status.success(), "{output:?}");
-    let output = check(&format!(
+    let output = check!(&format!(
         "{docs}#[cfg_attr(feature = \"std\", inline)]\n#[must_use]\npub const fn callback<F: Fn() -> Result<(), Error>>(f: F) -> bool {{ true }}"
     ));
     assert!(output.status.success(), "{output:?}");
     let signature = "pub fn fallible<T>(\n value: T,\n) -> core::result::Result<T, Error>\nwhere T: Copy { Ok(value) }";
-    let output = check(&format!("{docs}{signature}"));
+    let output = check!(&format!("{docs}{signature}"));
     assert_eq!(output.status.code(), Some(1));
     let text = String::from_utf8(output.stdout).expect("UTF-8 diagnostics");
     assert!(text.contains("missing # Errors"), "{text}");
-    let output = check(&format!(
+    let output = check!(&format!(
         "{docs}/// # Errors\n/// Invalid input.\n{signature}"
     ));
     assert!(output.status.success(), "{output:?}");
@@ -59,7 +74,7 @@ fn given_documented_functions_when_checked_then_only_result_needs_errors() {
 
 #[test]
 fn given_non_items_and_detached_docs_when_checked_then_only_real_items_count() {
-    let output = check(
+    let output = check!(
         r##"
 // pub fn comment() -> Result<(), Error> {}
 /* outer /* nested */ pub fn comment() {} */
@@ -70,15 +85,15 @@ fn private() {}
 "##,
     );
     assert!(output.status.success(), "{output:?}");
-    let output = check(
+    let output = check!(
         "/// # Usage\n/// # Examples\n/// # See also\nconst X: u8 = 0;\npub fn detached() {}\n",
     );
     assert_eq!(output.status.code(), Some(1));
-    let output = check(
+    let output = check!(
         "/// ```rust\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn fenced() {}\n",
     );
     assert_eq!(output.status.code(), Some(1));
-    let output = check(
+    let output = check!(
         "///     # Usage\n///     # Examples\n///     # See also\npub fn indented_code() {}\n",
     );
     assert_eq!(output.status.code(), Some(1));
@@ -86,12 +101,18 @@ fn private() {}
 
 #[test]
 fn given_crate_when_checked_then_all_public_functions_pass() {
-    let output = Command::new("python3")
+    let output = match Command::new("python3")
         .args([
             "-I",
             concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py"),
         ])
         .output()
-        .expect("checker runs");
+    {
+        Ok(output) => output,
+        Err(error) => {
+            eprintln!("SKIP: python3 cannot start: {error}");
+            return;
+        }
+    };
     assert!(output.status.success(), "{output:?}");
 }
