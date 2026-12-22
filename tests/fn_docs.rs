@@ -32,7 +32,7 @@ fn check(source: &str) -> Option<std::process::Output> {
 }
 
 macro_rules! check {
-    ($source:expr) => {
+    ($source:expr $(,)?) => {
         match check($source) {
             Some(output) => output,
             None => return,
