@@ -2,7 +2,6 @@
 
 import importlib
 import os
-import re
 import tomllib
 import zipfile
 from pathlib import Path
