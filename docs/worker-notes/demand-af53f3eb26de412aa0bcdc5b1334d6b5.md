@@ -1,2 +1,3 @@
 Review findings are scope-only for 4 files; owner approved them (R8). Verify gate, make no further change.
 - 2026-12-22T20:56:05Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: AGENTS.md, README.md, cobol/README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-af53f3eb26de412aa0bcdc5b1334d6b5.md, go/README.md.
+- 2026-12-22T20:57:05Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: AGENTS.md, README.md, cobol/README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-af53f3eb26de412aa0bcdc5b1334d6b5.md, go/README.md.
