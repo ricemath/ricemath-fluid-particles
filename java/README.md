@@ -113,6 +113,10 @@ Use one consistent unit system per call. The units below are SI.
 All functions in the C header have Java methods. There are no excluded functions.
 The header has no slice inputs or numerical struct results in this version.
 
+Not in this language: batch_kernel, stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch.
+
+These four Rust batch helpers have no C entry point. Call the scalar Java methods in a loop.
+
 ### `particleReynoldsNumber`
 
 **In plain words:** Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.

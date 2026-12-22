@@ -29,7 +29,7 @@ public final class BindingTest {
     // Given the C header, when reflected, then every function has its typed Java method.
     static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_fluidparticles.h"));
-        var pattern = Pattern.compile("(?m)^(?:int32_t|const char \\*) rm_fluidparticles_(\\w+)\\((.*)\\);");
+        var pattern = Pattern.compile("(?m)^(?:int32_t\\s+|const char \\*)rm_fluidparticles_(\\w+)\\((.*)\\);");
         var matcher = pattern.matcher(header);
         int count = 0;
         while (matcher.find()) {

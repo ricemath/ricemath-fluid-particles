@@ -34,7 +34,7 @@ public final class PageTest {
         BindingTest.check(expected.find(), "example output missing");
         BindingTest.check(output.toString(java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n").equals(expected.group(1)), "page output differs");
         String header = Files.readString(Path.of("capi/include/ricemath_fluidparticles.h"));
-        var functions = Pattern.compile("(?m)^(?:int32_t|const char \\*) rm_fluidparticles_(\\w+)\\(").matcher(header);
+        var functions = Pattern.compile("(?m)^(?:int32_t\\s+|const char \\*)rm_fluidparticles_(\\w+)\\(").matcher(header);
         while (functions.find()) {
             String name = BindingTest.camel(functions.group(1).replaceFirst("_f32$", ""));
             BindingTest.check(page.contains("### `" + name + "`"), "undocumented method: " + name);
