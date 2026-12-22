@@ -103,6 +103,11 @@ or the lint tables.
     Lint exceptions use `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");` and matching `Exempt_Off` on the smallest scope.
     Recursion needs that reason. Each subprogram has at most 80 lines.
 
+12. Java binding rows edit `java/`, `tools/gate.sh` and the user pages with their page checker.
+    Use Java 22 FFM with no third-party package. Tests are plain Java programs, each under one
+    minute. Keep `javac -Xlint:all -Werror` and `javadoc -Xdoclint:all` warning-free.
+    Each call has a confined arena; callback exceptions return to Java after the C call.
+
 ## 7. Where things are
 
 | Path | Content |

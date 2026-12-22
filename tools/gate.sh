@@ -141,7 +141,7 @@ check_workflow_runners() {
   fi
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in java javac javadoc jar c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
   qemu-aarch64 aarch64-linux-gnu-gcc; do
@@ -434,6 +434,23 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
 mkdir -p target/capi
+step "Java: Java 22 FFM binding, strict compilation and documentation"
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/fluidparticles/*.java java/src/test/java/com/ricemath/fluidparticles/*.java
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/fluidparticles/*.java
+cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/java/fixture_results.tsv
+step "Java: header coverage, replay, errors, callbacks, four threads, loader and user page"
+for test in BindingTest ReplayTest LoaderTest PageTest; do
+  if [ "$test" = LoaderTest ]; then
+    java_input="$PWD/target/release/libricemath_fluid_particles_capi.so"
+  else
+    java_input=target/java/fixture_results.tsv
+  fi
+  timeout 50s java --enable-native-access=ALL-UNNAMED -XX:-UsePerfData \
+    -Dricemath.fluid-particles.lib="$PWD/target/release/libricemath_fluid_particles_capi.so" \
+    -cp target/java/classes "com.ricemath.fluidparticles.$test" "$java_input"
+done
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
