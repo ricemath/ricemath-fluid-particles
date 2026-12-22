@@ -891,7 +891,7 @@ Signature: `double settlingVelocity(int law, double sphericity, double diameter,
 **Inputs:**
 - `ar`: the Archimedes number (no unit). It must be finite and 0 or more.
 - `reMax`: the largest Reynolds number that your drag law accepts (no unit). It must be finite and more than 0.
-- `drag`: your drag function. It takes `Re` and gives `Cd`, or an error.
+- `drag`: your drag function. It takes `Re` (no unit) and returns `Cd` (no unit), or throws an unchecked exception.
 
 **Result:** The Reynolds number at the steady speed (no unit).
 
@@ -915,7 +915,7 @@ Signature: `double terminalReynoldsNumber(DragFunction drag, double ar, double r
 - `mu`: fluid viscosity, in Pa s. It must be more than 0.
 - `g`: gravity, in m/s^2. It must be more than 0.
 - `reMax`: the largest Reynolds number that your drag law accepts (no unit). It must be more than 0.
-- `drag`: your drag function. It takes `Re` and gives `Cd`, or an error.
+- `drag`: your drag function. It takes `Re` (no unit) and returns `Cd` (no unit), or throws an unchecked exception.
 
 **Result:** The steady speed, in m/s.
 
