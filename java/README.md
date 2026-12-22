@@ -110,6 +110,12 @@ The `law` input stays an `int`. Its codes are 0 Stokes, 1 Oseen, 2 Schiller-Naum
 8 Swamee-Ojha, 9 Rouse, 10 Haider-Levenspiel shape and 11 Ganser.
 Only codes 10 and 11 use `sphericity`; pass `NaN` for other codes.
 Use one consistent unit system per call. The units below are SI.
+
+Every numeric input must be finite and must meet the limits listed for that function.
+An input outside its domain raises `INVALID_INPUT`. A result too large for its
+number type raises `NO_VALUE`. Additional failures are listed with each function.
+The parameter lists below give argument order; each numeric argument uses the
+precision selected for the call.
 All functions in the C header have Java methods. There are no excluded functions.
 The header has no slice inputs or numerical struct results in this version.
 
@@ -129,14 +135,6 @@ These four Rust batch helpers have no C entry point. Call the scalar Java method
 
 **Result:** The Reynolds number `Re` (no unit).
 
-**It fails when:**
-- An input is not finite, or a positive input is 0 or less (`InvalidInput`).
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It multiplies density, speed and diameter, and divides by the viscosity.
-
-Signature: `double particleReynoldsNumber(double velocity, double diameter, double rhoFluid, double mu)`.
-
 ### `packedBedReynoldsNumber`
 
 **In plain words:** Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
@@ -151,13 +149,7 @@ Signature: `double particleReynoldsNumber(double velocity, double diameter, doub
 **Result:** The bed Reynolds number `Re'` (no unit).
 
 **It fails when:**
-- An input is not finite, or a positive input is 0 or less (`InvalidInput`).
 - `voidage` is 0 or less, or 1 or more (`InvalidInput`).
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It takes the particle Reynolds number and divides it by one minus the voidage.
-
-Signature: `double packedBedReynoldsNumber(double velocity, double diameter, double rhoFluid, double mu, double voidage)`.
 
 ### `archimedesNumber`
 
@@ -172,14 +164,6 @@ Signature: `double packedBedReynoldsNumber(double velocity, double diameter, dou
 
 **Result:** The Archimedes number `Ar` (no unit).
 
-**It fails when:**
-- An input is not finite, or is 0 or less (`InvalidInput`).
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It combines the density difference, gravity, diameter and viscosity in one number.
-
-Signature: `double archimedesNumber(double diameter, double rhoParticle, double rhoFluid, double mu, double g)`.
-
 ### `stokesDragCoefficient`
 
 **In plain words:** Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
@@ -192,11 +176,6 @@ Signature: `double archimedesNumber(double diameter, double rhoParticle, double 
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 1 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It divides 24 by the Reynolds number.
-
-Signature: `double stokesDragCoefficient(double re)`.
 
 ### `oseenDragCoefficient`
 
@@ -210,11 +189,6 @@ Signature: `double stokesDragCoefficient(double re)`.
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 5 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It is the Stokes value with one correction term.
-
-Signature: `double oseenDragCoefficient(double re)`.
 
 ### `schillerNaumannDragCoefficient`
 
@@ -228,11 +202,6 @@ Signature: `double oseenDragCoefficient(double re)`.
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 1000 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It is the Stokes value with a correction for faster flow.
-
-Signature: `double schillerNaumannDragCoefficient(double re)`.
 
 ### `cliftGauvinDragCoefficient`
 
@@ -246,11 +215,6 @@ Signature: `double schillerNaumannDragCoefficient(double re)`.
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 3e5 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It uses a published curve fit of measured data.
-
-Signature: `double cliftGauvinDragCoefficient(double re)`.
 
 ### `haiderLevenspielDragCoefficient`
 
@@ -264,11 +228,6 @@ Signature: `double cliftGauvinDragCoefficient(double re)`.
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 2.6e5 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It uses a published curve fit of measured data.
-
-Signature: `double haiderLevenspielDragCoefficient(double re)`.
 
 ### `morrisonDragCoefficient`
 
@@ -282,11 +241,6 @@ Signature: `double haiderLevenspielDragCoefficient(double re)`.
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 1e6 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It uses a published curve fit of measured data.
-
-Signature: `double morrisonDragCoefficient(double re)`.
 
 ### `almedeijDragCoefficient`
 
@@ -296,8 +250,6 @@ Signature: `double morrisonDragCoefficient(double re)`.
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double almedeijDragCoefficient(double re)`.
-
 ### `ceylanDragCoefficient`
 
 **In plain words:** Computes the Ceylan dimensionless result (1).
@@ -305,8 +257,6 @@ Signature: `double almedeijDragCoefficient(double re)`.
 **Inputs:** `re` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double ceylanDragCoefficient(double re)`.
 
 ### `chengDragCoefficient`
 
@@ -320,11 +270,6 @@ Signature: `double ceylanDragCoefficient(double re)`.
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It adds two simple terms that follow the Reynolds number.
-
-Signature: `double chengDragCoefficient(double re)`.
 
 ### `khanRichardsonDragCoefficient`
 
@@ -338,11 +283,6 @@ Signature: `double chengDragCoefficient(double re)`.
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 1e5 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It uses a published explicit curve fit.
-
-Signature: `double khanRichardsonDragCoefficient(double re)`.
 
 ### `swameeOjhaDragCoefficient`
 
@@ -356,11 +296,6 @@ Signature: `double khanRichardsonDragCoefficient(double re)`.
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 1.5e5 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It uses a published explicit curve fit.
-
-Signature: `double swameeOjhaDragCoefficient(double re)`.
 
 ### `rouseDragCoefficient`
 
@@ -374,11 +309,6 @@ Signature: `double swameeOjhaDragCoefficient(double re)`.
 **It fails when:**
 - `re` is not finite, or is 0 or less (`InvalidInput`).
 - `re` is above 2e5 (`OutOfRange`). The crate does not go outside the range of the method.
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It uses a published explicit curve fit.
-
-Signature: `double rouseDragCoefficient(double re)`.
 
 ### `engelundHansenDragCoefficient`
 
@@ -388,8 +318,6 @@ Signature: `double rouseDragCoefficient(double re)`.
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double engelundHansenDragCoefficient(double re)`.
-
 ### `grafDragCoefficient`
 
 **In plain words:** Computes the Graf dimensionless result (1).
@@ -398,8 +326,6 @@ Signature: `double engelundHansenDragCoefficient(double re)`.
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double grafDragCoefficient(double re)`.
-
 ### `mikhailovFreireDragCoefficient`
 
 **In plain words:** Computes the Mikhailov freire dimensionless result (1).
@@ -407,8 +333,6 @@ Signature: `double grafDragCoefficient(double re)`.
 **Inputs:** `re` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double mikhailovFreireDragCoefficient(double re)`.
 
 ### `haiderLevenspielShapeDragCoefficient`
 
@@ -424,11 +348,6 @@ Signature: `double mikhailovFreireDragCoefficient(double re)`.
 - `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInput`).
 - `re` is above 2.6e5 (`OutOfRange`).
 - `sphericity` is below 0.026 (`OutOfRange`).
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It uses a published curve fit that has the sphericity as a parameter.
-
-Signature: `double haiderLevenspielShapeDragCoefficient(double re, double sphericity)`.
 
 ### `ganserDragCoefficient`
 
@@ -444,11 +363,6 @@ Signature: `double haiderLevenspielShapeDragCoefficient(double re, double spheri
 - `re` or `sphericity` is not finite, or is 0 or less, or `sphericity` is above 1 (`InvalidInput`).
 - `re` is above 1e5 (`OutOfRange`).
 - `sphericity` is below 0.1 (`OutOfRange`).
-- The result is too large for the number type (`NoValue`).
-
-**Method:** It uses a published curve fit for isometric particles.
-
-Signature: `double ganserDragCoefficient(double re, double sphericity)`.
 
 ### `ergunMinimumFluidizationReynolds`
 
@@ -464,10 +378,6 @@ Signature: `double ganserDragCoefficient(double re, double sphericity)`.
 **It fails when:**
 - An input is not finite or is out of its limits (`InvalidInput`).
 
-**Method:** It solves the Ergun balance between the weight of the bed and the pressure drop.
-
-Signature: `double ergunMinimumFluidizationReynolds(double ar, double voidage, double sphericity)`.
-
 ### `wenYuMinimumFluidizationReynolds`
 
 **In plain words:** Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
@@ -479,10 +389,6 @@ Signature: `double ergunMinimumFluidizationReynolds(double ar, double voidage, d
 
 **It fails when:**
 - `ar` is not finite or is negative (`InvalidInput`).
-
-**Method:** It uses a published curve fit.
-
-Signature: `double wenYuMinimumFluidizationReynolds(double ar)`.
 
 ### `chitesterMinimumFluidizationReynolds`
 
@@ -496,10 +402,6 @@ Signature: `double wenYuMinimumFluidizationReynolds(double ar)`.
 **It fails when:**
 - `ar` is not finite or is negative (`InvalidInput`).
 
-**Method:** It uses a published curve fit.
-
-Signature: `double chitesterMinimumFluidizationReynolds(double ar)`.
-
 ### `graceMinimumFluidizationReynolds`
 
 **In plain words:** Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
@@ -512,10 +414,6 @@ Signature: `double chitesterMinimumFluidizationReynolds(double ar)`.
 **It fails when:**
 - `ar` is not finite or is negative (`InvalidInput`).
 
-**Method:** It uses a published curve fit.
-
-Signature: `double graceMinimumFluidizationReynolds(double ar)`.
-
 ### `wenYuVoidageInertial`
 
 **In plain words:** Computes the Wen yu voidage inertial dimensionless result (1).
@@ -524,8 +422,6 @@ Signature: `double graceMinimumFluidizationReynolds(double ar)`.
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double wenYuVoidageInertial(double sphericity)`.
-
 ### `wenYuVoidageViscous`
 
 **In plain words:** Computes the Wen yu voidage viscous dimensionless result (1).
@@ -533,8 +429,6 @@ Signature: `double wenYuVoidageInertial(double sphericity)`.
 **Inputs:** `sphericity` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double wenYuVoidageViscous(double sphericity)`.
 
 ### `richardsonZakiExponent`
 
@@ -549,10 +443,6 @@ Signature: `double wenYuVoidageViscous(double sphericity)`.
 **It fails when:**
 - `re` or `wallRatio` is not finite or is out of its limits (`InvalidInput`).
 
-**Method:** It uses the published Richardson and Zaki fit.
-
-Signature: `double richardsonZakiExponent(double re, double wallRatio)`.
-
 ### `garsideAlDibouniExponent`
 
 **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
@@ -565,10 +455,6 @@ Signature: `double richardsonZakiExponent(double re, double wallRatio)`.
 **It fails when:**
 - `re` is not finite or is negative (`InvalidInput`).
 
-**Method:** It uses the published Garside and Al-Dibouni fit.
-
-Signature: `double garsideAlDibouniExponent(double re)`.
-
 ### `roweExponent`
 
 **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
@@ -580,10 +466,6 @@ Signature: `double garsideAlDibouniExponent(double re)`.
 
 **It fails when:**
 - `re` is not finite or is negative (`InvalidInput`).
-
-**Method:** It uses the published Rowe fit.
-
-Signature: `double roweExponent(double re)`.
 
 ### `hinderedSettlingVelocity`
 
@@ -598,10 +480,6 @@ Signature: `double roweExponent(double re)`.
 
 **It fails when:**
 - An input is not finite or is out of its limits (`InvalidInput`).
-
-**Method:** It multiplies the single-particle speed by the voidage to the power `n`.
-
-Signature: `double hinderedSettlingVelocity(double vTerminal, double voidage, double n)`.
 
 ### `expandedBedVoidage`
 
@@ -618,10 +496,6 @@ Signature: `double hinderedSettlingVelocity(double vTerminal, double voidage, do
 - An input is not finite or is out of its limits (`InvalidInput`).
 - `velocity` is above `vTerminal` (`NoValue`).
 
-**Method:** It reverses the hindered settling formula: the voidage is the speed ratio to the power 1 over `n`.
-
-Signature: `double expandedBedVoidage(double velocity, double vTerminal, double n)`.
-
 ### `ergunPressureGradient`
 
 **In plain words:** Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
@@ -637,10 +511,6 @@ Signature: `double expandedBedVoidage(double velocity, double vTerminal, double 
 
 **It fails when:**
 - An input is not finite or is out of its limits (`InvalidInput`).
-
-**Method:** It adds a viscous term and an inertial term (the Ergun equation).
-
-Signature: `double ergunPressureGradient(double diameter, double voidage, double velocity, double rhoFluid, double mu)`.
 
 ### `ktaPressureGradient`
 
@@ -660,10 +530,6 @@ Signature: `double ergunPressureGradient(double diameter, double voidage, double
 - `voidage` is below 0.36 or above 0.42 (`OutOfRange`).
 - The bed Reynolds number is outside 1 to 1e5 (`OutOfRange`, named `velocity`).
 
-**Method:** It uses the KTA correlation.
-
-Signature: `double ktaPressureGradient(double diameter, double voidage, double velocity, double rhoFluid, double mu)`.
-
 ### `kozenyCarmanPressureGradient`
 
 **In plain words:** Tells you the pressure loss for each metre of a packed bed when the flow is slow.
@@ -681,10 +547,6 @@ Signature: `double ktaPressureGradient(double diameter, double voidage, double v
 - An input is not finite or is out of its limits (`InvalidInput`).
 - The bed Reynolds number is above 10 (`OutOfRange`, named `velocity`).
 
-**Method:** It uses the Kozeny-Carman equation, which holds for slow flow.
-
-Signature: `double kozenyCarmanPressureGradient(double diameter, double voidage, double velocity, double rhoFluid, double mu)`.
-
 ### `ergunSuperficialVelocity`
 
 **In plain words:** Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
@@ -701,10 +563,6 @@ Signature: `double kozenyCarmanPressureGradient(double diameter, double voidage,
 **It fails when:**
 - An input is not finite or is out of its limits (`InvalidInput`).
 
-**Method:** It solves the Ergun equation for the speed.
-
-Signature: `double ergunSuperficialVelocity(double diameter, double voidage, double gradient, double rhoFluid, double mu)`.
-
 ### `stokesRelaxationTime`
 
 **In plain words:** Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
@@ -715,13 +573,6 @@ Signature: `double ergunSuperficialVelocity(double diameter, double voidage, dou
 - `mu`: fluid viscosity, in Pa s. It must be more than 0.
 
 **Result:** The relaxation time `tau`, in s.
-
-**It fails when:**
-- An input is not finite, or is 0 or less (`InvalidInput`).
-
-**Method:** It uses the Stokes formula: density times diameter squared, divided by 18 times the viscosity.
-
-Signature: `double stokesRelaxationTime(double diameter, double rhoParticle, double mu)`.
 
 ### `stokesTransientVelocity`
 
@@ -738,10 +589,6 @@ Signature: `double stokesRelaxationTime(double diameter, double rhoParticle, dou
 **It fails when:**
 - An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`).
 
-**Method:** The speed moves from `v0` to `vTerminal` with an exponential decay.
-
-Signature: `double stokesTransientVelocity(double time, double tau, double v0, double vTerminal)`.
-
 ### `stokesTransientDistance`
 
 **In plain words:** Tells you how far a particle has moved some time after it starts to fall or to slow down.
@@ -757,10 +604,6 @@ Signature: `double stokesTransientVelocity(double time, double tau, double v0, d
 **It fails when:**
 - An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`).
 
-**Method:** It adds up the speed over time in closed form.
-
-Signature: `double stokesTransientDistance(double time, double tau, double v0, double vTerminal)`.
-
 ### `stokesTerminalVelocity`
 
 **In plain words:** Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
@@ -775,12 +618,7 @@ Signature: `double stokesTransientDistance(double time, double tau, double v0, d
 **Result:** The steady speed, in m/s.
 
 **It fails when:**
-- An input is not finite, or is 0 or less (`InvalidInput`).
 - The particle Reynolds number of the answer is above 1 (`OutOfRange`, named `diameter`).
-
-**Method:** It uses the Stokes formula: gravity times diameter squared times the density difference, divided by 18 times the viscosity.
-
-Signature: `double stokesTerminalVelocity(double diameter, double rhoParticle, double rhoFluid, double mu, double g)`.
 
 ### `fluidizedBedPressureDrop`
 
@@ -790,8 +628,6 @@ Signature: `double stokesTerminalVelocity(double diameter, double rhoParticle, d
 
 **Result:** A single or double precision value in Pa. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double fluidizedBedPressureDrop(double height, double voidage, double rhoParticle, double rhoFluid, double g)`.
-
 ### `bedHeightAtVoidage`
 
 **In plain words:** Computes the bed height after expansion.
@@ -799,8 +635,6 @@ Signature: `double fluidizedBedPressureDrop(double height, double voidage, doubl
 **Inputs:** `height0` (m), `voidage0` (no unit), `voidage` (no unit).
 
 **Result:** A single or double precision value in m. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double bedHeightAtVoidage(double height0, double voidage0, double voidage)`.
 
 ### `richardsonMinimumFluidizationReynolds`
 
@@ -810,8 +644,6 @@ Signature: `double bedHeightAtVoidage(double height0, double voidage0, double vo
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double richardsonMinimumFluidizationReynolds(double ar)`.
-
 ### `saxenaVogelMinimumFluidizationReynolds`
 
 **In plain words:** Computes the Saxena Vogel dimensionless minimum fluidization Reynolds number.
@@ -819,8 +651,6 @@ Signature: `double richardsonMinimumFluidizationReynolds(double ar)`.
 **Inputs:** `ar` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double saxenaVogelMinimumFluidizationReynolds(double ar)`.
 
 ### `babuMinimumFluidizationReynolds`
 
@@ -830,8 +660,6 @@ Signature: `double saxenaVogelMinimumFluidizationReynolds(double ar)`.
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double babuMinimumFluidizationReynolds(double ar)`.
-
 ### `thonglimpMinimumFluidizationReynolds`
 
 **In plain words:** Computes the Thonglimp dimensionless minimum fluidization Reynolds number.
@@ -839,8 +667,6 @@ Signature: `double babuMinimumFluidizationReynolds(double ar)`.
 **Inputs:** `ar` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double thonglimpMinimumFluidizationReynolds(double ar)`.
 
 ### `dragCoefficient`
 
@@ -856,10 +682,6 @@ Signature: `double thonglimpMinimumFluidizationReynolds(double ar)`.
 **It fails when:**
 - An input is not valid for the law (`InvalidInput`).
 - An input is outside the range of the law (`OutOfRange`).
-
-**Method:** It calls the function of the law that you choose.
-
-Signature: `double dragCoefficient(int law, double sphericity, double re)`.
 
 ### `settlingVelocity`
 
@@ -880,10 +702,6 @@ Signature: `double dragCoefficient(int law, double sphericity, double re)`.
 - An input is not valid (`InvalidInput`).
 - The answer is outside the range of the law (`OutOfRange`).
 
-**Method:** It runs the terminal velocity solver with the drag function of the law.
-
-Signature: `double settlingVelocity(int law, double sphericity, double diameter, double rhoParticle, double rhoFluid, double mu, double g)`.
-
 ### `terminalReynoldsNumber`
 
 **In plain words:** Finds the Reynolds number of a particle that falls at its steady speed. Use it when you pick the drag law yourself.
@@ -899,10 +717,6 @@ Signature: `double settlingVelocity(int law, double sphericity, double diameter,
 - `ar` or `reMax` is not valid (`InvalidInput`).
 - The answer is above `reMax` (`OutOfRange`).
 - Your drag function gives an error. The function passes that error on.
-
-**Method:** It solves the balance of gravity and drag by bracketing and bisection.
-
-Signature: `double terminalReynoldsNumber(DragFunction drag, double ar, double reMax)`.
 
 ### `terminalVelocity`
 
@@ -920,13 +734,8 @@ Signature: `double terminalReynoldsNumber(DragFunction drag, double ar, double r
 **Result:** The steady speed, in m/s.
 
 **It fails when:**
-- An input is not finite, or is 0 or less (`InvalidInput`).
 - The answer is above `reMax` (`OutOfRange`).
 - Your drag function gives an error. The function passes that error on.
-
-**Method:** It finds the Reynolds number from the force balance, then turns it into a speed.
-
-Signature: `double terminalVelocity(DragFunction drag, double diameter, double rhoParticle, double rhoFluid, double mu, double g, double reMax)`.
 
 ### `francisWallFactor`
 
@@ -936,8 +745,6 @@ Signature: `double terminalVelocity(DragFunction drag, double diameter, double r
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double francisWallFactor(double wallRatio)`.
-
 ### `habermanSayreWallFactor`
 
 **In plain words:** Computes the Haberman-Sayre wall factor (1).
@@ -945,8 +752,6 @@ Signature: `double francisWallFactor(double wallRatio)`.
 **Inputs:** `wallRatio` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double habermanSayreWallFactor(double wallRatio)`.
 
 ### `munroeWallFactor`
 
@@ -956,8 +761,6 @@ Signature: `double habermanSayreWallFactor(double wallRatio)`.
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double munroeWallFactor(double wallRatio)`.
-
 ### `diFeliceWallFactor`
 
 **In plain words:** Computes the Di Felice wall factor (1).
@@ -965,8 +768,6 @@ Signature: `double munroeWallFactor(double wallRatio)`.
 **Inputs:** `re` (no unit), `wallRatio` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double diFeliceWallFactor(double re, double wallRatio)`.
 
 ### `dimensionlessDiameter`
 
@@ -976,8 +777,6 @@ Signature: `double diFeliceWallFactor(double re, double wallRatio)`.
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double dimensionlessDiameter(double diameter, double rhoParticle, double rhoFluid, double mu, double g)`.
-
 ### `dimensionlessVelocity`
 
 **In plain words:** Computes the dimensionless velocity (1).
@@ -985,8 +784,6 @@ Signature: `double dimensionlessDiameter(double diameter, double rhoParticle, do
 **Inputs:** `velocity` (m/s), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double dimensionlessVelocity(double velocity, double rhoParticle, double rhoFluid, double mu, double g)`.
 
 ### `stokesNumber`
 
@@ -996,8 +793,6 @@ Signature: `double dimensionlessVelocity(double velocity, double rhoParticle, do
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double stokesNumber(double velocity, double diameter, double rhoParticle, double mu, double length)`.
-
 ### `fergusonChurchDimensionlessVelocity`
 
 **In plain words:** Computes the Ferguson-Church dimensionless velocity (1).
@@ -1005,8 +800,6 @@ Signature: `double stokesNumber(double velocity, double diameter, double rhoPart
 **Inputs:** `dStar` (no unit), `c1` (no unit), `c2` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double fergusonChurchDimensionlessVelocity(double dStar, double c1, double c2)`.
 
 ### `hadamardRybczynskiFactor`
 
@@ -1016,8 +809,6 @@ Signature: `double fergusonChurchDimensionlessVelocity(double dStar, double c1, 
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double hadamardRybczynskiFactor(double viscosityRatio)`.
-
 ### `hadamardRybczynskiDragCoefficient`
 
 **In plain words:** Computes the Hadamard-Rybczynski drag coefficient (1).
@@ -1025,8 +816,6 @@ Signature: `double hadamardRybczynskiFactor(double viscosityRatio)`.
 **Inputs:** `re` (no unit), `viscosityRatio` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double hadamardRybczynskiDragCoefficient(double re, double viscosityRatio)`.
 
 ### `hadamardRybczynskiTerminalVelocity`
 
@@ -1036,8 +825,6 @@ Signature: `double hadamardRybczynskiDragCoefficient(double re, double viscosity
 
 **Result:** A single or double precision value in m/s. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double hadamardRybczynskiTerminalVelocity(double diameter, double rhoParticle, double rhoFluid, double mu, double muParticle, double g)`.
-
 ### `holzerSommerfeldDragCoefficient`
 
 **In plain words:** Computes the Holzer-Sommerfeld drag coefficient (1).
@@ -1045,8 +832,6 @@ Signature: `double hadamardRybczynskiTerminalVelocity(double diameter, double rh
 **Inputs:** `re` (no unit), `sphericity` (no unit), `crosswiseSphericity` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double holzerSommerfeldDragCoefficient(double re, double sphericity, double crosswiseSphericity)`.
 
 ### `tranCongDragCoefficient`
 
@@ -1056,8 +841,6 @@ Signature: `double holzerSommerfeldDragCoefficient(double re, double sphericity,
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double tranCongDragCoefficient(double re, double diameterRatio, double circularity)`.
-
 ### `powerLawParticleReynoldsNumber`
 
 **In plain words:** Computes the power-law particle Reynolds number.
@@ -1065,8 +848,6 @@ Signature: `double tranCongDragCoefficient(double re, double diameterRatio, doub
 **Inputs:** `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `consistency` (Pa s^flowIndex), `flowIndex` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double powerLawParticleReynoldsNumber(double velocity, double diameter, double rhoFluid, double consistency, double flowIndex)`.
 
 ### `powerLawDragCoefficientAmu`
 
@@ -1076,8 +857,6 @@ Signature: `double powerLawParticleReynoldsNumber(double velocity, double diamet
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double powerLawDragCoefficientAmu(double re, double flowIndex)`.
-
 ### `powerLawDragCoefficientKmy`
 
 **In plain words:** Computes the power-law drag coefficient (KMY form).
@@ -1085,8 +864,6 @@ Signature: `double powerLawDragCoefficientAmu(double re, double flowIndex)`.
 **Inputs:** `re` (no unit), `flowIndex` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double powerLawDragCoefficientKmy(double re, double flowIndex)`.
 
 ### `powerLawTerminalVelocityAmu`
 
@@ -1096,8 +873,6 @@ Signature: `double powerLawDragCoefficientKmy(double re, double flowIndex)`.
 
 **Result:** A single or double precision value in m/s. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double powerLawTerminalVelocityAmu(double diameter, double rhoParticle, double rhoFluid, double consistency, double flowIndex, double g)`.
-
 ### `powerLawTerminalVelocityKmy`
 
 **In plain words:** Computes the power-law terminal velocity (KMY form).
@@ -1105,8 +880,6 @@ Signature: `double powerLawTerminalVelocityAmu(double diameter, double rhoPartic
 **Inputs:** `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `consistency` (Pa s^flowIndex), `flowIndex` (no unit), `g` (m/s^2).
 
 **Result:** A single or double precision value in m/s. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double powerLawTerminalVelocityKmy(double diameter, double rhoParticle, double rhoFluid, double consistency, double flowIndex, double g)`.
 
 ### `gravityYieldNumber`
 
@@ -1116,8 +889,6 @@ Signature: `double powerLawTerminalVelocityKmy(double diameter, double rhoPartic
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double gravityYieldNumber(double yieldStress, double diameter, double rhoParticle, double rhoFluid, double g)`.
-
 ### `eotvosNumber`
 
 **In plain words:** Computes the dimensionless Eotvos number.
@@ -1125,8 +896,6 @@ Signature: `double gravityYieldNumber(double yieldStress, double diameter, doubl
 **Inputs:** `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `surfaceTension` (N/m), `g` (m/s^2).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double eotvosNumber(double diameter, double rhoParticle, double rhoFluid, double surfaceTension, double g)`.
 
 ### `mortonNumber`
 
@@ -1136,8 +905,6 @@ Signature: `double eotvosNumber(double diameter, double rhoParticle, double rhoF
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double mortonNumber(double rhoParticle, double rhoFluid, double mu, double surfaceTension, double g)`.
-
 ### `mendelsonBubbleVelocity`
 
 **In plain words:** Computes the Mendelson bubble rise velocity.
@@ -1145,8 +912,6 @@ Signature: `double mortonNumber(double rhoParticle, double rhoFluid, double mu, 
 **Inputs:** `diameter` (m), `rhoFluid` (kg/m^3), `surfaceTension` (N/m), `g` (m/s^2).
 
 **Result:** A single or double precision value in m/s. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double mendelsonBubbleVelocity(double diameter, double rhoFluid, double surfaceTension, double g)`.
 
 ### `daviesTaylorBubbleVelocity`
 
@@ -1156,8 +921,6 @@ Signature: `double mendelsonBubbleVelocity(double diameter, double rhoFluid, dou
 
 **Result:** A single or double precision value in m/s. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double daviesTaylorBubbleVelocity(double curvatureRadius, double g)`.
-
 ### `bubbleDragCoefficientTomiyamaClean`
 
 **In plain words:** Computes the Tomiyama bubble drag coefficient, clean liquid.
@@ -1165,8 +928,6 @@ Signature: `double daviesTaylorBubbleVelocity(double curvatureRadius, double g)`
 **Inputs:** `re` (no unit), `eotvos` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double bubbleDragCoefficientTomiyamaClean(double re, double eotvos)`.
 
 ### `bubbleDragCoefficientTomiyamaContaminated`
 
@@ -1176,8 +937,6 @@ Signature: `double bubbleDragCoefficientTomiyamaClean(double re, double eotvos)`
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double bubbleDragCoefficientTomiyamaContaminated(double re, double eotvos)`.
-
 ### `distortedDragCoefficientIshiiZuber`
 
 **In plain words:** Computes the Ishii-Zuber distorted-bubble drag coefficient.
@@ -1185,8 +944,6 @@ Signature: `double bubbleDragCoefficientTomiyamaContaminated(double re, double e
 **Inputs:** `eotvos` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double distortedDragCoefficientIshiiZuber(double eotvos)`.
 
 ### `graceTerminalVelocity`
 
@@ -1196,8 +953,6 @@ Signature: `double distortedDragCoefficientIshiiZuber(double eotvos)`.
 
 **Result:** A single or double precision value in m/s. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double graceTerminalVelocity(double diameter, double rhoParticle, double rhoFluid, double mu, double surfaceTension, double g)`.
-
 ### `randomBedVoidageJeschar`
 
 **In plain words:** Computes the Jeschar random-bed voidage.
@@ -1206,8 +961,6 @@ Signature: `double graceTerminalVelocity(double diameter, double rhoParticle, do
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
 
-Signature: `double randomBedVoidageJeschar(double diameterRatio)`.
-
 ### `randomBedVoidageDixon`
 
 **In plain words:** Computes the Dixon random-bed voidage.
@@ -1215,8 +968,6 @@ Signature: `double randomBedVoidageJeschar(double diameterRatio)`.
 **Inputs:** `diameterRatio` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
-
-Signature: `double randomBedVoidageDixon(double diameterRatio)`.
 
 ### `version`
 
