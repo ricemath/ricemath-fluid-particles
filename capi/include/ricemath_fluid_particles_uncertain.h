@@ -33,6 +33,11 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
 const char *rm_fluidparticles_note_text(int32_t note);
+/* Measured calls: each real input of the plain function becomes an rm_measured (value and
+ * std_dev, in plain order); the output is one rm_measured_out and detail stays last. Status 0 may
+ * carry a note: always inspect out->note (0 nothing; else kind + 256 * (input position + 1),
+ * text from rm_fluidparticles_note_text). A failure leaves *out unchanged; a bad std_dev is
+ * error 8 naming std_dev; a jump leaving no output is error 10. */
 /* Propagates uncertainty of the dimensionless particle Reynolds number. */
 int32_t rm_fluidparticles_particle_reynolds_number_propagate(const double *values, const double *std_devs, const double *correlation, rm_measured_out *out, double *gradient, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_particle_reynolds_number_propagate_f32(const float *values, const float *std_devs, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_fluidparticles_error_detail *detail);
@@ -255,6 +260,228 @@ int32_t rm_fluidparticles_random_bed_voidage_jeschar_propagate_f32(const float *
 /* Propagates uncertainty of the Dixon random-bed voidage. */
 int32_t rm_fluidparticles_random_bed_voidage_dixon_propagate(const double *values, const double *std_devs, const double *correlation, rm_measured_out *out, double *gradient, rm_fluidparticles_error_detail *detail);
 int32_t rm_fluidparticles_random_bed_voidage_dixon_propagate_f32(const float *values, const float *std_devs, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless particle Reynolds number. */
+int32_t rm_fluidparticles_particle_reynolds_number_u(rm_measured velocity, rm_measured diameter, rm_measured rho_fluid, rm_measured mu, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_particle_reynolds_number_f32_u(rm_measured_f32 velocity, rm_measured_f32 diameter, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless packed bed Reynolds number. */
+int32_t rm_fluidparticles_packed_bed_reynolds_number_u(rm_measured velocity, rm_measured diameter, rm_measured rho_fluid, rm_measured mu, rm_measured voidage, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_packed_bed_reynolds_number_f32_u(rm_measured_f32 velocity, rm_measured_f32 diameter, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_f32 voidage, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Archimedes number. */
+int32_t rm_fluidparticles_archimedes_number_u(rm_measured diameter, rm_measured rho_particle, rm_measured rho_fluid, rm_measured mu, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_archimedes_number_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Stokes drag coefficient. */
+int32_t rm_fluidparticles_stokes_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_stokes_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Oseen drag coefficient. */
+int32_t rm_fluidparticles_oseen_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_oseen_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Schiller-Naumann drag coefficient. */
+int32_t rm_fluidparticles_schiller_naumann_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_schiller_naumann_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Clift-Gauvin drag coefficient. */
+int32_t rm_fluidparticles_clift_gauvin_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_clift_gauvin_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Haider-Levenspiel drag coefficient. */
+int32_t rm_fluidparticles_haider_levenspiel_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_haider_levenspiel_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Morrison drag coefficient. */
+int32_t rm_fluidparticles_morrison_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_morrison_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Almedeij dimensionless result (1). */
+int32_t rm_fluidparticles_almedeij_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_almedeij_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Ceylan dimensionless result (1). */
+int32_t rm_fluidparticles_ceylan_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_ceylan_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Cheng drag coefficient. */
+int32_t rm_fluidparticles_cheng_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_cheng_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Khan-Richardson drag coefficient. */
+int32_t rm_fluidparticles_khan_richardson_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_khan_richardson_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Swamee-Ojha drag coefficient. */
+int32_t rm_fluidparticles_swamee_ojha_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_swamee_ojha_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Rouse drag coefficient. */
+int32_t rm_fluidparticles_rouse_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_rouse_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Engelund hansen dimensionless result (1). */
+int32_t rm_fluidparticles_engelund_hansen_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_engelund_hansen_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Graf dimensionless result (1). */
+int32_t rm_fluidparticles_graf_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_graf_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Mikhailov freire dimensionless result (1). */
+int32_t rm_fluidparticles_mikhailov_freire_drag_coefficient_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_mikhailov_freire_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Haider-Levenspiel shape drag coefficient. */
+int32_t rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_u(rm_measured re, rm_measured sphericity, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_f32 sphericity, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Ganser drag coefficient. */
+int32_t rm_fluidparticles_ganser_drag_coefficient_u(rm_measured re, rm_measured sphericity, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_ganser_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_f32 sphericity, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of ergun minimum fluidization reynolds (1). */
+int32_t rm_fluidparticles_ergun_minimum_fluidization_reynolds_u(rm_measured ar, rm_measured voidage, rm_measured sphericity, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32_u(rm_measured_f32 ar, rm_measured_f32 voidage, rm_measured_f32 sphericity, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of wen yu minimum fluidization reynolds (1). */
+int32_t rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_u(rm_measured ar, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32_u(rm_measured_f32 ar, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of chitester minimum fluidization reynolds (1). */
+int32_t rm_fluidparticles_chitester_minimum_fluidization_reynolds_u(rm_measured ar, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32_u(rm_measured_f32 ar, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of grace minimum fluidization reynolds (1). */
+int32_t rm_fluidparticles_grace_minimum_fluidization_reynolds_u(rm_measured ar, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_grace_minimum_fluidization_reynolds_f32_u(rm_measured_f32 ar, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Wen yu voidage inertial dimensionless result (1). */
+int32_t rm_fluidparticles_wen_yu_voidage_inertial_u(rm_measured sphericity, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_wen_yu_voidage_inertial_f32_u(rm_measured_f32 sphericity, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Wen yu voidage viscous dimensionless result (1). */
+int32_t rm_fluidparticles_wen_yu_voidage_viscous_u(rm_measured sphericity, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_wen_yu_voidage_viscous_f32_u(rm_measured_f32 sphericity, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of richardson zaki exponent (1). */
+int32_t rm_fluidparticles_richardson_zaki_exponent_u(rm_measured re, rm_measured wall_ratio, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_richardson_zaki_exponent_f32_u(rm_measured_f32 re, rm_measured_f32 wall_ratio, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of garside al dibouni exponent (1). */
+int32_t rm_fluidparticles_garside_al_dibouni_exponent_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_garside_al_dibouni_exponent_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of rowe exponent (1). */
+int32_t rm_fluidparticles_rowe_exponent_u(rm_measured re, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_rowe_exponent_f32_u(rm_measured_f32 re, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of hindered settling velocity (m/s). */
+int32_t rm_fluidparticles_hindered_settling_velocity_u(rm_measured v_terminal, rm_measured voidage, rm_measured n, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_hindered_settling_velocity_f32_u(rm_measured_f32 v_terminal, rm_measured_f32 voidage, rm_measured_f32 n, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of expanded bed voidage (1). */
+int32_t rm_fluidparticles_expanded_bed_voidage_u(rm_measured velocity, rm_measured v_terminal, rm_measured n, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_expanded_bed_voidage_f32_u(rm_measured_f32 velocity, rm_measured_f32 v_terminal, rm_measured_f32 n, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of ergun pressure gradient (Pa/m). */
+int32_t rm_fluidparticles_ergun_pressure_gradient_u(rm_measured diameter, rm_measured voidage, rm_measured velocity, rm_measured rho_fluid, rm_measured mu, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_ergun_pressure_gradient_f32_u(rm_measured_f32 diameter, rm_measured_f32 voidage, rm_measured_f32 velocity, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of kta pressure gradient (Pa/m). */
+int32_t rm_fluidparticles_kta_pressure_gradient_u(rm_measured diameter, rm_measured voidage, rm_measured velocity, rm_measured rho_fluid, rm_measured mu, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_kta_pressure_gradient_f32_u(rm_measured_f32 diameter, rm_measured_f32 voidage, rm_measured_f32 velocity, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of kozeny carman pressure gradient (Pa/m). */
+int32_t rm_fluidparticles_kozeny_carman_pressure_gradient_u(rm_measured diameter, rm_measured voidage, rm_measured velocity, rm_measured rho_fluid, rm_measured mu, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_kozeny_carman_pressure_gradient_f32_u(rm_measured_f32 diameter, rm_measured_f32 voidage, rm_measured_f32 velocity, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of ergun superficial velocity (m/s). */
+int32_t rm_fluidparticles_ergun_superficial_velocity_u(rm_measured diameter, rm_measured voidage, rm_measured gradient, rm_measured rho_fluid, rm_measured mu, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_ergun_superficial_velocity_f32_u(rm_measured_f32 diameter, rm_measured_f32 voidage, rm_measured_f32 gradient, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of stokes relaxation time (s). */
+int32_t rm_fluidparticles_stokes_relaxation_time_u(rm_measured diameter, rm_measured rho_particle, rm_measured mu, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_stokes_relaxation_time_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 mu, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of stokes transient velocity (m/s). */
+int32_t rm_fluidparticles_stokes_transient_velocity_u(rm_measured time, rm_measured tau, rm_measured v0, rm_measured v_terminal, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_stokes_transient_velocity_f32_u(rm_measured_f32 time, rm_measured_f32 tau, rm_measured_f32 v0, rm_measured_f32 v_terminal, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of stokes transient distance (m). */
+int32_t rm_fluidparticles_stokes_transient_distance_u(rm_measured time, rm_measured tau, rm_measured v0, rm_measured v_terminal, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_stokes_transient_distance_f32_u(rm_measured_f32 time, rm_measured_f32 tau, rm_measured_f32 v0, rm_measured_f32 v_terminal, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of stokes terminal velocity (m/s). */
+int32_t rm_fluidparticles_stokes_terminal_velocity_u(rm_measured diameter, rm_measured rho_particle, rm_measured rho_fluid, rm_measured mu, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_stokes_terminal_velocity_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the pressure drop across a fluidized bed. */
+int32_t rm_fluidparticles_fluidized_bed_pressure_drop_u(rm_measured height, rm_measured voidage, rm_measured rho_particle, rm_measured rho_fluid, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_fluidized_bed_pressure_drop_f32_u(rm_measured_f32 height, rm_measured_f32 voidage, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the bed height after expansion. */
+int32_t rm_fluidparticles_bed_height_at_voidage_u(rm_measured height0, rm_measured voidage0, rm_measured voidage, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_bed_height_at_voidage_f32_u(rm_measured_f32 height0, rm_measured_f32 voidage0, rm_measured_f32 voidage, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Richardson dimensionless minimum fluidization Reynolds number. */
+int32_t rm_fluidparticles_richardson_minimum_fluidization_reynolds_u(rm_measured ar, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32_u(rm_measured_f32 ar, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Saxena Vogel dimensionless minimum fluidization Reynolds number. */
+int32_t rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_u(rm_measured ar, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32_u(rm_measured_f32 ar, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Babu dimensionless minimum fluidization Reynolds number. */
+int32_t rm_fluidparticles_babu_minimum_fluidization_reynolds_u(rm_measured ar, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_babu_minimum_fluidization_reynolds_f32_u(rm_measured_f32 ar, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Thonglimp dimensionless minimum fluidization Reynolds number. */
+int32_t rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_u(rm_measured ar, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32_u(rm_measured_f32 ar, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Francis wall factor (1). */
+int32_t rm_fluidparticles_francis_wall_factor_u(rm_measured wall_ratio, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_francis_wall_factor_f32_u(rm_measured_f32 wall_ratio, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Haberman-Sayre wall factor (1). */
+int32_t rm_fluidparticles_haberman_sayre_wall_factor_u(rm_measured wall_ratio, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_haberman_sayre_wall_factor_f32_u(rm_measured_f32 wall_ratio, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Munroe wall factor (1). */
+int32_t rm_fluidparticles_munroe_wall_factor_u(rm_measured wall_ratio, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_munroe_wall_factor_f32_u(rm_measured_f32 wall_ratio, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Di Felice wall factor (1). */
+int32_t rm_fluidparticles_di_felice_wall_factor_u(rm_measured re, rm_measured wall_ratio, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_di_felice_wall_factor_f32_u(rm_measured_f32 re, rm_measured_f32 wall_ratio, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless diameter (1). */
+int32_t rm_fluidparticles_dimensionless_diameter_u(rm_measured diameter, rm_measured rho_particle, rm_measured rho_fluid, rm_measured mu, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_dimensionless_diameter_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless velocity (1). */
+int32_t rm_fluidparticles_dimensionless_velocity_u(rm_measured velocity, rm_measured rho_particle, rm_measured rho_fluid, rm_measured mu, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_dimensionless_velocity_f32_u(rm_measured_f32 velocity, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Stokes number (1). */
+int32_t rm_fluidparticles_stokes_number_u(rm_measured velocity, rm_measured diameter, rm_measured rho_particle, rm_measured mu, rm_measured length, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_stokes_number_f32_u(rm_measured_f32 velocity, rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 mu, rm_measured_f32 length, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Ferguson-Church dimensionless velocity (1). */
+int32_t rm_fluidparticles_ferguson_church_dimensionless_velocity_u(rm_measured d_star, rm_measured c1, rm_measured c2, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_ferguson_church_dimensionless_velocity_f32_u(rm_measured_f32 d_star, rm_measured_f32 c1, rm_measured_f32 c2, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Hadamard-Rybczynski factor (1). */
+int32_t rm_fluidparticles_hadamard_rybczynski_factor_u(rm_measured viscosity_ratio, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_hadamard_rybczynski_factor_f32_u(rm_measured_f32 viscosity_ratio, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Hadamard-Rybczynski drag coefficient (1). */
+int32_t rm_fluidparticles_hadamard_rybczynski_drag_coefficient_u(rm_measured re, rm_measured viscosity_ratio, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_hadamard_rybczynski_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_f32 viscosity_ratio, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Hadamard-Rybczynski terminal velocity (m/s). */
+int32_t rm_fluidparticles_hadamard_rybczynski_terminal_velocity_u(rm_measured diameter, rm_measured rho_particle, rm_measured rho_fluid, rm_measured mu, rm_measured mu_particle, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_f32 mu_particle, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Holzer-Sommerfeld drag coefficient (1). */
+int32_t rm_fluidparticles_holzer_sommerfeld_drag_coefficient_u(rm_measured re, rm_measured sphericity, rm_measured crosswise_sphericity, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_f32 sphericity, rm_measured_f32 crosswise_sphericity, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Tran-Cong drag coefficient (1). */
+int32_t rm_fluidparticles_tran_cong_drag_coefficient_u(rm_measured re, rm_measured diameter_ratio, rm_measured circularity, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_tran_cong_drag_coefficient_f32_u(rm_measured_f32 re, rm_measured_f32 diameter_ratio, rm_measured_f32 circularity, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the power-law particle Reynolds number. */
+int32_t rm_fluidparticles_power_law_particle_reynolds_number_u(rm_measured velocity, rm_measured diameter, rm_measured rho_fluid, rm_measured consistency, rm_measured flow_index, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_particle_reynolds_number_f32_u(rm_measured_f32 velocity, rm_measured_f32 diameter, rm_measured_f32 rho_fluid, rm_measured_f32 consistency, rm_measured_f32 flow_index, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the power-law drag coefficient (AMU form). */
+int32_t rm_fluidparticles_power_law_drag_coefficient_amu_u(rm_measured re, rm_measured flow_index, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_drag_coefficient_amu_f32_u(rm_measured_f32 re, rm_measured_f32 flow_index, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the power-law drag coefficient (KMY form). */
+int32_t rm_fluidparticles_power_law_drag_coefficient_kmy_u(rm_measured re, rm_measured flow_index, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_drag_coefficient_kmy_f32_u(rm_measured_f32 re, rm_measured_f32 flow_index, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the power-law terminal velocity (AMU form). */
+int32_t rm_fluidparticles_power_law_terminal_velocity_amu_u(rm_measured diameter, rm_measured rho_particle, rm_measured rho_fluid, rm_measured consistency, rm_measured flow_index, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_terminal_velocity_amu_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 consistency, rm_measured_f32 flow_index, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the power-law terminal velocity (KMY form). */
+int32_t rm_fluidparticles_power_law_terminal_velocity_kmy_u(rm_measured diameter, rm_measured rho_particle, rm_measured rho_fluid, rm_measured consistency, rm_measured flow_index, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_power_law_terminal_velocity_kmy_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 consistency, rm_measured_f32 flow_index, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless gravity yield number. */
+int32_t rm_fluidparticles_gravity_yield_number_u(rm_measured yield_stress, rm_measured diameter, rm_measured rho_particle, rm_measured rho_fluid, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_gravity_yield_number_f32_u(rm_measured_f32 yield_stress, rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Eotvos number. */
+int32_t rm_fluidparticles_eotvos_number_u(rm_measured diameter, rm_measured rho_particle, rm_measured rho_fluid, rm_measured surface_tension, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_eotvos_number_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 surface_tension, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the dimensionless Morton number. */
+int32_t rm_fluidparticles_morton_number_u(rm_measured rho_particle, rm_measured rho_fluid, rm_measured mu, rm_measured surface_tension, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_morton_number_f32_u(rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_f32 surface_tension, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Mendelson bubble rise velocity. */
+int32_t rm_fluidparticles_mendelson_bubble_velocity_u(rm_measured diameter, rm_measured rho_fluid, rm_measured surface_tension, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_mendelson_bubble_velocity_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_fluid, rm_measured_f32 surface_tension, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Davies-Taylor bubble rise velocity. */
+int32_t rm_fluidparticles_davies_taylor_bubble_velocity_u(rm_measured curvature_radius, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_davies_taylor_bubble_velocity_f32_u(rm_measured_f32 curvature_radius, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Tomiyama bubble drag coefficient, clean liquid. */
+int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_u(rm_measured re, rm_measured eotvos, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32_u(rm_measured_f32 re, rm_measured_f32 eotvos, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Tomiyama bubble drag coefficient, contaminated liquid. */
+int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_u(rm_measured re, rm_measured eotvos, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32_u(rm_measured_f32 re, rm_measured_f32 eotvos, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Ishii-Zuber distorted-bubble drag coefficient. */
+int32_t rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_u(rm_measured eotvos, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32_u(rm_measured_f32 eotvos, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Grace terminal velocity of a bubble or drop. */
+int32_t rm_fluidparticles_grace_terminal_velocity_u(rm_measured diameter, rm_measured rho_particle, rm_measured rho_fluid, rm_measured mu, rm_measured surface_tension, rm_measured g, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_grace_terminal_velocity_f32_u(rm_measured_f32 diameter, rm_measured_f32 rho_particle, rm_measured_f32 rho_fluid, rm_measured_f32 mu, rm_measured_f32 surface_tension, rm_measured_f32 g, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Jeschar random-bed voidage. */
+int32_t rm_fluidparticles_random_bed_voidage_jeschar_u(rm_measured diameter_ratio, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_random_bed_voidage_jeschar_f32_u(rm_measured_f32 diameter_ratio, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
+/* Computes the measured form of the Dixon random-bed voidage. */
+int32_t rm_fluidparticles_random_bed_voidage_dixon_u(rm_measured diameter_ratio, rm_measured_out *out, rm_fluidparticles_error_detail *detail);
+int32_t rm_fluidparticles_random_bed_voidage_dixon_f32_u(rm_measured_f32 diameter_ratio, rm_measured_out_f32 *out, rm_fluidparticles_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
