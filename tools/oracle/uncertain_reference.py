@@ -124,7 +124,7 @@ def rows() -> Iterator[str]:
 
     for numbers in [("0.5", "1", "9", "4", "2"), ("0.01", "1000", "1", "0.072", "9.81")]:
         values = tuple(map(M, numbers))
-        sd = tuple(v / 1000 for v in values)
+        sd = tuple(abs(v) / 1000 for v in values)
         gradient = [mp.diff(eotvos, values, tuple(int(i == j) for j in range(5))) for i in range(5)]
         deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(gradient, sd, strict=True)))
         for suffix in ["u", "propagate"]:
@@ -396,7 +396,7 @@ def part2_point(name: str, formula: Callable[..., Num], numbers: tuple[str, ...]
     values = tuple(map(M, numbers))
     n = len(values)
     # An input of 0 keeps its derivative but gets the standard deviation 0.
-    sd = tuple(v / 1000 for v in values)
+    sd = tuple(abs(v) / 1000 for v in values)
     gradient = [
         mp.diff(formula, values, tuple(int(i == j) for j in range(n))) for i in range(n)
     ]

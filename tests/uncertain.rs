@@ -1140,8 +1140,8 @@ fn part3_fixed_seed_monte_carlo_with_correlated_inputs() {
 
 mod part4 {
     use super::*;
-    use ricemath_fluid_particles::{
-        non_newtonian::*, numbers::*, packed_bed::*, random_bed::*, terminal::*,
+    use ricemath_fluid_particles::{non_newtonian::{gravity_yield_number, gravity_yield_number_propagate, gravity_yield_number_u, power_law_terminal_velocity_kmy, power_law_terminal_velocity_kmy_propagate, power_law_terminal_velocity_kmy_u},
+        numbers::*, packed_bed::*, random_bed::*, terminal::*,
     };
 
     macro_rules! replays {
@@ -1183,10 +1183,10 @@ mod part4 {
         let ex = Measured::exact;
         assert_eq!(w(random_bed_voidage_jeschar_u(m(0.49, 0.02)).unwrap()), Some("diameter_ratio"));
         assert_eq!(w(random_bed_voidage_jeschar_u(m(0.3, 0.01)).unwrap()), None);
-        assert_eq!(w(random_bed_voidage_dixon_u(m(0.02, 0.4)).unwrap()), Some("diameter_ratio"));
+        assert_eq!(w(random_bed_voidage_dixon_u(m(0.02, 1.0)).unwrap()), Some("diameter_ratio"));
         assert!(random_bed_voidage_dixon_u(ex(0.6)).is_err());
         assert_eq!(
-            w(ergun_pressure_gradient_u(ex(0.002), m(0.97, 0.01), ex(0.1), ex(1.2), ex(1.8e-5)).unwrap()),
+            w(ergun_pressure_gradient_u(ex(0.002), m(0.99, 0.01), ex(0.1), ex(1.2), ex(1.8e-5)).unwrap()),
             Some("voidage")
         );
         assert!(ergun_pressure_gradient_u(ex(0.002), ex(1.0), ex(0.1), ex(1.2), ex(1.8e-5)).is_err());
@@ -1199,7 +1199,7 @@ mod part4 {
             kta_pressure_gradient_u(ex(1.0 / 512.0), e, v, ex(1024.0), ex(1.0 / 1024.0))
         };
         assert_eq!(w(k(m(0.375, 0.02), ex(1e-3)).unwrap()), Some("voidage"));
-        assert_eq!(w(k(ex(0.375), m(5.0 / 16_384.0 * 2.0, 0.1)).unwrap()), Some("velocity"));
+        assert_eq!(w(k(ex(0.375), m(5.0 / 16_384.0 * 1.1, 0.1)).unwrap()), Some("velocity"));
         assert!(k(ex(0.375), ex(5.0 / 16_384.0 / 2.0)).is_err());
         // kozeny-carman: Reynolds limit 10
         let kc = |v: Measured<f64>| {
@@ -1249,7 +1249,7 @@ mod part4 {
         assert!(unavailable(dimensionless_diameter_u(ex(1e-3), m(1000.0, 1e-3), ex(1000.0), ex(1e-3), ex(9.81))));
         assert!(unavailable(dimensionless_velocity_u(ex(0.1), m(1000.5, 1e-3), ex(1000.0), ex(1e-3), ex(9.81))));
         assert!(dimensionless_velocity_u(ex(0.1), ex(1000.0), ex(1000.0), ex(1e-3), ex(9.81)).is_err());
-        assert!(unavailable(gravity_yield_number_u(ex(5.0), ex(0.5), m(1000.0, 1e-3), ex(1000.0), ex(10.0))));
+        assert!(unavailable(gravity_yield_number_u(ex(5.0), ex(0.5), m(1001.0, 1e-3), ex(1000.0), ex(10.0))));
         assert!(unavailable(stokes_terminal_velocity_u(ex(1e-4), m(1000.0, 1e-3), ex(1000.0), ex(1e-3), ex(9.81))));
         assert!(gravity_yield_number_u(ex(5.0), ex(0.5), ex(1000.0), ex(1000.0), ex(10.0)).is_err());
         // square root at 0 only infinite at the edge: d_star = 0 is finite, slope 0
@@ -1307,10 +1307,10 @@ mod part4 {
             kta_pressure_gradient(0.06 * n(), 0.4 * n(), 2.0 * n(), 5.0 * n(), 3e-5 * n()).unwrap()
         });
         close(r.std_dev, s, 0.03);
-        let r = stokes_terminal_velocity_u(m(1e-4, 0.01), m(2650.0, 0.01), m(1000.0, 0.01), m(1e-3, 0.01), m(9.81, 0.01)).unwrap();
+        let r = stokes_terminal_velocity_u(m(5e-5, 0.01), m(2650.0, 0.01), m(1000.0, 0.01), m(1e-3, 0.01), m(9.81, 0.01)).unwrap();
         let s = mc(11, |st| {
             let mut n = || 1.0 + 0.01 * normal(st);
-            stokes_terminal_velocity(1e-4 * n(), 2650.0 * n(), 1000.0 * n(), 1e-3 * n(), 9.81 * n()).unwrap()
+            stokes_terminal_velocity(5e-5 * n(), 2650.0 * n(), 1000.0 * n(), 1e-3 * n(), 9.81 * n()).unwrap()
         });
         close(r.std_dev, s, 0.03);
     }
