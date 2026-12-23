@@ -89,11 +89,7 @@ unsafe fn propagate_call<T: Float, const N: usize>(
     gradient: *mut T,
     detail: *mut RmFluidparticlesErrorDetail,
     names: [&'static str; N],
-    call: impl FnOnce(
-        [T; N],
-        [T; N],
-        Option<[[T; N]; N]>,
-    ) -> Result<Propagated<T, N>, UncertainError>,
+    call: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>,
 ) -> i32 {
     let (values, std_devs, correlation) = ptrs;
     let result = (|| {
