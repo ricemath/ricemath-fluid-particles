@@ -1,5 +1,6 @@
 //! Given the measured C exports, these checks replay the reference in both precisions, compare
 //! with the core calls and build and run the C99 measured test.
+use ricemath_fluid_particles::Float;
 use ricemath_fluid_particles::uncertain::Measured;
 use ricemath_fluid_particles_capi::uncertain as u;
 use ricemath_fluid_particles_capi::uncertain::{RmMeasured, RmMeasuredOut};
@@ -21,13 +22,17 @@ fn near(actual: f64, expected: f64) -> bool {
 /// Replays one export in both precisions: the standard deviation at f64, or `None` if the core errs.
 type Replay = fn(&[f64], &[f64]) -> Option<f64>;
 
+fn coerce(f: Replay) -> Replay {
+    f
+}
+
 macro_rules! replay_one {
     ($name:ident, $core:path, $ty:ty, $x:ident, $s:ident, [$($i:tt),+]) => {{
-        let expected = $core($(Measured::new($x[$i] as $ty, $s[$i] as $ty).unwrap()),+);
+        let expected = $core($(Measured::new(<$ty as Float>::from_f64($x[$i]), <$ty as Float>::from_f64($s[$i])).unwrap()),+);
         let mut out = RmMeasuredOut::<$ty> { value: 0.0, std_dev: 0.0, note: -1 };
         // SAFETY: `out` is valid for one write and the detail pointer is null.
         let status = unsafe {
-            u::$name($(RmMeasured::<$ty> { value: $x[$i] as $ty, std_dev: $s[$i] as $ty }),+, &mut out, core::ptr::null_mut())
+            u::$name($(RmMeasured::<$ty> { value: <$ty as Float>::from_f64($x[$i]), std_dev: <$ty as Float>::from_f64($s[$i]) }),+, &mut out, core::ptr::null_mut())
         };
         match expected {
             Ok(e) => {
@@ -35,7 +40,7 @@ macro_rules! replay_one {
                 assert_eq!(out.value.to_bits(), e.value.to_bits(), "{}", stringify!($name));
                 assert_eq!(out.std_dev.to_bits(), e.std_dev.to_bits(), "{}", stringify!($name));
                 assert_eq!(out.note == 0, e.warning.is_none(), "{}", stringify!($name));
-                Some(f64::from(out.std_dev))
+                Some(out.std_dev.to_f64())
             }
             Err(_) => {
                 assert_ne!(status, 0, "{}", stringify!($name));
@@ -51,11 +56,11 @@ macro_rules! table {
         fn replay_table() -> Vec<(&'static str, Replay)> {
             vec![$((
                 stringify!($core),
-                (|x: &[f64], s: &[f64]| -> Option<f64> {
+                coerce(|x: &[f64], s: &[f64]| -> Option<f64> {
                     let wide = replay_one!($c64, $core, f64, x, s, $idx);
                     let _ = replay_one!($c32, $core, f32, x, s, $idx);
                     wide
-                }) as Replay,
+                }),
             ),)*]
         }
     };
