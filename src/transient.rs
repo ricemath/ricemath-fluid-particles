@@ -7,6 +7,13 @@
 use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
 use crate::float::Float;
 
+mod uncertain_part;
+pub use uncertain_part::{
+    stokes_relaxation_time_propagate, stokes_relaxation_time_u,
+    stokes_transient_distance_propagate, stokes_transient_distance_u,
+    stokes_transient_velocity_propagate, stokes_transient_velocity_u,
+};
+
 /// Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
 ///
 /// The Stokes relaxation time of a sphere: `tau = rho_particle * diameter^2 / (18 * mu)`.
