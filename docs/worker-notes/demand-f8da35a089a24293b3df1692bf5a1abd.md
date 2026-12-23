@@ -1,1 +1,2 @@
 Fix FURB140 in csharp/tools/gen_binding.py and cut line budget of the binding (generated code size).
+- 2026-12-23T17:55:46Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: csharp/src/FluidParticles.g.cs, csharp/src/Native.g.cs, csharp/tests/Program.cs, csharp/tools/gen_binding.py, docs/uncertainty-scope.md, docs/worker-notes/demand-f8da35a089a24293b3df1692bf5a1abd.md, src/fluidization.rs, src/hindered.rs, src/non_newtonian.rs, src/uncertain.rs, tests/data/uncertain_reference.tsv, tests/doc_examples.rs.
