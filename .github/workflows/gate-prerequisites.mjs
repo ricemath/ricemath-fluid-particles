@@ -645,3 +645,19 @@ urllib.request.urlopen = probe
     if (status === 200) assert.match(result.stdout, /already on Maven Central/);
   });
 }
+
+// Given missing publish secrets, when validation runs, then it stops and names only the missing key.
+test("Maven workflow: missing secrets fail clearly before publishing", () => {
+  const text = readFileSync(new URL("./maven.yml", import.meta.url), "utf8");
+  const body = text.match(/          for key in CENTRAL_USERNAME[\s\S]*?^          done/m)[0]
+    .split("\n").map((line) => line.slice(10)).join("\n");
+  const keys = ["CENTRAL_USERNAME", "CENTRAL_PASSWORD", "MAVEN_GPG_KEY", "MAVEN_GPG_PASSPHRASE"];
+  for (const missing of [...keys, null]) {
+    const env = { PATH: process.env.PATH };
+    for (const key of keys) if (key !== missing) env[key] = "test-value";
+    const result = spawnSync("bash", ["-euc", body], { env, encoding: "utf8", timeout: 1000 });
+    assert.equal(result.status, missing ? 1 : 0, result.stderr);
+    if (missing) assert.ok(result.stderr.includes(`secret ${missing} is not set`));
+    assert.doesNotMatch(result.stdout + result.stderr, /test-value/);
+  }
+});
