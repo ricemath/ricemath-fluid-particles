@@ -140,7 +140,8 @@ Both are calculated with mpmath at 50 digits from the formula of the source, not
 Rule: the result is a corner when the step is at most 1 % of the std_dev that the caller can
 expect, and a jump otherwise. Typical std_dev: the larger absolute slope times 1 % of the value of
 the moving input at the seam (column std_dev). For a corner, compare the full gradients of all adjacent sides using the input covariance,
-choose the largest standard deviation u, and report u + abs(step), scaling that full gradient
+choose the largest standard deviation u, and report u + abs(step),
+scaling that full gradient
 by (u + abs(step))/u when u is nonzero. A jump makes the affected output unavailable.
 
 | Function | Source | Seam | Step | Slope left | Slope right | std_dev (typical) | Result |

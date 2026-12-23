@@ -419,3 +419,45 @@ fn almedeij_gradient(r: f64) -> f64 {
     let total = log_add(log_harmonic(log_add(p1, p2), p3), p4);
     libm::exp(total.0 / 10.0) / r * (total.1 / 10.0)
 }
+
+pub(crate) fn measured_drag<T: Float>(
+    value: T,
+    re: Measured<T>,
+    name: &str,
+    min: f64,
+    max: f64,
+) -> Result<Uncertain<T>, UncertainError> {
+    if re.std_dev() == T::ZERO {
+        return Ok(Uncertain {
+            value,
+            std_dev: T::ZERO,
+            warning: None,
+        });
+    }
+    let r = re.value().to_f64();
+    let sd = re.std_dev().to_f64();
+    let warning = near(
+        r,
+        sd,
+        T::from_f64(min).to_f64(),
+        T::from_f64(max).to_f64(),
+        "re",
+    );
+    let result = finish(
+        0.0_f64,
+        [sd],
+        [drag_gradient(name, r)],
+        [[1.0]],
+        warning,
+        ["re"],
+    )?;
+    let std_dev = T::from_f64(result.output.std_dev);
+    if !std_dev.is_finite() {
+        return Err(unavailable("re std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
+}

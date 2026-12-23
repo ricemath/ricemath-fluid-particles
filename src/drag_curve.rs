@@ -347,28 +347,8 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 pub fn clift_gauvin_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    if re.std_dev() == T::ZERO {
-        return Ok(Uncertain {
-            value: clift_gauvin_drag_coefficient(re.value())?,
-            std_dev: T::ZERO,
-            warning: None,
-        });
-    }
     let value = clift_gauvin_drag_coefficient(re.value())?;
-    let p = clift_gauvin_drag_coefficient_propagate(
-        [re.value().to_f64()],
-        [re.std_dev().to_f64()],
-        None,
-    )?;
-    let std_dev = T::from_f64(p.output.std_dev);
-    if !std_dev.is_finite() {
-        return Err(uncertain::unavailable("re std_dev overflows"));
-    }
-    Ok(Uncertain {
-        value,
-        std_dev,
-        warning: p.output.warning,
-    })
+    uncertain::measured_drag(value, re, "clift_gauvin", 0.0, CLIFT_GAUVIN_RE_MAX)
 }
 
 /// First-order uncertainty for [`clift_gauvin_drag_coefficient`] with its full derivative.
@@ -435,28 +415,14 @@ pub fn clift_gauvin_drag_coefficient_propagate<T: Float>(
 pub fn haider_levenspiel_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    if re.std_dev() == T::ZERO {
-        return Ok(Uncertain {
-            value: haider_levenspiel_drag_coefficient(re.value())?,
-            std_dev: T::ZERO,
-            warning: None,
-        });
-    }
     let value = haider_levenspiel_drag_coefficient(re.value())?;
-    let p = haider_levenspiel_drag_coefficient_propagate(
-        [re.value().to_f64()],
-        [re.std_dev().to_f64()],
-        None,
-    )?;
-    let std_dev = T::from_f64(p.output.std_dev);
-    if !std_dev.is_finite() {
-        return Err(uncertain::unavailable("re std_dev overflows"));
-    }
-    Ok(Uncertain {
+    uncertain::measured_drag(
         value,
-        std_dev,
-        warning: p.output.warning,
-    })
+        re,
+        "haider_levenspiel",
+        0.0,
+        HAIDER_LEVENSPIEL_RE_MAX,
+    )
 }
 
 /// First-order uncertainty for [`haider_levenspiel_drag_coefficient`] with its full derivative.
@@ -523,25 +489,8 @@ pub fn haider_levenspiel_drag_coefficient_propagate<T: Float>(
 pub fn morrison_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    if re.std_dev() == T::ZERO {
-        return Ok(Uncertain {
-            value: morrison_drag_coefficient(re.value())?,
-            std_dev: T::ZERO,
-            warning: None,
-        });
-    }
     let value = morrison_drag_coefficient(re.value())?;
-    let p =
-        morrison_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
-    let std_dev = T::from_f64(p.output.std_dev);
-    if !std_dev.is_finite() {
-        return Err(uncertain::unavailable("re std_dev overflows"));
-    }
-    Ok(Uncertain {
-        value,
-        std_dev,
-        warning: p.output.warning,
-    })
+    uncertain::measured_drag(value, re, "morrison", 0.0, MORRISON_RE_MAX)
 }
 
 /// First-order uncertainty for [`morrison_drag_coefficient`] with its full derivative.
@@ -608,25 +557,8 @@ pub fn morrison_drag_coefficient_propagate<T: Float>(
 pub fn almedeij_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    if re.std_dev() == T::ZERO {
-        return Ok(Uncertain {
-            value: almedeij_drag_coefficient(re.value())?,
-            std_dev: T::ZERO,
-            warning: None,
-        });
-    }
     let value = almedeij_drag_coefficient(re.value())?;
-    let p =
-        almedeij_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
-    let std_dev = T::from_f64(p.output.std_dev);
-    if !std_dev.is_finite() {
-        return Err(uncertain::unavailable("re std_dev overflows"));
-    }
-    Ok(Uncertain {
-        value,
-        std_dev,
-        warning: p.output.warning,
-    })
+    uncertain::measured_drag(value, re, "almedeij", 0.0, ALMEDEIJ_RE_MAX)
 }
 
 /// First-order uncertainty for [`almedeij_drag_coefficient`] with its full derivative.
@@ -693,25 +625,8 @@ pub fn almedeij_drag_coefficient_propagate<T: Float>(
 pub fn ceylan_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    if re.std_dev() == T::ZERO {
-        return Ok(Uncertain {
-            value: ceylan_drag_coefficient(re.value())?,
-            std_dev: T::ZERO,
-            warning: None,
-        });
-    }
     let value = ceylan_drag_coefficient(re.value())?;
-    let p =
-        ceylan_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
-    let std_dev = T::from_f64(p.output.std_dev);
-    if !std_dev.is_finite() {
-        return Err(uncertain::unavailable("re std_dev overflows"));
-    }
-    Ok(Uncertain {
-        value,
-        std_dev,
-        warning: p.output.warning,
-    })
+    uncertain::measured_drag(value, re, "ceylan", CEYLAN_RE_MIN, CEYLAN_RE_MAX)
 }
 
 /// First-order uncertainty for [`ceylan_drag_coefficient`] with its full derivative.

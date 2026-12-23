@@ -187,25 +187,8 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 pub fn stokes_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    if re.std_dev() == T::ZERO {
-        return Ok(Uncertain {
-            value: stokes_drag_coefficient(re.value())?,
-            std_dev: T::ZERO,
-            warning: None,
-        });
-    }
     let value = stokes_drag_coefficient(re.value())?;
-    let p =
-        stokes_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
-    let std_dev = T::from_f64(p.output.std_dev);
-    if !std_dev.is_finite() {
-        return Err(uncertain::unavailable("re std_dev overflows"));
-    }
-    Ok(Uncertain {
-        value,
-        std_dev,
-        warning: p.output.warning,
-    })
+    uncertain::measured_drag(value, re, "stokes", 0.0, STOKES_RE_MAX)
 }
 
 /// First-order uncertainty for [`stokes_drag_coefficient`] with its full derivative.
@@ -270,24 +253,8 @@ pub fn stokes_drag_coefficient_propagate<T: Float>(
 /// # See also
 /// [`oseen_drag_coefficient_propagate`]
 pub fn oseen_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    if re.std_dev() == T::ZERO {
-        return Ok(Uncertain {
-            value: oseen_drag_coefficient(re.value())?,
-            std_dev: T::ZERO,
-            warning: None,
-        });
-    }
     let value = oseen_drag_coefficient(re.value())?;
-    let p = oseen_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
-    let std_dev = T::from_f64(p.output.std_dev);
-    if !std_dev.is_finite() {
-        return Err(uncertain::unavailable("re std_dev overflows"));
-    }
-    Ok(Uncertain {
-        value,
-        std_dev,
-        warning: p.output.warning,
-    })
+    uncertain::measured_drag(value, re, "oseen", 0.0, OSEEN_RE_MAX)
 }
 
 /// First-order uncertainty for [`oseen_drag_coefficient`] with its full derivative.
@@ -354,28 +321,8 @@ pub fn oseen_drag_coefficient_propagate<T: Float>(
 pub fn schiller_naumann_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    if re.std_dev() == T::ZERO {
-        return Ok(Uncertain {
-            value: schiller_naumann_drag_coefficient(re.value())?,
-            std_dev: T::ZERO,
-            warning: None,
-        });
-    }
     let value = schiller_naumann_drag_coefficient(re.value())?;
-    let p = schiller_naumann_drag_coefficient_propagate(
-        [re.value().to_f64()],
-        [re.std_dev().to_f64()],
-        None,
-    )?;
-    let std_dev = T::from_f64(p.output.std_dev);
-    if !std_dev.is_finite() {
-        return Err(uncertain::unavailable("re std_dev overflows"));
-    }
-    Ok(Uncertain {
-        value,
-        std_dev,
-        warning: p.output.warning,
-    })
+    uncertain::measured_drag(value, re, "schiller_naumann", 0.0, SCHILLER_NAUMANN_RE_MAX)
 }
 
 /// First-order uncertainty for [`schiller_naumann_drag_coefficient`] with its full derivative.
