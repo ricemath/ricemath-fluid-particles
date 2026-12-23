@@ -56,7 +56,9 @@ def limits(doc: str) -> str:
     for text in doc.split("\n"):
         if re.search(r"\bInputs?:", text) and "`" in text:
             return text.lstrip("/ ").strip().replace("|", "/")
-    return "finite real inputs; the Errors section of the rustdoc lists the range checks"
+    return (
+        "finite real inputs; the Errors section of the rustdoc lists the range checks"
+    )
 
 
 def line_of(path: str, pattern: str) -> int:
@@ -172,7 +174,9 @@ def tomiyama_rows() -> list[Row]:
                 )
             # The viscous branch falls with re, so it meets the floor once.
             r0 = bisect(lambda r, f=floor, v=viscous: v(r) - f, mpf(1), mpf(10) ** 12)
-            crossings.append((r0, "floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)"))
+            crossings.append(
+                (r0, "floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)")
+            )
             for x, why in crossings:
                 if viscous(x) < floor:
                     continue  # the floor is already above this crossing: no seam here
@@ -196,12 +200,18 @@ def grace_rows() -> list[Row]:
     def h_of(d: mpf) -> mpf:
         eo = g * (rho_f - rho_p) * d * d / st
         mo = g * (rho_f - rho_p) / st * (mu / st) ** 2 * (mu / rho_f) ** 2
-        return mpf(4) / 3 * eo * mo ** mpf("-0.149") * (mu / mpf("0.0009")) ** mpf("-0.14")
+        return (
+            mpf(4) / 3 * eo * mo ** mpf("-0.149") * (mu / mpf("0.0009")) ** mpf("-0.14")
+        )
 
     def v(d: mpf, branch: int) -> mpf:
         mo = g * (rho_f - rho_p) / st * (mu / st) ** 2 * (mu / rho_f) ** 2
         h = h_of(d)
-        j = mpf("0.94") * h ** mpf("0.757") if branch == 0 else mpf("3.42") * h ** mpf("0.441")
+        j = (
+            mpf("0.94") * h ** mpf("0.757")
+            if branch == 0
+            else mpf("3.42") * h ** mpf("0.441")
+        )
         return mu / rho_f / d * mo ** mpf("-0.149") * (j - mpf("0.857"))
 
     d0 = bisect(lambda d: h_of(d) - mpf("59.3"), mpf("0.001"), mpf("0.01"))
