@@ -12,3 +12,5 @@ Offline Maven package is blocked by uncached Maven plugins, while the required J
 All 105 workflow/prerequisite regressions pass, including missing-secret checks under strict shell mode. Started a final gate run against the completed files; no publication, tag, push, or secret configuration was performed.
 Final review confirms canonical native paths, process-scoped extraction, both licences, source/javadoc attachments, and five-platform workflow matrix. Action-pin and whitespace checks pass; gate continues through the existing binding suites.
 Waiting for the full project gate; focused Java and all 105 workflow checks remain green. Maven Central publication and real-runner execution are reserved for CI and were not attempted offline.
+Both full gate runs reached Go linting, then staticcheck failed because the default cache is outside the writable checkout. Rerunning the unchanged gate with XDG_CACHE_HOME under target/task-cache.
+The writable-cache gate rerun is in progress. No further implementation changes are needed; the remaining validation is the complete repository gate.
