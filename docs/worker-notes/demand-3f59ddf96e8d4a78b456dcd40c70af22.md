@@ -15,3 +15,4 @@ Waiting for the full project gate; focused Java and all 105 workflow checks rema
 Both full gate runs reached Go linting, then staticcheck failed because the default cache is outside the writable checkout. Rerunning the unchanged gate with XDG_CACHE_HOME under target/task-cache.
 The writable-cache gate rerun is in progress. No further implementation changes are needed; the remaining validation is the complete repository gate.
 Final gate continues with a checkout-local cache; the earlier cache failure did not require a source change or any weakened check.
+The final gate passed the complete Java section again, including the product jar replay and Maven metadata checks; waiting for the remaining language checks.
