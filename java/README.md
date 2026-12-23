@@ -67,11 +67,12 @@ public final class Example {
 }
 ```
 
-Compile and run with the dependency jar on the class path:
+Put the dependency jar in the current directory, then compile and run
+(use `;` instead of `:` on Windows):
 
 ```sh
-javac --release 22 -cp target/java/fluid-particles.jar Example.java
-java --enable-native-access=ALL-UNNAMED -cp target/java/fluid-particles.jar:. Example
+javac --release 22 -cp ricemath-fluid-particles-0.1.2.jar Example.java
+java --enable-native-access=ALL-UNNAMED -cp ricemath-fluid-particles-0.1.2.jar:. Example
 ```
 
 Output:

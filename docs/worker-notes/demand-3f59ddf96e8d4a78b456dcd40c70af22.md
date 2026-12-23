@@ -19,3 +19,4 @@ The final gate passed the complete Java section again, including the product jar
 The writable cache resolved Go linting: staticcheck/golangci-lint report zero issues. The final gate is now running Go race tests and the remaining optional/toolchain checks.
 Go race tests passed. Cross-platform build checks are still running; implementation and focused acceptance tests remain unchanged and passing.
 The complete gate has advanced through Go cross builds into Perl distribution/lint checks; still waiting for the final GATE GREEN line.
+Corrected the README example classpath to the Maven artifact filename and documented the Windows separator; the page example test and page checker both pass after this documentation-only correction.
