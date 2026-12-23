@@ -207,7 +207,8 @@ internal static class Checks
         {
             Check(status != 0, "unexpected error " + error.Message);
             Check((int)error.Kind == (status & 255), "error kind");
-            Check(error.Position == (status >> 8) - 1, "error position");
+            int? wantPosition = (status >> 8) == 0 ? null : (status >> 8) - 1;
+            Check(error.Position == wantPosition, "error position");
             Check(error.Field == (row[7] == "-" ? string.Empty : row[7]), "error field");
         }
     }
