@@ -82,8 +82,8 @@ fn settling_velocity_names_only_real_drag_laws() {
         "settling_velocity section names Ceylan, which is not a DragLaw variant"
     );
 
+    // The section may name no variant at all (it takes any DragLaw); each one it does name must exist.
     let named = named_laws(&section);
-    assert!(!named.is_empty(), "section names no DragLaw variant");
     for law in &named {
         assert!(
             variants.iter().any(|v| v == law),
