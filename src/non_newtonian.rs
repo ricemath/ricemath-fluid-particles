@@ -770,3 +770,208 @@ fn power_law_terminal_velocity_amu_dual(
     let base = g * (rp - rf) / k * d.pw(n.plus(1.0)) / c.k(18.0);
     Ok((base.pw(Dual::cst(1.0) / n), None))
 }
+
+/// The power law terminal velocity kmy with measured inputs, in the order of [`power_law_terminal_velocity_kmy`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{non_newtonian::power_law_terminal_velocity_kmy_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = power_law_terminal_velocity_kmy_u(m(1e-3), m(2500.0), m(1000.0), m(1.0), m(0.8), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_terminal_velocity_kmy_propagate`]
+pub fn power_law_terminal_velocity_kmy_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    consistency: Measured<T>,
+    flow_index: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter, rho_particle, rho_fluid, consistency, flow_index, g];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(power_law_terminal_velocity_kmy_propagation(values, sd, None, false)?.output)
+}
+
+/// The power law terminal velocity kmy with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_kmy_propagate;
+/// let v: [f64; 6] = [1e-3, 2500.0, 1000.0, 1.0, 0.8, 9.81];
+/// let p = power_law_terminal_velocity_kmy_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_terminal_velocity_kmy_u`]
+pub fn power_law_terminal_velocity_kmy_propagate<T: Float>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    power_law_terminal_velocity_kmy_propagation(values, std_dev, correlation, true)
+}
+
+fn power_law_terminal_velocity_kmy_propagation<T: Float>(
+    values: [T; 6],
+    sd: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+    full: bool,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let [diameter, rho_particle, rho_fluid, consistency, flow_index, g] = values;
+    let value = power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)?;
+    let names = ["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let [_, p1, p2, ..] = x;
+    let (dual, extra) = (power_law_terminal_velocity_kmy_dual(x), None);
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+        (0.0, f64::INFINITY),
+        (p2, f64::INFINITY),
+        (0.0, p1),
+        (0.0, f64::INFINITY),
+        (0.1, 1.0),
+        (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn power_law_terminal_velocity_kmy_dual(x: [f64; 6]) -> Dual<6> {
+    let [d, rp, rf, k, n, g] = Dual::vars(x);
+    let c = correction_dual(n, Factor::Kmy);
+    let base = g * (rp - rf) / k * d.pw(n.plus(1.0)) / c.k(18.0);
+    base.pw(Dual::cst(1.0) / n)
+}
+
+/// The gravity yield number with measured inputs, in the order of [`gravity_yield_number`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{non_newtonian::gravity_yield_number_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = gravity_yield_number_u(m(5.0), m(0.5), m(2000.0), m(1000.0), m(10.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`gravity_yield_number_propagate`]
+pub fn gravity_yield_number_u<T: Float>(
+    yield_stress: Measured<T>,
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [yield_stress, diameter, rho_particle, rho_fluid, g];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(gravity_yield_number_propagation(values, sd, None, false)?.output)
+}
+
+/// The gravity yield number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::non_newtonian::gravity_yield_number_propagate;
+/// let v: [f64; 5] = [5.0, 0.5, 2000.0, 1000.0, 10.0];
+/// let p = gravity_yield_number_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`gravity_yield_number_u`]
+pub fn gravity_yield_number_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    gravity_yield_number_propagation(values, std_dev, correlation, true)
+}
+
+fn gravity_yield_number_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [yield_stress, diameter, rho_particle, rho_fluid, g] = values;
+    let value = gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)?;
+    let names = ["yield_stress", "diameter", "rho_particle", "rho_fluid", "g"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = gravity_yield_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn gravity_yield_number_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    l: &[[f64; 5]; 5],
+    names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    uncertain::guard_difference(x, sd, *l, names, (2, 3), full)?;
+    let [ys, d, rp, rf, g] = Dual::vars(x);
+    Ok((ys / (g * d * (rp - rf).abs()), None))
+}
+

@@ -346,3 +346,422 @@ pub fn ergun_superficial_velocity<T: Float>(
         (T::from_f64(7.0) * rho_fluid * diameter / (T::from_f64(150.0) * mu * m)) * (gradient / b);
     value(T::TWO * (gradient / b) / (T::ONE + (T::ONE + q).sqrt()))
 }
+
+use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError, Warning};
+
+type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
+
+/// The ergun pressure gradient with measured inputs, in the order of [`ergun_pressure_gradient`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{packed_bed::ergun_pressure_gradient_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = ergun_pressure_gradient_u(m(1.0 / 512.0), m(0.5), m(1.0 / 64.0), m(1024.0), m(1.0 / 1024.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`ergun_pressure_gradient_propagate`]
+pub fn ergun_pressure_gradient_u<T: Float>(
+    diameter: Measured<T>,
+    voidage: Measured<T>,
+    velocity: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter, voidage, velocity, rho_fluid, mu];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(ergun_pressure_gradient_propagation(values, sd, None, false)?.output)
+}
+
+/// The ergun pressure gradient with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::packed_bed::ergun_pressure_gradient_propagate;
+/// let v: [f64; 5] = [1.0 / 512.0, 0.5, 1.0 / 64.0, 1024.0, 1.0 / 1024.0];
+/// let p = ergun_pressure_gradient_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`ergun_pressure_gradient_u`]
+pub fn ergun_pressure_gradient_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    ergun_pressure_gradient_propagation(values, std_dev, correlation, true)
+}
+
+fn ergun_pressure_gradient_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [diameter, voidage, velocity, rho_fluid, mu] = values;
+    let value = ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)?;
+    let names = ["diameter", "voidage", "velocity", "rho_fluid", "mu"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = (ergun_pressure_gradient_dual(x), None);
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+        (0.0, f64::INFINITY),
+        (0.0, 1.0),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn ergun_pressure_gradient_dual(x: [f64; 5]) -> Dual<5> {
+    let [d, e, v, rf, mu] = Dual::vars(x);
+    let m = e.k(-1.0).plus(1.0);
+    let e3 = e * e * e;
+    (m / e3) * (v / d) * (mu.k(150.0) * m / d + (rf * v).k(1.75))
+}
+
+/// The kta pressure gradient with measured inputs, in the order of [`kta_pressure_gradient`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{packed_bed::kta_pressure_gradient_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = kta_pressure_gradient_u(m(1.0 / 512.0), m(0.375), m(5.0 / 16_384.0), m(1024.0), m(1.0 / 1024.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`kta_pressure_gradient_propagate`]
+pub fn kta_pressure_gradient_u<T: Float>(
+    diameter: Measured<T>,
+    voidage: Measured<T>,
+    velocity: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter, voidage, velocity, rho_fluid, mu];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(kta_pressure_gradient_propagation(values, sd, None, false)?.output)
+}
+
+/// The kta pressure gradient with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::packed_bed::kta_pressure_gradient_propagate;
+/// let v: [f64; 5] = [1.0 / 512.0, 0.375, 5.0 / 16_384.0, 1024.0, 1.0 / 1024.0];
+/// let p = kta_pressure_gradient_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`kta_pressure_gradient_u`]
+pub fn kta_pressure_gradient_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    kta_pressure_gradient_propagation(values, std_dev, correlation, true)
+}
+
+fn kta_pressure_gradient_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [diameter, voidage, velocity, rho_fluid, mu] = values;
+    let value = kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)?;
+    let names = ["diameter", "voidage", "velocity", "rho_fluid", "mu"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = kta_pressure_gradient_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+        (0.0, f64::INFINITY),
+        (0.36, 0.42),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn kta_pressure_gradient_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    l: &[[f64; 5]; 5],
+    names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    let [d, e, v, rf, mu] = Dual::vars(x);
+    let m = e.k(-1.0).plus(1.0);
+    let e3 = e * e * e;
+    let re = v * d * rf / mu / m;
+    let spread = uncertain::std_of(sd, re.d, *l, names)?;
+    let psi = re.powf(-1.0).k(160.0) + re.powf(-0.1).k(3.0);
+    let warning = uncertain::near(re.v, spread, 1.0, 1e5, "velocity");
+    Ok((psi * (m / e3) * (rf * v) * (v / d), warning))
+}
+
+/// The kozeny carman pressure gradient with measured inputs, in the order of [`kozeny_carman_pressure_gradient`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{packed_bed::kozeny_carman_pressure_gradient_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = kozeny_carman_pressure_gradient_u(m(1.0 / 512.0), m(0.5), m(1.0 / 512.0), m(1024.0), m(1.0 / 1024.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`kozeny_carman_pressure_gradient_propagate`]
+pub fn kozeny_carman_pressure_gradient_u<T: Float>(
+    diameter: Measured<T>,
+    voidage: Measured<T>,
+    velocity: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter, voidage, velocity, rho_fluid, mu];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(kozeny_carman_pressure_gradient_propagation(values, sd, None, false)?.output)
+}
+
+/// The kozeny carman pressure gradient with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::packed_bed::kozeny_carman_pressure_gradient_propagate;
+/// let v: [f64; 5] = [1.0 / 512.0, 0.5, 1.0 / 512.0, 1024.0, 1.0 / 1024.0];
+/// let p = kozeny_carman_pressure_gradient_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`kozeny_carman_pressure_gradient_u`]
+pub fn kozeny_carman_pressure_gradient_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    kozeny_carman_pressure_gradient_propagation(values, std_dev, correlation, true)
+}
+
+fn kozeny_carman_pressure_gradient_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [diameter, voidage, velocity, rho_fluid, mu] = values;
+    let value = kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu)?;
+    let names = ["diameter", "voidage", "velocity", "rho_fluid", "mu"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = kozeny_carman_pressure_gradient_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+        (0.0, f64::INFINITY),
+        (0.0, 1.0),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn kozeny_carman_pressure_gradient_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    l: &[[f64; 5]; 5],
+    names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    let [d, e, v, rf, mu] = Dual::vars(x);
+    let m = e.k(-1.0).plus(1.0);
+    let e3 = e * e * e;
+    let re = v * d * rf / mu / m;
+    let spread = uncertain::std_of(sd, re.d, *l, names)?;
+    let warning = uncertain::near(re.v, spread, 0.0, 10.0, "velocity");
+    Ok(((m / e3) * (v / d) * (mu.k(180.0) * m / d), warning))
+}
+
+/// The ergun superficial velocity with measured inputs, in the order of [`ergun_superficial_velocity`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{packed_bed::ergun_superficial_velocity_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = ergun_superficial_velocity_u(m(1.0 / 512.0), m(0.5), m(2096.0), m(1024.0), m(1.0 / 1024.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`ergun_superficial_velocity_propagate`]
+pub fn ergun_superficial_velocity_u<T: Float>(
+    diameter: Measured<T>,
+    voidage: Measured<T>,
+    gradient: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter, voidage, gradient, rho_fluid, mu];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(ergun_superficial_velocity_propagation(values, sd, None, false)?.output)
+}
+
+/// The ergun superficial velocity with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::packed_bed::ergun_superficial_velocity_propagate;
+/// let v: [f64; 5] = [1.0 / 512.0, 0.5, 2096.0, 1024.0, 1.0 / 1024.0];
+/// let p = ergun_superficial_velocity_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`ergun_superficial_velocity_u`]
+pub fn ergun_superficial_velocity_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    ergun_superficial_velocity_propagation(values, std_dev, correlation, true)
+}
+
+fn ergun_superficial_velocity_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [diameter, voidage, gradient, rho_fluid, mu] = values;
+    let value = ergun_superficial_velocity(diameter, voidage, gradient, rho_fluid, mu)?;
+    let names = ["diameter", "voidage", "gradient", "rho_fluid", "mu"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = (ergun_superficial_velocity_dual(x), None);
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+        (0.0, f64::INFINITY),
+        (0.0, 1.0),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn ergun_superficial_velocity_dual(x: [f64; 5]) -> Dual<5> {
+    let [d, e, g, rf, mu] = Dual::vars(x);
+    let m = e.k(-1.0).plus(1.0);
+    let e3 = e * e * e;
+    let b = mu.k(150.0) * m * m / (e3 * d * d);
+    let gb = g / b;
+    let q = (rf.k(7.0) * d / (mu.k(150.0) * m)) * gb;
+    gb.k(2.0) / (Dual::cst(1.0) + q.plus(1.0).sqrt())
+}
+
