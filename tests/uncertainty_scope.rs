@@ -41,11 +41,17 @@ fn each_public_function_is_in_the_scope_table() {
         let prefix = format!("| `{name}` | ");
         let row = doc
             .lines()
-            .find(|l| l.starts_with(&prefix) && (l.contains("| in scope |") || l.contains("| not in scope |")))
+            .find(|l| {
+                l.starts_with(&prefix)
+                    && (l.contains("| in scope |") || l.contains("| not in scope |"))
+            })
             .unwrap_or_else(|| panic!("no scope row for {name}"));
         let cells: Vec<&str> = row.split('|').map(str::trim).collect();
         assert!(cells.len() >= 6, "row of {name} is short");
-        assert!(!cells[4].is_empty(), "row of {name} has no limits or reason");
+        assert!(
+            !cells[4].is_empty(),
+            "row of {name} has no limits or reason"
+        );
     }
 }
 
@@ -69,6 +75,9 @@ fn the_seam_table_has_a_verdict_for_each_seam() {
     let rows: Vec<&str> = doc.lines().filter(|l| l.contains("`src/")).collect();
     assert!(rows.len() >= 10);
     for row in rows {
-        assert!(row.ends_with("| corner |") || row.ends_with("| jump |"), "{row}");
+        assert!(
+            row.ends_with("| corner |") || row.ends_with("| jump |"),
+            "{row}"
+        );
     }
 }

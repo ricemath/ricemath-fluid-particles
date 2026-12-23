@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Tests and docs only: `tests/plain_api_unchanged.rs` pins the plain signatures, the C header and the result bits; `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers; `benches/plain_calls.rs` times plain calls. No library change.
+
 ## 0.1.2 (2026-12-14)
 
 - Rust: Stokes, Oseen and Rouse batch functions accept slices and return each scalar result with identical bits. Length errors leave output unchanged. `batch_kernel()` returns `"scalar"`.

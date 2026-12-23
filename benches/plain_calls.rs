@@ -36,7 +36,14 @@ fn measure_plain_calls() {
         black_box(particle_reynolds_number(v * 1e-3, 1e-3, 1000.0, 1e-3)).unwrap_or(0.0)
     });
     let tv = median_ns(|d| {
-        black_box(stokes_terminal_velocity(d * 1e-5, 2500.0, 1000.0, 1e-3, 9.81)).unwrap_or(0.0)
+        black_box(stokes_terminal_velocity(
+            d * 1e-5,
+            2500.0,
+            1000.0,
+            1e-3,
+            9.81,
+        ))
+        .unwrap_or(0.0)
     });
     println!("schiller_naumann_drag_coefficient f64 {sn:.2}");
     println!("particle_reynolds_number f64 {rn:.2}");

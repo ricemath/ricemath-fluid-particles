@@ -93,7 +93,10 @@ type Row = (
 );
 
 fn show64(r: Result<f64, Error>) -> String {
-    r.map_or_else(|e| format!("err:{e:?}"), |v| format!("{:016x}", v.to_bits()))
+    r.map_or_else(
+        |e| format!("err:{e:?}"),
+        |v| format!("{:016x}", v.to_bits()),
+    )
 }
 fn show32(r: Result<f32, Error>) -> String {
     r.map_or_else(|e| format!("err:{e:?}"), |v| format!("{:08x}", v.to_bits()))
@@ -280,7 +283,11 @@ fn rust_signatures_are_unchanged() {
     assert!(pinned.len() >= 80, "data file is too short");
     for row in pinned {
         let line = format!("{}\t{}", row[0], row[1]);
-        assert!(now.contains(&line), "signature changed or missing: {}", row[0]);
+        assert!(
+            now.contains(&line),
+            "signature changed or missing: {}",
+            row[0]
+        );
     }
 }
 
@@ -292,7 +299,11 @@ fn c_functions_are_unchanged() {
     assert!(pinned.len() >= 100, "data file is too short");
     for row in pinned {
         let line = format!("{}\t{}", row[0], row[1]);
-        assert!(now.contains(&line), "C function changed or missing: {}", row[0]);
+        assert!(
+            now.contains(&line),
+            "C function changed or missing: {}",
+            row[0]
+        );
     }
 }
 
