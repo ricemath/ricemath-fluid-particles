@@ -69,6 +69,68 @@ fn workflow_check_catches_removed_pin() {
     assert_ne!(problems(&wf).len(), 0, "check must fail");
 }
 
+/// Returns every problem found in the text of `.github/workflows/nuget.yml`.
+fn nuget_problems(wf: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    if !wf.contains("tags: [\"v*\"]") || !wf.contains("workflow_dispatch:") {
+        out.push("missing trigger".to_string());
+    }
+    for line in wf.lines() {
+        let l = line.trim_start().trim_start_matches("- ");
+        if let Some(rest) = l.strip_prefix("uses:") {
+            let spec = rest.split_whitespace().next().unwrap_or("");
+            let sha = spec.rsplit('@').next().unwrap_or("");
+            if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+                out.push(format!("action not pinned: {line}"));
+            }
+            if spec.starts_with("ricemath/") {
+                out.push(format!("workflow of another repository: {line}"));
+            }
+        }
+    }
+    let publish = wf.split("\n  publish:").nth(1).unwrap_or("");
+    let cond = publish
+        .lines()
+        .find(|l| l.trim_start().starts_with("if:"))
+        .unwrap_or("");
+    if !cond.contains("github.ref_type == 'tag'") || !cond.contains("refs/tags/v") {
+        out.push("publish job is not gated on a v tag".to_string());
+    }
+    if !publish.contains("environment: nuget") || !publish.contains("secrets.NUGET_API_KEY") {
+        out.push("publish job lacks the environment or secret".to_string());
+    }
+    if wf.matches("nuget push").count() != 1 || !publish.contains("nuget push") {
+        out.push("only the publish job may push".to_string());
+    }
+    out
+}
+
+#[test]
+fn nuget_workflow_is_good() {
+    let p = nuget_problems(&read(".github/workflows/nuget.yml"));
+    assert!(p.is_empty(), "{p:?}");
+}
+
+#[test]
+fn nuget_check_catches_dispatch_publish() {
+    let wf = read(".github/workflows/nuget.yml").replace("github.ref_type == 'tag' && ", "");
+    assert_ne!(nuget_problems(&wf).len(), 0, "check must fail");
+}
+
+#[test]
+fn nuget_check_catches_removed_pin() {
+    let wf = read(".github/workflows/nuget.yml")
+        .replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7");
+    assert_ne!(nuget_problems(&wf).len(), 0, "check must fail");
+}
+
+#[test]
+fn nuget_check_catches_foreign_workflow() {
+    let wf = read(".github/workflows/nuget.yml")
+        + "\n      - uses: ricemath/x/.github/workflows/a.yml@main\n";
+    assert_ne!(nuget_problems(&wf).len(), 0, "check must fail");
+}
+
 #[test]
 fn docs_have_prebuilt_archives() {
     let d = read("docs/c-api.md");

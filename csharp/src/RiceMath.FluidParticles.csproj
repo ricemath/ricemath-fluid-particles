@@ -9,15 +9,26 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <AssemblyName>RiceMath.FluidParticles</AssemblyName>
     <RootNamespace>RiceMath.FluidParticles</RootNamespace>
+    <PackageId>RiceMath.FluidParticles</PackageId>
     <Version>0.1.2</Version>
+    <Authors>RiceMath</Authors>
     <Description>Particle drag, settling speed and pressure loss in packed beds, over the C library.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-fluid-particles</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>drag;settling;fluidization;packed-bed;ergun</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="RiceMath.FluidParticles.Tests" />
     <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!-- NativeStage is a folder that holds runtimes/<rid>/native/<C library file>; the package copies it. -->
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes" Visible="false" />
   </ItemGroup>
 
 </Project>
