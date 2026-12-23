@@ -16,8 +16,8 @@ j = (ROOT / "java/README.md").read_text()
 lang = j.split("\n")[2].replace(OLD, NEW)
 foot = j[j.index("---\n**[justanyone") :]
 fs = j[j.index("### `particleReynoldsNumber`") : j.index("## Release notes")]
-fs = re.sub(r"### `errorKind`.*", "", fs, flags=re.S).rstrip() + "\n"
-fs = re.sub(r"^### `(\w)(\w*)`", lambda m: "### " + m.group(1).upper() + m.group(2), fs, flags=re.M)
+fs = re.sub(r"### `errorKind`.*", "", fs, flags=re.DOTALL).rstrip() + "\n"
+fs = re.sub(r"^### `(\w)(\w*)`", lambda m: "### " + m.group(1).upper() + m.group(2), fs, flags=re.MULTILINE)
 TOP = """This library calculates particle drag, settling speed and pressure loss in packed beds.
 It calls the C library and gives the same results in `double` and `float` precision.
 Use .NET 10 or newer. No third-party package is needed.
