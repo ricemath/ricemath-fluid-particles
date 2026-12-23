@@ -147,6 +147,9 @@ def main() -> None:
         "namespace RiceMath.FluidParticles;\n\n"
         "internal static unsafe partial class Native\n{\n"
         '    internal const string Library = "ricemath_fluid_particles_capi";\n\n'
+        + '    [LibraryImport(Library, EntryPoint = "rm_fluidparticles_version")]\n'
+        "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]\n"
+        "    internal static partial IntPtr VersionPointer();\n\n"
         + "\n".join(native_line(n, p) for n, _, p in funcs)
         + "}\n"
     )
