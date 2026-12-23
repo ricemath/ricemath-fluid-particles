@@ -1,0 +1,5 @@
+Move stray root file .git-msg-fix.txt into docs/worker-notes/
+
+The launcher does not save a new file in the repository root.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
