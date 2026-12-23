@@ -161,7 +161,7 @@ pub(crate) fn factor<T: Float, const N: usize>(correlation: Option<[[T; N]; N]>)
         let mut current = [0.0; N];
         for (j, entry) in row.iter().enumerate().take(i + 1) {
             let previous = lower.get(j).ok_or_else(bad)?;
-            let sum: f64 = current.iter().zip(previous).take(j).map(|(a,b)| a*b).sum();
+            let sum: f64 = current.iter().zip(if i == j { &current } else { previous }).take(j).map(|(a,b)| a*b).sum();
             let residual = entry.to_f64() - sum;
             let pivot = previous.get(j).copied().ok_or_else(bad)?;
             let v = if i == j {
@@ -199,4 +199,92 @@ pub(crate) fn finish<T: Float, const N: usize>(value: T, sd: [T; N], gradient: [
     let std_dev = T::from_f64(scale * norm);
     if !std_dev.is_finite() { return Err(unavailable("propagated std_dev overflows")); }
     Ok(Propagated { output: Uncertain { value, std_dev, warning }, gradient: rounded })
+}
+
+// Pair: logarithm of a positive term and its logarithmic derivative d ln(term)/d ln(Re).
+fn log_add(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let m = a.0.max(b.0);
+    let x = libm::exp(a.0 - m);
+    let y = libm::exp(b.0 - m);
+    (m + libm::log(x + y), (x * a.1 + y * b.1) / (x + y))
+}
+fn log_harmonic(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    let inv = log_add((-a.0, -a.1), (-b.0, -b.1));
+    (-inv.0, -inv.1)
+}
+
+// Exact derivatives of the mathematical formulas, independent of the plain implementation.
+pub(crate) fn drag_gradient(name: &str, r: f64) -> f64 {
+    let stokes = -24.0 / r / r;
+    match name {
+        "stokes" | "oseen" | "engelund_hansen" => stokes,
+        "schiller_naumann" => stokes + 3.6 * (-0.313) * libm::pow(r, -1.313),
+        "clift_gauvin" => {
+            let q = 5070.0 * libm::pow(r, -0.94);
+            stokes + 24.0 * 0.152 * (-0.323) * libm::pow(r, -1.323) + 0.417 * 0.94 / r * (q / (1.0 + q)) / (1.0 + q)
+        }
+        "haider_levenspiel" => stokes + 24.0 * 0.1806 * (-0.3541) * libm::pow(r, -1.3541) + 0.4251 * 6880.95 / (r + 6880.95) / (r + 6880.95),
+        "morrison" => {
+            let a = r / 5.0;
+            let p = libm::pow(a, 1.52);
+            let x = r / 263_000.0;
+            let q = libm::pow(x, 8.0);
+            stokes + 2.6 / 5.0 / (1.0 + p) * (1.0 - 1.52 * p / (1.0 + p))
+                + 0.411 * libm::pow(x, 0.06) / (1.0 + q) / r * (0.06 - 8.0 * q / (1.0 + q))
+                + 0.8 * libm::pow(r, -0.2) / 461_000.0
+        }
+        "almedeij" => {
+            let lr = libm::log(r);
+            let a = (10.0 * (libm::log(24.0) - lr), -10.0);
+            let b = (10.0 * (libm::log(21.0) - 0.67 * lr), -6.7);
+            let c = (10.0 * (libm::log(4.0) - 0.33 * lr), -3.3);
+            let d = (10.0 * libm::log(0.4), 0.0);
+            let p1 = log_add(log_add(a,b), log_add(c,d));
+            let p2 = log_harmonic((10.0 * (libm::log(0.148) + 0.11 * lr), 1.1), (10.0 * libm::log(0.5), 0.0));
+            let p3 = (10.0 * (libm::log(1.57e8) - 1.625 * lr), -16.25);
+            let p4 = log_harmonic((10.0 * (libm::log(6e-17) + 2.63 * lr), 26.3), (10.0 * libm::log(0.2), 0.0));
+            let total = log_add(log_harmonic(log_add(p1,p2), p3), p4);
+            libm::exp(total.0 / 10.0) / r * (total.1 / 10.0)
+        }
+        "ceylan" => {
+            let a = 0.952 * libm::pow(r, -0.25);
+            let b = 1.30 * libm::pow(r, -0.5);
+            10.11 * libm::pow(r, -2.0/3.0) * libm::exp(a) / r * (-2.0/3.0 - 0.25 * a)
+                - 0.03859 * libm::pow(r, -4.0/3.0) * libm::exp(b) / r * (-4.0/3.0 - 0.5 * b)
+                + 0.037e-4 * libm::exp(-0.125e-4 * r) * (1.0 - 0.125e-4 * r)
+                - 0.116e-10 * r * libm::exp(-0.444e-5 * r) * (2.0 - 0.444e-5 * r)
+        }
+        "cheng" => {
+            let p = 1.0 + 0.27 * r;
+            let y = 0.04 * libm::pow(r, 0.38);
+            24.0 / r / r * libm::pow(p, 0.43) * (-1.0 + 0.43 * 0.27 * r / p) + 0.47 * libm::exp(-y) * 0.38 * y / r
+        }
+        "khan_richardson" => {
+            let a = 2.49 * libm::pow(r, -0.328);
+            let b = 0.34 * libm::pow(r, 0.067);
+            3.18 * libm::pow(a + b, 2.18) * (-0.328 * a + 0.067 * b) / r
+        }
+        "swamee_ojha" => {
+            let p = libm::pow(130.0/r, 0.72) * libm::pow(r/24.0, 1.6);
+            let h = libm::pow(40000.0/r, 2.0);
+            let b = libm::pow(1.0 + h, -0.25);
+            let q = b * libm::pow(r/24.0, 4.0) / (16.0 * libm::pow(1.0 + p, 2.5));
+            let lp = 0.88 * p / (1.0 + p);
+            let lq = 0.5 * h / (1.0 + h) + 4.0 - 2.5 * lp;
+            24.0/r/r * libm::pow(1.0+p, 0.625) * libm::pow(1.0+q, 0.25) * (-1.0 + 0.625 * lp + 0.25 * q / (1.0+q) * lq)
+        }
+        "rouse" => stokes - 1.5 / r / libm::sqrt(r),
+        "graf" => {
+            let s = libm::sqrt(r);
+            stokes - 3.65 / s / (1.0+s) / (1.0+s)
+        }
+        "mikhailov_freire" => {
+            let a = 1_617_933.0/2030.0 + r * (178_861.0/1063.0 + 1219.0/1084.0*r);
+            let b = 77_531.0/422.0 + r * (13_529.0/976.0 - r/71_154.0);
+            let da = 178_861.0/1063.0 + 2.0*1219.0/1084.0*r;
+            let db = 13_529.0/976.0 - 2.0*r/71_154.0;
+            3808.0/681.0 * a/b/r * (da/a - db/b - 1.0/r)
+        }
+        _ => f64::NAN,
+    }
 }
