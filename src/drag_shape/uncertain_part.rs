@@ -80,12 +80,9 @@ type Guarded<const N: usize> =
     dyn Fn([f64; N], [f64; N], &[[f64; N]; N], bool, [&'static str; N]) -> Core<N>;
 
 /// Lifts a formula without guards to the shape of a guarded core.
-fn ok<const N: usize>(f: fn([f64; N]) -> Dual<N>) -> Box<Guarded<N>> {
-    Box::new(move |x, _sd, _l, _full, _names| Ok((f(x), None)))
-}
-
-#[cfg(any())]
-fn unused_marker<const N: usize>(f: fn([f64; N]) -> Dual<N>) -> impl Fn() {
+fn ok<const N: usize>(
+    f: fn([f64; N]) -> Dual<N>,
+) -> impl Fn([f64; N], [f64; N], &[[f64; N]; N], bool, [&'static str; N]) -> Core<N> {
     move |x, _sd, _l, _full, _names| Ok((f(x), None))
 }
 
