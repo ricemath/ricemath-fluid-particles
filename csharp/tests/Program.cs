@@ -266,10 +266,12 @@ internal static class Checks
     // Given a missing library file, when it is loaded, then the message names the variable and file.
     private static void Loader()
     {
+#if !PACKAGE_REPLAY
         var error = Assert<DllNotFoundException>(() => RiceMath.FluidParticles.NativeLoader.Load(
             "/nonexistent/none.so", AppContext.BaseDirectory, typeof(FluidParticles).Assembly, null));
         Check(error.Message.Contains("RICEMATH_FLUID_PARTICLES_LIB", StringComparison.Ordinal), "variable");
         Check(error.Message.Contains(RiceMath.FluidParticles.NativeLoader.FileName, StringComparison.Ordinal), "file");
+#endif
     }
 
     // Given the README, when it is read, then it has an example, its output, an error example and

@@ -511,6 +511,34 @@ dotnet format csharp/tests/RiceMath.FluidParticles.Tests.csproj --verify-no-chan
 env RICEMATH_FLUID_PARTICLES_LIB="$PWD/target/release/libricemath_fluid_particles_capi.so" \
   timeout 50s dotnet run --no-build -c Release --project csharp/tests/RiceMath.FluidParticles.Tests.csproj -- target/java/fixture_results.tsv
 
+step "C#: pack the NuGet package for this platform, replay the tests against it"
+case "$(uname -m)" in
+  x86_64) nuget_rid=linux-x64 ;;
+  aarch64|arm64) nuget_rid=linux-arm64 ;;
+  *) echo "GATE: no NuGet runtime id for $(uname -m)" >&2; exit 1 ;;
+esac
+cargo_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+mkdir -p "target/nuget/stage/runtimes/$nuget_rid/native" target/nuget/pkg
+cp target/release/libricemath_fluid_particles_capi.so "target/nuget/stage/runtimes/$nuget_rid/native/"
+dotnet pack csharp/src/RiceMath.FluidParticles.csproj --nologo -v q -c Release \
+  -p:NativeStage="$PWD/target/nuget/stage" -o target/nuget/pkg
+nupkg="target/nuget/pkg/RiceMath.FluidParticles.$cargo_version.nupkg"
+test -s "$nupkg" || { echo "GATE: $nupkg is missing: the C# version differs from Cargo.toml" >&2; exit 1; }
+unzip -p "$nupkg" RiceMath.FluidParticles.nuspec > target/nuget/package.nuspec
+for field in "<id>RiceMath.FluidParticles</id>" "<version>$cargo_version</version>" \
+  '<license type="expression">MIT OR Apache-2.0</license>' "<readme>README.md</readme>" \
+  '<repository type="git" url="https://github.com/ricemath/ricemath-fluid-particles"' \
+  "<projectUrl>https://ricemath.com/</projectUrl>"; do
+  grep -qF "$field" target/nuget/package.nuspec || { echo "GATE: nuspec lacks $field" >&2; exit 1; }
+done
+if grep -q "<dependency " target/nuget/package.nuspec; then echo "GATE: the package has a dependency" >&2; exit 1; fi
+unzip -l "$nupkg" | grep -q "runtimes/$nuget_rid/native/libricemath_fluid_particles_capi.so"
+unzip -l "$nupkg" | grep -q "lib/net10.0/RiceMath.FluidParticles.xml"
+dotnet build csharp/package-test/RiceMath.FluidParticles.PackageTests.csproj --nologo -v q -c Release \
+  -p:RestoreSources="$PWD/target/nuget/pkg" -p:PackageVersion="$cargo_version"
+env -u RICEMATH_FLUID_PARTICLES_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  timeout 50s dotnet run --no-build -c Release --project csharp/package-test/RiceMath.FluidParticles.PackageTests.csproj -- target/java/fixture_results.tsv
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke

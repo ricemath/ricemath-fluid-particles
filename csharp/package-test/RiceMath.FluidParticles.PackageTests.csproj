@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Replays the tests against the packed NuGet package. Restore with
+       -p:RestoreSources=<folder of the .nupkg> -p:PackageVersion=<version>. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>RiceMath.FluidParticles.PackageTests</RootNamespace>
+    <DefineConstants>$(DefineConstants);PACKAGE_REPLAY</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" Link="Program.cs" />
+    <PackageReference Include="RiceMath.FluidParticles" Version="$(PackageVersion)" />
+  </ItemGroup>
+
+</Project>
