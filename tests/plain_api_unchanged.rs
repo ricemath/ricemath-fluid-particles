@@ -8,13 +8,13 @@
 //!
 //! A new function is allowed: the test checks only the lines of the data file.
 
+use core::fmt::Write as _;
 use ricemath_fluid_particles::{
     DragLaw, Error, drag_basic::*, drag_coefficient, drag_curve::*, drag_shape::*, drag_simple::*,
     fluid_particle::*, fluidization::*, hindered::*, non_newtonian::*, numbers::*, packed_bed::*,
     random_bed::*, settling_velocity, terminal::*, transient::*,
 };
 use std::collections::BTreeMap;
-use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 const DATA: &str = "tests/data/plain_api.txt";
@@ -102,12 +102,17 @@ fn show32(r: Result<f32, Error>) -> String {
     r.map_or_else(|e| format!("err:{e:?}"), |v| format!("{:08x}", v.to_bits()))
 }
 
+/// Narrows a pinned test point to f32 (the points are normal values chosen for f32).
+fn narrow(x: f64) -> f32 {
+    x.to_string().parse().unwrap()
+}
+
 macro_rules! row {
     ($name:ident, [$($i:expr),*], $pts:expr) => {
         (
             stringify!($name),
             |a: &[f64]| show64($name::<f64>($(a[$i]),*)),
-            |a: &[f64]| show32($name::<f32>($(a[$i] as f32),*)),
+            |a: &[f64]| show32($name::<f32>($(narrow(a[$i])),*)),
             $pts,
         )
     };
@@ -148,7 +153,7 @@ const NN: &[&[f64]] = &[
 ];
 
 #[rustfmt::skip]
-fn table() -> Vec<Row> {
+fn table_head() -> Vec<Row> {
     vec![
         row!(stokes_drag_coefficient, [0], RE_LOW),
         row!(oseen_drag_coefficient, [0], RE_MID),
@@ -217,6 +222,12 @@ fn table() -> Vec<Row> {
         row!(ergun_pressure_gradient, [0, 1, 2, 3, 4], PACKED),
         row!(kta_pressure_gradient, [0, 1, 2, 3, 4], PACKED),
         row!(kozeny_carman_pressure_gradient, [0, 1, 2, 3, 4], PACKED_KC),
+    ]
+}
+
+#[rustfmt::skip]
+fn table_tail() -> Vec<Row> {
+    vec![
         row!(ergun_superficial_velocity, [0, 1, 2, 3, 4], &[&[1e-3, 0.4, 1e4, 1000.0, 1e-3], &[2e-3, 0.45, 5e3, 998.0, 1.1e-3], &[5e-4, 0.38, 2e4, 1000.0, 1e-3]]),
         row!(random_bed_voidage_jeschar, [0], &[&[0.1], &[0.2], &[0.4]]),
         row!(random_bed_voidage_dixon, [0], &[&[0.1], &[0.2], &[0.4]]),
@@ -227,16 +238,22 @@ fn table() -> Vec<Row> {
         (
             "drag_coefficient_law",
             |a| show64(drag_coefficient(DragLaw::<f64>::SchillerNaumann, a[0])),
-            |a| show32(drag_coefficient(DragLaw::<f32>::SchillerNaumann, a[0] as f32)),
+            |a| show32(drag_coefficient(DragLaw::<f32>::SchillerNaumann, narrow(a[0]))),
             RE_HIGH,
         ),
         (
             "settling_velocity_law",
             |a| show64(settling_velocity(DragLaw::<f64>::Stokes, a[0], a[1], a[2], a[3], a[4])),
-            |a| show32(settling_velocity(DragLaw::<f32>::Stokes, a[0] as f32, a[1] as f32, a[2] as f32, a[3] as f32, a[4] as f32)),
+            |a| show32(settling_velocity(DragLaw::<f32>::Stokes, narrow(a[0]), narrow(a[1]), narrow(a[2]), narrow(a[3]), narrow(a[4]))),
             D5,
         ),
     ]
+}
+
+fn table() -> Vec<Row> {
+    let mut rows = table_head();
+    rows.extend(table_tail());
+    rows
 }
 
 /// The whole data text for the current head.
