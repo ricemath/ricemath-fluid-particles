@@ -281,7 +281,7 @@ def kta(d: Num, e: Num, v: Num, rf: Num, mu: Num) -> Num:
 
 
 def ergun_velocity(d: Num, e: Num, grad: Num, rf: Num, mu: Num) -> Num:
-    """Positive root v of a v^2 + b v = G, with a = 1.75 m rf / (e^3 d), b = 150 mu m^2 / (e^3 d^2)."""
+    """Positive root v of a v^2 + b v = G; a = 1.75 m rf / (e^3 d), b = 150 mu m^2 / (e^3 d^2)."""
     m = 1 - e
     a = M("1.75") * m * rf / (e**3 * d)
     b = 150 * mu * m * m / (e**3 * d * d)
@@ -369,14 +369,15 @@ CASES = [
      lambda d, c1, c2: d**2 / (c1 + mp.sqrt(M("0.75") * c2 * d**3)),
      [("1", "18", "1"), ("5", "18", "0.4"), ("0.2", "18", "1.2")]),
     ("ergun_pressure_gradient",
-     lambda d, e, v, rf, mu: (1 - e) / e**3 * (v / d) * (150 * mu * (1 - e) / d + M("1.75") * rf * v),
+     lambda d, e, v, rf, mu: (1 - e) / e**3 * (v / d)
+     * (150 * mu * (1 - e) / d + M("1.75") * rf * v),
      [("0.001953125", "0.5", "0.015625", "1024", "0.0009765625"),
       ("0.003", "0.4", "0.2", "1.2", "1.8e-5")]),
     ("kta_pressure_gradient", kta,
      [("0.001953125", "0.375", "0.000305175781250", "1024", "0.0009765625"),
       ("0.06", "0.4", "2", "5", "3e-5")]),
     ("kozeny_carman_pressure_gradient",
-     lambda d, e, v, rf, mu: (1 - e) / e**3 * (v / d) * (180 * mu * (1 - e) / d),
+     lambda d, e, v, _rf, mu: (1 - e) / e**3 * (v / d) * (180 * mu * (1 - e) / d),
      [("0.001953125", "0.5", "0.001953125", "1024", "0.0009765625"),
       ("0.002", "0.4", "0.003", "1000", "0.001")]),
     ("ergun_superficial_velocity", ergun_velocity,

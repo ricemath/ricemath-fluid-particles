@@ -162,9 +162,13 @@ def main() -> None:
             r"pub fn (\w+)<[^\n]*>\((.*?)\) -> Result<T, Error>", path.read_text() ):
             specs[name] = [p for p in re.findall(r"(\w+):\s*T\b", signature) if p != "re_max"]
     old = []
-    for path in (*(ROOT / "tests/fixtures").glob("*.tsv"), *(ROOT / "tests/data").glob("*.tsv")):
-        if path.name == "uncertain_reference.tsv":
-            continue  # tests/uncertain.rs replays this file; it holds no plain results
+    # tests/uncertain.rs replays uncertain_reference.tsv; it holds no plain results.
+    plain = [
+        q
+        for q in (*(ROOT / "tests/fixtures").glob("*.tsv"), *(ROOT / "tests/data").glob("*.tsv"))
+        if q.name != "uncertain_reference.tsv"
+    ]
+    for path in plain:
         old.extend(
             line.split("\t") for line in path.read_text().splitlines() if not line.startswith("#")
         )
