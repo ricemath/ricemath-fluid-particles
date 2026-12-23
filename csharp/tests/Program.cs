@@ -139,7 +139,7 @@ internal static class Checks
             }
             else
             {
-                args.Add(single ? (float)inputs[next++] : inputs[next++]);
+                args.Add(single ? (object)(float)inputs[next++] : (object)inputs[next++]);
             }
         }
 
