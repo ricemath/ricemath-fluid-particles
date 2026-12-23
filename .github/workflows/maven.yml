@@ -266,7 +266,7 @@ jobs:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
           for key in CENTRAL_USERNAME CENTRAL_PASSWORD MAVEN_GPG_KEY MAVEN_GPG_PASSPHRASE; do
-            if [[ -z "${!key}" ]]; then
+            if [[ -z "${!key:-}" ]]; then
               echo "ERROR: maven-central environment secret $key is not set" >&2
               exit 1
             fi
