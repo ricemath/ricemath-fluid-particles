@@ -734,7 +734,7 @@ fn power_law_terminal_velocity_amu_propagation<T: Float>(
     let x = values.map(Float::to_f64);
     let [_, p1, p2, ..] = x;
     let (dual, extra) =
-        power_law_terminal_velocity_amu_dual(x, sd.map(Float::to_f64), lower, full)?;
+        power_law_terminal_velocity_amu_dual(x, sd.map(Float::to_f64), &lower, full)?;
     uncertain::assemble(
         value,
         sd,
@@ -762,7 +762,7 @@ fn power_law_terminal_velocity_amu_propagation<T: Float>(
 fn power_law_terminal_velocity_amu_dual(
     x: [f64; 6],
     _s: [f64; 6],
-    _l: [[f64; 6]; 6],
+    _l: &[[f64; 6]; 6],
     _f: bool,
 ) -> Core<6> {
     let [d, rp, rf, k, n, g] = Dual::vars(x);
