@@ -287,7 +287,7 @@ pub fn stokes_relaxation_time_propagate<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_particles::{transient::stokes_transient_velocity_u, uncertain::Measured};
-/// let [time, tau, v0, v_terminal] = [0.05_f64, 0.01, -0.5, 0.02].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let [time, tau, v0, v_terminal] = [0.05_f64, 0.01, -0.5, 0.02].map(|x| Measured::new(x, 0.001 * x.abs()).unwrap());
 /// let r = stokes_transient_velocity_u(time, tau, v0, v_terminal).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
@@ -324,7 +324,7 @@ pub fn stokes_transient_velocity_u<T: Float>(
 /// ```
 /// use ricemath_fluid_particles::transient::stokes_transient_velocity_propagate;
 /// let v = [0.05_f64, 0.01, -0.5, 0.02];
-/// let p = stokes_transient_velocity_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// let p = stokes_transient_velocity_propagate(v, v.map(|x| 0.001 * x.abs()), None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
 ///
@@ -358,7 +358,7 @@ pub fn stokes_transient_velocity_propagate<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_particles::{transient::stokes_transient_distance_u, uncertain::Measured};
-/// let [time, tau, v0, v_terminal] = [0.05_f64, 0.01, -0.5, 0.02].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let [time, tau, v0, v_terminal] = [0.05_f64, 0.01, -0.5, 0.02].map(|x| Measured::new(x, 0.001 * x.abs()).unwrap());
 /// let r = stokes_transient_distance_u(time, tau, v0, v_terminal).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
@@ -395,7 +395,7 @@ pub fn stokes_transient_distance_u<T: Float>(
 /// ```
 /// use ricemath_fluid_particles::transient::stokes_transient_distance_propagate;
 /// let v = [0.05_f64, 0.01, -0.5, 0.02];
-/// let p = stokes_transient_distance_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// let p = stokes_transient_distance_propagate(v, v.map(|x| 0.001 * x.abs()), None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
 ///
