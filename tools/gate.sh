@@ -491,8 +491,12 @@ java_platform=$(java --enable-native-access=ALL-UNNAMED -XX:-UsePerfData \
 mkdir -p "target/java/resources/native/$java_platform"
 cp target/release/libricemath_fluid_particles_capi.so "target/java/resources/native/$java_platform/"
 jar --create --file target/java/ricemath-fluid-particles.jar \
-  -C target/java/main-classes . -C target/java/resources native
-jar --create --file target/java/replay-tests.jar -C target/java/classes .
+  -C target/java/main-classes . -C target/java/resources native \
+  -C . LICENSE-MIT -C . LICENSE-APACHE -C . NOTICE
+mkdir -p target/java/test-classes
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-fluid-particles.jar \
+  -d target/java/test-classes java/src/test/java/com/ricemath/fluidparticles/*.java
+jar --create --file target/java/replay-tests.jar -C target/java/test-classes .
 env -u RICEMATH_FLUID_PARTICLES_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS \
   -u _JAVA_OPTIONS -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
   timeout 50s java --enable-native-access=ALL-UNNAMED -XX:-UsePerfData \
