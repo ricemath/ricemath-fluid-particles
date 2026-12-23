@@ -261,3 +261,115 @@ pub fn stokes_terminal_velocity<T: Float>(
     }
     value(v)
 }
+
+use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError, Warning};
+
+type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
+
+/// The stokes terminal velocity with measured inputs, in the order of [`stokes_terminal_velocity`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{terminal::stokes_terminal_velocity_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = stokes_terminal_velocity_u(m(1e-4), m(2650.0), m(1000.0), m(1e-3), m(9.80665)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`stokes_terminal_velocity_propagate`]
+pub fn stokes_terminal_velocity_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter, rho_particle, rho_fluid, mu, g];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(stokes_terminal_velocity_propagation(values, sd, None, false)?.output)
+}
+
+/// The stokes terminal velocity with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::terminal::stokes_terminal_velocity_propagate;
+/// let v: [f64; 5] = [1e-4, 2650.0, 1000.0, 1e-3, 9.80665];
+/// let p = stokes_terminal_velocity_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`stokes_terminal_velocity_u`]
+pub fn stokes_terminal_velocity_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    stokes_terminal_velocity_propagation(values, std_dev, correlation, true)
+}
+
+fn stokes_terminal_velocity_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [diameter, rho_particle, rho_fluid, mu, g] = values;
+    let value = stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g)?;
+    let names = ["diameter", "rho_particle", "rho_fluid", "mu", "g"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) =
+        stokes_terminal_velocity_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn stokes_terminal_velocity_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    l: &[[f64; 5]; 5],
+    names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    uncertain::guard_difference(x, sd, *l, names, (1, 2), full)?;
+    let [d, rp, rf, mu, g] = Dual::vars(x);
+    let v = g * d * (d / mu) * (rp - rf).abs().k(1.0 / 18.0);
+    let re = rf * v * d / mu;
+    let spread = uncertain::std_of(sd, re.d, *l, names)?;
+    let warning = uncertain::near(re.v, spread, 0.0, STOKES_RE_MAX, "diameter");
+    Ok((v, warning))
+}

@@ -72,3 +72,157 @@ pub fn random_bed_voidage_dixon<T: Float>(diameter_ratio: T) -> Result<T, Error>
     let linear = T::from_f64(0.05) + T::from_f64(0.412) * diameter_ratio;
     Ok(T::from_f64(0.4) + linear * diameter_ratio)
 }
+
+use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError};
+
+/// The random bed voidage jeschar with measured inputs, in the order of [`random_bed_voidage_jeschar`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{random_bed::random_bed_voidage_jeschar_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = random_bed_voidage_jeschar_u(m(0.3)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`random_bed_voidage_jeschar_propagate`]
+pub fn random_bed_voidage_jeschar_u<T: Float>(
+    diameter_ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter_ratio];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(random_bed_voidage_jeschar_propagation(values, sd, None, false)?.output)
+}
+
+/// The random bed voidage jeschar with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::random_bed::random_bed_voidage_jeschar_propagate;
+/// let v: [f64; 1] = [0.3];
+/// let p = random_bed_voidage_jeschar_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`random_bed_voidage_jeschar_u`]
+pub fn random_bed_voidage_jeschar_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    random_bed_voidage_jeschar_propagation(values, std_dev, correlation, true)
+}
+
+fn random_bed_voidage_jeschar_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [diameter_ratio] = values;
+    let value = random_bed_voidage_jeschar(diameter_ratio)?;
+    let names = ["diameter_ratio"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = (random_bed_voidage_jeschar_dual(x), None);
+    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 0.5)], names, full, x)
+}
+
+fn random_bed_voidage_jeschar_dual(x: [f64; 1]) -> Dual<1> {
+    let [r] = Dual::vars(x);
+    r.k(0.34).plus(0.375)
+}
+
+/// The random bed voidage dixon with measured inputs, in the order of [`random_bed_voidage_dixon`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{random_bed::random_bed_voidage_dixon_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = random_bed_voidage_dixon_u(m(0.3)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`random_bed_voidage_dixon_propagate`]
+pub fn random_bed_voidage_dixon_u<T: Float>(
+    diameter_ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter_ratio];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(random_bed_voidage_dixon_propagation(values, sd, None, false)?.output)
+}
+
+/// The random bed voidage dixon with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::random_bed::random_bed_voidage_dixon_propagate;
+/// let v: [f64; 1] = [0.3];
+/// let p = random_bed_voidage_dixon_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`random_bed_voidage_dixon_u`]
+pub fn random_bed_voidage_dixon_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    random_bed_voidage_dixon_propagation(values, std_dev, correlation, true)
+}
+
+fn random_bed_voidage_dixon_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [diameter_ratio] = values;
+    let value = random_bed_voidage_dixon(diameter_ratio)?;
+    let names = ["diameter_ratio"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = (random_bed_voidage_dixon_dual(x), None);
+    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 0.5)], names, full, x)
+}
+
+fn random_bed_voidage_dixon_dual(x: [f64; 1]) -> Dual<1> {
+    let [r] = Dual::vars(x);
+    (r.k(0.412).plus(0.05) * r).plus(0.4)
+}

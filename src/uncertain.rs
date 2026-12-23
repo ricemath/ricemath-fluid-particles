@@ -712,3 +712,19 @@ pub(crate) fn seams<const N: usize>(
     };
     Ok((out, Some(warning)))
 }
+
+/// Unavailable when `|x[k]|` has no single slope: at 0, or within 2 standard deviations of 0.
+pub(crate) fn guard_abs<const N: usize>(
+    x: [f64; N],
+    sd: [f64; N],
+    k: usize,
+    full: bool,
+    reason: &'static str,
+) -> Result<(), UncertainError> {
+    let at = x.get(k).copied().unwrap_or(0.0);
+    let s = sd.get(k).copied().unwrap_or(0.0);
+    if (s > 0.0 && at.abs() <= 2.0 * s) || (at == 0.0 && full) {
+        return Err(unavailable(reason));
+    }
+    Ok(())
+}

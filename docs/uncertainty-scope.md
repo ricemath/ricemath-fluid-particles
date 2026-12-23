@@ -171,6 +171,10 @@ functions, and helpers.
 | `power_law_drag_coefficient_kmy_propagate` | non_newtonian | not in scope | uncertainty companion, not a plain function |
 | `power_law_terminal_velocity_amu_u` | non_newtonian | not in scope | uncertainty companion, not a plain function |
 | `power_law_terminal_velocity_amu_propagate` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `power_law_terminal_velocity_kmy_u` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `power_law_terminal_velocity_kmy_propagate` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `gravity_yield_number_u` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `gravity_yield_number_propagate` | non_newtonian | not in scope | uncertainty companion, not a plain function |
 | `particle_reynolds_number` | numbers | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `packed_bed_reynolds_number` | numbers | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `archimedes_number` | numbers | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
@@ -178,17 +182,45 @@ functions, and helpers.
 | `dimensionless_velocity` | numbers | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `stokes_number` | numbers | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `ferguson_church_dimensionless_velocity` | numbers | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `particle_reynolds_number_u` | numbers | not in scope | uncertainty companion, not a plain function |
+| `particle_reynolds_number_propagate` | numbers | not in scope | uncertainty companion, not a plain function |
+| `packed_bed_reynolds_number_u` | numbers | not in scope | uncertainty companion, not a plain function |
+| `packed_bed_reynolds_number_propagate` | numbers | not in scope | uncertainty companion, not a plain function |
+| `archimedes_number_u` | numbers | not in scope | uncertainty companion, not a plain function |
+| `archimedes_number_propagate` | numbers | not in scope | uncertainty companion, not a plain function |
+| `dimensionless_diameter_u` | numbers | not in scope | uncertainty companion, not a plain function |
+| `dimensionless_diameter_propagate` | numbers | not in scope | uncertainty companion, not a plain function |
+| `dimensionless_velocity_u` | numbers | not in scope | uncertainty companion, not a plain function |
+| `dimensionless_velocity_propagate` | numbers | not in scope | uncertainty companion, not a plain function |
+| `stokes_number_u` | numbers | not in scope | uncertainty companion, not a plain function |
+| `stokes_number_propagate` | numbers | not in scope | uncertainty companion, not a plain function |
+| `ferguson_church_dimensionless_velocity_u` | numbers | not in scope | uncertainty companion, not a plain function |
+| `ferguson_church_dimensionless_velocity_propagate` | numbers | not in scope | uncertainty companion, not a plain function |
 | `ergun_pressure_gradient` | packed_bed | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `kta_pressure_gradient` | packed_bed | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `kozeny_carman_pressure_gradient` | packed_bed | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `ergun_superficial_velocity` | packed_bed | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `ergun_pressure_gradient_u` | packed_bed | not in scope | uncertainty companion, not a plain function |
+| `ergun_pressure_gradient_propagate` | packed_bed | not in scope | uncertainty companion, not a plain function |
+| `kta_pressure_gradient_u` | packed_bed | not in scope | uncertainty companion, not a plain function |
+| `kta_pressure_gradient_propagate` | packed_bed | not in scope | uncertainty companion, not a plain function |
+| `kozeny_carman_pressure_gradient_u` | packed_bed | not in scope | uncertainty companion, not a plain function |
+| `kozeny_carman_pressure_gradient_propagate` | packed_bed | not in scope | uncertainty companion, not a plain function |
+| `ergun_superficial_velocity_u` | packed_bed | not in scope | uncertainty companion, not a plain function |
+| `ergun_superficial_velocity_propagate` | packed_bed | not in scope | uncertainty companion, not a plain function |
 | `basset_history_force` | particle_motion | not in scope | takes an array (the velocity history) |
 | `particle_trajectory_step` | particle_motion | not in scope | takes an array (the state) and a callback |
 | `random_bed_voidage_jeschar` | random_bed | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `random_bed_voidage_dixon` | random_bed | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `random_bed_voidage_jeschar_u` | random_bed | not in scope | uncertainty companion, not a plain function |
+| `random_bed_voidage_jeschar_propagate` | random_bed | not in scope | uncertainty companion, not a plain function |
+| `random_bed_voidage_dixon_u` | random_bed | not in scope | uncertainty companion, not a plain function |
+| `random_bed_voidage_dixon_propagate` | random_bed | not in scope | uncertainty companion, not a plain function |
 | `terminal_reynolds_number` | terminal | not in scope | takes a callback (the drag law) |
 | `terminal_velocity` | terminal | not in scope | takes a callback (the drag law) |
 | `stokes_terminal_velocity` | terminal | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `stokes_terminal_velocity_u` | terminal | not in scope | uncertainty companion, not a plain function |
+| `stokes_terminal_velocity_propagate` | terminal | not in scope | uncertainty companion, not a plain function |
 | `stokes_relaxation_time` | transient | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `stokes_transient_velocity` | transient | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `stokes_transient_distance` | transient | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |

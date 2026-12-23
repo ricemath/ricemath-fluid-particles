@@ -124,7 +124,7 @@ def rows() -> Iterator[str]:
 
     for numbers in [("0.5", "1", "9", "4", "2"), ("0.01", "1000", "1", "0.072", "9.81")]:
         values = tuple(map(M, numbers))
-        sd = tuple(v / 1000 for v in values)
+        sd = tuple(abs(v) / 1000 for v in values)
         gradient = [mp.diff(eotvos, values, tuple(int(i == j) for j in range(5))) for i in range(5)]
         deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(gradient, sd, strict=True)))
         for suffix in ["u", "propagate"]:
@@ -274,6 +274,20 @@ def terminal_amu(*args: Num) -> Num:
     return (g * (rp - rf) / k * d ** (n + 1) / (18 * amu(n))) ** (1 / n)
 
 
+def kta(d: Num, e: Num, v: Num, rf: Num, mu: Num) -> Num:
+    """KTA pressure gradient of the pebble bed, with Re' = rf v d / (mu (1 - e))."""
+    re = rf * v * d / (mu * (1 - e))
+    return (160 / re + 3 * re ** M("-0.1")) * (1 - e) / e**3 * rf * v * (v / d)
+
+
+def ergun_velocity(d: Num, e: Num, grad: Num, rf: Num, mu: Num) -> Num:
+    """Positive root v of a v^2 + b v = G; a = 1.75 m rf / (e^3 d), b = 150 mu m^2 / (e^3 d^2)."""
+    m = 1 - e
+    a = M("1.75") * m * rf / (e**3 * d)
+    b = 150 * mu * m * m / (e**3 * d * d)
+    return (-b + mp.sqrt(b * b + 4 * a * grad)) / (2 * a)
+
+
 WALL = [("0.1",), ("0.4",), ("0.7",)]
 
 
@@ -331,6 +345,50 @@ CASES = [
     ("power_law_terminal_velocity_amu", terminal_amu,
      [("0.001", "2500", "1000", "10", "0.8", "9.81"),
       ("0.002", "3000", "1100", "20", "0.5", "9.81")]),
+    ("power_law_terminal_velocity_kmy",
+     lambda d, rp, rf, k, n, g: (g * (rp - rf) / k * d ** (n + 1) / (18 * kmy(n))) ** (1 / n),
+     [("0.001", "2500", "1000", "10", "0.8", "9.81"),
+      ("0.002", "3000", "1100", "20", "0.5", "9.81")]),
+    ("gravity_yield_number", lambda ys, d, rp, rf, g: ys / (g * d * abs(rp - rf)),
+     [("5", "0.5", "2000", "1000", "10"), ("2", "0.01", "900", "1000", "9.81")]),
+    ("particle_reynolds_number", lambda v, d, rf, mu: rf * abs(v) * d / mu,
+     [("0.1", "0.001", "1000", "0.001"), ("-0.2", "0.002", "998", "0.0009")]),
+    ("packed_bed_reynolds_number", lambda v, d, rf, mu, e: rf * abs(v) * d / (mu * (1 - e)),
+     [("0.01", "0.002", "1000", "0.001", "0.5"), ("-0.3", "0.005", "1.2", "1.8e-5", "0.4")]),
+    ("archimedes_number", lambda d, rp, rf, mu, g: g * d**3 * rf * abs(rp - rf) / mu**2,
+     [("0.0001", "2650", "1000", "0.001", "9.80665"), ("0.001", "1.2", "1000", "0.001", "9.81")]),
+    ("dimensionless_diameter",
+     lambda d, rp, rf, mu, g: d * (g * rf * abs(rp - rf) / mu**2) ** (M(1) / 3),
+     [("0.001", "2650", "1000", "0.001", "9.81"), ("0.0002", "1.2", "1000", "0.001", "9.81")]),
+    ("dimensionless_velocity",
+     lambda v, rp, rf, mu, g: abs(v) * (rf**2 / (g * mu * abs(rp - rf))) ** (M(1) / 3),
+     [("0.1", "2650", "1000", "0.001", "9.81"), ("-0.05", "1.2", "1000", "0.001", "9.81")]),
+    ("stokes_number", lambda v, d, rp, mu, length: rp * d**2 * abs(v) / (18 * mu * length),
+     [("0.1", "0.001", "2650", "0.001", "0.01"), ("-0.3", "0.0005", "1000", "0.002", "0.1")]),
+    ("ferguson_church_dimensionless_velocity",
+     lambda d, c1, c2: d**2 / (c1 + mp.sqrt(M("0.75") * c2 * d**3)),
+     [("1", "18", "1"), ("5", "18", "0.4"), ("0.2", "18", "1.2")]),
+    ("ergun_pressure_gradient",
+     lambda d, e, v, rf, mu: (1 - e) / e**3 * (v / d)
+     * (150 * mu * (1 - e) / d + M("1.75") * rf * v),
+     [("0.001953125", "0.5", "0.015625", "1024", "0.0009765625"),
+      ("0.003", "0.4", "0.2", "1.2", "1.8e-5")]),
+    ("kta_pressure_gradient", kta,
+     [("0.001953125", "0.375", "0.000305175781250", "1024", "0.0009765625"),
+      ("0.06", "0.4", "2", "5", "3e-5")]),
+    ("kozeny_carman_pressure_gradient",
+     lambda d, e, v, _rf, mu: (1 - e) / e**3 * (v / d) * (180 * mu * (1 - e) / d),
+     [("0.001953125", "0.5", "0.001953125", "1024", "0.0009765625"),
+      ("0.002", "0.4", "0.003", "1000", "0.001")]),
+    ("ergun_superficial_velocity", ergun_velocity,
+     [("0.001953125", "0.5", "2096", "1024", "0.0009765625"),
+      ("0.003", "0.4", "50", "1.2", "1.8e-5"), ("0.003", "0.4", "0", "1.2", "1.8e-5")]),
+    ("random_bed_voidage_jeschar", lambda r: M("0.375") + M("0.34") * r,
+     [("0.1",), ("0.3",), ("0.5",)]),
+    ("random_bed_voidage_dixon", lambda r: M("0.4") + (M("0.05") + M("0.412") * r) * r,
+     [("0.1",), ("0.3",), ("0.5",)]),
+    ("stokes_terminal_velocity", lambda d, rp, rf, mu, g: g * d**2 * abs(rp - rf) / (18 * mu),
+     [("0.0001", "2650", "1000", "0.001", "9.80665"), ("0.00005", "900", "1000", "0.001", "9.81")]),
 ]
 
 
@@ -339,7 +397,7 @@ def part2_point(name: str, formula: Callable[..., Num], numbers: tuple[str, ...]
     values = tuple(map(M, numbers))
     n = len(values)
     # An input of 0 keeps its derivative but gets the standard deviation 0.
-    sd = tuple(v / 1000 for v in values)
+    sd = tuple(abs(v) / 1000 for v in values)
     gradient = [
         mp.diff(formula, values, tuple(int(i == j) for j in range(n))) for i in range(n)
     ]

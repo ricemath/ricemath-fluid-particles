@@ -358,6 +358,729 @@ fn scaled<T: Float>(numerator: &[T], denominator: &[T], degree: i32) -> T {
     T::from_f64(libm::scalbn(root, exponent.div_euclid(degree)))
 }
 
+use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError, Warning};
+
+type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
+
+const VEL: &str = "velocity: |velocity| has no single slope near zero";
+
+/// The particle reynolds number with measured inputs, in the order of [`particle_reynolds_number`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{numbers::particle_reynolds_number_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = particle_reynolds_number_u(m(0.1), m(1e-3), m(1000.0), m(1e-3)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`particle_reynolds_number_propagate`]
+pub fn particle_reynolds_number_u<T: Float>(
+    velocity: Measured<T>,
+    diameter: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [velocity, diameter, rho_fluid, mu];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(particle_reynolds_number_propagation(values, sd, None, false)?.output)
+}
+
+/// The particle reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::numbers::particle_reynolds_number_propagate;
+/// let v: [f64; 4] = [0.1, 1e-3, 1000.0, 1e-3];
+/// let p = particle_reynolds_number_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`particle_reynolds_number_u`]
+pub fn particle_reynolds_number_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    particle_reynolds_number_propagation(values, std_dev, correlation, true)
+}
+
+fn particle_reynolds_number_propagation<T: Float>(
+    values: [T; 4],
+    sd: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+    full: bool,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [velocity, diameter, rho_fluid, mu] = values;
+    let value = particle_reynolds_number(velocity, diameter, rho_fluid, mu)?;
+    let names = ["velocity", "diameter", "rho_fluid", "mu"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) =
+        particle_reynolds_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn particle_reynolds_number_dual(
+    x: [f64; 4],
+    sd: [f64; 4],
+    _l: &[[f64; 4]; 4],
+    _names: [&'static str; 4],
+    full: bool,
+) -> Core<4> {
+    uncertain::guard_abs(x, sd, 0, full, VEL)?;
+    let [v, d, rf, mu] = Dual::vars(x);
+    Ok((rf * v.abs() * (d / mu), None))
+}
+
+/// The packed bed reynolds number with measured inputs, in the order of [`packed_bed_reynolds_number`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{numbers::packed_bed_reynolds_number_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = packed_bed_reynolds_number_u(m(0.01), m(2e-3), m(1000.0), m(1e-3), m(0.5)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`packed_bed_reynolds_number_propagate`]
+pub fn packed_bed_reynolds_number_u<T: Float>(
+    velocity: Measured<T>,
+    diameter: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+    voidage: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [velocity, diameter, rho_fluid, mu, voidage];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(packed_bed_reynolds_number_propagation(values, sd, None, false)?.output)
+}
+
+/// The packed bed reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::numbers::packed_bed_reynolds_number_propagate;
+/// let v: [f64; 5] = [0.01, 2e-3, 1000.0, 1e-3, 0.5];
+/// let p = packed_bed_reynolds_number_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`packed_bed_reynolds_number_u`]
+pub fn packed_bed_reynolds_number_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    packed_bed_reynolds_number_propagation(values, std_dev, correlation, true)
+}
+
+fn packed_bed_reynolds_number_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [velocity, diameter, rho_fluid, mu, voidage] = values;
+    let value = packed_bed_reynolds_number(velocity, diameter, rho_fluid, mu, voidage)?;
+    let names = ["velocity", "diameter", "rho_fluid", "mu", "voidage"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) =
+        packed_bed_reynolds_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, 1.0),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn packed_bed_reynolds_number_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    _l: &[[f64; 5]; 5],
+    _names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    uncertain::guard_abs(x, sd, 0, full, VEL)?;
+    let [v, d, rf, mu, e] = Dual::vars(x);
+    Ok((rf * v.abs() * (d / mu) / e.k(-1.0).plus(1.0), None))
+}
+
+/// The archimedes number with measured inputs, in the order of [`archimedes_number`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{numbers::archimedes_number_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = archimedes_number_u(m(1e-4), m(2650.0), m(1000.0), m(1e-3), m(9.80665)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`archimedes_number_propagate`]
+pub fn archimedes_number_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter, rho_particle, rho_fluid, mu, g];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(archimedes_number_propagation(values, sd, None, false)?.output)
+}
+
+/// The archimedes number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::numbers::archimedes_number_propagate;
+/// let v: [f64; 5] = [1e-4, 2650.0, 1000.0, 1e-3, 9.80665];
+/// let p = archimedes_number_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`archimedes_number_u`]
+pub fn archimedes_number_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    archimedes_number_propagation(values, std_dev, correlation, true)
+}
+
+fn archimedes_number_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [diameter, rho_particle, rho_fluid, mu, g] = values;
+    let value = archimedes_number(diameter, rho_particle, rho_fluid, mu, g)?;
+    let names = ["diameter", "rho_particle", "rho_fluid", "mu", "g"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = archimedes_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn archimedes_number_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    l: &[[f64; 5]; 5],
+    names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    uncertain::guard_difference(x, sd, *l, names, (1, 2), full)?;
+    let [d, rp, rf, mu, g] = Dual::vars(x);
+    let q = d / mu;
+    Ok((g * d * rf * (rp - rf).abs() * q * q, None))
+}
+
+/// The dimensionless diameter with measured inputs, in the order of [`dimensionless_diameter`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{numbers::dimensionless_diameter_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = dimensionless_diameter_u(m(1e-3), m(2650.0), m(1000.0), m(1e-3), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`dimensionless_diameter_propagate`]
+pub fn dimensionless_diameter_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter, rho_particle, rho_fluid, mu, g];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(dimensionless_diameter_propagation(values, sd, None, false)?.output)
+}
+
+/// The dimensionless diameter with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::numbers::dimensionless_diameter_propagate;
+/// let v: [f64; 5] = [1e-3, 2650.0, 1000.0, 1e-3, 9.81];
+/// let p = dimensionless_diameter_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`dimensionless_diameter_u`]
+pub fn dimensionless_diameter_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    dimensionless_diameter_propagation(values, std_dev, correlation, true)
+}
+
+fn dimensionless_diameter_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [diameter, rho_particle, rho_fluid, mu, g] = values;
+    let value = dimensionless_diameter(diameter, rho_particle, rho_fluid, mu, g)?;
+    let names = ["diameter", "rho_particle", "rho_fluid", "mu", "g"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = dimensionless_diameter_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn dimensionless_diameter_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    l: &[[f64; 5]; 5],
+    names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    uncertain::guard_difference(x, sd, *l, names, (1, 2), full)?;
+    let [d, rp, rf, mu, g] = Dual::vars(x);
+    let base = g * rf * (rp - rf).abs() / (mu * mu);
+    Ok((d * base.pw(Dual::cst(1.0 / 3.0)), None))
+}
+
+/// The dimensionless velocity with measured inputs, in the order of [`dimensionless_velocity`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{numbers::dimensionless_velocity_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = dimensionless_velocity_u(m(0.1), m(2650.0), m(1000.0), m(1e-3), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`dimensionless_velocity_propagate`]
+pub fn dimensionless_velocity_u<T: Float>(
+    velocity: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [velocity, rho_particle, rho_fluid, mu, g];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(dimensionless_velocity_propagation(values, sd, None, false)?.output)
+}
+
+/// The dimensionless velocity with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::numbers::dimensionless_velocity_propagate;
+/// let v: [f64; 5] = [0.1, 2650.0, 1000.0, 1e-3, 9.81];
+/// let p = dimensionless_velocity_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`dimensionless_velocity_u`]
+pub fn dimensionless_velocity_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    dimensionless_velocity_propagation(values, std_dev, correlation, true)
+}
+
+fn dimensionless_velocity_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [velocity, rho_particle, rho_fluid, mu, g] = values;
+    let value = dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)?;
+    let names = ["velocity", "rho_particle", "rho_fluid", "mu", "g"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = dimensionless_velocity_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn dimensionless_velocity_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    l: &[[f64; 5]; 5],
+    names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    uncertain::guard_abs(x, sd, 0, full, VEL)?;
+    uncertain::guard_difference(x, sd, *l, names, (1, 2), full)?;
+    let [v, rp, rf, mu, g] = Dual::vars(x);
+    let base = rf * rf / (g * mu * (rp - rf).abs());
+    Ok((v.abs() * base.pw(Dual::cst(1.0 / 3.0)), None))
+}
+
+/// The stokes number with measured inputs, in the order of [`stokes_number`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{numbers::stokes_number_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = stokes_number_u(m(0.1), m(1e-3), m(2650.0), m(1e-3), m(0.01)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`stokes_number_propagate`]
+pub fn stokes_number_u<T: Float>(
+    velocity: Measured<T>,
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    mu: Measured<T>,
+    length: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [velocity, diameter, rho_particle, mu, length];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(stokes_number_propagation(values, sd, None, false)?.output)
+}
+
+/// The stokes number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::numbers::stokes_number_propagate;
+/// let v: [f64; 5] = [0.1, 1e-3, 2650.0, 1e-3, 0.01];
+/// let p = stokes_number_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`stokes_number_u`]
+pub fn stokes_number_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    stokes_number_propagation(values, std_dev, correlation, true)
+}
+
+fn stokes_number_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [velocity, diameter, rho_particle, mu, length] = values;
+    let value = stokes_number(velocity, diameter, rho_particle, mu, length)?;
+    let names = ["velocity", "diameter", "rho_particle", "mu", "length"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = stokes_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn stokes_number_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    _l: &[[f64; 5]; 5],
+    _names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    uncertain::guard_abs(x, sd, 0, full, VEL)?;
+    let [v, d, rp, mu, len] = Dual::vars(x);
+    Ok((rp * d * d * v.abs() / (mu * len).k(18.0), None))
+}
+
+/// The ferguson church dimensionless velocity with measured inputs, in the order of [`ferguson_church_dimensionless_velocity`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{numbers::ferguson_church_dimensionless_velocity_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = ferguson_church_dimensionless_velocity_u(m(1.0), m(18.0), m(1.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`ferguson_church_dimensionless_velocity_propagate`]
+pub fn ferguson_church_dimensionless_velocity_u<T: Float>(
+    d_star: Measured<T>,
+    c1: Measured<T>,
+    c2: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [d_star, c1, c2];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(ferguson_church_dimensionless_velocity_propagation(values, sd, None, false)?.output)
+}
+
+/// The ferguson church dimensionless velocity with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity_propagate;
+/// let v: [f64; 3] = [1.0, 18.0, 1.0];
+/// let p = ferguson_church_dimensionless_velocity_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`ferguson_church_dimensionless_velocity_u`]
+pub fn ferguson_church_dimensionless_velocity_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    ferguson_church_dimensionless_velocity_propagation(values, std_dev, correlation, true)
+}
+
+fn ferguson_church_dimensionless_velocity_propagation<T: Float>(
+    values: [T; 3],
+    sd: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+    full: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [d_star, c1, c2] = values;
+    let value = ferguson_church_dimensionless_velocity(d_star, c1, c2)?;
+    let names = ["d_star", "c1", "c2"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = (ferguson_church_dimensionless_velocity_dual(x), None);
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn ferguson_church_dimensionless_velocity_dual(x: [f64; 3]) -> Dual<3> {
+    let [d, c1, c2] = Dual::vars(x);
+    if d.v == 0.0 {
+        return Dual::cst(0.0);
+    }
+    (d * d) / (c1 + (c2.k(0.75) * d * d * d).sqrt())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{archimedes_number, packed_bed_reynolds_number, particle_reynolds_number};
