@@ -764,7 +764,7 @@ fmt.Println(value, err)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `law` | `DragLaw[T]` | none | the drag law (`DragLaw`) | The law `Ceylan` is not allowed here. |
+| `law` | `DragLaw[T]` | none | the drag law (`DragLaw`) | Some laws carry a sphericity or other shape values. The type lists the laws that this function accepts. |
 | `diameter` | `T` | m | particle diameter | It must be more than 0. |
 | `rhoParticle` | `T` | kg/m^3 | particle density | It must be more than 0. |
 | `rhoFluid` | `T` | kg/m^3 | fluid density | It must be more than 0. |

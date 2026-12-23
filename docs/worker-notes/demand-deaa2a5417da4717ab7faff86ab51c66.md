@@ -1,0 +1,6 @@
+# Worker notes demand-deaa2a5417da4717ab7faff86ab51c66
+
+- Plan: replace the "The law `Ceylan` is not allowed here." sentence on every page (README, perl .pm, docs/ada.md, docs/perl.md, go/README.md, cobol/README.md) with the functions.md wording.
+- README.md enum list: remove the Ceylan unit variant (DragLaw has 14 unit variants and no Ceylan).
+- Extend tests/settling_doc.rs to read these pages and allow the name ceylan_drag_coefficient.
+- Then run tools/gate.sh and commit.
