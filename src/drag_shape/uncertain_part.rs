@@ -76,13 +76,18 @@ fn shape_factor(p: Dual<2>, at_one: bool, a: f64, e: f64) -> Dual<2> {
 }
 
 /// A guarded core: values, standard deviations, lower factor, full flag and input names.
-type Guarded<const N: usize> =
-    dyn Fn([f64; N], [f64; N], &[[f64; N]; N], bool, [&'static str; N]) -> Core<N>;
+trait Guard<const N: usize>:
+    Fn([f64; N], [f64; N], &[[f64; N]; N], bool, [&'static str; N]) -> Core<N>
+{
+}
+
+impl<const N: usize, F> Guard<N> for F where
+    F: Fn([f64; N], [f64; N], &[[f64; N]; N], bool, [&'static str; N]) -> Core<N>
+{
+}
 
 /// Lifts a formula without guards to the shape of a guarded core.
-fn ok<const N: usize>(
-    f: fn([f64; N]) -> Dual<N>,
-) -> impl Fn([f64; N], [f64; N], &[[f64; N]; N], bool, [&'static str; N]) -> Core<N> {
+fn ok<const N: usize>(f: fn([f64; N]) -> Dual<N>) -> impl Guard<N> {
     move |x, _sd, _l, _full, _names| Ok((f(x), None))
 }
 
