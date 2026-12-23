@@ -4,3 +4,4 @@ Run focused Java checks and the declared project gate; record concrete evidence 
 Added canonical jar-path and absent-platform regressions before changing the loader; implementing scoped native lookup so Windows can unload before cleanup.
 Canonical-path test failed against the old loader as expected; added Maven metadata and dependency instructions, now checking the new loader and wiring the offline jar replay.
 Added the five-runner native build, combined Maven jar, per-platform replay, tag-only Central publication, missing-secret diagnostics and existing-version skip; preparing regression checks.
+Started the full offline gate after adding the workflow regression test; monitoring its first failure before making further changes.
