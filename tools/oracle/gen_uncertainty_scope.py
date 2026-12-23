@@ -41,7 +41,7 @@ def src_fns() -> list[tuple[str, str, str]]:
         lines = path.read_text().split("\n")
         for i, line in enumerate(lines):
             m = re.match(r"pub (?:const )?fn (\w+)", line)
-            if m and not m.group(1).endswith(("_u", "_propagate")):
+            if m:
                 doc = []
                 j = i - 1
                 while j >= 0 and lines[j].startswith(("///", "#[")):
@@ -297,7 +297,9 @@ def main() -> None:
     out = [HEAD]
     for path, name, doc in src_fns():
         mod = path[4:-3]
-        if name in OUT:
+        if name.endswith(("_u", "_propagate")):
+            out.append(f"| `{name}` | {mod} | not in scope | uncertainty companion, not a plain function |")
+        elif name in OUT:
             out.append(f"| `{name}` | {mod} | not in scope | {OUT[name]} |")
         else:
             out.append(f"| `{name}` | {mod} | in scope | {limits(doc)} |")
