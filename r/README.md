@@ -748,7 +748,7 @@ A function that takes `drag` accepts your own R function of the Reynolds number.
 **In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
 
 **Inputs:**
-- `law`: the drag law (`DragLaw`). The law `Ceylan` is not allowed here.
+- `law`: the drag law (`DragLaw`). Some laws carry a sphericity or other shape values. The type lists the laws that this function accepts.
 - `diameter`: particle diameter, in m. It must be more than 0.
 - `rho_particle`: particle density, in kg/m^3. It must be more than 0.
 - `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
@@ -758,8 +758,8 @@ A function that takes `drag` accepts your own R function of the Reynolds number.
 **Result:** The steady speed, in m/s.
 
 **It fails when:**
-- An input is not valid (`InvalidInput`).
-- The answer is outside the range of the law (`OutOfRange`).
+- An input is not valid (`InvalidInput`), for example a `diameter`, `rho_particle`, `rho_fluid`, `mu` or `g` that is not more than 0, or not finite, or a sphericity outside `(0, 1]` for a shape law.
+- The answer is outside the range of the law (`OutOfRange`), for example when the terminal Reynolds number is above the limit of the law.
 
 ### `terminal_reynolds_number`
 
