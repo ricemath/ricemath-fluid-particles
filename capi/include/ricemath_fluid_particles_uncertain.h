@@ -14,7 +14,7 @@ extern "C" {
 #define RM_FLUIDPARTICLES_BAD_STD_DEV 8 /* A standard deviation is negative, infinite or NaN. */
 #define RM_FLUIDPARTICLES_BAD_CORRELATION 9 /* The correlation matrix is invalid. */
 #define RM_FLUIDPARTICLES_UNAVAILABLE 10 /* No finite, single-valued uncertainty for any output. */
-#define RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT 1 /* Note kind: an interval reaches a limit or a corner. */
+#define RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT 1 /* Note kind: interval reaches a limit or corner. */
 #define RM_FLUIDPARTICLES_NOTE_UNAVAILABLE 2 /* Note kind: the output is unavailable. */
 #ifndef RM_MEASURED_DEFINED
 #define RM_MEASURED_DEFINED
