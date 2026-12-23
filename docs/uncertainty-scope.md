@@ -78,6 +78,20 @@ functions, and helpers.
 | `grace_terminal_velocity` | fluid_particle | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `eotvos_number_u` | fluid_particle | not in scope | uncertainty companion, not a plain function |
 | `eotvos_number_propagate` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `morton_number_u` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `morton_number_propagate` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `mendelson_bubble_velocity_u` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `mendelson_bubble_velocity_propagate` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `davies_taylor_bubble_velocity_u` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `davies_taylor_bubble_velocity_propagate` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `bubble_drag_coefficient_tomiyama_clean_u` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `bubble_drag_coefficient_tomiyama_clean_propagate` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `bubble_drag_coefficient_tomiyama_contaminated_u` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `bubble_drag_coefficient_tomiyama_contaminated_propagate` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `distorted_drag_coefficient_ishii_zuber_u` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `distorted_drag_coefficient_ishii_zuber_propagate` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `grace_terminal_velocity_u` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `grace_terminal_velocity_propagate` | fluid_particle | not in scope | uncertainty companion, not a plain function |
 | `wen_yu_voidage_inertial` | fluidization | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `wen_yu_voidage_viscous` | fluidization | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `fluidized_bed_pressure_drop` | fluidization | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
@@ -90,6 +104,24 @@ functions, and helpers.
 | `saxena_vogel_minimum_fluidization_reynolds` | fluidization | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `babu_minimum_fluidization_reynolds` | fluidization | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `thonglimp_minimum_fluidization_reynolds` | fluidization | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `wen_yu_voidage_inertial_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `wen_yu_voidage_inertial_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `wen_yu_voidage_viscous_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `wen_yu_voidage_viscous_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `fluidized_bed_pressure_drop_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `fluidized_bed_pressure_drop_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `bed_height_at_voidage_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `bed_height_at_voidage_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `ergun_minimum_fluidization_reynolds_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `ergun_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `wen_yu_minimum_fluidization_reynolds_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `wen_yu_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `chitester_minimum_fluidization_reynolds_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `chitester_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `grace_minimum_fluidization_reynolds_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `grace_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `richardson_minimum_fluidization_reynolds_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `richardson_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
 | `richardson_zaki_exponent` | hindered | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `garside_al_dibouni_exponent` | hindered | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `rowe_exponent` | hindered | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
