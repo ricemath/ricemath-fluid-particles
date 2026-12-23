@@ -50,6 +50,8 @@
 use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
 use crate::float::Float;
 
+/// Gives the exponent that tells how strongly a crowd of particles slows the settling. It also counts the effect of the tube wall.
+///
 /// Richardson-Zaki exponent with wall ratio `w`: `4.65 + 19.5 w` below Re 0.2,
 /// `(4.35 + 17.5 w) Re^-0.03` below 1, `(4.45 + 18 w) Re^-0.1` below 200,
 /// `4.45 Re^-0.1` below 500, and 2.39 thereafter.
@@ -74,6 +76,10 @@ use crate::float::Float;
 /// use ricemath_fluid_particles::richardson_zaki_exponent;
 /// assert_eq!(richardson_zaki_exponent(500.0_f64, 0.0), Ok(2.39));
 /// ```
+///
+/// # How it fits
+///
+/// Use the result as `n` in [`crate::hindered_settling_velocity`] or [`crate::expanded_bed_voidage`]. [`crate::garside_al_dibouni_exponent`] and [`crate::rowe_exponent`] are other fits, without a wall term.
 ///
 /// # See also
 ///
@@ -103,6 +109,8 @@ pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Err
     value(n)
 }
 
+/// Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
+///
 /// Garside-Al-Dibouni exponent `(5.1 + 2.7 a) / (1 + a)`, where `a = 0.1 Re^0.9`.
 ///
 /// # Usage
@@ -125,6 +133,10 @@ pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Err
 /// assert_eq!(garside_al_dibouni_exponent(0.0_f64), Ok(5.1));
 /// ```
 ///
+/// # How it fits
+///
+/// Use the result in [`crate::hindered_settling_velocity`] or [`crate::expanded_bed_voidage`]. Compare with [`crate::richardson_zaki_exponent`] and [`crate::rowe_exponent`].
+///
 /// # See also
 ///
 /// [`rowe_exponent`] uses another smooth fit; [`richardson_zaki_exponent`] includes walls;
@@ -136,6 +148,8 @@ pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
     value((T::from_f64(5.1) + T::from_f64(2.7) * a) / (T::ONE + a))
 }
 
+/// Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
+///
 /// Rowe exponent `(4.7 + 0.41 b) / (1 + 0.175 b)`, where `b = Re^0.75`.
 ///
 /// # Usage
@@ -158,6 +172,10 @@ pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
 /// assert_eq!(rowe_exponent(0.0_f64), Ok(4.7));
 /// ```
 ///
+/// # How it fits
+///
+/// Use the result in [`crate::hindered_settling_velocity`] or [`crate::expanded_bed_voidage`]. Compare with [`crate::richardson_zaki_exponent`] and [`crate::garside_al_dibouni_exponent`].
+///
 /// # See also
 ///
 /// [`garside_al_dibouni_exponent`] uses another smooth fit;
@@ -169,6 +187,8 @@ pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
     value((T::from_f64(4.7) + T::from_f64(0.41) * b) / (T::ONE + T::from_f64(0.175) * b))
 }
 
+/// Tells you how fast a particle settles in a crowd, when you know how fast it settles alone.
+///
 /// Hindered settling velocity `v_terminal * voidage^n`, retaining the terminal velocity's sign.
 ///
 /// # Usage
@@ -192,6 +212,11 @@ pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
 /// assert_eq!(hindered_settling_velocity(-2.0_f64, 0.5, 2.0), Ok(-0.5));
 /// ```
 ///
+/// # How it fits
+///
+/// Find `v_terminal` with [`crate::stokes_terminal_velocity`] or [`crate::terminal_velocity`], and `n` with [`crate::richardson_zaki_exponent`], [`crate::garside_al_dibouni_exponent`] or [`crate::rowe_exponent`]. [`crate::expanded_bed_voidage`] reverses this rule.
+/// The method is described in the article [Sedimentation](https://en.wikipedia.org/wiki/Sedimentation).
+///
 /// # See also
 ///
 /// [`expanded_bed_voidage`] inverts this relation; [`richardson_zaki_exponent`] and
@@ -210,6 +235,8 @@ pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> 
     value(v_terminal * voidage.powf(n))
 }
 
+/// Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
+///
 /// Expanded bed voidage `(velocity / v_terminal)^(1 / n)`.
 ///
 /// # Usage
@@ -232,6 +259,11 @@ pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> 
 /// use ricemath_fluid_particles::expanded_bed_voidage;
 /// assert_eq!(expanded_bed_voidage(0.5_f64, 2.0, 2.0), Ok(0.5));
 /// ```
+///
+/// # How it fits
+///
+/// Find `n` with one of the exponent functions, for example [`crate::richardson_zaki_exponent`]. It is the reverse of [`crate::hindered_settling_velocity`].
+/// The method is described in the article [Fluidization](https://en.wikipedia.org/wiki/Fluidization).
 ///
 /// # See also
 ///

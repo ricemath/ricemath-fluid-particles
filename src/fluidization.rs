@@ -188,6 +188,8 @@ fn check_sphericity<T: Float>(sphericity: T) -> Result<(), Error> {
     Ok(())
 }
 
+/// Tells you at which flow the bed starts to float, when you know the grain shape and the bed voidage.
+///
 /// The Reynolds number solving the Ergun minimum-fluidization balance:
 /// `Ar = 150 (1-e) Re / (p^2 e^3) + 1.75 Re^2 / (p e^3)`.
 ///
@@ -218,6 +220,12 @@ fn check_sphericity<T: Float>(sphericity: T) -> Result<(), Error> {
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Compute `ar` with [`crate::archimedes_number`]. If you do not know the voidage, use a fit that needs only `Ar`: [`crate::wen_yu_minimum_fluidization_reynolds`], [`crate::chitester_minimum_fluidization_reynolds`] or [`crate::grace_minimum_fluidization_reynolds`].
+/// The method is described in the article [Fluidization](https://en.wikipedia.org/wiki/Fluidization).
+///
 /// # See also
 ///
 /// - [`wen_yu_minimum_fluidization_reynolds`]: fit that needs only `ar`.
@@ -242,6 +250,8 @@ pub fn ergun_minimum_fluidization_reynolds<T: Float>(
     value(T::TWO * (ar / b) / (T::ONE + (T::ONE + q).sqrt()))
 }
 
+/// Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
+///
 /// The Wen-Yu fit `Re = sqrt(33.7^2 + 0.0408 Ar) - 33.7`, evaluated without subtraction.
 ///
 /// # Usage
@@ -267,6 +277,12 @@ pub fn ergun_minimum_fluidization_reynolds<T: Float>(
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Compute `ar` with [`crate::archimedes_number`]. Other fits with the same input are [`crate::chitester_minimum_fluidization_reynolds`] and [`crate::grace_minimum_fluidization_reynolds`]. If you know the voidage and the sphericity, use [`crate::ergun_minimum_fluidization_reynolds`].
+/// The method is described in the article [Fluidization](https://en.wikipedia.org/wiki/Fluidization).
+///
 /// # See also
 ///
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
@@ -276,6 +292,8 @@ pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
     fit(ar, 33.7, 0.0408)
 }
 
+/// Tells you at which flow the bed starts to float, with the fit of Chitester and others. You only need the Archimedes number.
+///
 /// The Chitester fit `Re = sqrt(28.7^2 + 0.0494 Ar) - 28.7`, evaluated without subtraction.
 ///
 /// # Usage
@@ -301,6 +319,12 @@ pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Compute `ar` with [`crate::archimedes_number`]. Other fits with the same input are [`crate::wen_yu_minimum_fluidization_reynolds`] and [`crate::grace_minimum_fluidization_reynolds`]. If you know the voidage and the sphericity, use [`crate::ergun_minimum_fluidization_reynolds`].
+/// The method is described in the article [Fluidization](https://en.wikipedia.org/wiki/Fluidization).
+///
 /// # See also
 ///
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
@@ -310,6 +334,8 @@ pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Err
     fit(ar, 28.7, 0.0494)
 }
 
+/// Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
+///
 /// The Grace fit `Re = sqrt(27.2^2 + 0.0408 Ar) - 27.2`, evaluated without subtraction.
 ///
 /// # Usage
@@ -335,6 +361,12 @@ pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Err
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Compute `ar` with [`crate::archimedes_number`]. Other fits with the same input are [`crate::wen_yu_minimum_fluidization_reynolds`] and [`crate::chitester_minimum_fluidization_reynolds`]. If you know the voidage and the sphericity, use [`crate::ergun_minimum_fluidization_reynolds`].
+/// The method is described in the article [Fluidization](https://en.wikipedia.org/wiki/Fluidization).
+///
 /// # See also
 ///
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.

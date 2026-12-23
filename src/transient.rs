@@ -7,6 +7,8 @@
 use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
 use crate::float::Float;
 
+/// Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
+///
 /// The Stokes relaxation time of a sphere: `tau = rho_particle * diameter^2 / (18 * mu)`.
 ///
 /// # Usage
@@ -40,6 +42,12 @@ use crate::float::Float;
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Give `tau` to [`crate::stokes_transient_velocity`] or [`crate::stokes_transient_distance`]. For the final speed, use [`crate::stokes_terminal_velocity`].
+/// The method is described in the article [Exponential decay](https://en.wikipedia.org/wiki/Exponential_decay).
+///
 /// # See also
 ///
 /// - [`stokes_transient_velocity`]: velocity at a time using this relaxation time.
@@ -52,6 +60,8 @@ pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> 
     value(rho_particle * diameter * (diameter / mu) / T::from_f64(18.0))
 }
 
+/// Tells you how fast a particle moves some time after it starts to fall or to slow down.
+///
 /// The signed velocity `v0 * exp(-time / tau) + v_terminal * (1 - exp(-time / tau))`.
 ///
 /// # Usage
@@ -85,6 +95,12 @@ pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> 
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Get `tau` from [`crate::stokes_relaxation_time`] and `v_terminal` from [`crate::stokes_terminal_velocity`]. For the distance covered, use [`crate::stokes_transient_distance`].
+/// The method is described in the article [Exponential decay](https://en.wikipedia.org/wiki/Exponential_decay).
+///
 /// # See also
 ///
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.
@@ -105,6 +121,8 @@ pub fn stokes_transient_velocity<T: Float>(
     value(v0 * (-x).exp() + v_terminal * p)
 }
 
+/// Tells you how far a particle has moved some time after it starts to fall or to slow down.
+///
 /// The signed distance `v_terminal * time + (v0 - v_terminal) * tau * (1 - exp(-time / tau))`.
 ///
 /// # Usage
@@ -138,6 +156,12 @@ pub fn stokes_transient_velocity<T: Float>(
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Get `tau` from [`crate::stokes_relaxation_time`] and `v_terminal` from [`crate::stokes_terminal_velocity`]. For the speed at the same time, use [`crate::stokes_transient_velocity`].
+/// The method is described in the article [Exponential decay](https://en.wikipedia.org/wiki/Exponential_decay).
+///
 /// # See also
 ///
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.

@@ -57,6 +57,8 @@ pub const SWAMEE_OJHA_RE_MAX: f64 = 1.5e5;
 /// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const ROUSE_RE_MAX: f64 = 2e5;
 
+/// Gives the drag on a sphere with a short formula by Cheng. Use it when you want a simple explicit formula.
+///
 /// Cheng's sphere drag coefficient:
 /// `Cd = (24 / re) (1 + 0.27 re)^0.43 + 0.47 (1 - exp(-0.04 re^0.38))`.
 ///
@@ -84,6 +86,12 @@ pub const ROUSE_RE_MAX: f64 = 2e5;
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// It is one of the short formulas, with [`crate::khan_richardson_drag_coefficient`], [`crate::swamee_ojha_drag_coefficient`] and [`crate::rouse_drag_coefficient`]. Compare it with [`crate::schiller_naumann_drag_coefficient`] in the range where both hold.
+/// The method is described in the article [Curve fitting](https://en.wikipedia.org/wiki/Curve_fitting).
+///
 /// # See also
 ///
 /// - [`rouse_drag_coefficient`]: a shorter explicit fit.
@@ -98,6 +106,8 @@ pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     )
 }
 
+/// Gives the drag on a sphere with a short formula by Khan and Richardson.
+///
 /// Khan-Richardson's sphere drag coefficient:
 /// `Cd = (2.49 re^-0.328 + 0.34 re^0.067)^3.18`.
 ///
@@ -123,6 +133,12 @@ pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// It is one of the short formulas, with [`crate::cheng_drag_coefficient`], [`crate::swamee_ojha_drag_coefficient`] and [`crate::rouse_drag_coefficient`].
+/// The method is described in the article [Curve fitting](https://en.wikipedia.org/wiki/Curve_fitting).
+///
 /// # See also
 ///
 /// - [`cheng_drag_coefficient`]: tends to Stokes' law at a small `re`.
@@ -136,6 +152,8 @@ pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     )
 }
 
+/// Gives the drag on a sphere with a short formula by Swamee and Ojha.
+///
 /// Swamee-Ojha's sphere drag coefficient:
 /// `Cd = 0.5 [16 ((24/re)^1.6 + (130/re)^0.72)^2.5 + ((40000/re)^2 + 1)^-0.25]^0.25`.
 ///
@@ -163,6 +181,12 @@ pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// It is one of the short formulas, with [`crate::cheng_drag_coefficient`], [`crate::khan_richardson_drag_coefficient`] and [`crate::rouse_drag_coefficient`].
+/// The method is described in the article [Curve fitting](https://en.wikipedia.org/wiki/Curve_fitting).
+///
 /// # See also
 ///
 /// - [`cheng_drag_coefficient`]: another explicit fit, up to `re = 2e5`.
@@ -178,6 +202,8 @@ pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     value(u * (T::ONE + r).powf(T::from_f64(0.625)) * (T::ONE + q).powf(T::from_f64(0.25)))
 }
 
+/// Gives the drag on a sphere with the simple formula that Rouse proposed.
+///
 /// Rouse's sphere drag coefficient: `Cd = 24 / re + 3 / sqrt(re) + 0.34`.
 ///
 /// # Usage
@@ -202,6 +228,12 @@ pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Use [`crate::rouse_drag_coefficient_batch`] for many values at once. For a more exact fit, see [`crate::clift_gauvin_drag_coefficient`] or [`crate::morrison_drag_coefficient`].
+/// The method is described in the article [Curve fitting](https://en.wikipedia.org/wiki/Curve_fitting).
+///
 /// # See also
 ///
 /// - [`cheng_drag_coefficient`]: another explicit fit with the same range end.

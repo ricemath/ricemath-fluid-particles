@@ -202,6 +202,8 @@ fn check_sphericity<T: Float>(sphericity: T, minimum: f64) -> Result<(), Error> 
     Ok(())
 }
 
+/// Gives the drag on a grain that is not round, when you know its sphericity.
+///
 /// Haider-Levenspiel drag coefficient: `Cd = (24/re)(1 + A re^B) + C re/(re + D)`.
 /// The coefficients `A`, `B`, `C` and `D` are the sphericity polynomials in the module doc.
 ///
@@ -231,6 +233,12 @@ fn check_sphericity<T: Float>(sphericity: T, minimum: f64) -> Result<(), Error> 
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// For a sphere (sphericity 1), compare [`crate::haider_levenspiel_drag_coefficient`]. For a grain with about equal size in all directions, [`crate::ganser_drag_coefficient`] is another choice. Use the result in [`crate::terminal_velocity`] through [`crate::drag_coefficient`].
+/// The method is described in the article [Sphericity](https://en.wikipedia.org/wiki/Sphericity).
+///
 /// # See also
 ///
 /// - [`ganser_drag_coefficient`]: isometric particles, narrower ranges.
@@ -253,6 +261,8 @@ pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
     value((T::from_f64(24.0) / re) * (T::ONE + a * re.powf(b)) + c * re / (re + d))
 }
 
+/// Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
+///
 /// Ganser drag coefficient for an isometric particle:
 /// `Cd = k2 [(24/r)(1 + 0.1118 r^0.6567) + 0.4305 r/(r + 3305)]`,
 /// where `r = re k1 k2`, `k1 = 3 sqrt(p)/(sqrt(p) + 2)` and
@@ -284,6 +294,12 @@ pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// For another shape fit, see [`crate::haider_levenspiel_shape_drag_coefficient`]. To use it inside [`crate::settling_velocity`], choose `DragLaw::Ganser`.
+/// The method is described in the article [Sphericity](https://en.wikipedia.org/wiki/Sphericity).
+///
 /// # See also
 ///
 /// - [`haider_levenspiel_shape_drag_coefficient`]: wider `re` and sphericity ranges.

@@ -55,6 +55,8 @@ pub const CEYLAN_RE_MIN: f64 = 0.1;
 /// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const CEYLAN_RE_MAX: f64 = 1e6;
 
+/// Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
+///
 /// The drag coefficient of a sphere by the fit of Clift and Gauvin:
 /// `Cd = (24 / Re) * (1 + 0.152 * Re^0.677) + 0.417 / (1 + 5070 * Re^-0.94)`.
 ///
@@ -83,6 +85,12 @@ pub const CEYLAN_RE_MAX: f64 = 1e6;
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Pick it when the flow can be fast. [`crate::haider_levenspiel_drag_coefficient`] and [`crate::morrison_drag_coefficient`] cover the same curve with other fits. [`crate::drag_coefficient`] lets you choose among them with one setting.
+/// The method is described in the article [Drag crisis](https://en.wikipedia.org/wiki/Drag_crisis).
+///
 /// # See also
 ///
 /// - [`haider_levenspiel_drag_coefficient`]: another fit, up to `re = 2.6e5`.
@@ -95,6 +103,8 @@ pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     value(s * viscous + wake)
 }
 
+/// Gives the drag on a sphere with the sphere form of the Haider and Levenspiel fit.
+///
 /// The drag coefficient of a sphere by the sphere form of Haider and Levenspiel:
 /// `Cd = (24 / Re) * (1 + 0.1806 * Re^0.6459) + 0.4251 * Re / (Re + 6880.95)`.
 ///
@@ -124,6 +134,12 @@ pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// For a grain that is not round, use [`crate::haider_levenspiel_shape_drag_coefficient`], which has the same authors and takes the sphericity. For other fits of the sphere curve, see [`crate::clift_gauvin_drag_coefficient`] and [`crate::morrison_drag_coefficient`].
+/// The method is described in the article [Curve fitting](https://en.wikipedia.org/wiki/Curve_fitting).
+///
 /// # See also
 ///
 /// - [`haider_levenspiel_shape_drag_coefficient`](crate::haider_levenspiel_shape_drag_coefficient): takes a sphericity.
@@ -137,6 +153,8 @@ pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     value(s * viscous + wake)
 }
 
+/// Gives the drag on a sphere for the widest range of the sphere fits of this library.
+///
 /// The drag coefficient of a sphere by Morrison's fit:
 /// `Cd = 24 / Re + 2.6 (Re / 5) / (1 + (Re / 5)^1.52) + 0.411 x^0.06 / (1 + x^8) + Re^0.8 / 461000`,
 /// with `x = Re / 263000`.
@@ -166,6 +184,12 @@ pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// Use it when `Re` is above the range of [`crate::clift_gauvin_drag_coefficient`] (3e5). [`crate::drag_coefficient`] can call it with `DragLaw::Morrison`.
+/// The method is described in the article [Drag crisis](https://en.wikipedia.org/wiki/Drag_crisis).
+///
 /// # See also
 ///
 /// - [`clift_gauvin_drag_coefficient`]: another fit, up to `re = 3e5`.

@@ -4,29 +4,91 @@
 
 ## In plain words
 
-This library calculates how small particles move through a fluid. A fluid is a gas or a liquid. For example, you can ask how fast a grain of sand sinks in a river. You can also ask how much pressure you lose when water flows through a tube that is full of gravel. Engineers, scientists and students use it to size filters, settling tanks and fluidized beds. You give it sizes, densities and fluid properties in SI units (metres, kilograms, seconds). It gives you a number back, or an error that says what is wrong with your input. It never guesses outside the range where a published method is valid.
+This library tells you how small solid particles move through a [fluid](https://en.wikipedia.org/wiki/Fluid), such as a sand grain that sinks in water. It also tells you how a fluid flows through a tube that is full of grains.
+
+![A particle falls at a steady speed when the pull of gravity equals the push of buoyancy and drag together.](../images/forces-on-a-falling-particle.svg)
+
+**What you can do with it:**
+- Find how fast a sand grain sinks in water: [`stokes_terminal_velocity`](#stokes_terminal_velocity) for slow flow, or [`terminal_velocity`](#terminal_velocity) with any drag law.
+- Check if the flow around a particle is smooth or turbulent: [`particle_reynolds_number`](#particle_reynolds_number).
+- Get the drag on a sphere or on a grain that is not round: [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient) and [`ganser_drag_coefficient`](#ganser_drag_coefficient).
+- Follow the speed and the distance of a particle after it starts to fall: [`stokes_transient_velocity`](#stokes_transient_velocity) and [`stokes_transient_distance`](#stokes_transient_distance).
+- Find how much slower a crowd of particles settles: [`hindered_settling_velocity`](#hindered_settling_velocity).
+- Find the pressure that a fluid loses in a packed bed: [`ergun_pressure_gradient`](#ergun_pressure_gradient).
+- Find the flow at which a bed of grains starts to float: [`wen_yu_minimum_fluidization_reynolds`](#wen_yu_minimum_fluidization_reynolds).
+- Pick the drag law with a setting of your program: [`drag_coefficient`](#drag_coefficient).
+
+**Who uses it:**
+- Chemical engineers size packed columns and fluidized bed reactors, and the pumps for them.
+- Water-treatment engineers design settling tanks and sand filters.
+- River and coastal engineers estimate how fast sand and silt settle in water.
+- Students check the hand calculations of a fluid-mechanics course.
+
+**Main topics:**
+- [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number) and [Archimedes number](https://en.wikipedia.org/wiki/Archimedes_number): two numbers with no unit that tell the type of flow and the strength of gravity against viscosity.
+- [Drag coefficient](https://en.wikipedia.org/wiki/Drag_coefficient): how hard the fluid pushes against a moving sphere or a grain that is not round.
+- [Terminal velocity](https://en.wikipedia.org/wiki/Terminal_velocity): the steady speed of a falling particle.
+- [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law): the classical formulas for slow, smooth flow, and how a particle changes its speed with time.
+- [Sedimentation](https://en.wikipedia.org/wiki/Sedimentation): why a crowd of particles settles slower than one particle.
+- [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop) in a [packed bed](https://en.wikipedia.org/wiki/Packed_bed): the pressure that the fluid loses between the grains (the [Ergun equation](https://en.wikipedia.org/wiki/Ergun_equation)).
+- [Fluidization](https://en.wikipedia.org/wiki/Fluidization): the flow at which a bed of grains starts to float like a liquid.
+
+**A small example.** A sand grain of 0.1 mm diameter (2650 kg/m^3) sinks in water (1000 kg/m^3, viscosity 1e-3 Pa s). The [Archimedes number](https://en.wikipedia.org/wiki/Archimedes_number) of this grain is 16.18 (this value is in the doc test of [`archimedes_number`](#archimedes_number)). The Reynolds number of its fall is below 1 (about 0.9), so the [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law) applies:
+
+```rust
+use ricemath_fluid_particles::stokes_terminal_velocity;
+let speed = stokes_terminal_velocity(1e-4_f64, 2650.0, 1000.0, 1e-3, 9.80665)?;
+// speed = 0.008989... m/s, about 9 mm each second
+```
+
+You give SI units (metres, kilograms, seconds). You get a number back, or an error that says what is wrong with your input. The library never guesses outside the range where a published method is valid.
 
 ## Words to know
 
-- **Fluid:** A gas or a liquid, such as air or water.
+Hover over a word with a dotted line to see its meaning.
+
+- **[Fluid](https://en.wikipedia.org/wiki/Fluid):** A gas or a liquid, such as air or water.
 - **Particle:** A small solid piece in a fluid, such as a grain of sand.
-- **Drag:** The force of the fluid that pushes against a moving particle.
-- **Drag coefficient (`Cd`):** A number that tells how strong the drag is for a given shape and speed.
-- **Reynolds number (`Re`):** A number with no unit that tells if a flow is smooth (small number) or turbulent (big number).
-- **Archimedes number (`Ar`):** A number with no unit that compares the pull of gravity with the effect of the fluid viscosity.
-- **Viscosity (`mu`):** How thick a fluid is. Honey has a high viscosity and air has a low one.
-- **Density (`rho`):** The mass of a material in each cubic metre, in kg/m^3.
-- **Terminal velocity:** The steady speed that a falling particle reaches when gravity and drag are equal.
-- **Relaxation time:** The time that a particle needs to adjust to a change of the fluid speed.
-- **Sphericity:** A number from 0 to 1 that tells how close a particle is to a sphere. 1 is a perfect sphere.
-- **Voidage:** The part of a volume that is empty, or full of fluid, between the particles.
-- **Packed bed:** A tube or a tank that is full of grains, with fluid that flows between them.
-- **Superficial velocity:** The speed that the fluid would have if the bed were empty.
-- **Pressure gradient:** The pressure that the fluid loses in each metre of bed, in Pa/m.
-- **Fluidization:** The state of a bed of grains that floats like a liquid because fluid flows up through it fast enough.
-- **Hindered settling:** The slower settling of a particle when many other particles are close to it.
-- **Wall ratio:** The particle diameter divided by the tube diameter.
-- **Closed formula:** A formula that gives the answer in one step, with no repeated search.
+- **[Drag](https://en.wikipedia.org/wiki/Drag_%28physics%29):** The force of the fluid that pushes against a moving particle.
+- **[Drag coefficient](https://en.wikipedia.org/wiki/Drag_coefficient) (`Cd`):** A number that tells how strong the drag is for a given shape and speed.
+- **[Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number) (`Re`):** A number with no unit that tells if a flow is smooth (small number) or turbulent (big number).
+- **[Archimedes number](https://en.wikipedia.org/wiki/Archimedes_number) (`Ar`):** A number with no unit that compares the pull of gravity with the effect of the fluid viscosity.
+- **[Dimensionless number](https://en.wikipedia.org/wiki/Dimensionless_quantity):** A number that has no unit, such as `Re`, `Ar` and `Cd`.
+- **[Viscosity](https://en.wikipedia.org/wiki/Viscosity) (`mu`):** How thick a fluid is. Honey has a high viscosity and air has a low one. This library uses the [dynamic viscosity](https://en.wikipedia.org/wiki/Dynamic_viscosity) in Pa s.
+- **[Density](https://en.wikipedia.org/wiki/Density) (`rho`):** The mass of a material in each cubic metre, in kg/m^3.
+- **[Terminal velocity](https://en.wikipedia.org/wiki/Terminal_velocity):** The steady speed that a falling particle reaches when gravity and drag are equal.
+- **Relaxation time:** The time that a particle needs to adjust to a change of the fluid speed. <abbr title="After one relaxation time, the speed has moved about 63 % of the way to its new value.">(what it means)</abbr>
+- **[Sphericity](https://en.wikipedia.org/wiki/Sphericity):** A number from 0 to 1 that tells how close a particle is to a sphere. 1 is a perfect sphere.
+- **[Voidage](https://en.wikipedia.org/wiki/Porosity):** The part of a volume that is empty, or full of fluid, between the particles.
+- **[Packed bed](https://en.wikipedia.org/wiki/Packed_bed):** A tube or a tank that is full of grains, with fluid that flows between them.
+- **[Superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity):** The speed that the fluid would have if the bed were empty.
+- **[Pressure gradient](https://en.wikipedia.org/wiki/Pressure_gradient):** The pressure that the fluid loses in each metre of bed, in Pa/m. The total loss over the bed is the [pressure drop](https://en.wikipedia.org/wiki/Pressure_drop).
+- **[Fluidization](https://en.wikipedia.org/wiki/Fluidization):** The state of a bed of grains that floats like a liquid because fluid flows up through it fast enough.
+- **<abbr title="The slower fall of a particle when many other particles are close to it.">Hindered settling</abbr>:** The slower settling of a particle when many other particles are close to it. See also [sedimentation](https://en.wikipedia.org/wiki/Sedimentation).
+- **<abbr title="The particle diameter divided by the tube diameter. A small number means the wall has little effect.">Wall ratio</abbr>:** The particle diameter divided by the tube diameter.
+- **[Closed formula](https://en.wikipedia.org/wiki/Closed-form_expression):** A formula that gives the answer in one step, with no repeated search.
+- **[Correlation or curve fit](https://en.wikipedia.org/wiki/Curve_fitting):** A formula that was fitted to measured data. Each one holds only in a stated range.
+- **<abbr title="The sphere that has the same volume as the particle. Its diameter replaces the diameter of an odd shape.">Equal-volume sphere</abbr>:** The sphere that has the same volume as the grain. It defines the sphericity.
+- **<abbr title="The number n in v = v_terminal * voidage^n. It tells how strongly a crowd slows the settling.">Exponent `n`</abbr>:** The power in the rule for hindered settling.
+
+## How the parts fit together
+
+The usual order of calls goes from the properties of the fluid and the particle to a number that you need.
+
+![A map of the function groups. The dimensionless numbers feed the drag laws and the solvers. The solvers give the speed of a falling particle. Packed bed and fluidization functions stand beside them.](../images/how-the-parts-fit-together.svg)
+
+- **Start with the numbers.** [`particle_reynolds_number`](#particle_reynolds_number) needs a speed. [`archimedes_number`](#archimedes_number) needs no speed. [`packed_bed_reynolds_number`](#packed_bed_reynolds_number) is for grains in a bed.
+- **Drag of a sphere.** The ten laws from [`stokes_drag_coefficient`](#stokes_drag_coefficient) to [`rouse_drag_coefficient`](#rouse_drag_coefficient) turn `Re` into `Cd`. Each law has its own range of `Re`. Use [`stokes_drag_coefficient`](#stokes_drag_coefficient) up to 1, [`oseen_drag_coefficient`](#oseen_drag_coefficient) up to 5, and [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient) up to 1000. For faster flow, use [`clift_gauvin_drag_coefficient`](#clift_gauvin_drag_coefficient) or [`morrison_drag_coefficient`](#morrison_drag_coefficient).
+- **Grain that is not round.** [`haider_levenspiel_shape_drag_coefficient`](#haider_levenspiel_shape_drag_coefficient) and [`ganser_drag_coefficient`](#ganser_drag_coefficient) add the sphericity.
+- **Speed of a falling particle.** [`stokes_terminal_velocity`](#stokes_terminal_velocity) is the quick formula for slow flow. Use [`terminal_velocity`](#terminal_velocity) with your own drag function, or [`settling_velocity`](#settling_velocity) with a `DragLaw`. Both call [`terminal_reynolds_number`](#terminal_reynolds_number) inside, which uses [`archimedes_number`](#archimedes_number).
+- **Speed and distance with time.** [`stokes_relaxation_time`](#stokes_relaxation_time) gives `tau`. Then [`stokes_transient_velocity`](#stokes_transient_velocity) and [`stokes_transient_distance`](#stokes_transient_distance) follow the fall.
+- **Crowd of particles.** Take `n` from [`richardson_zaki_exponent`](#richardson_zaki_exponent), [`garside_al_dibouni_exponent`](#garside_al_dibouni_exponent) or [`rowe_exponent`](#rowe_exponent). Then [`hindered_settling_velocity`](#hindered_settling_velocity) gives the speed, and [`expanded_bed_voidage`](#expanded_bed_voidage) gives the voidage of an expanding bed.
+- **Flow through a packed bed.** [`ergun_pressure_gradient`](#ergun_pressure_gradient) (no range limit), [`kta_pressure_gradient`](#kta_pressure_gradient) and [`kozeny_carman_pressure_gradient`](#kozeny_carman_pressure_gradient) give the pressure loss. [`ergun_superficial_velocity`](#ergun_superficial_velocity) reverses the Ergun result.
+- **Start of fluidization.** [`ergun_minimum_fluidization_reynolds`](#ergun_minimum_fluidization_reynolds) needs the voidage and the sphericity. [`wen_yu_minimum_fluidization_reynolds`](#wen_yu_minimum_fluidization_reynolds), [`chitester_minimum_fluidization_reynolds`](#chitester_minimum_fluidization_reynolds) and [`grace_minimum_fluidization_reynolds`](#grace_minimum_fluidization_reynolds) need only `Ar`.
+- **Choose a law by a setting.** [`drag_coefficient`](#drag_coefficient) and [`settling_velocity`](#settling_velocity) take a `DragLaw` value.
+- **Many values.** The batch functions ([`stokes_drag_coefficient_batch`](#stokes_drag_coefficient_batch), [`oseen_drag_coefficient_batch`](#oseen_drag_coefficient_batch), [`rouse_drag_coefficient_batch`](#rouse_drag_coefficient_batch)) work on slices of `Re`.
+
+![The three states of a bed of grains as the upward flow grows: a fixed bed, the start of fluidization, and an expanded bed.](../images/bed-states.svg)
 
 ## Dimensionless numbers
 
@@ -50,6 +112,10 @@ A dimensionless number has no unit. These three numbers help you judge the flow 
 
 **Method:** It multiplies density, speed and diameter, and divides by the viscosity.
 
+**More detail:** The [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number) compares the push of the fluid's own motion with the drag from its viscosity. A value below about 1 means slow, smooth flow around the particle. A big value means turbulent flow. The formula is `rho_fluid * |velocity| * diameter / mu`, with the [dynamic viscosity](https://en.wikipedia.org/wiki/Dynamic_viscosity) `mu` in Pa s (not the kinematic viscosity). The function ignores the sign of `velocity`, and a speed of 0 gives 0.
+
+**How it fits:** Give the result to a drag function such as [`stokes_drag_coefficient`](#stokes_drag_coefficient) or [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient). For a bed of grains, use [`packed_bed_reynolds_number`](#packed_bed_reynolds_number) instead.
+
 ### `packed_bed_reynolds_number`
 
 **In plain words:** Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
@@ -70,6 +136,10 @@ A dimensionless number has no unit. These three numbers help you judge the flow 
 
 **Method:** It takes the particle Reynolds number and divides it by one minus the voidage.
 
+**More detail:** This is the [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number) of the flow between the grains of a [packed bed](https://en.wikipedia.org/wiki/Packed_bed). It is the particle Reynolds number divided by one minus the [voidage](https://en.wikipedia.org/wiki/Porosity): `rho_fluid * |velocity| * diameter / (mu * (1 - voidage))`. Use the [superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity), that is the speed in the empty tube, and not the faster speed in the gaps between grains. The function ignores the sign of `velocity`. A `voidage` of 1 is not valid.
+
+**How it fits:** The pressure-drop functions [`kta_pressure_gradient`](#kta_pressure_gradient) and [`kozeny_carman_pressure_gradient`](#kozeny_carman_pressure_gradient) use this number to check their ranges. For one single particle, use [`particle_reynolds_number`](#particle_reynolds_number).
+
 ### `archimedes_number`
 
 **In plain words:** Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
@@ -89,9 +159,15 @@ A dimensionless number has no unit. These three numbers help you judge the flow 
 
 **Method:** It combines the density difference, gravity, diameter and viscosity in one number.
 
+**More detail:** The [Archimedes number](https://en.wikipedia.org/wiki/Archimedes_number) compares the pull of gravity (less buoyancy) with the viscous force. The formula is `g * diameter^3 * rho_fluid * |rho_particle - rho_fluid| / mu^2`. It uses the absolute density difference, so a rising bubble and a sinking grain with the same difference give the same number. It needs no speed, so it is the usual start of a settling or fluidization calculation. The code never forms `diameter^3` or `mu^2` by themselves, so the single-precision type does not overflow or underflow too early. Example: a 0.1 mm sand grain (2650 kg/m^3) in water gives 16.18.
+
+**How it fits:** Give the result to [`terminal_reynolds_number`](#terminal_reynolds_number) or to the minimum fluidization functions, for example [`wen_yu_minimum_fluidization_reynolds`](#wen_yu_minimum_fluidization_reynolds). If you already know the speed, use [`particle_reynolds_number`](#particle_reynolds_number) instead.
+
 ## Drag of a sphere
 
 The drag coefficient says how hard the fluid pushes against a particle that moves in it. These functions give it for a round sphere. Each one is a different published method with its own range.
+
+![Ten horizontal bars on a logarithmic axis. Each bar ends at the largest Reynolds number that one sphere drag function accepts, from 1 for Stokes to 1e6 for Morrison.](../images/drag-law-ranges.svg)
 
 ### `stokes_drag_coefficient`
 
@@ -109,6 +185,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It divides 24 by the Reynolds number.
 
+**More detail:** [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law) gives the drag on a sphere in very slow, smooth flow: `Cd = 24 / Re`. The drag force is then `Cd * (pi * d^2 / 4) * (rho_fluid * v^2 / 2)`. The function accepts `Re` up to 1 (`STOKES_RE_MAX`) and gives `OutOfRange` above it. Example: `Re = 0.5` gives `Cd = 48`.
+
+**How it fits:** For `Re` above 1, use [`oseen_drag_coefficient`](#oseen_drag_coefficient) (up to 5) or [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient) (up to 1000). [`stokes_terminal_velocity`](#stokes_terminal_velocity) is built on this law.
+
 ### `oseen_drag_coefficient`
 
 **In plain words:** Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
@@ -124,6 +204,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It is the Stokes value with one correction term.
+
+**More detail:** Oseen added a first correction for the push of the fluid's inertia to the Stokes law. The result is `Cd = 24 / Re * (1 + 3 * Re / 16)`, which is the same as `24 / Re + 4.5`. The function accepts `Re` up to 5 (`OSEEN_RE_MAX`). Example: `Re = 4` gives `Cd = 10.5`.
+
+**How it fits:** It is the next step after [`stokes_drag_coefficient`](#stokes_drag_coefficient). For a larger `Re`, use [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient).
 
 ### `schiller_naumann_drag_coefficient`
 
@@ -141,6 +225,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It is the Stokes value with a correction for faster flow.
 
+**More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of measured drag on spheres: `Cd = 24 / Re * (1 + 0.15 * Re^0.687)`. For a very small `Re` the correction term vanishes and the value is the [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law) value. The function accepts `Re` up to 1000 (`SCHILLER_NAUMANN_RE_MAX`). Example: `Re = 100` gives `Cd` of about 1.0917.
+
+**How it fits:** It is the default pick when `Re` can be up to 1000. For slower flow, [`stokes_drag_coefficient`](#stokes_drag_coefficient) is simpler. For faster flow, use [`clift_gauvin_drag_coefficient`](#clift_gauvin_drag_coefficient) or [`morrison_drag_coefficient`](#morrison_drag_coefficient).
+
 ### `clift_gauvin_drag_coefficient`
 
 **In plain words:** Gives the drag on a sphere over a very wide range of flow speed. Use it when the flow can be fast.
@@ -156,6 +244,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It uses a published curve fit of measured data.
+
+**More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the whole standard drag curve of a sphere below the [drag crisis](https://en.wikipedia.org/wiki/Drag_crisis), the point where the drag falls fast. With `s = 24 / Re`, the formula is `Cd = s * (1 + 0.152 * Re^0.677) + 0.417 / (1 + 5070 * Re^-0.94)`. The function accepts `Re` up to 3e5 (`CLIFT_GAUVIN_RE_MAX`).
+
+**How it fits:** Pick it when the flow can be fast. [`haider_levenspiel_drag_coefficient`](#haider_levenspiel_drag_coefficient) and [`morrison_drag_coefficient`](#morrison_drag_coefficient) cover the same curve with other fits. [`drag_coefficient`](#drag_coefficient) lets you choose among them with one setting.
 
 ### `haider_levenspiel_drag_coefficient`
 
@@ -173,6 +265,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It uses a published curve fit of measured data.
 
+**More detail:** This is the sphere form of a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the standard drag curve. With `s = 24 / Re`, the formula is `Cd = s * (1 + 0.1806 * Re^0.6459) + 0.4251 * Re / (Re + 6880.95)`. The function accepts `Re` up to 2.6e5 (`HAIDER_LEVENSPIEL_RE_MAX`). The code writes the last term in a form that does not overflow in single precision for a small `Re`.
+
+**How it fits:** For a grain that is not round, use [`haider_levenspiel_shape_drag_coefficient`](#haider_levenspiel_shape_drag_coefficient), which has the same authors and takes the sphericity. For other fits of the sphere curve, see [`clift_gauvin_drag_coefficient`](#clift_gauvin_drag_coefficient) and [`morrison_drag_coefficient`](#morrison_drag_coefficient).
+
 ### `morrison_drag_coefficient`
 
 **In plain words:** Gives the drag on a sphere for the widest range of the sphere fits of this library.
@@ -188,6 +284,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It uses a published curve fit of measured data.
+
+**More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) with four terms, and it covers the widest range of the sphere fits of this library: `Re` up to 1e6 (`MORRISON_RE_MAX`). With `s = 24 / Re` and `x = Re / 263000`, the formula is `Cd = s + 2.6 * (Re / 5) / (1 + (Re / 5)^1.52) + 0.411 * x^0.06 / (1 + x^8) + Re^0.8 / 461000`. The four terms together follow the standard drag curve, also around the [drag crisis](https://en.wikipedia.org/wiki/Drag_crisis).
+
+**How it fits:** Use it when `Re` is above the range of [`clift_gauvin_drag_coefficient`](#clift_gauvin_drag_coefficient) (3e5). [`drag_coefficient`](#drag_coefficient) can call it with `DragLaw::Morrison`.
 
 ### `cheng_drag_coefficient`
 
@@ -205,6 +305,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It adds two simple terms that follow the Reynolds number.
 
+**More detail:** This is a short explicit formula, so you can write it in one line of code: `Cd = 24 / Re * (1 + 0.27 * Re)^0.43 + 0.47 * (1 - exp(-0.04 * Re^0.38))`. The code uses `exp_m1` for the last term, which keeps the digits when `Re` is small. The function accepts `Re` up to 2e5 (`CHENG_RE_MAX`).
+
+**How it fits:** It is one of the short formulas, with [`khan_richardson_drag_coefficient`](#khan_richardson_drag_coefficient), [`swamee_ojha_drag_coefficient`](#swamee_ojha_drag_coefficient) and [`rouse_drag_coefficient`](#rouse_drag_coefficient). Compare it with [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient) in the range where both hold.
+
 ### `khan_richardson_drag_coefficient`
 
 **In plain words:** Gives the drag on a sphere with a short formula by Khan and Richardson.
@@ -220,6 +324,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It uses a published explicit curve fit.
+
+**More detail:** This is an explicit [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) for a sphere: `Cd = (2.49 * Re^-0.328 + 0.34 * Re^0.067)^3.18`. It has no separate Stokes term. The function accepts `Re` up to 1e5 (`KHAN_RICHARDSON_RE_MAX`).
+
+**How it fits:** It is one of the short formulas, with [`cheng_drag_coefficient`](#cheng_drag_coefficient), [`swamee_ojha_drag_coefficient`](#swamee_ojha_drag_coefficient) and [`rouse_drag_coefficient`](#rouse_drag_coefficient).
 
 ### `swamee_ojha_drag_coefficient`
 
@@ -237,6 +345,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It uses a published explicit curve fit.
 
+**More detail:** This is an explicit [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) for a sphere. The published form is `Cd = 0.5 * [16 * ((24/Re)^1.6 + (130/Re)^0.72)^2.5 + ((40000/Re)^2 + 1)^-0.25]^0.25`. The code computes the same value in a rearranged form, so that a tiny `Re` does not overflow in single precision. The function accepts `Re` up to 1.5e5 (`SWAMEE_OJHA_RE_MAX`).
+
+**How it fits:** It is one of the short formulas, with [`cheng_drag_coefficient`](#cheng_drag_coefficient), [`khan_richardson_drag_coefficient`](#khan_richardson_drag_coefficient) and [`rouse_drag_coefficient`](#rouse_drag_coefficient).
+
 ### `rouse_drag_coefficient`
 
 **In plain words:** Gives the drag on a sphere with the simple formula that Rouse proposed.
@@ -252,6 +364,10 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It uses a published explicit curve fit.
+
+**More detail:** This is a very short explicit formula: `Cd = 24 / Re + 3 / sqrt(Re) + 0.34`. The first term is the [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law) term. The function accepts `Re` up to 2e5 (`ROUSE_RE_MAX`). A batch version exists for slices of values.
+
+**How it fits:** Use [`rouse_drag_coefficient_batch`](#rouse_drag_coefficient_batch) for many values at once. For a more exact fit, see [`clift_gauvin_drag_coefficient`](#clift_gauvin_drag_coefficient) or [`morrison_drag_coefficient`](#morrison_drag_coefficient).
 
 ## Drag of a non-spherical particle
 
@@ -275,6 +391,10 @@ Real grains are not round. These functions use the sphericity, which tells how c
 
 **Method:** It uses a published curve fit that has the sphericity as a parameter.
 
+**More detail:** The [sphericity](https://en.wikipedia.org/wiki/Sphericity) is the surface of the sphere of the same volume divided by the surface of the grain. It is 1 for a sphere and smaller for any other shape. Here `Re` uses the diameter of that equal-volume sphere. The formula is `Cd = 24 / Re * (1 + A * Re^B) + C * Re / (Re + D)`, where `A`, `B`, `C` and `D` are fixed functions of the sphericity. The function accepts `Re` up to 2.6e5 and a sphericity from 0.026 to 1.
+
+**How it fits:** For a sphere (sphericity 1), compare [`haider_levenspiel_drag_coefficient`](#haider_levenspiel_drag_coefficient). For a grain with about equal size in all directions, [`ganser_drag_coefficient`](#ganser_drag_coefficient) is another choice. Use the result in [`terminal_velocity`](#terminal_velocity) through [`drag_coefficient`](#drag_coefficient).
+
 ### `ganser_drag_coefficient`
 
 **In plain words:** Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
@@ -292,6 +412,10 @@ Real grains are not round. These functions use the sphericity, which tells how c
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It uses a published curve fit for isometric particles.
+
+**More detail:** The [sphericity](https://en.wikipedia.org/wiki/Sphericity) is the surface of the sphere of the same volume divided by the surface of the grain, and `Re` uses the diameter of that sphere. Ganser's fit is for isometric grains (about equal size in all directions). It scales `Re` and `Cd` with two shape factors, one for the slow-flow range and one for the fast-flow range. For a sphere (sphericity 1) both factors are 1. The function accepts `Re` up to 1e5 and a sphericity from 0.1 to 1.
+
+**How it fits:** For another shape fit, see [`haider_levenspiel_shape_drag_coefficient`](#haider_levenspiel_shape_drag_coefficient). To use it inside [`settling_velocity`](#settling_velocity), choose `DragLaw::Ganser`.
 
 ## Terminal velocity
 
@@ -315,6 +439,10 @@ The terminal velocity is the steady speed of a particle that falls through a flu
 
 **Method:** It solves the balance of gravity and drag by bracketing and bisection.
 
+**More detail:** A particle that falls at its [terminal velocity](https://en.wikipedia.org/wiki/Terminal_velocity) has a balance of forces: gravity (less buoyancy) equals drag. In dimensionless form, the balance is `Cd(Re) * Re^2 = 4 * Ar / 3`, with the [Archimedes number](https://en.wikipedia.org/wiki/Archimedes_number) `Ar`. The function finds the `Re` that solves this. It first brackets the root and then halves the bracket (the [bisection method](https://en.wikipedia.org/wiki/Bisection_method)), with at most 200 steps. A zero `Ar` gives `Re = 0` without a call of `drag`. The drag law must have `Cd >= 24 / Re` and an increasing `Cd * Re^2`, as the laws of this crate have.
+
+**How it fits:** Compute `ar` with [`archimedes_number`](#archimedes_number). Give a drag function and its range limit, for example [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient) with 1000. Then [`terminal_velocity`](#terminal_velocity) turns the result into a speed.
+
 ### `terminal_velocity`
 
 **In plain words:** Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.
@@ -337,6 +465,10 @@ The terminal velocity is the steady speed of a particle that falls through a flu
 
 **Method:** It finds the Reynolds number from the force balance, then turns it into a speed.
 
+**More detail:** The [terminal velocity](https://en.wikipedia.org/wiki/Terminal_velocity) is the steady speed at which gravity (less buoyancy) and drag are equal. The function gets `Ar` from the physical inputs, solves for `Re` with [`terminal_reynolds_number`](#terminal_reynolds_number), and returns `Re * mu / (rho_fluid * diameter)`. The result is a magnitude: the particle moves down when it is heavier than the fluid and up when it is lighter, and equal densities give 0. Example: with the Stokes law, a `Re` of 0.25 gives 1/128 m/s.
+
+**How it fits:** For slow flow, [`stokes_terminal_velocity`](#stokes_terminal_velocity) is a one-step formula. To pick a built-in law with a setting, use [`settling_velocity`](#settling_velocity). For the speed before the steady state, see [`stokes_transient_velocity`](#stokes_transient_velocity).
+
 ### `stokes_terminal_velocity`
 
 **In plain words:** Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
@@ -355,6 +487,10 @@ The terminal velocity is the steady speed of a particle that falls through a flu
 - The particle Reynolds number of the answer is above 1 (`OutOfRange`, named `diameter`).
 
 **Method:** It uses the Stokes formula: gravity times diameter squared times the density difference, divided by 18 times the viscosity.
+
+**More detail:** This is the closed formula of the [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law) for the [terminal velocity](https://en.wikipedia.org/wiki/Terminal_velocity): `v = g * diameter^2 * |rho_particle - rho_fluid| / (18 * mu)`. It holds for slow flow only. If the particle Reynolds number of the answer is above 1, the function gives `OutOfRange`. Example: the result 1/128 m/s has `Re = 0.25`. Example: a 0.1 mm sand grain in water falls at about 0.009 m/s.
+
+**How it fits:** If `Re` can be above 1, use [`terminal_velocity`](#terminal_velocity) or [`settling_velocity`](#settling_velocity). [`stokes_relaxation_time`](#stokes_relaxation_time) tells how fast the particle reaches this speed.
 
 ## Settling over time
 
@@ -376,6 +512,10 @@ A particle that starts to fall does not reach its steady speed at once. These fu
 
 **Method:** It uses the Stokes formula: density times diameter squared, divided by 18 times the viscosity.
 
+**More detail:** The relaxation time `tau` is the time scale of the change of speed of a sphere under the [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law): `tau = rho_particle * diameter^2 / (18 * mu)`. After the time `tau`, the speed has moved 63 % of the way to its new value (see [exponential decay](https://en.wikipedia.org/wiki/Exponential_decay)). The model has no added-mass force and no history force. Example: a 0.1 mm sand grain (2650 kg/m^3) in water has `tau` of about 1.5 ms.
+
+**How it fits:** Give `tau` to [`stokes_transient_velocity`](#stokes_transient_velocity) or [`stokes_transient_distance`](#stokes_transient_distance). For the final speed, use [`stokes_terminal_velocity`](#stokes_terminal_velocity).
+
 ### `stokes_transient_velocity`
 
 **In plain words:** Tells you how fast a particle moves some time after it starts to fall or to slow down.
@@ -393,6 +533,10 @@ A particle that starts to fall does not reach its steady speed at once. These fu
 
 **Method:** The speed moves from `v0` to `v_terminal` with an exponential decay.
 
+**More detail:** The model is `dv/dt = (v_terminal - v) / tau`, with `v(0) = v0`. Its solution is [exponential decay](https://en.wikipedia.org/wiki/Exponential_decay) toward the steady speed: `v = v0 * exp(-time / tau) + v_terminal * (1 - exp(-time / tau))`. Velocities are signed, so use the same positive direction for `v0` and `v_terminal`. At `time = 0` the result is `v0`. `tau` must be more than 0, even at `time = 0`.
+
+**How it fits:** Get `tau` from [`stokes_relaxation_time`](#stokes_relaxation_time) and `v_terminal` from [`stokes_terminal_velocity`](#stokes_terminal_velocity). For the distance covered, use [`stokes_transient_distance`](#stokes_transient_distance).
+
 ### `stokes_transient_distance`
 
 **In plain words:** Tells you how far a particle has moved some time after it starts to fall or to slow down.
@@ -409,6 +553,10 @@ A particle that starts to fall does not reach its steady speed at once. These fu
 - An input is not finite, `time` is negative, or `tau` is 0 or less (`InvalidInput`).
 
 **Method:** It adds up the speed over time in closed form.
+
+**More detail:** This is the sum (integral) of the speed of [`stokes_transient_velocity`](#stokes_transient_velocity) over time, in closed form: `x = v_terminal * time + (v0 - v_terminal) * tau * (1 - exp(-time / tau))`. It measures the signed displacement from the start, not the path length, so it can be negative. At `time = 0` the result is 0. The model has no added-mass force and no history force.
+
+**How it fits:** Get `tau` from [`stokes_relaxation_time`](#stokes_relaxation_time) and `v_terminal` from [`stokes_terminal_velocity`](#stokes_terminal_velocity). For the speed at the same time, use [`stokes_transient_velocity`](#stokes_transient_velocity).
 
 ## Hindered settling and bed expansion
 
@@ -429,6 +577,10 @@ Many particles together settle slower than one particle alone. These functions g
 
 **Method:** It uses the published Richardson and Zaki fit.
 
+**More detail:** In a crowd, each particle settles slower than a single one: `v = v_terminal * voidage^n` (see [`hindered_settling_velocity`](#hindered_settling_velocity)). This function gives the exponent `n` from the <abbr title="Richardson and Zaki: two researchers who fitted the slowdown of settling particles to measured data.">Richardson and Zaki</abbr> fit. `re` is the Reynolds number of one particle at its terminal velocity, and `wall_ratio` is the particle diameter over the tube diameter. The fit has five pieces: for `re` below 0.2, `n = 4.65 + 19.5 * wall_ratio`; below 1, `(4.35 + 17.5 * wall_ratio) * re^-0.03`; below 200, `(4.45 + 18 * wall_ratio) * re^-0.1`; below 500, `4.45 * re^-0.1`; and at 500 or more, 2.39. For `re` of 200 or more the wall ratio has no effect.
+
+**How it fits:** Use the result as `n` in [`hindered_settling_velocity`](#hindered_settling_velocity) or [`expanded_bed_voidage`](#expanded_bed_voidage). [`garside_al_dibouni_exponent`](#garside_al_dibouni_exponent) and [`rowe_exponent`](#rowe_exponent) are other fits, without a wall term.
+
 ### `garside_al_dibouni_exponent`
 
 **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni.
@@ -443,6 +595,10 @@ Many particles together settle slower than one particle alone. These functions g
 
 **Method:** It uses the published Garside and Al-Dibouni fit.
 
+**More detail:** This is the <abbr title="Hindered settling: the slower fall of a particle when many other particles are close to it.">hindered settling</abbr> exponent `n` for `v = v_terminal * voidage^n`. With `a = 0.1 * re^0.9`, the formula is `n = (5.1 + 2.7 * a) / (1 + a)`. At `re = 0` it gives 5.1, and for a large `re` it falls toward 2.7. `re` is the Reynolds number of one particle at its terminal velocity.
+
+**How it fits:** Use the result in [`hindered_settling_velocity`](#hindered_settling_velocity) or [`expanded_bed_voidage`](#expanded_bed_voidage). Compare with [`richardson_zaki_exponent`](#richardson_zaki_exponent) and [`rowe_exponent`](#rowe_exponent).
+
 ### `rowe_exponent`
 
 **In plain words:** Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe.
@@ -456,6 +612,10 @@ Many particles together settle slower than one particle alone. These functions g
 - `re` is not finite or is negative (`InvalidInput`).
 
 **Method:** It uses the published Rowe fit.
+
+**More detail:** This is the <abbr title="Hindered settling: the slower fall of a particle when many other particles are close to it.">hindered settling</abbr> exponent `n` for `v = v_terminal * voidage^n`. With `b = re^0.75`, the formula is `n = (4.7 + 0.41 * b) / (1 + 0.175 * b)`. At `re = 0` it gives 4.7, and for a large `re` it moves toward 0.41 / 0.175, about 2.34. `re` is the Reynolds number of one particle at its terminal velocity.
+
+**How it fits:** Use the result in [`hindered_settling_velocity`](#hindered_settling_velocity) or [`expanded_bed_voidage`](#expanded_bed_voidage). Compare with [`richardson_zaki_exponent`](#richardson_zaki_exponent) and [`garside_al_dibouni_exponent`](#garside_al_dibouni_exponent).
 
 ### `hindered_settling_velocity`
 
@@ -473,6 +633,10 @@ Many particles together settle slower than one particle alone. These functions g
 
 **Method:** It multiplies the single-particle speed by the voidage to the power `n`.
 
+**More detail:** A crowd of particles settles slower than one particle, because the fluid that is pushed aside must flow up between them. The rule is `v = v_terminal * voidage^n`, where the [voidage](https://en.wikipedia.org/wiki/Porosity) is the fluid part of the volume. At a voidage of 1 the result is `v_terminal`. The function keeps the sign of `v_terminal`. Example: `v_terminal = -2`, `voidage = 0.5` and `n = 2` give -0.5.
+
+**How it fits:** Find `v_terminal` with [`stokes_terminal_velocity`](#stokes_terminal_velocity) or [`terminal_velocity`](#terminal_velocity), and `n` with [`richardson_zaki_exponent`](#richardson_zaki_exponent), [`garside_al_dibouni_exponent`](#garside_al_dibouni_exponent) or [`rowe_exponent`](#rowe_exponent). [`expanded_bed_voidage`](#expanded_bed_voidage) reverses this rule.
+
 ### `expanded_bed_voidage`
 
 **In plain words:** Tells you how open a bed of particles becomes when fluid flows up through it at a given speed.
@@ -489,6 +653,10 @@ Many particles together settle slower than one particle alone. These functions g
 - `velocity` is above `v_terminal` (`NoValue`).
 
 **Method:** It reverses the hindered settling formula: the voidage is the speed ratio to the power 1 over `n`.
+
+**More detail:** When fluid flows up through a bed of particles, the bed expands until the upward speed equals the <abbr title="Hindered settling: the slower fall of a particle when many other particles are close to it.">hindered settling</abbr> speed. This function reverses `v = v_terminal * voidage^n`: `voidage = (velocity / v_terminal)^(1 / n)`. If `velocity` is above `v_terminal`, the particles leave with the fluid, and the function gives `NoValue`. Example: `velocity = 0.5`, `v_terminal = 2` and `n = 2` give a voidage of 0.5.
+
+**How it fits:** Find `n` with one of the exponent functions, for example [`richardson_zaki_exponent`](#richardson_zaki_exponent). It is the reverse of [`hindered_settling_velocity`](#hindered_settling_velocity).
 
 ## Packed bed pressure drop
 
@@ -512,6 +680,10 @@ A packed bed is a tube that is full of grains. These functions tell how much pre
 
 **Method:** It adds a viscous term and an inertial term (the Ergun equation).
 
+**More detail:** The [Ergun equation](https://en.wikipedia.org/wiki/Ergun_equation) gives the pressure lost for each metre of a [packed bed](https://en.wikipedia.org/wiki/Packed_bed). With `m = 1 - voidage`, the formula is `(m / voidage^3) * (velocity / diameter) * (150 * mu * m / diameter + 1.75 * rho_fluid * velocity)`. The first term is the viscous loss, which grows with the speed. The second is the inertial loss, which grows with the square of the speed. The equation has no range limit in this crate. For a grain that is not round, use the sphericity times the diameter of the sphere of the same volume as `diameter`.
+
+**How it fits:** The inverse is [`ergun_superficial_velocity`](#ergun_superficial_velocity). For other correlations, see [`kta_pressure_gradient`](#kta_pressure_gradient) and [`kozeny_carman_pressure_gradient`](#kozeny_carman_pressure_gradient). The Reynolds number of the bed is in [`packed_bed_reynolds_number`](#packed_bed_reynolds_number).
+
 ### `kta_pressure_gradient`
 
 **In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
@@ -532,6 +704,10 @@ A packed bed is a tube that is full of grains. These functions tell how much pre
 
 **Method:** It uses the KTA correlation.
 
+**More detail:** This is the pressure loss per metre of a [packed bed](https://en.wikipedia.org/wiki/Packed_bed) from the KTA correlation. First it computes the bed Reynolds number `Re'`. With `psi = 160 / Re' + 3 * Re'^-0.1`, the result is `psi * (m / voidage^3) * (rho_fluid * velocity) * (velocity / diameter)`, with `m = 1 - voidage`. The function accepts a [voidage](https://en.wikipedia.org/wiki/Porosity) from 0.36 to 0.42 and an `Re'` from 1 to 1e5, and gives `OutOfRange` outside them.
+
+**How it fits:** Compare with [`ergun_pressure_gradient`](#ergun_pressure_gradient), which has no range limit, and [`kozeny_carman_pressure_gradient`](#kozeny_carman_pressure_gradient) for slow flow. It uses [`packed_bed_reynolds_number`](#packed_bed_reynolds_number) to check the range.
+
 ### `kozeny_carman_pressure_gradient`
 
 **In plain words:** Tells you the pressure loss for each metre of a packed bed when the flow is slow.
@@ -551,6 +727,10 @@ A packed bed is a tube that is full of grains. These functions tell how much pre
 
 **Method:** It uses the Kozeny-Carman equation, which holds for slow flow.
 
+**More detail:** The [Kozeny-Carman equation](https://en.wikipedia.org/wiki/Kozeny%E2%80%93Carman_equation) gives the pressure loss per metre of a [packed bed](https://en.wikipedia.org/wiki/Packed_bed) in slow, smooth flow: `(m / voidage^3) * (velocity / diameter) * (180 * mu * m / diameter)`, with `m = 1 - voidage`. It has only the viscous term. The function accepts a bed Reynolds number up to 10 (`KOZENY_CARMAN_RE_MAX`) and gives `OutOfRange` above it. Example: for `Re' = 8` the doc test gives a gradient of 180.
+
+**How it fits:** For faster flow, use [`ergun_pressure_gradient`](#ergun_pressure_gradient), which adds the inertial term. The range is checked with [`packed_bed_reynolds_number`](#packed_bed_reynolds_number).
+
 ### `ergun_superficial_velocity`
 
 **In plain words:** Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
@@ -568,6 +748,10 @@ A packed bed is a tube that is full of grains. These functions tell how much pre
 - An input is not finite or is out of its limits (`InvalidInput`).
 
 **Method:** It solves the Ergun equation for the speed.
+
+**More detail:** This function reverses [`ergun_pressure_gradient`](#ergun_pressure_gradient): you give the pressure drop per metre that you allow, and it gives the [superficial velocity](https://en.wikipedia.org/wiki/Superficial_velocity). The [Ergun equation](https://en.wikipedia.org/wiki/Ergun_equation) is a quadratic equation in the speed (`a * v^2 + b * v = gradient`), and the function takes its positive root. The code takes `b` out of the root, so a small gradient does not lose digits. A gradient of 0 gives a speed of 0.
+
+**How it fits:** It is the inverse of [`ergun_pressure_gradient`](#ergun_pressure_gradient). Use the result in [`packed_bed_reynolds_number`](#packed_bed_reynolds_number) to see the flow regime.
 
 ## Minimum fluidization
 
@@ -589,6 +773,10 @@ When fluid flows up through a bed of grains fast enough, the bed starts to float
 
 **Method:** It solves the Ergun balance between the weight of the bed and the pressure drop.
 
+**More detail:** At minimum [fluidization](https://en.wikipedia.org/wiki/Fluidization) the pressure drop of the bed equals the weight of the grains, per unit of area. With the [Ergun equation](https://en.wikipedia.org/wiki/Ergun_equation), this gives `Ar = 150 * (1 - e) / (p^2 * e^3) * Re + 1.75 / (p * e^3) * Re^2`, where `e` is the [voidage](https://en.wikipedia.org/wiki/Porosity) at that point and `p` is the [sphericity](https://en.wikipedia.org/wiki/Sphericity). The function solves this quadratic equation for `Re`. The result is `Re_mf = rho_fluid * U_mf * diameter / mu`, so the speed is `U_mf = Re_mf * mu / (rho_fluid * diameter)`. Example: `Ar = 614`, `voidage = 0.5` and `sphericity = 1` give `Re = 1`.
+
+**How it fits:** Compute `ar` with [`archimedes_number`](#archimedes_number). If you do not know the voidage, use a fit that needs only `Ar`: [`wen_yu_minimum_fluidization_reynolds`](#wen_yu_minimum_fluidization_reynolds), [`chitester_minimum_fluidization_reynolds`](#chitester_minimum_fluidization_reynolds) or [`grace_minimum_fluidization_reynolds`](#grace_minimum_fluidization_reynolds).
+
 ### `wen_yu_minimum_fluidization_reynolds`
 
 **In plain words:** Tells you at which flow the bed starts to float, with the fit of Wen and Yu. You only need the Archimedes number.
@@ -602,6 +790,10 @@ When fluid flows up through a bed of grains fast enough, the bed starts to float
 - `ar` is not finite or is negative (`InvalidInput`).
 
 **Method:** It uses a published curve fit.
+
+**More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the fit of Wen and Yu for the [fluidization](https://en.wikipedia.org/wiki/Fluidization) point of a bed, with the form `Re_mf = sqrt(c1^2 + c2 * Ar) - c1`, `c1 = 33.7` and `c2 = 0.0408`. The code writes the same value as `c2 * Ar / (sqrt(c1^2 + c2 * Ar) + c1)`, which does not lose digits when `Ar` is small. The result is `Re_mf = rho_fluid * U_mf * diameter / mu`, so the speed is `U_mf = Re_mf * mu / (rho_fluid * diameter)`.
+
+**How it fits:** Compute `ar` with [`archimedes_number`](#archimedes_number). Other fits with the same input are [`chitester_minimum_fluidization_reynolds`](#chitester_minimum_fluidization_reynolds) and [`grace_minimum_fluidization_reynolds`](#grace_minimum_fluidization_reynolds). If you know the voidage and the sphericity, use [`ergun_minimum_fluidization_reynolds`](#ergun_minimum_fluidization_reynolds).
 
 ### `chitester_minimum_fluidization_reynolds`
 
@@ -617,6 +809,10 @@ When fluid flows up through a bed of grains fast enough, the bed starts to float
 
 **Method:** It uses a published curve fit.
 
+**More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the fit of Chitester and others for the [fluidization](https://en.wikipedia.org/wiki/Fluidization) point of a bed, with the form `Re_mf = sqrt(c1^2 + c2 * Ar) - c1`, `c1 = 28.7` and `c2 = 0.0494`. The code writes the same value as `c2 * Ar / (sqrt(c1^2 + c2 * Ar) + c1)`, which does not lose digits when `Ar` is small. The result is `Re_mf = rho_fluid * U_mf * diameter / mu`, so the speed is `U_mf = Re_mf * mu / (rho_fluid * diameter)`.
+
+**How it fits:** Compute `ar` with [`archimedes_number`](#archimedes_number). Other fits with the same input are [`wen_yu_minimum_fluidization_reynolds`](#wen_yu_minimum_fluidization_reynolds) and [`grace_minimum_fluidization_reynolds`](#grace_minimum_fluidization_reynolds). If you know the voidage and the sphericity, use [`ergun_minimum_fluidization_reynolds`](#ergun_minimum_fluidization_reynolds).
+
 ### `grace_minimum_fluidization_reynolds`
 
 **In plain words:** Tells you at which flow the bed starts to float, with the fit of Grace. You only need the Archimedes number.
@@ -630,6 +826,10 @@ When fluid flows up through a bed of grains fast enough, the bed starts to float
 - `ar` is not finite or is negative (`InvalidInput`).
 
 **Method:** It uses a published curve fit.
+
+**More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the fit of Grace for the [fluidization](https://en.wikipedia.org/wiki/Fluidization) point of a bed, with the form `Re_mf = sqrt(c1^2 + c2 * Ar) - c1`, `c1 = 27.2` and `c2 = 0.0408`. The code writes the same value as `c2 * Ar / (sqrt(c1^2 + c2 * Ar) + c1)`, which does not lose digits when `Ar` is small. The result is `Re_mf = rho_fluid * U_mf * diameter / mu`, so the speed is `U_mf = Re_mf * mu / (rho_fluid * diameter)`.
+
+**How it fits:** Compute `ar` with [`archimedes_number`](#archimedes_number). Other fits with the same input are [`wen_yu_minimum_fluidization_reynolds`](#wen_yu_minimum_fluidization_reynolds) and [`chitester_minimum_fluidization_reynolds`](#chitester_minimum_fluidization_reynolds). If you know the voidage and the sphericity, use [`ergun_minimum_fluidization_reynolds`](#ergun_minimum_fluidization_reynolds).
 
 ## Choose the drag law
 
@@ -651,6 +851,10 @@ These two functions let you pick the drag law with one value of the type `DragLa
 
 **Method:** It calls the function of the law that you choose.
 
+**More detail:** The type `DragLaw` has one value for each drag correlation of the library. Some values carry shape numbers, such as the [sphericity](https://en.wikipedia.org/wiki/Sphericity). The function calls the correlation that you choose, with the same arithmetic and the same errors, so you can keep the law as a setting of your program. Example: `DragLaw::Stokes` with `re = 0.5` gives 48. `DragLaw::re_max` gives the upper limit of a law. The type also holds laws that this page does not describe.
+
+**How it fits:** Each law is one of the functions in the sections [Drag of a sphere](#drag-of-a-sphere) and [Drag of a non-spherical particle](#drag-of-a-non-spherical-particle). To get a speed, use [`settling_velocity`](#settling_velocity).
+
 ### `settling_velocity`
 
 **In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
@@ -671,6 +875,10 @@ These two functions let you pick the drag law with one value of the type `DragLa
 
 **Method:** It runs the terminal velocity solver with the drag function of the law.
 
+**More detail:** This function finds the [terminal velocity](https://en.wikipedia.org/wiki/Terminal_velocity) of a particle with the drag law that you choose. It takes the `Ar` from the physical inputs and the upper limit `Re` from `DragLaw::re_max`. Then it runs [`terminal_reynolds_number`](#terminal_reynolds_number) with the drag function of the law and returns `Re * mu / (rho_fluid * diameter)`. The result is a magnitude. If the answer is above the range of the law, the function gives `OutOfRange`. Example: the Stokes law with a `Re` of 0.25 gives 1/128 m/s.
+
+**How it fits:** It is [`terminal_velocity`](#terminal_velocity) with the drag law as a setting. For slow flow, [`stokes_terminal_velocity`](#stokes_terminal_velocity) is a closed formula. [`drag_coefficient`](#drag_coefficient) uses the same `DragLaw` values.
+
 ## Rust batch functions
 
 ### `stokes_drag_coefficient_batch`
@@ -683,6 +891,9 @@ These two functions let you pick the drag law with one value of the type `DragLa
 - **Example:** `let mut out = [Ok(0.0)]; stokes_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
 - **Method:** Calls the scalar law in chunks of at most 64; bits and errors stay the same.
 
+- **More detail:** This function does the same job as [`stokes_drag_coefficient`](#stokes_drag_coefficient), for a whole slice of `Re` values in one call. It works in chunks of at most 64 values, and it writes one `Result` into each output place. Each result has the same bits and the same errors as the single call. A bad value gives an error in its own place, and the other places are not affected. If the two slices differ in length, nothing is written and the function gives `BatchError::LengthMismatch`.
+- **How it fits:** For one value, use [`stokes_drag_coefficient`](#stokes_drag_coefficient). [`batch_kernel`](#batch_kernel) tells which code runs.
+
 ### `oseen_drag_coefficient_batch`
 
 - **In plain words:** Calculates Oseen drag for many Reynolds numbers in one call.
@@ -692,6 +903,9 @@ These two functions let you pick the drag law with one value of the type `DragLa
 - **Errors:** `BatchError::LengthMismatch` writes nothing. Each lane can hold the scalar law's errors.
 - **Example:** `let mut out = [Ok(0.0)]; oseen_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
 - **Method:** Calls the scalar law in chunks of at most 64; bits and errors stay the same.
+
+- **More detail:** This function does the same job as [`oseen_drag_coefficient`](#oseen_drag_coefficient), for a whole slice of `Re` values in one call. It works in chunks of at most 64 values, and each output place holds the same `Result` as the single call. Example: `Re = 4` gives 10.5. If the two slices differ in length, nothing is written and the function gives `BatchError::LengthMismatch`.
+- **How it fits:** For one value, use [`oseen_drag_coefficient`](#oseen_drag_coefficient). [`batch_kernel`](#batch_kernel) tells which code runs.
 
 ### `rouse_drag_coefficient_batch`
 
@@ -703,6 +917,9 @@ These two functions let you pick the drag law with one value of the type `DragLa
 - **Example:** `let mut out = [Ok(0.0)]; rouse_drag_coefficient_batch(&[0.5_f64], &mut out)?;`.
 - **Method:** Calls the scalar law in chunks of at most 64; bits and errors stay the same.
 
+- **More detail:** This function does the same job as [`rouse_drag_coefficient`](#rouse_drag_coefficient), for a whole slice of `Re` values in one call. It works in chunks of at most 64 values, and each output place holds the same `Result` as the single call. If the two slices differ in length, nothing is written and the function gives `BatchError::LengthMismatch`.
+- **How it fits:** For one value, use [`rouse_drag_coefficient`](#rouse_drag_coefficient). [`batch_kernel`](#batch_kernel) tells which code runs.
+
 ### `batch_kernel`
 
 - **In plain words:** Tells you which implementation the batch functions use.
@@ -712,6 +929,9 @@ These two functions let you pick the drag law with one value of the type `DragLa
 - **Errors:** None.
 - **Example:** `assert_eq!(batch_kernel(), "scalar");`.
 - **Method:** Returns the implementation name.
+
+- **More detail:** The batch functions run on a kernel, that is the code that does the work. The default kernel is `"scalar"`. With the optional `simd` feature on a supported processor, the name can be `"avx2"` or `"neon"`. Every kernel gives the same bits and the same errors as the single-value functions, so the name changes only the speed.
+- **How it fits:** It reports on [`stokes_drag_coefficient_batch`](#stokes_drag_coefficient_batch), [`oseen_drag_coefficient_batch`](#oseen_drag_coefficient_batch) and [`rouse_drag_coefficient_batch`](#rouse_drag_coefficient_batch).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

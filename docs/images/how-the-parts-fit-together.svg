@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" width="780" height="440" role="img" font-family="sans-serif" font-size="13">
+  <title>How the function groups of the library fit together</title>
+  <desc>A map of boxes with arrows. Left: the dimensionless numbers (particle Reynolds number, Archimedes number, packed bed Reynolds number). They feed the drag laws of a sphere and of a non-spherical particle, and the terminal velocity solvers. The solvers give the steady speed, which feeds the transient functions and the hindered settling functions. The packed bed pressure functions and the minimum fluidization functions stand on their own and use the bed Reynolds number and the Archimedes number.</desc>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <g stroke="currentColor" stroke-width="1.5" fill-opacity="0.22">
+    <rect x="10" y="20" width="200" height="110" rx="8" fill="#d9822b"/>
+    <rect x="290" y="20" width="200" height="110" rx="8" fill="#3b8ad9"/>
+    <rect x="570" y="20" width="200" height="110" rx="8" fill="#2fa36b"/>
+    <rect x="290" y="170" width="200" height="90" rx="8" fill="#2fa36b"/>
+    <rect x="570" y="170" width="200" height="90" rx="8" fill="#8a6fd1"/>
+    <rect x="10" y="300" width="360" height="110" rx="8" fill="#d9822b"/>
+    <rect x="410" y="300" width="360" height="110" rx="8" fill="#8a6fd1"/>
+  </g>
+  <g fill="currentColor">
+    <text x="20" y="44" font-weight="bold">1. Numbers with no unit</text>
+    <text x="20" y="68">particle_reynolds_number</text>
+    <text x="20" y="88">archimedes_number</text>
+    <text x="20" y="108">packed_bed_reynolds_number</text>
+    <text x="300" y="44" font-weight="bold">2. Drag laws (Re gives Cd)</text>
+    <text x="300" y="68">10 sphere laws</text>
+    <text x="300" y="88">2 laws with sphericity</text>
+    <text x="300" y="108">drag_coefficient (choose a law)</text>
+    <text x="580" y="44" font-weight="bold">3. Speed of a falling particle</text>
+    <text x="580" y="68">terminal_reynolds_number</text>
+    <text x="580" y="88">terminal_velocity</text>
+    <text x="580" y="108">settling_velocity</text>
+    <text x="580" y="126">stokes_terminal_velocity</text>
+    <text x="300" y="194" font-weight="bold">4. Speed with time (Stokes)</text>
+    <text x="300" y="216">stokes_relaxation_time</text>
+    <text x="300" y="236">stokes_transient_velocity, _distance</text>
+    <text x="580" y="194" font-weight="bold">5. Crowd of particles</text>
+    <text x="580" y="216">3 exponent functions</text>
+    <text x="580" y="236">hindered_settling_velocity</text>
+    <text x="580" y="254">expanded_bed_voidage</text>
+    <text x="20" y="324" font-weight="bold">6. Flow through a packed bed</text>
+    <text x="20" y="348">ergun_pressure_gradient</text>
+    <text x="20" y="368">kta_ and kozeny_carman_pressure_gradient</text>
+    <text x="20" y="388">ergun_superficial_velocity</text>
+    <text x="420" y="324" font-weight="bold">7. Start of fluidization</text>
+    <text x="420" y="348">ergun_minimum_fluidization_reynolds</text>
+    <text x="420" y="368">wen_yu_, chitester_ and grace_</text>
+    <text x="420" y="388">minimum_fluidization_reynolds</text>
+  </g>
+  <g stroke="currentColor" stroke-width="2" fill="none">
+    <line x1="210" y1="75" x2="288" y2="75" marker-end="url(#ar)"/>
+    <line x1="490" y1="75" x2="568" y2="75" marker-end="url(#ar)"/>
+    <line x1="720" y1="130" x2="720" y2="168" marker-end="url(#ar)"/>
+    <line x1="610" y1="130" x2="492" y2="190" marker-end="url(#ar)"/>
+    <line x1="110" y1="130" x2="110" y2="298" marker-end="url(#ar)"/>
+    <path d="M180 130 L180 280 L430 280 L430 298" marker-end="url(#ar)"/>
+  </g>
+  <text x="390" y="428" text-anchor="middle" fill="currentColor" font-size="12">An arrow means: the result of one group is an input of the next. Illustration, not to scale.</text>
+</svg>

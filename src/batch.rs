@@ -34,6 +34,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
+/// Tells you which implementation the batch functions use.
+///
 /// The name of the active batch kernel.
 /// # Usage
 /// Identifies the active batch implementation.
@@ -42,6 +44,11 @@ impl core::error::Error for BatchError {}
 /// ```
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_fluid_particles::batch_kernel()));
 /// ```
+///
+/// # How it fits
+///
+/// It reports on [`crate::stokes_drag_coefficient_batch`], [`crate::oseen_drag_coefficient_batch`] and [`crate::rouse_drag_coefficient_batch`].
+///
 /// # See also
 /// [`stokes_drag_coefficient_batch`].
 #[must_use]
@@ -74,6 +81,8 @@ impl Law {
     }
 }
 
+/// Calculates Stokes drag for many Reynolds numbers in one call.
+///
 /// Stokes drag for a slice of particle Reynolds numbers.
 ///
 /// # Usage
@@ -87,6 +96,11 @@ impl Law {
 /// ricemath_fluid_particles::stokes_drag_coefficient_batch(&[0.5_f64, 0.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(48.0), ricemath_fluid_particles::stokes_drag_coefficient(0.0)]);
 /// ```
+///
+/// # How it fits
+///
+/// For one value, use [`crate::stokes_drag_coefficient`]. [`crate::batch_kernel`] tells which code runs.
+///
 /// # See also
 /// [`crate::stokes_drag_coefficient`], [`batch_kernel`].
 pub fn stokes_drag_coefficient_batch<T: Float>(
@@ -96,6 +110,8 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
     kernel::unary(re, out, Law::Stokes)
 }
 
+/// Calculates Oseen drag for many Reynolds numbers in one call.
+///
 /// Oseen drag for a slice of particle Reynolds numbers.
 ///
 /// # Usage
@@ -109,6 +125,11 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
 /// ricemath_fluid_particles::oseen_drag_coefficient_batch(&[4.0_f32], &mut out).unwrap();
 /// assert_eq!(out, [Ok(10.5)]);
 /// ```
+///
+/// # How it fits
+///
+/// For one value, use [`crate::oseen_drag_coefficient`]. [`crate::batch_kernel`] tells which code runs.
+///
 /// # See also
 /// [`crate::oseen_drag_coefficient`], [`batch_kernel`].
 pub fn oseen_drag_coefficient_batch<T: Float>(
@@ -118,6 +139,8 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
     kernel::unary(re, out, Law::Oseen)
 }
 
+/// Calculates Rouse drag for many Reynolds numbers in one call.
+///
 /// Rouse drag for a slice of particle Reynolds numbers.
 ///
 /// # Usage
@@ -131,6 +154,11 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
 /// ricemath_fluid_particles::rouse_drag_coefficient_batch(&[1.0_f64], &mut out).unwrap();
 /// assert_eq!(out, [ricemath_fluid_particles::rouse_drag_coefficient(1.0)]);
 /// ```
+///
+/// # How it fits
+///
+/// For one value, use [`crate::rouse_drag_coefficient`]. [`crate::batch_kernel`] tells which code runs.
+///
 /// # See also
 /// [`crate::rouse_drag_coefficient`], [`batch_kernel`].
 pub fn rouse_drag_coefficient_batch<T: Float>(

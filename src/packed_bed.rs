@@ -107,6 +107,8 @@ fn check_kozeny_range<T: Float>(
     Ok(())
 }
 
+/// Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
+///
 /// The Ergun pressure gradient of a packed bed,
 /// `(m / e3) * (v / d) * (150 mu m / d + 1.75 rho v)` with `m = 1 - voidage` and
 /// `e3 = voidage^3`.
@@ -143,6 +145,11 @@ fn check_kozeny_range<T: Float>(
 /// );
 /// ```
 ///
+/// # How it fits
+///
+/// The inverse is [`crate::ergun_superficial_velocity`]. For other correlations, see [`crate::kta_pressure_gradient`] and [`crate::kozeny_carman_pressure_gradient`]. The Reynolds number of the bed is in [`crate::packed_bed_reynolds_number`].
+/// The method is described in the article [Ergun equation](https://en.wikipedia.org/wiki/Ergun_equation).
+///
 /// # See also
 ///
 /// [`ergun_superficial_velocity`] inverts this relation; [`kta_pressure_gradient`] is a
@@ -163,6 +170,8 @@ pub fn ergun_pressure_gradient<T: Float>(
     value((m / e3) * (velocity / diameter) * (viscous + inertial))
 }
 
+/// Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
+///
 /// The KTA pressure gradient of a pebble bed,
 /// `(160 / Re' + 3 Re'^-0.1) * (m / e3) * rho * v * (v / d)`.
 ///
@@ -194,6 +203,11 @@ pub fn ergun_pressure_gradient<T: Float>(
 /// assert!((gradient - exact).abs() <= 16.0 * f64::EPSILON * exact);
 /// ```
 ///
+/// # How it fits
+///
+/// Compare with [`crate::ergun_pressure_gradient`], which has no range limit, and [`crate::kozeny_carman_pressure_gradient`] for slow flow. It uses [`crate::packed_bed_reynolds_number`] to check the range.
+/// The method is described in the article [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop).
+///
 /// # See also
 ///
 /// [`ergun_pressure_gradient`] has no stated Reynolds limit here;
@@ -215,6 +229,8 @@ pub fn kta_pressure_gradient<T: Float>(
     value(psi * (m / e3) * (rho_fluid * velocity) * (velocity / diameter))
 }
 
+/// Tells you the pressure loss for each metre of a packed bed when the flow is slow.
+///
 /// The Kozeny-Carman pressure gradient, the viscous Ergun term with 180 in place of 150:
 /// `(m / e3) * (v / d) * (180 mu m / d)`.
 ///
@@ -251,6 +267,11 @@ pub fn kta_pressure_gradient<T: Float>(
 /// );
 /// ```
 ///
+/// # How it fits
+///
+/// For faster flow, use [`crate::ergun_pressure_gradient`], which adds the inertial term. The range is checked with [`crate::packed_bed_reynolds_number`].
+/// The method is described in the article [Kozeny-Carman equation](https://en.wikipedia.org/wiki/Kozeny%E2%80%93Carman_equation).
+///
 /// # See also
 ///
 /// [`ergun_pressure_gradient`] also includes inertia; [`kta_pressure_gradient`] is a
@@ -270,6 +291,8 @@ pub fn kozeny_carman_pressure_gradient<T: Float>(
     value((m / e3) * (velocity / diameter) * (T::from_f64(180.0) * mu * m / diameter))
 }
 
+/// Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
+///
 /// The superficial velocity from an Ergun pressure gradient: the stable positive root
 /// `2 (G / b) / (1 + sqrt(1 + q))`.
 ///
@@ -297,6 +320,11 @@ pub fn kozeny_carman_pressure_gradient<T: Float>(
 /// ).unwrap();
 /// assert!((velocity - 1.0 / 64.0).abs() <= 16.0 * f64::EPSILON / 64.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the inverse of [`crate::ergun_pressure_gradient`]. Use the result in [`crate::packed_bed_reynolds_number`] to see the flow regime.
+/// The method is described in the article [Quadratic equation](https://en.wikipedia.org/wiki/Quadratic_equation).
 ///
 /// # See also
 ///
