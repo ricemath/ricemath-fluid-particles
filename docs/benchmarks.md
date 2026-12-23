@@ -80,3 +80,26 @@ nice -n 10 cargo test --offline --locked -j 2 --bench batch
 ```
 
 The repository gate runs these checks without the timing program.
+
+## Plain scalar calls (before uncertain numbers)
+
+These numbers are the cost of one plain call at the current head. A later change that adds
+uncertainty must keep them. Measured on 2026-12-23. Processor family: Intel Xeon E5 v4
+(Broadwell), x86-64. Compiler: rustc 1.100.1 (20ddd0171 2026-11-25).
+
+Method: `benches/plain_calls.rs`, release build, no dependency. Each sample runs two million
+calls with the argument changed by a small step, behind `black_box`. One sample warms up; the
+reported time is the median of seven samples.
+
+```sh
+cargo test --offline --locked --release --bench plain_calls -- --ignored --nocapture
+```
+
+| Function | Type | ns per call |
+| --- | --- | --- |
+| `schiller_naumann_drag_coefficient` | f64 | 88.72 |
+| `particle_reynolds_number` | f64 | 3.77 |
+| `stokes_terminal_velocity` | f64 | 13.13 |
+
+Given this report, when `plain_call_benchmark_is_documented` runs in `benches/plain_calls.rs`,
+then it checks the three rows and the command.

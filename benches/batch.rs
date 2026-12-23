@@ -11,7 +11,7 @@ fn benchmark_document_has_all_measurements_and_commands() {
     assert!(report.contains("| Function | Type | Elements | Scalar loop ns/element | Scalar batch ns/element | SIMD batch ns/element |"));
     let rows: Vec<_> = report
         .lines()
-        .filter(|line| line.starts_with("| `"))
+        .filter(|line| line.starts_with("| `") && line.contains("_batch`"))
         .collect();
     assert_eq!(rows.len(), 18);
     for law in ["stokes", "oseen", "rouse"] {
