@@ -7,6 +7,7 @@ Relative replay tolerance is 1e-9 for every f64 function.
 
 from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
+from typing import Any, TypeAlias
 
 import mpmath as mp
 
@@ -142,7 +143,7 @@ def rows() -> Iterator[str]:
     yield from part2_rows()
 
 
-Num = mp.mpf
+Num: TypeAlias = Any  # an mpmath mpf; mpmath has no type stubs
 
 
 def tomiyama(lead: str, cap: str | None) -> Callable[[Num, Num], Num]:
