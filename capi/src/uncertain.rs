@@ -179,7 +179,10 @@ pub struct RmMeasured<T> {
 }
 
 /// Checks one measured input; a bad standard deviation names the input.
-fn measured_input<T: Float>(m: RmMeasured<T>, name: &'static str) -> Result<Measured<T>, UncertainError> {
+fn measured_input<T: Float>(
+    m: RmMeasured<T>,
+    name: &'static str,
+) -> Result<Measured<T>, UncertainError> {
     Measured::new(m.value, m.std_dev).map_err(|_| UncertainError::BadStdDev { input: name })
 }
 

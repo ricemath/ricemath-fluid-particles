@@ -151,12 +151,19 @@ fn measured_replay_matches_reference_in_both_precisions() {
     let mut seen = std::collections::BTreeSet::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let cells: Vec<&str> = line.split('\t').collect();
-        let Some((_, run)) = table.iter().find(|(p, _)| p.rsplit("::").next() == Some(cells[0])) else {
+        let Some((_, run)) = table
+            .iter()
+            .find(|(p, _)| p.rsplit("::").next() == Some(cells[0]))
+        else {
             continue;
         };
         let (x, s) = (numbers(cells[1]), numbers(cells[2]));
         let sd = run(&x, &s).unwrap_or_else(|| panic!("{} errs", cells[0]));
-        assert!(near(sd, cells[5].parse().unwrap()), "{}: std_dev {sd:e}", cells[0]);
+        assert!(
+            near(sd, cells[5].parse().unwrap()),
+            "{}: std_dev {sd:e}",
+            cells[0]
+        );
         seen.insert(cells[0].to_string());
     }
     assert!(seen.len() >= 70, "replayed {} functions", seen.len());
@@ -164,7 +171,11 @@ fn measured_replay_matches_reference_in_both_precisions() {
 
 fn run(cmd: &mut Command) -> String {
     let out = cmd.output().expect("command did not start");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
@@ -175,7 +186,8 @@ fn build_library(root: &Path) -> PathBuf {
         .arg(root.join("capi/Cargo.toml"))
         .status();
     assert!(status.is_ok_and(|s| s.success()));
-    let target = std::env::var("CARGO_TARGET_DIR").map_or_else(|_| root.join("target"), PathBuf::from);
+    let target =
+        std::env::var("CARGO_TARGET_DIR").map_or_else(|_| root.join("target"), PathBuf::from);
     target.join("debug/libricemath_fluid_particles_capi.a")
 }
 
@@ -188,8 +200,16 @@ fn c99_measured_calls() {
     std::fs::create_dir_all(&dir).unwrap();
     let exe = dir.join("measured");
     let mut cmd = Command::new("cc");
-    cmd.args(["-std=c99", "-pedantic", "-Wall", "-Wextra", "-Werror", "-D_POSIX_C_SOURCE=200809L", "-I"])
-        .arg(root.join("capi/include"));
+    cmd.args([
+        "-std=c99",
+        "-pedantic",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-D_POSIX_C_SOURCE=200809L",
+        "-I",
+    ])
+    .arg(root.join("capi/include"));
     run(cmd
         .arg(root.join("capi/tests/measured.c"))
         .arg(&lib)
@@ -202,15 +222,24 @@ fn c99_measured_calls() {
 fn measured_symbols_are_declared_and_exported() {
     // Given the optional header and the library, when they are compared, then every measured declaration is exported and the header is generated.
     let root = root();
-    run(Command::new("python3").args(["-I", "tools/gen_capi_uncertain.py", "--check"]).current_dir(&root));
-    let header = std::fs::read_to_string(root.join("capi/include/ricemath_fluid_particles_uncertain.h")).unwrap();
+    run(Command::new("python3")
+        .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
+        .current_dir(&root));
+    let header =
+        std::fs::read_to_string(root.join("capi/include/ricemath_fluid_particles_uncertain.h"))
+            .unwrap();
     let lib = build_library(&root);
     let symbols = run(Command::new("nm").arg("-g").arg("--defined-only").arg(&lib));
-    let exported: std::collections::BTreeSet<&str> = symbols.lines().filter_map(|l| l.split_whitespace().last()).collect();
+    let exported: std::collections::BTreeSet<&str> = symbols
+        .lines()
+        .filter_map(|l| l.split_whitespace().last())
+        .collect();
     let mut declared = 0;
     for name in header
         .split(|c: char| !(c.is_alphanumeric() || c == '_'))
-        .filter(|w| w.starts_with("rm_fluidparticles_") && (w.ends_with("_u") || w.ends_with("_f32_u")))
+        .filter(|w| {
+            w.starts_with("rm_fluidparticles_") && (w.ends_with("_u") || w.ends_with("_f32_u"))
+        })
     {
         assert!(exported.contains(name), "{name} is not exported");
         declared += 1;
