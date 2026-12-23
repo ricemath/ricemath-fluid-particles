@@ -925,10 +925,10 @@ These two functions let you pick the drag law with one value of the type `DragLa
 - **In plain words:** Tells you which implementation the batch functions use.
 - **Call:** `batch_kernel()`.
 - **Inputs:** None.
-- **Result:** The string `"scalar"`.
+- **Result:** `"scalar"` when the `simd` feature is off or no supported SIMD kernel is active; `"avx2"` with active SIMD on x86-64, or `"neon"` with active SIMD on AArch64.
 - **Errors:** None.
-- **Example:** `assert_eq!(batch_kernel(), "scalar");`.
-- **Method:** Returns the implementation name.
+- **Example:** `assert!(["scalar", "avx2", "neon"].contains(&batch_kernel()));`.
+- **Method:** Returns `"scalar"` unless the optional `simd` feature selects an active kernel: `"avx2"` on x86-64 or `"neon"` on AArch64.
 
 - **More detail:** The batch functions run on a kernel, that is the code that does the work. The default kernel is `"scalar"`. With the optional `simd` feature on a supported processor, the name can be `"avx2"` or `"neon"`. Every kernel gives the same bits and the same errors as the single-value functions, so the name changes only the speed.
 - **How it fits:** It reports on [`stokes_drag_coefficient_batch`](#stokes_drag_coefficient_batch), [`oseen_drag_coefficient_batch`](#oseen_drag_coefficient_batch) and [`rouse_drag_coefficient_batch`](#rouse_drag_coefficient_batch).
