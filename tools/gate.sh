@@ -467,7 +467,8 @@ print("Java POM: Central metadata, source and javadoc jars, no dependencies, Car
 JAVA_POM
 
 step "Java: Java 22 FFM binding, strict compilation and documentation"
-mkdir -p target/java/classes target/java/javadoc
+mkdir -p target/java/classes target/java/main-classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/main-classes java/src/main/java/com/ricemath/fluidparticles/*.java
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/fluidparticles/*.java java/src/test/java/com/ricemath/fluidparticles/*.java
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/fluidparticles/*.java
 cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/java/fixture_results.tsv
@@ -490,16 +491,7 @@ java_platform=$(java --enable-native-access=ALL-UNNAMED -XX:-UsePerfData \
 mkdir -p "target/java/resources/native/$java_platform"
 cp target/release/libricemath_fluid_particles_capi.so "target/java/resources/native/$java_platform/"
 jar --create --file target/java/ricemath-fluid-particles.jar \
-  -C target/java/classes com/ricemath/fluidparticles/FluidParticles.class \
-  -C target/java/classes com/ricemath/fluidparticles/Native.class \
-  -C target/java/classes com/ricemath/fluidparticles/FluidParticlesException.class \
-  -C target/java/resources native
-# Include nested public types and test classes in separate jars, so replay loads the product jar.
-jar --update --file target/java/ricemath-fluid-particles.jar \
-  -C target/java/classes 'com/ricemath/fluidparticles/FluidParticles$Detail.class' \
-  -C target/java/classes 'com/ricemath/fluidparticles/FluidParticles$ErrorKind.class' \
-  -C target/java/classes 'com/ricemath/fluidparticles/FluidParticles$DragFunction.class' \
-  -C target/java/classes 'com/ricemath/fluidparticles/FluidParticles$DragFunctionF32.class'
+  -C target/java/main-classes . -C target/java/resources native
 jar --create --file target/java/replay-tests.jar -C target/java/classes .
 env -u RICEMATH_FLUID_PARTICLES_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS \
   -u _JAVA_OPTIONS -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \

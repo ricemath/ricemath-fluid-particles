@@ -12,8 +12,10 @@ public final class LoaderTest {
 
     private static void run(String classpath, String libraryPath, String property, String environment,
                             boolean success, String... probeArgs) throws Exception {
+        Path temporary = Files.createTempDirectory(Path.of("target/java"), "loader-private-");
         var command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
             "--enable-native-access=ALL-UNNAMED", "-XX:-UsePerfData", "-Djava.library.path=" + libraryPath));
+        command.add("-Djava.io.tmpdir=" + temporary.toAbsolutePath());
         if (property != null) command.add("-Dricemath.fluid-particles.lib=" + property);
         command.addAll(List.of("-cp", classpath, LoaderTest.class.getName(), "probe"));
         command.addAll(List.of(probeArgs));
@@ -22,6 +24,10 @@ public final class LoaderTest {
         if (environment != null) builder.environment().put("RICEMATH_FLUID_PARTICLES_LIB", environment);
         Process process = builder.start();
         BindingTest.check(process.waitFor(10, TimeUnit.SECONDS), "loader probe timed out");
+        try (var remaining = Files.list(temporary)) {
+            BindingTest.check(remaining.findAny().isEmpty(), "extracted library was not removed");
+        }
+        Files.delete(temporary);
         String text = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         BindingTest.check((process.exitValue() == 0) == success, "loader outcome: " + text);
         if (success) BindingTest.check(text.contains("loaded: "), "version missing");
@@ -46,6 +52,14 @@ public final class LoaderTest {
                 System.setProperty("os.arch", "missing");
             }
             System.out.println("loaded: " + FluidParticles.version());
+            try (var directories = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+                for (Path directory : directories.toList()) {
+                    if (Files.getFileStore(directory).supportsFileAttributeView("posix")) {
+                        BindingTest.check(Files.getPosixFilePermissions(directory).equals(
+                            java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")), "private directory permissions");
+                    }
+                }
+            }
             return;
         }
         String library = Path.of(args[0]).toAbsolutePath().toString();
