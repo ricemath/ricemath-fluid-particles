@@ -41,7 +41,7 @@ def src_fns() -> list[tuple[str, str, str]]:
         lines = path.read_text().split("\n")
         for i, line in enumerate(lines):
             m = re.match(r"pub (?:const )?fn (\w+)", line)
-            if m:
+            if m and not m.group(1).endswith(("_u", "_propagate")):
                 doc = []
                 j = i - 1
                 while j >= 0 and lines[j].startswith(("///", "#[")):
@@ -267,8 +267,9 @@ Both are calculated with mpmath at 50 digits from the formula of the source, not
 
 Rule: the result is a corner when the step is at most 1 % of the std_dev that the caller can
 expect, and a jump otherwise. Typical std_dev: the larger absolute slope times 1 % of the value of
-the moving input at the seam (column std_dev). A corner is continuous: propagate with the slope
-of the side of the mean. A jump needs a rule for the mean on the seam.
+the moving input at the seam (column std_dev). For a corner, compare the full gradients of all adjacent sides using the input covariance,
+choose the largest standard deviation u, and report u + abs(step), scaling that full gradient
+by (u + abs(step))/u when u is nonzero. A jump makes the affected output unavailable.
 
 | Function | Source | Seam | Step | Slope left | Slope right | std_dev (typical) | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |"""
@@ -277,6 +278,13 @@ TAIL = """
 Range limits (an error above or below a stated value, such as `STOKES_RE_MAX`) are not seams: the
 function returns an error there and no value. A function of the first table that is not in the
 seam table has one formula over its whole range; its limits are in the first table.
+
+No-slope point in this part: `eotvos_number` uses the absolute density difference.
+At `rho_particle = rho_fluid` there is no single derivative in either density. The
+`_propagate` form is unavailable there even for exact inputs; `_u` ignores exact-input
+slopes. With uncertain densities, a difference within two standard deviations of zero
+is unavailable. The standard deviation of the difference includes their correlation.
+The fifteen drag functions in part 1 have no formula corners or jumps.
 
 Not seams, listed so that they are not mistaken for one: the minimum and maximum scaling in
 `almedeij_drag_coefficient` (a guard against overflow; the value is the same), and the bisection

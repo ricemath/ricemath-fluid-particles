@@ -1,0 +1,35 @@
+name: uncertain_drag_curve
+module: drag_curve
+status: implemented
+row: FPART-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [clift_gauvin_drag_coefficient_u, clift_gauvin_drag_coefficient_propagate, haider_levenspiel_drag_coefficient_u, haider_levenspiel_drag_coefficient_propagate, morrison_drag_coefficient_u, morrison_drag_coefficient_propagate, almedeij_drag_coefficient_u, almedeij_drag_coefficient_propagate, ceylan_drag_coefficient_u, ceylan_drag_coefficient_propagate]
+signatures: |
+  pub fn clift_gauvin_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn clift_gauvin_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn haider_levenspiel_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn haider_levenspiel_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn morrison_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn morrison_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn almedeij_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn almedeij_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn ceylan_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn ceylan_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+summary: "Optional first-order uncertainty; nominal plain value is bit-identical"
+fixture: ../data/uncertain_reference.tsv clift_gauvin_drag_coefficient_u
+formula: "Analytic derivatives of the existing formulas; variance g^T diag(u) R diag(u) g"
+range_note: "Plain nominal range; two-standard-deviation interval leaving range warns about re; no formula seams or jumps"
+citations:
+  - source: "Corresponding plain correlation specs in this folder; no additional source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent mpmath 50-digit derivatives, all f64 relative tolerances 1e-9"
+    test: tests/uncertain.rs
+  - route: X
+    what: "Unchanged plain values checked against the existing independent plain reference routes"
+    test: tests/plain_api_unchanged.rs
+  - route: P
+    what: "f32 final rounding, nominal bits, exact inputs, ranges, PSD and fixed-seed Monte Carlo"
+    test: tests/uncertain.rs
+types: [f32, f64]
