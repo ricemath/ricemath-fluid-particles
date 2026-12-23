@@ -473,19 +473,28 @@ fn morton_dual(x: [f64; 5], sd: [f64; 5], lower: [[f64; 5]; 5], full: bool) -> C
     Ok((g * ((rp - rf).abs() / s) * (a * a) * (b * b), None))
 }
 
-#[expect(clippy::unnecessary_wraps, reason = "all dual functions share one fallible signature with the guarded ones")]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
 fn mendelson_dual(x: [f64; 4], _sd: [f64; 4], _lower: [[f64; 4]; 4], _full: bool) -> Core<4> {
     let [d, rf, s, g] = Dual::vars(x);
     Ok(((s.k(2.0) / rf / d + (g * d).k(0.5)).sqrt(), None))
 }
 
-#[expect(clippy::unnecessary_wraps, reason = "all dual functions share one fallible signature with the guarded ones")]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
 fn davies_taylor_dual(x: [f64; 2], _sd: [f64; 2], _lower: [[f64; 2]; 2], _full: bool) -> Core<2> {
     let [r, g] = Dual::vars(x);
     Ok(((g * r).sqrt().k(2.0 / 3.0), None))
 }
 
-#[expect(clippy::unnecessary_wraps, reason = "all dual functions share one fallible signature with the guarded ones")]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
 fn ishii_zuber_dual(x: [f64; 1], _sd: [f64; 1], _lower: [[f64; 1]; 1], _full: bool) -> Core<1> {
     let [eo] = Dual::vars(x);
     Ok((eo.sqrt().k(2.0 / 3.0), None))
@@ -555,7 +564,10 @@ fn tomiyama_contaminated_dual(x: [f64; 2], sd: [f64; 2], l: [[f64; 2]; 2], _f: b
 // Grace correlation: (velocity, Eo, Mo, H, Re) as derivative pairs. `H` switches the fit of
 // `J` at 59.3; the output is continuous to about 1e-3 there, so the step `s` is computed
 // and compared with 0.01 u at run time.
-#[expect(clippy::large_types_passed_by_value, reason = "small fixed arrays of derivative values are consumed by the formula")]
+#[expect(
+    clippy::large_types_passed_by_value,
+    reason = "small fixed arrays of derivative values are consumed by the formula"
+)]
 fn grace_branch(x: [Dual<6>; 6], high: bool) -> [Dual<6>; 5] {
     let [d, rp, rf, mu, s, g] = x;
     let delta = (rp - rf).abs();
@@ -572,7 +584,10 @@ fn grace_branch(x: [Dual<6>; 6], high: bool) -> [Dual<6>; 5] {
     let re = group * j.plus(-0.857);
     [mu / rf / d * re, eo, mo, h, re]
 }
-#[expect(clippy::large_types_passed_by_value, reason = "the shared dual signature takes the correlation factor by value")]
+#[expect(
+    clippy::large_types_passed_by_value,
+    reason = "the shared dual signature takes the correlation factor by value"
+)]
 fn grace_dual(x: [f64; 6], sd: [f64; 6], lower: [[f64; 6]; 6], full: bool) -> Core<6> {
     let names = [
         "diameter",

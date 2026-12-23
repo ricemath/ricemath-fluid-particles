@@ -553,25 +553,37 @@ macro_rules! replay {
 }
 
 #[test]
-fn part2_reference_replay_bits_and_exact_inputs_0() {
+fn part2_replay_morton_number() {
     replay!(
         morton_number,
         morton_number_u,
         morton_number_propagate,
         [0, 1, 2, 3, 4]
     );
+}
+
+#[test]
+fn part2_replay_mendelson_bubble_velocity() {
     replay!(
         mendelson_bubble_velocity,
         mendelson_bubble_velocity_u,
         mendelson_bubble_velocity_propagate,
         [0, 1, 2, 3]
     );
+}
+
+#[test]
+fn part2_replay_davies_taylor_bubble_velocity() {
     replay!(
         davies_taylor_bubble_velocity,
         davies_taylor_bubble_velocity_u,
         davies_taylor_bubble_velocity_propagate,
         [0, 1]
     );
+}
+
+#[test]
+fn part2_replay_bubble_drag_coefficient_tomiyama_clean() {
     replay!(
         bubble_drag_coefficient_tomiyama_clean,
         bubble_drag_coefficient_tomiyama_clean_u,
@@ -581,25 +593,37 @@ fn part2_reference_replay_bits_and_exact_inputs_0() {
 }
 
 #[test]
-fn part2_reference_replay_bits_and_exact_inputs_1() {
+fn part2_replay_bubble_drag_coefficient_tomiyama_contaminated() {
     replay!(
         bubble_drag_coefficient_tomiyama_contaminated,
         bubble_drag_coefficient_tomiyama_contaminated_u,
         bubble_drag_coefficient_tomiyama_contaminated_propagate,
         [0, 1]
     );
+}
+
+#[test]
+fn part2_replay_distorted_drag_coefficient_ishii_zuber() {
     replay!(
         distorted_drag_coefficient_ishii_zuber,
         distorted_drag_coefficient_ishii_zuber_u,
         distorted_drag_coefficient_ishii_zuber_propagate,
         [0]
     );
+}
+
+#[test]
+fn part2_replay_grace_terminal_velocity() {
     replay!(
         grace_terminal_velocity,
         grace_terminal_velocity_u,
         grace_terminal_velocity_propagate,
         [0, 1, 2, 3, 4, 5]
     );
+}
+
+#[test]
+fn part2_replay_wen_yu_voidage_inertial() {
     replay!(
         wen_yu_voidage_inertial,
         wen_yu_voidage_inertial_u,
@@ -609,25 +633,37 @@ fn part2_reference_replay_bits_and_exact_inputs_1() {
 }
 
 #[test]
-fn part2_reference_replay_bits_and_exact_inputs_2() {
+fn part2_replay_wen_yu_voidage_viscous() {
     replay!(
         wen_yu_voidage_viscous,
         wen_yu_voidage_viscous_u,
         wen_yu_voidage_viscous_propagate,
         [0]
     );
+}
+
+#[test]
+fn part2_replay_fluidized_bed_pressure_drop() {
     replay!(
         fluidized_bed_pressure_drop,
         fluidized_bed_pressure_drop_u,
         fluidized_bed_pressure_drop_propagate,
         [0, 1, 2, 3, 4]
     );
+}
+
+#[test]
+fn part2_replay_bed_height_at_voidage() {
     replay!(
         bed_height_at_voidage,
         bed_height_at_voidage_u,
         bed_height_at_voidage_propagate,
         [0, 1, 2]
     );
+}
+
+#[test]
+fn part2_replay_ergun_minimum_fluidization_reynolds() {
     replay!(
         ergun_minimum_fluidization_reynolds,
         ergun_minimum_fluidization_reynolds_u,
@@ -637,31 +673,43 @@ fn part2_reference_replay_bits_and_exact_inputs_2() {
 }
 
 #[test]
-fn part2_reference_replay_bits_and_exact_inputs_3() {
+fn part2_replay_wen_yu_minimum_fluidization_reynolds() {
     replay!(
         wen_yu_minimum_fluidization_reynolds,
         wen_yu_minimum_fluidization_reynolds_u,
         wen_yu_minimum_fluidization_reynolds_propagate,
         [0]
     );
+}
+
+#[test]
+fn part2_replay_chitester_minimum_fluidization_reynolds() {
     replay!(
         chitester_minimum_fluidization_reynolds,
         chitester_minimum_fluidization_reynolds_u,
         chitester_minimum_fluidization_reynolds_propagate,
         [0]
     );
+}
+
+#[test]
+fn part2_replay_grace_minimum_fluidization_reynolds() {
     replay!(
         grace_minimum_fluidization_reynolds,
         grace_minimum_fluidization_reynolds_u,
         grace_minimum_fluidization_reynolds_propagate,
         [0]
     );
+}
+
+#[test]
+fn part2_replay_richardson_minimum_fluidization_reynolds() {
     replay!(
         richardson_minimum_fluidization_reynolds,
         richardson_minimum_fluidization_reynolds_u,
         richardson_minimum_fluidization_reynolds_propagate,
         [0]
-    );    );
+    );
 }
 
 fn m(v: f64, rel: f64) -> Measured<f64> {
@@ -799,14 +847,14 @@ fn grace_h(d: f64) -> f64 {
 fn part2_grace_seam_jump_corner_and_monte_carlo() {
     let (mut lo, mut hi) = (1e-3, 1.7e-2);
     for _ in 0..80 {
-        let mid = 0.5 * (lo + hi);
+        let mid = f64::midpoint(lo, hi);
         if grace_h(mid) < 59.3 {
             lo = mid;
         } else {
             hi = mid;
         }
     }
-    let d = 0.5 * (lo + hi);
+    let d = f64::midpoint(lo, hi);
     let ex = Measured::exact;
     let call = |rel: f64| {
         grace_terminal_velocity_u(m(d, rel), ex(1.2), ex(998.0), ex(1e-3), ex(0.072), ex(9.81))
@@ -846,7 +894,7 @@ fn part2_monte_carlo_smooth_functions() {
     assert!((r.std_dev / mc - 1.0).abs() < 0.03, "{} {mc}", r.std_dev);
     let r = wen_yu_voidage_viscous_u(m(0.5, 0.05)).unwrap();
     let mc = mc_std(9, 200_000, |st| {
-        wen_yu_voidage_viscous(0.5 * (1.0 + 0.05 * normal(st))).ok()
+        wen_yu_voidage_viscous(f64::midpoint(1.0, 0.05 * normal(st))).ok()
     });
     assert!((r.std_dev / mc - 1.0).abs() < 0.03, "{} {mc}", r.std_dev);
 }
