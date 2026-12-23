@@ -4,17 +4,29 @@ namespace RiceMath.FluidParticles;
 /// <summary>The drag laws that the C library selects by code.</summary>
 public enum DragLaw
 {
+    /// <summary>The Stokes drag law.</summary>
     Stokes = 0,
+    /// <summary>The Oseen drag law.</summary>
     Oseen = 1,
+    /// <summary>The SchillerNaumann drag law.</summary>
     SchillerNaumann = 2,
+    /// <summary>The CliftGauvin drag law.</summary>
     CliftGauvin = 3,
+    /// <summary>The HaiderLevenspiel drag law.</summary>
     HaiderLevenspiel = 4,
+    /// <summary>The Morrison drag law.</summary>
     Morrison = 5,
+    /// <summary>The Cheng drag law.</summary>
     Cheng = 6,
+    /// <summary>The KhanRichardson drag law.</summary>
     KhanRichardson = 7,
+    /// <summary>The SwameeOjha drag law.</summary>
     SwameeOjha = 8,
+    /// <summary>The Rouse drag law.</summary>
     Rouse = 9,
+    /// <summary>The HaiderLevenspielShape drag law.</summary>
     HaiderLevenspielShape = 10,
+    /// <summary>The Ganser drag law.</summary>
     Ganser = 11,
 }
 
