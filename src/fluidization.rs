@@ -569,6 +569,15 @@ fn grace_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Cor
 fn richardson_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
     fit_dual(25.7, 0.0365, x)
 }
+fn saxena_vogel_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    fit_dual(25.28, 0.0571, x)
+}
+fn babu_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    fit_dual(25.25, 0.0651, x)
+}
+fn thonglimp_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    fit_dual(31.6, 0.0425, x)
+}
 
 /// The inertial Wen-Yu voidage with measured inputs, in the order of [`wen_yu_voidage_inertial`].
 ///
@@ -1281,6 +1290,246 @@ fn richardson_minimum_fluidization_reynolds_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = richardson_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The Saxena Vogel minimum fluidization Reynolds number with measured inputs, in the order of [`saxena_vogel_minimum_fluidization_reynolds`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::saxena_vogel_minimum_fluidization_reynolds_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = saxena_vogel_minimum_fluidization_reynolds_u(m(1000.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`saxena_vogel_minimum_fluidization_reynolds_propagate`]
+pub fn saxena_vogel_minimum_fluidization_reynolds_u<T: Float>(
+    ar: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [ar];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(saxena_vogel_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
+}
+
+/// The Saxena Vogel minimum fluidization Reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::saxena_vogel_minimum_fluidization_reynolds_propagate;
+/// let p = saxena_vogel_minimum_fluidization_reynolds_propagate([1000.0], [10.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`saxena_vogel_minimum_fluidization_reynolds_u`]
+pub fn saxena_vogel_minimum_fluidization_reynolds_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    saxena_vogel_minimum_fluidization_reynolds_propagation(values, std_dev, correlation, true)
+}
+
+fn saxena_vogel_minimum_fluidization_reynolds_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [ar] = values;
+    let value = saxena_vogel_minimum_fluidization_reynolds(ar)?;
+    let names = ["ar"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = saxena_vogel_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The Babu minimum fluidization Reynolds number with measured inputs, in the order of [`babu_minimum_fluidization_reynolds`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::babu_minimum_fluidization_reynolds_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = babu_minimum_fluidization_reynolds_u(m(1000.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`babu_minimum_fluidization_reynolds_propagate`]
+pub fn babu_minimum_fluidization_reynolds_u<T: Float>(
+    ar: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [ar];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(babu_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
+}
+
+/// The Babu minimum fluidization Reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds_propagate;
+/// let p = babu_minimum_fluidization_reynolds_propagate([1000.0], [10.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`babu_minimum_fluidization_reynolds_u`]
+pub fn babu_minimum_fluidization_reynolds_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    babu_minimum_fluidization_reynolds_propagation(values, std_dev, correlation, true)
+}
+
+fn babu_minimum_fluidization_reynolds_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [ar] = values;
+    let value = babu_minimum_fluidization_reynolds(ar)?;
+    let names = ["ar"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = babu_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The Thonglimp minimum fluidization Reynolds number with measured inputs, in the order of [`thonglimp_minimum_fluidization_reynolds`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::thonglimp_minimum_fluidization_reynolds_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = thonglimp_minimum_fluidization_reynolds_u(m(1000.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`thonglimp_minimum_fluidization_reynolds_propagate`]
+pub fn thonglimp_minimum_fluidization_reynolds_u<T: Float>(
+    ar: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [ar];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(thonglimp_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
+}
+
+/// The Thonglimp minimum fluidization Reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds_propagate;
+/// let p = thonglimp_minimum_fluidization_reynolds_propagate([1000.0], [10.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`thonglimp_minimum_fluidization_reynolds_u`]
+pub fn thonglimp_minimum_fluidization_reynolds_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    thonglimp_minimum_fluidization_reynolds_propagation(values, std_dev, correlation, true)
+}
+
+fn thonglimp_minimum_fluidization_reynolds_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [ar] = values;
+    let value = thonglimp_minimum_fluidization_reynolds(ar)?;
+    let names = ["ar"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = thonglimp_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
     uncertain::assemble(
         value,
         sd,
