@@ -5,9 +5,9 @@ Standard library only. The output holds one P/Invoke declaration and one public 
 function of capi/include/ricemath_fluidparticles.h, except the two status-code helpers.
 """
 
-from itertools import starmap
 import pathlib
 import re
+from itertools import starmap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 HEADER = (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8")
