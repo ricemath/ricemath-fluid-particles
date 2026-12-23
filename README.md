@@ -1016,7 +1016,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Result:** `Result<T, Error>`. On success, `T` is the value. The drag coefficient `Cd` (no unit).
 
-  The enum `DragLaw<T>` chooses the law. Its unit variants are `Stokes`, `Oseen`, `SchillerNaumann`, `CliftGauvin`, `HaiderLevenspiel`, `Morrison`, `Cheng`, `KhanRichardson`, `SwameeOjha`, `Rouse`, `EngelundHansen`, `Graf`, `MikhailovFreire`, `Almedeij` and `Ceylan`. The variants with fields are:
+  The enum `DragLaw<T>` chooses the law. Its unit variants are `Stokes`, `Oseen`, `SchillerNaumann`, `CliftGauvin`, `HaiderLevenspiel`, `Morrison`, `Cheng`, `KhanRichardson`, `SwameeOjha`, `Rouse`, `EngelundHansen`, `Graf`, `MikhailovFreire`, and `Almedeij`. The variants with fields are:
 
   - `HolzerSommerfeld`: field `sphericity` (`T`). Surface of the equal-volume sphere divided by the particle surface, in (0, 1].
   - `HolzerSommerfeld`: field `crosswise_sphericity` (`T`). Cross section of the equal-volume sphere divided by the projected area, in (0, 1].
@@ -1066,7 +1066,7 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Inputs:**
 
-  - `law` (`DragLaw<T>`, no unit): the drag law (`DragLaw`). Limits: The law `Ceylan` is not allowed here.
+  - `law` (`DragLaw<T>`, no unit): the drag law (`DragLaw`). Limits: Some laws carry a sphericity or other shape values. The type lists the laws that this function accepts.
   - `diameter` (`T`, unit m): particle diameter. Limits: It must be more than 0.
   - `rho_particle` (`T`, unit kg/m^3): particle density. Limits: It must be more than 0.
   - `rho_fluid` (`T`, unit kg/m^3): fluid density. Limits: It must be more than 0.

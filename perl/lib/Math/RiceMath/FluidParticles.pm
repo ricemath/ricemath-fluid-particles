@@ -1575,7 +1575,7 @@ Call form: C<settling_velocity(law, diameter, rho_particle, rho_fluid, mu, g)>. 
 
 Inputs:
 
-Input C<law>: the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: The law C<Ceylan> is not allowed here.
+Input C<law>: the drag law (C<DragLaw>) (name, code or array ref, unit: no unit). Limits: Some laws carry a sphericity or other shape values. The type lists the laws that this function accepts.
 
 Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
 
