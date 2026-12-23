@@ -294,6 +294,75 @@ WALL = [("0.1",), ("0.4",), ("0.7",)]
 GRACE_FLUID = ("1.2", "998", "0.001", "0.072", "9.81")
 ARCH = [("1000",), ("1e6",), ("0.5",)]
 VOID = [("0.5",), ("0.9",), ("0.2",)]
+def hr_factor(k: Num) -> Num:
+    """Hadamard-Rybczynski factor (2/3 + kappa) / (1 + kappa)."""
+    return (M(2) / 3 + k) / (1 + k)
+
+
+def ganser(re: Num, p: Num) -> Num:
+    """Ganser isometric drag law, spec/drag_shape.yaml form."""
+    w = mp.sqrt(p)
+    k1 = 3 * w / (w + 2)
+    k2 = 10 ** (M("1.8148") * (-mp.log10(p)) ** M("0.5743"))
+    r = re * k1 * k2
+    return k2 * (24 / r * (1 + M("0.1118") * r ** M("0.6567")) + M("0.4305") * r / (r + 3305))
+
+
+def haider_shape(re: Num, p: Num) -> Num:
+    """Haider-Levenspiel drag law with sphericity."""
+    a = mp.exp(M("2.3288") - M("6.4581") * p + M("2.4486") * p**2)
+    b = M("0.0964") + M("0.5565") * p
+    c = mp.exp(M("4.905") - M("13.8944") * p + M("18.4222") * p**2 - M("10.2599") * p**3)
+    d = mp.exp(M("1.4681") + M("12.2584") * p - M("20.7322") * p**2 + M("15.8855") * p**3)
+    return 24 / re * (1 + a * re**b) + c * re / (re + d)
+
+
+def holzer(re: Num, p: Num, pc: Num) -> Num:
+    """Holzer-Sommerfeld drag law."""
+    shape = 10 ** (M("0.4") * (-mp.log10(p)) ** M("0.2"))
+    return 8 / (re * mp.sqrt(pc)) + 16 / (re * mp.sqrt(p)) + 3 / (mp.sqrt(re) * p ** M("0.75")) + M("0.42") * shape / pc
+
+
+def tran_cong(re: Num, r: Num, circ: Num) -> Num:
+    """Tran-Cong drag law."""
+    x = r * re
+    return 24 * r / re * (1 + M("0.15") / mp.sqrt(circ) * x ** M("0.687")) + M("0.42") * r * r / (
+        mp.sqrt(circ) * (1 + 42500 * x ** M("-1.16"))
+    )
+
+
+def transient_velocity(t: Num, tau: Num, v0: Num, vt: Num) -> Num:
+    """v0 exp(-t/tau) + vt (1 - exp(-t/tau))."""
+    return v0 * mp.exp(-t / tau) + vt * (1 - mp.exp(-t / tau))
+
+
+def transient_distance(t: Num, tau: Num, v0: Num, vt: Num) -> Num:
+    """vt t + (v0 - vt) tau (1 - exp(-t/tau))."""
+    return vt * t + (v0 - vt) * tau * (1 - mp.exp(-t / tau))
+
+
+PART5_CASES = [
+    ("hadamard_rybczynski_factor", hr_factor, [("0",), ("0.5",), ("2",), ("40",)]),
+    ("hadamard_rybczynski_drag_coefficient", lambda re, k: hr_factor(k) * 24 / re,
+     [("0.5", "2"), ("0.1", "0.3"), ("1", "0")]),
+    ("hadamard_rybczynski_terminal_velocity",
+     lambda d, rp, rf, mu, mup, g: g * d**2 * abs(rp - rf) / (18 * mu) / hr_factor(mup / mu),
+     [("0.0001", "1000", "1.2", "0.001", "1.8e-5", "9.80665"),
+      ("0.0002", "1200", "1000", "0.001", "0.002", "9.81")]),
+    ("haider_levenspiel_shape_drag_coefficient", haider_shape,
+     [("10", "0.8"), ("0.5", "0.3"), ("1000", "0.95")]),
+    ("ganser_drag_coefficient", ganser, [("10", "0.8"), ("0.5", "0.3"), ("1000", "0.95")]),
+    ("holzer_sommerfeld_drag_coefficient", holzer,
+     [("10", "0.8", "0.7"), ("0.5", "0.3", "0.2"), ("1000", "0.95", "0.9")]),
+    ("tran_cong_drag_coefficient", tran_cong, [("10", "1", "0.8"), ("1.5", "2.5", "0.5"), ("500", "0.7", "0.95")]),
+    ("stokes_relaxation_time", lambda d, rp, mu: rp * d**2 / (18 * mu),
+     [("0.0001", "2650", "0.001"), ("0.001", "1000", "0.0005")]),
+    ("stokes_transient_velocity", transient_velocity,
+     [("0.05", "0.01", "-0.5", "0.02"), ("0.3", "0.2", "1", "-0.4"), ("0.001", "0.5", "0.3", "0.7")]),
+    ("stokes_transient_distance", transient_distance,
+     [("0.05", "0.01", "-0.5", "0.02"), ("0.3", "0.2", "1", "-0.4"), ("0.001", "0.5", "0.3", "0.7")]),
+]
+
 CASES = [
     ("morton_number", morton,
      [("3", "1", "1", "1", "9"), ("1200", "1000", "0.001", "0.07", "9.81")]),
