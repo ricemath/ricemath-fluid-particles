@@ -126,9 +126,13 @@ static void single_precision_and_notes(void) {
     rm_measured_out_f32 o;
     float g[1] = {0.0F};
     float plain = 0.0F;
+    uint32_t bits_a = 0;
+    uint32_t bits_b = 1;
     check("f32 status", rm_fluidparticles_stokes_drag_coefficient_propagate_f32(v, s, NULL, &o, g, NULL) == 0);
-    check("f32 plain bits",
-          rm_fluidparticles_stokes_drag_coefficient_f32(0.5F, &plain, NULL) == 0 && memcmp(&plain, &o.value, sizeof plain) == 0);
+    check("f32 plain status", rm_fluidparticles_stokes_drag_coefficient_f32(0.5F, &plain, NULL) == 0);
+    (void)memcpy(&bits_a, &plain, sizeof bits_a);
+    (void)memcpy(&bits_b, &o.value, sizeof bits_b);
+    check("f32 plain bits", bits_a == bits_b);
     check("f32 sd", fabsf(o.std_dev - 0.048F) < 1e-6F && o.note == 0);
     check("note 0 text", rm_fluidparticles_note_text(0) != NULL && rm_fluidparticles_note_text(0)[0] == '\0');
     check("near_limit text", strncmp(rm_fluidparticles_note_text(257), "near_limit", 10) == 0);
