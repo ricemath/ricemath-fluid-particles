@@ -47,6 +47,20 @@ functions, and helpers.
 | `ganser_drag_coefficient` | drag_shape | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `holzer_sommerfeld_drag_coefficient` | drag_shape | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `tran_cong_drag_coefficient` | drag_shape | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `hadamard_rybczynski_factor_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_factor_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_terminal_velocity_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_terminal_velocity_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `haider_levenspiel_shape_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `haider_levenspiel_shape_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `ganser_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `ganser_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `holzer_sommerfeld_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `holzer_sommerfeld_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `tran_cong_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `tran_cong_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
 | `cheng_drag_coefficient` | drag_simple | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`CHENG_RE_MAX`] (2e5). |
 | `khan_richardson_drag_coefficient` | drag_simple | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`KHAN_RICHARDSON_RE_MAX`] (1e5). |
 | `swamee_ojha_drag_coefficient` | drag_simple | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`SWAMEE_OJHA_RE_MAX`] (1.5e5). |
@@ -224,6 +238,12 @@ functions, and helpers.
 | `stokes_relaxation_time` | transient | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `stokes_transient_velocity` | transient | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `stokes_transient_distance` | transient | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `stokes_relaxation_time_u` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_relaxation_time_propagate` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_transient_velocity_u` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_transient_velocity_propagate` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_transient_distance_u` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_transient_distance_propagate` | transient | not in scope | uncertainty companion, not a plain function |
 
 ## Seams of the functions in scope
 
