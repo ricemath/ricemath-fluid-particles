@@ -972,6 +972,22 @@ Standard deviations must be finite and nonnegative, in the same unit as their in
 | `graf_drag_coefficient` | `graf_drag_coefficient_u` (`graf_drag_coefficient_propagate`) | 0 < Re ≤ 200000; near_limit for Re when its interval leaves this range; no corners or jumps. |
 | `mikhailov_freire_drag_coefficient` | `mikhailov_freire_drag_coefficient_u` (`mikhailov_freire_drag_coefficient_propagate`) | 0 < Re ≤ 118300; near_limit for Re when its interval leaves this range; no corners or jumps. |
 | `eotvos_number` | `eotvos_number_u` (`eotvos_number_propagate`) | Each input is positive; near_limit names the first input whose interval reaches zero. An uncertain density difference within two standard deviations of zero is unavailable. |
+| `power_law_terminal_velocity_kmy` | `power_law_terminal_velocity_kmy_u` (`power_law_terminal_velocity_kmy_propagate`) | 0.1 ≤ flow_index ≤ 1; rho_particle ≥ rho_fluid; near_limit for flow_index; no corners or jumps. |
+| `gravity_yield_number` | `gravity_yield_number_u` (`gravity_yield_number_propagate`) | densities differ; a density difference of 0 or within 2 standard deviations of 0 has no single slope, so the output is unavailable. |
+| `particle_reynolds_number` | `particle_reynolds_number_u` (`particle_reynolds_number_propagate`) | |velocity| has no single slope at 0: unavailable at velocity 0 or within 2 standard deviations of 0; near_limit for diameter, rho_fluid, mu at 0. |
+| `packed_bed_reynolds_number` | `packed_bed_reynolds_number_u` (`packed_bed_reynolds_number_propagate`) | 0 < voidage < 1; |velocity| has no single slope at 0 (unavailable within 2 standard deviations); near_limit for voidage. |
+| `archimedes_number` | `archimedes_number_u` (`archimedes_number_propagate`) | a density difference of 0 or within 2 standard deviations of 0 is unavailable; near_limit for positive inputs. |
+| `dimensionless_diameter` | `dimensionless_diameter_u` (`dimensionless_diameter_propagate`) | a density difference of 0 or within 2 standard deviations of 0 is unavailable; near_limit for positive inputs. |
+| `dimensionless_velocity` | `dimensionless_velocity_u` (`dimensionless_velocity_propagate`) | |velocity| at 0 and a density difference of 0 (or within 2 standard deviations) are unavailable; near_limit for positive inputs. |
+| `stokes_number` | `stokes_number_u` (`stokes_number_propagate`) | |velocity| has no single slope at 0: unavailable within 2 standard deviations of 0; near_limit for positive inputs. |
+| `ferguson_church_dimensionless_velocity` | `ferguson_church_dimensionless_velocity_u` (`ferguson_church_dimensionless_velocity_propagate`) | d_star ≥ 0; the slope at d_star = 0 is 0; near_limit for d_star at 0, c1 and c2. |
+| `ergun_pressure_gradient` | `ergun_pressure_gradient_u` (`ergun_pressure_gradient_propagate`) | 0 < voidage < 1, velocity ≥ 0; near_limit for voidage and velocity at the edge; no corners or jumps. |
+| `kta_pressure_gradient` | `kta_pressure_gradient_u` (`kta_pressure_gradient_propagate`) | 0.36 ≤ voidage ≤ 0.42 and 1 ≤ Re' ≤ 1e5; near_limit for voidage, and for velocity when Re' interval leaves its range; no corners or jumps. |
+| `kozeny_carman_pressure_gradient` | `kozeny_carman_pressure_gradient_u` (`kozeny_carman_pressure_gradient_propagate`) | Re' ≤ 10; near_limit for velocity when the Re' interval passes 10; no corners or jumps. |
+| `ergun_superficial_velocity` | `ergun_superficial_velocity_u` (`ergun_superficial_velocity_propagate`) | 0 < voidage < 1, gradient ≥ 0; the root has a finite slope at gradient 0; near_limit at the edges; no corners or jumps. |
+| `random_bed_voidage_jeschar` | `random_bed_voidage_jeschar_u` (`random_bed_voidage_jeschar_propagate`) | 0 < diameter_ratio ≤ 0.5; near_limit for diameter_ratio; no corners or jumps. |
+| `random_bed_voidage_dixon` | `random_bed_voidage_dixon_u` (`random_bed_voidage_dixon_propagate`) | 0 < diameter_ratio ≤ 0.5; near_limit for diameter_ratio; no corners or jumps. |
+| `stokes_terminal_velocity` | `stokes_terminal_velocity_u` (`stokes_terminal_velocity_propagate`) | Re ≤ 1; near_limit for diameter when the Re interval passes 1; a density difference of 0 (or within 2 standard deviations) is unavailable, as an error for this single output. |
 
 A nominal input outside its range still returns the plain error. Nonfinite uncertainty
 or gradients are unavailable. All exact inputs give zero uncertainty in `_u`.

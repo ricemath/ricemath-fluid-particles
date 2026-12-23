@@ -163,6 +163,8 @@ def main() -> None:
             specs[name] = [p for p in re.findall(r"(\w+):\s*T\b", signature) if p != "re_max"]
     old = []
     for path in (*(ROOT / "tests/fixtures").glob("*.tsv"), *(ROOT / "tests/data").glob("*.tsv")):
+        if path.name == "uncertain_reference.tsv":
+            continue  # tests/uncertain.rs replays this file; it holds no plain results
         old.extend(
             line.split("\t") for line in path.read_text().splitlines() if not line.startswith("#")
         )
