@@ -860,7 +860,7 @@ These two functions let you pick the drag law with one value of the type `DragLa
 **In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
 
 **Inputs:**
-- `law`: the drag law (`DragLaw`). Some laws carry a sphericity or other shape values. The type has no Ceylan value, so that law cannot be chosen here.
+- `law`: the drag law (`DragLaw`). Some laws carry a sphericity or other shape values. The type lists the laws that this function accepts.
 - `diameter`: particle diameter, in m. It must be more than 0.
 - `rho_particle`: particle density, in kg/m^3. It must be more than 0.
 - `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.

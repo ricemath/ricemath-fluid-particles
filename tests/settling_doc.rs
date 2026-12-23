@@ -61,7 +61,8 @@ fn named_laws(section: &str) -> Vec<String> {
             .chars()
             .take_while(|c| c.is_alphanumeric() || *c == '_')
             .collect();
-        if !name.is_empty() {
+        // Lowercase names are methods such as `DragLaw::re_max`, not variants.
+        if name.starts_with(|c: char| c.is_ascii_uppercase()) {
             out.push(name);
         }
         rest = after;
@@ -102,8 +103,11 @@ fn settling_velocity_refusals_are_real_error_kinds() {
 
     let mut kinds = Vec::new();
     for part in fails.split('`').collect::<Vec<_>>().chunks(2) {
+        // Error kinds are CamelCase; parameter names such as `diameter` are not refusals.
         if let Some(kind) = part.get(1) {
-            kinds.push(*kind);
+            if kind.starts_with(|c: char| c.is_ascii_uppercase()) {
+                kinds.push(*kind);
+            }
         }
     }
     assert!(!kinds.is_empty(), "fails-when list names no error");
