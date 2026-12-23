@@ -1820,10 +1820,10 @@ Licence: MIT OR Apache-2.0.
 - **In plain words:** Tells you which implementation the batch functions use.
 - **Call:** `batch_kernel()`.
 - **Inputs:** None.
-- **Result:** The string `"scalar"`.
+- **Result:** `"scalar"` when the `simd` feature is off or no supported SIMD kernel is active; `"avx2"` with active SIMD on x86-64, or `"neon"` with active SIMD on AArch64.
 - **Errors:** None.
-- **Example:** `assert_eq!(batch_kernel(), "scalar");`.
-- **Method:** Returns the implementation name.
+- **Example:** `assert!(["scalar", "avx2", "neon"].contains(&batch_kernel()));`.
+- **Method:** Returns `"scalar"` unless the optional `simd` feature selects an active kernel: `"avx2"` on x86-64 or `"neon"` on AArch64.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
