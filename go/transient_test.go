@@ -46,6 +46,107 @@ func TestStokesTransientVelocityStokesTransientDistanceNamedErrors(t *testing.T)
 	}
 }
 
+// pendingGo lists the Rust uncertain forms that Go does not have yet. The Go row for uncertain
+// numbers empties it.
+var pendingGo = []string{
+	"almedeij_drag_coefficient_propagate",
+	"almedeij_drag_coefficient_u",
+	"archimedes_number_propagate",
+	"archimedes_number_u",
+	"babu_minimum_fluidization_reynolds_propagate",
+	"babu_minimum_fluidization_reynolds_u",
+	"bed_height_at_voidage_propagate",
+	"bed_height_at_voidage_u",
+	"ceylan_drag_coefficient_propagate",
+	"ceylan_drag_coefficient_u",
+	"cheng_drag_coefficient_propagate",
+	"cheng_drag_coefficient_u",
+	"chitester_minimum_fluidization_reynolds_propagate",
+	"chitester_minimum_fluidization_reynolds_u",
+	"clift_gauvin_drag_coefficient_propagate",
+	"clift_gauvin_drag_coefficient_u",
+	"di_felice_wall_factor_propagate",
+	"di_felice_wall_factor_u",
+	"dimensionless_diameter_propagate",
+	"dimensionless_diameter_u",
+	"dimensionless_velocity_propagate",
+	"dimensionless_velocity_u",
+	"engelund_hansen_drag_coefficient_propagate",
+	"engelund_hansen_drag_coefficient_u",
+	"ergun_minimum_fluidization_reynolds_propagate",
+	"ergun_minimum_fluidization_reynolds_u",
+	"ergun_pressure_gradient_propagate",
+	"ergun_pressure_gradient_u",
+	"ergun_superficial_velocity_propagate",
+	"ergun_superficial_velocity_u",
+	"expanded_bed_voidage_propagate",
+	"expanded_bed_voidage_u",
+	"ferguson_church_dimensionless_velocity_propagate",
+	"ferguson_church_dimensionless_velocity_u",
+	"fluidized_bed_pressure_drop_propagate",
+	"fluidized_bed_pressure_drop_u",
+	"francis_wall_factor_propagate",
+	"francis_wall_factor_u",
+	"garside_al_dibouni_exponent_propagate",
+	"garside_al_dibouni_exponent_u",
+	"grace_minimum_fluidization_reynolds_propagate",
+	"grace_minimum_fluidization_reynolds_u",
+	"graf_drag_coefficient_propagate",
+	"graf_drag_coefficient_u",
+	"haberman_sayre_wall_factor_propagate",
+	"haberman_sayre_wall_factor_u",
+	"haider_levenspiel_drag_coefficient_propagate",
+	"haider_levenspiel_drag_coefficient_u",
+	"hindered_settling_velocity_propagate",
+	"hindered_settling_velocity_u",
+	"khan_richardson_drag_coefficient_propagate",
+	"khan_richardson_drag_coefficient_u",
+	"kozeny_carman_pressure_gradient_propagate",
+	"kozeny_carman_pressure_gradient_u",
+	"kta_pressure_gradient_propagate",
+	"kta_pressure_gradient_u",
+	"mikhailov_freire_drag_coefficient_propagate",
+	"mikhailov_freire_drag_coefficient_u",
+	"morrison_drag_coefficient_propagate",
+	"morrison_drag_coefficient_u",
+	"munroe_wall_factor_propagate",
+	"munroe_wall_factor_u",
+	"oseen_drag_coefficient_propagate",
+	"oseen_drag_coefficient_u",
+	"packed_bed_reynolds_number_propagate",
+	"packed_bed_reynolds_number_u",
+	"particle_reynolds_number_propagate",
+	"particle_reynolds_number_u",
+	"richardson_minimum_fluidization_reynolds_propagate",
+	"richardson_minimum_fluidization_reynolds_u",
+	"richardson_zaki_exponent_propagate",
+	"richardson_zaki_exponent_u",
+	"rouse_drag_coefficient_propagate",
+	"rouse_drag_coefficient_u",
+	"rowe_exponent_propagate",
+	"rowe_exponent_u",
+	"saxena_vogel_minimum_fluidization_reynolds_propagate",
+	"saxena_vogel_minimum_fluidization_reynolds_u",
+	"schiller_naumann_drag_coefficient_propagate",
+	"schiller_naumann_drag_coefficient_u",
+	"stokes_drag_coefficient_propagate",
+	"stokes_drag_coefficient_u",
+	"stokes_number_propagate",
+	"stokes_number_u",
+	"stokes_terminal_velocity_propagate",
+	"stokes_terminal_velocity_u",
+	"swamee_ojha_drag_coefficient_propagate",
+	"swamee_ojha_drag_coefficient_u",
+	"thonglimp_minimum_fluidization_reynolds_propagate",
+	"thonglimp_minimum_fluidization_reynolds_u",
+	"wen_yu_minimum_fluidization_reynolds_propagate",
+	"wen_yu_minimum_fluidization_reynolds_u",
+	"wen_yu_voidage_inertial_propagate",
+	"wen_yu_voidage_inertial_u",
+	"wen_yu_voidage_viscous_propagate",
+	"wen_yu_voidage_viscous_u",
+}
+
 // Given the public Rust functions, when compared with Go function values, then the sets are equal.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
@@ -91,6 +192,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	require(t, len(ports) == 62, len(ports))
 	found := make(map[string]bool)
+	pending := make(map[string]bool)
+	for _, name := range pendingGo {
+		pending[name] = true
+	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("drag_basic drag_curve drag_shape drag_simple fluidization hindered law numbers packed_bed terminal transient") {
 		data, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
@@ -98,14 +203,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
-				continue // uncertain forms: the Go port is a later row
-			}
 			found[name] = true
+			if pending[name] {
+				require(t, ports[name] == nil, "pendingGo name has a Go function", name)
+				continue
+			}
 			require(t, ports[name] != nil, "missing Go port", name)
 		}
 	}
 	for name := range ports {
 		require(t, found[name], "missing Rust function", name)
+	}
+	for name := range pending {
+		require(t, found[name], "pendingGo name is no longer in Rust", name)
 	}
 }
