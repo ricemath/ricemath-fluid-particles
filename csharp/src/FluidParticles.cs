@@ -14,7 +14,10 @@ public static partial class FluidParticles
     /// <returns>The version, for example <c>0.1.2</c>.</returns>
     public static string Version()
     {
-        return Marshal.PtrToStringUTF8(Native.VersionPointer()) ?? string.Empty;
+        unsafe
+        {
+            return Marshal.PtrToStringUTF8((IntPtr)Native.VersionPointer()) ?? string.Empty;
+        }
     }
 
     private static T Check<T>(int status, in NativeErrorDetail detail, T result)

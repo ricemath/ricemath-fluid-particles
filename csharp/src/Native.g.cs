@@ -10,7 +10,7 @@ internal static unsafe partial class Native
 
     [LibraryImport(Library, EntryPoint = "rm_fluidparticles_version")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial IntPtr VersionPointer();
+    internal static partial byte* VersionPointer();
 
     [LibraryImport(Library, EntryPoint = "rm_fluidparticles_particle_reynolds_number")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
