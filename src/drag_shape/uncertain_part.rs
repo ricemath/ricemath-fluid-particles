@@ -51,7 +51,7 @@ macro_rules! shape_pair {
                 full,
                 [$(stringify!($arg)),+],
                 $ranges,
-                &|x, sd, l| $core(x, sd, l, full, [$(stringify!($arg)),+]),
+                &|x, sd, l| ($core)(x, sd, l, full, [$(stringify!($arg)),+]),
             )
         }
     };
@@ -59,7 +59,7 @@ macro_rules! shape_pair {
 
 // A power below 1 of the shape term at sphericity 1 has an infinite slope.
 fn guard_one(x: f64, sd: f64, full: bool) -> Result<(), UncertainError> {
-    if x == 1.0 && (full || sd > 0.0) {
+    if x >= 1.0 && (full || sd > 0.0) {
         return Err(uncertain::unavailable(
             "sphericity: the slope is infinite at sphericity 1",
         ));
@@ -75,27 +75,22 @@ fn shape_factor(p: Dual<2>, at_one: bool, a: f64, e: f64) -> Dual<2> {
     (p.ln().k(-1.0 / LN10).powf(e).k(a * LN10)).exp()
 }
 
-fn factor_core(
-    x: [f64; 1],
-    _sd: [f64; 1],
-    _l: &[[f64; 1]; 1],
-    _f: bool,
-    _n: [&'static str; 1],
-) -> Core<1> {
-    let [k] = Dual::vars(x);
-    Ok(((k.plus(2.0 / 3.0)) / k.plus(1.0), None))
+/// Lifts a formula without guards to the shape of a guarded core.
+fn ok<const N: usize>(
+    f: fn([f64; N]) -> Dual<N>,
+) -> impl Fn([f64; N], [f64; N], &[[f64; N]; N], bool, [&'static str; N]) -> Core<N> {
+    move |x, _sd, _l, _full, _names| Ok((f(x), None))
 }
 
-fn hr_drag_core(
-    x: [f64; 2],
-    _sd: [f64; 2],
-    _l: &[[f64; 2]; 2],
-    _f: bool,
-    _n: [&'static str; 2],
-) -> Core<2> {
+fn factor_core(x: [f64; 1]) -> Dual<1> {
+    let [k] = Dual::vars(x);
+    (k.plus(2.0 / 3.0)) / k.plus(1.0)
+}
+
+fn hr_drag_core(x: [f64; 2]) -> Dual<2> {
     let [re, k] = Dual::vars(x);
     let f = (k.plus(2.0 / 3.0)) / k.plus(1.0);
-    Ok((f * (Dual::cst(24.0) / re), None))
+    f * (Dual::cst(24.0) / re)
 }
 
 fn hr_velocity_core(
@@ -122,23 +117,14 @@ fn hr_velocity_core(
     Ok((v, warning))
 }
 
-fn hl_core(
-    x: [f64; 2],
-    _sd: [f64; 2],
-    _l: &[[f64; 2]; 2],
-    _f: bool,
-    _n: [&'static str; 2],
-) -> Core<2> {
+fn hl_core(x: [f64; 2]) -> Dual<2> {
     let [re, p] = Dual::vars(x);
     let c = Dual::<2>::cst;
     let a = (c(2.3288) + p * (c(-6.4581) + p * c(2.4486))).exp();
     let b = c(0.0964) + c(0.5565) * p;
     let cc = (c(4.905) + p * (c(-13.8944) + p * (c(18.4222) + p * c(-10.2599)))).exp();
     let d = (c(1.4681) + p * (c(12.2584) + p * (c(-20.7322) + p * c(15.8855)))).exp();
-    Ok((
-        (c(24.0) / re) * (c(1.0) + a * re.pw(b)) + cc * re / (re + d),
-        None,
-    ))
+    (c(24.0) / re) * (c(1.0) + a * re.pw(b)) + cc * re / (re + d)
 }
 
 fn ganser_core(
@@ -153,7 +139,7 @@ fn ganser_core(
     let c = Dual::<2>::cst;
     let w = p.sqrt();
     let k1 = w.k(3.0) / w.plus(2.0);
-    let k2 = shape_factor(p, x[1] == 1.0, 1.8148, 0.5743);
+    let k2 = shape_factor(p, x[1] >= 1.0,1.8148, 0.5743);
     let r = re * k1 * k2;
     let cd = k2
         * ((c(24.0) / r) * (c(1.0) + c(0.1118) * r.powf(0.6567)) + c(0.4305) * r / r.plus(3305.0));
@@ -170,7 +156,7 @@ fn holzer_core(
     guard_one(x[1], sd[1], full)?;
     let [re, p3, pc3] = Dual::vars(x);
     let c = Dual::<3>::cst;
-    let shape = if x[1] == 1.0 {
+    let shape = if x[1] >= 1.0 {
         c(1.0)
     } else {
         p3.ln().k(-1.0 / LN10).powf(0.2).k(0.4 * LN10).exp()
@@ -182,20 +168,14 @@ fn holzer_core(
     Ok((cd, None))
 }
 
-fn tran_cong_core(
-    x: [f64; 3],
-    _sd: [f64; 3],
-    _l: &[[f64; 3]; 3],
-    _f: bool,
-    _n: [&'static str; 3],
-) -> Core<3> {
+fn tran_cong_core(x: [f64; 3]) -> Dual<3> {
     let [re, r, circ] = Dual::vars(x);
     let c = Dual::<3>::cst;
     let xx = r * re;
     let root = circ.sqrt();
     let cd = c(24.0) * r / re * (c(1.0) + c(0.15) / root * xx.powf(0.687))
         + c(0.42) * r * r / (root * (c(1.0) + c(42500.0) * xx.powf(-1.16)));
-    Ok((cd, None))
+    cd
 }
 
 shape_pair!(
