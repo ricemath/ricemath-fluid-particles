@@ -469,7 +469,7 @@ pub(crate) struct Dual<const N: usize> {
     pub d: [f64; N],
 }
 impl<const N: usize> Dual<N> {
-    pub fn vars(values: [f64; N]) -> [Self; N] {
+    pub(crate) fn vars(values: [f64; N]) -> [Self; N] {
         let mut out = [Self::cst(0.0); N];
         for (i, (slot, v)) in out.iter_mut().zip(values).enumerate() {
             slot.v = v;
@@ -479,7 +479,7 @@ impl<const N: usize> Dual<N> {
         }
         out
     }
-    pub fn cst(v: f64) -> Self {
+    pub(crate) fn cst(v: f64) -> Self {
         Self { v, d: [0.0; N] }
     }
     fn chain(self, v: f64, slope: f64) -> Self {
@@ -495,16 +495,16 @@ impl<const N: usize> Dual<N> {
         }
         Self { v, d }
     }
-    pub fn powf(self, p: f64) -> Self {
+    pub(crate) fn powf(self, p: f64) -> Self {
         let v = libm::pow(self.v, p);
         self.chain(v, p * libm::pow(self.v, p - 1.0))
     }
-    pub fn sqrt(self) -> Self {
+    pub(crate) fn sqrt(self) -> Self {
         let v = libm::sqrt(self.v);
         self.chain(v, 0.5 / v)
     }
     /// Absolute value; the slope at 0 is 0 (callers guard that point).
-    pub fn abs(self) -> Self {
+    pub(crate) fn abs(self) -> Self {
         let s = if self.v > 0.0 {
             1.0
         } else if self.v < 0.0 {
@@ -514,10 +514,10 @@ impl<const N: usize> Dual<N> {
         };
         self.chain(self.v.abs(), s)
     }
-    pub fn k(self, c: f64) -> Self {
+    pub(crate) fn k(self, c: f64) -> Self {
         self.chain(self.v * c, c)
     }
-    pub fn plus(self, c: f64) -> Self {
+    pub(crate) fn plus(self, c: f64) -> Self {
         self.chain(self.v + c, 1.0)
     }
 }
