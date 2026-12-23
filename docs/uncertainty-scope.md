@@ -122,6 +122,12 @@ functions, and helpers.
 | `grace_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
 | `richardson_minimum_fluidization_reynolds_u` | fluidization | not in scope | uncertainty companion, not a plain function |
 | `richardson_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `saxena_vogel_minimum_fluidization_reynolds_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `saxena_vogel_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `babu_minimum_fluidization_reynolds_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `babu_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `thonglimp_minimum_fluidization_reynolds_u` | fluidization | not in scope | uncertainty companion, not a plain function |
+| `thonglimp_minimum_fluidization_reynolds_propagate` | fluidization | not in scope | uncertainty companion, not a plain function |
 | `richardson_zaki_exponent` | hindered | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `garside_al_dibouni_exponent` | hindered | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `rowe_exponent` | hindered | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
@@ -131,6 +137,24 @@ functions, and helpers.
 | `haberman_sayre_wall_factor` | hindered | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `munroe_wall_factor` | hindered | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `di_felice_wall_factor` | hindered | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `richardson_zaki_exponent_u` | hindered | not in scope | uncertainty companion, not a plain function |
+| `richardson_zaki_exponent_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
+| `garside_al_dibouni_exponent_u` | hindered | not in scope | uncertainty companion, not a plain function |
+| `garside_al_dibouni_exponent_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
+| `rowe_exponent_u` | hindered | not in scope | uncertainty companion, not a plain function |
+| `rowe_exponent_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
+| `hindered_settling_velocity_u` | hindered | not in scope | uncertainty companion, not a plain function |
+| `hindered_settling_velocity_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
+| `expanded_bed_voidage_u` | hindered | not in scope | uncertainty companion, not a plain function |
+| `expanded_bed_voidage_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
+| `francis_wall_factor_u` | hindered | not in scope | uncertainty companion, not a plain function |
+| `francis_wall_factor_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
+| `haberman_sayre_wall_factor_u` | hindered | not in scope | uncertainty companion, not a plain function |
+| `haberman_sayre_wall_factor_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
+| `munroe_wall_factor_u` | hindered | not in scope | uncertainty companion, not a plain function |
+| `munroe_wall_factor_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
+| `di_felice_wall_factor_u` | hindered | not in scope | uncertainty companion, not a plain function |
+| `di_felice_wall_factor_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
 | `drag_coefficient` | law | not in scope | takes a DragLaw choice, not only real numbers; the law functions carry the seams |
 | `settling_velocity` | law | not in scope | takes a DragLaw choice and solves by iteration; the law functions carry the seams |
 | `power_law_particle_reynolds_number` | non_newtonian | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
@@ -139,6 +163,14 @@ functions, and helpers.
 | `power_law_terminal_velocity_amu` | non_newtonian | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `power_law_terminal_velocity_kmy` | non_newtonian | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `gravity_yield_number` | non_newtonian | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `power_law_particle_reynolds_number_u` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `power_law_particle_reynolds_number_propagate` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `power_law_drag_coefficient_amu_u` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `power_law_drag_coefficient_amu_propagate` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `power_law_drag_coefficient_kmy_u` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `power_law_drag_coefficient_kmy_propagate` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `power_law_terminal_velocity_amu_u` | non_newtonian | not in scope | uncertainty companion, not a plain function |
+| `power_law_terminal_velocity_amu_propagate` | non_newtonian | not in scope | uncertainty companion, not a plain function |
 | `particle_reynolds_number` | numbers | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `packed_bed_reynolds_number` | numbers | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `archimedes_number` | numbers | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
