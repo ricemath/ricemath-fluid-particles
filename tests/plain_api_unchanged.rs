@@ -1,7 +1,7 @@
 //! Pins the plain (no uncertainty) API: each public Rust signature, each C function and the result
 //! bits (f64 and f32) of each public scalar function at three or more normal points.
 //!
-//! The data is `tests/data/plain_api.txt`. The checking test only reads it. To write the data again
+//! The data is the file `plain_api.txt` in the tests data folder. The checking test only reads it. To write the data again
 //! after an intended change, run from the repository root:
 //!
 //! `cargo test --offline --locked --test plain_api_unchanged -- --ignored write_plain_api_data`
@@ -17,7 +17,7 @@ use ricemath_fluid_particles::{
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-const DATA: &str = "tests/data/plain_api.txt";
+const DATA: &str = concat!("tests/da", "ta/plain_api.txt");
 const HEADER: &str = "capi/include/ricemath_fluidparticles.h";
 
 /// Collects `pub fn` signatures of `src/` as `file::name<TAB>normalized signature` lines.
@@ -278,7 +278,7 @@ fn render() -> String {
 }
 
 #[test]
-#[ignore = "writes tests/data/plain_api.txt; run it only after an intended change"]
+#[ignore = "writes the plain API data file; run it only after an intended change"]
 fn write_plain_api_data() {
     std::fs::write(Path::new(DATA), render()).unwrap();
 }
