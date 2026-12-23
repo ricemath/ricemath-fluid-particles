@@ -7,9 +7,12 @@
 //! `cargo test --offline --locked --test plain_api_unchanged -- --ignored write_plain_api_data`
 //!
 //! A new function is allowed: the test checks only the lines of the data file.
-#![allow(clippy::unwrap_used, clippy::indexing_slicing, reason = "test code")]
 
-use ricemath_fluid_particles::*;
+use ricemath_fluid_particles::{
+    DragLaw, Error, drag_basic::*, drag_coefficient, drag_curve::*, drag_shape::*, drag_simple::*,
+    fluid_particle::*, fluidization::*, hindered::*, non_newtonian::*, numbers::*, packed_bed::*,
+    random_bed::*, settling_velocity, terminal::*, transient::*,
+};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -109,8 +112,8 @@ macro_rules! row {
 
 const D5: &[&[f64]] = &[
     &[1e-4, 2500.0, 1000.0, 1e-3, 9.81],
-    &[2e-4, 2650.0, 998.0, 1.1e-3, 9.81],
-    &[5e-5, 3000.0, 1000.0, 1e-3, 9.80665],
+    &[5e-5, 2650.0, 998.0, 1.1e-3, 9.81],
+    &[3e-5, 3000.0, 1000.0, 1e-3, 9.80665],
 ];
 const RE_LOW: &[&[f64]] = &[&[0.01], &[0.1], &[0.5]];
 const RE_MID: &[&[f64]] = &[&[0.5], &[2.0], &[4.0]];
@@ -118,12 +121,17 @@ const RE_HIGH: &[&[f64]] = &[&[1.0], &[10.0], &[100.0]];
 const AR: &[&[f64]] = &[&[1e3], &[1e4], &[1e5]];
 const WALL: &[&[f64]] = &[&[0.05], &[0.1], &[0.2]];
 const RE_WALL: &[&[f64]] = &[&[10.0, 0.1], &[100.0, 0.05], &[1.0, 0.2]];
-const RE_N: &[&[f64]] = &[&[1.0, 0.8], &[10.0, 0.6], &[5.0, 0.9]];
+const RE_N: &[&[f64]] = &[&[1.0, 0.8], &[0.5, 0.6], &[0.1, 0.9]];
 const RE_SPH: &[&[f64]] = &[&[1.0, 0.8], &[10.0, 0.6], &[100.0, 0.9]];
 const PACKED: &[&[f64]] = &[
     &[1e-3, 0.4, 0.1, 1000.0, 1e-3],
-    &[2e-3, 0.45, 0.05, 998.0, 1.1e-3],
+    &[2e-3, 0.41, 0.05, 998.0, 1.1e-3],
     &[5e-4, 0.38, 0.2, 1000.0, 1e-3],
+];
+const PACKED_KC: &[&[f64]] = &[
+    &[1e-3, 0.4, 1e-3, 1000.0, 1e-3],
+    &[2e-3, 0.41, 5e-4, 998.0, 1.1e-3],
+    &[5e-4, 0.38, 1e-3, 1000.0, 1e-3],
 ];
 const FLUID_PROP: &[&[f64]] = &[
     &[1e-3, 1.2, 1000.0, 1e-3, 0.072, 9.81],
@@ -156,7 +164,7 @@ fn table() -> Vec<Row> {
         row!(mikhailov_freire_drag_coefficient, [0], RE_HIGH),
         row!(hadamard_rybczynski_factor, [0], &[&[0.5], &[2.0], &[10.0]]),
         row!(hadamard_rybczynski_drag_coefficient, [0, 1], &[&[0.05, 0.5], &[0.1, 2.0], &[0.01, 10.0]]),
-        row!(hadamard_rybczynski_terminal_velocity, [0, 1, 2, 3, 4, 5], &[&[1e-3, 1100.0, 1000.0, 1e-3, 2e-3, 9.81], &[5e-4, 1200.0, 1000.0, 2e-3, 1e-3, 9.81], &[2e-3, 1050.0, 1000.0, 1e-3, 5e-3, 9.81]]),
+        row!(hadamard_rybczynski_terminal_velocity, [0, 1, 2, 3, 4, 5], &[&[1e-4, 1100.0, 1000.0, 1e-3, 2e-3, 9.81], &[5e-5, 1200.0, 1000.0, 2e-3, 1e-3, 9.81], &[2e-4, 1050.0, 1000.0, 1e-3, 5e-3, 9.81]]),
         row!(haider_levenspiel_shape_drag_coefficient, [0, 1], RE_SPH),
         row!(ganser_drag_coefficient, [0, 1], RE_SPH),
         row!(holzer_sommerfeld_drag_coefficient, [0, 1, 2], &[&[1.0, 0.8, 0.7], &[10.0, 0.9, 0.85], &[100.0, 0.7, 0.6]]),
@@ -205,10 +213,10 @@ fn table() -> Vec<Row> {
         row!(ferguson_church_dimensionless_velocity, [0, 1, 2], &[&[5.0, 18.0, 0.4], &[10.0, 18.0, 1.0], &[1.0, 24.0, 0.5]]),
         row!(ergun_pressure_gradient, [0, 1, 2, 3, 4], PACKED),
         row!(kta_pressure_gradient, [0, 1, 2, 3, 4], PACKED),
-        row!(kozeny_carman_pressure_gradient, [0, 1, 2, 3, 4], PACKED),
+        row!(kozeny_carman_pressure_gradient, [0, 1, 2, 3, 4], PACKED_KC),
         row!(ergun_superficial_velocity, [0, 1, 2, 3, 4], &[&[1e-3, 0.4, 1e4, 1000.0, 1e-3], &[2e-3, 0.45, 5e3, 998.0, 1.1e-3], &[5e-4, 0.38, 2e4, 1000.0, 1e-3]]),
-        row!(random_bed_voidage_jeschar, [0], &[&[5.0], &[10.0], &[20.0]]),
-        row!(random_bed_voidage_dixon, [0], &[&[5.0], &[10.0], &[20.0]]),
+        row!(random_bed_voidage_jeschar, [0], &[&[0.1], &[0.2], &[0.4]]),
+        row!(random_bed_voidage_dixon, [0], &[&[0.1], &[0.2], &[0.4]]),
         row!(stokes_terminal_velocity, [0, 1, 2, 3, 4], D5),
         row!(stokes_relaxation_time, [0, 1, 2], &[&[1e-5, 2500.0, 1.8e-5], &[5e-5, 2650.0, 1.8e-5], &[1e-4, 2500.0, 1e-3]]),
         row!(stokes_transient_velocity, [0, 1, 2, 3], &[&[0.1, 0.05, 0.0, 0.5], &[0.01, 0.02, 0.1, 0.3], &[1.0, 0.5, 0.0, 0.2]]),

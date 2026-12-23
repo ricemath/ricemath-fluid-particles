@@ -1,0 +1,702 @@
+# Plain API pin. Written by: cargo test --offline --locked --test plain_api_unchanged -- --ignored write_plain_api_data
+# Lines: rust<TAB>file::name<TAB>signature | c<TAB>name<TAB>declaration | bits<TAB>name<TAB>type<TAB>point<TAB>args<TAB>result
+rust	src/batch.rs::batch_kernel	pub fn batch_kernel() -> &'static str
+rust	src/batch.rs::stokes_drag_coefficient_batch	pub fn stokes_drag_coefficient_batch<T: Float>( re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+rust	src/batch.rs::oseen_drag_coefficient_batch	pub fn oseen_drag_coefficient_batch<T: Float>( re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+rust	src/batch.rs::rouse_drag_coefficient_batch	pub fn rouse_drag_coefficient_batch<T: Float>( re: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+rust	src/drag_basic.rs::stokes_drag_coefficient	pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_basic.rs::oseen_drag_coefficient	pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_basic.rs::schiller_naumann_drag_coefficient	pub fn schiller_naumann_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_curve.rs::clift_gauvin_drag_coefficient	pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_curve.rs::haider_levenspiel_drag_coefficient	pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_curve.rs::morrison_drag_coefficient	pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_curve.rs::almedeij_drag_coefficient	pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_curve.rs::ceylan_drag_coefficient	pub fn ceylan_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_shape.rs::hadamard_rybczynski_factor	pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Error>
+rust	src/drag_shape.rs::hadamard_rybczynski_drag_coefficient	pub fn hadamard_rybczynski_drag_coefficient<T: Float>( re: T, viscosity_ratio: T) -> Result<T, Error>
+rust	src/drag_shape.rs::hadamard_rybczynski_terminal_velocity	pub fn hadamard_rybczynski_terminal_velocity<T: Float>( diameter: T, rho_particle: T, rho_fluid: T, mu: T, mu_particle: T, g: T) -> Result<T, Error>
+rust	src/drag_shape.rs::haider_levenspiel_shape_drag_coefficient	pub fn haider_levenspiel_shape_drag_coefficient<T: Float>( re: T, sphericity: T) -> Result<T, Error>
+rust	src/drag_shape.rs::ganser_drag_coefficient	pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Error>
+rust	src/drag_shape.rs::holzer_sommerfeld_drag_coefficient	pub fn holzer_sommerfeld_drag_coefficient<T: Float>( re: T, sphericity: T, crosswise_sphericity: T) -> Result<T, Error>
+rust	src/drag_shape.rs::tran_cong_drag_coefficient	pub fn tran_cong_drag_coefficient<T: Float>( re: T, diameter_ratio: T, circularity: T) -> Result<T, Error>
+rust	src/drag_simple.rs::cheng_drag_coefficient	pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_simple.rs::khan_richardson_drag_coefficient	pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_simple.rs::swamee_ojha_drag_coefficient	pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_simple.rs::rouse_drag_coefficient	pub fn rouse_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_simple.rs::engelund_hansen_drag_coefficient	pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_simple.rs::graf_drag_coefficient	pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/drag_simple.rs::mikhailov_freire_drag_coefficient	pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error>
+rust	src/fluid_particle.rs::eotvos_number	pub fn eotvos_number<T: Float>( diameter: T, rho_particle: T, rho_fluid: T, surface_tension: T, g: T) -> Result<T, Error>
+rust	src/fluid_particle.rs::morton_number	pub fn morton_number<T: Float>( rho_particle: T, rho_fluid: T, mu: T, surface_tension: T, g: T) -> Result<T, Error>
+rust	src/fluid_particle.rs::mendelson_bubble_velocity	pub fn mendelson_bubble_velocity<T: Float>( diameter: T, rho_fluid: T, surface_tension: T, g: T) -> Result<T, Error>
+rust	src/fluid_particle.rs::davies_taylor_bubble_velocity	pub fn davies_taylor_bubble_velocity<T: Float>(curvature_radius: T, g: T) -> Result<T, Error>
+rust	src/fluid_particle.rs::bubble_drag_coefficient_tomiyama_clean	pub fn bubble_drag_coefficient_tomiyama_clean<T: Float>(re: T, eotvos: T) -> Result<T, Error>
+rust	src/fluid_particle.rs::bubble_drag_coefficient_tomiyama_contaminated	pub fn bubble_drag_coefficient_tomiyama_contaminated<T: Float>( re: T, eotvos: T) -> Result<T, Error>
+rust	src/fluid_particle.rs::distorted_drag_coefficient_ishii_zuber	pub fn distorted_drag_coefficient_ishii_zuber<T: Float>(eotvos: T) -> Result<T, Error>
+rust	src/fluid_particle.rs::grace_terminal_velocity	pub fn grace_terminal_velocity<T: Float>( diameter: T, rho_particle: T, rho_fluid: T, mu: T, surface_tension: T, g: T) -> Result<T, Error>
+rust	src/fluidization.rs::wen_yu_voidage_inertial	pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error>
+rust	src/fluidization.rs::wen_yu_voidage_viscous	pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error>
+rust	src/fluidization.rs::fluidized_bed_pressure_drop	pub fn fluidized_bed_pressure_drop<T: Float>( height: T, voidage: T, rho_particle: T, rho_fluid: T, g: T) -> Result<T, Error>
+rust	src/fluidization.rs::bed_height_at_voidage	pub fn bed_height_at_voidage<T: Float>(height0: T, voidage0: T, voidage: T) -> Result<T, Error>
+rust	src/fluidization.rs::ergun_minimum_fluidization_reynolds	pub fn ergun_minimum_fluidization_reynolds<T: Float>( ar: T, voidage: T, sphericity: T) -> Result<T, Error>
+rust	src/fluidization.rs::wen_yu_minimum_fluidization_reynolds	pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+rust	src/fluidization.rs::chitester_minimum_fluidization_reynolds	pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+rust	src/fluidization.rs::grace_minimum_fluidization_reynolds	pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+rust	src/fluidization.rs::richardson_minimum_fluidization_reynolds	pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+rust	src/fluidization.rs::saxena_vogel_minimum_fluidization_reynolds	pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+rust	src/fluidization.rs::babu_minimum_fluidization_reynolds	pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+rust	src/fluidization.rs::thonglimp_minimum_fluidization_reynolds	pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
+rust	src/hindered.rs::richardson_zaki_exponent	pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Error>
+rust	src/hindered.rs::garside_al_dibouni_exponent	pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error>
+rust	src/hindered.rs::rowe_exponent	pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error>
+rust	src/hindered.rs::hindered_settling_velocity	pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> Result<T, Error>
+rust	src/hindered.rs::expanded_bed_voidage	pub fn expanded_bed_voidage<T: Float>(velocity: T, v_terminal: T, n: T) -> Result<T, Error>
+rust	src/hindered.rs::francis_wall_factor	pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error>
+rust	src/hindered.rs::haberman_sayre_wall_factor	pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error>
+rust	src/hindered.rs::munroe_wall_factor	pub fn munroe_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error>
+rust	src/hindered.rs::di_felice_wall_factor	pub fn di_felice_wall_factor<T: Float>(re: T, wall_ratio: T) -> Result<T, Error>
+rust	src/law.rs::re_max	pub fn re_max(self) -> T
+rust	src/law.rs::drag_coefficient	pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error>
+rust	src/law.rs::settling_velocity	pub fn settling_velocity<T: Float>( law: DragLaw<T>, diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+rust	src/non_newtonian.rs::power_law_particle_reynolds_number	pub fn power_law_particle_reynolds_number<T: Float>( velocity: T, diameter: T, rho_fluid: T, consistency: T, flow_index: T) -> Result<T, Error>
+rust	src/non_newtonian.rs::power_law_drag_coefficient_amu	pub fn power_law_drag_coefficient_amu<T: Float>(re: T, flow_index: T) -> Result<T, Error>
+rust	src/non_newtonian.rs::power_law_drag_coefficient_kmy	pub fn power_law_drag_coefficient_kmy<T: Float>(re: T, flow_index: T) -> Result<T, Error>
+rust	src/non_newtonian.rs::power_law_terminal_velocity_amu	pub fn power_law_terminal_velocity_amu<T: Float>( diameter: T, rho_particle: T, rho_fluid: T, consistency: T, flow_index: T, g: T) -> Result<T, Error>
+rust	src/non_newtonian.rs::power_law_terminal_velocity_kmy	pub fn power_law_terminal_velocity_kmy<T: Float>( diameter: T, rho_particle: T, rho_fluid: T, consistency: T, flow_index: T, g: T) -> Result<T, Error>
+rust	src/non_newtonian.rs::gravity_yield_number	pub fn gravity_yield_number<T: Float>( yield_stress: T, diameter: T, rho_particle: T, rho_fluid: T, g: T) -> Result<T, Error>
+rust	src/numbers.rs::particle_reynolds_number	pub fn particle_reynolds_number<T: Float>( velocity: T, diameter: T, rho_fluid: T, mu: T) -> Result<T, Error>
+rust	src/numbers.rs::packed_bed_reynolds_number	pub fn packed_bed_reynolds_number<T: Float>( velocity: T, diameter: T, rho_fluid: T, mu: T, voidage: T) -> Result<T, Error>
+rust	src/numbers.rs::archimedes_number	pub fn archimedes_number<T: Float>( diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+rust	src/numbers.rs::dimensionless_diameter	pub fn dimensionless_diameter<T: Float>( diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+rust	src/numbers.rs::dimensionless_velocity	pub fn dimensionless_velocity<T: Float>( velocity: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+rust	src/numbers.rs::stokes_number	pub fn stokes_number<T: Float>( velocity: T, diameter: T, rho_particle: T, mu: T, length: T) -> Result<T, Error>
+rust	src/numbers.rs::ferguson_church_dimensionless_velocity	pub fn ferguson_church_dimensionless_velocity<T: Float>( d_star: T, c1: T, c2: T) -> Result<T, Error>
+rust	src/packed_bed.rs::ergun_pressure_gradient	pub fn ergun_pressure_gradient<T: Float>( diameter: T, voidage: T, velocity: T, rho_fluid: T, mu: T) -> Result<T, Error>
+rust	src/packed_bed.rs::kta_pressure_gradient	pub fn kta_pressure_gradient<T: Float>( diameter: T, voidage: T, velocity: T, rho_fluid: T, mu: T) -> Result<T, Error>
+rust	src/packed_bed.rs::kozeny_carman_pressure_gradient	pub fn kozeny_carman_pressure_gradient<T: Float>( diameter: T, voidage: T, velocity: T, rho_fluid: T, mu: T) -> Result<T, Error>
+rust	src/packed_bed.rs::ergun_superficial_velocity	pub fn ergun_superficial_velocity<T: Float>( diameter: T, voidage: T, gradient: T, rho_fluid: T, mu: T) -> Result<T, Error>
+rust	src/particle_motion.rs::basset_history_force	pub fn basset_history_force<T: Float>( relative_velocity: &[T], dt: T, diameter: T, rho_fluid: T, mu: T) -> Result<T, Error>
+rust	src/particle_motion.rs::particle_trajectory_step	pub fn particle_trajectory_step<T: Float>( state: [T; 4], sphere: SphereInFluid<T>, dt: T, drag_law: impl Fn(T) -> Result<T, Error>) -> Result<[T; 4], Error>
+rust	src/random_bed.rs::random_bed_voidage_jeschar	pub fn random_bed_voidage_jeschar<T: Float>(diameter_ratio: T) -> Result<T, Error>
+rust	src/random_bed.rs::random_bed_voidage_dixon	pub fn random_bed_voidage_dixon<T: Float>(diameter_ratio: T) -> Result<T, Error>
+rust	src/terminal.rs::terminal_reynolds_number	pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>( ar: T, re_max: T, drag: F) -> Result<T, Error>
+rust	src/terminal.rs::terminal_velocity	pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>( diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T, re_max: T, drag: F) -> Result<T, Error>
+rust	src/terminal.rs::stokes_terminal_velocity	pub fn stokes_terminal_velocity<T: Float>( diameter: T, rho_particle: T, rho_fluid: T, mu: T, g: T) -> Result<T, Error>
+rust	src/transient.rs::stokes_relaxation_time	pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> Result<T, Error>
+rust	src/transient.rs::stokes_transient_velocity	pub fn stokes_transient_velocity<T: Float>( time: T, tau: T, v0: T, v_terminal: T) -> Result<T, Error>
+rust	src/transient.rs::stokes_transient_distance	pub fn stokes_transient_distance<T: Float>( time: T, tau: T, v0: T, v_terminal: T) -> Result<T, Error>
+c	rm_fluidparticles_error_kind	int32_t rm_fluidparticles_error_kind(int32_t code);
+c	rm_fluidparticles_error_kind_name	const char *rm_fluidparticles_error_kind_name(int32_t code);
+c	rm_fluidparticles_version	const char *rm_fluidparticles_version(void);
+c	rm_fluidparticles_particle_reynolds_number	int32_t rm_fluidparticles_particle_reynolds_number(double velocity, double diameter, double rho_fluid, double mu, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_particle_reynolds_number_f32	int32_t rm_fluidparticles_particle_reynolds_number_f32(float velocity, float diameter, float rho_fluid, float mu, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_packed_bed_reynolds_number	int32_t rm_fluidparticles_packed_bed_reynolds_number(double velocity, double diameter, double rho_fluid, double mu, double voidage, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_packed_bed_reynolds_number_f32	int32_t rm_fluidparticles_packed_bed_reynolds_number_f32(float velocity, float diameter, float rho_fluid, float mu, float voidage, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_archimedes_number	int32_t rm_fluidparticles_archimedes_number(double diameter, double rho_particle, double rho_fluid, double mu, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_archimedes_number_f32	int32_t rm_fluidparticles_archimedes_number_f32(float diameter, float rho_particle, float rho_fluid, float mu, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_drag_coefficient	int32_t rm_fluidparticles_stokes_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_drag_coefficient_f32	int32_t rm_fluidparticles_stokes_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_oseen_drag_coefficient	int32_t rm_fluidparticles_oseen_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_oseen_drag_coefficient_f32	int32_t rm_fluidparticles_oseen_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_schiller_naumann_drag_coefficient	int32_t rm_fluidparticles_schiller_naumann_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_schiller_naumann_drag_coefficient_f32	int32_t rm_fluidparticles_schiller_naumann_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_clift_gauvin_drag_coefficient	int32_t rm_fluidparticles_clift_gauvin_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_clift_gauvin_drag_coefficient_f32	int32_t rm_fluidparticles_clift_gauvin_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_haider_levenspiel_drag_coefficient	int32_t rm_fluidparticles_haider_levenspiel_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_haider_levenspiel_drag_coefficient_f32	int32_t rm_fluidparticles_haider_levenspiel_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_morrison_drag_coefficient	int32_t rm_fluidparticles_morrison_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_morrison_drag_coefficient_f32	int32_t rm_fluidparticles_morrison_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_almedeij_drag_coefficient	int32_t rm_fluidparticles_almedeij_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_almedeij_drag_coefficient_f32	int32_t rm_fluidparticles_almedeij_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ceylan_drag_coefficient	int32_t rm_fluidparticles_ceylan_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ceylan_drag_coefficient_f32	int32_t rm_fluidparticles_ceylan_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_cheng_drag_coefficient	int32_t rm_fluidparticles_cheng_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_cheng_drag_coefficient_f32	int32_t rm_fluidparticles_cheng_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_khan_richardson_drag_coefficient	int32_t rm_fluidparticles_khan_richardson_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_khan_richardson_drag_coefficient_f32	int32_t rm_fluidparticles_khan_richardson_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_swamee_ojha_drag_coefficient	int32_t rm_fluidparticles_swamee_ojha_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_swamee_ojha_drag_coefficient_f32	int32_t rm_fluidparticles_swamee_ojha_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_rouse_drag_coefficient	int32_t rm_fluidparticles_rouse_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_rouse_drag_coefficient_f32	int32_t rm_fluidparticles_rouse_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_engelund_hansen_drag_coefficient	int32_t rm_fluidparticles_engelund_hansen_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_engelund_hansen_drag_coefficient_f32	int32_t rm_fluidparticles_engelund_hansen_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_graf_drag_coefficient	int32_t rm_fluidparticles_graf_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_graf_drag_coefficient_f32	int32_t rm_fluidparticles_graf_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_mikhailov_freire_drag_coefficient	int32_t rm_fluidparticles_mikhailov_freire_drag_coefficient(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_mikhailov_freire_drag_coefficient_f32	int32_t rm_fluidparticles_mikhailov_freire_drag_coefficient_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_haider_levenspiel_shape_drag_coefficient	int32_t rm_fluidparticles_haider_levenspiel_shape_drag_coefficient(double re, double sphericity, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32	int32_t rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32(float re, float sphericity, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ganser_drag_coefficient	int32_t rm_fluidparticles_ganser_drag_coefficient(double re, double sphericity, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ganser_drag_coefficient_f32	int32_t rm_fluidparticles_ganser_drag_coefficient_f32(float re, float sphericity, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ergun_minimum_fluidization_reynolds	int32_t rm_fluidparticles_ergun_minimum_fluidization_reynolds(double ar, double voidage, double sphericity, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32	int32_t rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32(float ar, float voidage, float sphericity, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_wen_yu_minimum_fluidization_reynolds	int32_t rm_fluidparticles_wen_yu_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32	int32_t rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_chitester_minimum_fluidization_reynolds	int32_t rm_fluidparticles_chitester_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32	int32_t rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_grace_minimum_fluidization_reynolds	int32_t rm_fluidparticles_grace_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_grace_minimum_fluidization_reynolds_f32	int32_t rm_fluidparticles_grace_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_wen_yu_voidage_inertial	int32_t rm_fluidparticles_wen_yu_voidage_inertial(double sphericity, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_wen_yu_voidage_inertial_f32	int32_t rm_fluidparticles_wen_yu_voidage_inertial_f32(float sphericity, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_wen_yu_voidage_viscous	int32_t rm_fluidparticles_wen_yu_voidage_viscous(double sphericity, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_wen_yu_voidage_viscous_f32	int32_t rm_fluidparticles_wen_yu_voidage_viscous_f32(float sphericity, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_richardson_zaki_exponent	int32_t rm_fluidparticles_richardson_zaki_exponent(double re, double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_richardson_zaki_exponent_f32	int32_t rm_fluidparticles_richardson_zaki_exponent_f32(float re, float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_garside_al_dibouni_exponent	int32_t rm_fluidparticles_garside_al_dibouni_exponent(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_garside_al_dibouni_exponent_f32	int32_t rm_fluidparticles_garside_al_dibouni_exponent_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_rowe_exponent	int32_t rm_fluidparticles_rowe_exponent(double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_rowe_exponent_f32	int32_t rm_fluidparticles_rowe_exponent_f32(float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_hindered_settling_velocity	int32_t rm_fluidparticles_hindered_settling_velocity(double v_terminal, double voidage, double n, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_hindered_settling_velocity_f32	int32_t rm_fluidparticles_hindered_settling_velocity_f32(float v_terminal, float voidage, float n, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_expanded_bed_voidage	int32_t rm_fluidparticles_expanded_bed_voidage(double velocity, double v_terminal, double n, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_expanded_bed_voidage_f32	int32_t rm_fluidparticles_expanded_bed_voidage_f32(float velocity, float v_terminal, float n, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ergun_pressure_gradient	int32_t rm_fluidparticles_ergun_pressure_gradient(double diameter, double voidage, double velocity, double rho_fluid, double mu, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ergun_pressure_gradient_f32	int32_t rm_fluidparticles_ergun_pressure_gradient_f32(float diameter, float voidage, float velocity, float rho_fluid, float mu, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_kta_pressure_gradient	int32_t rm_fluidparticles_kta_pressure_gradient(double diameter, double voidage, double velocity, double rho_fluid, double mu, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_kta_pressure_gradient_f32	int32_t rm_fluidparticles_kta_pressure_gradient_f32(float diameter, float voidage, float velocity, float rho_fluid, float mu, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_kozeny_carman_pressure_gradient	int32_t rm_fluidparticles_kozeny_carman_pressure_gradient(double diameter, double voidage, double velocity, double rho_fluid, double mu, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_kozeny_carman_pressure_gradient_f32	int32_t rm_fluidparticles_kozeny_carman_pressure_gradient_f32(float diameter, float voidage, float velocity, float rho_fluid, float mu, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ergun_superficial_velocity	int32_t rm_fluidparticles_ergun_superficial_velocity(double diameter, double voidage, double gradient, double rho_fluid, double mu, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ergun_superficial_velocity_f32	int32_t rm_fluidparticles_ergun_superficial_velocity_f32(float diameter, float voidage, float gradient, float rho_fluid, float mu, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_relaxation_time	int32_t rm_fluidparticles_stokes_relaxation_time(double diameter, double rho_particle, double mu, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_relaxation_time_f32	int32_t rm_fluidparticles_stokes_relaxation_time_f32(float diameter, float rho_particle, float mu, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_transient_velocity	int32_t rm_fluidparticles_stokes_transient_velocity(double time, double tau, double v0, double v_terminal, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_transient_velocity_f32	int32_t rm_fluidparticles_stokes_transient_velocity_f32(float time, float tau, float v0, float v_terminal, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_transient_distance	int32_t rm_fluidparticles_stokes_transient_distance(double time, double tau, double v0, double v_terminal, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_transient_distance_f32	int32_t rm_fluidparticles_stokes_transient_distance_f32(float time, float tau, float v0, float v_terminal, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_terminal_velocity	int32_t rm_fluidparticles_stokes_terminal_velocity(double diameter, double rho_particle, double rho_fluid, double mu, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_terminal_velocity_f32	int32_t rm_fluidparticles_stokes_terminal_velocity_f32(float diameter, float rho_particle, float rho_fluid, float mu, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_fluidized_bed_pressure_drop	int32_t rm_fluidparticles_fluidized_bed_pressure_drop(double height, double voidage, double rho_particle, double rho_fluid, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_fluidized_bed_pressure_drop_f32	int32_t rm_fluidparticles_fluidized_bed_pressure_drop_f32(float height, float voidage, float rho_particle, float rho_fluid, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_bed_height_at_voidage	int32_t rm_fluidparticles_bed_height_at_voidage(double height0, double voidage0, double voidage, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_bed_height_at_voidage_f32	int32_t rm_fluidparticles_bed_height_at_voidage_f32(float height0, float voidage0, float voidage, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_richardson_minimum_fluidization_reynolds	int32_t rm_fluidparticles_richardson_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32	int32_t rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds	int32_t rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32	int32_t rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_babu_minimum_fluidization_reynolds	int32_t rm_fluidparticles_babu_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_babu_minimum_fluidization_reynolds_f32	int32_t rm_fluidparticles_babu_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_thonglimp_minimum_fluidization_reynolds	int32_t rm_fluidparticles_thonglimp_minimum_fluidization_reynolds(double ar, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32	int32_t rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32(float ar, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_drag_coefficient	int32_t rm_fluidparticles_drag_coefficient(int32_t law, double sphericity, double re, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_drag_coefficient_f32	int32_t rm_fluidparticles_drag_coefficient_f32(int32_t law, float sphericity, float re, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_settling_velocity	int32_t rm_fluidparticles_settling_velocity(int32_t law, double sphericity, double diameter, double rho_particle, double rho_fluid, double mu, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_settling_velocity_f32	int32_t rm_fluidparticles_settling_velocity_f32(int32_t law, float sphericity, float diameter, float rho_particle, float rho_fluid, float mu, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_terminal_reynolds_number	int32_t rm_fluidparticles_terminal_reynolds_number(rm_fluidparticles_drag_fn drag, void *ctx, double ar, double re_max, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_terminal_reynolds_number_f32	int32_t rm_fluidparticles_terminal_reynolds_number_f32(rm_fluidparticles_drag_fn_f32 drag, void *ctx, float ar, float re_max, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_terminal_velocity	int32_t rm_fluidparticles_terminal_velocity(rm_fluidparticles_drag_fn drag, void *ctx, double diameter, double rho_particle, double rho_fluid, double mu, double g, double re_max, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_terminal_velocity_f32	int32_t rm_fluidparticles_terminal_velocity_f32(rm_fluidparticles_drag_fn_f32 drag, void *ctx, float diameter, float rho_particle, float rho_fluid, float mu, float g, float re_max, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_francis_wall_factor	int32_t rm_fluidparticles_francis_wall_factor(double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_francis_wall_factor_f32	int32_t rm_fluidparticles_francis_wall_factor_f32(float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_haberman_sayre_wall_factor	int32_t rm_fluidparticles_haberman_sayre_wall_factor(double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_haberman_sayre_wall_factor_f32	int32_t rm_fluidparticles_haberman_sayre_wall_factor_f32(float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_munroe_wall_factor	int32_t rm_fluidparticles_munroe_wall_factor(double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_munroe_wall_factor_f32	int32_t rm_fluidparticles_munroe_wall_factor_f32(float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_di_felice_wall_factor	int32_t rm_fluidparticles_di_felice_wall_factor(double re, double wall_ratio, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_di_felice_wall_factor_f32	int32_t rm_fluidparticles_di_felice_wall_factor_f32(float re, float wall_ratio, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_dimensionless_diameter	int32_t rm_fluidparticles_dimensionless_diameter(double diameter, double rho_particle, double rho_fluid, double mu, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_dimensionless_diameter_f32	int32_t rm_fluidparticles_dimensionless_diameter_f32(float diameter, float rho_particle, float rho_fluid, float mu, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_dimensionless_velocity	int32_t rm_fluidparticles_dimensionless_velocity(double velocity, double rho_particle, double rho_fluid, double mu, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_dimensionless_velocity_f32	int32_t rm_fluidparticles_dimensionless_velocity_f32(float velocity, float rho_particle, float rho_fluid, float mu, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_number	int32_t rm_fluidparticles_stokes_number(double velocity, double diameter, double rho_particle, double mu, double length, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_stokes_number_f32	int32_t rm_fluidparticles_stokes_number_f32(float velocity, float diameter, float rho_particle, float mu, float length, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ferguson_church_dimensionless_velocity	int32_t rm_fluidparticles_ferguson_church_dimensionless_velocity(double d_star, double c1, double c2, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_ferguson_church_dimensionless_velocity_f32	int32_t rm_fluidparticles_ferguson_church_dimensionless_velocity_f32(float d_star, float c1, float c2, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_hadamard_rybczynski_factor	int32_t rm_fluidparticles_hadamard_rybczynski_factor(double viscosity_ratio, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_hadamard_rybczynski_factor_f32	int32_t rm_fluidparticles_hadamard_rybczynski_factor_f32(float viscosity_ratio, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_hadamard_rybczynski_drag_coefficient	int32_t rm_fluidparticles_hadamard_rybczynski_drag_coefficient(double re, double viscosity_ratio, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_hadamard_rybczynski_drag_coefficient_f32	int32_t rm_fluidparticles_hadamard_rybczynski_drag_coefficient_f32(float re, float viscosity_ratio, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_hadamard_rybczynski_terminal_velocity	int32_t rm_fluidparticles_hadamard_rybczynski_terminal_velocity(double diameter, double rho_particle, double rho_fluid, double mu, double mu_particle, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32	int32_t rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32(float diameter, float rho_particle, float rho_fluid, float mu, float mu_particle, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_holzer_sommerfeld_drag_coefficient	int32_t rm_fluidparticles_holzer_sommerfeld_drag_coefficient(double re, double sphericity, double crosswise_sphericity, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32	int32_t rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32(float re, float sphericity, float crosswise_sphericity, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_tran_cong_drag_coefficient	int32_t rm_fluidparticles_tran_cong_drag_coefficient(double re, double diameter_ratio, double circularity, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_tran_cong_drag_coefficient_f32	int32_t rm_fluidparticles_tran_cong_drag_coefficient_f32(float re, float diameter_ratio, float circularity, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_particle_reynolds_number	int32_t rm_fluidparticles_power_law_particle_reynolds_number(double velocity, double diameter, double rho_fluid, double consistency, double flow_index, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_particle_reynolds_number_f32	int32_t rm_fluidparticles_power_law_particle_reynolds_number_f32(float velocity, float diameter, float rho_fluid, float consistency, float flow_index, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_drag_coefficient_amu	int32_t rm_fluidparticles_power_law_drag_coefficient_amu(double re, double flow_index, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_drag_coefficient_amu_f32	int32_t rm_fluidparticles_power_law_drag_coefficient_amu_f32(float re, float flow_index, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_drag_coefficient_kmy	int32_t rm_fluidparticles_power_law_drag_coefficient_kmy(double re, double flow_index, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_drag_coefficient_kmy_f32	int32_t rm_fluidparticles_power_law_drag_coefficient_kmy_f32(float re, float flow_index, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_terminal_velocity_amu	int32_t rm_fluidparticles_power_law_terminal_velocity_amu(double diameter, double rho_particle, double rho_fluid, double consistency, double flow_index, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_terminal_velocity_amu_f32	int32_t rm_fluidparticles_power_law_terminal_velocity_amu_f32(float diameter, float rho_particle, float rho_fluid, float consistency, float flow_index, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_terminal_velocity_kmy	int32_t rm_fluidparticles_power_law_terminal_velocity_kmy(double diameter, double rho_particle, double rho_fluid, double consistency, double flow_index, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_power_law_terminal_velocity_kmy_f32	int32_t rm_fluidparticles_power_law_terminal_velocity_kmy_f32(float diameter, float rho_particle, float rho_fluid, float consistency, float flow_index, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_gravity_yield_number	int32_t rm_fluidparticles_gravity_yield_number(double yield_stress, double diameter, double rho_particle, double rho_fluid, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_gravity_yield_number_f32	int32_t rm_fluidparticles_gravity_yield_number_f32(float yield_stress, float diameter, float rho_particle, float rho_fluid, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_eotvos_number	int32_t rm_fluidparticles_eotvos_number(double diameter, double rho_particle, double rho_fluid, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_eotvos_number_f32	int32_t rm_fluidparticles_eotvos_number_f32(float diameter, float rho_particle, float rho_fluid, float surface_tension, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_morton_number	int32_t rm_fluidparticles_morton_number(double rho_particle, double rho_fluid, double mu, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_morton_number_f32	int32_t rm_fluidparticles_morton_number_f32(float rho_particle, float rho_fluid, float mu, float surface_tension, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_mendelson_bubble_velocity	int32_t rm_fluidparticles_mendelson_bubble_velocity(double diameter, double rho_fluid, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_mendelson_bubble_velocity_f32	int32_t rm_fluidparticles_mendelson_bubble_velocity_f32(float diameter, float rho_fluid, float surface_tension, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_davies_taylor_bubble_velocity	int32_t rm_fluidparticles_davies_taylor_bubble_velocity(double curvature_radius, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_davies_taylor_bubble_velocity_f32	int32_t rm_fluidparticles_davies_taylor_bubble_velocity_f32(float curvature_radius, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean	int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean(double re, double eotvos, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32	int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32(float re, float eotvos, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated	int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated(double re, double eotvos, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32	int32_t rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32(float re, float eotvos, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_distorted_drag_coefficient_ishii_zuber	int32_t rm_fluidparticles_distorted_drag_coefficient_ishii_zuber(double eotvos, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32	int32_t rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32(float eotvos, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_grace_terminal_velocity	int32_t rm_fluidparticles_grace_terminal_velocity(double diameter, double rho_particle, double rho_fluid, double mu, double surface_tension, double g, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_grace_terminal_velocity_f32	int32_t rm_fluidparticles_grace_terminal_velocity_f32(float diameter, float rho_particle, float rho_fluid, float mu, float surface_tension, float g, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_random_bed_voidage_jeschar	int32_t rm_fluidparticles_random_bed_voidage_jeschar(double diameter_ratio, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_random_bed_voidage_jeschar_f32	int32_t rm_fluidparticles_random_bed_voidage_jeschar_f32(float diameter_ratio, float *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_random_bed_voidage_dixon	int32_t rm_fluidparticles_random_bed_voidage_dixon(double diameter_ratio, double *out, rm_fluidparticles_error_detail *detail);
+c	rm_fluidparticles_random_bed_voidage_dixon_f32	int32_t rm_fluidparticles_random_bed_voidage_dixon_f32(float diameter_ratio, float *out, rm_fluidparticles_error_detail *detail);
+bits	stokes_drag_coefficient	f64	0	1e-2	40a2c00000000000
+bits	stokes_drag_coefficient	f32	0	1e-2	45160000
+bits	stokes_drag_coefficient	f64	1	1e-1	406e000000000000
+bits	stokes_drag_coefficient	f32	1	1e-1	43700000
+bits	stokes_drag_coefficient	f64	2	5e-1	4048000000000000
+bits	stokes_drag_coefficient	f32	2	5e-1	42400000
+bits	oseen_drag_coefficient	f64	0	5e-1	404a400000000000
+bits	oseen_drag_coefficient	f32	0	5e-1	42520000
+bits	oseen_drag_coefficient	f64	1	2e0	4030800000000000
+bits	oseen_drag_coefficient	f32	1	2e0	41840000
+bits	oseen_drag_coefficient	f64	2	4e0	4025000000000000
+bits	oseen_drag_coefficient	f32	2	4e0	41280000
+bits	schiller_naumann_drag_coefficient	f64	0	1e0	403b999999999999
+bits	schiller_naumann_drag_coefficient	f32	0	1e0	41dccccd
+bits	schiller_naumann_drag_coefficient	f64	1	1e1	40109ab107a7c371
+bits	schiller_naumann_drag_coefficient	f32	1	1e1	4084d588
+bits	schiller_naumann_drag_coefficient	f64	2	1e2	3ff177bb05447647
+bits	schiller_naumann_drag_coefficient	f32	2	1e2	3f8bbdd8
+bits	clift_gauvin_drag_coefficient	f64	0	1e0	403ba5e8b798da53
+bits	clift_gauvin_drag_coefficient	f32	0	1e0	41dd2f45
+bits	clift_gauvin_drag_coefficient	f64	1	1e1	401089f8c4288a95
+bits	clift_gauvin_drag_coefficient	f32	1	1e1	40844fc7
+bits	clift_gauvin_drag_coefficient	f64	2	1e2	3ff120509de8e737
+bits	clift_gauvin_drag_coefficient	f32	2	1e2	3f890285
+bits	haider_levenspiel_drag_coefficient	f64	0	1e0	403c559f495d20da
+bits	haider_levenspiel_drag_coefficient	f32	0	1e0	41e2acfa
+bits	haider_levenspiel_drag_coefficient	f64	1	1e1	4011462ccc9ab208
+bits	haider_levenspiel_drag_coefficient	f32	1	1e1	408a3167
+bits	haider_levenspiel_drag_coefficient	f64	2	1e2	3ff1840e410c9d93
+bits	haider_levenspiel_drag_coefficient	f32	2	1e2	3f8c2073
+bits	morrison_drag_coefficient	f64	0	1e0	4038ac4541a19f82
+bits	morrison_drag_coefficient	f32	0	1e0	41c56229
+bits	morrison_drag_coefficient	f64	1	1e1	400fbd9c4ac9724d
+bits	morrison_drag_coefficient	f32	1	1e1	407dece3
+bits	morrison_drag_coefficient	f64	2	1e2	3ff09c6997cbc5cd
+bits	morrison_drag_coefficient	f32	2	1e2	3f84e34d
+bits	almedeij_drag_coefficient	f64	0	1e0	4038912e833239ff
+bits	almedeij_drag_coefficient	f32	0	1e0	41c48974
+bits	almedeij_drag_coefficient	f64	1	1e1	4011f66bd7fa1f20
+bits	almedeij_drag_coefficient	f32	1	1e1	408fb35f
+bits	almedeij_drag_coefficient	f64	2	1e2	3fefc29b589a7486
+bits	almedeij_drag_coefficient	f32	2	1e2	3f7e14d9
+bits	ceylan_drag_coefficient	f64	0	1e0	403a73d45170c6f9
+bits	ceylan_drag_coefficient	f32	0	1e0	41d39ea3
+bits	ceylan_drag_coefficient	f64	1	1e1	401078b480f09c0b
+bits	ceylan_drag_coefficient	f32	1	1e1	4083c5a4
+bits	ceylan_drag_coefficient	f64	2	1e2	3ff08d9ccbeb54a0
+bits	ceylan_drag_coefficient	f32	2	1e2	3f846ce6
+bits	cheng_drag_coefficient	f64	0	1e0	403a9dc5b30da4a7
+bits	cheng_drag_coefficient	f32	0	1e0	41d4ee2e
+bits	cheng_drag_coefficient	f64	1	1e1	4011059d66bfd5c8
+bits	cheng_drag_coefficient	f32	1	1e1	40882cec
+bits	cheng_drag_coefficient	f64	2	1e2	3ff1a35c4f87fcca
+bits	cheng_drag_coefficient	f32	2	1e2	3f8d1ae2
+bits	khan_richardson_drag_coefficient	f64	0	1e0	403b5524f0cad376
+bits	khan_richardson_drag_coefficient	f32	0	1e0	41daa927
+bits	khan_richardson_drag_coefficient	f64	1	1e1	4010adbae86092dc
+bits	khan_richardson_drag_coefficient	f32	1	1e1	40856dd8
+bits	khan_richardson_drag_coefficient	f64	2	1e2	3ff0a7835f4293f5
+bits	khan_richardson_drag_coefficient	f32	2	1e2	3f853c1a
+bits	swamee_ojha_drag_coefficient	f64	0	1e0	403afac768aed853
+bits	swamee_ojha_drag_coefficient	f32	0	1e0	41d7d63c
+bits	swamee_ojha_drag_coefficient	f64	1	1e1	401148ac396befd8
+bits	swamee_ojha_drag_coefficient	f32	1	1e1	408a4562
+bits	swamee_ojha_drag_coefficient	f64	2	1e2	3ff2f2a211cb7b84
+bits	swamee_ojha_drag_coefficient	f32	2	1e2	3f979511
+bits	rouse_drag_coefficient	f64	0	1e0	403b570a3d70a3d7
+bits	rouse_drag_coefficient	f32	0	1e0	41dab852
+bits	rouse_drag_coefficient	f64	1	1e1	400d826c63936d50
+bits	rouse_drag_coefficient	f32	1	1e1	406c1363
+bits	rouse_drag_coefficient	f64	2	1e2	3fec28f5c28f5c2a
+bits	rouse_drag_coefficient	f32	2	1e2	3f6147ae
+bits	engelund_hansen_drag_coefficient	f64	0	1e0	4039800000000000
+bits	engelund_hansen_drag_coefficient	f32	0	1e0	41cc0000
+bits	engelund_hansen_drag_coefficient	f64	1	1e1	400f333333333333
+bits	engelund_hansen_drag_coefficient	f32	1	1e1	4079999a
+bits	engelund_hansen_drag_coefficient	f64	2	1e2	3ffbd70a3d70a3d7
+bits	engelund_hansen_drag_coefficient	f32	2	1e2	3fdeb852
+bits	graf_drag_coefficient	f64	0	1e0	403be66666666666
+bits	graf_drag_coefficient	f32	0	1e0	41df3333
+bits	graf_drag_coefficient	f64	1	1e1	40119d8a2e9faab9
+bits	graf_drag_coefficient	f32	1	1e1	408cec52
+bits	graf_drag_coefficient	f64	2	1e2	3ff2754b6754b675
+bits	graf_drag_coefficient	f32	2	1e2	3f93aa5c
+bits	mikhailov_freire_drag_coefficient	f64	0	1e0	403b598588fc48c8
+bits	mikhailov_freire_drag_coefficient	f32	0	1e0	41dacc2d
+bits	mikhailov_freire_drag_coefficient	f64	1	1e1	4011fc86ca782452
+bits	mikhailov_freire_drag_coefficient	f32	1	1e1	408fe438
+bits	mikhailov_freire_drag_coefficient	f64	2	1e2	3ff07423d2ae09af
+bits	mikhailov_freire_drag_coefficient	f32	2	1e2	3f83a11f
+bits	hadamard_rybczynski_factor	f64	0	5e-1	3fe8e38e38e38e38
+bits	hadamard_rybczynski_factor	f32	0	5e-1	3f471c73
+bits	hadamard_rybczynski_factor	f64	1	2e0	3fec71c71c71c71c
+bits	hadamard_rybczynski_factor	f32	1	2e0	3f638e39
+bits	hadamard_rybczynski_factor	f64	2	1e1	3fef07c1f07c1f07
+bits	hadamard_rybczynski_factor	f32	2	1e1	3f783e10
+bits	hadamard_rybczynski_drag_coefficient	f64	0	5e-2,5e-1	4077555555555554
+bits	hadamard_rybczynski_drag_coefficient	f32	0	5e-2,5e-1	43baaaac
+bits	hadamard_rybczynski_drag_coefficient	f64	1	1e-1,2e0	406aaaaaaaaaaaaa
+bits	hadamard_rybczynski_drag_coefficient	f32	1	1e-1,2e0	43555555
+bits	hadamard_rybczynski_drag_coefficient	f64	2	1e-2,1e1	40a22e8ba2e8ba2e
+bits	hadamard_rybczynski_drag_coefficient	f32	2	1e-2,1e1	4511745d
+bits	hadamard_rybczynski_terminal_velocity	f64	0	1e-4,1.1e3,1e3,1e-3,2e-3,9.81e0	3f441743e963dc49
+bits	hadamard_rybczynski_terminal_velocity	f32	0	1e-4,1.1e3,1e3,1e-3,2e-3,9.81e0	3a20ba1e
+bits	hadamard_rybczynski_terminal_velocity	f64	1	5e-5,1.2e3,1e3,2e-3,1e-3,9.81e0	3f26f60478722054
+bits	hadamard_rybczynski_terminal_velocity	f32	1	5e-5,1.2e3,1e3,2e-3,1e-3,9.81e0	3937b022
+bits	hadamard_rybczynski_terminal_velocity	f64	2	2e-4,1.05e3,1e3,1e-3,5e-3,9.81e0	3f52e8b86330cf53
+bits	hadamard_rybczynski_terminal_velocity	f32	2	2e-4,1.05e3,1e3,1e-3,5e-3,9.81e0	3a9745c3
+bits	haider_levenspiel_shape_drag_coefficient	f64	0	1e0,8e-1	403ebd33083f53e6
+bits	haider_levenspiel_shape_drag_coefficient	f32	0	1e0,8e-1	41f5e998
+bits	haider_levenspiel_shape_drag_coefficient	f64	1	1e1,6e-1	4017b953773cecfd
+bits	haider_levenspiel_shape_drag_coefficient	f32	1	1e1,6e-1	40bdca9e
+bits	haider_levenspiel_shape_drag_coefficient	f64	2	1e2,9e-1	3ff21f2d4352f146
+bits	haider_levenspiel_shape_drag_coefficient	f32	2	1e2,9e-1	3f90f96b
+bits	ganser_drag_coefficient	f64	0	1e0,8e-1	403f899805142a19
+bits	ganser_drag_coefficient	f32	0	1e0,8e-1	41fc4cc3
+bits	ganser_drag_coefficient	f64	1	1e1,6e-1	401c0aea67168272
+bits	ganser_drag_coefficient	f32	1	1e1,6e-1	40e05754
+bits	ganser_drag_coefficient	f64	2	1e2,9e-1	3ff306f0ad3150d8
+bits	ganser_drag_coefficient	f32	2	1e2,9e-1	3f983787
+bits	holzer_sommerfeld_drag_coefficient	f64	0	1e0,8e-1,7e-1	4040086db01d9355
+bits	holzer_sommerfeld_drag_coefficient	f32	0	1e0,8e-1,7e-1	4200436e
+bits	holzer_sommerfeld_drag_coefficient	f64	1	1e1,9e-1,8.5e-1	401192a126a98e5c
+bits	holzer_sommerfeld_drag_coefficient	f32	1	1e1,9e-1,8.5e-1	408c950a
+bits	holzer_sommerfeld_drag_coefficient	f64	2	1e2,7e-1,6e-1	40000d517e3763bb
+bits	holzer_sommerfeld_drag_coefficient	f32	2	1e2,7e-1,6e-1	40006a8c
+bits	tran_cong_drag_coefficient	f64	0	1e2,1e0,1e0	3ff1802570f88daf
+bits	tran_cong_drag_coefficient	f32	0	1e2,1e0,1e0	3f8c012b
+bits	tran_cong_drag_coefficient	f64	1	5e2,1.5e0,9e-1	3ff32055a2a6a6fc
+bits	tran_cong_drag_coefficient	f32	1	5e2,1.5e0,9e-1	3f9902ab
+bits	tran_cong_drag_coefficient	f64	2	5e1,2e0,8e-1	40131cec74ae682c
+bits	tran_cong_drag_coefficient	f32	2	5e1,2e0,8e-1	4098e763
+bits	eotvos_number	f64	0	1e-3,1e3,1.2e0,7.2e-2,9.81e0	3fc16b484d76ab58
+bits	eotvos_number	f32	0	1e-3,1e3,1.2e0,7.2e-2,9.81e0	3e0b5a44
+bits	eotvos_number	f64	1	5e-3,1e3,1.2e0,7.2e-2,9.81e0	400b37a0f9096bb9
+bits	eotvos_number	f32	1	5e-3,1e3,1.2e0,7.2e-2,9.81e0	4059bd09
+bits	eotvos_number	f64	2	2e-3,9.98e2,1.2e0,7e-2,9.81e0	3fe1e1818fb79888
+bits	eotvos_number	f32	2	2e-3,9.98e2,1.2e0,7e-2,9.81e0	3f0f0c0e
+bits	morton_number	f64	0	1e3,1.2e0,1e-3,7.2e-2,9.81e0	3ef31d96a18fec26
+bits	morton_number	f32	0	1e3,1.2e0,1e-3,7.2e-2,9.81e0	3798ecb8
+bits	morton_number	f64	1	9.98e2,1.2e0,1.1e-3,7e-2,9.81e0	3efe64ebf319e8fb
+bits	morton_number	f32	1	9.98e2,1.2e0,1.1e-3,7e-2,9.81e0	37f32760
+bits	morton_number	f64	2	1.1e3,1.2e0,2e-3,6e-2,9.81e0	3f422b5fd8562e2b
+bits	morton_number	f32	2	1.1e3,1.2e0,2e-3,6e-2,9.81e0	3a115b01
+bits	mendelson_bubble_velocity	f64	0	1e-2,1e3,7.2e-2,9.81e0	3fd01f031f6a0621
+bits	mendelson_bubble_velocity	f32	0	1e-2,1e3,7.2e-2,9.81e0	3e80f819
+bits	mendelson_bubble_velocity	f64	1	2e-2,9.98e2,7e-2,9.81e0	3fd4bfe79d92dae8
+bits	mendelson_bubble_velocity	f32	1	2e-2,9.98e2,7e-2,9.81e0	3ea5ff3d
+bits	mendelson_bubble_velocity	f64	2	5e-3,1e3,7.2e-2,9.81e0	3fcd8edaae112350
+bits	mendelson_bubble_velocity	f32	2	5e-3,1e3,7.2e-2,9.81e0	3e6c76d5
+bits	davies_taylor_bubble_velocity	f64	0	5e-2,9.81e0	3fdde1c4417f62e8
+bits	davies_taylor_bubble_velocity	f32	0	5e-2,9.81e0	3eef0e23
+bits	davies_taylor_bubble_velocity	f64	1	1e-1,9.81e0	3fe52133acbe85be
+bits	davies_taylor_bubble_velocity	f32	1	1e-1,9.81e0	3f29099e
+bits	davies_taylor_bubble_velocity	f64	2	2e-2,9.80665e0	3fd2e54fa209fa09
+bits	davies_taylor_bubble_velocity	f32	2	2e-2,9.80665e0	3e972a7d
+bits	bubble_drag_coefficient_tomiyama_clean	f64	0	1e2,1e0	3fe1111111111111
+bits	bubble_drag_coefficient_tomiyama_clean	f32	0	1e2,1e0	3f088889
+bits	bubble_drag_coefficient_tomiyama_clean	f64	1	5e2,2e0	3fec71c71c71c71c
+bits	bubble_drag_coefficient_tomiyama_clean	f32	1	5e2,2e0	3f638e3a
+bits	bubble_drag_coefficient_tomiyama_clean	f64	2	1e3,5e-1	3fd2f684bda12f68
+bits	bubble_drag_coefficient_tomiyama_clean	f32	2	1e3,5e-1	3e97b426
+bits	bubble_drag_coefficient_tomiyama_contaminated	f64	0	1e2,1e0	3ff177bb05447647
+bits	bubble_drag_coefficient_tomiyama_contaminated	f32	0	1e2,1e0	3f8bbdd8
+bits	bubble_drag_coefficient_tomiyama_contaminated	f64	1	5e2,2e0	3fec71c71c71c71c
+bits	bubble_drag_coefficient_tomiyama_contaminated	f32	1	5e2,2e0	3f638e3a
+bits	bubble_drag_coefficient_tomiyama_contaminated	f64	2	1e3,5e-1	3fdc0ce9b2e71359
+bits	bubble_drag_coefficient_tomiyama_contaminated	f32	2	1e3,5e-1	3ee0674b
+bits	distorted_drag_coefficient_ishii_zuber	f64	0	1e0	3fe5555555555555
+bits	distorted_drag_coefficient_ishii_zuber	f32	0	1e0	3f2aaaab
+bits	distorted_drag_coefficient_ishii_zuber	f64	1	5e0	3ff7d9f4cf754635
+bits	distorted_drag_coefficient_ishii_zuber	f32	1	5e0	3fbecfa7
+bits	distorted_drag_coefficient_ishii_zuber	f64	2	2e1	4007d9f4cf754635
+bits	distorted_drag_coefficient_ishii_zuber	f32	2	2e1	403ecfa7
+bits	grace_terminal_velocity	f64	0	1e-3,1.2e0,1e3,1e-3,7.2e-2,9.81e0	3fbe37f0eca51e49
+bits	grace_terminal_velocity	f32	0	1e-3,1.2e0,1e3,1e-3,7.2e-2,9.81e0	3df1bf8a
+bits	grace_terminal_velocity	f64	1	2e-3,1.2e0,1e3,1e-3,7.2e-2,9.81e0	3fc96a6af9349f38
+bits	grace_terminal_velocity	f32	1	2e-3,1.2e0,1e3,1e-3,7.2e-2,9.81e0	3e4b535b
+bits	grace_terminal_velocity	f64	2	5e-3,1.2e0,9.98e2,1e-3,7e-2,9.81e0	3fceb4f51552320a
+bits	grace_terminal_velocity	f32	2	5e-3,1.2e0,9.98e2,1e-3,7e-2,9.81e0	3e75a7ac
+bits	wen_yu_voidage_inertial	f64	0	6e-1	3fdf7ac5e7d88abf
+bits	wen_yu_voidage_inertial	f32	0	6e-1	3efbd62f
+bits	wen_yu_voidage_inertial	f64	1	8e-1	3fdc99e1997c76fc
+bits	wen_yu_voidage_inertial	f32	1	8e-1	3ee4cf0d
+bits	wen_yu_voidage_inertial	f64	2	1e0	3fda8d084e8d1918
+bits	wen_yu_voidage_inertial	f32	2	1e0	3ed46842
+bits	wen_yu_voidage_viscous	f64	0	6e-1	3fe0091495b7126a
+bits	wen_yu_voidage_viscous	f32	0	6e-1	3f0048a4
+bits	wen_yu_voidage_viscous	f64	1	8e-1	3fdba50f0a39af56
+bits	wen_yu_voidage_viscous	f32	1	8e-1	3edd2878
+bits	wen_yu_voidage_viscous	f64	2	1e0	3fd87e34d14f2698
+bits	wen_yu_voidage_viscous	f32	2	1e0	3ec3f1a6
+bits	fluidized_bed_pressure_drop	f64	0	1e0,4e-1,2.5e3,1e3,9.81e0	40c13e8000000000
+bits	fluidized_bed_pressure_drop	f32	0	1e0,4e-1,2.5e3,1e3,9.81e0	4609f401
+bits	fluidized_bed_pressure_drop	f64	1	5e-1,4.5e-1,2.65e3,9.98e2,9.81e0	40b168aed916872b
+bits	fluidized_bed_pressure_drop	f32	1	5e-1,4.5e-1,2.65e3,9.98e2,9.81e0	458b4578
+bits	fluidized_bed_pressure_drop	f64	2	2e0,5e-1,3e3,1e3,9.81e0	40d3290000000000
+bits	fluidized_bed_pressure_drop	f32	2	2e0,5e-1,3e3,1e3,9.81e0	46994800
+bits	bed_height_at_voidage	f64	0	1e0,4e-1,5e-1	3ff3333333333333
+bits	bed_height_at_voidage	f32	0	1e0,4e-1,5e-1	3f99999a
+bits	bed_height_at_voidage	f64	1	5e-1,4.2e-1,6e-1	3fe7333333333334
+bits	bed_height_at_voidage	f32	1	5e-1,4.2e-1,6e-1	3f39999b
+bits	bed_height_at_voidage	f64	2	2e0,3.8e-1,4.5e-1	4002094f2094f209
+bits	bed_height_at_voidage	f32	2	2e0,3.8e-1,4.5e-1	40104a79
+bits	ergun_minimum_fluidization_reynolds	f64	0	1e4,4e-1,8e-1	40111235a0e5feaf
+bits	ergun_minimum_fluidization_reynolds	f32	0	1e4,4e-1,8e-1	408891af
+bits	ergun_minimum_fluidization_reynolds	f64	1	1e5,4.5e-1,1e0	404a2bb277f9ae6e
+bits	ergun_minimum_fluidization_reynolds	f32	1	1e5,4.5e-1,1e0	42515d92
+bits	ergun_minimum_fluidization_reynolds	f64	2	1e3,4e-1,9e-1	3fe23ff6c6af94ac
+bits	ergun_minimum_fluidization_reynolds	f32	2	1e3,4e-1,9e-1	3f11ffb5
+bits	wen_yu_minimum_fluidization_reynolds	f64	0	1e3	3fe3333333333334
+bits	wen_yu_minimum_fluidization_reynolds	f32	0	1e3	3f19999a
+bits	wen_yu_minimum_fluidization_reynolds	f64	1	1e4	40165bf9ec0e3254
+bits	wen_yu_minimum_fluidization_reynolds	f32	1	1e4	40b2dfcf
+bits	wen_yu_minimum_fluidization_reynolds	f64	2	1e5	40434286a60212ff
+bits	wen_yu_minimum_fluidization_reynolds	f32	2	1e5	421a1435
+bits	chitester_minimum_fluidization_reynolds	f64	0	1e3	3feb239b07e2b20d
+bits	chitester_minimum_fluidization_reynolds	f32	0	1e3	3f591cd8
+bits	chitester_minimum_fluidization_reynolds	f64	1	1e4	401e666666666666
+bits	chitester_minimum_fluidization_reynolds	f32	1	1e4	40f33333
+bits	chitester_minimum_fluidization_reynolds	f64	2	1e5	40479c07352b82a4
+bits	chitester_minimum_fluidization_reynolds	f32	2	1e5	423ce03a
+bits	grace_minimum_fluidization_reynolds	f64	0	1e3	3fe7ad8d5f9833d9
+bits	grace_minimum_fluidization_reynolds	f32	0	1e3	3f3d6c6b
+bits	grace_minimum_fluidization_reynolds	f64	1	1e4	401ab81a35d9ed88
+bits	grace_minimum_fluidization_reynolds	f32	1	1e4	40d5c0d2
+bits	grace_minimum_fluidization_reynolds	f64	2	1e5	40451ccf0330797c
+bits	grace_minimum_fluidization_reynolds	f32	2	1e5	4228e678
+bits	richardson_minimum_fluidization_reynolds	f64	0	1e3	3fe66b0df3688f37
+bits	richardson_minimum_fluidization_reynolds	f32	0	1e3	3f335870
+bits	richardson_minimum_fluidization_reynolds	f64	1	1e4	40194b080581ecb2
+bits	richardson_minimum_fluidization_reynolds	f32	1	1e4	40ca5840
+bits	richardson_minimum_fluidization_reynolds	f64	2	1e5	4043fa2739566a7d
+bits	richardson_minimum_fluidization_reynolds	f32	2	1e5	421fd13a
+bits	saxena_vogel_minimum_fluidization_reynolds	f64	0	1e3	3ff1aedea9d94c74
+bits	saxena_vogel_minimum_fluidization_reynolds	f32	0	1e3	3f8d76f5
+bits	saxena_vogel_minimum_fluidization_reynolds	f64	1	1e4	4023032a2d759852
+bits	saxena_vogel_minimum_fluidization_reynolds	f32	1	1e4	41181951
+bits	saxena_vogel_minimum_fluidization_reynolds	f64	2	1e5	404b335763a9a6db
+bits	saxena_vogel_minimum_fluidization_reynolds	f32	2	1e5	42599abb
+bits	babu_minimum_fluidization_reynolds	f64	0	1e3	3ff41fdfe3816ae7
+bits	babu_minimum_fluidization_reynolds	f32	0	1e3	3fa0feff
+bits	babu_minimum_fluidization_reynolds	f64	1	1e4	40254b08f6988500
+bits	babu_minimum_fluidization_reynolds	f32	1	1e4	412a5848
+bits	babu_minimum_fluidization_reynolds	f64	2	1e5	404da5897bbb535f
+bits	babu_minimum_fluidization_reynolds	f32	2	1e5	426d2c4c
+bits	thonglimp_minimum_fluidization_reynolds	f64	0	1e3	3fe54b75ba15fa2f
+bits	thonglimp_minimum_fluidization_reynolds	f32	0	1e3	3f2a5bae
+bits	thonglimp_minimum_fluidization_reynolds	f64	1	1e4	40188537628ea5b1
+bits	thonglimp_minimum_fluidization_reynolds	f32	1	1e4	40c429bb
+bits	thonglimp_minimum_fluidization_reynolds	f64	2	1e5	40446c68bae01a42
+bits	thonglimp_minimum_fluidization_reynolds	f32	2	1e5	42236346
+bits	richardson_zaki_exponent	f64	0	1e1,1e-1	4013dbb36138c149
+bits	richardson_zaki_exponent	f32	0	1e1,1e-1	409edd9b
+bits	richardson_zaki_exponent	f64	1	1e2,5e-2	400b0145ffa3bc2e
+bits	richardson_zaki_exponent	f32	1	1e2,5e-2	40580a30
+bits	richardson_zaki_exponent	f64	2	1e0,2e-1	402019999999999a
+bits	richardson_zaki_exponent	f32	2	1e0,2e-1	4100cccd
+bits	garside_al_dibouni_exponent	f64	0	1e0	401386fb586fb586
+bits	garside_al_dibouni_exponent	f32	0	1e0	409c37da
+bits	garside_al_dibouni_exponent	f64	1	1e1	40102672f6536b03
+bits	garside_al_dibouni_exponent	f32	1	1e1	40813398
+bits	garside_al_dibouni_exponent	f64	2	1e2	40083a088108080a
+bits	garside_al_dibouni_exponent	f32	2	1e2	4041d045
+bits	rowe_exponent	f64	0	1e0	4011654f85fdd23f
+bits	rowe_exponent	f32	0	1e0	408b2a7c
+bits	rowe_exponent	f64	1	1e1	400c3f3b579e4d75
+bits	rowe_exponent	f32	1	1e1	4061f9da
+bits	rowe_exponent	f64	2	1e2	4005a0fd60fc0e02
+bits	rowe_exponent	f32	2	1e2	402d07ea
+bits	hindered_settling_velocity	f64	0	1e-2,5e-1,4.65e0	3f3a1a5e50e370aa
+bits	hindered_settling_velocity	f32	0	1e-2,5e-1,4.65e0	39d0d2f2
+bits	hindered_settling_velocity	f64	1	5e-2,7e-1,3.5e0	3f8d62dc866444a2
+bits	hindered_settling_velocity	f32	1	5e-2,7e-1,3.5e0	3c6b16e3
+bits	hindered_settling_velocity	f64	2	2e-3,9e-1,2.4e0	3f59725ccdef74cd
+bits	hindered_settling_velocity	f32	2	2e-3,9e-1,2.4e0	3acb92e6
+bits	expanded_bed_voidage	f64	0	5e-3,1e-2,4.65e0	3feb9185ebd8600c
+bits	expanded_bed_voidage	f32	0	5e-3,1e-2,4.65e0	3f5c8c30
+bits	expanded_bed_voidage	f64	1	2e-2,5e-2,3.5e0	3fe8a11ca52b9cc2
+bits	expanded_bed_voidage	f32	1	2e-2,5e-2,3.5e0	3f4508e5
+bits	expanded_bed_voidage	f64	2	1e-3,2e-3,2.4e0	3fe7f910d768cfb0
+bits	expanded_bed_voidage	f32	2	1e-3,2e-3,2.4e0	3f3fc887
+bits	francis_wall_factor	f64	0	5e-2	3fecb1d1770fff11
+bits	francis_wall_factor	f32	0	5e-2	3f658e8c
+bits	francis_wall_factor	f64	1	1e-1	3fe981cd6ed5dbd5
+bits	francis_wall_factor	f32	1	1e-1	3f4c0e69
+bits	francis_wall_factor	f64	2	2e-1	3fe38a230cdfa5a2
+bits	francis_wall_factor	f32	2	2e-1	3f1c511b
+bits	haberman_sayre_wall_factor	f64	0	5e-2	3feca3ed10cc8031
+bits	haberman_sayre_wall_factor	f32	0	5e-2	3f651f69
+bits	haberman_sayre_wall_factor	f64	1	1e-1	3fe954978861660d
+bits	haberman_sayre_wall_factor	f32	1	1e-1	3f4aa4bd
+bits	haberman_sayre_wall_factor	f64	2	2e-1	3fe30cffc4974695
+bits	haberman_sayre_wall_factor	f32	2	2e-1	3f1867ff
+bits	munroe_wall_factor	f64	0	5e-2	3fefa46920ba66a0
+bits	munroe_wall_factor	f32	0	5e-2	3f7d2349
+bits	munroe_wall_factor	f64	1	1e-1	3feefcf23b15fc59
+bits	munroe_wall_factor	f32	1	1e-1	3f77e792
+bits	munroe_wall_factor	f64	2	2e-1	3fed234905d33504
+bits	munroe_wall_factor	f32	2	2e-1	3f691a48
+bits	di_felice_wall_factor	f64	0	1e1,1e-1	3feb920680aca5a9
+bits	di_felice_wall_factor	f32	0	1e1,1e-1	3f5c9034
+bits	di_felice_wall_factor	f64	1	1e2,5e-2	3feed50b8b4db58f
+bits	di_felice_wall_factor	f32	1	1e2,5e-2	3f76a85c
+bits	di_felice_wall_factor	f64	2	1e0,2e-1	3fe3de894e648417
+bits	di_felice_wall_factor	f32	2	1e0,2e-1	3f1ef44a
+bits	power_law_particle_reynolds_number	f64	0	1e-1,1e-3,1e3,5e-1,8e-1	3fe0137987dd704b
+bits	power_law_particle_reynolds_number	f32	0	1e-1,1e-3,1e3,5e-1,8e-1	3f009bcb
+bits	power_law_particle_reynolds_number	f64	1	5e-2,2e-3,1e3,3e-1,9e-1	3fdd6f29e11babb8
+bits	power_law_particle_reynolds_number	f32	1	5e-2,2e-3,1e3,3e-1,9e-1	3eeb7951
+bits	power_law_particle_reynolds_number	f64	2	2e-1,1e-3,9.98e2,8e-1,7e-1	3ff390ddf11de710
+bits	power_law_particle_reynolds_number	f32	2	2e-1,1e-3,9.98e2,8e-1,7e-1	3f9c86f1
+bits	power_law_drag_coefficient_amu	f64	0	1e0,8e-1	403beb006579afb0
+bits	power_law_drag_coefficient_amu	f32	0	1e0,8e-1	41df5806
+bits	power_law_drag_coefficient_amu	f64	1	5e-1,6e-1	405136936a05016a
+bits	power_law_drag_coefficient_amu	f32	1	5e-1,6e-1	4289b49c
+bits	power_law_drag_coefficient_amu	f64	2	1e-1,9e-1	40700f184edc03ec
+bits	power_law_drag_coefficient_amu	f32	2	1e-1,9e-1	438078c2
+bits	power_law_drag_coefficient_kmy	f64	0	1e0,8e-1	40407a995ec1b3e6
+bits	power_law_drag_coefficient_kmy	f32	0	1e0,8e-1	4203d4cc
+bits	power_law_drag_coefficient_kmy	f64	1	5e-1,6e-1	4054c37cb1b46cfa
+bits	power_law_drag_coefficient_kmy	f32	1	5e-1,6e-1	42a61be6
+bits	power_law_drag_coefficient_kmy	f64	2	1e-1,9e-1	4071e4f8c39e17b3
+bits	power_law_drag_coefficient_kmy	f32	2	1e-1,9e-1	438f27c7
+bits	power_law_terminal_velocity_amu	f64	0	2e-3,2.5e3,1e3,5e-1,8e-1,9.81e0	3f7dd1803d7d7f47
+bits	power_law_terminal_velocity_amu	f32	0	2e-3,2.5e3,1e3,5e-1,8e-1,9.81e0	3bee8c08
+bits	power_law_terminal_velocity_amu	f64	1	1e-3,2.65e3,1e3,3e-1,9e-1,9.81e0	3f69b74f262c16d8
+bits	power_law_terminal_velocity_amu	f32	1	1e-3,2.65e3,1e3,3e-1,9e-1,9.81e0	3b4dba79
+bits	power_law_terminal_velocity_amu	f64	2	3e-3,2.5e3,1e3,8e-1,7e-1,9.81e0	3f8559b0d2e9cea0
+bits	power_law_terminal_velocity_amu	f32	2	3e-3,2.5e3,1e3,8e-1,7e-1,9.81e0	3c2acd86
+bits	power_law_terminal_velocity_kmy	f64	0	2e-3,2.5e3,1e3,5e-1,8e-1,9.81e0	3f783b6a165faaa2
+bits	power_law_terminal_velocity_kmy	f32	0	2e-3,2.5e3,1e3,5e-1,8e-1,9.81e0	3bc1db57
+bits	power_law_terminal_velocity_kmy	f64	1	1e-3,2.65e3,1e3,3e-1,9e-1,9.81e0	3f66cd6edd054a52
+bits	power_law_terminal_velocity_kmy	f32	1	1e-3,2.65e3,1e3,3e-1,9e-1,9.81e0	3b366b75
+bits	power_law_terminal_velocity_kmy	f64	2	3e-3,2.5e3,1e3,8e-1,7e-1,9.81e0	3f804a72fb72954c
+bits	power_law_terminal_velocity_kmy	f32	2	3e-3,2.5e3,1e3,8e-1,7e-1,9.81e0	3c025393
+bits	gravity_yield_number	f64	0	1e0,2e-3,2.5e3,1e3,9.81e0	3fa165afcc81165a
+bits	gravity_yield_number	f32	0	1e0,2e-3,2.5e3,1e3,9.81e0	3d0b2d7e
+bits	gravity_yield_number	f64	1	5e0,1e-3,2.65e3,1e3,9.81e0	3fd3c501f4070dc4
+bits	gravity_yield_number	f32	1	5e0,1e-3,2.65e3,1e3,9.81e0	3e9e280f
+bits	gravity_yield_number	f64	2	5e-1,3e-3,2.5e3,9.98e2,9.81e0	3f872a578229abea
+bits	gravity_yield_number	f32	2	5e-1,3e-3,2.5e3,9.98e2,9.81e0	3c3952bc
+bits	particle_reynolds_number	f64	0	1e-1,1e-3,1e3,1e-3	4059000000000000
+bits	particle_reynolds_number	f32	0	1e-1,1e-3,1e3,1e-3	42c80000
+bits	particle_reynolds_number	f64	1	5e-1,2e-3,9.98e2,1.1e-3	408c5a2e8ba2e8ba
+bits	particle_reynolds_number	f32	1	5e-1,2e-3,9.98e2,1.1e-3	4462d175
+bits	particle_reynolds_number	f64	2	1e-2,5e-4,1e3,1e-3	4014000000000000
+bits	particle_reynolds_number	f32	2	1e-2,5e-4,1e3,1e-3	40a00000
+bits	packed_bed_reynolds_number	f64	0	1e-1,1e-3,1e3,1e-3,4e-1	4064d55555555556
+bits	packed_bed_reynolds_number	f32	0	1e-1,1e-3,1e3,1e-3,4e-1	4326aaaa
+bits	packed_bed_reynolds_number	f64	1	5e-1,2e-3,9.98e2,1.1e-3,4.5e-1	4099c658dc08767a
+bits	packed_bed_reynolds_number	f32	1	5e-1,2e-3,9.98e2,1.1e-3,4.5e-1	44ce32c7
+bits	packed_bed_reynolds_number	f64	2	1e-2,5e-4,1e3,1e-3,3.8e-1	4020210842108421
+bits	packed_bed_reynolds_number	f32	2	1e-2,5e-4,1e3,1e-3,3.8e-1	41010842
+bits	archimedes_number	f64	0	1e-4,2.5e3,1e3,1e-3,9.81e0	402d6e147ae147b0
+bits	archimedes_number	f32	0	1e-4,2.5e3,1e3,1e-3,9.81e0	416b70a2
+bits	archimedes_number	f64	1	5e-5,2.65e3,9.98e2,1.1e-3,9.81e0	3ffabbc02f4a379d
+bits	archimedes_number	f32	1	5e-5,2.65e3,9.98e2,1.1e-3,9.81e0	3fd5ddff
+bits	archimedes_number	f64	2	3e-5,3e3,1e3,1e-3,9.80665e0	3fe0f225ecf992fe
+bits	archimedes_number	f32	2	3e-5,3e3,1e3,1e-3,9.80665e0	3f07912e
+bits	dimensionless_diameter	f64	0	1e-4,2.5e3,1e3,1e-3,9.81e0	40039a9bf1882c05
+bits	dimensionless_diameter	f32	0	1e-4,2.5e3,1e3,1e-3,9.81e0	401cd4df
+bits	dimensionless_diameter	f64	1	5e-5,2.65e3,9.98e2,1.1e-3,9.81e0	3ff2fc64879fae0e
+bits	dimensionless_diameter	f32	1	5e-5,2.65e3,9.98e2,1.1e-3,9.81e0	3f97e324
+bits	dimensionless_diameter	f64	2	3e-5,3e3,1e3,1e-3,9.80665e0	3fe9e3ada7123178
+bits	dimensionless_diameter	f32	2	3e-5,3e3,1e3,1e-3,9.80665e0	3f4f1d6d
+bits	dimensionless_velocity	f64	0	1e-2,2.5e3,1e3,1e-3,9.81e0	3fda1e0092302f9c
+bits	dimensionless_velocity	f32	0	1e-2,2.5e3,1e3,1e-3,9.81e0	3ed0f004
+bits	dimensionless_velocity	f64	1	5e-2,2.65e3,9.98e2,1.1e-3,9.81e0	3ffe955cccb6f810
+bits	dimensionless_velocity	f32	1	5e-2,2.65e3,9.98e2,1.1e-3,9.81e0	3ff4aae6
+bits	dimensionless_velocity	f64	2	2e-3,3e3,1e3,1e-3,9.81e0	3fb2fbb57cc092f8
+bits	dimensionless_velocity	f32	2	2e-3,3e3,1e3,1e-3,9.81e0	3d97ddac
+bits	stokes_number	f64	0	1e-1,1e-4,2.5e3,1.8e-5,1e-2	3fe8b0fcd6e9e065
+bits	stokes_number	f32	0	1e-1,1e-4,2.5e3,1.8e-5,1e-2	3f4587e6
+bits	stokes_number	f64	1	1e0,5e-5,2.65e3,1.8e-5,5e-2	3fda2c3f35ba781a
+bits	stokes_number	f32	1	1e0,5e-5,2.65e3,1.8e-5,5e-2	3ed161f8
+bits	stokes_number	f64	2	5e-1,2e-4,2.5e3,1.8e-5,1e-1	3ff8b0fcd6e9e064
+bits	stokes_number	f32	2	5e-1,2e-4,2.5e3,1.8e-5,1e-1	3fc587e5
+bits	ferguson_church_dimensionless_velocity	f64	0	5e0,1.8e1,4e-1	3ff094c8b67a019b
+bits	ferguson_church_dimensionless_velocity	f32	0	5e0,1.8e1,4e-1	3f84a646
+bits	ferguson_church_dimensionless_velocity	f64	1	1e1,1.8e1,1e0	4001a06459a0bab8
+bits	ferguson_church_dimensionless_velocity	f32	1	1e1,1.8e1,1e0	400d0323
+bits	ferguson_church_dimensionless_velocity	f64	2	1e0,2.4e1,5e-1	3fa4cd73a0efe710
+bits	ferguson_church_dimensionless_velocity	f32	2	1e0,2.4e1,5e-1	3d266b9d
+bits	ergun_pressure_gradient	f64	0	1e-3,4e-1,1e-1,1e3,1e-3	410e53abfffffffe
+bits	ergun_pressure_gradient	f32	0	1e-3,4e-1,1e-1,1e3,1e-3	48729d60
+bits	ergun_pressure_gradient	f64	1	2e-3,4.1e-1,5e-2,9.98e2,1.1e-3	40dc6c726b16099e
+bits	ergun_pressure_gradient	f32	1	2e-3,4.1e-1,5e-2,9.98e2,1.1e-3	46e36394
+bits	ergun_pressure_gradient	f64	2	5e-4,3.8e-1,2e-1,1e3,1e-3	41427b7748f78713
+bits	ergun_pressure_gradient	f32	2	5e-4,3.8e-1,2e-1,1e3,1e-3	4a13dbba
+bits	kta_pressure_gradient	f64	0	1e-3,4e-1,1e-1,1e3,1e-3	410f91db8fdee086
+bits	kta_pressure_gradient	f32	0	1e-3,4e-1,1e-1,1e3,1e-3	487c8edc
+bits	kta_pressure_gradient	f64	1	2e-3,4.1e-1,5e-2,9.98e2,1.1e-3	40ddc2a6e9bee324
+bits	kta_pressure_gradient	f32	1	2e-3,4.1e-1,5e-2,9.98e2,1.1e-3	46ee1538
+bits	kta_pressure_gradient	f64	2	5e-4,3.8e-1,2e-1,1e3,1e-3	4143492b60308a06
+bits	kta_pressure_gradient	f32	2	5e-4,3.8e-1,2e-1,1e3,1e-3	4a1a495c
+bits	kozeny_carman_pressure_gradient	f64	0	1e-3,4e-1,1e-3,1e3,1e-3	408fa3fffffffffe
+bits	kozeny_carman_pressure_gradient	f32	0	1e-3,4e-1,1e-3,1e3,1e-3	447d2001
+bits	kozeny_carman_pressure_gradient	f64	1	2e-3,4.1e-1,5e-4,9.98e2,1.1e-3	405f405333d7835e
+bits	kozeny_carman_pressure_gradient	f32	1	2e-3,4.1e-1,5e-4,9.98e2,1.1e-3	42fa029a
+bits	kozeny_carman_pressure_gradient	f64	2	5e-4,3.8e-1,1e-3,1e3,1e-3	40b3b3e24a6c29a7
+bits	kozeny_carman_pressure_gradient	f32	2	5e-4,3.8e-1,1e-3,1e3,1e-3	459d9f13
+bits	ergun_superficial_velocity	f64	0	1e-3,4e-1,1e4,1e3,1e-3	3f8457e510841ad2
+bits	ergun_superficial_velocity	f32	0	1e-3,4e-1,1e4,1e3,1e-3	3c22bf29
+bits	ergun_superficial_velocity	f64	1	2e-3,4.5e-1,5e3,9.98e2,1.1e-3	3f94ed7f59385964
+bits	ergun_superficial_velocity	f32	1	2e-3,4.5e-1,5e3,9.98e2,1.1e-3	3ca76bfb
+bits	ergun_superficial_velocity	f64	2	5e-4,3.8e-1,2e4,1e3,1e-3	3f72b004414d7f3b
+bits	ergun_superficial_velocity	f32	2	5e-4,3.8e-1,2e4,1e3,1e-3	3b958022
+bits	random_bed_voidage_jeschar	f64	0	1e-1	3fda2d0e56041894
+bits	random_bed_voidage_jeschar	f32	0	1e-1	3ed16873
+bits	random_bed_voidage_jeschar	f64	1	2e-1	3fdc5a1cac083127
+bits	random_bed_voidage_jeschar	f32	1	2e-1	3ee2d0e6
+bits	random_bed_voidage_jeschar	f64	2	4e-1	3fe05a1cac083127
+bits	random_bed_voidage_jeschar	f32	2	4e-1	3f02d0e6
+bits	random_bed_voidage_dixon	f64	0	1e-1	3fda2f05a708ede6
+bits	random_bed_voidage_dixon	f32	0	1e-1	3ed1782d
+bits	random_bed_voidage_dixon	f64	1	2e-1	3fdb4b72c5197a25
+bits	random_bed_voidage_dixon	f32	1	2e-1	3eda5b96
+bits	random_bed_voidage_dixon	f64	2	4e-1	3fdf1950331e3a7e
+bits	random_bed_voidage_dixon	f32	2	4e-1	3ef8ca82
+bits	stokes_terminal_velocity	f64	0	1e-4,2.5e3,1e3,1e-3,9.81e0	3f80be0ded288ce8
+bits	stokes_terminal_velocity	f32	0	1e-4,2.5e3,1e3,1e-3,9.81e0	3c05f06f
+bits	stokes_terminal_velocity	f64	1	5e-5,2.65e3,9.98e2,1.1e-3,9.81e0	3f60c33fe6edf3c9
+bits	stokes_terminal_velocity	f32	1	5e-5,2.65e3,9.98e2,1.1e-3,9.81e0	3b0619ff
+bits	stokes_terminal_velocity	f64	2	3e-5,3e3,1e3,1e-3,9.80665e0	3f501135069cfd25
+bits	stokes_terminal_velocity	f32	2	3e-5,3e3,1e3,1e-3,9.80665e0	3a8089a7
+bits	stokes_relaxation_time	f64	0	1e-5,2.5e3,1.8e-5	3f4948b0fcd6e9e1
+bits	stokes_relaxation_time	f32	0	1e-5,2.5e3,1.8e-5	3a4a4586
+bits	stokes_relaxation_time	f64	1	5e-5,2.65e3,1.8e-5	3f94f0329161f9ae
+bits	stokes_relaxation_time	f32	1	5e-5,2.65e3,1.8e-5	3ca78194
+bits	stokes_relaxation_time	f64	2	1e-4,2.5e3,1e-3	3f56c16c16c16c17
+bits	stokes_relaxation_time	f32	2	1e-4,2.5e3,1e-3	3ab60b60
+bits	stokes_transient_velocity	f64	0	1e-1,5e-2,0e0,5e-1	3fdbab5557101f8d
+bits	stokes_transient_velocity	f32	0	1e-1,5e-2,0e0,5e-1	3edd5aab
+bits	stokes_transient_velocity	f64	1	1e-2,2e-2,1e-1,3e-1	3fc6df70cfa6bb2b
+bits	stokes_transient_velocity	f32	1	1e-2,2e-2,1e-1,3e-1	3e36fb87
+bits	stokes_transient_velocity	f64	2	1e0,5e-1,0e0,2e-1	3fc622aaac0ce60b
+bits	stokes_transient_velocity	f32	2	1e0,5e-1,0e0,2e-1	3e311556
+bits	stokes_transient_distance	f64	0	1e-1,5e-2,0e0,5e-1	3f9d108887264d29
+bits	stokes_transient_distance	f32	0	1e-1,5e-2,0e0,5e-1	3ce88444
+bits	stokes_transient_distance	f64	1	1e-2,2e-2,1e-1,3e-1	3f575d9786033f90
+bits	stokes_transient_distance	f32	1	1e-2,2e-2,1e-1,3e-1	3abaecbe
+bits	stokes_transient_distance	f64	2	1e0,5e-1,0e0,2e-1	3fbd108887264d2a
+bits	stokes_transient_distance	f32	2	1e0,5e-1,0e0,2e-1	3de88443
+bits	drag_coefficient_law	f64	0	1e0	403b999999999999
+bits	drag_coefficient_law	f32	0	1e0	41dccccd
+bits	drag_coefficient_law	f64	1	1e1	40109ab107a7c371
+bits	drag_coefficient_law	f32	1	1e1	4084d588
+bits	drag_coefficient_law	f64	2	1e2	3ff177bb05447647
+bits	drag_coefficient_law	f32	2	1e2	3f8bbdd8
+bits	settling_velocity_law	f64	0	1e-4,2.5e3,1e3,1e-3,9.81e0	3f80be0ded288ce7
+bits	settling_velocity_law	f32	0	1e-4,2.5e3,1e3,1e-3,9.81e0	3c05f06e
+bits	settling_velocity_law	f64	1	5e-5,2.65e3,9.98e2,1.1e-3,9.81e0	3f60c33fe6edf3c9
+bits	settling_velocity_law	f32	1	5e-5,2.65e3,9.98e2,1.1e-3,9.81e0	3b0619fe
+bits	settling_velocity_law	f64	2	3e-5,3e3,1e3,1e-3,9.80665e0	3f501135069cfd25
+bits	settling_velocity_law	f32	2	3e-5,3e3,1e3,1e-3,9.80665e0	3a8089a7
