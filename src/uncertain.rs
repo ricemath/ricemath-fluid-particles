@@ -514,6 +514,14 @@ impl<const N: usize> Dual<N> {
         };
         self.chain(self.v.abs(), s)
     }
+    pub(crate) fn exp(self) -> Self {
+        let v = libm::exp(self.v);
+        self.chain(v, v)
+    }
+    /// Natural logarithm (the argument is positive in every caller).
+    pub(crate) fn ln(self) -> Self {
+        self.chain(libm::log(self.v), 1.0 / self.v)
+    }
     pub(crate) fn k(self, c: f64) -> Self {
         self.chain(self.v * c, c)
     }
@@ -727,4 +735,29 @@ pub(crate) fn guard_abs<const N: usize>(
         return Err(unavailable(reason));
     }
     Ok(())
+}
+
+/// Plain-order dual calculation of one function: `x`, `sd` and the lower factor in, dual and warning out.
+pub(crate) type CoreFn<'a, const N: usize> =
+    &'a dyn Fn(
+        [f64; N],
+        [f64; N],
+        &[[f64; N]; N],
+    ) -> Result<(Dual<N>, Option<Warning>), UncertainError>;
+
+/// Shared driver of every `_u` and `_propagate` of one function.
+pub(crate) fn run<T: Float, const N: usize>(
+    plain: Result<T, Error>,
+    (values, sd, correlation): ([T; N], [T; N], Option<[[T; N]; N]>),
+    full: bool,
+    names: [&'static str; N],
+    ranges: [(f64, f64); N],
+    core: CoreFn<'_, N>,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let value = plain?;
+    check_sd(sd, names)?;
+    let lower = factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = core(x, sd.map(Float::to_f64), &lower)?;
+    assemble(value, sd, dual, lower, extra, ranges, names, full, x)
 }

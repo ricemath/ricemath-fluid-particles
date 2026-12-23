@@ -47,6 +47,20 @@ functions, and helpers.
 | `ganser_drag_coefficient` | drag_shape | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `holzer_sommerfeld_drag_coefficient` | drag_shape | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `tran_cong_drag_coefficient` | drag_shape | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `hadamard_rybczynski_factor_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_factor_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_terminal_velocity_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `hadamard_rybczynski_terminal_velocity_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `haider_levenspiel_shape_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `haider_levenspiel_shape_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `ganser_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `ganser_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `holzer_sommerfeld_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `holzer_sommerfeld_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `tran_cong_drag_coefficient_u` | drag_shape | not in scope | uncertainty companion, not a plain function |
+| `tran_cong_drag_coefficient_propagate` | drag_shape | not in scope | uncertainty companion, not a plain function |
 | `cheng_drag_coefficient` | drag_simple | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`CHENG_RE_MAX`] (2e5). |
 | `khan_richardson_drag_coefficient` | drag_simple | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`KHAN_RICHARDSON_RE_MAX`] (1e5). |
 | `swamee_ojha_drag_coefficient` | drag_simple | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`SWAMEE_OJHA_RE_MAX`] (1.5e5). |
@@ -224,6 +238,12 @@ functions, and helpers.
 | `stokes_relaxation_time` | transient | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `stokes_transient_velocity` | transient | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `stokes_transient_distance` | transient | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `stokes_relaxation_time_u` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_relaxation_time_propagate` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_transient_velocity_u` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_transient_velocity_propagate` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_transient_distance_u` | transient | not in scope | uncertainty companion, not a plain function |
+| `stokes_transient_distance_propagate` | transient | not in scope | uncertainty companion, not a plain function |
 
 ## Seams of the functions in scope
 
@@ -256,7 +276,7 @@ A jump makes the affected output unavailable.
 | `bubble_drag_coefficient_tomiyama_contaminated` | `src/fluid_particle.rs:172` | Eo = 1.0, re = 578.07 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -3.38118e-34 | -0.000338118 | 0.0 | 0.00195456 | corner |
 | `bubble_drag_coefficient_tomiyama_contaminated` | `src/fluid_particle.rs:172` | Eo = 10.0, re = 33.8422 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -3.2013e-32 | -0.032013 | 0.0 | 0.0108339 | corner |
 | `grace_terminal_velocity` | `src/fluid_particle.rs:323` | H = 59.3 (J changes from 0.94 H^0.757 to 3.42 H^0.441); air bubble in water, d = 0.00296538 m | 0.000371328 | 49.246 | -6.80046 | 0.00146033 | jump |
-| `stokes_transient_distance` | `src/transient.rs:182` | time / tau = 0.5 (series below, closed form above: one function, per v_terminal tau) | 7.86939e-31 | 0.393469 | 0.393469 | 0.00196735 | corner |
+| `stokes_transient_distance` | `src/transient.rs:185` | time / tau = 0.5 (series below, closed form above: one function, per v_terminal tau) | 7.86939e-31 | 0.393469 | 0.393469 | 0.00196735 | corner |
 
 Range limits (an error above or below a stated value, such as `STOKES_RE_MAX`) are not seams: the
 function returns an error there and no value. A function of the first table that is not in the

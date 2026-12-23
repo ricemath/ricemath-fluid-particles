@@ -140,7 +140,8 @@ def main() -> None:
     errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items()
                if n not in owner and plain_name(n) not in owner]
     errors += [f"tests/fixtures: function {n} is in no spec"
-               for n in sorted(seen - {"function"}) if n not in owner]
+               for n in sorted(seen - {"function"})
+               if n not in owner and plain_name(n) not in owner]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
     if errors:

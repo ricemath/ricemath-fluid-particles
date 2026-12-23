@@ -7,6 +7,9 @@
 use crate::error::{Error, check_finite, check_non_negative, check_positive, value};
 use crate::float::Float;
 
+mod uncertain_part;
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
+
 /// Tells you how long a particle needs to adjust to a new fluid speed. A short time means that it follows the fluid fast.
 ///
 /// The Stokes relaxation time of a sphere: `tau = rho_particle * diameter^2 / (18 * mu)`.
@@ -193,4 +196,218 @@ pub fn stokes_transient_distance<T: Float>(
     } else {
         value(tau * v0 * p + v_terminal * (time - tau * p))
     }
+}
+
+// Uncertain forms; the formulas are in the private submodule `uncertain_part`.
+
+/// The Stokes relaxation time with measured inputs: value, `std_dev` and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`stokes_relaxation_time`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{transient::stokes_relaxation_time_u, uncertain::Measured};
+/// let [diameter, rho_particle, mu] = [1e-4_f64, 2650.0, 1e-3].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let r = stokes_relaxation_time_u(diameter, rho_particle, mu).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`stokes_relaxation_time_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn stokes_relaxation_time_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    mu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::stokes_relaxation_time_u(diameter, rho_particle, mu)
+}
+
+/// The Stokes relaxation time with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::transient::stokes_relaxation_time_propagate;
+/// let v = [1e-4_f64, 2650.0, 1e-3];
+/// let p = stokes_relaxation_time_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`stokes_relaxation_time_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn stokes_relaxation_time_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    uncertain_part::stokes_relaxation_time_propagate(values, std_dev, correlation)
+}
+
+/// The Stokes transient velocity with measured inputs: value, `std_dev` and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`stokes_transient_velocity`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{transient::stokes_transient_velocity_u, uncertain::Measured};
+/// let [time, tau, v0, v_terminal] = [0.05_f64, 0.01, -0.5, 0.02].map(|x| Measured::new(x, 0.001 * x.abs()).unwrap());
+/// let r = stokes_transient_velocity_u(time, tau, v0, v_terminal).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`stokes_transient_velocity_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn stokes_transient_velocity_u<T: Float>(
+    time: Measured<T>,
+    tau: Measured<T>,
+    v0: Measured<T>,
+    v_terminal: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::stokes_transient_velocity_u(time, tau, v0, v_terminal)
+}
+
+/// The Stokes transient velocity with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::transient::stokes_transient_velocity_propagate;
+/// let v = [0.05_f64, 0.01, -0.5, 0.02];
+/// let p = stokes_transient_velocity_propagate(v, v.map(|x| 0.001 * x.abs()), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`stokes_transient_velocity_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn stokes_transient_velocity_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    uncertain_part::stokes_transient_velocity_propagate(values, std_dev, correlation)
+}
+
+/// The Stokes transient distance with measured inputs: value, `std_dev` and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`stokes_transient_distance`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{transient::stokes_transient_distance_u, uncertain::Measured};
+/// let [time, tau, v0, v_terminal] = [0.05_f64, 0.01, -0.5, 0.02].map(|x| Measured::new(x, 0.001 * x.abs()).unwrap());
+/// let r = stokes_transient_distance_u(time, tau, v0, v_terminal).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`stokes_transient_distance_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn stokes_transient_distance_u<T: Float>(
+    time: Measured<T>,
+    tau: Measured<T>,
+    v0: Measured<T>,
+    v_terminal: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::stokes_transient_distance_u(time, tau, v0, v_terminal)
+}
+
+/// The Stokes transient distance with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::transient::stokes_transient_distance_propagate;
+/// let v = [0.05_f64, 0.01, -0.5, 0.02];
+/// let p = stokes_transient_distance_propagate(v, v.map(|x| 0.001 * x.abs()), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`stokes_transient_distance_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn stokes_transient_distance_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    uncertain_part::stokes_transient_distance_propagate(values, std_dev, correlation)
 }
