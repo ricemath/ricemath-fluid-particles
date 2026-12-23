@@ -746,10 +746,6 @@ pub(crate) type CoreFn<'a, const N: usize> =
     ) -> Result<(Dual<N>, Option<Warning>), UncertainError>;
 
 /// Shared driver of every `_u` and `_propagate` of one function.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one call carries the plain result, inputs, ranges and the dual formula"
-)]
 pub(crate) fn run<T: Float, const N: usize>(
     plain: Result<T, Error>,
     (values, sd, correlation): ([T; N], [T; N], Option<[[T; N]; N]>),

@@ -1,5 +1,5 @@
 //! Part 5: shape drag functions and transient functions with uncertain inputs.
-//! Replays tests/data/uncertain_reference.tsv for these functions.
+//! Replays `tests/data/uncertain_reference.tsv` for these functions.
 use super::*;
 use ricemath_fluid_particles::{drag_shape::*, transient::*};
 
@@ -210,6 +210,10 @@ fn part5_no_slope_at_sphericity_one_and_density_difference() {
     ));
 }
 
+fn within_mc(sd: f64, mc: f64) {
+    assert!(sd >= 0.99 * mc && sd <= 1.02 * mc, "{sd} {mc}");
+}
+
 #[test]
 fn part5_fixed_seed_monte_carlo_five_functions_one_correlated() {
     let rel = 0.01;
@@ -220,11 +224,7 @@ fn part5_fixed_seed_monte_carlo_five_functions_one_correlated() {
     let mc = mc_std(3, n, |st| {
         ganser_drag_coefficient(re * (1.0 + rel * normal(st)), p * (1.0 + rel * normal(st))).ok()
     });
-    assert!(
-        r.std_dev >= 0.99 * mc && r.std_dev <= 1.02 * mc,
-        "{} {mc}",
-        r.std_dev
-    );
+    within_mc(r.std_dev, mc);
     // Holzer-Sommerfeld, uncorrelated.
     let r = holzer_sommerfeld_drag_coefficient_u(m(re, rel), m(p, rel), m(0.6, rel)).unwrap();
     let mc = mc_std(5, n, |st| {
@@ -236,11 +236,7 @@ fn part5_fixed_seed_monte_carlo_five_functions_one_correlated() {
         )
         .ok()
     });
-    assert!(
-        r.std_dev >= 0.99 * mc && r.std_dev <= 1.02 * mc,
-        "{} {mc}",
-        r.std_dev
-    );
+    within_mc(r.std_dev, mc);
     // Tran-Cong, uncorrelated.
     let r = tran_cong_drag_coefficient_u(m(re, rel), m(1.5, rel), m(0.8, rel)).unwrap();
     let mc = mc_std(7, n, |st| {
@@ -252,11 +248,7 @@ fn part5_fixed_seed_monte_carlo_five_functions_one_correlated() {
         )
         .ok()
     });
-    assert!(
-        r.std_dev >= 0.99 * mc && r.std_dev <= 1.02 * mc,
-        "{} {mc}",
-        r.std_dev
-    );
+    within_mc(r.std_dev, mc);
     // Hadamard-Rybczynski terminal velocity, uncorrelated.
     let x = [1e-4, 1000.0, 1.2, 1e-3, 2e-3, 9.81];
     let ms = x.map(|v| m(v, rel));
@@ -269,11 +261,7 @@ fn part5_fixed_seed_monte_carlo_five_functions_one_correlated() {
         }
         hadamard_rybczynski_terminal_velocity(y[0], y[1], y[2], y[3], y[4], y[5]).ok()
     });
-    assert!(
-        r.std_dev >= 0.99 * mc && r.std_dev <= 1.02 * mc,
-        "{} {mc}",
-        r.std_dev
-    );
+    within_mc(r.std_dev, mc);
     // Transient distance, with correlated time and tau.
     let (t, tau, v0, vt) = (0.05_f64, 0.04_f64, -0.5_f64, 0.3_f64);
     let rho = 0.8_f64;
