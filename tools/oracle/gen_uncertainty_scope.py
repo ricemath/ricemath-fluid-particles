@@ -44,7 +44,7 @@ def src_fns():
 
 def limits(doc):
     for text in doc.split("\n"):
-        if "Input" in text and "`" in text:
+        if re.search(r"\bInputs?:", text) and "`" in text:
             t = text.lstrip("/ ").strip()
             return t.replace("|", "/")
     return "finite real inputs; see the Errors section of the rustdoc for the range checks"
@@ -86,7 +86,7 @@ def rz_rows():
         line = line_of("src/hindered.rs", pat)
         for w in (mpf(0), mpf("0.1")):
             eps = mpf(10) ** -30
-            left = lambda r: n(r, w)  # noqa: E731
+            left = lambda r: n(r, w)
             sl = diff(left, x - mpf(10) ** -10) if x < 500 or True else 0
             sr = diff(lambda r: n(r, w), x + mpf(10) ** -10)
             step = n(x + eps, w) - n(x - eps, w)
@@ -96,33 +96,44 @@ def rz_rows():
     return rows
 
 
+def bisect(f, lo, hi):
+    """Root of f in [lo, hi] where f changes sign."""
+    flo = f(lo)
+    for _ in range(300):
+        mid = (lo + hi) / 2
+        if (f(mid) > 0) == (flo > 0):
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
 def tomiyama_rows():
     rows = []
     c = mpf
-    for name, lead, cap, fn_pat in (("bubble_drag_coefficient_tomiyama_clean", 16, 48, "Some(48.0)"),
-                                    ("bubble_drag_coefficient_tomiyama_contaminated", 24, None, "tomiyama(re, eotvos, 24.0")):
-        line = line_of("src/fluid_particle.rs", "viscous.max(")
+    line = line_of("src/fluid_particle.rs", "viscous.max(")
+    for name, lead, cap in (("bubble_drag_coefficient_tomiyama_clean", 16, 48),
+                            ("bubble_drag_coefficient_tomiyama_contaminated", 24, None)):
         for eo in (c(1), c(10)):
             floor = c(8) / 3 * eo / (eo + 4)
 
-            def cd(re, eo=eo, lead=lead, cap=cap, floor=floor):
+            def viscous(re, lead=lead, cap=cap):
                 v = c(lead) / re * (1 + c("0.15") * re ** c("0.687"))
-                if cap is not None:
-                    v = min(v, c(cap) / re)
-                return max(v, floor)
+                return v if cap is None else min(v, c(cap) / re)
+
+            def cd(re, floor=floor, viscous=viscous):
+                return max(viscous(re), floor)
 
             crossings = []
             if cap is not None:
-                crossings.append(((c(2) / c("0.15")) ** (1 / c("0.687")), "cap: min(...) switches at 16/Re (1 + 0.15 Re^0.687) = 48/Re"))
-            # floor crossing: the decreasing branch meets the floor
-            for lo, hi in ((c("0.5"), c(1e9)),):
-                g = lambda r: (cd(r) - floor)  # noqa: E731
-            base = lambda r: (min(c(lead) / r * (1 + c("0.15") * r ** c("0.687")), c(cap) / r) if cap is not None else c(lead) / r * (1 + c("0.15") * r ** c("0.687")))  # noqa: E731
-            # the viscous branch falls with re at small re and may rise later; take the first crossing above re = 1
-            r0 = findroot(lambda r: base(r) - floor, c(100)) if floor > 0 else None
-            if r0 is not None and r0 > 0:
-                crossings.append((r0, "floor: max(...) switches at the bubble floor 8/3 Eo/(Eo + 4)"))
+                crossings.append(((2 / c("0.15")) ** (1 / c("0.687")),
+                                  "cap: min(...) switches at 16/Re (1 + 0.15 Re^0.687) = 48/Re"))
+            # the viscous branch falls with re, so it meets the floor once
+            r0 = bisect(lambda r, floor=floor, viscous=viscous: viscous(r) - floor, c(1), c(10) ** 12)
+            crossings.append((r0, "floor: max(...) switches at the bubble floor 8/3 Eo/(Eo + 4)"))
             for x, why in crossings:
+                if viscous(x) < floor:
+                    continue  # the floor is already above this crossing: no seam here
                 eps = c(10) ** -30
                 step = cd(x + eps) - cd(x - eps)
                 sl = diff(cd, x - c(10) ** -12)
@@ -158,8 +169,12 @@ def grace_rows():
 def transient_rows():
     c = mpf
     x = c("0.5")
-    series = lambda x: x * x / 2 - x**3 / 6 + sum((-1) ** (k + 1) * x**k / mp.factorial(k) for k in range(4, 60))  # noqa: E731
-    closed = lambda x: x - (1 - exp(-x))  # noqa: E731
+    def series(x):
+        return sum((-1) ** k * x**k / mp.factorial(k) for k in range(2, 80))
+
+    def closed(x):
+        return x - (1 - exp(-x))
+
     step = closed(x) - series(x)
     sl = diff(series, x)
     sr = diff(closed, x)
