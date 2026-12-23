@@ -6,3 +6,4 @@ Canonical-path test failed against the old loader as expected; added Maven metad
 Added the five-runner native build, combined Maven jar, per-platform replay, tag-only Central publication, missing-secret diagnostics and existing-version skip; preparing regression checks.
 Started the full offline gate after adding the workflow regression test; monitoring its first failure before making further changes.
 Strict Java compilation, javadoc, and loader regressions pass, including private-directory permissions and deletion. Full gate has passed workflow, metadata-independent bootstrap, and lint checks and is building Rust tests.
+Focused Java gate block passes: all 4,822 fixture rows, 152 scalar ABI entries, callbacks, threads, loader diagnostics, cleanup, page example, strict javac/javadoc, and jar-only replay with overrides cleared.

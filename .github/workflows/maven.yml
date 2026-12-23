@@ -277,6 +277,18 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/src/main/resources/native
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.version.outputs.exists == 'false'
+        with:
+          name: java-package
+          path: tested-package
+      - name: Rebuild and compare with the tested jars before signing
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          mvn --batch-mode --no-transfer-progress -f java/pom.xml package
+          for artifact in tested-package/*.jar; do
+            cmp "$artifact" "java/target/$(basename "$artifact")"
+          done
       - name: Sign and publish the tested sources with all five native libraries
         if: steps.version.outputs.exists == 'false'
         env:
