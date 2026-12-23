@@ -504,6 +504,13 @@ env -u RICEMATH_FLUID_PARTICLES_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS \
   -cp target/java/ricemath-fluid-particles.jar:target/java/replay-tests.jar \
   com.ricemath.fluidparticles.ReplayTest target/java/fixture_results.tsv
 
+step "C#: build without a package source, format check, replay tests"
+require_tool dotnet
+dotnet build csharp/tests/RiceMath.FluidParticles.Tests.csproj --nologo -v q -c Release
+dotnet format csharp/tests/RiceMath.FluidParticles.Tests.csproj --verify-no-changes --no-restore
+env RICEMATH_FLUID_PARTICLES_LIB="$PWD/target/release/libricemath_fluid_particles_capi.so" \
+  timeout 50s dotnet run --no-build -c Release --project csharp/tests/RiceMath.FluidParticles.Tests.csproj -- target/java/fixture_results.tsv
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
