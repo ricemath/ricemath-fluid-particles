@@ -35,6 +35,10 @@ public final class LoaderTest {
      * @throws Exception on failure
      */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("platform")) {
+            System.out.println(Native.platform());
+            return;
+        }
         if (args[0].equals("probe")) {
             if (args.length > 1) {
                 java.lang.foreign.Linker.nativeLinker();

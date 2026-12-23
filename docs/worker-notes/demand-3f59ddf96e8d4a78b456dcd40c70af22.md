@@ -2,3 +2,4 @@ Inspect the existing Java binding and release workflows against the five accepta
 Implement only missing jar packaging, loader, Maven metadata, workflow, and offline gate checks.
 Run focused Java checks and the declared project gate; record concrete evidence and limitations.
 Added canonical jar-path and absent-platform regressions before changing the loader; implementing scoped native lookup so Windows can unload before cleanup.
+Canonical-path test failed against the old loader as expected; added Maven metadata and dependency instructions, now checking the new loader and wiring the offline jar replay.
