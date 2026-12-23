@@ -65,115 +65,114 @@ macro_rules! case {
         }
     };
 }
-fn drag_cases() -> [DragCase; 15] {
-    [
-        case!(
-            stokes_drag_coefficient,
-            stokes_drag_coefficient_u,
-            stokes_drag_coefficient_propagate,
-            0.0,
-            STOKES_RE_MAX
-        ),
-        case!(
-            oseen_drag_coefficient,
-            oseen_drag_coefficient_u,
-            oseen_drag_coefficient_propagate,
-            0.0,
-            OSEEN_RE_MAX
-        ),
-        case!(
-            schiller_naumann_drag_coefficient,
-            schiller_naumann_drag_coefficient_u,
-            schiller_naumann_drag_coefficient_propagate,
-            0.0,
-            SCHILLER_NAUMANN_RE_MAX
-        ),
-        case!(
-            clift_gauvin_drag_coefficient,
-            clift_gauvin_drag_coefficient_u,
-            clift_gauvin_drag_coefficient_propagate,
-            0.0,
-            CLIFT_GAUVIN_RE_MAX
-        ),
-        case!(
-            haider_levenspiel_drag_coefficient,
-            haider_levenspiel_drag_coefficient_u,
-            haider_levenspiel_drag_coefficient_propagate,
-            0.0,
-            HAIDER_LEVENSPIEL_RE_MAX
-        ),
-        case!(
-            morrison_drag_coefficient,
-            morrison_drag_coefficient_u,
-            morrison_drag_coefficient_propagate,
-            0.0,
-            MORRISON_RE_MAX
-        ),
-        case!(
-            almedeij_drag_coefficient,
-            almedeij_drag_coefficient_u,
-            almedeij_drag_coefficient_propagate,
-            0.0,
-            ALMEDEIJ_RE_MAX
-        ),
-        case!(
-            ceylan_drag_coefficient,
-            ceylan_drag_coefficient_u,
-            ceylan_drag_coefficient_propagate,
-            CEYLAN_RE_MIN,
-            CEYLAN_RE_MAX
-        ),
-        case!(
-            cheng_drag_coefficient,
-            cheng_drag_coefficient_u,
-            cheng_drag_coefficient_propagate,
-            0.0,
-            CHENG_RE_MAX
-        ),
-        case!(
-            khan_richardson_drag_coefficient,
-            khan_richardson_drag_coefficient_u,
-            khan_richardson_drag_coefficient_propagate,
-            0.0,
-            KHAN_RICHARDSON_RE_MAX
-        ),
-        case!(
-            swamee_ojha_drag_coefficient,
-            swamee_ojha_drag_coefficient_u,
-            swamee_ojha_drag_coefficient_propagate,
-            0.0,
-            SWAMEE_OJHA_RE_MAX
-        ),
-        case!(
-            rouse_drag_coefficient,
-            rouse_drag_coefficient_u,
-            rouse_drag_coefficient_propagate,
-            0.0,
-            ROUSE_RE_MAX
-        ),
-        case!(
-            engelund_hansen_drag_coefficient,
-            engelund_hansen_drag_coefficient_u,
-            engelund_hansen_drag_coefficient_propagate,
-            0.0,
-            ENGELUND_HANSEN_RE_MAX
-        ),
-        case!(
-            graf_drag_coefficient,
-            graf_drag_coefficient_u,
-            graf_drag_coefficient_propagate,
-            0.0,
-            GRAF_RE_MAX
-        ),
-        case!(
-            mikhailov_freire_drag_coefficient,
-            mikhailov_freire_drag_coefficient_u,
-            mikhailov_freire_drag_coefficient_propagate,
-            0.0,
-            MIKHAILOV_FREIRE_RE_MAX
-        ),
-    ]
-}
+const DRAG_CASES: [DragCase; 15] = [
+    case!(
+        stokes_drag_coefficient,
+        stokes_drag_coefficient_u,
+        stokes_drag_coefficient_propagate,
+        0.0,
+        STOKES_RE_MAX
+    ),
+    case!(
+        oseen_drag_coefficient,
+        oseen_drag_coefficient_u,
+        oseen_drag_coefficient_propagate,
+        0.0,
+        OSEEN_RE_MAX
+    ),
+    case!(
+        schiller_naumann_drag_coefficient,
+        schiller_naumann_drag_coefficient_u,
+        schiller_naumann_drag_coefficient_propagate,
+        0.0,
+        SCHILLER_NAUMANN_RE_MAX
+    ),
+    case!(
+        clift_gauvin_drag_coefficient,
+        clift_gauvin_drag_coefficient_u,
+        clift_gauvin_drag_coefficient_propagate,
+        0.0,
+        CLIFT_GAUVIN_RE_MAX
+    ),
+    case!(
+        haider_levenspiel_drag_coefficient,
+        haider_levenspiel_drag_coefficient_u,
+        haider_levenspiel_drag_coefficient_propagate,
+        0.0,
+        HAIDER_LEVENSPIEL_RE_MAX
+    ),
+    case!(
+        morrison_drag_coefficient,
+        morrison_drag_coefficient_u,
+        morrison_drag_coefficient_propagate,
+        0.0,
+        MORRISON_RE_MAX
+    ),
+    case!(
+        almedeij_drag_coefficient,
+        almedeij_drag_coefficient_u,
+        almedeij_drag_coefficient_propagate,
+        0.0,
+        ALMEDEIJ_RE_MAX
+    ),
+    case!(
+        ceylan_drag_coefficient,
+        ceylan_drag_coefficient_u,
+        ceylan_drag_coefficient_propagate,
+        CEYLAN_RE_MIN,
+        CEYLAN_RE_MAX
+    ),
+    case!(
+        cheng_drag_coefficient,
+        cheng_drag_coefficient_u,
+        cheng_drag_coefficient_propagate,
+        0.0,
+        CHENG_RE_MAX
+    ),
+    case!(
+        khan_richardson_drag_coefficient,
+        khan_richardson_drag_coefficient_u,
+        khan_richardson_drag_coefficient_propagate,
+        0.0,
+        KHAN_RICHARDSON_RE_MAX
+    ),
+    case!(
+        swamee_ojha_drag_coefficient,
+        swamee_ojha_drag_coefficient_u,
+        swamee_ojha_drag_coefficient_propagate,
+        0.0,
+        SWAMEE_OJHA_RE_MAX
+    ),
+    case!(
+        rouse_drag_coefficient,
+        rouse_drag_coefficient_u,
+        rouse_drag_coefficient_propagate,
+        0.0,
+        ROUSE_RE_MAX
+    ),
+    case!(
+        engelund_hansen_drag_coefficient,
+        engelund_hansen_drag_coefficient_u,
+        engelund_hansen_drag_coefficient_propagate,
+        0.0,
+        ENGELUND_HANSEN_RE_MAX
+    ),
+    case!(
+        graf_drag_coefficient,
+        graf_drag_coefficient_u,
+        graf_drag_coefficient_propagate,
+        0.0,
+        GRAF_RE_MAX
+    ),
+    case!(
+        mikhailov_freire_drag_coefficient,
+        mikhailov_freire_drag_coefficient_u,
+        mikhailov_freire_drag_coefficient_propagate,
+        0.0,
+        MIKHAILOV_FREIRE_RE_MAX
+    ),
+];
+
 fn reference_rows() -> impl Iterator<Item = Vec<&'static str>> {
     include_str!("data/uncertain_reference.tsv")
         .lines()
@@ -189,7 +188,7 @@ fn numbers(cells: &[&str], column: usize) -> Vec<f64> {
 
 #[test]
 fn reference_replay_and_nominal_bits_all_functions() {
-    for case in drag_cases() {
+    for case in DRAG_CASES {
         let mut count = 0;
         for cells in reference_rows().filter(|c| {
             c[0].strip_suffix("_u")
@@ -283,7 +282,7 @@ fn eotvos_reference_and_bits() {
 
 #[test]
 fn every_drag_input_limit_warns_and_nominal_outside_errors() {
-    for case in drag_cases() {
+    for case in DRAG_CASES {
         let lower = case.min.max(1e-6);
         for (v, sd) in [(case.max, case.max * 0.01), (lower, lower)] {
             let out = (case.measured)(Measured::new(v, sd).unwrap()).unwrap();

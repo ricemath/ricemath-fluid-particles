@@ -165,63 +165,6 @@ pub fn schiller_naumann_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     value(T::from_f64(24.0 / r * (1.0 + 0.15 * libm::pow(r, 0.687))))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{
-        OSEEN_RE_MAX, SCHILLER_NAUMANN_RE_MAX, STOKES_RE_MAX, oseen_drag_coefficient,
-        schiller_naumann_drag_coefficient, stokes_drag_coefficient,
-    };
-    use crate::error::Error;
-    use crate::float::Float;
-
-    #[test]
-    fn small_re_limit_is_stokes() {
-        for re in [1e-12_f64, 1e-9, 1e-6] {
-            let s = stokes_drag_coefficient(re).unwrap();
-            let o = oseen_drag_coefficient(re).unwrap();
-            let n = schiller_naumann_drag_coefficient(re).unwrap();
-            assert!(Float::abs(o / s - 1.0) <= re, "re={re}");
-            assert!(
-                Float::abs(n / s - 1.0) <= 0.2 * Float::powf(re, 0.687),
-                "re={re}"
-            );
-        }
-    }
-
-    #[test]
-    fn ends_of_the_ranges() {
-        assert!(stokes_drag_coefficient(STOKES_RE_MAX).is_ok());
-        assert!(oseen_drag_coefficient(<f32 as Float>::from_f64(OSEEN_RE_MAX)).is_ok());
-        assert!(schiller_naumann_drag_coefficient(SCHILLER_NAUMANN_RE_MAX).is_ok());
-        assert!(matches!(
-            schiller_naumann_drag_coefficient(1000.5_f64),
-            Err(Error::OutOfRange { name: "re", .. })
-        ));
-        assert!(matches!(
-            oseen_drag_coefficient(5.5_f32),
-            Err(Error::OutOfRange { name: "re", .. })
-        ));
-        assert!(matches!(
-            stokes_drag_coefficient(-1.0_f64),
-            Err(Error::InvalidInput { name: "re", .. })
-        ));
-        assert!(matches!(
-            stokes_drag_coefficient(1e-40_f32),
-            Err(Error::NoValue { .. })
-        ));
-    }
-
-    #[test]
-    fn drag_falls_with_re() {
-        let mut last = f64::MAX;
-        for re in [1e-3_f64, 0.1, 1.0, 10.0, 100.0, 1000.0] {
-            let cd = schiller_naumann_drag_coefficient(re).unwrap();
-            assert!(cd < last, "re={re}");
-            last = cd;
-        }
-    }
-}
-
 use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 
 /// First-order uncertainty for [`stokes_drag_coefficient`].
@@ -251,7 +194,18 @@ pub fn stokes_drag_coefficient_u<T: Float>(
             warning: None,
         });
     }
-    Ok(stokes_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
+    let value = stokes_drag_coefficient(re.value())?;
+    let p =
+        stokes_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
+    let std_dev = T::from_f64(p.output.std_dev);
+    if !std_dev.is_finite() {
+        return Err(uncertain::unavailable("re std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: p.output.warning,
+    })
 }
 
 /// First-order uncertainty for [`stokes_drag_coefficient`] with its full derivative.
@@ -323,7 +277,17 @@ pub fn oseen_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T
             warning: None,
         });
     }
-    Ok(oseen_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
+    let value = oseen_drag_coefficient(re.value())?;
+    let p = oseen_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
+    let std_dev = T::from_f64(p.output.std_dev);
+    if !std_dev.is_finite() {
+        return Err(uncertain::unavailable("re std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: p.output.warning,
+    })
 }
 
 /// First-order uncertainty for [`oseen_drag_coefficient`] with its full derivative.
@@ -397,7 +361,21 @@ pub fn schiller_naumann_drag_coefficient_u<T: Float>(
             warning: None,
         });
     }
-    Ok(schiller_naumann_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
+    let value = schiller_naumann_drag_coefficient(re.value())?;
+    let p = schiller_naumann_drag_coefficient_propagate(
+        [re.value().to_f64()],
+        [re.std_dev().to_f64()],
+        None,
+    )?;
+    let std_dev = T::from_f64(p.output.std_dev);
+    if !std_dev.is_finite() {
+        return Err(uncertain::unavailable("re std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: p.output.warning,
+    })
 }
 
 /// First-order uncertainty for [`schiller_naumann_drag_coefficient`] with its full derivative.
@@ -442,4 +420,61 @@ pub fn schiller_naumann_drag_coefficient_propagate<T: Float>(
         warning,
         ["re"],
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        OSEEN_RE_MAX, SCHILLER_NAUMANN_RE_MAX, STOKES_RE_MAX, oseen_drag_coefficient,
+        schiller_naumann_drag_coefficient, stokes_drag_coefficient,
+    };
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn small_re_limit_is_stokes() {
+        for re in [1e-12_f64, 1e-9, 1e-6] {
+            let s = stokes_drag_coefficient(re).unwrap();
+            let o = oseen_drag_coefficient(re).unwrap();
+            let n = schiller_naumann_drag_coefficient(re).unwrap();
+            assert!(Float::abs(o / s - 1.0) <= re, "re={re}");
+            assert!(
+                Float::abs(n / s - 1.0) <= 0.2 * Float::powf(re, 0.687),
+                "re={re}"
+            );
+        }
+    }
+
+    #[test]
+    fn ends_of_the_ranges() {
+        assert!(stokes_drag_coefficient(STOKES_RE_MAX).is_ok());
+        assert!(oseen_drag_coefficient(<f32 as Float>::from_f64(OSEEN_RE_MAX)).is_ok());
+        assert!(schiller_naumann_drag_coefficient(SCHILLER_NAUMANN_RE_MAX).is_ok());
+        assert!(matches!(
+            schiller_naumann_drag_coefficient(1000.5_f64),
+            Err(Error::OutOfRange { name: "re", .. })
+        ));
+        assert!(matches!(
+            oseen_drag_coefficient(5.5_f32),
+            Err(Error::OutOfRange { name: "re", .. })
+        ));
+        assert!(matches!(
+            stokes_drag_coefficient(-1.0_f64),
+            Err(Error::InvalidInput { name: "re", .. })
+        ));
+        assert!(matches!(
+            stokes_drag_coefficient(1e-40_f32),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    #[test]
+    fn drag_falls_with_re() {
+        let mut last = f64::MAX;
+        for re in [1e-3_f64, 0.1, 1.0, 10.0, 100.0, 1000.0] {
+            let cd = schiller_naumann_drag_coefficient(re).unwrap();
+            assert!(cd < last, "re={re}");
+            last = cd;
+        }
+    }
 }

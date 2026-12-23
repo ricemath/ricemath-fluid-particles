@@ -354,7 +354,21 @@ pub fn clift_gauvin_drag_coefficient_u<T: Float>(
             warning: None,
         });
     }
-    Ok(clift_gauvin_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
+    let value = clift_gauvin_drag_coefficient(re.value())?;
+    let p = clift_gauvin_drag_coefficient_propagate(
+        [re.value().to_f64()],
+        [re.std_dev().to_f64()],
+        None,
+    )?;
+    let std_dev = T::from_f64(p.output.std_dev);
+    if !std_dev.is_finite() {
+        return Err(uncertain::unavailable("re std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: p.output.warning,
+    })
 }
 
 /// First-order uncertainty for [`clift_gauvin_drag_coefficient`] with its full derivative.
@@ -428,7 +442,21 @@ pub fn haider_levenspiel_drag_coefficient_u<T: Float>(
             warning: None,
         });
     }
-    Ok(haider_levenspiel_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
+    let value = haider_levenspiel_drag_coefficient(re.value())?;
+    let p = haider_levenspiel_drag_coefficient_propagate(
+        [re.value().to_f64()],
+        [re.std_dev().to_f64()],
+        None,
+    )?;
+    let std_dev = T::from_f64(p.output.std_dev);
+    if !std_dev.is_finite() {
+        return Err(uncertain::unavailable("re std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: p.output.warning,
+    })
 }
 
 /// First-order uncertainty for [`haider_levenspiel_drag_coefficient`] with its full derivative.
@@ -502,7 +530,18 @@ pub fn morrison_drag_coefficient_u<T: Float>(
             warning: None,
         });
     }
-    Ok(morrison_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
+    let value = morrison_drag_coefficient(re.value())?;
+    let p =
+        morrison_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
+    let std_dev = T::from_f64(p.output.std_dev);
+    if !std_dev.is_finite() {
+        return Err(uncertain::unavailable("re std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: p.output.warning,
+    })
 }
 
 /// First-order uncertainty for [`morrison_drag_coefficient`] with its full derivative.
@@ -576,7 +615,18 @@ pub fn almedeij_drag_coefficient_u<T: Float>(
             warning: None,
         });
     }
-    Ok(almedeij_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
+    let value = almedeij_drag_coefficient(re.value())?;
+    let p =
+        almedeij_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
+    let std_dev = T::from_f64(p.output.std_dev);
+    if !std_dev.is_finite() {
+        return Err(uncertain::unavailable("re std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: p.output.warning,
+    })
 }
 
 /// First-order uncertainty for [`almedeij_drag_coefficient`] with its full derivative.
@@ -650,7 +700,18 @@ pub fn ceylan_drag_coefficient_u<T: Float>(
             warning: None,
         });
     }
-    Ok(ceylan_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
+    let value = ceylan_drag_coefficient(re.value())?;
+    let p =
+        ceylan_drag_coefficient_propagate([re.value().to_f64()], [re.std_dev().to_f64()], None)?;
+    let std_dev = T::from_f64(p.output.std_dev);
+    if !std_dev.is_finite() {
+        return Err(uncertain::unavailable("re std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: p.output.warning,
+    })
 }
 
 /// First-order uncertainty for [`ceylan_drag_coefficient`] with its full derivative.
