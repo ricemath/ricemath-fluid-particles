@@ -227,7 +227,11 @@ pub fn stokes_transient_distance<T: Float>(
 /// [`stokes_relaxation_time_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn stokes_relaxation_time_u<T: Float>(diameter: Measured<T>, rho_particle: Measured<T>, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn stokes_relaxation_time_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    mu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     uncertain_part::stokes_relaxation_time_u(diameter, rho_particle, mu)
 }
 
@@ -293,7 +297,12 @@ pub fn stokes_relaxation_time_propagate<T: Float>(
 /// [`stokes_transient_velocity_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn stokes_transient_velocity_u<T: Float>(time: Measured<T>, tau: Measured<T>, v0: Measured<T>, v_terminal: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn stokes_transient_velocity_u<T: Float>(
+    time: Measured<T>,
+    tau: Measured<T>,
+    v0: Measured<T>,
+    v_terminal: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     uncertain_part::stokes_transient_velocity_u(time, tau, v0, v_terminal)
 }
 
@@ -359,7 +368,12 @@ pub fn stokes_transient_velocity_propagate<T: Float>(
 /// [`stokes_transient_distance_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn stokes_transient_distance_u<T: Float>(time: Measured<T>, tau: Measured<T>, v0: Measured<T>, v_terminal: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn stokes_transient_distance_u<T: Float>(
+    time: Measured<T>,
+    tau: Measured<T>,
+    v0: Measured<T>,
+    v_terminal: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     uncertain_part::stokes_transient_distance_u(time, tau, v0, v_terminal)
 }
 

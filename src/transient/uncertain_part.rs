@@ -13,7 +13,13 @@ pub(super) fn stokes_relaxation_time_u<T: Float>(
     mu: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [diameter, rho_particle, mu];
-    Ok(relaxation_run(m.map(Measured::value), m.map(Measured::std_dev), None, false)?.output)
+    Ok(relaxation_run(
+        m.map(Measured::value),
+        m.map(Measured::std_dev),
+        None,
+        false,
+    )?
+    .output)
 }
 
 pub(super) fn stokes_relaxation_time_propagate<T: Float>(
@@ -76,7 +82,13 @@ macro_rules! transient_pair {
             v_terminal: Measured<T>,
         ) -> Result<Uncertain<T>, UncertainError> {
             let m = [time, tau, v0, v_terminal];
-            Ok($run(m.map(Measured::value), m.map(Measured::std_dev), None, false)?.output)
+            Ok($run(
+                m.map(Measured::value),
+                m.map(Measured::std_dev),
+                None,
+                false,
+            )?
+            .output)
         }
 
         pub(super) fn $prop<T: Float>(

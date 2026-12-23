@@ -8,10 +8,9 @@
 use super::{
     GANSER_RE_MAX, GANSER_SPHERICITY_MIN, HAIDER_LEVENSPIEL_SHAPE_RE_MAX,
     HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN, HOLZER_SOMMERFELD_RE_MAX, TRAN_CONG_RE_MAX,
-    ganser_drag_coefficient, haider_levenspiel_shape_drag_coefficient,
-    hadamard_rybczynski_drag_coefficient, hadamard_rybczynski_factor,
-    hadamard_rybczynski_terminal_velocity, holzer_sommerfeld_drag_coefficient,
-    tran_cong_drag_coefficient,
+    ganser_drag_coefficient, hadamard_rybczynski_drag_coefficient, hadamard_rybczynski_factor,
+    hadamard_rybczynski_terminal_velocity, haider_levenspiel_shape_drag_coefficient,
+    holzer_sommerfeld_drag_coefficient, tran_cong_drag_coefficient,
 };
 use crate::drag_basic::STOKES_RE_MAX;
 use crate::float::Float;
@@ -76,12 +75,24 @@ fn shape_factor(p: Dual<2>, at_one: bool, a: f64, e: f64) -> Dual<2> {
     (p.ln().k(-1.0 / LN10).powf(e).k(a * LN10)).exp()
 }
 
-fn factor_core(x: [f64; 1], _sd: [f64; 1], _l: &[[f64; 1]; 1], _f: bool, _n: [&'static str; 1]) -> Core<1> {
+fn factor_core(
+    x: [f64; 1],
+    _sd: [f64; 1],
+    _l: &[[f64; 1]; 1],
+    _f: bool,
+    _n: [&'static str; 1],
+) -> Core<1> {
     let [k] = Dual::vars(x);
     Ok(((k.plus(2.0 / 3.0)) / k.plus(1.0), None))
 }
 
-fn hr_drag_core(x: [f64; 2], _sd: [f64; 2], _l: &[[f64; 2]; 2], _f: bool, _n: [&'static str; 2]) -> Core<2> {
+fn hr_drag_core(
+    x: [f64; 2],
+    _sd: [f64; 2],
+    _l: &[[f64; 2]; 2],
+    _f: bool,
+    _n: [&'static str; 2],
+) -> Core<2> {
     let [re, k] = Dual::vars(x);
     let f = (k.plus(2.0 / 3.0)) / k.plus(1.0);
     Ok((f * (Dual::cst(24.0) / re), None))
@@ -98,7 +109,9 @@ fn hr_velocity_core(
     let [d, rp, rf, mu, mup, g] = Dual::vars(x);
     let kappa = mup / mu;
     if !kappa.v.is_finite() {
-        return Err(uncertain::unavailable("mu_particle: the viscosity ratio overflows"));
+        return Err(uncertain::unavailable(
+            "mu_particle: the viscosity ratio overflows",
+        ));
     }
     let factor = (kappa.plus(2.0 / 3.0)) / kappa.plus(1.0);
     let stokes = g * d * (d / mu) * (rp - rf).abs().k(1.0 / 18.0);
@@ -109,17 +122,32 @@ fn hr_velocity_core(
     Ok((v, warning))
 }
 
-fn hl_core(x: [f64; 2], _sd: [f64; 2], _l: &[[f64; 2]; 2], _f: bool, _n: [&'static str; 2]) -> Core<2> {
+fn hl_core(
+    x: [f64; 2],
+    _sd: [f64; 2],
+    _l: &[[f64; 2]; 2],
+    _f: bool,
+    _n: [&'static str; 2],
+) -> Core<2> {
     let [re, p] = Dual::vars(x);
     let c = Dual::<2>::cst;
     let a = (c(2.3288) + p * (c(-6.4581) + p * c(2.4486))).exp();
     let b = c(0.0964) + c(0.5565) * p;
     let cc = (c(4.905) + p * (c(-13.8944) + p * (c(18.4222) + p * c(-10.2599)))).exp();
     let d = (c(1.4681) + p * (c(12.2584) + p * (c(-20.7322) + p * c(15.8855)))).exp();
-    Ok(((c(24.0) / re) * (c(1.0) + a * re.pw(b)) + cc * re / (re + d), None))
+    Ok((
+        (c(24.0) / re) * (c(1.0) + a * re.pw(b)) + cc * re / (re + d),
+        None,
+    ))
 }
 
-fn ganser_core(x: [f64; 2], sd: [f64; 2], _l: &[[f64; 2]; 2], full: bool, _n: [&'static str; 2]) -> Core<2> {
+fn ganser_core(
+    x: [f64; 2],
+    sd: [f64; 2],
+    _l: &[[f64; 2]; 2],
+    full: bool,
+    _n: [&'static str; 2],
+) -> Core<2> {
     guard_one(x[1], sd[1], full)?;
     let [re, p] = Dual::vars(x);
     let c = Dual::<2>::cst;
@@ -127,11 +155,18 @@ fn ganser_core(x: [f64; 2], sd: [f64; 2], _l: &[[f64; 2]; 2], full: bool, _n: [&
     let k1 = w.k(3.0) / w.plus(2.0);
     let k2 = shape_factor(p, x[1] == 1.0, 1.8148, 0.5743);
     let r = re * k1 * k2;
-    let cd = k2 * ((c(24.0) / r) * (c(1.0) + c(0.1118) * r.powf(0.6567)) + c(0.4305) * r / r.plus(3305.0));
+    let cd = k2
+        * ((c(24.0) / r) * (c(1.0) + c(0.1118) * r.powf(0.6567)) + c(0.4305) * r / r.plus(3305.0));
     Ok((cd, None))
 }
 
-fn holzer_core(x: [f64; 3], sd: [f64; 3], _l: &[[f64; 3]; 3], full: bool, _n: [&'static str; 3]) -> Core<3> {
+fn holzer_core(
+    x: [f64; 3],
+    sd: [f64; 3],
+    _l: &[[f64; 3]; 3],
+    full: bool,
+    _n: [&'static str; 3],
+) -> Core<3> {
     guard_one(x[1], sd[1], full)?;
     let [re, p3, pc3] = Dual::vars(x);
     let c = Dual::<3>::cst;
@@ -147,7 +182,13 @@ fn holzer_core(x: [f64; 3], sd: [f64; 3], _l: &[[f64; 3]; 3], full: bool, _n: [&
     Ok((cd, None))
 }
 
-fn tran_cong_core(x: [f64; 3], _sd: [f64; 3], _l: &[[f64; 3]; 3], _f: bool, _n: [&'static str; 3]) -> Core<3> {
+fn tran_cong_core(
+    x: [f64; 3],
+    _sd: [f64; 3],
+    _l: &[[f64; 3]; 3],
+    _f: bool,
+    _n: [&'static str; 3],
+) -> Core<3> {
     let [re, r, circ] = Dual::vars(x);
     let c = Dual::<3>::cst;
     let xx = r * re;
@@ -158,39 +199,89 @@ fn tran_cong_core(x: [f64; 3], _sd: [f64; 3], _l: &[[f64; 3]; 3], _f: bool, _n: 
 }
 
 shape_pair!(
-    hadamard_rybczynski_factor_u, hadamard_rybczynski_factor_propagate, factor_run,
-    hadamard_rybczynski_factor, 1, [viscosity_ratio], [(0.0, NO_UPPER)], factor_core, "[2.0_f64]"
+    hadamard_rybczynski_factor_u,
+    hadamard_rybczynski_factor_propagate,
+    factor_run,
+    hadamard_rybczynski_factor,
+    1,
+    [viscosity_ratio],
+    [(0.0, NO_UPPER)],
+    factor_core,
+    "[2.0_f64]"
 );
 shape_pair!(
-    hadamard_rybczynski_drag_coefficient_u, hadamard_rybczynski_drag_coefficient_propagate,
-    hr_drag_run, hadamard_rybczynski_drag_coefficient, 2, [re, viscosity_ratio],
-    [(0.0, STOKES_RE_MAX), (0.0, NO_UPPER)], hr_drag_core, "[0.5_f64, 2.0]"
+    hadamard_rybczynski_drag_coefficient_u,
+    hadamard_rybczynski_drag_coefficient_propagate,
+    hr_drag_run,
+    hadamard_rybczynski_drag_coefficient,
+    2,
+    [re, viscosity_ratio],
+    [(0.0, STOKES_RE_MAX), (0.0, NO_UPPER)],
+    hr_drag_core,
+    "[0.5_f64, 2.0]"
 );
 shape_pair!(
-    hadamard_rybczynski_terminal_velocity_u, hadamard_rybczynski_terminal_velocity_propagate,
-    hr_velocity_run, hadamard_rybczynski_terminal_velocity, 6,
+    hadamard_rybczynski_terminal_velocity_u,
+    hadamard_rybczynski_terminal_velocity_propagate,
+    hr_velocity_run,
+    hadamard_rybczynski_terminal_velocity,
+    6,
     [diameter, rho_particle, rho_fluid, mu, mu_particle, g],
-    [(0.0, NO_UPPER), (0.0, NO_UPPER), (0.0, NO_UPPER), (0.0, NO_UPPER), (0.0, NO_UPPER), (0.0, NO_UPPER)],
-    hr_velocity_core, "[1e-4_f64, 1000.0, 1.2, 1e-3, 1.8e-5, 9.80665]"
+    [
+        (0.0, NO_UPPER),
+        (0.0, NO_UPPER),
+        (0.0, NO_UPPER),
+        (0.0, NO_UPPER),
+        (0.0, NO_UPPER),
+        (0.0, NO_UPPER)
+    ],
+    hr_velocity_core,
+    "[1e-4_f64, 1000.0, 1.2, 1e-3, 1.8e-5, 9.80665]"
 );
 shape_pair!(
-    haider_levenspiel_shape_drag_coefficient_u, haider_levenspiel_shape_drag_coefficient_propagate,
-    hl_run, haider_levenspiel_shape_drag_coefficient, 2, [re, sphericity],
-    [(0.0, HAIDER_LEVENSPIEL_SHAPE_RE_MAX), (HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN, 1.0)],
-    hl_core, "[10.0_f64, 0.8]"
+    haider_levenspiel_shape_drag_coefficient_u,
+    haider_levenspiel_shape_drag_coefficient_propagate,
+    hl_run,
+    haider_levenspiel_shape_drag_coefficient,
+    2,
+    [re, sphericity],
+    [
+        (0.0, HAIDER_LEVENSPIEL_SHAPE_RE_MAX),
+        (HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN, 1.0)
+    ],
+    hl_core,
+    "[10.0_f64, 0.8]"
 );
 shape_pair!(
-    ganser_drag_coefficient_u, ganser_drag_coefficient_propagate, ganser_run,
-    ganser_drag_coefficient, 2, [re, sphericity],
-    [(0.0, GANSER_RE_MAX), (GANSER_SPHERICITY_MIN, 1.0)], ganser_core, "[10.0_f64, 0.8]"
+    ganser_drag_coefficient_u,
+    ganser_drag_coefficient_propagate,
+    ganser_run,
+    ganser_drag_coefficient,
+    2,
+    [re, sphericity],
+    [(0.0, GANSER_RE_MAX), (GANSER_SPHERICITY_MIN, 1.0)],
+    ganser_core,
+    "[10.0_f64, 0.8]"
 );
 shape_pair!(
-    holzer_sommerfeld_drag_coefficient_u, holzer_sommerfeld_drag_coefficient_propagate,
-    holzer_run, holzer_sommerfeld_drag_coefficient, 3, [re, sphericity, crosswise_sphericity],
-    [(0.0, HOLZER_SOMMERFELD_RE_MAX), (0.0, 1.0), (0.0, 1.0)], holzer_core, "[10.0_f64, 0.8, 0.7]"
+    holzer_sommerfeld_drag_coefficient_u,
+    holzer_sommerfeld_drag_coefficient_propagate,
+    holzer_run,
+    holzer_sommerfeld_drag_coefficient,
+    3,
+    [re, sphericity, crosswise_sphericity],
+    [(0.0, HOLZER_SOMMERFELD_RE_MAX), (0.0, 1.0), (0.0, 1.0)],
+    holzer_core,
+    "[10.0_f64, 0.8, 0.7]"
 );
 shape_pair!(
-    tran_cong_drag_coefficient_u, tran_cong_drag_coefficient_propagate, tran_cong_run,
-    tran_cong_drag_coefficient, 3, [re, diameter_ratio, circularity],
-    [(0.0, TRAN_CONG_RE_MAX), (0.0, NO_UPPER), (0.0, 1.0)], tran_cong_core, "[10.0_f64, 1.0, 0.8]"
+    tran_cong_drag_coefficient_u,
+    tran_cong_drag_coefficient_propagate,
+    tran_cong_run,
+    tran_cong_drag_coefficient,
+    3,
+    [re, diameter_ratio, circularity],
+    [(0.0, TRAN_CONG_RE_MAX), (0.0, NO_UPPER), (0.0, 1.0)],
+    tran_cong_core,
+    "[10.0_f64, 1.0, 0.8]"
 );

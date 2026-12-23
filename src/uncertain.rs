@@ -739,7 +739,11 @@ pub(crate) fn guard_abs<const N: usize>(
 
 /// Plain-order dual calculation of one function: `x`, `sd` and the lower factor in, dual and warning out.
 pub(crate) type CoreFn<'a, const N: usize> =
-    &'a dyn Fn([f64; N], [f64; N], &[[f64; N]; N]) -> Result<(Dual<N>, Option<Warning>), UncertainError>;
+    &'a dyn Fn(
+        [f64; N],
+        [f64; N],
+        &[[f64; N]; N],
+    ) -> Result<(Dual<N>, Option<Warning>), UncertainError>;
 
 /// Shared driver of every `_u` and `_propagate` of one function.
 #[expect(

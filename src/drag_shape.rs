@@ -50,8 +50,8 @@ use crate::error::{Error, check_non_negative, check_positive, check_reynolds, va
 use crate::float::Float;
 
 mod uncertain_part;
-use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use crate::terminal::stokes_terminal_velocity;
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 
 /// Hadamard–Rybczynski viscosity correction for a fluid sphere: `(2 + 3 kappa)/(3 (1 + kappa))`.
 ///
@@ -474,7 +474,9 @@ pub fn tran_cong_drag_coefficient<T: Float>(
 /// [`hadamard_rybczynski_factor_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn hadamard_rybczynski_factor_u<T: Float>(viscosity_ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn hadamard_rybczynski_factor_u<T: Float>(
+    viscosity_ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     uncertain_part::hadamard_rybczynski_factor_u(viscosity_ratio)
 }
 
@@ -540,7 +542,10 @@ pub fn hadamard_rybczynski_factor_propagate<T: Float>(
 /// [`hadamard_rybczynski_drag_coefficient_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn hadamard_rybczynski_drag_coefficient_u<T: Float>(re: Measured<T>, viscosity_ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn hadamard_rybczynski_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+    viscosity_ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     uncertain_part::hadamard_rybczynski_drag_coefficient_u(re, viscosity_ratio)
 }
 
@@ -606,8 +611,22 @@ pub fn hadamard_rybczynski_drag_coefficient_propagate<T: Float>(
 /// [`hadamard_rybczynski_terminal_velocity_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn hadamard_rybczynski_terminal_velocity_u<T: Float>(diameter: Measured<T>, rho_particle: Measured<T>, rho_fluid: Measured<T>, mu: Measured<T>, mu_particle: Measured<T>, g: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    uncertain_part::hadamard_rybczynski_terminal_velocity_u(diameter, rho_particle, rho_fluid, mu, mu_particle, g)
+pub fn hadamard_rybczynski_terminal_velocity_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+    mu_particle: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::hadamard_rybczynski_terminal_velocity_u(
+        diameter,
+        rho_particle,
+        rho_fluid,
+        mu,
+        mu_particle,
+        g,
+    )
 }
 
 /// The Hadamard-Rybczynski terminal velocity with the full gradient and optional correlations.
@@ -672,7 +691,10 @@ pub fn hadamard_rybczynski_terminal_velocity_propagate<T: Float>(
 /// [`haider_levenspiel_shape_drag_coefficient_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn haider_levenspiel_shape_drag_coefficient_u<T: Float>(re: Measured<T>, sphericity: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn haider_levenspiel_shape_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+    sphericity: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     uncertain_part::haider_levenspiel_shape_drag_coefficient_u(re, sphericity)
 }
 
@@ -738,7 +760,10 @@ pub fn haider_levenspiel_shape_drag_coefficient_propagate<T: Float>(
 /// [`ganser_drag_coefficient_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn ganser_drag_coefficient_u<T: Float>(re: Measured<T>, sphericity: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn ganser_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+    sphericity: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     uncertain_part::ganser_drag_coefficient_u(re, sphericity)
 }
 
@@ -804,7 +829,11 @@ pub fn ganser_drag_coefficient_propagate<T: Float>(
 /// [`holzer_sommerfeld_drag_coefficient_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn holzer_sommerfeld_drag_coefficient_u<T: Float>(re: Measured<T>, sphericity: Measured<T>, crosswise_sphericity: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn holzer_sommerfeld_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+    sphericity: Measured<T>,
+    crosswise_sphericity: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     uncertain_part::holzer_sommerfeld_drag_coefficient_u(re, sphericity, crosswise_sphericity)
 }
 
@@ -870,7 +899,11 @@ pub fn holzer_sommerfeld_drag_coefficient_propagate<T: Float>(
 /// [`tran_cong_drag_coefficient_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
-pub fn tran_cong_drag_coefficient_u<T: Float>(re: Measured<T>, diameter_ratio: Measured<T>, circularity: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn tran_cong_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+    diameter_ratio: Measured<T>,
+    circularity: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     uncertain_part::tran_cong_drag_coefficient_u(re, diameter_ratio, circularity)
 }
 
