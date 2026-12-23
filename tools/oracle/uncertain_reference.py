@@ -320,7 +320,12 @@ def haider_shape(re: Num, p: Num) -> Num:
 def holzer(re: Num, p: Num, pc: Num) -> Num:
     """Holzer-Sommerfeld drag law."""
     shape = 10 ** (M("0.4") * (-mp.log10(p)) ** M("0.2"))
-    return 8 / (re * mp.sqrt(pc)) + 16 / (re * mp.sqrt(p)) + 3 / (mp.sqrt(re) * p ** M("0.75")) + M("0.42") * shape / pc
+    return (
+        8 / (re * mp.sqrt(pc))
+        + 16 / (re * mp.sqrt(p))
+        + 3 / (mp.sqrt(re) * p ** M("0.75"))
+        + M("0.42") * shape / pc
+    )
 
 
 def tran_cong(re: Num, r: Num, circ: Num) -> Num:
@@ -337,7 +342,7 @@ def transient_velocity(t: Num, tau: Num, v0: Num, vt: Num) -> Num:
 
 
 def transient_distance(t: Num, tau: Num, v0: Num, vt: Num) -> Num:
-    """vt t + (v0 - vt) tau (1 - exp(-t/tau))."""
+    """Distance: vt t + (v0 - vt) tau (1 - exp(-t/tau))."""
     return vt * t + (v0 - vt) * tau * (1 - mp.exp(-t / tau))
 
 
@@ -354,13 +359,16 @@ PART5_CASES = [
     ("ganser_drag_coefficient", ganser, [("10", "0.8"), ("0.5", "0.3"), ("1000", "0.95")]),
     ("holzer_sommerfeld_drag_coefficient", holzer,
      [("10", "0.8", "0.7"), ("0.5", "0.3", "0.2"), ("1000", "0.95", "0.9")]),
-    ("tran_cong_drag_coefficient", tran_cong, [("10", "1", "0.8"), ("1.5", "2.5", "0.5"), ("500", "0.7", "0.95")]),
+    ("tran_cong_drag_coefficient", tran_cong,
+     [("10", "1", "0.8"), ("1.5", "2.5", "0.5"), ("500", "0.7", "0.95")]),
     ("stokes_relaxation_time", lambda d, rp, mu: rp * d**2 / (18 * mu),
      [("0.0001", "2650", "0.001"), ("0.001", "1000", "0.0005")]),
     ("stokes_transient_velocity", transient_velocity,
-     [("0.05", "0.01", "-0.5", "0.02"), ("0.3", "0.2", "1", "-0.4"), ("0.001", "0.5", "0.3", "0.7")]),
+     [("0.05", "0.01", "-0.5", "0.02"), ("0.3", "0.2", "1", "-0.4"),
+      ("0.001", "0.5", "0.3", "0.7")]),
     ("stokes_transient_distance", transient_distance,
-     [("0.05", "0.01", "-0.5", "0.02"), ("0.3", "0.2", "1", "-0.4"), ("0.001", "0.5", "0.3", "0.7")]),
+     [("0.05", "0.01", "-0.5", "0.02"), ("0.3", "0.2", "1", "-0.4"),
+      ("0.001", "0.5", "0.3", "0.7")]),
 ]
 
 CASES = [
