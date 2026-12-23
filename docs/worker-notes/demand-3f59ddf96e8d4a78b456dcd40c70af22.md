@@ -16,3 +16,4 @@ Both full gate runs reached Go linting, then staticcheck failed because the defa
 The writable-cache gate rerun is in progress. No further implementation changes are needed; the remaining validation is the complete repository gate.
 Final gate continues with a checkout-local cache; the earlier cache failure did not require a source change or any weakened check.
 The final gate passed the complete Java section again, including the product jar replay and Maven metadata checks; waiting for the remaining language checks.
+The writable cache resolved Go linting: staticcheck/golangci-lint report zero issues. The final gate is now running Go race tests and the remaining optional/toolchain checks.
