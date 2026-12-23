@@ -112,6 +112,7 @@ pub mod particle_motion;
 pub mod random_bed;
 pub mod terminal;
 pub mod transient;
+pub mod uncertain;
 
 pub use batch::{
     BatchError, batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch,

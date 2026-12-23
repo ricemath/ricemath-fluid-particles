@@ -331,3 +331,132 @@ pub fn grace_terminal_velocity<T: Float>(
     }
     value(mu / rho_fluid / diameter * re)
 }
+
+use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
+
+/// Eötvös number with measured inputs, in the order of [`eotvos_number`].
+///
+/// # Usage
+/// Uses the plain value with identical bits and first-order uncertainty in the same units.
+/// A positive input whose two-standard-deviation interval reaches zero warns about that input.
+/// Uncertain densities whose difference can reach zero have no single derivative.
+/// Derivatives and covariance use f64; f32 uncertainty is rounded once at the end.
+/// # Errors
+/// Wraps nominal errors in `Plain`. Returns unavailable for an uncertain density
+/// difference near zero, or for a nonfinite uncertainty. Exact density derivatives
+/// are not required by this form.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluid_particle::eotvos_number_u, uncertain::Measured};
+/// let x = Measured::exact;
+/// let result = eotvos_number_u(Measured::new(0.5_f64, 0.01).unwrap(), x(1.0), x(9.0), x(4.0), x(2.0)).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`eotvos_number_propagate`]
+pub fn eotvos_number_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    surface_tension: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [diameter, rho_particle, rho_fluid, surface_tension, g];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(eotvos_propagation(values, sd, None, false)?.output)
+}
+
+/// Eötvös number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` hold diameter, particle density, fluid density, surface tension,
+/// and gravity. Correlation defaults to identity and must be symmetric, unit diagonal and
+/// positive semidefinite. Density equality is unavailable even when all inputs are exact.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// A density difference within two standard deviations of zero is unavailable.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluid_particle::eotvos_number_propagate;
+/// let p = eotvos_number_propagate([0.5_f64, 1.0, 9.0, 4.0, 2.0], [0.01, 0.0, 0.0, 0.0, 0.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`eotvos_number_u`]
+pub fn eotvos_number_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    eotvos_propagation(values, std_dev, correlation, true)
+}
+
+fn eotvos_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [diameter, rho_particle, rho_fluid, surface_tension, g] = values;
+    let value = eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g)?;
+    let names = [
+        "diameter",
+        "rho_particle",
+        "rho_fluid",
+        "surface_tension",
+        "g",
+    ];
+    let lower = uncertain::factor(correlation)?;
+    let density_sd = uncertain::finish(
+        0.0_f64,
+        sd.map(Float::to_f64),
+        [0.0, 1.0, -1.0, 0.0, 0.0],
+        lower,
+        None,
+        names,
+    )?
+    .output
+    .std_dev;
+    let [d, rp, rf, sigma, gravity] = values.map(Float::to_f64);
+    let delta = rp - rf;
+    let [_, up, uf, _, _] = sd;
+    if (delta == 0.0 && (full || up > T::ZERO || uf > T::ZERO))
+        || (density_sd > 0.0 && delta.abs() <= 2.0 * density_sd)
+    {
+        return Err(uncertain::unavailable(
+            "rho_particle - rho_fluid has no single derivative near zero",
+        ));
+    }
+    let sign = if delta > 0.0 {
+        1.0
+    } else if delta < 0.0 {
+        -1.0
+    } else {
+        0.0
+    };
+    let coefficient = gravity * d * (d / sigma);
+    let nominal = coefficient * delta.abs();
+    let mut gradient = [
+        2.0 * nominal / d,
+        coefficient * sign,
+        -coefficient * sign,
+        -nominal / sigma,
+        nominal / gravity,
+    ];
+    // `_u` does not promise the derivative of an exact input.
+    if !full {
+        for (s, derivative) in sd.iter().zip(&mut gradient) {
+            if *s == T::ZERO {
+                *derivative = 0.0;
+            }
+        }
+    }
+    let warning = values.iter().zip(sd).zip(names).find_map(|((v, s), name)| {
+        uncertain::near(v.to_f64(), s.to_f64(), 0.0, f64::INFINITY, name)
+    });
+    uncertain::finish(value, sd, gradient, lower, warning, names)
+}

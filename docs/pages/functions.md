@@ -933,6 +933,54 @@ These two functions let you pick the drag law with one value of the type `DragLa
 - **More detail:** The batch functions run on a kernel, that is the code that does the work. The default kernel is `"scalar"`. With the optional `simd` feature on a supported processor, the name can be `"avx2"` or `"neon"`. Every kernel gives the same bits and the same errors as the single-value functions, so the name changes only the speed.
 - **How it fits:** It reports on [`stokes_drag_coefficient_batch`](#stokes_drag_coefficient_batch), [`oseen_drag_coefficient_batch`](#oseen_drag_coefficient_batch) and [`rouse_drag_coefficient_batch`](#rouse_drag_coefficient_batch).
 
+## Optional uncertainty in Rust
+
+Use the plain calls above for a value. To supply measurement uncertainty, use a
+`Measured::new(value, std_dev)` argument for each real input, in the same order.
+`Measured::exact(value)` supplies zero standard deviation. The result contains
+`value`, `std_dev`, and an optional `warning`; its display includes any warning.
+The nominal value has exactly the same bits as the plain call.
+
+```rust
+use ricemath_fluid_particles::{drag_basic::{stokes_drag_coefficient, stokes_drag_coefficient_u}, uncertain::Measured};
+let plain = stokes_drag_coefficient(0.5_f64)?;
+let measured = stokes_drag_coefficient_u(Measured::new(0.5_f64, 0.01)?)?;
+assert_eq!(plain.to_bits(), measured.value.to_bits());
+# Ok::<(), ricemath_fluid_particles::uncertain::UncertainError>(())
+```
+
+Each `_propagate` form takes arrays of nominal values and standard deviations plus
+an optional correlation matrix, and returns the full gradient in plain-input order.
+The matrix must be finite, symmetric, have unit diagonal and be positive semidefinite.
+Standard deviations must be finite and nonnegative, in the same unit as their input.
+
+| Plain call | Measured call (full-gradient form) | Limits and special cases |
+| --- | --- | --- |
+| `stokes_drag_coefficient` | `stokes_drag_coefficient_u` (`stokes_drag_coefficient_propagate`) | 0 < Re ≤ 1; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `oseen_drag_coefficient` | `oseen_drag_coefficient_u` (`oseen_drag_coefficient_propagate`) | 0 < Re ≤ 5; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `schiller_naumann_drag_coefficient` | `schiller_naumann_drag_coefficient_u` (`schiller_naumann_drag_coefficient_propagate`) | 0 < Re ≤ 1000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `clift_gauvin_drag_coefficient` | `clift_gauvin_drag_coefficient_u` (`clift_gauvin_drag_coefficient_propagate`) | 0 < Re ≤ 300000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `haider_levenspiel_drag_coefficient` | `haider_levenspiel_drag_coefficient_u` (`haider_levenspiel_drag_coefficient_propagate`) | 0 < Re ≤ 260000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `morrison_drag_coefficient` | `morrison_drag_coefficient_u` (`morrison_drag_coefficient_propagate`) | 0 < Re ≤ 1000000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `almedeij_drag_coefficient` | `almedeij_drag_coefficient_u` (`almedeij_drag_coefficient_propagate`) | 0 < Re ≤ 1000000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `ceylan_drag_coefficient` | `ceylan_drag_coefficient_u` (`ceylan_drag_coefficient_propagate`) | 0.1 ≤ Re ≤ 1000000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `cheng_drag_coefficient` | `cheng_drag_coefficient_u` (`cheng_drag_coefficient_propagate`) | 0 < Re ≤ 200000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `khan_richardson_drag_coefficient` | `khan_richardson_drag_coefficient_u` (`khan_richardson_drag_coefficient_propagate`) | 0 < Re ≤ 100000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `swamee_ojha_drag_coefficient` | `swamee_ojha_drag_coefficient_u` (`swamee_ojha_drag_coefficient_propagate`) | 0 < Re ≤ 150000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `rouse_drag_coefficient` | `rouse_drag_coefficient_u` (`rouse_drag_coefficient_propagate`) | 0 < Re ≤ 200000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `engelund_hansen_drag_coefficient` | `engelund_hansen_drag_coefficient_u` (`engelund_hansen_drag_coefficient_propagate`) | 0 < Re ≤ 200000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `graf_drag_coefficient` | `graf_drag_coefficient_u` (`graf_drag_coefficient_propagate`) | 0 < Re ≤ 200000; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `mikhailov_freire_drag_coefficient` | `mikhailov_freire_drag_coefficient_u` (`mikhailov_freire_drag_coefficient_propagate`) | 0 < Re ≤ 118300; near_limit for Re when its interval leaves this range; no corners or jumps. |
+| `eotvos_number` | `eotvos_number_u` (`eotvos_number_propagate`) | Each input is positive; near_limit names the first input whose interval reaches zero. An uncertain density difference within two standard deviations of zero is unavailable. |
+
+A nominal input outside its range still returns the plain error. Nonfinite uncertainty
+or gradients are unavailable. All exact inputs give zero uncertainty in `_u`.
+At equal densities the Eötvös density derivatives have no single value: `_propagate`
+is unavailable even for exact inputs; `_u` ignores derivatives of exact inputs.
+These functions have no jumps; a single unavailable output returns an error.
+Derivative and covariance arithmetic use f64 and round uncertainty and gradients once
+for f32. The nominal value retains the plain function's existing precision policy.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

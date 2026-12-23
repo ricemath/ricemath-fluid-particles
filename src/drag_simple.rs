@@ -357,3 +357,475 @@ pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
         + re * (T::from_f64(13_529.0 / 976.0) - T::from_f64(1.0 / 71_154.0) * re);
     value(T::from_f64(3808.0 / 681.0) * a / b / re)
 }
+
+use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
+
+/// First-order uncertainty for [`cheng_drag_coefficient`].
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::cheng_drag_coefficient_u, uncertain::Measured};
+/// let result = cheng_drag_coefficient_u(Measured::new(0.5_f64, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`cheng_drag_coefficient_propagate`]
+pub fn cheng_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let value = cheng_drag_coefficient(re.value())?;
+    uncertain::measured_drag(value, re, "cheng", 0.0, CHENG_RE_MAX)
+}
+
+/// First-order uncertainty for [`cheng_drag_coefficient`] with its full derivative.
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::cheng_drag_coefficient_propagate, uncertain::Measured};
+/// let result = cheng_drag_coefficient_propagate([0.5_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// # let _ = Measured::exact(1.0_f64);
+/// ```
+/// # See also
+/// [`cheng_drag_coefficient_u`]
+pub fn cheng_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let [sd] = std_dev;
+    let value = cheng_drag_coefficient(re)?;
+    let lower = uncertain::factor(correlation)?;
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(CHENG_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("cheng", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
+}
+
+/// First-order uncertainty for [`khan_richardson_drag_coefficient`].
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::khan_richardson_drag_coefficient_u, uncertain::Measured};
+/// let result = khan_richardson_drag_coefficient_u(Measured::new(0.5_f64, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`khan_richardson_drag_coefficient_propagate`]
+pub fn khan_richardson_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = khan_richardson_drag_coefficient(re.value())?;
+    uncertain::measured_drag(value, re, "khan_richardson", 0.0, KHAN_RICHARDSON_RE_MAX)
+}
+
+/// First-order uncertainty for [`khan_richardson_drag_coefficient`] with its full derivative.
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::khan_richardson_drag_coefficient_propagate, uncertain::Measured};
+/// let result = khan_richardson_drag_coefficient_propagate([0.5_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// # let _ = Measured::exact(1.0_f64);
+/// ```
+/// # See also
+/// [`khan_richardson_drag_coefficient_u`]
+pub fn khan_richardson_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let [sd] = std_dev;
+    let value = khan_richardson_drag_coefficient(re)?;
+    let lower = uncertain::factor(correlation)?;
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(KHAN_RICHARDSON_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("khan_richardson", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
+}
+
+/// First-order uncertainty for [`swamee_ojha_drag_coefficient`].
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::swamee_ojha_drag_coefficient_u, uncertain::Measured};
+/// let result = swamee_ojha_drag_coefficient_u(Measured::new(0.5_f64, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`swamee_ojha_drag_coefficient_propagate`]
+pub fn swamee_ojha_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = swamee_ojha_drag_coefficient(re.value())?;
+    uncertain::measured_drag(value, re, "swamee_ojha", 0.0, SWAMEE_OJHA_RE_MAX)
+}
+
+/// First-order uncertainty for [`swamee_ojha_drag_coefficient`] with its full derivative.
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::swamee_ojha_drag_coefficient_propagate, uncertain::Measured};
+/// let result = swamee_ojha_drag_coefficient_propagate([0.5_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// # let _ = Measured::exact(1.0_f64);
+/// ```
+/// # See also
+/// [`swamee_ojha_drag_coefficient_u`]
+pub fn swamee_ojha_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let [sd] = std_dev;
+    let value = swamee_ojha_drag_coefficient(re)?;
+    let lower = uncertain::factor(correlation)?;
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(SWAMEE_OJHA_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("swamee_ojha", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
+}
+
+/// First-order uncertainty for [`rouse_drag_coefficient`].
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::rouse_drag_coefficient_u, uncertain::Measured};
+/// let result = rouse_drag_coefficient_u(Measured::new(0.5_f64, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`rouse_drag_coefficient_propagate`]
+pub fn rouse_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let value = rouse_drag_coefficient(re.value())?;
+    uncertain::measured_drag(value, re, "rouse", 0.0, ROUSE_RE_MAX)
+}
+
+/// First-order uncertainty for [`rouse_drag_coefficient`] with its full derivative.
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::rouse_drag_coefficient_propagate, uncertain::Measured};
+/// let result = rouse_drag_coefficient_propagate([0.5_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// # let _ = Measured::exact(1.0_f64);
+/// ```
+/// # See also
+/// [`rouse_drag_coefficient_u`]
+pub fn rouse_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let [sd] = std_dev;
+    let value = rouse_drag_coefficient(re)?;
+    let lower = uncertain::factor(correlation)?;
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(ROUSE_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("rouse", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
+}
+
+/// First-order uncertainty for [`engelund_hansen_drag_coefficient`].
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::engelund_hansen_drag_coefficient_u, uncertain::Measured};
+/// let result = engelund_hansen_drag_coefficient_u(Measured::new(0.5_f64, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`engelund_hansen_drag_coefficient_propagate`]
+pub fn engelund_hansen_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = engelund_hansen_drag_coefficient(re.value())?;
+    uncertain::measured_drag(value, re, "engelund_hansen", 0.0, ENGELUND_HANSEN_RE_MAX)
+}
+
+/// First-order uncertainty for [`engelund_hansen_drag_coefficient`] with its full derivative.
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::engelund_hansen_drag_coefficient_propagate, uncertain::Measured};
+/// let result = engelund_hansen_drag_coefficient_propagate([0.5_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// # let _ = Measured::exact(1.0_f64);
+/// ```
+/// # See also
+/// [`engelund_hansen_drag_coefficient_u`]
+pub fn engelund_hansen_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let [sd] = std_dev;
+    let value = engelund_hansen_drag_coefficient(re)?;
+    let lower = uncertain::factor(correlation)?;
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(ENGELUND_HANSEN_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("engelund_hansen", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
+}
+
+/// First-order uncertainty for [`graf_drag_coefficient`].
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::graf_drag_coefficient_u, uncertain::Measured};
+/// let result = graf_drag_coefficient_u(Measured::new(0.5_f64, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`graf_drag_coefficient_propagate`]
+pub fn graf_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let value = graf_drag_coefficient(re.value())?;
+    uncertain::measured_drag(value, re, "graf", 0.0, GRAF_RE_MAX)
+}
+
+/// First-order uncertainty for [`graf_drag_coefficient`] with its full derivative.
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::graf_drag_coefficient_propagate, uncertain::Measured};
+/// let result = graf_drag_coefficient_propagate([0.5_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// # let _ = Measured::exact(1.0_f64);
+/// ```
+/// # See also
+/// [`graf_drag_coefficient_u`]
+pub fn graf_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let [sd] = std_dev;
+    let value = graf_drag_coefficient(re)?;
+    let lower = uncertain::factor(correlation)?;
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(GRAF_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("graf", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
+}
+
+/// First-order uncertainty for [`mikhailov_freire_drag_coefficient`].
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::mikhailov_freire_drag_coefficient_u, uncertain::Measured};
+/// let result = mikhailov_freire_drag_coefficient_u(Measured::new(0.5_f64, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`mikhailov_freire_drag_coefficient_propagate`]
+pub fn mikhailov_freire_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = mikhailov_freire_drag_coefficient(re.value())?;
+    uncertain::measured_drag(value, re, "mikhailov_freire", 0.0, MIKHAILOV_FREIRE_RE_MAX)
+}
+
+/// First-order uncertainty for [`mikhailov_freire_drag_coefficient`] with its full derivative.
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_simple::mikhailov_freire_drag_coefficient_propagate, uncertain::Measured};
+/// let result = mikhailov_freire_drag_coefficient_propagate([0.5_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// # let _ = Measured::exact(1.0_f64);
+/// ```
+/// # See also
+/// [`mikhailov_freire_drag_coefficient_u`]
+pub fn mikhailov_freire_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let [sd] = std_dev;
+    let value = mikhailov_freire_drag_coefficient(re)?;
+    let lower = uncertain::factor(correlation)?;
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(MIKHAILOV_FREIRE_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("mikhailov_freire", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
+}

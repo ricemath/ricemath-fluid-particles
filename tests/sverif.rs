@@ -236,6 +236,10 @@ fn parameters() -> std::collections::BTreeMap<String, Vec<String>> {
                 continue;
             };
             let (name, _) = signature.split_once('<').unwrap();
+            // The uncertain forms take `Measured` or arrays; the plain function carries the rows.
+            if name.ends_with("_u") || name.ends_with("_propagate") {
+                continue;
+            }
             let (_, args) = signature.rsplit_once(">(").unwrap();
             let (args, _) = args.split_once(')').unwrap();
             let args = args
@@ -1163,7 +1167,7 @@ fn inertial_voidage_tiny_sphericity_out_of_range() {
 
 /// The test suites in `tests/` that replay generated rows (D7.3). Each suite is listed with its
 /// source, so a new suite with a local replay fails `later_suites_call_common_replay`.
-const ROW_SUITES: [(&str, &str); 24] = [
+const ROW_SUITES: [(&str, &str); 25] = [
     ("bed_voidage", include_str!("bed_voidage.rs")),
     ("drag_basic", include_str!("drag_basic.rs")),
     ("drag_curve", include_str!("drag_curve.rs")),
@@ -1186,6 +1190,7 @@ const ROW_SUITES: [(&str, &str); 24] = [
     ("transient", include_str!("transient.rs")),
     ("wall_factor", include_str!("wall_factor.rs")),
     ("x34", include_str!("x34.rs")),
+    ("uncertain", include_str!("uncertain.rs")),
     ("sverif", include_str!("sverif.rs")),
     ("fixtures", include_str!("fixtures.rs")),
 ];
@@ -1215,6 +1220,7 @@ fn row_suite_scan_is_complete() {
         "fluidization_more",
         "law_more",
         "settling_numbers",
+        "uncertain",
         "wall_factor",
         "x34",
     ];

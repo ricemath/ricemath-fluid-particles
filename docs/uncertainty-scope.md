@@ -19,11 +19,27 @@ functions, and helpers.
 | `stokes_drag_coefficient` | drag_basic | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`STOKES_RE_MAX`] (1). |
 | `oseen_drag_coefficient` | drag_basic | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`OSEEN_RE_MAX`] (5). |
 | `schiller_naumann_drag_coefficient` | drag_basic | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`SCHILLER_NAUMANN_RE_MAX`] (1000). |
+| `stokes_drag_coefficient_u` | drag_basic | not in scope | uncertainty companion, not a plain function |
+| `stokes_drag_coefficient_propagate` | drag_basic | not in scope | uncertainty companion, not a plain function |
+| `oseen_drag_coefficient_u` | drag_basic | not in scope | uncertainty companion, not a plain function |
+| `oseen_drag_coefficient_propagate` | drag_basic | not in scope | uncertainty companion, not a plain function |
+| `schiller_naumann_drag_coefficient_u` | drag_basic | not in scope | uncertainty companion, not a plain function |
+| `schiller_naumann_drag_coefficient_propagate` | drag_basic | not in scope | uncertainty companion, not a plain function |
 | `clift_gauvin_drag_coefficient` | drag_curve | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`CLIFT_GAUVIN_RE_MAX`] (3e5). |
 | `haider_levenspiel_drag_coefficient` | drag_curve | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`HAIDER_LEVENSPIEL_RE_MAX`] (2.6e5). |
 | `morrison_drag_coefficient` | drag_curve | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`MORRISON_RE_MAX`] (1e6). |
 | `almedeij_drag_coefficient` | drag_curve | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`ALMEDEIJ_RE_MAX`]. |
 | `ceylan_drag_coefficient` | drag_curve | in scope | Input: `re`, the particle Reynolds number (no unit), [`CEYLAN_RE_MIN`] (0.1) `<= re <=` |
+| `clift_gauvin_drag_coefficient_u` | drag_curve | not in scope | uncertainty companion, not a plain function |
+| `clift_gauvin_drag_coefficient_propagate` | drag_curve | not in scope | uncertainty companion, not a plain function |
+| `haider_levenspiel_drag_coefficient_u` | drag_curve | not in scope | uncertainty companion, not a plain function |
+| `haider_levenspiel_drag_coefficient_propagate` | drag_curve | not in scope | uncertainty companion, not a plain function |
+| `morrison_drag_coefficient_u` | drag_curve | not in scope | uncertainty companion, not a plain function |
+| `morrison_drag_coefficient_propagate` | drag_curve | not in scope | uncertainty companion, not a plain function |
+| `almedeij_drag_coefficient_u` | drag_curve | not in scope | uncertainty companion, not a plain function |
+| `almedeij_drag_coefficient_propagate` | drag_curve | not in scope | uncertainty companion, not a plain function |
+| `ceylan_drag_coefficient_u` | drag_curve | not in scope | uncertainty companion, not a plain function |
+| `ceylan_drag_coefficient_propagate` | drag_curve | not in scope | uncertainty companion, not a plain function |
 | `hadamard_rybczynski_factor` | drag_shape | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `hadamard_rybczynski_drag_coefficient` | drag_shape | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `hadamard_rybczynski_terminal_velocity` | drag_shape | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
@@ -38,6 +54,20 @@ functions, and helpers.
 | `engelund_hansen_drag_coefficient` | drag_simple | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`ENGELUND_HANSEN_RE_MAX`] (2e5). |
 | `graf_drag_coefficient` | drag_simple | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`GRAF_RE_MAX`] (2e5). |
 | `mikhailov_freire_drag_coefficient` | drag_simple | in scope | Input: `re`, the particle Reynolds number (no unit), `0 < re <=` [`MIKHAILOV_FREIRE_RE_MAX`] (118300). |
+| `cheng_drag_coefficient_u` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `cheng_drag_coefficient_propagate` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `khan_richardson_drag_coefficient_u` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `khan_richardson_drag_coefficient_propagate` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `swamee_ojha_drag_coefficient_u` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `swamee_ojha_drag_coefficient_propagate` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `rouse_drag_coefficient_u` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `rouse_drag_coefficient_propagate` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `engelund_hansen_drag_coefficient_u` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `engelund_hansen_drag_coefficient_propagate` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `graf_drag_coefficient_u` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `graf_drag_coefficient_propagate` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `mikhailov_freire_drag_coefficient_u` | drag_simple | not in scope | uncertainty companion, not a plain function |
+| `mikhailov_freire_drag_coefficient_propagate` | drag_simple | not in scope | uncertainty companion, not a plain function |
 | `eotvos_number` | fluid_particle | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `morton_number` | fluid_particle | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `mendelson_bubble_velocity` | fluid_particle | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
@@ -46,6 +76,8 @@ functions, and helpers.
 | `bubble_drag_coefficient_tomiyama_contaminated` | fluid_particle | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `distorted_drag_coefficient_ishii_zuber` | fluid_particle | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `grace_terminal_velocity` | fluid_particle | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
+| `eotvos_number_u` | fluid_particle | not in scope | uncertainty companion, not a plain function |
+| `eotvos_number_propagate` | fluid_particle | not in scope | uncertainty companion, not a plain function |
 | `wen_yu_voidage_inertial` | fluidization | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `wen_yu_voidage_viscous` | fluidization | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `fluidized_bed_pressure_drop` | fluidization | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
@@ -107,8 +139,10 @@ Both are calculated with mpmath at 50 digits from the formula of the source, not
 
 Rule: the result is a corner when the step is at most 1 % of the std_dev that the caller can
 expect, and a jump otherwise. Typical std_dev: the larger absolute slope times 1 % of the value of
-the moving input at the seam (column std_dev). A corner is continuous: propagate with the slope
-of the side of the mean. A jump needs a rule for the mean on the seam.
+the moving input at the seam (column std_dev). For a corner, compare the full gradients of
+all adjacent sides using the input covariance, choose the largest standard deviation u, and
+report u + abs(step), scaling that full gradient by (u + abs(step))/u when u is nonzero.
+A jump makes the affected output unavailable.
 
 | Function | Source | Seam | Step | Slope left | Slope right | std_dev (typical) | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -131,6 +165,13 @@ of the side of the mean. A jump needs a rule for the mean on the seam.
 Range limits (an error above or below a stated value, such as `STOKES_RE_MAX`) are not seams: the
 function returns an error there and no value. A function of the first table that is not in the
 seam table has one formula over its whole range; its limits are in the first table.
+
+No-slope point in this part: `eotvos_number` uses the absolute density difference.
+At `rho_particle = rho_fluid` there is no single derivative in either density. The
+`_propagate` form is unavailable there even for exact inputs; `_u` ignores exact-input
+slopes. With uncertain densities, a difference within two standard deviations of zero
+is unavailable. The standard deviation of the difference includes their correlation.
+The fifteen drag functions in part 1 have no formula corners or jumps.
 
 Not seams, listed so that they are not mistaken for one: the minimum and maximum scaling in
 `almedeij_drag_coefficient` (a guard against overflow; the value is the same), and the bisection

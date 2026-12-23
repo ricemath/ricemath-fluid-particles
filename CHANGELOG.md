@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add optional measured inputs, analytic uncertainty and full-gradient forms for fifteen Rust sphere drag laws and the Eötvös number. Plain calls retain their signatures and result bits.
+
+## Unreleased
+
 - Tests and docs only: `tests/plain_api_unchanged.rs` pins the plain signatures, the C header and the result bits; `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers; `benches/plain_calls.rs` times plain calls. No library change.
 
 ## 0.1.2 (2026-12-14)
