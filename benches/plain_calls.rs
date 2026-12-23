@@ -3,10 +3,10 @@
 //! Measure: `cargo test --offline --locked --release --bench plain_calls -- --ignored --nocapture`
 //! The documentation check (no timing) runs in the gate.
 
+use core::hint::black_box;
 use ricemath_fluid_particles::{
     particle_reynolds_number, schiller_naumann_drag_coefficient, stokes_terminal_velocity,
 };
-use std::hint::black_box;
 use std::time::Instant;
 
 const CALLS: u32 = 2_000_000;
@@ -25,7 +25,7 @@ fn median_ns(mut call: impl FnMut(f64) -> f64) -> f64 {
     }
     samples.remove(0); // the first sample warms up
     samples.sort_by(f64::total_cmp);
-    samples[SAMPLES / 2]
+    samples.get(SAMPLES / 2).copied().unwrap_or(0.0)
 }
 
 #[test]
