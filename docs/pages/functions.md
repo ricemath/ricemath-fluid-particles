@@ -988,6 +988,19 @@ Standard deviations must be finite and nonnegative, in the same unit as their in
 | `random_bed_voidage_jeschar` | `random_bed_voidage_jeschar_u` (`random_bed_voidage_jeschar_propagate`) | 0 < diameter_ratio ≤ 0.5; near_limit for diameter_ratio; no corners or jumps. |
 | `random_bed_voidage_dixon` | `random_bed_voidage_dixon_u` (`random_bed_voidage_dixon_propagate`) | 0 < diameter_ratio ≤ 0.5; near_limit for diameter_ratio; no corners or jumps. |
 | `stokes_terminal_velocity` | `stokes_terminal_velocity_u` (`stokes_terminal_velocity_propagate`) | Re ≤ 1; near_limit for diameter when the Re interval passes 1; a density difference of 0 (or within 2 standard deviations) is unavailable, as an error for this single output. |
+| `hadamard_rybczynski_factor` | `hadamard_rybczynski_factor_u` (`hadamard_rybczynski_factor_propagate`) | viscosity_ratio ≥ 0; near_limit when its interval reaches 0; no corners or jumps. |
+| `hadamard_rybczynski_drag_coefficient` | `hadamard_rybczynski_drag_coefficient_u` (`hadamard_rybczynski_drag_coefficient_propagate`) | 0 < Re ≤ 1, viscosity_ratio ≥ 0; near_limit names the input whose interval leaves its range; no corners or jumps. |
+| `hadamard_rybczynski_terminal_velocity` | `hadamard_rybczynski_terminal_velocity_u` (`hadamard_rybczynski_terminal_velocity_propagate`) | all inputs positive (mu_particle ≥ 0), Re ≤ 1; a density difference of 0 or within 2 standard deviations of 0 is unavailable. |
+| `haider_levenspiel_shape_drag_coefficient` | `haider_levenspiel_shape_drag_coefficient_u` (`haider_levenspiel_shape_drag_coefficient_propagate`) | 0 < Re ≤ 260000, 0.026 ≤ sphericity ≤ 1; near_limit names the input; no corners or jumps. |
+| `ganser_drag_coefficient` | `ganser_drag_coefficient_u` (`ganser_drag_coefficient_propagate`) | 0 < Re ≤ 100000, 0.1 ≤ sphericity ≤ 1; at sphericity 1 the slope is infinite: unavailable for an uncertain sphericity, and in `_propagate`; just below 1 near_limit. |
+| `holzer_sommerfeld_drag_coefficient` | `holzer_sommerfeld_drag_coefficient_u` (`holzer_sommerfeld_drag_coefficient_propagate`) | 0 < Re ≤ 300000, 0 < sphericity ≤ 1, 0 < crosswise_sphericity ≤ 1; sphericity 1 as for Ganser. |
+| `tran_cong_drag_coefficient` | `tran_cong_drag_coefficient_u` (`tran_cong_drag_coefficient_propagate`) | 0 < Re ≤ 1500, diameter_ratio > 0, 0 < circularity ≤ 1; near_limit names the input; no corners or jumps. |
+| `stokes_relaxation_time` | `stokes_relaxation_time_u` (`stokes_relaxation_time_propagate`) | all inputs positive; near_limit when an interval reaches 0; no corners or jumps. |
+| `stokes_transient_velocity` | `stokes_transient_velocity_u` (`stokes_transient_velocity_propagate`) | time ≥ 0, tau > 0; near_limit for time or tau at 0; no corners or jumps. |
+| `stokes_transient_distance` | `stokes_transient_distance_u` (`stokes_transient_distance_propagate`) | time ≥ 0, tau > 0; the change of series at time/tau = 0.5 is one smooth formula, no seam. |
+
+The functions `drag_coefficient` and `settling_velocity` of the `law` module have no uncertain form
+(they take a drag-law choice; the law functions above carry the limits).
 
 A nominal input outside its range still returns the plain error. Nonfinite uncertainty
 or gradients are unavailable. All exact inputs give zero uncertainty in `_u`.
