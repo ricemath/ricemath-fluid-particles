@@ -439,8 +439,37 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
 mkdir -p target/capi
+node --test java/maven-workflow.test.mjs
+step "Java: Maven metadata and Cargo version agree"
+python3 -I - <<'JAVA_POM'
+import pathlib
+import tomllib
+import xml.etree.ElementTree as ET
+
+root = ET.parse("java/pom.xml").getroot()
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+def value(path):
+    text = root.findtext(path, namespaces=ns)
+    assert text and text.strip(), f"missing Maven metadata: {path}"
+    return text.strip()
+assert value("m:modelVersion") == "4.0.0"
+assert value("m:groupId") == "com.ricemath"
+assert value("m:artifactId") == "ricemath-fluid-particles"
+assert value("m:version") == tomllib.loads(pathlib.Path("Cargo.toml").read_text())["package"]["version"]
+for path in ("m:name", "m:description", "m:url", "m:developers/m:developer/m:name",
+             "m:scm/m:connection", "m:scm/m:developerConnection", "m:scm/m:url"):
+    value(path)
+assert {e.text for e in root.findall("m:licenses/m:license/m:name", ns)} == {"MIT", "Apache-2.0"}
+assert not root.findall(".//m:dependency", ns), "Java package must have no dependencies"
+plugins = {e.findtext("m:artifactId", namespaces=ns): e for e in root.findall("m:build/m:plugins/m:plugin", ns)}
+for plugin, goal in (("maven-source-plugin", "jar-no-fork"), ("maven-javadoc-plugin", "jar")):
+    assert any(e.text == goal for e in plugins[plugin].findall(".//m:goal", ns))
+print("Java POM: Central metadata, source and javadoc jars, no dependencies, Cargo version")
+JAVA_POM
+
 step "Java: Java 22 FFM binding, strict compilation and documentation"
-mkdir -p target/java/classes target/java/javadoc
+mkdir -p target/java/classes target/java/main-classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/main-classes java/src/main/java/com/ricemath/fluidparticles/*.java
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/fluidparticles/*.java java/src/test/java/com/ricemath/fluidparticles/*.java
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/fluidparticles/*.java
 cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/java/fixture_results.tsv
@@ -455,6 +484,25 @@ for test in BindingTest ReplayTest LoaderTest PageTest; do
     -Dricemath.fluid-particles.lib="$PWD/target/release/libricemath_fluid_particles_capi.so" \
     -cp target/java/classes "com.ricemath.fluidparticles.$test" "$java_input"
 done
+
+step "Java: bundled jar replay without native overrides or library paths"
+java_platform=$(java --enable-native-access=ALL-UNNAMED -XX:-UsePerfData \
+  -Dricemath.fluid-particles.lib="$PWD/target/release/libricemath_fluid_particles_capi.so" \
+  -cp target/java/classes com.ricemath.fluidparticles.LoaderTest platform)
+mkdir -p "target/java/resources/native/$java_platform"
+cp target/release/libricemath_fluid_particles_capi.so "target/java/resources/native/$java_platform/"
+jar --create --file target/java/ricemath-fluid-particles.jar \
+  -C target/java/main-classes . -C target/java/resources native \
+  -C . LICENSE-MIT -C . LICENSE-APACHE -C . NOTICE
+mkdir -p target/java/test-classes
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-fluid-particles.jar \
+  -d target/java/test-classes java/src/test/java/com/ricemath/fluidparticles/*.java
+jar --create --file target/java/replay-tests.jar -C target/java/test-classes .
+env -u RICEMATH_FLUID_PARTICLES_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS \
+  -u _JAVA_OPTIONS -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  timeout 50s java --enable-native-access=ALL-UNNAMED -XX:-UsePerfData \
+  -cp target/java/ricemath-fluid-particles.jar:target/java/replay-tests.jar \
+  com.ricemath.fluidparticles.ReplayTest target/java/fixture_results.tsv
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/capi/smoke

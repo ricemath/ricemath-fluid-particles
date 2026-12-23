@@ -87,7 +87,7 @@ public final class ReplayTest {
     static void nativeParity() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_fluidparticles.h"));
         var matcher = Pattern.compile("(?m)^int32_t rm_fluidparticles_(\\w+)\\((.*)\\);").matcher(header);
-        SymbolLookup symbols = SymbolLookup.loaderLookup();
+        SymbolLookup symbols = Native.LIBRARY;
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(1), params = matcher.group(2);

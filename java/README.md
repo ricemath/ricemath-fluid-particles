@@ -8,31 +8,38 @@ Use Java 22 or newer. No third-party Java package is needed.
 
 ## Install
 
-Build the C library and compile the Java package from the
-[Java source](https://github.com/ricemath/ricemath-fluid-particles/tree/main/java):
+Add this Maven dependency:
 
-```sh
-cargo build --offline --locked --release -p ricemath-fluid-particles-capi
-mkdir -p target/java/classes
-javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/fluidparticles/*.java
-jar --create --file target/java/fluid-particles.jar -C target/java/classes .
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-fluid-particles</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Put `fluid-particles.jar` on your class path. The C shared library must match your operating
-system and processor. On Linux its file name is `libricemath_fluid_particles_capi.so`;
-on macOS it is `libricemath_fluid_particles_capi.dylib`; on Windows it is
-`ricemath_fluid_particles_capi.dll`.
+For Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-fluid-particles:0.1.2'
+```
+
+The jar includes Linux x86_64 and aarch64, macOS x86_64 and aarch64, and
+Windows x86_64. No separate C library installation is needed on these platforms.
+Enable native access on each run with `--enable-native-access=ALL-UNNAMED`.
 
 The loader uses `-Dricemath.fluid-particles.lib=/absolute/path/to/library` first,
-then `RICEMATH_FLUID_PARTICLES_LIB`, then a library inside the jar, then the system
-library path (`-Djava.library.path=/library/directory`). A bad explicit path raises
-an error; it does not select a different library. Inside a jar, the file may be at
-the root or under `native/<platform>/<file>`. The platform is the lowercase
-`os.name` with non-alphanumeric characters removed, a hyphen, then `os.arch`
-(for example `linux-amd64`). Packed files are copied to a temporary file and
-removed when the JVM exits. This source jar does not include a native library.
+then `RICEMATH_FLUID_PARTICLES_LIB`, then `native/<os>-<arch>/<file>` inside
+the jar, then the system library path. OS names are `linux`, `macos`, `windows`;
+architectures are `x86_64` and `aarch64` (`amd64` and `arm64` are recognized).
+Packed files go into a private process temporary directory. On JVM shutdown the
+library is unloaded and the file and directory are removed. An unsupported platform
+error names the platform and the override property. A bad explicit path raises an error.
 
-Enable native access on each run with `--enable-native-access=ALL-UNNAMED`.
+To build from source, build the C library with
+`cargo build --offline --locked --release -p ricemath-fluid-particles-capi`,
+put it in `java/src/main/resources/native/<os>-<arch>/`, and run `mvn -f java/pom.xml package`.
+The project gate builds and tests a local jar with the JDK tools without downloading Maven plugins.
 
 ## Complete example
 
@@ -60,11 +67,12 @@ public final class Example {
 }
 ```
 
-Compile and run on Linux, with the shared library built above:
+Put the dependency jar in the current directory, then compile and run
+(use `;` instead of `:` on Windows):
 
 ```sh
-javac --release 22 -cp target/java/fluid-particles.jar Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-particles.lib="$PWD/target/release/libricemath_fluid_particles_capi.so" -cp target/java/fluid-particles.jar:. Example
+javac --release 22 -cp ricemath-fluid-particles-0.1.2.jar Example.java
+java --enable-native-access=ALL-UNNAMED -cp ricemath-fluid-particles-0.1.2.jar:. Example
 ```
 
 Output:

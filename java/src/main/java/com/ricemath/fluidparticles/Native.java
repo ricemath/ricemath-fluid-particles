@@ -13,7 +13,7 @@ import static java.lang.foreign.ValueLayout.*;
 /** Internal native loader and confined-call machinery. */
 final class Native {
     static final Linker LINKER = Linker.nativeLinker();
-    private static final SymbolLookup LIBRARY = load();
+    static final SymbolLookup LIBRARY = load();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static final String PROPERTY = "ricemath.fluid-particles.lib";
     private static final String BASENAME = "ricemath_fluid_particles_capi";
@@ -28,28 +28,69 @@ final class Native {
             if (chosen != null && !chosen.isBlank()) {
                 System.load(Path.of(chosen).toAbsolutePath().toString());
             } else {
-                String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-                    .replaceAll("[^a-z0-9]", "") + "-" + System.getProperty("os.arch");
-                boolean packed = false;
-                for (String resource : List.of("/native/" + platform + "/" + file, "/" + file)) {
-                    try (var input = Native.class.getResourceAsStream(resource)) {
-                        if (input == null) continue;
-                        Path extracted = Files.createTempFile("ricemath-fluidparticles-", "-" + file);
-                        extracted.toFile().deleteOnExit();
-                        Files.copy(input, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                        System.load(extracted.toAbsolutePath().toString());
-                        packed = true;
-                        break;
+                String platform = platform();
+                try (var input = Native.class.getResourceAsStream("/native/" + platform + "/" + file)) {
+                    if (input != null) {
+                        Path directory = Files.createTempDirectory("ricemath-fluidparticles-");
+                        // POSIX uses owner-only access; other platforms inherit the user's private temp ACL.
+                        if (Files.getFileStore(directory).supportsFileAttributeView("posix")) {
+                            Files.setPosixFilePermissions(directory,
+                                java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+                        }
+                        Path extracted = directory.resolve(file);
+                        Arena lifetime = Arena.ofShared();
+                        try {
+                            Files.copy(input, extracted);
+                            SymbolLookup lookup = packedLookup(extracted, lifetime);
+                            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                                lifetime.close(); // Unload before deletion, including on Windows.
+                                cleanup(extracted, directory);
+                            }, "ricemath-native-cleanup"));
+                            return lookup;
+                        } catch (IOException | RuntimeException | Error failure) {
+                            lifetime.close();
+                            cleanup(extracted, directory);
+                            throw failure;
+                        }
                     }
                 }
-                if (!packed) System.loadLibrary(BASENAME);
+                System.loadLibrary(BASENAME);
             }
             return SymbolLookup.loaderLookup();
         } catch (IOException | UnsatisfiedLinkError | RuntimeException failure) {
-            var error = new UnsatisfiedLinkError("Cannot load " + file + "; set -D" + PROPERTY
+            var error = new UnsatisfiedLinkError("Cannot load " + file + " for " + platform() + "; set -D" + PROPERTY
                 + "=/absolute/path/" + file + " or RICEMATH_FLUID_PARTICLES_LIB. " + failure.getMessage());
             error.initCause(failure);
             throw error;
+        }
+    }
+
+    static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        os = os.startsWith("windows") ? "windows"
+            : os.startsWith("mac") || os.equals("darwin") ? "macos"
+            : os.startsWith("linux") ? "linux" : os.replaceAll("[^a-z0-9]", "");
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
+    @SuppressWarnings("restricted") // The packed C library has the same ABI as the explicit override.
+    private static SymbolLookup packedLookup(Path file, Arena lifetime) {
+        return SymbolLookup.libraryLookup(file, lifetime);
+    }
+
+    private static void cleanup(Path file, Path directory) {
+        try {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(directory);
+        } catch (IOException failure) {
+            directory.toFile().deleteOnExit();
+            file.toFile().deleteOnExit();
         }
     }
 
