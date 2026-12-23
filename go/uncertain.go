@@ -128,8 +128,8 @@ func CheckRange[T Float](name string, m Measured[T], lower, upper float64) (*War
 	return near(v, float64(m.StdDev), lower, upper, name), nil
 }
 
-// factor returns the lower Cholesky factor of a correlation matrix; nil means identity.
-func factor(n int, c [][]float64) ([][]float64, error) {
+// correlationFactor returns the lower Cholesky correlationFactor of a correlation matrix; nil means identity.
+func correlationFactor(n int, c [][]float64) ([][]float64, error) {
 	lower := make([][]float64, n)
 	for i := range lower {
 		lower[i] = make([]float64, n)
@@ -181,8 +181,8 @@ func factor(n int, c [][]float64) ([][]float64, error) {
 	return lower, nil
 }
 
-// finish combines gradient, standard deviations and the factor into a standard deviation.
-func finish[T Float](value T, sd []T, gradient []float64, lower [][]float64, w *Warning, names []string) (Propagated[T], error) {
+// finishUncertain combines gradient, standard deviations and the correlationFactor into a standard deviation.
+func finishUncertain[T Float](value T, sd []T, gradient []float64, lower [][]float64, w *Warning, names []string) (Propagated[T], error) {
 	n := len(sd)
 	weights := make([]float64, n)
 	rounded := make([]T, n)
@@ -256,16 +256,16 @@ func Propagate[T Float](value T, values, sd []T, correlation [][]T, gradient []f
 			return Propagated[T]{}, &BadStdDevError{names[i]}
 		}
 	}
-	lower, err := factor(n, matF64(correlation))
+	lower, err := correlationFactor(n, matF64(correlation))
 	if err != nil {
 		return Propagated[T]{}, err
 	}
-	return finish(value, sd, gradient, lower, nil, names)
+	return finishUncertain(value, sd, gradient, lower, nil, names)
 }
 
 // stdOf is the standard deviation of a quantity with the given gradient.
 func stdOf(sd, gradient []float64, lower [][]float64, names []string) (float64, error) {
-	p, err := finish(0.0, sd, gradient, lower, nil, names)
+	p, err := finishUncertain(0.0, sd, gradient, lower, nil, names)
 	return p.Output.StdDev, err
 }
 
@@ -350,7 +350,7 @@ func SeamPropagate[T Float](value T, values, sd []T, correlation [][]T, names []
 			return Propagated[T]{}, &BadStdDevError{names[i]}
 		}
 	}
-	lower, err := factor(n, matF64(correlation))
+	lower, err := correlationFactor(n, matF64(correlation))
 	if err != nil {
 		return Propagated[T]{}, err
 	}
@@ -358,5 +358,5 @@ func SeamPropagate[T Float](value T, values, sd []T, correlation [][]T, names []
 	if err != nil {
 		return Propagated[T]{}, err
 	}
-	return finish(value, sd, d.D, lower, w, names)
+	return finishUncertain(value, sd, d.D, lower, w, names)
 }
