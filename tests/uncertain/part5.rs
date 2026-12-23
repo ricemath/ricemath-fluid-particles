@@ -106,7 +106,7 @@ fn part5_replay_stokes_transient_distance() {
 #[test]
 fn part5_near_limit_warnings_and_range_errors() {
     let w = |r: Uncertain<f64>| r.warning.map(|w| w.input);
-    let ex = Measured::exact;
+    let ex = Measured::<f64>::exact;
     assert_eq!(
         w(stokes_transient_velocity_u(m(1e-4, 0.6), ex(0.01), ex(1.0), ex(2.0)).unwrap()),
         Some("time")
@@ -158,7 +158,7 @@ fn part5_near_limit_warnings_and_range_errors() {
 
 #[test]
 fn part5_no_slope_at_sphericity_one_and_density_difference() {
-    let ex = Measured::exact;
+    let ex = Measured::<f64>::exact;
     for plain_ok in [
         ganser_drag_coefficient_u(ex(10.0), ex(1.0)).unwrap(),
         holzer_sommerfeld_drag_coefficient_u(ex(10.0), ex(1.0), ex(0.9)).unwrap(),
@@ -261,10 +261,10 @@ fn part5_fixed_seed_monte_carlo_five_functions_one_correlated() {
 
 #[test]
 fn part5_exact_inputs_and_matrix_checks() {
-    let ex = Measured::exact;
+    let ex = Measured::<f64>::exact;
     let r = stokes_transient_velocity_u(ex(0.05), ex(0.01), ex(1.0), ex(2.0)).unwrap();
     assert_eq!(r.std_dev.to_bits(), 0);
-    let p = stokes_transient_velocity_propagate([0.05, 0.01, 1.0, 2.0], [0.0; 4], None).unwrap();
+    let p = stokes_transient_velocity_propagate([0.05_f64, 0.01, 1.0, 2.0], [0.0; 4], None).unwrap();
     assert!(p.gradient.iter().all(|g| g.is_finite() && *g != 0.0));
     let mut bad = [[1.0; 3]; 3];
     bad[0][1] = 0.5;

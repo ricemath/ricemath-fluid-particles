@@ -1490,4 +1490,5 @@ mod part4 {
     }
 }
 
+#[path = "uncertain/part5.rs"]
 mod part5;
