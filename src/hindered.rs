@@ -422,3 +422,833 @@ pub fn di_felice_wall_factor<T: Float>(re: T, wall_ratio: T) -> Result<T, Error>
     let base = (T::ONE - wall_ratio) / (T::ONE - T::from_f64(0.33) * wall_ratio);
     value(base.powf(exponent))
 }
+
+use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError, Warning};
+
+type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
+
+/// The richardson zaki exponent with measured inputs, in the order of [`richardson_zaki_exponent`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{hindered::richardson_zaki_exponent_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = richardson_zaki_exponent_u(m(5.0), m(0.1)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`richardson_zaki_exponent_propagate`]
+pub fn richardson_zaki_exponent_u<T: Float>(
+    re: Measured<T>,
+    wall_ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [re, wall_ratio];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(richardson_zaki_exponent_propagation(values, sd, None, false)?.output)
+}
+
+/// The richardson zaki exponent with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::hindered::richardson_zaki_exponent_propagate;
+/// let p = richardson_zaki_exponent_propagate([5.0, 0.1], [0.05, 0.001], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`richardson_zaki_exponent_u`]
+pub fn richardson_zaki_exponent_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    richardson_zaki_exponent_propagation(values, std_dev, correlation, true)
+}
+
+fn richardson_zaki_exponent_propagation<T: Float>(
+    values: [T; 2],
+    sd: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [re, wall_ratio] = values;
+    let value = richardson_zaki_exponent(re, wall_ratio)?;
+    let names = ["re", "wall_ratio"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = richardson_zaki_exponent_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY), (0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
+}
+
+fn richardson_zaki_exponent_dual(
+    x: [f64; 2],
+    sd: [f64; 2],
+    lower: [[f64; 2]; 2],
+    _f: bool,
+) -> Core<2> {
+    let names = ["re", "wall_ratio"];
+    uncertain::seams(
+        x,
+        sd,
+        lower,
+        names,
+        (
+            0,
+            &[0.2, 1.0, 200.0, 500.0],
+            "re: the exponent jumps at a regime seam within two standard deviations",
+        ),
+        |j, v| {
+            let [re, w] = v;
+            match j {
+                0 => w.k(19.5).plus(4.65),
+                1 => w.k(17.5).plus(4.35) * re.powf(-0.03),
+                2 => w.k(18.0).plus(4.45) * re.powf(-0.1),
+                3 => re.powf(-0.1).k(4.45),
+                _ => Dual::cst(2.39),
+            }
+        },
+    )
+}
+
+/// The garside al dibouni exponent with measured inputs, in the order of [`garside_al_dibouni_exponent`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{hindered::garside_al_dibouni_exponent_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = garside_al_dibouni_exponent_u(m(10.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`garside_al_dibouni_exponent_propagate`]
+pub fn garside_al_dibouni_exponent_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [re];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(garside_al_dibouni_exponent_propagation(values, sd, None, false)?.output)
+}
+
+/// The garside al dibouni exponent with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::hindered::garside_al_dibouni_exponent_propagate;
+/// let p = garside_al_dibouni_exponent_propagate([10.0], [0.1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`garside_al_dibouni_exponent_u`]
+pub fn garside_al_dibouni_exponent_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    garside_al_dibouni_exponent_propagation(values, std_dev, correlation, true)
+}
+
+fn garside_al_dibouni_exponent_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let value = garside_al_dibouni_exponent(re)?;
+    let names = ["re"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = garside_al_dibouni_exponent_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn garside_al_dibouni_exponent_dual(
+    x: [f64; 1],
+    _s: [f64; 1],
+    _l: [[f64; 1]; 1],
+    _f: bool,
+) -> Core<1> {
+    let [re] = Dual::vars(x);
+    let a = re.powf(0.9).k(0.1);
+    Ok(((a.k(2.7).plus(5.1)) / a.plus(1.0), None))
+}
+
+/// The rowe exponent with measured inputs, in the order of [`rowe_exponent`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{hindered::rowe_exponent_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = rowe_exponent_u(m(10.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`rowe_exponent_propagate`]
+pub fn rowe_exponent_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [re];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(rowe_exponent_propagation(values, sd, None, false)?.output)
+}
+
+/// The rowe exponent with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::hindered::rowe_exponent_propagate;
+/// let p = rowe_exponent_propagate([10.0], [0.1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`rowe_exponent_u`]
+pub fn rowe_exponent_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    rowe_exponent_propagation(values, std_dev, correlation, true)
+}
+
+fn rowe_exponent_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let value = rowe_exponent(re)?;
+    let names = ["re"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = rowe_exponent_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn rowe_exponent_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    let [re] = Dual::vars(x);
+    let b = re.powf(0.75);
+    Ok(((b.k(0.41).plus(4.7)) / (b.k(0.175).plus(1.0)), None))
+}
+
+/// The hindered settling velocity with measured inputs, in the order of [`hindered_settling_velocity`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{hindered::hindered_settling_velocity_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = hindered_settling_velocity_u(m(1.0), m(0.5), m(3.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`hindered_settling_velocity_propagate`]
+pub fn hindered_settling_velocity_u<T: Float>(
+    v_terminal: Measured<T>,
+    voidage: Measured<T>,
+    n: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [v_terminal, voidage, n];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(hindered_settling_velocity_propagation(values, sd, None, false)?.output)
+}
+
+/// The hindered settling velocity with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::hindered::hindered_settling_velocity_propagate;
+/// let p = hindered_settling_velocity_propagate([1.0, 0.5, 3.0], [0.01, 0.005, 0.03], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`hindered_settling_velocity_u`]
+pub fn hindered_settling_velocity_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    hindered_settling_velocity_propagation(values, std_dev, correlation, true)
+}
+
+fn hindered_settling_velocity_propagation<T: Float>(
+    values: [T; 3],
+    sd: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+    full: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [v_terminal, voidage, n] = values;
+    let value = hindered_settling_velocity(v_terminal, voidage, n)?;
+    let names = ["v_terminal", "voidage", "n"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = hindered_settling_velocity_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, 1.0),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn hindered_settling_velocity_dual(
+    x: [f64; 3],
+    _s: [f64; 3],
+    _l: [[f64; 3]; 3],
+    _f: bool,
+) -> Core<3> {
+    let [v, e, n] = Dual::vars(x);
+    Ok((v * e.pw(n), None))
+}
+
+/// The expanded bed voidage with measured inputs, in the order of [`expanded_bed_voidage`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{hindered::expanded_bed_voidage_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = expanded_bed_voidage_u(m(0.2), m(1.0), m(3.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`expanded_bed_voidage_propagate`]
+pub fn expanded_bed_voidage_u<T: Float>(
+    velocity: Measured<T>,
+    v_terminal: Measured<T>,
+    n: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [velocity, v_terminal, n];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(expanded_bed_voidage_propagation(values, sd, None, false)?.output)
+}
+
+/// The expanded bed voidage with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::hindered::expanded_bed_voidage_propagate;
+/// let p = expanded_bed_voidage_propagate([0.2, 1.0, 3.0], [0.002, 0.01, 0.03], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`expanded_bed_voidage_u`]
+pub fn expanded_bed_voidage_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    expanded_bed_voidage_propagation(values, std_dev, correlation, true)
+}
+
+fn expanded_bed_voidage_propagation<T: Float>(
+    values: [T; 3],
+    sd: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+    full: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [velocity, v_terminal, n] = values;
+    let value = expanded_bed_voidage(velocity, v_terminal, n)?;
+    let names = ["velocity", "v_terminal", "n"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let [p0, p1, _] = x;
+    let (dual, extra) = expanded_bed_voidage_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, p1), (p0, f64::INFINITY), (0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn expanded_bed_voidage_dual(x: [f64; 3], _s: [f64; 3], _l: [[f64; 3]; 3], _f: bool) -> Core<3> {
+    let [v, vt, n] = Dual::vars(x);
+    Ok(((v / vt).pw(Dual::cst(1.0) / n), None))
+}
+
+/// The francis wall factor with measured inputs, in the order of [`francis_wall_factor`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{hindered::francis_wall_factor_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = francis_wall_factor_u(m(0.1)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`francis_wall_factor_propagate`]
+pub fn francis_wall_factor_u<T: Float>(
+    wall_ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [wall_ratio];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(francis_wall_factor_propagation(values, sd, None, false)?.output)
+}
+
+/// The francis wall factor with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::hindered::francis_wall_factor_propagate;
+/// let p = francis_wall_factor_propagate([0.1], [0.001], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`francis_wall_factor_u`]
+pub fn francis_wall_factor_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    francis_wall_factor_propagation(values, std_dev, correlation, true)
+}
+
+fn francis_wall_factor_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [wall_ratio] = values;
+    let value = francis_wall_factor(wall_ratio)?;
+    let names = ["wall_ratio"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = francis_wall_factor_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn francis_wall_factor_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    let [w] = Dual::vars(x);
+    let base = (w.k(-1.0).plus(1.0)) / (w.k(-0.475).plus(1.0));
+    let square = base * base;
+    Ok((square * square, None))
+}
+
+/// The haberman sayre wall factor with measured inputs, in the order of [`haberman_sayre_wall_factor`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{hindered::haberman_sayre_wall_factor_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = haberman_sayre_wall_factor_u(m(0.1)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`haberman_sayre_wall_factor_propagate`]
+pub fn haberman_sayre_wall_factor_u<T: Float>(
+    wall_ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [wall_ratio];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(haberman_sayre_wall_factor_propagation(values, sd, None, false)?.output)
+}
+
+/// The haberman sayre wall factor with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::hindered::haberman_sayre_wall_factor_propagate;
+/// let p = haberman_sayre_wall_factor_propagate([0.1], [0.001], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`haberman_sayre_wall_factor_u`]
+pub fn haberman_sayre_wall_factor_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    haberman_sayre_wall_factor_propagation(values, std_dev, correlation, true)
+}
+
+fn haberman_sayre_wall_factor_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [wall_ratio] = values;
+    let value = haberman_sayre_wall_factor(wall_ratio)?;
+    let names = ["wall_ratio"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = haberman_sayre_wall_factor_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn haberman_sayre_wall_factor_dual(
+    x: [f64; 1],
+    _s: [f64; 1],
+    _l: [[f64; 1]; 1],
+    _f: bool,
+) -> Core<1> {
+    let [w] = Dual::vars(x);
+    let high = w.k(0.72603).plus(-1.7068) * w * w;
+    let middle = high.plus(2.0865) * w * w;
+    let numerator = middle.plus(-2.105) * w;
+    let w5 = w * w * w * w * w;
+    Ok((numerator.plus(1.0) / w5.k(-0.75857).plus(1.0), None))
+}
+
+/// The munroe wall factor with measured inputs, in the order of [`munroe_wall_factor`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{hindered::munroe_wall_factor_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = munroe_wall_factor_u(m(0.1)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`munroe_wall_factor_propagate`]
+pub fn munroe_wall_factor_u<T: Float>(
+    wall_ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [wall_ratio];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(munroe_wall_factor_propagation(values, sd, None, false)?.output)
+}
+
+/// The munroe wall factor with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::hindered::munroe_wall_factor_propagate;
+/// let p = munroe_wall_factor_propagate([0.1], [0.001], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`munroe_wall_factor_u`]
+pub fn munroe_wall_factor_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    munroe_wall_factor_propagation(values, std_dev, correlation, true)
+}
+
+fn munroe_wall_factor_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [wall_ratio] = values;
+    let value = munroe_wall_factor(wall_ratio)?;
+    let names = ["wall_ratio"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = munroe_wall_factor_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn munroe_wall_factor_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    let [w] = Dual::vars(x);
+    Ok((w.powf(1.5).k(-1.0).plus(1.0), None))
+}
+
+/// The di felice wall factor with measured inputs, in the order of [`di_felice_wall_factor`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{hindered::di_felice_wall_factor_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = di_felice_wall_factor_u(m(5.0), m(0.1)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`di_felice_wall_factor_propagate`]
+pub fn di_felice_wall_factor_u<T: Float>(
+    re: Measured<T>,
+    wall_ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [re, wall_ratio];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(di_felice_wall_factor_propagation(values, sd, None, false)?.output)
+}
+
+/// The di felice wall factor with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::hindered::di_felice_wall_factor_propagate;
+/// let p = di_felice_wall_factor_propagate([5.0, 0.1], [0.05, 0.001], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`di_felice_wall_factor_u`]
+pub fn di_felice_wall_factor_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    di_felice_wall_factor_propagation(values, std_dev, correlation, true)
+}
+
+fn di_felice_wall_factor_propagation<T: Float>(
+    values: [T; 2],
+    sd: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [re, wall_ratio] = values;
+    let value = di_felice_wall_factor(re, wall_ratio)?;
+    let names = ["re", "wall_ratio"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = di_felice_wall_factor_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY), (0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn di_felice_wall_factor_dual(x: [f64; 2], _s: [f64; 2], _l: [[f64; 2]; 2], _f: bool) -> Core<2> {
+    let [re, w] = Dual::vars(x);
+    let exponent = re.k(0.085).plus(3.3) / re.k(0.1).plus(1.0);
+    let base = w.k(-1.0).plus(1.0) / w.k(-0.33).plus(1.0);
+    Ok((base.pw(exponent), None))
+}
