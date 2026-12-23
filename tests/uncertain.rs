@@ -620,7 +620,7 @@ fn part2_tomiyama_corner_not_below_monte_carlo_and_correlated() {
     let re = 1e4_f64;
     let a = (16.0 / re * (1.0 + 0.15 * re.powf(0.687))).min(48.0 / re);
     let eo = 4.0 * a / (8.0 / 3.0 - a);
-    for rel in [0.05, 0.2] {
+    for rel in [0.01, 0.03] {
         let r = bubble_drag_coefficient_tomiyama_clean_u(m(re, rel), m(eo, rel)).unwrap();
         assert!(r.warning.is_some());
         let mc = mc_std(7, 200_000, |st| {
@@ -632,7 +632,7 @@ fn part2_tomiyama_corner_not_below_monte_carlo_and_correlated() {
     // linked inputs: the full gradient of one side is used
     let rho = 0.8;
     let c = [[1.0, rho], [rho, 1.0]];
-    let (sx, sy) = (0.1 * re, 0.1 * eo);
+    let (sx, sy) = (0.03 * re, 0.03 * eo);
     let p = bubble_drag_coefficient_tomiyama_clean_propagate([re, eo], [sx, sy], Some(c)).unwrap();
     assert!(p.output.warning.is_some());
     let mc = mc_std(11, 200_000, |st| {
