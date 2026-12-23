@@ -545,7 +545,7 @@ fn kta_pressure_gradient_dual(
     sd: [f64; 5],
     l: &[[f64; 5]; 5],
     names: [&'static str; 5],
-    full: bool,
+    _full: bool,
 ) -> Core<5> {
     let [d, e, v, rf, mu] = Dual::vars(x);
     let m = e.k(-1.0).plus(1.0);
@@ -653,7 +653,7 @@ fn kozeny_carman_pressure_gradient_dual(
     sd: [f64; 5],
     l: &[[f64; 5]; 5],
     names: [&'static str; 5],
-    full: bool,
+    _full: bool,
 ) -> Core<5> {
     let [d, e, v, rf, mu] = Dual::vars(x);
     let m = e.k(-1.0).plus(1.0);

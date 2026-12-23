@@ -456,8 +456,8 @@ fn particle_reynolds_number_propagation<T: Float>(
 fn particle_reynolds_number_dual(
     x: [f64; 4],
     sd: [f64; 4],
-    l: &[[f64; 4]; 4],
-    names: [&'static str; 4],
+    _l: &[[f64; 4]; 4],
+    _names: [&'static str; 4],
     full: bool,
 ) -> Core<4> {
     uncertain::guard_abs(x, sd, 0, full, VEL)?;
@@ -559,8 +559,8 @@ fn packed_bed_reynolds_number_propagation<T: Float>(
 fn packed_bed_reynolds_number_dual(
     x: [f64; 5],
     sd: [f64; 5],
-    l: &[[f64; 5]; 5],
-    names: [&'static str; 5],
+    _l: &[[f64; 5]; 5],
+    _names: [&'static str; 5],
     full: bool,
 ) -> Core<5> {
     uncertain::guard_abs(x, sd, 0, full, VEL)?;
@@ -975,8 +975,8 @@ fn stokes_number_propagation<T: Float>(
 fn stokes_number_dual(
     x: [f64; 5],
     sd: [f64; 5],
-    l: &[[f64; 5]; 5],
-    names: [&'static str; 5],
+    _l: &[[f64; 5]; 5],
+    _names: [&'static str; 5],
     full: bool,
 ) -> Core<5> {
     uncertain::guard_abs(x, sd, 0, full, VEL)?;

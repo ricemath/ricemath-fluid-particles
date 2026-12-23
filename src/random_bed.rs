@@ -73,9 +73,8 @@ pub fn random_bed_voidage_dixon<T: Float>(diameter_ratio: T) -> Result<T, Error>
     Ok(T::from_f64(0.4) + linear * diameter_ratio)
 }
 
-use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError, Warning};
+use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError};
 
-type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
 
 /// The random bed voidage jeschar with measured inputs, in the order of [`random_bed_voidage_jeschar`].
 ///
