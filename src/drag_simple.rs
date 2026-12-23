@@ -365,7 +365,7 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -387,7 +387,7 @@ pub fn cheng_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -431,7 +431,7 @@ pub fn cheng_drag_coefficient_propagate<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -455,7 +455,7 @@ pub fn khan_richardson_drag_coefficient_u<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -499,7 +499,7 @@ pub fn khan_richardson_drag_coefficient_propagate<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -523,7 +523,7 @@ pub fn swamee_ojha_drag_coefficient_u<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -567,7 +567,7 @@ pub fn swamee_ojha_drag_coefficient_propagate<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -589,7 +589,7 @@ pub fn rouse_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -633,7 +633,7 @@ pub fn rouse_drag_coefficient_propagate<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -657,7 +657,7 @@ pub fn engelund_hansen_drag_coefficient_u<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -701,7 +701,7 @@ pub fn engelund_hansen_drag_coefficient_propagate<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -723,7 +723,7 @@ pub fn graf_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -767,7 +767,7 @@ pub fn graf_drag_coefficient_propagate<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
@@ -791,7 +791,7 @@ pub fn mikhailov_freire_drag_coefficient_u<T: Float>(
 /// # Usage
 /// Same units and nominal range as the plain function. The value has identical bits.
 /// A two-standard-deviation interval leaving the range warns about `re`.
-/// Derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Errors
 /// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
 /// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.

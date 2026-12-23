@@ -345,6 +345,7 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// Wraps nominal errors in `Plain`. Returns unavailable for an uncertain density
 /// difference near zero, or for a nonfinite uncertainty. Exact density derivatives
 /// are not required by this form.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::{fluid_particle::eotvos_number_u, uncertain::Measured};
@@ -377,6 +378,7 @@ pub fn eotvos_number_u<T: Float>(
 /// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
 /// A density difference within two standard deviations of zero is unavailable.
 /// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::fluid_particle::eotvos_number_propagate;
