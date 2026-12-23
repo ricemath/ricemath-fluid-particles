@@ -528,7 +528,7 @@ unzip -p "$nupkg" RiceMath.FluidParticles.nuspec > target/nuget/package.nuspec
 for field in "<id>RiceMath.FluidParticles</id>" "<version>$cargo_version</version>" \
   '<license type="expression">MIT OR Apache-2.0</license>' "<readme>README.md</readme>" \
   '<repository type="git" url="https://github.com/ricemath/ricemath-fluid-particles"' \
-  "<projectUrl>https://ricemath.com</projectUrl>"; do
+  "<projectUrl>https://ricemath.com/</projectUrl>"; do
   grep -qF "$field" target/nuget/package.nuspec || { echo "GATE: nuspec lacks $field" >&2; exit 1; }
 done
 if grep -q "<dependency " target/nuget/package.nuspec; then echo "GATE: the package has a dependency" >&2; exit 1; fi
