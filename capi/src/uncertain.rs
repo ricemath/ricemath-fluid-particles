@@ -105,12 +105,9 @@ unsafe fn propagate_call<T: Float, const N: usize>(
         let mut v = [T::ZERO; N];
         let mut s = [T::ZERO; N];
         // SAFETY: the caller guarantees `N` readable elements behind each non-null pointer.
-        let (vs, ss) = unsafe {
-            (
-                core::slice::from_raw_parts(values, N),
-                core::slice::from_raw_parts(std_devs, N),
-            )
-        };
+        let vs = unsafe { core::slice::from_raw_parts(values, N) };
+        // SAFETY: the caller guarantees `N` readable elements behind each non-null pointer.
+        let ss = unsafe { core::slice::from_raw_parts(std_devs, N) };
         for ((d, x), (e, y)) in v.iter_mut().zip(vs).zip(s.iter_mut().zip(ss)) {
             *d = *x;
             *e = *y;

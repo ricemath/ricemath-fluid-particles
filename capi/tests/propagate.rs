@@ -119,7 +119,9 @@ table! {
 }
 
 fn numbers(cell: &str) -> Vec<f64> {
-    cell.split(',').map(|v| v.parse().unwrap()).collect()
+    cell.split(',')
+        .map(|v| v.parse().unwrap_or(f64::NAN))
+        .collect()
 }
 
 #[test]
@@ -158,16 +160,17 @@ fn build_library(root: &Path) -> PathBuf {
     let status = Command::new(cargo)
         .args(["build", "--offline", "--locked", "--manifest-path"])
         .arg(root.join("capi/Cargo.toml"))
-        .status()
-        .unwrap();
-    assert!(status.success());
+        .status();
+    assert!(status.is_ok_and(|s| s.success()));
     let target =
         std::env::var("CARGO_TARGET_DIR").map_or_else(|_| root.join("target"), PathBuf::from);
     target.join("debug/libricemath_fluid_particles_capi.a")
 }
 
 fn run(cmd: &mut Command) -> String {
-    let out = cmd.output().unwrap();
+    let Ok(out) = cmd.output() else {
+        panic!("command did not start");
+    };
     assert!(
         out.status.success(),
         "{}",
