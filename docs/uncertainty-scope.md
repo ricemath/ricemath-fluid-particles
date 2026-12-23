@@ -100,7 +100,7 @@ functions, and helpers.
 ## Seams of the functions in scope
 
 A seam is a place where the formula, a table row, a clamp or a regime changes. Each seam below was
-read from `src/` (file and line). The step is the value on the right minus the value on the left.
+read from the source folder (file and line). The step is the value on the right minus the value on the left.
 The slopes are the derivatives of the result with respect to the input that moves, on each side.
 Both are calculated with mpmath at 50 digits from the formula of the source, not by the crate.
 
