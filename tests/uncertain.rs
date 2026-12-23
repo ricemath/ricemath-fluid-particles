@@ -1058,10 +1058,7 @@ fn part3_near_limit_names_each_input_with_a_range() {
         munroe_wall_factor_u(p3m(f64::NAN, 0.0)),
         Err(UncertainError::Plain(_))
     ));
-    assert!(matches!(
-        munroe_wall_factor_u(Measured::new(0.5, -1.0).unwrap_or(Measured::exact(0.5))),
-        Ok(_)
-    ));
+    assert!(munroe_wall_factor_u(Measured::new(0.5, -1.0).unwrap_or(Measured::exact(0.5))).is_ok());
 }
 
 #[test]
@@ -1074,7 +1071,7 @@ fn part3_no_slope_points() {
     assert_eq!(exact.std_dev.to_bits(), 0);
     assert_eq!(
         exact.value.to_bits(),
-        garside_al_dibouni_exponent(0.0).unwrap().to_bits()
+        garside_al_dibouni_exponent(0.0_f64).unwrap().to_bits()
     );
     // |velocity|^(2 - n) with n = 1 is |velocity|: no single slope within 2 sd of 0.
     let near_zero = power_law_particle_reynolds_number_u(
