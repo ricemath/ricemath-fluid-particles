@@ -546,22 +546,102 @@ macro_rules! replay {
 
 #[test]
 fn part2_reference_replay_bits_and_exact_inputs() {
-    replay!(morton_number, morton_number_u, morton_number_propagate, [0, 1, 2, 3, 4]);
-    replay!(mendelson_bubble_velocity, mendelson_bubble_velocity_u, mendelson_bubble_velocity_propagate, [0, 1, 2, 3]);
-    replay!(davies_taylor_bubble_velocity, davies_taylor_bubble_velocity_u, davies_taylor_bubble_velocity_propagate, [0, 1]);
-    replay!(bubble_drag_coefficient_tomiyama_clean, bubble_drag_coefficient_tomiyama_clean_u, bubble_drag_coefficient_tomiyama_clean_propagate, [0, 1]);
-    replay!(bubble_drag_coefficient_tomiyama_contaminated, bubble_drag_coefficient_tomiyama_contaminated_u, bubble_drag_coefficient_tomiyama_contaminated_propagate, [0, 1]);
-    replay!(distorted_drag_coefficient_ishii_zuber, distorted_drag_coefficient_ishii_zuber_u, distorted_drag_coefficient_ishii_zuber_propagate, [0]);
-    replay!(grace_terminal_velocity, grace_terminal_velocity_u, grace_terminal_velocity_propagate, [0, 1, 2, 3, 4, 5]);
-    replay!(wen_yu_voidage_inertial, wen_yu_voidage_inertial_u, wen_yu_voidage_inertial_propagate, [0]);
-    replay!(wen_yu_voidage_viscous, wen_yu_voidage_viscous_u, wen_yu_voidage_viscous_propagate, [0]);
-    replay!(fluidized_bed_pressure_drop, fluidized_bed_pressure_drop_u, fluidized_bed_pressure_drop_propagate, [0, 1, 2, 3, 4]);
-    replay!(bed_height_at_voidage, bed_height_at_voidage_u, bed_height_at_voidage_propagate, [0, 1, 2]);
-    replay!(ergun_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds_u, ergun_minimum_fluidization_reynolds_propagate, [0, 1, 2]);
-    replay!(wen_yu_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds_u, wen_yu_minimum_fluidization_reynolds_propagate, [0]);
-    replay!(chitester_minimum_fluidization_reynolds, chitester_minimum_fluidization_reynolds_u, chitester_minimum_fluidization_reynolds_propagate, [0]);
-    replay!(grace_minimum_fluidization_reynolds, grace_minimum_fluidization_reynolds_u, grace_minimum_fluidization_reynolds_propagate, [0]);
-    replay!(richardson_minimum_fluidization_reynolds, richardson_minimum_fluidization_reynolds_u, richardson_minimum_fluidization_reynolds_propagate, [0]);
+    replay!(
+        morton_number,
+        morton_number_u,
+        morton_number_propagate,
+        [0, 1, 2, 3, 4]
+    );
+    replay!(
+        mendelson_bubble_velocity,
+        mendelson_bubble_velocity_u,
+        mendelson_bubble_velocity_propagate,
+        [0, 1, 2, 3]
+    );
+    replay!(
+        davies_taylor_bubble_velocity,
+        davies_taylor_bubble_velocity_u,
+        davies_taylor_bubble_velocity_propagate,
+        [0, 1]
+    );
+    replay!(
+        bubble_drag_coefficient_tomiyama_clean,
+        bubble_drag_coefficient_tomiyama_clean_u,
+        bubble_drag_coefficient_tomiyama_clean_propagate,
+        [0, 1]
+    );
+    replay!(
+        bubble_drag_coefficient_tomiyama_contaminated,
+        bubble_drag_coefficient_tomiyama_contaminated_u,
+        bubble_drag_coefficient_tomiyama_contaminated_propagate,
+        [0, 1]
+    );
+    replay!(
+        distorted_drag_coefficient_ishii_zuber,
+        distorted_drag_coefficient_ishii_zuber_u,
+        distorted_drag_coefficient_ishii_zuber_propagate,
+        [0]
+    );
+    replay!(
+        grace_terminal_velocity,
+        grace_terminal_velocity_u,
+        grace_terminal_velocity_propagate,
+        [0, 1, 2, 3, 4, 5]
+    );
+    replay!(
+        wen_yu_voidage_inertial,
+        wen_yu_voidage_inertial_u,
+        wen_yu_voidage_inertial_propagate,
+        [0]
+    );
+    replay!(
+        wen_yu_voidage_viscous,
+        wen_yu_voidage_viscous_u,
+        wen_yu_voidage_viscous_propagate,
+        [0]
+    );
+    replay!(
+        fluidized_bed_pressure_drop,
+        fluidized_bed_pressure_drop_u,
+        fluidized_bed_pressure_drop_propagate,
+        [0, 1, 2, 3, 4]
+    );
+    replay!(
+        bed_height_at_voidage,
+        bed_height_at_voidage_u,
+        bed_height_at_voidage_propagate,
+        [0, 1, 2]
+    );
+    replay!(
+        ergun_minimum_fluidization_reynolds,
+        ergun_minimum_fluidization_reynolds_u,
+        ergun_minimum_fluidization_reynolds_propagate,
+        [0, 1, 2]
+    );
+    replay!(
+        wen_yu_minimum_fluidization_reynolds,
+        wen_yu_minimum_fluidization_reynolds_u,
+        wen_yu_minimum_fluidization_reynolds_propagate,
+        [0]
+    );
+    replay!(
+        chitester_minimum_fluidization_reynolds,
+        chitester_minimum_fluidization_reynolds_u,
+        chitester_minimum_fluidization_reynolds_propagate,
+        [0]
+    );
+    replay!(
+        grace_minimum_fluidization_reynolds,
+        grace_minimum_fluidization_reynolds_u,
+        grace_minimum_fluidization_reynolds_propagate,
+        [0]
+    );
+    replay!(
+        richardson_minimum_fluidization_reynolds,
+        richardson_minimum_fluidization_reynolds_u,
+        richardson_minimum_fluidization_reynolds_propagate,
+        [0]
+    );
 }
 
 fn m(v: f64, rel: f64) -> Measured<f64> {
@@ -572,22 +652,56 @@ fn m(v: f64, rel: f64) -> Measured<f64> {
 fn part2_near_limit_warnings_and_errors() {
     let w = |r: Uncertain<f64>| r.warning.map(|w| w.input);
     let ex = Measured::exact;
-    assert_eq!(w(distorted_drag_coefficient_ishii_zuber_u(m(9.0, 0.6)).unwrap()), Some("eotvos"));
-    assert_eq!(w(distorted_drag_coefficient_ishii_zuber_u(m(9.0, 0.01)).unwrap()), None);
+    assert_eq!(
+        w(distorted_drag_coefficient_ishii_zuber_u(m(9.0, 0.6)).unwrap()),
+        Some("eotvos")
+    );
+    assert_eq!(
+        w(distorted_drag_coefficient_ishii_zuber_u(m(9.0, 0.01)).unwrap()),
+        None
+    );
     assert!(distorted_drag_coefficient_ishii_zuber_u(m(0.0, 0.1)).is_err());
-    assert_eq!(w(davies_taylor_bubble_velocity_u(m(1.0, 0.01), m(9.0, 0.6)).unwrap()), Some("g"));
-    assert_eq!(w(bed_height_at_voidage_u(ex(1.0), m(0.4, 0.01), m(0.9, 0.06)).unwrap()), Some("voidage"));
-    assert_eq!(w(wen_yu_voidage_inertial_u(m(0.08, 0.1)).unwrap()), Some("sphericity"));
-    assert_eq!(w(wen_yu_voidage_viscous_u(m(0.9, 0.06)).unwrap()), Some("sphericity"));
-    assert_eq!(w(ergun_minimum_fluidization_reynolds_u(m(10.0, 0.6), ex(0.4), ex(0.8)).unwrap()), Some("ar"));
-    assert_eq!(w(wen_yu_minimum_fluidization_reynolds_u(m(10.0, 0.6)).unwrap()), Some("ar"));
-    assert_eq!(w(fluidized_bed_pressure_drop_u(ex(1.0), ex(0.5), m(1010.0, 0.006), ex(1000.0), ex(9.81)).unwrap()), Some("rho_particle"));
-    assert_eq!(w(mendelson_bubble_velocity_u(m(2.0, 0.6), ex(1.0), ex(3.0), ex(1.0)).unwrap()), Some("diameter"));
+    assert_eq!(
+        w(davies_taylor_bubble_velocity_u(m(1.0, 0.01), m(9.0, 0.6)).unwrap()),
+        Some("g")
+    );
+    assert_eq!(
+        w(bed_height_at_voidage_u(ex(1.0), m(0.4, 0.01), m(0.9, 0.06)).unwrap()),
+        Some("voidage")
+    );
+    assert_eq!(
+        w(wen_yu_voidage_inertial_u(m(0.08, 0.1)).unwrap()),
+        Some("sphericity")
+    );
+    assert_eq!(
+        w(wen_yu_voidage_viscous_u(m(0.9, 0.06)).unwrap()),
+        Some("sphericity")
+    );
+    assert_eq!(
+        w(ergun_minimum_fluidization_reynolds_u(m(10.0, 0.6), ex(0.4), ex(0.8)).unwrap()),
+        Some("ar")
+    );
+    assert_eq!(
+        w(wen_yu_minimum_fluidization_reynolds_u(m(10.0, 0.6)).unwrap()),
+        Some("ar")
+    );
+    assert_eq!(
+        w(
+            fluidized_bed_pressure_drop_u(ex(1.0), ex(0.5), m(1010.0, 0.006), ex(1000.0), ex(9.81))
+                .unwrap()
+        ),
+        Some("rho_particle")
+    );
+    assert_eq!(
+        w(mendelson_bubble_velocity_u(m(2.0, 0.6), ex(1.0), ex(3.0), ex(1.0)).unwrap()),
+        Some("diameter")
+    );
     // nominal outside the range stays an error
     assert!(bed_height_at_voidage_u(ex(1.0), ex(1.2), ex(0.5)).is_err());
     assert!(wen_yu_voidage_inertial_u(ex(0.05)).is_err());
     // bad std_dev names the input
-    let e = morton_number_propagate([3.0, 1.0, 1.0, 1.0, 9.0], [0.0, 0.0, -1.0, 0.0, 0.0], None).unwrap_err();
+    let e = morton_number_propagate([3.0, 1.0, 1.0, 1.0, 9.0], [0.0, 0.0, -1.0, 0.0, 0.0], None)
+        .unwrap_err();
     assert_eq!(e, UncertainError::BadStdDev { input: "mu" });
 }
 
@@ -597,9 +711,18 @@ fn part2_density_no_slope_morton() {
     let r = morton_number_u(ex(1000.0), ex(1000.0), ex(1e-3), ex(0.07), ex(9.81)).unwrap();
     assert_eq!(r.value, 0.0);
     assert_eq!(r.std_dev, 0.0);
-    assert!(matches!(morton_number_u(m(1000.0, 1e-3), ex(1000.0), ex(1e-3), ex(0.07), ex(9.81)), Err(UncertainError::Unavailable(_))));
-    assert!(matches!(morton_number_propagate([1000.0, 1000.0, 1e-3, 0.07, 9.81], [0.0; 5], None), Err(UncertainError::Unavailable(_))));
-    assert!(matches!(morton_number_u(m(1001.0, 1e-3), ex(1000.0), ex(1e-3), ex(0.07), ex(9.81)), Err(UncertainError::Unavailable(_))));
+    assert!(matches!(
+        morton_number_u(m(1000.0, 1e-3), ex(1000.0), ex(1e-3), ex(0.07), ex(9.81)),
+        Err(UncertainError::Unavailable(_))
+    ));
+    assert!(matches!(
+        morton_number_propagate([1000.0, 1000.0, 1e-3, 0.07, 9.81], [0.0; 5], None),
+        Err(UncertainError::Unavailable(_))
+    ));
+    assert!(matches!(
+        morton_number_u(m(1001.0, 1e-3), ex(1000.0), ex(1e-3), ex(0.07), ex(9.81)),
+        Err(UncertainError::Unavailable(_))
+    ));
 }
 
 fn mc_std(seed: u64, n: usize, mut f: impl FnMut(&mut u64) -> Option<f64>) -> f64 {
@@ -677,18 +800,33 @@ fn part2_grace_seam_jump_corner_and_monte_carlo() {
         grace_terminal_velocity(d * (1.0 + 0.3 * normal(st)), 1.2, 998.0, 1e-3, 0.072, 9.81).ok()
     });
     assert!(r.std_dev >= 0.99 * mc, "{} < {mc}", r.std_dev);
-    let far = grace_terminal_velocity_u(m(d * 0.5, 0.01), ex(1.2), ex(998.0), ex(1e-3), ex(0.072), ex(9.81));
+    let far = grace_terminal_velocity_u(
+        m(d * 0.5, 0.01),
+        ex(1.2),
+        ex(998.0),
+        ex(1e-3),
+        ex(0.072),
+        ex(9.81),
+    );
     assert!(far.is_ok());
 }
 
 #[test]
 fn part2_monte_carlo_smooth_functions() {
-    let r = ergun_minimum_fluidization_reynolds_u(m(1e4, 0.02), m(0.4, 0.02), m(0.8, 0.02)).unwrap();
+    let r =
+        ergun_minimum_fluidization_reynolds_u(m(1e4, 0.02), m(0.4, 0.02), m(0.8, 0.02)).unwrap();
     let mc = mc_std(5, 200_000, |st| {
-        ergun_minimum_fluidization_reynolds(1e4 * (1.0 + 0.02 * normal(st)), 0.4 * (1.0 + 0.02 * normal(st)), 0.8 * (1.0 + 0.02 * normal(st))).ok()
+        ergun_minimum_fluidization_reynolds(
+            1e4 * (1.0 + 0.02 * normal(st)),
+            0.4 * (1.0 + 0.02 * normal(st)),
+            0.8 * (1.0 + 0.02 * normal(st)),
+        )
+        .ok()
     });
     assert!((r.std_dev / mc - 1.0).abs() < 0.03, "{} {mc}", r.std_dev);
     let r = wen_yu_voidage_viscous_u(m(0.5, 0.05)).unwrap();
-    let mc = mc_std(9, 200_000, |st| wen_yu_voidage_viscous(0.5 * (1.0 + 0.05 * normal(st))).ok());
+    let mc = mc_std(9, 200_000, |st| {
+        wen_yu_voidage_viscous(0.5 * (1.0 + 0.05 * normal(st))).ok()
+    });
     assert!((r.std_dev / mc - 1.0).abs() < 0.03, "{} {mc}", r.std_dev);
 }

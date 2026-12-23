@@ -621,7 +621,17 @@ fn wen_yu_voidage_inertial_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = inertial_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0714, 1.0)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0714, 1.0)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The viscous Wen-Yu voidage with measured inputs, in the order of [`wen_yu_voidage_viscous`].
@@ -765,7 +775,23 @@ fn fluidized_bed_pressure_drop_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = pressure_drop_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY), (0.0, 1.0), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, 1.0),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The bed height at a voidage with measured inputs, in the order of [`bed_height_at_voidage`].
@@ -837,7 +863,17 @@ fn bed_height_at_voidage_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = bed_height_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY), (0.0, 1.0), (0.0, 1.0)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY), (0.0, 1.0), (0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The Ergun minimum fluidization Reynolds number with measured inputs, in the order of [`ergun_minimum_fluidization_reynolds`].
@@ -909,7 +945,17 @@ fn ergun_minimum_fluidization_reynolds_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = ergun_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY), (0.0, 1.0), (0.0, 1.0)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY), (0.0, 1.0), (0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The Wen-Yu minimum fluidization Reynolds number with measured inputs, in the order of [`wen_yu_minimum_fluidization_reynolds`].
@@ -979,7 +1025,17 @@ fn wen_yu_minimum_fluidization_reynolds_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = wen_yu_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The Chitester minimum fluidization Reynolds number with measured inputs, in the order of [`chitester_minimum_fluidization_reynolds`].
@@ -1049,7 +1105,17 @@ fn chitester_minimum_fluidization_reynolds_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = chitester_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The Grace minimum fluidization Reynolds number with measured inputs, in the order of [`grace_minimum_fluidization_reynolds`].
@@ -1119,7 +1185,17 @@ fn grace_minimum_fluidization_reynolds_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = grace_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The Richardson minimum fluidization Reynolds number with measured inputs, in the order of [`richardson_minimum_fluidization_reynolds`].
@@ -1189,5 +1265,15 @@ fn richardson_minimum_fluidization_reynolds_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = richardson_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
 }

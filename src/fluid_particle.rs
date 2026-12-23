@@ -694,7 +694,23 @@ fn morton_number_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = morton_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The Mendelson bubble velocity with measured inputs, in the order of [`mendelson_bubble_velocity`].
@@ -767,7 +783,22 @@ fn mendelson_bubble_velocity_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = mendelson_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The Davies-Taylor bubble velocity with measured inputs, in the order of [`davies_taylor_bubble_velocity`].
@@ -838,7 +869,17 @@ fn davies_taylor_bubble_velocity_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = davies_taylor_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY), (0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The clean-system Tomiyama bubble drag coefficient with measured inputs, in the order of [`bubble_drag_coefficient_tomiyama_clean`].
@@ -909,7 +950,17 @@ fn bubble_drag_coefficient_tomiyama_clean_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = tomiyama_clean_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY), (0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The contaminated-system Tomiyama bubble drag coefficient with measured inputs, in the order of [`bubble_drag_coefficient_tomiyama_contaminated`].
@@ -980,7 +1031,17 @@ fn bubble_drag_coefficient_tomiyama_contaminated_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = tomiyama_contaminated_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY), (0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The Ishii-Zuber distorted drag coefficient with measured inputs, in the order of [`distorted_drag_coefficient_ishii_zuber`].
@@ -1050,7 +1111,17 @@ fn distorted_drag_coefficient_ishii_zuber_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = ishii_zuber_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The Grace terminal velocity with measured inputs, in the order of [`grace_terminal_velocity`].
@@ -1120,10 +1191,34 @@ fn grace_terminal_velocity_propagation<T: Float>(
 ) -> Result<Propagated<T, 6>, UncertainError> {
     let [diameter, rho_particle, rho_fluid, mu, surface_tension, g] = values;
     let value = grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g)?;
-    let names = ["diameter", "rho_particle", "rho_fluid", "mu", "surface_tension", "g"];
+    let names = [
+        "diameter",
+        "rho_particle",
+        "rho_fluid",
+        "mu",
+        "surface_tension",
+        "g",
+    ];
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = grace_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
 }
