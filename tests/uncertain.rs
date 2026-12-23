@@ -519,6 +519,14 @@ fn near_zero_or_close(actual: f64, expected: f64) {
     );
 }
 
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the test rounds an f64 reference input to the nearest f32"
+)]
+fn narrow(v: f64) -> f32 {
+    v as f32
+}
+
 macro_rules! replay {
     ($plain:ident, $u:ident, $prop:ident, [$($i:literal),*]) => {{
         let mut count = 0;
@@ -537,15 +545,15 @@ macro_rules! replay {
             let exact = $u($(Measured::exact(x[$i])),*).unwrap();
             assert_eq!(exact.std_dev.to_bits(), 0);
             // f32: the value is the plain f32 value; derivatives come from f64.
-            let r32 = $u($(Measured::new(x[$i] as f32, sd[$i] as f32).unwrap()),*).unwrap();
-            assert_eq!(r32.value.to_bits(), $plain($(x[$i] as f32),*).unwrap().to_bits());
+            let r32 = $u($(Measured::new(narrow(x[$i]), narrow(sd[$i])).unwrap()),*).unwrap();
+            assert_eq!(r32.value.to_bits(), $plain($(narrow(x[$i])),*).unwrap().to_bits());
         }
         assert!(count >= 2, "oracle rows for {}", stringify!($plain));
     }};
 }
 
 #[test]
-fn part2_reference_replay_bits_and_exact_inputs() {
+fn part2_reference_replay_bits_and_exact_inputs_0() {
     replay!(
         morton_number,
         morton_number_u,
@@ -570,6 +578,10 @@ fn part2_reference_replay_bits_and_exact_inputs() {
         bubble_drag_coefficient_tomiyama_clean_propagate,
         [0, 1]
     );
+}
+
+#[test]
+fn part2_reference_replay_bits_and_exact_inputs_1() {
     replay!(
         bubble_drag_coefficient_tomiyama_contaminated,
         bubble_drag_coefficient_tomiyama_contaminated_u,
@@ -594,6 +606,10 @@ fn part2_reference_replay_bits_and_exact_inputs() {
         wen_yu_voidage_inertial_propagate,
         [0]
     );
+}
+
+#[test]
+fn part2_reference_replay_bits_and_exact_inputs_2() {
     replay!(
         wen_yu_voidage_viscous,
         wen_yu_voidage_viscous_u,
@@ -618,6 +634,10 @@ fn part2_reference_replay_bits_and_exact_inputs() {
         ergun_minimum_fluidization_reynolds_propagate,
         [0, 1, 2]
     );
+}
+
+#[test]
+fn part2_reference_replay_bits_and_exact_inputs_3() {
     replay!(
         wen_yu_minimum_fluidization_reynolds,
         wen_yu_minimum_fluidization_reynolds_u,
@@ -641,7 +661,7 @@ fn part2_reference_replay_bits_and_exact_inputs() {
         richardson_minimum_fluidization_reynolds_u,
         richardson_minimum_fluidization_reynolds_propagate,
         [0]
-    );
+    );    );
 }
 
 fn m(v: f64, rel: f64) -> Measured<f64> {
