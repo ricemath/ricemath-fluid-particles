@@ -200,7 +200,7 @@ pub fn stokes_transient_distance<T: Float>(
 
 // Uncertain forms; the formulas are in the private submodule `uncertain_part`.
 
-/// The Stokes relaxation time with measured inputs: value, std_dev and warning.
+/// The Stokes relaxation time with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///
@@ -270,7 +270,7 @@ pub fn stokes_relaxation_time_propagate<T: Float>(
     uncertain_part::stokes_relaxation_time_propagate(values, std_dev, correlation)
 }
 
-/// The Stokes transient velocity with measured inputs: value, std_dev and warning.
+/// The Stokes transient velocity with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///
@@ -341,7 +341,7 @@ pub fn stokes_transient_velocity_propagate<T: Float>(
     uncertain_part::stokes_transient_velocity_propagate(values, std_dev, correlation)
 }
 
-/// The Stokes transient distance with measured inputs: value, std_dev and warning.
+/// The Stokes transient distance with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///

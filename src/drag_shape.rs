@@ -447,7 +447,7 @@ pub fn tran_cong_drag_coefficient<T: Float>(
 
 // Uncertain forms; the formulas are in the private submodule `uncertain_part`.
 
-/// The Hadamard-Rybczynski viscosity factor with measured inputs: value, std_dev and warning.
+/// The Hadamard-Rybczynski viscosity factor with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///
@@ -515,7 +515,7 @@ pub fn hadamard_rybczynski_factor_propagate<T: Float>(
     uncertain_part::hadamard_rybczynski_factor_propagate(values, std_dev, correlation)
 }
 
-/// The Hadamard-Rybczynski drag coefficient with measured inputs: value, std_dev and warning.
+/// The Hadamard-Rybczynski drag coefficient with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///
@@ -584,7 +584,7 @@ pub fn hadamard_rybczynski_drag_coefficient_propagate<T: Float>(
     uncertain_part::hadamard_rybczynski_drag_coefficient_propagate(values, std_dev, correlation)
 }
 
-/// The Hadamard-Rybczynski terminal velocity with measured inputs: value, std_dev and warning.
+/// The Hadamard-Rybczynski terminal velocity with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///
@@ -664,7 +664,7 @@ pub fn hadamard_rybczynski_terminal_velocity_propagate<T: Float>(
     uncertain_part::hadamard_rybczynski_terminal_velocity_propagate(values, std_dev, correlation)
 }
 
-/// The Haider-Levenspiel drag coefficient with sphericity with measured inputs: value, std_dev and warning.
+/// The Haider-Levenspiel drag coefficient with sphericity with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///
@@ -733,7 +733,7 @@ pub fn haider_levenspiel_shape_drag_coefficient_propagate<T: Float>(
     uncertain_part::haider_levenspiel_shape_drag_coefficient_propagate(values, std_dev, correlation)
 }
 
-/// The Ganser drag coefficient with measured inputs: value, std_dev and warning.
+/// The Ganser drag coefficient with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///
@@ -802,7 +802,7 @@ pub fn ganser_drag_coefficient_propagate<T: Float>(
     uncertain_part::ganser_drag_coefficient_propagate(values, std_dev, correlation)
 }
 
-/// The Holzer-Sommerfeld drag coefficient with measured inputs: value, std_dev and warning.
+/// The Holzer-Sommerfeld drag coefficient with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///
@@ -872,7 +872,7 @@ pub fn holzer_sommerfeld_drag_coefficient_propagate<T: Float>(
     uncertain_part::holzer_sommerfeld_drag_coefficient_propagate(values, std_dev, correlation)
 }
 
-/// The Tran-Cong drag coefficient with measured inputs: value, std_dev and warning.
+/// The Tran-Cong drag coefficient with measured inputs: value, `std_dev` and warning.
 ///
 /// # Usage
 ///

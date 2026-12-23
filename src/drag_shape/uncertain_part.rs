@@ -23,7 +23,7 @@ const LN10: f64 = core::f64::consts::LN_10;
 macro_rules! shape_pair {
     (
         $u:ident, $prop:ident, $run:ident, $plain:ident, $n:literal, [$($arg:ident),+],
-        $ranges:expr, $core:ident, $example:literal
+        $ranges:expr, $core:expr,$example:literal
     ) => {
         pub(super) fn $u<T: Float>($($arg: Measured<T>),+) -> Result<Uncertain<T>, UncertainError> {
             let m = [$($arg),+];
@@ -75,10 +75,17 @@ fn shape_factor(p: Dual<2>, at_one: bool, a: f64, e: f64) -> Dual<2> {
     (p.ln().k(-1.0 / LN10).powf(e).k(a * LN10)).exp()
 }
 
+/// A guarded core: values, standard deviations, lower factor, full flag and input names.
+type Guarded<const N: usize> =
+    dyn Fn([f64; N], [f64; N], &[[f64; N]; N], bool, [&'static str; N]) -> Core<N>;
+
 /// Lifts a formula without guards to the shape of a guarded core.
-fn ok<const N: usize>(
-    f: fn([f64; N]) -> Dual<N>,
-) -> impl Fn([f64; N], [f64; N], &[[f64; N]; N], bool, [&'static str; N]) -> Core<N> {
+fn ok<const N: usize>(f: fn([f64; N]) -> Dual<N>) -> Box<Guarded<N>> {
+    Box::new(move |x, _sd, _l, _full, _names| Ok((f(x), None)))
+}
+
+#[cfg(any())]
+fn unused_marker<const N: usize>(f: fn([f64; N]) -> Dual<N>) -> impl Fn() {
     move |x, _sd, _l, _full, _names| Ok((f(x), None))
 }
 
@@ -139,7 +146,7 @@ fn ganser_core(
     let c = Dual::<2>::cst;
     let w = p.sqrt();
     let k1 = w.k(3.0) / w.plus(2.0);
-    let k2 = shape_factor(p, x[1] >= 1.0,1.8148, 0.5743);
+    let k2 = shape_factor(p, x[1] >= 1.0, 1.8148, 0.5743);
     let r = re * k1 * k2;
     let cd = k2
         * ((c(24.0) / r) * (c(1.0) + c(0.1118) * r.powf(0.6567)) + c(0.4305) * r / r.plus(3305.0));
@@ -173,9 +180,8 @@ fn tran_cong_core(x: [f64; 3]) -> Dual<3> {
     let c = Dual::<3>::cst;
     let xx = r * re;
     let root = circ.sqrt();
-    let cd = c(24.0) * r / re * (c(1.0) + c(0.15) / root * xx.powf(0.687))
-        + c(0.42) * r * r / (root * (c(1.0) + c(42500.0) * xx.powf(-1.16)));
-    cd
+    c(24.0) * r / re * (c(1.0) + c(0.15) / root * xx.powf(0.687))
+        + c(0.42) * r * r / (root * (c(1.0) + c(42500.0) * xx.powf(-1.16)))
 }
 
 shape_pair!(
@@ -186,7 +192,7 @@ shape_pair!(
     1,
     [viscosity_ratio],
     [(0.0, NO_UPPER)],
-    factor_core,
+    ok(factor_core),
     "[2.0_f64]"
 );
 shape_pair!(
@@ -197,7 +203,7 @@ shape_pair!(
     2,
     [re, viscosity_ratio],
     [(0.0, STOKES_RE_MAX), (0.0, NO_UPPER)],
-    hr_drag_core,
+    ok(hr_drag_core),
     "[0.5_f64, 2.0]"
 );
 shape_pair!(
@@ -229,7 +235,7 @@ shape_pair!(
         (0.0, HAIDER_LEVENSPIEL_SHAPE_RE_MAX),
         (HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN, 1.0)
     ],
-    hl_core,
+    ok(hl_core),
     "[10.0_f64, 0.8]"
 );
 shape_pair!(
@@ -262,6 +268,6 @@ shape_pair!(
     3,
     [re, diameter_ratio, circularity],
     [(0.0, TRAN_CONG_RE_MAX), (0.0, NO_UPPER), (0.0, 1.0)],
-    tran_cong_core,
+    ok(tran_cong_core),
     "[10.0_f64, 1.0, 0.8]"
 );
