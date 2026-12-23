@@ -401,21 +401,21 @@ pub(crate) fn drag_gradient(name: &str, r: f64) -> f64 {
 }
 
 fn almedeij_gradient(r: f64) -> f64 {
-            let lr = libm::log(r);
-            let a = (10.0 * (libm::log(24.0) - lr), -10.0);
-            let b = (10.0 * (libm::log(21.0) - 0.67 * lr), -6.7);
-            let c = (10.0 * (libm::log(4.0) - 0.33 * lr), -3.3);
-            let d = (10.0 * libm::log(0.4), 0.0);
-            let p1 = log_add(log_add(a, b), log_add(c, d));
-            let p2 = log_harmonic(
-                (10.0 * (libm::log(0.148) + 0.11 * lr), 1.1),
-                (10.0 * libm::log(0.5), 0.0),
-            );
-            let p3 = (10.0 * (libm::log(1.57e8) - 1.625 * lr), -16.25);
-            let p4 = log_harmonic(
-                (10.0 * (libm::log(6e-17) + 2.63 * lr), 26.3),
-                (10.0 * libm::log(0.2), 0.0),
-            );
-            let total = log_add(log_harmonic(log_add(p1, p2), p3), p4);
-            libm::exp(total.0 / 10.0) / r * (total.1 / 10.0)
+    let lr = libm::log(r);
+    let a = (10.0 * (libm::log(24.0) - lr), -10.0);
+    let b = (10.0 * (libm::log(21.0) - 0.67 * lr), -6.7);
+    let c = (10.0 * (libm::log(4.0) - 0.33 * lr), -3.3);
+    let d = (10.0 * libm::log(0.4), 0.0);
+    let p1 = log_add(log_add(a, b), log_add(c, d));
+    let p2 = log_harmonic(
+        (10.0 * (libm::log(0.148) + 0.11 * lr), 1.1),
+        (10.0 * libm::log(0.5), 0.0),
+    );
+    let p3 = (10.0 * (libm::log(1.57e8) - 1.625 * lr), -16.25);
+    let p4 = log_harmonic(
+        (10.0 * (libm::log(6e-17) + 2.63 * lr), 26.3),
+        (10.0 * libm::log(0.2), 0.0),
+    );
+    let total = log_add(log_harmonic(log_add(p1, p2), p3), p4);
+    libm::exp(total.0 / 10.0) / r * (total.1 / 10.0)
 }
