@@ -3,3 +3,7 @@
 # This list only shrinks. A new exception adds its line in the same change.
 src/float.rs 1
 src/lib.rs 1
+src/fluid_particle.rs 5
+src/fluidization.rs 4
+src/uncertain.rs 1
+tests/uncertain.rs 1

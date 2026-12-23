@@ -461,3 +461,172 @@ pub(crate) fn measured_drag<T: Float>(
         warning,
     })
 }
+
+/// Forward-mode derivative pair for exact first derivatives of the plain formulas.
+#[derive(Clone, Copy)]
+pub(crate) struct Dual<const N: usize> {
+    pub v: f64,
+    pub d: [f64; N],
+}
+impl<const N: usize> Dual<N> {
+    pub(crate) fn vars(values: [f64; N]) -> [Self; N] {
+        let mut out = [Self::cst(0.0); N];
+        for (i, (slot, v)) in out.iter_mut().zip(values).enumerate() {
+            slot.v = v;
+            if let Some(d) = slot.d.get_mut(i) {
+                *d = 1.0;
+            }
+        }
+        out
+    }
+    pub(crate) fn cst(v: f64) -> Self {
+        Self { v, d: [0.0; N] }
+    }
+    fn chain(self, v: f64, slope: f64) -> Self {
+        Self {
+            v,
+            d: self.d.map(|x| x * slope),
+        }
+    }
+    fn zip(self, o: Self, v: f64, sa: f64, sb: f64) -> Self {
+        let mut d = [0.0; N];
+        for ((slot, a), b) in d.iter_mut().zip(self.d).zip(o.d) {
+            *slot = a * sa + b * sb;
+        }
+        Self { v, d }
+    }
+    pub(crate) fn powf(self, p: f64) -> Self {
+        let v = libm::pow(self.v, p);
+        self.chain(v, p * libm::pow(self.v, p - 1.0))
+    }
+    pub(crate) fn sqrt(self) -> Self {
+        let v = libm::sqrt(self.v);
+        self.chain(v, 0.5 / v)
+    }
+    /// Absolute value; the slope at 0 is 0 (callers guard that point).
+    pub(crate) fn abs(self) -> Self {
+        let s = if self.v > 0.0 {
+            1.0
+        } else if self.v < 0.0 {
+            -1.0
+        } else {
+            0.0
+        };
+        self.chain(self.v.abs(), s)
+    }
+    pub(crate) fn k(self, c: f64) -> Self {
+        self.chain(self.v * c, c)
+    }
+    pub(crate) fn plus(self, c: f64) -> Self {
+        self.chain(self.v + c, 1.0)
+    }
+}
+impl<const N: usize> core::ops::Add for Dual<N> {
+    type Output = Self;
+    fn add(self, o: Self) -> Self {
+        self.zip(o, self.v + o.v, 1.0, 1.0)
+    }
+}
+impl<const N: usize> core::ops::Sub for Dual<N> {
+    type Output = Self;
+    fn sub(self, o: Self) -> Self {
+        self.zip(o, self.v - o.v, 1.0, -1.0)
+    }
+}
+impl<const N: usize> core::ops::Mul for Dual<N> {
+    type Output = Self;
+    fn mul(self, o: Self) -> Self {
+        self.zip(o, self.v * o.v, o.v, self.v)
+    }
+}
+impl<const N: usize> core::ops::Div for Dual<N> {
+    type Output = Self;
+    fn div(self, o: Self) -> Self {
+        let q = self.v / o.v;
+        self.zip(o, q, 1.0 / o.v, -q / o.v)
+    }
+}
+
+pub(crate) fn check_sd<T: Float, const N: usize>(
+    sd: [T; N],
+    names: [&'static str; N],
+) -> Result<(), UncertainError> {
+    for (s, name) in sd.iter().zip(names) {
+        if !s.is_finite() || *s < T::ZERO {
+            return Err(UncertainError::BadStdDev { input: name });
+        }
+    }
+    Ok(())
+}
+
+/// Standard deviation of a quantity with the given gradient.
+pub(crate) fn std_of<const N: usize>(
+    sd: [f64; N],
+    gradient: [f64; N],
+    lower: [[f64; N]; N],
+    names: [&'static str; N],
+) -> Result<f64, UncertainError> {
+    Ok(finish(0.0_f64, sd, gradient, lower, None, names)?
+        .output
+        .std_dev)
+}
+
+/// Unavailable when a density difference has no single derivative (zero, or within 2 sd of it).
+pub(crate) fn guard_difference<const N: usize>(
+    x: [f64; N],
+    sd: [f64; N],
+    lower: [[f64; N]; N],
+    names: [&'static str; N],
+    (plus, minus): (usize, usize),
+    full: bool,
+) -> Result<(), UncertainError> {
+    let mut g = [0.0; N];
+    if let Some(s) = g.get_mut(plus) {
+        *s = 1.0;
+    }
+    if let Some(s) = g.get_mut(minus) {
+        *s = -1.0;
+    }
+    let delta = x.get(plus).copied().unwrap_or(0.0) - x.get(minus).copied().unwrap_or(0.0);
+    let dsd = std_of(sd, g, lower, names)?;
+    if (delta == 0.0 && (full || dsd > 0.0)) || (dsd > 0.0 && delta.abs() <= 2.0 * dsd) {
+        return Err(unavailable(
+            "a density difference has no single derivative near zero",
+        ));
+    }
+    Ok(())
+}
+
+/// Finish a calculation from a dual result: exact inputs lose their derivative unless `full`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one call assembles value, gradient, warnings and ranges together"
+)]
+pub(crate) fn assemble<T: Float, const N: usize>(
+    value: T,
+    sd: [T; N],
+    out: Dual<N>,
+    lower: [[f64; N]; N],
+    extra: Option<Warning>,
+    ranges: [(f64, f64); N],
+    names: [&'static str; N],
+    full: bool,
+    x: [f64; N],
+) -> Result<Propagated<T, N>, UncertainError> {
+    let mut gradient = out.d;
+    if !full {
+        for (s, g) in sd.iter().zip(&mut gradient) {
+            if *s == T::ZERO {
+                *g = 0.0;
+            }
+        }
+    }
+    let warning = extra.or_else(|| {
+        x.iter()
+            .zip(sd)
+            .zip(ranges)
+            .zip(names)
+            .find_map(|(((v, s), (lo, hi)), name)| near(*v, s.to_f64(), lo, hi, name))
+    });
+    finish(value, sd, gradient, lower, warning, names)
+}

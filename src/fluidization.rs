@@ -494,3 +494,802 @@ pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
 pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, 31.6, 0.0425)
 }
+
+use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError, Warning};
+
+type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn inertial_dual(x: [f64; 1], _sd: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    let [p] = Dual::vars(x);
+    Ok((p.powf(-1.0).k(1.75 * 0.0408).powf(1.0 / 3.0), None))
+}
+
+fn viscous_dual(x: [f64; 1], _sd: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    // Implicit derivative of 150 (1 - e) = k p^2 e^3.
+    let p = x.first().copied().unwrap_or(1.0);
+    let e = wen_yu_voidage_viscous::<f64>(p).map_err(UncertainError::Plain)?;
+    let k = 2.0 * 33.7 / 0.0408;
+    let slope = -2.0 * k * p * e * e * e / (150.0 + 3.0 * k * p * p * e * e);
+    Ok((Dual { v: e, d: [slope] }, None))
+}
+
+fn pressure_drop_dual(x: [f64; 5], sd: [f64; 5], lower: [[f64; 5]; 5], _f: bool) -> Core<5> {
+    let names = ["height", "voidage", "rho_particle", "rho_fluid", "g"];
+    let [h, e, rp, rf, g] = Dual::vars(x);
+    let delta = rp - rf;
+    let s = uncertain::std_of(sd, delta.d, lower, names)?;
+    let warning = uncertain::near(delta.v, s, 0.0, f64::INFINITY, "rho_particle");
+    Ok((h * e.k(-1.0).plus(1.0) * delta * g, warning))
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn bed_height_dual(x: [f64; 3], _sd: [f64; 3], _l: [[f64; 3]; 3], _f: bool) -> Core<3> {
+    let [h0, e0, e] = Dual::vars(x);
+    Ok((h0 * e0.k(-1.0).plus(1.0) / e.k(-1.0).plus(1.0), None))
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn ergun_dual(x: [f64; 3], _sd: [f64; 3], _l: [[f64; 3]; 3], _f: bool) -> Core<3> {
+    let [ar, e, p] = Dual::vars(x);
+    let m = e.k(-1.0).plus(1.0);
+    let b = m.k(150.0) / (p * p * e * e * e);
+    let ratio = ar / b;
+    let q = (p.k(7.0) / m.k(150.0)) * ratio;
+    Ok((ratio.k(2.0) / q.plus(1.0).sqrt().plus(1.0), None))
+}
+
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "all dual functions share one fallible signature with the guarded ones"
+)]
+fn fit_dual(c1: f64, c2: f64, x: [f64; 1]) -> Core<1> {
+    let [a] = Dual::vars(x);
+    let t = a.k(c2);
+    Ok((t / t.plus(c1 * c1).sqrt().plus(c1), None))
+}
+fn wen_yu_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    fit_dual(33.7, 0.0408, x)
+}
+fn chitester_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    fit_dual(28.7, 0.0494, x)
+}
+fn grace_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    fit_dual(27.2, 0.0408, x)
+}
+fn richardson_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+    fit_dual(25.7, 0.0365, x)
+}
+
+/// The inertial Wen-Yu voidage with measured inputs, in the order of [`wen_yu_voidage_inertial`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::wen_yu_voidage_inertial_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = wen_yu_voidage_inertial_u(m(0.5)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`wen_yu_voidage_inertial_propagate`]
+pub fn wen_yu_voidage_inertial_u<T: Float>(
+    sphericity: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [sphericity];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(wen_yu_voidage_inertial_propagation(values, sd, None, false)?.output)
+}
+
+/// The inertial Wen-Yu voidage with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::wen_yu_voidage_inertial_propagate;
+/// let p = wen_yu_voidage_inertial_propagate([0.5], [0.005], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`wen_yu_voidage_inertial_u`]
+pub fn wen_yu_voidage_inertial_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    wen_yu_voidage_inertial_propagation(values, std_dev, correlation, true)
+}
+
+fn wen_yu_voidage_inertial_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [sphericity] = values;
+    let value = wen_yu_voidage_inertial(sphericity)?;
+    let names = ["sphericity"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = inertial_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0714, 1.0)],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The viscous Wen-Yu voidage with measured inputs, in the order of [`wen_yu_voidage_viscous`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::wen_yu_voidage_viscous_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = wen_yu_voidage_viscous_u(m(0.5)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`wen_yu_voidage_viscous_propagate`]
+pub fn wen_yu_voidage_viscous_u<T: Float>(
+    sphericity: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [sphericity];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(wen_yu_voidage_viscous_propagation(values, sd, None, false)?.output)
+}
+
+/// The viscous Wen-Yu voidage with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous_propagate;
+/// let p = wen_yu_voidage_viscous_propagate([0.5], [0.005], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`wen_yu_voidage_viscous_u`]
+pub fn wen_yu_voidage_viscous_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    wen_yu_voidage_viscous_propagation(values, std_dev, correlation, true)
+}
+
+fn wen_yu_voidage_viscous_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [sphericity] = values;
+    let value = wen_yu_voidage_viscous(sphericity)?;
+    let names = ["sphericity"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = viscous_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
+}
+
+/// The fluidized bed pressure drop with measured inputs, in the order of [`fluidized_bed_pressure_drop`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::fluidized_bed_pressure_drop_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = fluidized_bed_pressure_drop_u(m(1.0), m(0.5), m(2000.0), m(1000.0), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`fluidized_bed_pressure_drop_propagate`]
+pub fn fluidized_bed_pressure_drop_u<T: Float>(
+    height: Measured<T>,
+    voidage: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [height, voidage, rho_particle, rho_fluid, g];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(fluidized_bed_pressure_drop_propagation(values, sd, None, false)?.output)
+}
+
+/// The fluidized bed pressure drop with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::fluidized_bed_pressure_drop_propagate;
+/// let p = fluidized_bed_pressure_drop_propagate([1.0, 0.5, 2000.0, 1000.0, 9.81], [0.01, 0.005, 20.0, 10.0, 0.0981], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`fluidized_bed_pressure_drop_u`]
+pub fn fluidized_bed_pressure_drop_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    fluidized_bed_pressure_drop_propagation(values, std_dev, correlation, true)
+}
+
+fn fluidized_bed_pressure_drop_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [height, voidage, rho_particle, rho_fluid, g] = values;
+    let value = fluidized_bed_pressure_drop(height, voidage, rho_particle, rho_fluid, g)?;
+    let names = ["height", "voidage", "rho_particle", "rho_fluid", "g"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = pressure_drop_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, 1.0),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The bed height at a voidage with measured inputs, in the order of [`bed_height_at_voidage`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::bed_height_at_voidage_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = bed_height_at_voidage_u(m(1.0), m(0.4), m(0.5)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`bed_height_at_voidage_propagate`]
+pub fn bed_height_at_voidage_u<T: Float>(
+    height0: Measured<T>,
+    voidage0: Measured<T>,
+    voidage: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [height0, voidage0, voidage];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(bed_height_at_voidage_propagation(values, sd, None, false)?.output)
+}
+
+/// The bed height at a voidage with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::bed_height_at_voidage_propagate;
+/// let p = bed_height_at_voidage_propagate([1.0, 0.4, 0.5], [0.01, 0.004, 0.005], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`bed_height_at_voidage_u`]
+pub fn bed_height_at_voidage_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    bed_height_at_voidage_propagation(values, std_dev, correlation, true)
+}
+
+fn bed_height_at_voidage_propagation<T: Float>(
+    values: [T; 3],
+    sd: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+    full: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [height0, voidage0, voidage] = values;
+    let value = bed_height_at_voidage(height0, voidage0, voidage)?;
+    let names = ["height0", "voidage0", "voidage"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = bed_height_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY), (0.0, 1.0), (0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The Ergun minimum fluidization Reynolds number with measured inputs, in the order of [`ergun_minimum_fluidization_reynolds`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::ergun_minimum_fluidization_reynolds_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = ergun_minimum_fluidization_reynolds_u(m(1000.0), m(0.4), m(0.8)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`ergun_minimum_fluidization_reynolds_propagate`]
+pub fn ergun_minimum_fluidization_reynolds_u<T: Float>(
+    ar: Measured<T>,
+    voidage: Measured<T>,
+    sphericity: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [ar, voidage, sphericity];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(ergun_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
+}
+
+/// The Ergun minimum fluidization Reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::ergun_minimum_fluidization_reynolds_propagate;
+/// let p = ergun_minimum_fluidization_reynolds_propagate([1000.0, 0.4, 0.8], [10.0, 0.004, 0.008], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`ergun_minimum_fluidization_reynolds_u`]
+pub fn ergun_minimum_fluidization_reynolds_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    ergun_minimum_fluidization_reynolds_propagation(values, std_dev, correlation, true)
+}
+
+fn ergun_minimum_fluidization_reynolds_propagation<T: Float>(
+    values: [T; 3],
+    sd: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+    full: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [ar, voidage, sphericity] = values;
+    let value = ergun_minimum_fluidization_reynolds(ar, voidage, sphericity)?;
+    let names = ["ar", "voidage", "sphericity"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = ergun_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY), (0.0, 1.0), (0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The Wen-Yu minimum fluidization Reynolds number with measured inputs, in the order of [`wen_yu_minimum_fluidization_reynolds`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::wen_yu_minimum_fluidization_reynolds_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = wen_yu_minimum_fluidization_reynolds_u(m(1000.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`wen_yu_minimum_fluidization_reynolds_propagate`]
+pub fn wen_yu_minimum_fluidization_reynolds_u<T: Float>(
+    ar: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [ar];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(wen_yu_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
+}
+
+/// The Wen-Yu minimum fluidization Reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::wen_yu_minimum_fluidization_reynolds_propagate;
+/// let p = wen_yu_minimum_fluidization_reynolds_propagate([1000.0], [10.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`wen_yu_minimum_fluidization_reynolds_u`]
+pub fn wen_yu_minimum_fluidization_reynolds_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    wen_yu_minimum_fluidization_reynolds_propagation(values, std_dev, correlation, true)
+}
+
+fn wen_yu_minimum_fluidization_reynolds_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [ar] = values;
+    let value = wen_yu_minimum_fluidization_reynolds(ar)?;
+    let names = ["ar"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = wen_yu_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The Chitester minimum fluidization Reynolds number with measured inputs, in the order of [`chitester_minimum_fluidization_reynolds`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::chitester_minimum_fluidization_reynolds_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = chitester_minimum_fluidization_reynolds_u(m(1000.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`chitester_minimum_fluidization_reynolds_propagate`]
+pub fn chitester_minimum_fluidization_reynolds_u<T: Float>(
+    ar: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [ar];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(chitester_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
+}
+
+/// The Chitester minimum fluidization Reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::chitester_minimum_fluidization_reynolds_propagate;
+/// let p = chitester_minimum_fluidization_reynolds_propagate([1000.0], [10.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`chitester_minimum_fluidization_reynolds_u`]
+pub fn chitester_minimum_fluidization_reynolds_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    chitester_minimum_fluidization_reynolds_propagation(values, std_dev, correlation, true)
+}
+
+fn chitester_minimum_fluidization_reynolds_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [ar] = values;
+    let value = chitester_minimum_fluidization_reynolds(ar)?;
+    let names = ["ar"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = chitester_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The Grace minimum fluidization Reynolds number with measured inputs, in the order of [`grace_minimum_fluidization_reynolds`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::grace_minimum_fluidization_reynolds_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = grace_minimum_fluidization_reynolds_u(m(1000.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`grace_minimum_fluidization_reynolds_propagate`]
+pub fn grace_minimum_fluidization_reynolds_u<T: Float>(
+    ar: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [ar];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(grace_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
+}
+
+/// The Grace minimum fluidization Reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::grace_minimum_fluidization_reynolds_propagate;
+/// let p = grace_minimum_fluidization_reynolds_propagate([1000.0], [10.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`grace_minimum_fluidization_reynolds_u`]
+pub fn grace_minimum_fluidization_reynolds_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    grace_minimum_fluidization_reynolds_propagation(values, std_dev, correlation, true)
+}
+
+fn grace_minimum_fluidization_reynolds_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [ar] = values;
+    let value = grace_minimum_fluidization_reynolds(ar)?;
+    let names = ["ar"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = grace_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}
+
+/// The Richardson minimum fluidization Reynolds number with measured inputs, in the order of [`richardson_minimum_fluidization_reynolds`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{fluidization::richardson_minimum_fluidization_reynolds_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = richardson_minimum_fluidization_reynolds_u(m(1000.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`richardson_minimum_fluidization_reynolds_propagate`]
+pub fn richardson_minimum_fluidization_reynolds_u<T: Float>(
+    ar: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [ar];
+    let values = inputs.map(Measured::value);
+    let sd = inputs.map(Measured::std_dev);
+    Ok(richardson_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
+}
+
+/// The Richardson minimum fluidization Reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::fluidization::richardson_minimum_fluidization_reynolds_propagate;
+/// let p = richardson_minimum_fluidization_reynolds_propagate([1000.0], [10.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`richardson_minimum_fluidization_reynolds_u`]
+pub fn richardson_minimum_fluidization_reynolds_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    richardson_minimum_fluidization_reynolds_propagation(values, std_dev, correlation, true)
+}
+
+fn richardson_minimum_fluidization_reynolds_propagation<T: Float>(
+    values: [T; 1],
+    sd: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [ar] = values;
+    let value = richardson_minimum_fluidization_reynolds(ar)?;
+    let names = ["ar"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = richardson_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, f64::INFINITY)],
+        names,
+        full,
+        x,
+    )
+}

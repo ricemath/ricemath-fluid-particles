@@ -5,7 +5,7 @@ The generated table includes the value, full gradient and uncorrelated std_dev.
 Relative replay tolerance is 1e-9 for every f64 function.
 """
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 
 import mpmath as mp
@@ -139,6 +139,142 @@ def rows() -> Iterator[str]:
                 ]
             )
 
+    yield from part2_rows()
+
+
+Num = mp.mpf
+
+
+def tomiyama(lead: str, cap: str | None) -> Callable[[Num, Num], Num]:
+    """Return the Tomiyama drag law with its leading constant and optional cap."""
+
+    def f(re: Num, eo: Num) -> Num:
+        viscous = M(lead) / re * (1 + M("0.15") * re ** M("0.687"))
+        if cap is not None:
+            viscous = min(viscous, M(cap) / re)
+        return max(viscous, M(8) / 3 * eo / (eo + 4))
+
+    return f
+
+
+def morton(*a: Num) -> Num:
+    """Morton number from rp, rf, mu, s, g."""
+    rp, rf, mu, s, g = a
+    return g * abs(rp - rf) * mu**4 / (rf**2 * s**3)
+
+
+def mendelson(*a: Num) -> Num:
+    """Mendelson bubble velocity from d, rf, s, g."""
+    d, rf, s, g = a
+    return mp.sqrt(2 * s / (rf * d) + g * d / 2)
+
+
+def grace(*a: Num) -> Num:
+    """Grace terminal velocity from d, rp, rf, mu, s, g."""
+    d, rp, rf, mu, s, g = a
+    eo = g * abs(rp - rf) * d**2 / s
+    mo = morton(rp, rf, mu, s, g)
+    h = M(4) / 3 * eo * mo ** M("-0.149") * (mu / M("0.0009")) ** M("-0.14")
+    j = M("0.94") * h ** M("0.757") if h <= M("59.3") else M("3.42") * h ** M("0.441")
+    return mu / rf / d * mo ** M("-0.149") * (j - M("0.857"))
+
+
+def voidage_inertial(*a: Num) -> Num:
+    """Wen-Yu inertial voidage."""
+    return (M("1.75") * M("0.0408") / a[0]) ** (M(1) / 3)
+
+
+def voidage_viscous(*a: Num) -> Num:
+    """Wen-Yu viscous voidage, from the root of the Ergun balance."""
+    k = 2 * M("33.7") / M("0.0408")
+    return mp.findroot(lambda e: 150 * (1 - e) - k * a[0] ** 2 * e**3, M("0.5"))
+
+
+def pressure_drop(*a: Num) -> Num:
+    """Fluidized bed pressure drop from h, e, rp, rf, g."""
+    h, e, rp, rf, g = a
+    return h * (1 - e) * (rp - rf) * g
+
+
+def bed_height(*a: Num) -> Num:
+    """Bed height at voidage from h0, e0, e."""
+    h0, e0, e = a
+    return h0 * (1 - e0) / (1 - e)
+
+
+def ergun(*a: Num) -> Num:
+    """Ergun minimum fluidization Reynolds number from ar, e, p."""
+    ar, e, p = a
+    b = 150 * (1 - e) / (p**2 * e**3)
+    q = 7 * p / (150 * (1 - e)) * ar / b
+    return 2 * (ar / b) / (1 + mp.sqrt(1 + q))
+
+
+def fit(c1: str, c2: str) -> Callable[..., Num]:
+    """Return a two-constant minimum fluidization fit of the Archimedes number."""
+    return lambda a: M(c2) * a / (mp.sqrt(M(c1) ** 2 + M(c2) * a) + M(c1))
+
+
+GRACE_FLUID = ("1.2", "998", "0.001", "0.072", "9.81")
+ARCH = [("1000",), ("1e6",), ("0.5",)]
+VOID = [("0.5",), ("0.9",), ("0.2",)]
+CASES = [
+    ("morton_number", morton,
+     [("3", "1", "1", "1", "9"), ("1200", "1000", "0.001", "0.07", "9.81")]),
+    ("mendelson_bubble_velocity", mendelson,
+     [("2", "1", "3", "1"), ("0.01", "1000", "0.07", "9.81")]),
+    ("davies_taylor_bubble_velocity", lambda r, g: mp.mpf(2) / 3 * mp.sqrt(g * r),
+     [("1", "9"), ("0.02", "9.81")]),
+    ("bubble_drag_coefficient_tomiyama_clean", tomiyama("16", "48"),
+     [("1e4", "4"), ("0.5", "0.1"), ("100", "2")]),
+    ("bubble_drag_coefficient_tomiyama_contaminated", tomiyama("24", None),
+     [("1", "1"), ("1e4", "20"), ("30", "0.5")]),
+    ("distorted_drag_coefficient_ishii_zuber", lambda eo: mp.mpf(2) / 3 * mp.sqrt(eo),
+     [("9",), ("0.5",), ("30",)]),
+    ("grace_terminal_velocity", grace, [("0.005", *GRACE_FLUID), ("0.003", *GRACE_FLUID)]),
+    ("wen_yu_voidage_inertial", voidage_inertial, VOID),
+    ("wen_yu_voidage_viscous", voidage_viscous, VOID),
+    ("fluidized_bed_pressure_drop", pressure_drop,
+     [("1", "0.5", "2000", "1000", "9.81"), ("0.3", "0.8", "2500", "1.2", "9.81")]),
+    ("bed_height_at_voidage", bed_height, [("1", "0.4", "0.5"), ("0.2", "0.45", "0.8")]),
+    ("ergun_minimum_fluidization_reynolds", ergun,
+     [("1000", "0.4", "0.8"), ("1e5", "0.45", "0.6"), ("0", "0.4", "0.8")]),
+    ("wen_yu_minimum_fluidization_reynolds", fit("33.7", "0.0408"), ARCH),
+    ("chitester_minimum_fluidization_reynolds", fit("28.7", "0.0494"), ARCH),
+    ("grace_minimum_fluidization_reynolds", fit("27.2", "0.0408"), ARCH),
+    ("richardson_minimum_fluidization_reynolds", fit("25.7", "0.0365"), ARCH),
+]
+
+
+def part2_point(name: str, formula: Callable[..., Num], numbers: tuple[str, ...]) -> Iterator[str]:
+    """Rows of one function at one point."""
+    values = tuple(map(M, numbers))
+    n = len(values)
+    # An input of 0 keeps its derivative but gets the standard deviation 0.
+    sd = tuple(v / 1000 for v in values)
+    gradient = [
+        mp.diff(formula, values, tuple(int(i == j) for j in range(n))) for i in range(n)
+    ]
+    deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(gradient, sd, strict=True)))
+    for suffix in ["u", "propagate"]:
+        yield "\t".join(
+            [
+                name + "_" + suffix,
+                encode(values),
+                encode(sd),
+                encode([formula(*values)]),
+                encode(gradient),
+                encode([deviation]),
+            ]
+        )
+
+
+def part2_rows() -> Iterator[str]:
+    """Fluid-particle and fluidization functions, from the formulas of spec/."""
+    for name, formula, points in CASES:
+        for numbers in points:
+            yield from part2_point(name, formula, numbers)
+
 
 def main() -> None:
     """Write the reproducible oracle output."""
@@ -157,7 +293,8 @@ def main() -> None:
         {
             row.split("\t", 1)[0]: row
             for row in reversed(data)
-            if not row.startswith("eotvos_number_")
+            if row.split("\t", 1)[0].endswith("_drag_coefficient_u")
+            or row.split("\t", 1)[0].endswith("_drag_coefficient_propagate")
         }.values()
     )
     (ROOT / "tests/data/uncertain_drag_reference.tsv").write_text(
