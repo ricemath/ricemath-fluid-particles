@@ -439,6 +439,7 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
 mkdir -p target/capi
+node --test java/maven-workflow.test.mjs
 step "Java: Maven metadata and Cargo version agree"
 python3 -I - <<'JAVA_POM'
 import pathlib
