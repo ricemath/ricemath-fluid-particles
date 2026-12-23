@@ -185,7 +185,13 @@ def tomiyama_rows() -> list[Row]:
 
 def grace_rows() -> list[Row]:
     """Return the seam of grace_terminal_velocity where J changes from one fit to the other."""
-    rho_p, rho_f, mu, st, g = mpf("1.2"), mpf(1000), mpf("0.001"), mpf("0.072"), mpf("9.81")
+    rho_p, rho_f, mu, st, g = (
+        mpf("1.2"),
+        mpf(1000),
+        mpf("0.001"),
+        mpf("0.072"),
+        mpf("9.81"),
+    )
 
     def h_of(d: mpf) -> mpf:
         eo = g * (rho_f - rho_p) * d * d / st
@@ -254,7 +260,8 @@ SEAM_INTRO = """
 ## Seams of the functions in scope
 
 A seam is a place where the formula, a table row, a clamp or a regime changes. Each seam below was
-read from the source folder (file and line). The step is the value on the right minus the value on the left.
+read from the source folder (file and line). The step is the value on the right minus the
+value on the left.
 The slopes are the derivatives of the result with respect to the input that moves, on each side.
 Both are calculated with mpmath at 50 digits from the formula of the source, not by the crate.
 
