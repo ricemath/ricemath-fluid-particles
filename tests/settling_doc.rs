@@ -40,7 +40,7 @@ fn drag_law_variants() -> Vec<String> {
     names
 }
 
-/// The text of the settling_velocity section of the functions page.
+/// The text of the `settling_velocity` section of the functions page.
 fn settling_section() -> String {
     let page = repo_file("docs/pages/functions.md");
     let start = page
