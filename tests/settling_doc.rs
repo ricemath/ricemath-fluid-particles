@@ -95,7 +95,7 @@ fn settling_velocity_names_only_real_drag_laws() {
     }
 }
 
-/// Pages whose `law` help text must describe the DragLaw type, not a law the type lacks.
+/// Pages whose `law` help text must describe the `DragLaw` type, not a law the type lacks.
 const PAGES: &[&str] = &[
     "README.md",
     "perl/lib/Math/RiceMath/FluidParticles.pm",
@@ -113,7 +113,12 @@ fn every_page_names_only_real_drag_laws() {
         let text = repo_file(page);
         // A law is written as `Name`, C<Name> or DragLaw::Name. The function name
         // `ceylan_drag_coefficient` is not a law and stays allowed on every page.
-        for form in ["`Ceylan`", "C<Ceylan>", "DragLaw::Ceylan", "is not allowed here"] {
+        for form in [
+            "`Ceylan`",
+            "C<Ceylan>",
+            "DragLaw::Ceylan",
+            "is not allowed here",
+        ] {
             assert!(
                 !text.contains(form),
                 "{page} still names the law {form}, which is not a DragLaw variant"
