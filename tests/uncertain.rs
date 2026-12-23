@@ -1209,7 +1209,7 @@ mod part4 {
         assert!(kc(ex(1.0 / 512.0 * 2.0)).is_err());
         // stokes terminal velocity: Reynolds limit of the law
         assert_eq!(
-            w(stokes_terminal_velocity_u(m(2.2e-4, 0.02), ex(2650.0), ex(1000.0), ex(1e-3), ex(9.81)).unwrap()),
+            w(stokes_terminal_velocity_u(m(9.5e-5, 0.1), ex(2650.0), ex(1000.0), ex(1e-3), ex(9.81)).unwrap()),
             Some("diameter")
         );
         assert!(stokes_terminal_velocity_u(ex(1e-3), ex(2650.0), ex(1000.0), ex(1e-3), ex(9.81)).is_err());
