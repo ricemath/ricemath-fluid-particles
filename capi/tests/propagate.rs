@@ -168,9 +168,13 @@ fn build_library(root: &Path) -> PathBuf {
 }
 
 fn run(cmd: &mut Command) -> String {
-    let Ok(out) = cmd.output() else {
-        panic!("command did not start");
-    };
+    let res = cmd.output();
+    assert!(res.is_ok(), "command did not start");
+    let out = res.unwrap_or_else(|_| std::process::Output {
+        status: std::process::ExitStatus::default(),
+        stdout: Vec::new(),
+        stderr: Vec::new(),
+    });
     assert!(
         out.status.success(),
         "{}",
