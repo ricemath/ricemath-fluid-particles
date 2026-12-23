@@ -14,12 +14,16 @@ fn near(actual: f64, expected: f64, scale: f64) -> bool {
     (actual - expected).abs() <= 1e-9 * expected.abs() + 1e-12 * scale
 }
 
+fn coerce(f: Replay) -> Replay {
+    f
+}
+
 macro_rules! table {
     ($($c:ident, $core:path, $n:literal;)*) => {
         fn replay_table() -> Vec<(&'static str, Replay)> {
             vec![$((
                 stringify!($core),
-                (|x: &[f64], s: &[f64]| {
+                coerce(|x: &[f64], s: &[f64]| -> Option<(u64, f64, Vec<f64>)> {
                     let xs: [f64; $n] = x.try_into().ok()?;
                     let ss: [f64; $n] = s.try_into().ok()?;
                     let expected = $core(xs, ss, None).ok()?;
@@ -31,7 +35,7 @@ macro_rules! table {
                     assert_eq!(out.value.to_bits(), expected.output.value.to_bits());
                     assert_eq!(out.std_dev.to_bits(), expected.output.std_dev.to_bits());
                     Some((out.value.to_bits(), out.std_dev, g.to_vec()))
-                }) as Replay,
+                }),
             ),)*]
         }
     };
