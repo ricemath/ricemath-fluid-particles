@@ -63,7 +63,7 @@ def generate(source: str) -> str:
                 raise ValueError(message)
             doc, name, name32, args = match.groups()
             lines.append(f"/* {doc} */")
-            for ctype, symbol, suffix in (("double", name, ""), ("float", name32, "_f32")):
+            for symbol, suffix in ((name, ""), (name32, "_f32")):
                 params = ", ".join(f"rm_measured{suffix} {arg}" for arg in args.split(", "))
                 lines.append(
                     f"int32_t {symbol}({params}, rm_measured_out{suffix} *out, "
