@@ -11,11 +11,12 @@ public final class LoaderTest {
     private LoaderTest() {}
 
     private static void run(String classpath, String libraryPath, String property, String environment,
-                            boolean success) throws Exception {
+                            boolean success, String... probeArgs) throws Exception {
         var command = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
             "--enable-native-access=ALL-UNNAMED", "-XX:-UsePerfData", "-Djava.library.path=" + libraryPath));
         if (property != null) command.add("-Dricemath.fluid-particles.lib=" + property);
         command.addAll(List.of("-cp", classpath, LoaderTest.class.getName(), "probe"));
+        command.addAll(List.of(probeArgs));
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
         builder.environment().remove("RICEMATH_FLUID_PARTICLES_LIB");
         if (environment != null) builder.environment().put("RICEMATH_FLUID_PARTICLES_LIB", environment);
@@ -24,7 +25,8 @@ public final class LoaderTest {
         String text = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         BindingTest.check((process.exitValue() == 0) == success, "loader outcome: " + text);
         if (success) BindingTest.check(text.contains("loaded: "), "version missing");
-        else BindingTest.check(text.contains("ricemath.fluid-particles.lib")
+        if (probeArgs.length > 0) BindingTest.check(text.contains("linux-missing"), "platform missing: " + text);
+        else if (!success) BindingTest.check(text.contains("ricemath.fluid-particles.lib")
             && text.contains(System.mapLibraryName("ricemath_fluid_particles_capi")), "loader diagnostic: " + text);
     }
 
@@ -34,6 +36,11 @@ public final class LoaderTest {
      */
     public static void main(String[] args) throws Exception {
         if (args[0].equals("probe")) {
+            if (args.length > 1) {
+                java.lang.foreign.Linker.nativeLinker();
+                System.setProperty("os.name", "Linux");
+                System.setProperty("os.arch", "missing");
+            }
             System.out.println("loaded: " + FluidParticles.version());
             return;
         }
@@ -53,11 +60,18 @@ public final class LoaderTest {
                 Files.copy(file, output);
                 output.closeEntry();
             }
-            output.putNextEntry(new JarEntry(System.mapLibraryName("ricemath_fluid_particles_capi")));
+            String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+            os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : "linux";
+            String arch = System.getProperty("os.arch");
+            arch = arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch;
+            output.putNextEntry(new JarEntry("native/" + os + "-" + arch + "/"
+                + System.mapLibraryName("ricemath_fluid_particles_capi")));
             Files.copy(Path.of(library), output);
             output.closeEntry();
         }
         run(jar.toString(), absent, null, null, true);
+        // Given an absent architecture, when the jar loads, then its diagnostic names it and the property.
+        run(jar.toString(), absent, null, null, false, "missing");
         // An explicit property also takes precedence over the packed library.
         run(jar.toString(), absent, absent, null, false);
         System.out.println("loader: property, environment, packed jar, system path and diagnostics");
