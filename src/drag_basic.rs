@@ -241,9 +241,15 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// ```
 /// # See also
 /// [`stokes_drag_coefficient_propagate`]
-pub fn stokes_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn stokes_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     if re.std_dev() == T::ZERO {
-        return Ok(Uncertain { value: stokes_drag_coefficient(re.value())?, std_dev: T::ZERO, warning: None });
+        return Ok(Uncertain {
+            value: stokes_drag_coefficient(re.value())?,
+            std_dev: T::ZERO,
+            warning: None,
+        });
     }
     Ok(stokes_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
 }
@@ -266,13 +272,30 @@ pub fn stokes_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<
 /// ```
 /// # See also
 /// [`stokes_drag_coefficient_u`]
-pub fn stokes_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn stokes_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [re] = values;
     let [sd] = std_dev;
     let value = stokes_drag_coefficient(re)?;
     let lower = uncertain::factor(correlation)?;
-    let warning = uncertain::near(re.to_f64(), sd.to_f64(), 0.0, T::from_f64(STOKES_RE_MAX).to_f64(), "re");
-    uncertain::finish(value, std_dev, [uncertain::drag_gradient("stokes", re.to_f64())], lower, warning, ["re"])
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(STOKES_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("stokes", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
 }
 
 /// First-order uncertainty for [`oseen_drag_coefficient`].
@@ -294,7 +317,11 @@ pub fn stokes_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 
 /// [`oseen_drag_coefficient_propagate`]
 pub fn oseen_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     if re.std_dev() == T::ZERO {
-        return Ok(Uncertain { value: oseen_drag_coefficient(re.value())?, std_dev: T::ZERO, warning: None });
+        return Ok(Uncertain {
+            value: oseen_drag_coefficient(re.value())?,
+            std_dev: T::ZERO,
+            warning: None,
+        });
     }
     Ok(oseen_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
 }
@@ -317,13 +344,30 @@ pub fn oseen_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T
 /// ```
 /// # See also
 /// [`oseen_drag_coefficient_u`]
-pub fn oseen_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn oseen_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [re] = values;
     let [sd] = std_dev;
     let value = oseen_drag_coefficient(re)?;
     let lower = uncertain::factor(correlation)?;
-    let warning = uncertain::near(re.to_f64(), sd.to_f64(), 0.0, T::from_f64(OSEEN_RE_MAX).to_f64(), "re");
-    uncertain::finish(value, std_dev, [uncertain::drag_gradient("oseen", re.to_f64())], lower, warning, ["re"])
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(OSEEN_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("oseen", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
 }
 
 /// First-order uncertainty for [`schiller_naumann_drag_coefficient`].
@@ -343,9 +387,15 @@ pub fn oseen_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1
 /// ```
 /// # See also
 /// [`schiller_naumann_drag_coefficient_propagate`]
-pub fn schiller_naumann_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn schiller_naumann_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     if re.std_dev() == T::ZERO {
-        return Ok(Uncertain { value: schiller_naumann_drag_coefficient(re.value())?, std_dev: T::ZERO, warning: None });
+        return Ok(Uncertain {
+            value: schiller_naumann_drag_coefficient(re.value())?,
+            std_dev: T::ZERO,
+            warning: None,
+        });
     }
     Ok(schiller_naumann_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
 }
@@ -368,11 +418,28 @@ pub fn schiller_naumann_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<
 /// ```
 /// # See also
 /// [`schiller_naumann_drag_coefficient_u`]
-pub fn schiller_naumann_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn schiller_naumann_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [re] = values;
     let [sd] = std_dev;
     let value = schiller_naumann_drag_coefficient(re)?;
     let lower = uncertain::factor(correlation)?;
-    let warning = uncertain::near(re.to_f64(), sd.to_f64(), 0.0, T::from_f64(SCHILLER_NAUMANN_RE_MAX).to_f64(), "re");
-    uncertain::finish(value, std_dev, [uncertain::drag_gradient("schiller_naumann", re.to_f64())], lower, warning, ["re"])
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(SCHILLER_NAUMANN_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("schiller_naumann", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
 }

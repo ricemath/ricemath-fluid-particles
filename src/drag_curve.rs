@@ -344,9 +344,15 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// ```
 /// # See also
 /// [`clift_gauvin_drag_coefficient_propagate`]
-pub fn clift_gauvin_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn clift_gauvin_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     if re.std_dev() == T::ZERO {
-        return Ok(Uncertain { value: clift_gauvin_drag_coefficient(re.value())?, std_dev: T::ZERO, warning: None });
+        return Ok(Uncertain {
+            value: clift_gauvin_drag_coefficient(re.value())?,
+            std_dev: T::ZERO,
+            warning: None,
+        });
     }
     Ok(clift_gauvin_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
 }
@@ -369,13 +375,30 @@ pub fn clift_gauvin_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Unce
 /// ```
 /// # See also
 /// [`clift_gauvin_drag_coefficient_u`]
-pub fn clift_gauvin_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn clift_gauvin_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [re] = values;
     let [sd] = std_dev;
     let value = clift_gauvin_drag_coefficient(re)?;
     let lower = uncertain::factor(correlation)?;
-    let warning = uncertain::near(re.to_f64(), sd.to_f64(), 0.0, T::from_f64(CLIFT_GAUVIN_RE_MAX).to_f64(), "re");
-    uncertain::finish(value, std_dev, [uncertain::drag_gradient("clift_gauvin", re.to_f64())], lower, warning, ["re"])
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(CLIFT_GAUVIN_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("clift_gauvin", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
 }
 
 /// First-order uncertainty for [`haider_levenspiel_drag_coefficient`].
@@ -395,9 +418,15 @@ pub fn clift_gauvin_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev
 /// ```
 /// # See also
 /// [`haider_levenspiel_drag_coefficient_propagate`]
-pub fn haider_levenspiel_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn haider_levenspiel_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     if re.std_dev() == T::ZERO {
-        return Ok(Uncertain { value: haider_levenspiel_drag_coefficient(re.value())?, std_dev: T::ZERO, warning: None });
+        return Ok(Uncertain {
+            value: haider_levenspiel_drag_coefficient(re.value())?,
+            std_dev: T::ZERO,
+            warning: None,
+        });
     }
     Ok(haider_levenspiel_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
 }
@@ -420,13 +449,30 @@ pub fn haider_levenspiel_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result
 /// ```
 /// # See also
 /// [`haider_levenspiel_drag_coefficient_u`]
-pub fn haider_levenspiel_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn haider_levenspiel_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [re] = values;
     let [sd] = std_dev;
     let value = haider_levenspiel_drag_coefficient(re)?;
     let lower = uncertain::factor(correlation)?;
-    let warning = uncertain::near(re.to_f64(), sd.to_f64(), 0.0, T::from_f64(HAIDER_LEVENSPIEL_RE_MAX).to_f64(), "re");
-    uncertain::finish(value, std_dev, [uncertain::drag_gradient("haider_levenspiel", re.to_f64())], lower, warning, ["re"])
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(HAIDER_LEVENSPIEL_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("haider_levenspiel", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
 }
 
 /// First-order uncertainty for [`morrison_drag_coefficient`].
@@ -446,9 +492,15 @@ pub fn haider_levenspiel_drag_coefficient_propagate<T: Float>(values: [T; 1], st
 /// ```
 /// # See also
 /// [`morrison_drag_coefficient_propagate`]
-pub fn morrison_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn morrison_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     if re.std_dev() == T::ZERO {
-        return Ok(Uncertain { value: morrison_drag_coefficient(re.value())?, std_dev: T::ZERO, warning: None });
+        return Ok(Uncertain {
+            value: morrison_drag_coefficient(re.value())?,
+            std_dev: T::ZERO,
+            warning: None,
+        });
     }
     Ok(morrison_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
 }
@@ -471,13 +523,30 @@ pub fn morrison_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertai
 /// ```
 /// # See also
 /// [`morrison_drag_coefficient_u`]
-pub fn morrison_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn morrison_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [re] = values;
     let [sd] = std_dev;
     let value = morrison_drag_coefficient(re)?;
     let lower = uncertain::factor(correlation)?;
-    let warning = uncertain::near(re.to_f64(), sd.to_f64(), 0.0, T::from_f64(MORRISON_RE_MAX).to_f64(), "re");
-    uncertain::finish(value, std_dev, [uncertain::drag_gradient("morrison", re.to_f64())], lower, warning, ["re"])
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(MORRISON_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("morrison", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
 }
 
 /// First-order uncertainty for [`almedeij_drag_coefficient`].
@@ -497,9 +566,15 @@ pub fn morrison_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T
 /// ```
 /// # See also
 /// [`almedeij_drag_coefficient_propagate`]
-pub fn almedeij_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn almedeij_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     if re.std_dev() == T::ZERO {
-        return Ok(Uncertain { value: almedeij_drag_coefficient(re.value())?, std_dev: T::ZERO, warning: None });
+        return Ok(Uncertain {
+            value: almedeij_drag_coefficient(re.value())?,
+            std_dev: T::ZERO,
+            warning: None,
+        });
     }
     Ok(almedeij_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
 }
@@ -522,13 +597,30 @@ pub fn almedeij_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertai
 /// ```
 /// # See also
 /// [`almedeij_drag_coefficient_u`]
-pub fn almedeij_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn almedeij_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [re] = values;
     let [sd] = std_dev;
     let value = almedeij_drag_coefficient(re)?;
     let lower = uncertain::factor(correlation)?;
-    let warning = uncertain::near(re.to_f64(), sd.to_f64(), 0.0, T::from_f64(ALMEDEIJ_RE_MAX).to_f64(), "re");
-    uncertain::finish(value, std_dev, [uncertain::drag_gradient("almedeij", re.to_f64())], lower, warning, ["re"])
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(ALMEDEIJ_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("almedeij", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
 }
 
 /// First-order uncertainty for [`ceylan_drag_coefficient`].
@@ -548,9 +640,15 @@ pub fn almedeij_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T
 /// ```
 /// # See also
 /// [`ceylan_drag_coefficient_propagate`]
-pub fn ceylan_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn ceylan_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     if re.std_dev() == T::ZERO {
-        return Ok(Uncertain { value: ceylan_drag_coefficient(re.value())?, std_dev: T::ZERO, warning: None });
+        return Ok(Uncertain {
+            value: ceylan_drag_coefficient(re.value())?,
+            std_dev: T::ZERO,
+            warning: None,
+        });
     }
     Ok(ceylan_drag_coefficient_propagate([re.value()], [re.std_dev()], None)?.output)
 }
@@ -573,11 +671,28 @@ pub fn ceylan_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<
 /// ```
 /// # See also
 /// [`ceylan_drag_coefficient_u`]
-pub fn ceylan_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn ceylan_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [re] = values;
     let [sd] = std_dev;
     let value = ceylan_drag_coefficient(re)?;
     let lower = uncertain::factor(correlation)?;
-    let warning = uncertain::near(re.to_f64(), sd.to_f64(), CEYLAN_RE_MIN, T::from_f64(CEYLAN_RE_MAX).to_f64(), "re");
-    uncertain::finish(value, std_dev, [uncertain::drag_gradient("ceylan", re.to_f64())], lower, warning, ["re"])
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        CEYLAN_RE_MIN,
+        T::from_f64(CEYLAN_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("ceylan", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
 }
