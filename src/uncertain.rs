@@ -514,6 +514,14 @@ impl<const N: usize> Dual<N> {
         };
         self.chain(self.v.abs(), s)
     }
+    pub(crate) fn exp(self) -> Self {
+        let v = libm::exp(self.v);
+        self.chain(v, v)
+    }
+    /// Natural logarithm (the argument is positive in every caller).
+    pub(crate) fn ln(self) -> Self {
+        self.chain(libm::log(self.v), 1.0 / self.v)
+    }
     pub(crate) fn k(self, c: f64) -> Self {
         self.chain(self.v * c, c)
     }
