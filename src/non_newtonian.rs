@@ -798,7 +798,14 @@ pub fn power_law_terminal_velocity_kmy_u<T: Float>(
     flow_index: Measured<T>,
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let inputs = [diameter, rho_particle, rho_fluid, consistency, flow_index, g];
+    let inputs = [
+        diameter,
+        rho_particle,
+        rho_fluid,
+        consistency,
+        flow_index,
+        g,
+    ];
     let values = inputs.map(Measured::value);
     let sd = inputs.map(Measured::std_dev);
     Ok(power_law_terminal_velocity_kmy_propagation(values, sd, None, false)?.output)
@@ -837,9 +844,30 @@ fn power_law_terminal_velocity_kmy_propagation<T: Float>(
     correlation: Option<[[T; 6]; 6]>,
     full: bool,
 ) -> Result<Propagated<T, 6>, UncertainError> {
-    let [diameter, rho_particle, rho_fluid, consistency, flow_index, g] = values;
-    let value = power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g)?;
-    let names = ["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"];
+    let [
+        diameter,
+        rho_particle,
+        rho_fluid,
+        consistency,
+        flow_index,
+        g,
+    ] = values;
+    let value = power_law_terminal_velocity_kmy(
+        diameter,
+        rho_particle,
+        rho_fluid,
+        consistency,
+        flow_index,
+        g,
+    )?;
+    let names = [
+        "diameter",
+        "rho_particle",
+        "rho_fluid",
+        "consistency",
+        "flow_index",
+        "g",
+    ];
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
@@ -852,12 +880,12 @@ fn power_law_terminal_velocity_kmy_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (p2, f64::INFINITY),
-        (0.0, p1),
-        (0.0, f64::INFINITY),
-        (0.1, 1.0),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (p2, f64::INFINITY),
+            (0.0, p1),
+            (0.0, f64::INFINITY),
+            (0.1, 1.0),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -951,11 +979,11 @@ fn gravity_yield_number_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -974,4 +1002,3 @@ fn gravity_yield_number_dual(
     let [ys, d, rp, rf, g] = Dual::vars(x);
     Ok((ys / (g * d * (rp - rf).abs()), None))
 }
-

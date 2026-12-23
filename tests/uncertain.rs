@@ -1140,8 +1140,16 @@ fn part3_fixed_seed_monte_carlo_with_correlated_inputs() {
 
 mod part4 {
     use super::*;
-    use ricemath_fluid_particles::{non_newtonian::{gravity_yield_number, gravity_yield_number_propagate, gravity_yield_number_u, power_law_terminal_velocity_kmy, power_law_terminal_velocity_kmy_propagate, power_law_terminal_velocity_kmy_u},
-        numbers::*, packed_bed::*, random_bed::*, terminal::*,
+    use ricemath_fluid_particles::{
+        non_newtonian::{
+            gravity_yield_number, gravity_yield_number_propagate, gravity_yield_number_u,
+            power_law_terminal_velocity_kmy, power_law_terminal_velocity_kmy_propagate,
+            power_law_terminal_velocity_kmy_u,
+        },
+        numbers::*,
+        packed_bed::*,
+        random_bed::*,
+        terminal::*,
     };
 
     macro_rules! replays {
@@ -1174,55 +1182,105 @@ mod part4 {
     fn w(r: Uncertain<f64>) -> Option<&'static str> {
         r.warning.map(|x| x.input)
     }
-    fn unavailable<T: core::fmt::Debug>(r: Result<T, UncertainError>) -> bool {
-        matches!(r, Err(UncertainError::Unavailable(_)))
+    macro_rules! unavailable {
+        ($e:expr) => {
+            matches!($e, Err(UncertainError::Unavailable(_)))
+        };
     }
 
     #[test]
     fn part4_near_limit_warnings_and_nominal_errors() {
         let ex = Measured::exact;
-        assert_eq!(w(random_bed_voidage_jeschar_u(m(0.49, 0.02)).unwrap()), Some("diameter_ratio"));
+        assert_eq!(
+            w(random_bed_voidage_jeschar_u(m(0.49, 0.02)).unwrap()),
+            Some("diameter_ratio")
+        );
         assert_eq!(w(random_bed_voidage_jeschar_u(m(0.3, 0.01)).unwrap()), None);
-        assert_eq!(w(random_bed_voidage_dixon_u(m(0.02, 1.0)).unwrap()), Some("diameter_ratio"));
+        assert_eq!(
+            w(random_bed_voidage_dixon_u(m(0.02, 1.0)).unwrap()),
+            Some("diameter_ratio")
+        );
         assert!(random_bed_voidage_dixon_u(ex(0.6)).is_err());
         assert_eq!(
-            w(ergun_pressure_gradient_u(ex(0.002), m(0.99, 0.01), ex(0.1), ex(1.2), ex(1.8e-5)).unwrap()),
+            w(
+                ergun_pressure_gradient_u(ex(0.002), m(0.99, 0.01), ex(0.1), ex(1.2), ex(1.8e-5))
+                    .unwrap()
+            ),
             Some("voidage")
         );
-        assert!(ergun_pressure_gradient_u(ex(0.002), ex(1.0), ex(0.1), ex(1.2), ex(1.8e-5)).is_err());
+        assert!(
+            ergun_pressure_gradient_u(ex(0.002), ex(1.0), ex(0.1), ex(1.2), ex(1.8e-5)).is_err()
+        );
         assert_eq!(
             w(ferguson_church_dimensionless_velocity_u(m(0.1, 0.6), ex(18.0), ex(1.0)).unwrap()),
             Some("d_star")
         );
+    }
+
+    #[test]
+    fn part4_near_limit_packed_bed_and_terminal() {
+        let ex = Measured::exact;
         // kta: voidage and Reynolds limits
         let k = |e: Measured<f64>, v: Measured<f64>| {
             kta_pressure_gradient_u(ex(1.0 / 512.0), e, v, ex(1024.0), ex(1.0 / 1024.0))
         };
         assert_eq!(w(k(m(0.375, 0.02), ex(1e-3)).unwrap()), Some("voidage"));
-        assert_eq!(w(k(ex(0.375), m(5.0 / 16_384.0 * 1.1, 0.1)).unwrap()), Some("velocity"));
+        assert_eq!(
+            w(k(ex(0.375), m(5.0 / 16_384.0 * 1.1, 0.1)).unwrap()),
+            Some("velocity")
+        );
         assert!(k(ex(0.375), ex(5.0 / 16_384.0 / 2.0)).is_err());
         // kozeny-carman: Reynolds limit 10
         let kc = |v: Measured<f64>| {
-            kozeny_carman_pressure_gradient_u(ex(1.0 / 512.0), ex(0.5), v, ex(1024.0), ex(1.0 / 1024.0))
+            kozeny_carman_pressure_gradient_u(
+                ex(1.0 / 512.0),
+                ex(0.5),
+                v,
+                ex(1024.0),
+                ex(1.0 / 1024.0),
+            )
         };
         assert_eq!(w(kc(m(1.0 / 512.0 * 1.2, 0.05)).unwrap()), Some("velocity"));
         assert!(kc(ex(1.0 / 512.0 * 2.0)).is_err());
         // stokes terminal velocity: Reynolds limit of the law
         assert_eq!(
-            w(stokes_terminal_velocity_u(m(9.5e-5, 0.1), ex(2650.0), ex(1000.0), ex(1e-3), ex(9.81)).unwrap()),
+            w(stokes_terminal_velocity_u(
+                m(9.5e-5, 0.1),
+                ex(2650.0),
+                ex(1000.0),
+                ex(1e-3),
+                ex(9.81)
+            )
+            .unwrap()),
             Some("diameter")
         );
-        assert!(stokes_terminal_velocity_u(ex(1e-3), ex(2650.0), ex(1000.0), ex(1e-3), ex(9.81)).is_err());
+        assert!(
+            stokes_terminal_velocity_u(ex(1e-3), ex(2650.0), ex(1000.0), ex(1e-3), ex(9.81))
+                .is_err()
+        );
         assert_eq!(
-            w(power_law_terminal_velocity_kmy_u(ex(1e-3), ex(2500.0), ex(1000.0), ex(10.0), m(0.98, 0.02), ex(9.81)).unwrap()),
+            w(power_law_terminal_velocity_kmy_u(
+                ex(1e-3),
+                ex(2500.0),
+                ex(1000.0),
+                ex(10.0),
+                m(0.98, 0.02),
+                ex(9.81)
+            )
+            .unwrap()),
             Some("flow_index")
         );
         // zero standard deviations: std_dev 0 for all inputs
-        let r = packed_bed_reynolds_number_u(ex(0.01), ex(2e-3), ex(1000.0), ex(1e-3), ex(0.5)).unwrap();
+        let r = packed_bed_reynolds_number_u(ex(0.01), ex(2e-3), ex(1000.0), ex(1e-3), ex(0.5))
+            .unwrap();
         assert_eq!(r.std_dev.to_bits(), 0);
         assert_eq!(
-            archimedes_number_propagate([1e-4, 2650.0, 1000.0, 1e-3, 9.81], [0.0, 0.0, 0.0, -1.0, 0.0], None)
-                .unwrap_err(),
+            archimedes_number_propagate(
+                [1e-4, 2650.0, 1000.0, 1e-3, 9.81],
+                [0.0, 0.0, 0.0, -1.0, 0.0],
+                None
+            )
+            .unwrap_err(),
             UncertainError::BadStdDev { input: "mu" }
         );
     }
@@ -1234,28 +1292,97 @@ mod part4 {
         let re = |v: Measured<f64>| particle_reynolds_number_u(v, ex(1e-3), ex(1000.0), ex(1e-3));
         let r = re(ex(0.0)).unwrap();
         assert_eq!((r.value, r.std_dev), (0.0, 0.0));
-        assert!(unavailable(re(Measured::new(0.0, 0.01).unwrap())));
-        assert!(unavailable(re(Measured::new(0.01, 0.01).unwrap())));
+        assert!(unavailable!(re(Measured::new(0.0, 0.01).unwrap())));
+        assert!(unavailable!(re(Measured::new(0.01, 0.01).unwrap())));
         assert!(re(Measured::new(0.05, 0.01).unwrap()).is_ok());
-        assert!(unavailable(particle_reynolds_number_propagate([0.0, 1e-3, 1000.0, 1e-3], [0.0; 4], None)));
-        assert!(unavailable(stokes_number_u(m(0.001, 1.0), ex(1e-3), ex(2650.0), ex(1e-3), ex(0.01))));
-        assert!(unavailable(packed_bed_reynolds_number_u(m(0.001, 1.0), ex(1e-3), ex(1000.0), ex(1e-3), ex(0.5))));
+        assert!(unavailable!(particle_reynolds_number_propagate(
+            [0.0, 1e-3, 1000.0, 1e-3],
+            [0.0; 4],
+            None
+        )));
+        assert!(unavailable!(stokes_number_u(
+            m(0.001, 1.0),
+            ex(1e-3),
+            ex(2650.0),
+            ex(1e-3),
+            ex(0.01)
+        )));
+        assert!(unavailable!(packed_bed_reynolds_number_u(
+            m(0.001, 1.0),
+            ex(1e-3),
+            ex(1000.0),
+            ex(1e-3),
+            ex(0.5)
+        )));
+    }
+
+    #[test]
+    fn part4_no_slope_density_difference() {
+        let ex = Measured::exact;
         // a density difference of 0 has no single slope
-        assert!(unavailable(archimedes_number_u(ex(1e-3), m(1000.0, 1e-3), ex(1000.0), ex(1e-3), ex(9.81))));
-        assert!(unavailable(archimedes_number_u(ex(1e-3), m(1001.0, 1e-3), ex(1000.0), ex(1e-3), ex(9.81))));
+        assert!(unavailable!(archimedes_number_u(
+            ex(1e-3),
+            m(1000.0, 1e-3),
+            ex(1000.0),
+            ex(1e-3),
+            ex(9.81)
+        )));
+        assert!(unavailable!(archimedes_number_u(
+            ex(1e-3),
+            m(1001.0, 1e-3),
+            ex(1000.0),
+            ex(1e-3),
+            ex(9.81)
+        )));
         let z = archimedes_number_u(ex(1e-3), ex(1000.0), ex(1000.0), ex(1e-3), ex(9.81)).unwrap();
         assert_eq!((z.value, z.std_dev), (0.0, 0.0));
-        assert!(unavailable(archimedes_number_propagate([1e-3, 1000.0, 1000.0, 1e-3, 9.81], [0.0; 5], None)));
-        assert!(unavailable(dimensionless_diameter_u(ex(1e-3), m(1000.0, 1e-3), ex(1000.0), ex(1e-3), ex(9.81))));
-        assert!(unavailable(dimensionless_velocity_u(ex(0.1), m(1000.5, 1e-3), ex(1000.0), ex(1e-3), ex(9.81))));
-        assert!(dimensionless_velocity_u(ex(0.1), ex(1000.0), ex(1000.0), ex(1e-3), ex(9.81)).is_err());
-        assert!(unavailable(gravity_yield_number_u(ex(5.0), ex(0.5), m(1001.0, 1e-3), ex(1000.0), ex(10.0))));
-        assert!(unavailable(stokes_terminal_velocity_u(ex(1e-4), m(1000.0, 1e-3), ex(1000.0), ex(1e-3), ex(9.81))));
-        assert!(gravity_yield_number_u(ex(5.0), ex(0.5), ex(1000.0), ex(1000.0), ex(10.0)).is_err());
+        assert!(unavailable!(archimedes_number_propagate(
+            [1e-3, 1000.0, 1000.0, 1e-3, 9.81],
+            [0.0; 5],
+            None
+        )));
+        assert!(unavailable!(dimensionless_diameter_u(
+            ex(1e-3),
+            m(1000.0, 1e-3),
+            ex(1000.0),
+            ex(1e-3),
+            ex(9.81)
+        )));
+        assert!(unavailable!(dimensionless_velocity_u(
+            ex(0.1),
+            m(1000.5, 1e-3),
+            ex(1000.0),
+            ex(1e-3),
+            ex(9.81)
+        )));
+        assert!(
+            dimensionless_velocity_u(ex(0.1), ex(1000.0), ex(1000.0), ex(1e-3), ex(9.81)).is_err()
+        );
+        assert!(unavailable!(gravity_yield_number_u(
+            ex(5.0),
+            ex(0.5),
+            m(1001.0, 1e-3),
+            ex(1000.0),
+            ex(10.0)
+        )));
+        assert!(unavailable!(stokes_terminal_velocity_u(
+            ex(1e-4),
+            m(1000.0, 1e-3),
+            ex(1000.0),
+            ex(1e-3),
+            ex(9.81)
+        )));
+        assert!(
+            gravity_yield_number_u(ex(5.0), ex(0.5), ex(1000.0), ex(1000.0), ex(10.0)).is_err()
+        );
         // square root at 0 only infinite at the edge: d_star = 0 is finite, slope 0
-        let f = ferguson_church_dimensionless_velocity_propagate([0.0, 18.0, 1.0], [0.0; 3], None).unwrap();
+        let f = ferguson_church_dimensionless_velocity_propagate([0.0, 18.0, 1.0], [0.0; 3], None)
+            .unwrap();
         assert_eq!(f.gradient, [0.0; 3]);
-        assert_eq!(w(ferguson_church_dimensionless_velocity_u(m(0.05, 0.5), ex(18.0), ex(1.0)).unwrap()), Some("d_star"));
+        assert_eq!(
+            w(ferguson_church_dimensionless_velocity_u(m(0.05, 0.5), ex(18.0), ex(1.0)).unwrap()),
+            Some("d_star")
+        );
     }
 
     fn mc(seed: u64, mut f: impl FnMut(&mut u64) -> f64) -> f64 {
@@ -1288,29 +1415,76 @@ mod part4 {
             .unwrap()
         });
         close(p.output.std_dev, s, 0.03);
+    }
+
+    #[test]
+    fn part4_fixed_seed_monte_carlo_uncorrelated() {
         // uncorrelated checks
-        let r = archimedes_number_u(m(1e-4, 0.02), m(2650.0, 0.02), m(1000.0, 0.02), m(1e-3, 0.02), m(9.81, 0.02)).unwrap();
+        let r = archimedes_number_u(
+            m(1e-4, 0.02),
+            m(2650.0, 0.02),
+            m(1000.0, 0.02),
+            m(1e-3, 0.02),
+            m(9.81, 0.02),
+        )
+        .unwrap();
         let s = mc(5, |st| {
             let mut n = || 1.0 + 0.02 * normal(st);
-            archimedes_number(1e-4 * n(), 2650.0 * n(), 1000.0 * n(), 1e-3 * n(), 9.81 * n()).unwrap()
+            archimedes_number(
+                1e-4 * n(),
+                2650.0 * n(),
+                1000.0 * n(),
+                1e-3 * n(),
+                9.81 * n(),
+            )
+            .unwrap()
         });
         close(r.std_dev, s, 0.03);
-        let r = ergun_superficial_velocity_u(m(0.002, 0.01), m(0.4, 0.01), m(50.0, 0.01), m(1.2, 0.01), m(1.8e-5, 0.01)).unwrap();
+        let r = ergun_superficial_velocity_u(
+            m(0.002, 0.01),
+            m(0.4, 0.01),
+            m(50.0, 0.01),
+            m(1.2, 0.01),
+            m(1.8e-5, 0.01),
+        )
+        .unwrap();
         let s = mc(7, |st| {
             let mut n = || 1.0 + 0.01 * normal(st);
-            ergun_superficial_velocity(0.002 * n(), 0.4 * n(), 50.0 * n(), 1.2 * n(), 1.8e-5 * n()).unwrap()
+            ergun_superficial_velocity(0.002 * n(), 0.4 * n(), 50.0 * n(), 1.2 * n(), 1.8e-5 * n())
+                .unwrap()
         });
         close(r.std_dev, s, 0.03);
-        let r = kta_pressure_gradient_u(m(0.06, 0.01), m(0.4, 0.01), m(2.0, 0.01), m(5.0, 0.01), m(3e-5, 0.01)).unwrap();
+        let r = kta_pressure_gradient_u(
+            m(0.06, 0.01),
+            m(0.4, 0.01),
+            m(2.0, 0.01),
+            m(5.0, 0.01),
+            m(3e-5, 0.01),
+        )
+        .unwrap();
         let s = mc(9, |st| {
             let mut n = || 1.0 + 0.01 * normal(st);
             kta_pressure_gradient(0.06 * n(), 0.4 * n(), 2.0 * n(), 5.0 * n(), 3e-5 * n()).unwrap()
         });
         close(r.std_dev, s, 0.03);
-        let r = stokes_terminal_velocity_u(m(5e-5, 0.01), m(2650.0, 0.01), m(1000.0, 0.01), m(1e-3, 0.01), m(9.81, 0.01)).unwrap();
+        let r = stokes_terminal_velocity_u(
+            m(5e-5, 0.01),
+            m(2650.0, 0.01),
+            m(1000.0, 0.01),
+            m(1e-3, 0.01),
+            m(9.81, 0.01),
+        )
+        .unwrap();
         let s = mc(11, |st| {
             let mut n = || 1.0 + 0.01 * normal(st);
-            stokes_terminal_velocity(5e-5 * n(), 2650.0 * n(), 1000.0 * n(), 1e-3 * n(), 9.81 * n()).unwrap()
+            stokes_terminal_velocity(
+                5e-5 * n(),
+                2650.0 * n(),
+                1000.0 * n(),
+                1e-3 * n(),
+                9.81 * n(),
+            )
+            .unwrap()
         });
         close(r.std_dev, s, 0.03);
     }

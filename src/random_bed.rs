@@ -75,7 +75,6 @@ pub fn random_bed_voidage_dixon<T: Float>(diameter_ratio: T) -> Result<T, Error>
 
 use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError};
 
-
 /// The random bed voidage jeschar with measured inputs, in the order of [`random_bed_voidage_jeschar`].
 ///
 /// # Usage
@@ -144,19 +143,7 @@ fn random_bed_voidage_jeschar_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = (random_bed_voidage_jeschar_dual(x), None);
-    uncertain::assemble(
-        value,
-        sd,
-        dual,
-        lower,
-        extra,
-        [
-        (0.0, 0.5),
-        ],
-        names,
-        full,
-        x,
-    )
+    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 0.5)], names, full, x)
 }
 
 fn random_bed_voidage_jeschar_dual(x: [f64; 1]) -> Dual<1> {
@@ -232,23 +219,10 @@ fn random_bed_voidage_dixon_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = (random_bed_voidage_dixon_dual(x), None);
-    uncertain::assemble(
-        value,
-        sd,
-        dual,
-        lower,
-        extra,
-        [
-        (0.0, 0.5),
-        ],
-        names,
-        full,
-        x,
-    )
+    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 0.5)], names, full, x)
 }
 
 fn random_bed_voidage_dixon_dual(x: [f64; 1]) -> Dual<1> {
     let [r] = Dual::vars(x);
     (r.k(0.412).plus(0.05) * r).plus(0.4)
 }
-

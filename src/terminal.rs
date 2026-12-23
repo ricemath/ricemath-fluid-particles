@@ -337,7 +337,8 @@ fn stokes_terminal_velocity_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = stokes_terminal_velocity_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    let (dual, extra) =
+        stokes_terminal_velocity_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
     uncertain::assemble(
         value,
         sd,
@@ -345,11 +346,11 @@ fn stokes_terminal_velocity_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -372,4 +373,3 @@ fn stokes_terminal_velocity_dual(
     let warning = uncertain::near(re.v, spread, 0.0, STOKES_RE_MAX, "diameter");
     Ok((v, warning))
 }
-

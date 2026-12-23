@@ -430,11 +430,11 @@ fn ergun_pressure_gradient_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (0.0, 1.0),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, 1.0),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -528,11 +528,11 @@ fn kta_pressure_gradient_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (0.36, 0.42),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.36, 0.42),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -628,7 +628,8 @@ fn kozeny_carman_pressure_gradient_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = kozeny_carman_pressure_gradient_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    let (dual, extra) =
+        kozeny_carman_pressure_gradient_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
     uncertain::assemble(
         value,
         sd,
@@ -636,11 +637,11 @@ fn kozeny_carman_pressure_gradient_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (0.0, 1.0),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, 1.0),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -743,11 +744,11 @@ fn ergun_superficial_velocity_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (0.0, 1.0),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, 1.0),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -764,4 +765,3 @@ fn ergun_superficial_velocity_dual(x: [f64; 5]) -> Dual<5> {
     let q = (rf.k(7.0) * d / (mu.k(150.0) * m)) * gb;
     gb.k(2.0) / (Dual::cst(1.0) + q.plus(1.0).sqrt())
 }
-

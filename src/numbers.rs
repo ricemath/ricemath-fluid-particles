@@ -434,7 +434,8 @@ fn particle_reynolds_number_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = particle_reynolds_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    let (dual, extra) =
+        particle_reynolds_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
     uncertain::assemble(
         value,
         sd,
@@ -442,10 +443,10 @@ fn particle_reynolds_number_propagation<T: Float>(
         lower,
         extra,
         [
-        (f64::NEG_INFINITY, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -536,7 +537,8 @@ fn packed_bed_reynolds_number_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = packed_bed_reynolds_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    let (dual, extra) =
+        packed_bed_reynolds_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
     uncertain::assemble(
         value,
         sd,
@@ -544,11 +546,11 @@ fn packed_bed_reynolds_number_propagation<T: Float>(
         lower,
         extra,
         [
-        (f64::NEG_INFINITY, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, 1.0),
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, 1.0),
         ],
         names,
         full,
@@ -647,11 +649,11 @@ fn archimedes_number_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -751,11 +753,11 @@ fn dimensionless_diameter_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -855,11 +857,11 @@ fn dimensionless_velocity_propagation<T: Float>(
         lower,
         extra,
         [
-        (f64::NEG_INFINITY, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -960,11 +962,11 @@ fn stokes_number_propagation<T: Float>(
         lower,
         extra,
         [
-        (f64::NEG_INFINITY, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -1061,9 +1063,9 @@ fn ferguson_church_dimensionless_velocity_propagation<T: Float>(
         lower,
         extra,
         [
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
-        (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
         ],
         names,
         full,
@@ -1078,7 +1080,6 @@ fn ferguson_church_dimensionless_velocity_dual(x: [f64; 3]) -> Dual<3> {
     }
     (d * d) / (c1 + (c2.k(0.75) * d * d * d).sqrt())
 }
-
 
 #[cfg(test)]
 mod tests {
