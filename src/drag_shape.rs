@@ -48,6 +48,17 @@
 use crate::drag_basic::{STOKES_RE_MAX, stokes_drag_coefficient};
 use crate::error::{Error, check_non_negative, check_positive, check_reynolds, value};
 use crate::float::Float;
+
+mod uncertain_part;
+pub use uncertain_part::{
+    ganser_drag_coefficient_propagate, ganser_drag_coefficient_u,
+    hadamard_rybczynski_drag_coefficient_propagate, hadamard_rybczynski_drag_coefficient_u,
+    hadamard_rybczynski_factor_propagate, hadamard_rybczynski_factor_u,
+    hadamard_rybczynski_terminal_velocity_propagate, hadamard_rybczynski_terminal_velocity_u,
+    haider_levenspiel_shape_drag_coefficient_propagate, haider_levenspiel_shape_drag_coefficient_u,
+    holzer_sommerfeld_drag_coefficient_propagate, holzer_sommerfeld_drag_coefficient_u,
+    tran_cong_drag_coefficient_propagate, tran_cong_drag_coefficient_u,
+};
 use crate::terminal::stokes_terminal_velocity;
 
 /// Hadamard–Rybczynski viscosity correction for a fluid sphere: `(2 + 3 kappa)/(3 (1 + kappa))`.
