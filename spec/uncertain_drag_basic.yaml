@@ -11,7 +11,7 @@ signatures: |
   pub fn schiller_naumann_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError>
   pub fn schiller_naumann_drag_coefficient_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
 summary: "Optional first-order uncertainty; nominal plain value is bit-identical"
-fixture: ../data/uncertain_reference.tsv stokes_drag_coefficient_u
+fixture: ../data/uncertain_drag_reference.tsv stokes_drag_coefficient_u
 formula: "Analytic derivatives of the existing formulas; variance g^T diag(u) R diag(u) g"
 range_note: "Plain nominal range; two-standard-deviation interval leaving range warns about re; no formula seams or jumps"
 citations:

@@ -467,7 +467,7 @@ fn eotvos_limits_and_density_no_slope() {
         invalid[i] = 0.0;
         assert!(eotvos_number_propagate(invalid, [0.0; 5], None).is_err());
     }
-    let exact = Measured::exact;
+    let exact = Measured::<f64>::exact;
     let v = [0.5_f64, 1.0, 1.0, 4.0, 2.0];
     assert!(eotvos_number_propagate(v, [0.0; 5], None).is_err());
     assert_eq!(
@@ -528,13 +528,15 @@ fn normal(state: &mut u64) -> f64 {
 #[test]
 fn fixed_seed_monte_carlo_five_functions_including_correlated_eotvos() {
     let mut state = 0x00ab_cdef_0123_4567;
+    let stokes_plain: fn(f64) -> Result<f64, ricemath_fluid_particles::Error> =
+        stokes_drag_coefficient;
+    let stokes_prop: fn(
+        [f64; 1],
+        [f64; 1],
+        Option<[[f64; 1]; 1]>,
+    ) -> Result<Propagated<f64, 1>, UncertainError> = stokes_drag_coefficient_propagate;
     for (mean, sd, plain, prop) in [
-        (
-            0.5,
-            0.001,
-            stokes_drag_coefficient::<f64> as fn(f64) -> _,
-            stokes_drag_coefficient_propagate::<f64> as fn(_, _, _) -> _,
-        ),
+        (0.5, 0.001, stokes_plain, stokes_prop),
         (
             50.0,
             0.1,
