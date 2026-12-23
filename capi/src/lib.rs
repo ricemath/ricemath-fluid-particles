@@ -8,6 +8,8 @@
 use core::ffi::{c_char, c_void};
 use ricemath_fluid_particles::{DragLaw, Error, Float};
 
+pub mod uncertain;
+
 // The core functions return errors and do not panic. A no_std static library must supply the final panic handler.
 #[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
