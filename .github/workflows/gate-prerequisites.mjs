@@ -601,3 +601,47 @@ test("Maven workflow: pinned actions, native matrix, replay and protected public
   assert.match(replay, /com.ricemath.fluidparticles.ReplayTest/);
   assert.match(text, /mvn .* package/);
 });
+
+// Given Central responses, when the version probe runs, then only HTTP 404 permits publication.
+for (const [status, tag, expected, exists] of [
+  [200, true, 0, "true"],
+  [404, true, 0, "false"],
+  [401, true, 1, null],
+  [500, true, 1, null],
+  [404, false, 1, null],
+]) {
+  test(`Maven Central probe: status ${status}, matching tag ${tag}`, () => {
+    const text = readFileSync(new URL("./maven.yml", import.meta.url), "utf8");
+    const body = text.match(/python3 - <<'PYVERSION'\n([\s\S]*?)^          PYVERSION/m)[1]
+      .split("\n").map((line) => line.slice(10)).join("\n");
+    const root = mkdtempSync(join(tmpdir(), "maven-probe-"));
+    temporaryRoots.push(root);
+    const output = join(root, "output");
+    const version = readFileSync(new URL("../../Cargo.toml", import.meta.url), "utf8")
+      .match(/^version = "([^"]+)"/m)[1];
+    const mock = `
+import urllib.request
+from urllib.error import HTTPError
+class Response:
+    status = 200
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+def probe(url, timeout):
+    assert timeout == 30
+    assert url.endswith('/ricemath-fluid-particles-${version}.pom')
+    if ${status} != 200:
+        raise HTTPError(url, ${status}, 'test response', None, None)
+    return Response()
+urllib.request.urlopen = probe
+`;
+    const result = spawnSync("python3", ["-I", "-c", mock + body], {
+      cwd: new URL("../../", import.meta.url),
+      encoding: "utf8",
+      timeout: 5000,
+      env: { ...process.env, GITHUB_REF_NAME: tag ? `v${version}` : "vwrong", GITHUB_OUTPUT: output },
+    });
+    assert.equal(result.status, expected, result.stderr);
+    if (exists !== null) assert.equal(readFileSync(output, "utf8"), `exists=${exists}\n`);
+    if (status === 200) assert.match(result.stdout, /already on Maven Central/);
+  });
+}

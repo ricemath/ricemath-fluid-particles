@@ -7,3 +7,4 @@ Added the five-runner native build, combined Maven jar, per-platform replay, tag
 Started the full offline gate after adding the workflow regression test; monitoring its first failure before making further changes.
 Strict Java compilation, javadoc, and loader regressions pass, including private-directory permissions and deletion. Full gate has passed workflow, metadata-independent bootstrap, and lint checks and is building Rust tests.
 Focused Java gate block passes: all 4,822 fixture rows, 152 scalar ABI entries, callbacks, threads, loader diagnostics, cleanup, page example, strict javac/javadoc, and jar-only replay with overrides cleared.
+Added executable offline Central-probe cases for existing versions, 404, authorization/server failures and tag mismatch. Publication now compares reproducible jars against the replayed artifacts before signing. Maven package cannot use the default repository here; retrying with a workspace repository.
