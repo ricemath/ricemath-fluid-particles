@@ -268,8 +268,9 @@ def kmy(n: Num) -> Num:
     return 3 ** (M("1.5") * (n - 1)) * (29 * n - 22 * n**2 + 2) / (n * (n + 2) * (2 * n + 1))
 
 
-def terminal_amu(d: Num, rp: Num, rf: Num, k: Num, n: Num, g: Num) -> Num:
-    """Creeping power-law terminal velocity."""
+def terminal_amu(*args: Num) -> Num:
+    """Creeping power-law terminal velocity of (d, rp, rf, k, n, g)."""
+    d, rp, rf, k, n, g = args
     return (g * (rp - rf) / k * d ** (n + 1) / (18 * amu(n))) ** (1 / n)
 
 
@@ -308,7 +309,8 @@ CASES = [
     ("babu_minimum_fluidization_reynolds", fit("25.25", "0.0651"), ARCH),
     ("thonglimp_minimum_fluidization_reynolds", fit("31.6", "0.0425"), ARCH),
     ("richardson_zaki_exponent", rz_exponent,
-     [("0.05", "0.1"), ("0.5", "0.1"), ("5", "0.1"), ("100", "0.05"), ("300", "0.1"), ("900", "0.1")]),
+     [("0.05", "0.1"), ("0.5", "0.1"), ("5", "0.1"), ("100", "0.05"),
+      ("300", "0.1"), ("900", "0.1")]),
     ("garside_al_dibouni_exponent", gad_exponent, [("0.5",), ("10",), ("1000",)]),
     ("rowe_exponent", rowe_exponent, [("0.5",), ("10",), ("1000",)]),
     ("hindered_settling_velocity", lambda vt, e, n: vt * e**n,
@@ -319,12 +321,16 @@ CASES = [
     ("haberman_sayre_wall_factor", haberman, WALL),
     ("munroe_wall_factor", lambda w: 1 - w ** M("1.5"), WALL),
     ("di_felice_wall_factor", di_felice, [("5", "0.1"), ("0.5", "0.4")]),
-    ("power_law_particle_reynolds_number", lambda v, d, rho, k, n: rho / k * abs(v) ** (2 - n) * d**n,
+    ("power_law_particle_reynolds_number",
+     lambda v, d, rho, k, n: rho / k * abs(v) ** (2 - n) * d**n,
      [("0.1", "0.01", "1000", "10", "0.8"), ("0.5", "0.002", "1100", "3", "0.6")]),
-    ("power_law_drag_coefficient_amu", lambda re, n: 24 * amu(n) / re, [("0.1", "0.8"), ("0.5", "0.3")]),
-    ("power_law_drag_coefficient_kmy", lambda re, n: 24 * kmy(n) / re, [("0.1", "0.8"), ("0.5", "0.3")]),
+    ("power_law_drag_coefficient_amu", lambda re, n: 24 * amu(n) / re,
+     [("0.1", "0.8"), ("0.5", "0.3")]),
+    ("power_law_drag_coefficient_kmy", lambda re, n: 24 * kmy(n) / re,
+     [("0.1", "0.8"), ("0.5", "0.3")]),
     ("power_law_terminal_velocity_amu", terminal_amu,
-     [("0.001", "2500", "1000", "10", "0.8", "9.81"), ("0.002", "3000", "1100", "20", "0.5", "9.81")]),
+     [("0.001", "2500", "1000", "10", "0.8", "9.81"),
+      ("0.002", "3000", "1100", "20", "0.5", "9.81")]),
 ]
 
 
