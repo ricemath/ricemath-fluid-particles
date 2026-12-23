@@ -860,7 +860,7 @@ These two functions let you pick the drag law with one value of the type `DragLa
 **In plain words:** Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
 
 **Inputs:**
-- `law`: the drag law (`DragLaw`). The law `Ceylan` is not allowed here.
+- `law`: the drag law (`DragLaw`). Some laws carry a sphericity or other shape values. The type has no Ceylan value, so that law cannot be chosen here.
 - `diameter`: particle diameter, in m. It must be more than 0.
 - `rho_particle`: particle density, in kg/m^3. It must be more than 0.
 - `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
@@ -870,8 +870,8 @@ These two functions let you pick the drag law with one value of the type `DragLa
 **Result:** The steady speed, in m/s.
 
 **It fails when:**
-- An input is not valid (`InvalidInput`).
-- The answer is outside the range of the law (`OutOfRange`).
+- An input is not valid (`InvalidInput`), for example a `diameter`, `rho_particle`, `rho_fluid`, `mu` or `g` that is not more than 0, or not finite, or a sphericity outside `(0, 1]` for a shape law.
+- The answer is outside the range of the law (`OutOfRange`), for example when the terminal Reynolds number is above the limit of the law.
 
 **Method:** It runs the terminal velocity solver with the drag function of the law.
 
