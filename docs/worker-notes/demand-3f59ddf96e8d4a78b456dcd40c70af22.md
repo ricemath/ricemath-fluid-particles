@@ -14,3 +14,4 @@ Final review confirms canonical native paths, process-scoped extraction, both li
 Waiting for the full project gate; focused Java and all 105 workflow checks remain green. Maven Central publication and real-runner execution are reserved for CI and were not attempted offline.
 Both full gate runs reached Go linting, then staticcheck failed because the default cache is outside the writable checkout. Rerunning the unchanged gate with XDG_CACHE_HOME under target/task-cache.
 The writable-cache gate rerun is in progress. No further implementation changes are needed; the remaining validation is the complete repository gate.
+Final gate continues with a checkout-local cache; the earlier cache failure did not require a source change or any weakened check.
