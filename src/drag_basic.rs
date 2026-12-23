@@ -34,6 +34,8 @@ pub const OSEEN_RE_MAX: f64 = 5.0;
 /// Dimensionless `f64` value; converted to the caller type by numerical functions.
 pub const SCHILLER_NAUMANN_RE_MAX: f64 = 1000.0;
 
+/// Gives the drag on a sphere when the flow is very slow and smooth. Use it for tiny particles in a thick fluid.
+///
 /// The drag coefficient of a sphere in creeping flow (Stokes' law): `Cd = 24 / Re`.
 ///
 /// # Usage
@@ -58,6 +60,12 @@ pub const SCHILLER_NAUMANN_RE_MAX: f64 = 1000.0;
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// For `Re` above 1, use [`crate::oseen_drag_coefficient`] (up to 5) or [`crate::schiller_naumann_drag_coefficient`] (up to 1000). [`crate::stokes_terminal_velocity`] is built on this law.
+/// The method is described in the article [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law).
+///
 /// # See also
 ///
 /// - [`oseen_drag_coefficient`]: adds an inertia correction, up to `re = 5`.
@@ -68,6 +76,8 @@ pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     value(T::from_f64(24.0) / re)
 }
 
+/// Gives the drag on a sphere for slow flow, a little more exact than the Stokes value.
+///
 /// The drag coefficient of a sphere with Oseen's first correction:
 /// `Cd = 24 / Re (1 + 3 Re / 16)`, computed as `24 / Re + 4.5` (exact algebra, one rounding
 /// less).
@@ -93,6 +103,12 @@ pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// It is the next step after [`crate::stokes_drag_coefficient`]. For a larger `Re`, use [`crate::schiller_naumann_drag_coefficient`].
+/// The method is described in the article [Oseen equations](https://en.wikipedia.org/wiki/Oseen_equations).
+///
 /// # See also
 ///
 /// - [`stokes_drag_coefficient`]: no inertia term, never larger than this value.
@@ -102,6 +118,8 @@ pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     value(T::from_f64(24.0) / re + T::from_f64(4.5))
 }
 
+/// Gives the drag on a sphere for flow from slow up to fast but not yet chaotic. It is a good default for many sand and droplet jobs.
+///
 /// The drag coefficient of a sphere by the correlation of Schiller and Naumann:
 /// `Cd = 24 / Re (1 + 0.15 Re^0.687)`.
 ///
@@ -129,6 +147,12 @@ pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// ```
 ///
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # How it fits
+///
+/// It is the default pick when `Re` can be up to 1000. For slower flow, [`crate::stokes_drag_coefficient`] is simpler. For faster flow, use [`crate::clift_gauvin_drag_coefficient`] or [`crate::morrison_drag_coefficient`].
+/// The method is described in the article [Curve fitting](https://en.wikipedia.org/wiki/Curve_fitting).
+///
 /// # See also
 ///
 /// - [`stokes_drag_coefficient`]: creeping-flow limit, up to `re = 1`.

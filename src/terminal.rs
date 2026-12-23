@@ -25,6 +25,8 @@ const MAX_HALVINGS: u16 = 2200;
 /// The upper bound on the bisection steps.
 const MAX_BISECTION_STEPS: u16 = 200;
 
+/// Finds the Reynolds number of a particle that falls at its steady speed. Use it when you pick the drag law yourself.
+///
 /// The terminal Reynolds number: the root of `Cd(Re) Re^2 = 4 Ar / 3`.
 ///
 /// # Usage
@@ -58,6 +60,11 @@ const MAX_BISECTION_STEPS: u16 = 200;
 /// .unwrap();
 /// assert_eq!(re, 0.5);
 /// ```
+///
+/// # How it fits
+///
+/// Compute `ar` with [`crate::archimedes_number`]. Give a drag function and its range limit, for example [`crate::schiller_naumann_drag_coefficient`] with 1000. Then [`crate::terminal_velocity`] turns the result into a speed.
+/// The method is described in the article [Bisection method](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 ///
@@ -128,6 +135,8 @@ pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
     value(if at_lo < at_hi { lo } else { hi })
 }
 
+/// Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.
+///
 /// The terminal velocity with any drag law, `Re mu / (rho_fluid diameter)`.
 ///
 /// # Usage
@@ -161,6 +170,11 @@ pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
 /// assert_eq!(speed, 1.0 / 128.0);
 /// ```
 ///
+/// # How it fits
+///
+/// For slow flow, [`crate::stokes_terminal_velocity`] is a one-step formula. To pick a built-in law with a setting, use [`crate::settling_velocity`]. For the speed before the steady state, see [`crate::stokes_transient_velocity`].
+/// The method is described in the article [Terminal velocity](https://en.wikipedia.org/wiki/Terminal_velocity).
+///
 /// # See also
 ///
 /// [`terminal_reynolds_number`] returns dimensionless Re; [`crate::settling_velocity`] selects
@@ -181,6 +195,8 @@ pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
     value((re / diameter) * (mu / rho_fluid))
 }
 
+/// Tells you how fast a small particle falls in a thick fluid. It is the quick closed formula for slow flow.
+///
 /// Stokes' terminal velocity `g diameter^2 |rho_particle - rho_fluid| / (18 mu)`.
 ///
 /// # Usage
@@ -208,7 +224,15 @@ pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
 ///     1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0,
 /// ).unwrap();
 /// assert_eq!(speed, 1.0 / 128.0);
+/// // A 0.1 mm sand grain (2650 kg/m^3) in water falls at about 9 mm/s.
+/// let sand = stokes_terminal_velocity(1e-4_f64, 2650.0, 1000.0, 1e-3, 9.80665).unwrap();
+/// assert!((sand - 0.008_989_429).abs() < 1e-9);
 /// ```
+///
+/// # How it fits
+///
+/// If `Re` can be above 1, use [`crate::terminal_velocity`] or [`crate::settling_velocity`]. [`crate::stokes_relaxation_time`] tells how fast the particle reaches this speed.
+/// The method is described in the article [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law).
 ///
 /// # See also
 ///

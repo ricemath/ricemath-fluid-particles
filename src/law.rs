@@ -126,6 +126,8 @@ impl<T: Float> DragLaw<T> {
     }
 }
 
+/// Gives the drag coefficient with the law that you choose. Use it when the law is a setting of your program.
+///
 /// The selected law's drag coefficient `Cd(Re)`, with identical arithmetic and errors.
 ///
 /// # Usage
@@ -150,6 +152,11 @@ impl<T: Float> DragLaw<T> {
 /// use ricemath_fluid_particles::DragLaw;
 /// assert_eq!(drag_coefficient(DragLaw::Stokes, 0.5_f64), Ok(48.0));
 /// ```
+///
+/// # How it fits
+///
+/// Each law is one of the functions in the sections [Drag of a sphere](#drag-of-a-sphere) and [Drag of a non-spherical particle](#drag-of-a-non-spherical-particle). To get a speed, use [`crate::settling_velocity`].
+/// The method is described in the article [Drag coefficient](https://en.wikipedia.org/wiki/Drag_coefficient).
 ///
 /// # See also
 ///
@@ -188,6 +195,8 @@ pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you how fast a particle falls at a steady speed, with the drag law that you choose.
+///
 /// The terminal speed for the chosen law: `v = Re mu / (rho_fluid diameter)`.
 ///
 /// # Usage
@@ -219,6 +228,11 @@ pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error> {
 /// let speed = settling_velocity(DragLaw::Stokes, 1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0).unwrap();
 /// assert_eq!(speed, 1.0 / 128.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is [`crate::terminal_velocity`] with the drag law as a setting. For slow flow, [`crate::stokes_terminal_velocity`] is a closed formula. [`crate::drag_coefficient`] uses the same `DragLaw` values.
+/// The method is described in the article [Terminal velocity](https://en.wikipedia.org/wiki/Terminal_velocity).
 ///
 /// # See also
 ///

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 410" width="700" height="410" role="img" font-family="sans-serif" font-size="14">
+  <title>Three states of a bed of grains with fluid that flows up</title>
+  <desc>Three vertical tubes. In the first, a slow upward flow leaves the grains at rest in a fixed packed bed. In the second, the flow is at the minimum fluidization point: the pressure drop equals the weight of the bed and the grains start to float. In the third, a faster flow expands the bed, so the voidage grows. Illustration, not to scale.</desc>
+  <defs><marker id="au" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3b8ad9"/></marker></defs>
+  <text x="120" y="22" text-anchor="middle" font-weight="bold" fill="currentColor">Fixed bed</text>
+  <text x="120" y="42" text-anchor="middle" fill="currentColor" font-size="12">slow flow, grains at rest</text>
+  <path d="M40 60 L40 330 L200 330 L200 60" fill="none" stroke="currentColor" stroke-width="2"/>
+  <circle cx="60" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="84" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="108" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="132" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="156" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="180" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="72" cy="306" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="96" cy="306" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="120" cy="306" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="144" cy="306" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="168" cy="306" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="60" cy="288" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="84" cy="288" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="108" cy="288" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="132" cy="288" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="156" cy="288" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="180" cy="288" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="72" cy="270" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="96" cy="270" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="120" cy="270" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="144" cy="270" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="168" cy="270" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="60" cy="252" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="84" cy="252" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="108" cy="252" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="132" cy="252" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="156" cy="252" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="180" cy="252" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="72" cy="234" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="96" cy="234" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="120" cy="234" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="144" cy="234" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="168" cy="234" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <line x1="80" y1="372" x2="80" y2="340" stroke="#3b8ad9" stroke-width="3" marker-end="url(#au)"/>
+  <line x1="120" y1="372" x2="120" y2="340" stroke="#3b8ad9" stroke-width="3" marker-end="url(#au)"/>
+  <line x1="160" y1="372" x2="160" y2="340" stroke="#3b8ad9" stroke-width="3" marker-end="url(#au)"/>
+  <text x="340" y="22" text-anchor="middle" font-weight="bold" fill="currentColor">Minimum fluidization</text>
+  <text x="340" y="42" text-anchor="middle" fill="currentColor" font-size="12">pressure drop = weight of the bed</text>
+  <path d="M260 60 L260 330 L420 330 L420 60" fill="none" stroke="currentColor" stroke-width="2"/>
+  <circle cx="280" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="304" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="328" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="352" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="376" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="400" cy="324" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="292" cy="304" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="316" cy="304" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="340" cy="304" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="364" cy="304" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="388" cy="304" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="280" cy="284" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="304" cy="284" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="328" cy="284" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="352" cy="284" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="376" cy="284" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="400" cy="284" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="292" cy="264" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="316" cy="264" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="340" cy="264" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="364" cy="264" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="388" cy="264" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="280" cy="244" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="304" cy="244" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="328" cy="244" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="352" cy="244" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="376" cy="244" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="400" cy="244" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="292" cy="224" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="316" cy="224" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="340" cy="224" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="364" cy="224" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="388" cy="224" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <line x1="300" y1="372" x2="300" y2="340" stroke="#3b8ad9" stroke-width="3" marker-end="url(#au)"/>
+  <line x1="340" y1="372" x2="340" y2="340" stroke="#3b8ad9" stroke-width="3" marker-end="url(#au)"/>
+  <line x1="380" y1="372" x2="380" y2="340" stroke="#3b8ad9" stroke-width="3" marker-end="url(#au)"/>
+  <text x="560" y="22" text-anchor="middle" font-weight="bold" fill="currentColor">Expanded bed</text>
+  <text x="560" y="42" text-anchor="middle" fill="currentColor" font-size="12">faster flow, voidage grows</text>
+  <path d="M480 60 L480 330 L640 330 L640 60" fill="none" stroke="currentColor" stroke-width="2"/>
+  <circle cx="499" cy="322" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="528" cy="325" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="549" cy="322" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="575" cy="322" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="593" cy="322" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="616" cy="323" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="512" cy="295" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="535" cy="298" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="563" cy="295" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="588" cy="296" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="610" cy="298" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="504" cy="269" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="520" cy="272" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="546" cy="268" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="568" cy="270" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="592" cy="270" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="623" cy="268" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="514" cy="242" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="538" cy="241" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="563" cy="244" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="585" cy="245" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="604" cy="244" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="500" cy="215" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="524" cy="215" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="552" cy="215" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="573" cy="214" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="598" cy="214" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="619" cy="216" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="508" cy="189" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="534" cy="189" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="564" cy="187" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="581" cy="190" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="608" cy="189" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <circle cx="629" cy="191" r="7" fill="#a08060" fill-opacity="0.85" stroke="currentColor" stroke-opacity="0.6"/>
+  <line x1="520" y1="372" x2="520" y2="340" stroke="#3b8ad9" stroke-width="3" marker-end="url(#au)"/>
+  <line x1="560" y1="372" x2="560" y2="340" stroke="#3b8ad9" stroke-width="3" marker-end="url(#au)"/>
+  <line x1="600" y1="372" x2="600" y2="340" stroke="#3b8ad9" stroke-width="3" marker-end="url(#au)"/>
+  <text x="350" y="400" text-anchor="middle" fill="currentColor" font-size="12">Upward flow of fluid. Illustration, not to scale.</text>
+</svg>

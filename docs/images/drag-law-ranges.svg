@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 420" width="780" height="420" role="img" font-family="sans-serif" font-size="13">
+  <title>Range of the Reynolds number for each sphere drag law</title>
+  <desc>A horizontal bar for each of ten sphere drag functions on a logarithmic axis of the particle Reynolds number from 0.001 to 1e6. Each bar ends at the largest Reynolds number that the function accepts: Stokes 1, Oseen 5, Schiller and Naumann 1000, Khan and Richardson 1e5, Swamee and Ojha 1.5e5, Cheng 2e5, Rouse 2e5, Haider and Levenspiel 2.6e5, Clift and Gauvin 3e5, Morrison 1e6.</desc>
+  <line x1="300.0" y1="40" x2="300.0" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="300.0" y="392" text-anchor="middle" fill="currentColor">1e-3</text>
+  <line x1="346.7" y1="40" x2="346.7" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="346.7" y="392" text-anchor="middle" fill="currentColor">1e-2</text>
+  <line x1="393.3" y1="40" x2="393.3" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="393.3" y="392" text-anchor="middle" fill="currentColor">1e-1</text>
+  <line x1="440.0" y1="40" x2="440.0" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="440.0" y="392" text-anchor="middle" fill="currentColor">1</text>
+  <line x1="486.7" y1="40" x2="486.7" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="486.7" y="392" text-anchor="middle" fill="currentColor">1e1</text>
+  <line x1="533.3" y1="40" x2="533.3" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="533.3" y="392" text-anchor="middle" fill="currentColor">1e2</text>
+  <line x1="580.0" y1="40" x2="580.0" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="580.0" y="392" text-anchor="middle" fill="currentColor">1e3</text>
+  <line x1="626.7" y1="40" x2="626.7" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="626.7" y="392" text-anchor="middle" fill="currentColor">1e4</text>
+  <line x1="673.3" y1="40" x2="673.3" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="673.3" y="392" text-anchor="middle" fill="currentColor">1e5</text>
+  <line x1="720.0" y1="40" x2="720.0" y2="372" stroke="currentColor" stroke-opacity="0.2"/>
+  <text x="720.0" y="392" text-anchor="middle" fill="currentColor">1e6</text>
+  <text x="510" y="414" text-anchor="middle" fill="currentColor">particle Reynolds number Re (log scale)</text>
+  <text x="10" y="24" fill="currentColor">Each bar shows the Re that the function accepts (Re above 0 up to the end).</text>
+  <text x="292" y="66" text-anchor="end" fill="currentColor">stokes</text>
+  <rect x="300" y="50" width="140.0" height="22" fill="#d9822b" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="446.0" y="66" fill="currentColor">1</text>
+  <text x="292" y="98" text-anchor="end" fill="currentColor">oseen</text>
+  <rect x="300" y="82" width="172.6" height="22" fill="#d9822b" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="478.6" y="98" fill="currentColor">5</text>
+  <text x="292" y="130" text-anchor="end" fill="currentColor">schiller_naumann</text>
+  <rect x="300" y="114" width="280.0" height="22" fill="#3b8ad9" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="586.0" y="130" fill="currentColor">1000</text>
+  <text x="292" y="162" text-anchor="end" fill="currentColor">khan_richardson</text>
+  <rect x="300" y="146" width="373.3" height="22" fill="#2fa36b" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="679.3" y="162" fill="currentColor">1e5</text>
+  <text x="292" y="194" text-anchor="end" fill="currentColor">swamee_ojha</text>
+  <rect x="300" y="178" width="381.6" height="22" fill="#2fa36b" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="687.6" y="194" fill="currentColor">1.5e5</text>
+  <text x="292" y="226" text-anchor="end" fill="currentColor">cheng</text>
+  <rect x="300" y="210" width="387.4" height="22" fill="#2fa36b" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="693.4" y="226" fill="currentColor">2e5</text>
+  <text x="292" y="258" text-anchor="end" fill="currentColor">rouse</text>
+  <rect x="300" y="242" width="387.4" height="22" fill="#2fa36b" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="693.4" y="258" fill="currentColor">2e5</text>
+  <text x="292" y="290" text-anchor="end" fill="currentColor">haider_levenspiel</text>
+  <rect x="300" y="274" width="392.7" height="22" fill="#8a6fd1" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="698.7" y="290" fill="currentColor">2.6e5</text>
+  <text x="292" y="322" text-anchor="end" fill="currentColor">clift_gauvin</text>
+  <rect x="300" y="306" width="395.6" height="22" fill="#8a6fd1" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="701.6" y="322" fill="currentColor">3e5</text>
+  <text x="292" y="354" text-anchor="end" fill="currentColor">morrison</text>
+  <rect x="300" y="338" width="420.0" height="22" fill="#8a6fd1" fill-opacity="0.75" stroke="currentColor" stroke-opacity="0.6"/>
+  <text x="726.0" y="354" fill="currentColor">1e6</text>
+</svg>

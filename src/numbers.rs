@@ -26,6 +26,8 @@ use crate::error::{
 };
 use crate::float::Float;
 
+/// Tells you if the flow around a moving particle is smooth or turbulent. You need it before you pick a drag law.
+///
 /// The particle Reynolds number `rho_fluid |velocity| diameter / mu`.
 ///
 /// # Usage
@@ -51,6 +53,11 @@ use crate::float::Float;
 /// assert!((re - 100.0).abs() <= 16.0 * f64::EPSILON * 100.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Give the result to a drag function such as [`crate::stokes_drag_coefficient`] or [`crate::schiller_naumann_drag_coefficient`]. For a bed of grains, use [`crate::packed_bed_reynolds_number`] instead.
+/// The method is described in the article [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number).
+///
 /// # See also
 ///
 /// [`packed_bed_reynolds_number`] includes bed voidage; [`archimedes_number`] uses buoyancy;
@@ -69,6 +76,8 @@ pub fn particle_reynolds_number<T: Float>(
     value((rho_fluid * velocity.abs()) * (diameter / mu))
 }
 
+/// Tells you if the flow between the grains of a packed bed is smooth or turbulent. Use it for a bed of particles, not for one particle.
+///
 /// The Reynolds number of a packed bed, `rho_fluid |velocity| diameter / (mu (1 - voidage))`.
 ///
 /// # Usage
@@ -94,6 +103,11 @@ pub fn particle_reynolds_number<T: Float>(
 /// assert!((re - 40.0).abs() <= 16.0 * f64::EPSILON * 40.0);
 /// ```
 ///
+/// # How it fits
+///
+/// The pressure-drop functions [`crate::kta_pressure_gradient`] and [`crate::kozeny_carman_pressure_gradient`] use this number to check their ranges. For one single particle, use [`crate::particle_reynolds_number`].
+/// The method is described in the article [Packed bed](https://en.wikipedia.org/wiki/Packed_bed).
+///
 /// # See also
 ///
 /// [`particle_reynolds_number`] omits voidage; [`crate::kta_pressure_gradient`] and
@@ -114,6 +128,8 @@ pub fn packed_bed_reynolds_number<T: Float>(
     value((rho_fluid * velocity.abs()) * (diameter / mu) / (T::ONE - voidage))
 }
 
+/// Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. You need it to find the terminal speed.
+///
 /// The Archimedes number `g diameter^3 rho_fluid |rho_particle - rho_fluid| / mu^2`.
 ///
 /// # Usage
@@ -139,6 +155,11 @@ pub fn packed_bed_reynolds_number<T: Float>(
 /// let ar = archimedes_number(1e-4_f64, 2650.0, 1000.0, 1e-3, 9.80665).unwrap();
 /// assert!((ar - 16.180_972_5).abs() <= 16.0 * f64::EPSILON * 16.180_972_5);
 /// ```
+///
+/// # How it fits
+///
+/// Give the result to [`crate::terminal_reynolds_number`] or to the minimum fluidization functions, for example [`crate::wen_yu_minimum_fluidization_reynolds`]. If you already know the speed, use [`crate::particle_reynolds_number`] instead.
+/// The method is described in the article [Archimedes number](https://en.wikipedia.org/wiki/Archimedes_number).
 ///
 /// # See also
 ///
