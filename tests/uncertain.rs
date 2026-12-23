@@ -31,23 +31,197 @@ fn close(actual: f64, expected: f64, tolerance: f64) {
     );
 }
 
-macro_rules! replay_drag {
-    ($name:expr, $v:expr, $s:expr, $g:expr, $sd:expr, $plain:ident, $u:ident, $prop:ident) => {
-        if $name == stringify!($u) || $name == stringify!($prop) {
-            let re = $v[0];
-            let sd = $s[0];
-            let p = $prop([re], [sd], None).unwrap();
-            close(p.gradient[0], $g[0], 1e-9);
-            close(p.output.std_dev, $sd, 1e-9);
-            let result = $u(Measured::new(re, sd).unwrap()).unwrap();
-            assert_eq!(result.value.to_bits(), $plain(re).unwrap().to_bits());
+type Plain64 = fn(f64) -> Result<f64, ricemath_fluid_particles::Error>;
+type Plain32 = fn(f32) -> Result<f32, ricemath_fluid_particles::Error>;
+type U64 = fn(Measured<f64>) -> Result<Uncertain<f64>, UncertainError>;
+type U32 = fn(Measured<f32>) -> Result<Uncertain<f32>, UncertainError>;
+type Prop64 =
+    fn([f64; 1], [f64; 1], Option<[[f64; 1]; 1]>) -> Result<Propagated<f64, 1>, UncertainError>;
+type Prop32 =
+    fn([f32; 1], [f32; 1], Option<[[f32; 1]; 1]>) -> Result<Propagated<f32, 1>, UncertainError>;
+struct DragCase {
+    name: &'static str,
+    min: f64,
+    max: f64,
+    plain: Plain64,
+    measured: U64,
+    propagate: Prop64,
+    plain32: Plain32,
+    measured32: U32,
+    propagate32: Prop32,
+}
+macro_rules! case {
+    ($plain:ident, $u:ident, $prop:ident, $min:expr, $max:ident) => {
+        DragCase {
+            name: stringify!($plain),
+            min: $min,
+            max: $max,
+            plain: $plain,
+            measured: $u,
+            propagate: $prop,
+            plain32: $plain,
+            measured32: $u,
+            propagate32: $prop,
+        }
+    };
+}
+fn drag_cases() -> [DragCase; 15] {
+    [
+        case!(
+            stokes_drag_coefficient,
+            stokes_drag_coefficient_u,
+            stokes_drag_coefficient_propagate,
+            0.0,
+            STOKES_RE_MAX
+        ),
+        case!(
+            oseen_drag_coefficient,
+            oseen_drag_coefficient_u,
+            oseen_drag_coefficient_propagate,
+            0.0,
+            OSEEN_RE_MAX
+        ),
+        case!(
+            schiller_naumann_drag_coefficient,
+            schiller_naumann_drag_coefficient_u,
+            schiller_naumann_drag_coefficient_propagate,
+            0.0,
+            SCHILLER_NAUMANN_RE_MAX
+        ),
+        case!(
+            clift_gauvin_drag_coefficient,
+            clift_gauvin_drag_coefficient_u,
+            clift_gauvin_drag_coefficient_propagate,
+            0.0,
+            CLIFT_GAUVIN_RE_MAX
+        ),
+        case!(
+            haider_levenspiel_drag_coefficient,
+            haider_levenspiel_drag_coefficient_u,
+            haider_levenspiel_drag_coefficient_propagate,
+            0.0,
+            HAIDER_LEVENSPIEL_RE_MAX
+        ),
+        case!(
+            morrison_drag_coefficient,
+            morrison_drag_coefficient_u,
+            morrison_drag_coefficient_propagate,
+            0.0,
+            MORRISON_RE_MAX
+        ),
+        case!(
+            almedeij_drag_coefficient,
+            almedeij_drag_coefficient_u,
+            almedeij_drag_coefficient_propagate,
+            0.0,
+            ALMEDEIJ_RE_MAX
+        ),
+        case!(
+            ceylan_drag_coefficient,
+            ceylan_drag_coefficient_u,
+            ceylan_drag_coefficient_propagate,
+            CEYLAN_RE_MIN,
+            CEYLAN_RE_MAX
+        ),
+        case!(
+            cheng_drag_coefficient,
+            cheng_drag_coefficient_u,
+            cheng_drag_coefficient_propagate,
+            0.0,
+            CHENG_RE_MAX
+        ),
+        case!(
+            khan_richardson_drag_coefficient,
+            khan_richardson_drag_coefficient_u,
+            khan_richardson_drag_coefficient_propagate,
+            0.0,
+            KHAN_RICHARDSON_RE_MAX
+        ),
+        case!(
+            swamee_ojha_drag_coefficient,
+            swamee_ojha_drag_coefficient_u,
+            swamee_ojha_drag_coefficient_propagate,
+            0.0,
+            SWAMEE_OJHA_RE_MAX
+        ),
+        case!(
+            rouse_drag_coefficient,
+            rouse_drag_coefficient_u,
+            rouse_drag_coefficient_propagate,
+            0.0,
+            ROUSE_RE_MAX
+        ),
+        case!(
+            engelund_hansen_drag_coefficient,
+            engelund_hansen_drag_coefficient_u,
+            engelund_hansen_drag_coefficient_propagate,
+            0.0,
+            ENGELUND_HANSEN_RE_MAX
+        ),
+        case!(
+            graf_drag_coefficient,
+            graf_drag_coefficient_u,
+            graf_drag_coefficient_propagate,
+            0.0,
+            GRAF_RE_MAX
+        ),
+        case!(
+            mikhailov_freire_drag_coefficient,
+            mikhailov_freire_drag_coefficient_u,
+            mikhailov_freire_drag_coefficient_propagate,
+            0.0,
+            MIKHAILOV_FREIRE_RE_MAX
+        ),
+    ]
+}
+fn reference_rows() -> impl Iterator<Item = Vec<&'static str>> {
+    include_str!("data/uncertain_reference.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .map(|s| s.split('\t').collect())
+}
+fn numbers(cells: &[&str], column: usize) -> Vec<f64> {
+    cells[column]
+        .split(',')
+        .map(|s| s.parse().unwrap())
+        .collect()
+}
+
+#[test]
+fn reference_replay_and_nominal_bits_all_functions() {
+    for case in drag_cases() {
+        let mut count = 0;
+        for cells in reference_rows().filter(|c| {
+            c[0].strip_suffix("_u")
+                .or_else(|| c[0].strip_suffix("_propagate"))
+                == Some(case.name)
+        }) {
+            count += 1;
+            let re = numbers(&cells, 1)[0];
+            let sd = numbers(&cells, 2)[0];
+            let p = (case.propagate)([re], [sd], None).unwrap();
+            close(p.gradient[0], numbers(&cells, 4)[0], 1e-9);
+            close(p.output.std_dev, numbers(&cells, 5)[0], 1e-9);
+            let result = (case.measured)(Measured::new(re, sd).unwrap()).unwrap();
+            assert_eq!(result.value.to_bits(), (case.plain)(re).unwrap().to_bits());
             assert_eq!(result, p.output);
-            assert_eq!($u(Measured::exact(re)).unwrap().std_dev.to_bits(), 0);
+            assert_eq!(
+                (case.measured)(Measured::exact(re))
+                    .unwrap()
+                    .std_dev
+                    .to_bits(),
+                0
+            );
             let re32 = <f32 as ricemath_fluid_particles::Float>::from_f64(re);
             let sd32 = <f32 as ricemath_fluid_particles::Float>::from_f64(sd);
-            let p32 = $prop([re32], [sd32], None).unwrap();
-            assert_eq!(p32.output.value.to_bits(), $plain(re32).unwrap().to_bits());
-            let p64 = $prop([f64::from(re32)], [f64::from(sd32)], None).unwrap();
+            let p32 = (case.propagate32)([re32], [sd32], None).unwrap();
+            let u32 = (case.measured32)(Measured::new(re32, sd32).unwrap()).unwrap();
+            assert_eq!(u32, p32.output);
+            assert_eq!(
+                p32.output.value.to_bits(),
+                (case.plain32)(re32).unwrap().to_bits()
+            );
+            let p64 = (case.propagate)([f64::from(re32)], [f64::from(sd32)], None).unwrap();
             assert_eq!(
                 p32.gradient[0].to_bits(),
                 <f32 as ricemath_fluid_particles::Float>::from_f64(p64.gradient[0]).to_bits()
@@ -56,180 +230,18 @@ macro_rules! replay_drag {
                 p32.output.std_dev.to_bits(),
                 <f32 as ricemath_fluid_particles::Float>::from_f64(p64.output.std_dev).to_bits()
             );
-            continue;
         }
-    };
+        assert!(count >= 6, "missing oracle rows for {}", case.name);
+    }
 }
 
 #[test]
-fn reference_replay_and_nominal_bits_all_functions() {
-    for line in include_str!("data/uncertain_reference.tsv")
-        .lines()
-        .filter(|s| !s.starts_with('#'))
-    {
-        let cells: Vec<_> = line.split('\t').collect();
-        let name = cells[0];
-        let parse = |column: usize| -> Vec<f64> {
-            cells[column]
-                .split(',')
-                .map(|s| s.parse().unwrap())
-                .collect()
-        };
-        let values = parse(1);
-        let input_sd = parse(2);
-        let gradient = parse(4);
-        let output_sd = parse(5)[0];
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            stokes_drag_coefficient,
-            stokes_drag_coefficient_u,
-            stokes_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            oseen_drag_coefficient,
-            oseen_drag_coefficient_u,
-            oseen_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            schiller_naumann_drag_coefficient,
-            schiller_naumann_drag_coefficient_u,
-            schiller_naumann_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            clift_gauvin_drag_coefficient,
-            clift_gauvin_drag_coefficient_u,
-            clift_gauvin_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            haider_levenspiel_drag_coefficient,
-            haider_levenspiel_drag_coefficient_u,
-            haider_levenspiel_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            morrison_drag_coefficient,
-            morrison_drag_coefficient_u,
-            morrison_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            almedeij_drag_coefficient,
-            almedeij_drag_coefficient_u,
-            almedeij_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            ceylan_drag_coefficient,
-            ceylan_drag_coefficient_u,
-            ceylan_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            cheng_drag_coefficient,
-            cheng_drag_coefficient_u,
-            cheng_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            khan_richardson_drag_coefficient,
-            khan_richardson_drag_coefficient_u,
-            khan_richardson_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            swamee_ojha_drag_coefficient,
-            swamee_ojha_drag_coefficient_u,
-            swamee_ojha_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            rouse_drag_coefficient,
-            rouse_drag_coefficient_u,
-            rouse_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            engelund_hansen_drag_coefficient,
-            engelund_hansen_drag_coefficient_u,
-            engelund_hansen_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            graf_drag_coefficient,
-            graf_drag_coefficient_u,
-            graf_drag_coefficient_propagate
-        );
-        replay_drag!(
-            name,
-            values,
-            input_sd,
-            gradient,
-            output_sd,
-            mikhailov_freire_drag_coefficient,
-            mikhailov_freire_drag_coefficient_u,
-            mikhailov_freire_drag_coefficient_propagate
-        );
-        assert!(name.starts_with("eotvos_number_"));
+fn eotvos_reference_and_bits() {
+    for cells in reference_rows().filter(|c| c[0].starts_with("eotvos_number_")) {
+        let values = numbers(&cells, 1);
+        let input_sd = numbers(&cells, 2);
+        let gradient = numbers(&cells, 4);
+        let output_sd = numbers(&cells, 5)[0];
         let v: [f64; 5] = values.try_into().unwrap();
         let sd: [f64; 5] = input_sd.try_into().unwrap();
         let p = eotvos_number_propagate(v, sd, None).unwrap();
@@ -271,132 +283,16 @@ fn reference_replay_and_nominal_bits_all_functions() {
 
 #[test]
 fn every_drag_input_limit_warns_and_nominal_outside_errors() {
-    for (v, sd) in [(STOKES_RE_MAX, STOKES_RE_MAX * 0.01), (1e-6, 1e-6)] {
-        let out = stokes_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
+    for case in drag_cases() {
+        let lower = case.min.max(1e-6);
+        for (v, sd) in [(case.max, case.max * 0.01), (lower, lower)] {
+            let out = (case.measured)(Measured::new(v, sd).unwrap()).unwrap();
+            assert_eq!(out.warning.unwrap().input, "re");
+        }
+        assert!((case.measured)(Measured::exact(case.max * 1.01)).is_err());
+        assert!((case.measured)(Measured::exact(0.0)).is_err());
     }
-    assert!(stokes_drag_coefficient_u(Measured::exact(STOKES_RE_MAX * 1.01)).is_err());
-    assert!(stokes_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [(OSEEN_RE_MAX, OSEEN_RE_MAX * 0.01), (1e-6, 1e-6)] {
-        let out = oseen_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(oseen_drag_coefficient_u(Measured::exact(OSEEN_RE_MAX * 1.01)).is_err());
-    assert!(oseen_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [
-        (SCHILLER_NAUMANN_RE_MAX, SCHILLER_NAUMANN_RE_MAX * 0.01),
-        (1e-6, 1e-6),
-    ] {
-        let out = schiller_naumann_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(
-        schiller_naumann_drag_coefficient_u(Measured::exact(SCHILLER_NAUMANN_RE_MAX * 1.01))
-            .is_err()
-    );
-    assert!(schiller_naumann_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [
-        (CLIFT_GAUVIN_RE_MAX, CLIFT_GAUVIN_RE_MAX * 0.01),
-        (1e-6, 1e-6),
-    ] {
-        let out = clift_gauvin_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(clift_gauvin_drag_coefficient_u(Measured::exact(CLIFT_GAUVIN_RE_MAX * 1.01)).is_err());
-    assert!(clift_gauvin_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [
-        (HAIDER_LEVENSPIEL_RE_MAX, HAIDER_LEVENSPIEL_RE_MAX * 0.01),
-        (1e-6, 1e-6),
-    ] {
-        let out = haider_levenspiel_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(
-        haider_levenspiel_drag_coefficient_u(Measured::exact(HAIDER_LEVENSPIEL_RE_MAX * 1.01))
-            .is_err()
-    );
-    assert!(haider_levenspiel_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [(MORRISON_RE_MAX, MORRISON_RE_MAX * 0.01), (1e-6, 1e-6)] {
-        let out = morrison_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(morrison_drag_coefficient_u(Measured::exact(MORRISON_RE_MAX * 1.01)).is_err());
-    assert!(morrison_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [(ALMEDEIJ_RE_MAX, ALMEDEIJ_RE_MAX * 0.01), (1e-6, 1e-6)] {
-        let out = almedeij_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(almedeij_drag_coefficient_u(Measured::exact(ALMEDEIJ_RE_MAX * 1.01)).is_err());
-    assert!(almedeij_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [(CEYLAN_RE_MAX, CEYLAN_RE_MAX * 0.01), (CEYLAN_RE_MIN, 0.01)] {
-        let out = ceylan_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(ceylan_drag_coefficient_u(Measured::exact(CEYLAN_RE_MAX * 1.01)).is_err());
-    assert!(ceylan_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [(CHENG_RE_MAX, CHENG_RE_MAX * 0.01), (1e-6, 1e-6)] {
-        let out = cheng_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(cheng_drag_coefficient_u(Measured::exact(CHENG_RE_MAX * 1.01)).is_err());
-    assert!(cheng_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [
-        (KHAN_RICHARDSON_RE_MAX, KHAN_RICHARDSON_RE_MAX * 0.01),
-        (1e-6, 1e-6),
-    ] {
-        let out = khan_richardson_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(
-        khan_richardson_drag_coefficient_u(Measured::exact(KHAN_RICHARDSON_RE_MAX * 1.01)).is_err()
-    );
-    assert!(khan_richardson_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [
-        (SWAMEE_OJHA_RE_MAX, SWAMEE_OJHA_RE_MAX * 0.01),
-        (1e-6, 1e-6),
-    ] {
-        let out = swamee_ojha_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(swamee_ojha_drag_coefficient_u(Measured::exact(SWAMEE_OJHA_RE_MAX * 1.01)).is_err());
-    assert!(swamee_ojha_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [(ROUSE_RE_MAX, ROUSE_RE_MAX * 0.01), (1e-6, 1e-6)] {
-        let out = rouse_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(rouse_drag_coefficient_u(Measured::exact(ROUSE_RE_MAX * 1.01)).is_err());
-    assert!(rouse_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [
-        (ENGELUND_HANSEN_RE_MAX, ENGELUND_HANSEN_RE_MAX * 0.01),
-        (1e-6, 1e-6),
-    ] {
-        let out = engelund_hansen_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(
-        engelund_hansen_drag_coefficient_u(Measured::exact(ENGELUND_HANSEN_RE_MAX * 1.01)).is_err()
-    );
-    assert!(engelund_hansen_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [(GRAF_RE_MAX, GRAF_RE_MAX * 0.01), (1e-6, 1e-6)] {
-        let out = graf_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(graf_drag_coefficient_u(Measured::exact(GRAF_RE_MAX * 1.01)).is_err());
-    assert!(graf_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
-    for (v, sd) in [
-        (MIKHAILOV_FREIRE_RE_MAX, MIKHAILOV_FREIRE_RE_MAX * 0.01),
-        (1e-6, 1e-6),
-    ] {
-        let out = mikhailov_freire_drag_coefficient_u(Measured::new(v, sd).unwrap()).unwrap();
-        assert_eq!(out.warning.unwrap().input, "re");
-    }
-    assert!(
-        mikhailov_freire_drag_coefficient_u(Measured::exact(MIKHAILOV_FREIRE_RE_MAX * 1.01))
-            .is_err()
-    );
-    assert!(mikhailov_freire_drag_coefficient_u(Measured::exact(0.0_f64)).is_err());
 }
-
 #[test]
 fn matrices_reject_invalid_and_accept_singular_psd() {
     let values = [0.5, 1.0, 9.0, 4.0, 2.0];
@@ -530,11 +426,7 @@ fn fixed_seed_monte_carlo_five_functions_including_correlated_eotvos() {
     let mut state = 0x00ab_cdef_0123_4567;
     let stokes_plain: fn(f64) -> Result<f64, ricemath_fluid_particles::Error> =
         stokes_drag_coefficient;
-    let stokes_prop: fn(
-        [f64; 1],
-        [f64; 1],
-        Option<[[f64; 1]; 1]>,
-    ) -> Result<Propagated<f64, 1>, UncertainError> = stokes_drag_coefficient_propagate;
+    let stokes_prop: Prop64 = stokes_drag_coefficient_propagate;
     for (mean, sd, plain, prop) in [
         (0.5, 0.001, stokes_plain, stokes_prop),
         (
