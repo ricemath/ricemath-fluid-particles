@@ -141,21 +141,8 @@ func correlationFactor(n int, c [][]float64) ([][]float64, error) {
 		return lower, nil
 	}
 	bad := &BadCorrelationError{"must be finite, symmetric, unit diagonal and positive semidefinite"}
-	if len(c) != n {
+	if !validCorrelation(n, c) {
 		return nil, bad
-	}
-	for i := range c {
-		if len(c[i]) != n {
-			return nil, bad
-		}
-	}
-	for i := range c {
-		for j := range c[i] {
-			e := c[i][j]
-			if math.IsNaN(e) || math.IsInf(e, 0) || e != c[j][i] || (i == j && e != 1) {
-				return nil, bad
-			}
-		}
 	}
 	tol := 64 * 0x1p-52
 	for i := 0; i < n; i++ {
@@ -179,6 +166,27 @@ func correlationFactor(n int, c [][]float64) ([][]float64, error) {
 		}
 	}
 	return lower, nil
+}
+
+// validCorrelation reports whether c is a finite, symmetric n by n matrix with unit diagonal.
+func validCorrelation(n int, c [][]float64) bool {
+	if len(c) != n {
+		return false
+	}
+	for i := range c {
+		if len(c[i]) != n {
+			return false
+		}
+	}
+	for i := range c {
+		for j := range c[i] {
+			e := c[i][j]
+			if math.IsNaN(e) || math.IsInf(e, 0) || e != c[j][i] || (i == j && e != 1) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // finishUncertain combines gradient, standard deviations and the correlationFactor into a standard deviation.

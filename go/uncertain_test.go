@@ -102,7 +102,7 @@ func TestCorrelatedCorners(t *testing.T) {
 		t.Fatalf("%v", p)
 	}
 	// Zero u: gradient zero on both sides, step zero: safe.
-	flat := func(j int, v []Dual) Dual { return Dual{0, make([]float64, 1)} }
+	flat := func(_ int, _ []Dual) Dual { return Dual{0, make([]float64, 1)} }
 	p, err = SeamPropagate(0.0, []float64{1}, []float64{1}, nil, names, 0, []float64{1}, "jump", flat)
 	if err != nil || p.Output.StdDev != 0 || math.IsNaN(p.Gradient[0]) {
 		t.Fatalf("%v %v", p, err)
