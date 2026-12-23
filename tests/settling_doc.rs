@@ -73,7 +73,10 @@ fn named_laws(section: &str) -> Vec<String> {
 #[test]
 fn settling_velocity_names_only_real_drag_laws() {
     let variants = drag_law_variants();
-    assert!(variants.len() >= 18, "expected the DragLaw enum, found {variants:?}");
+    assert!(
+        variants.len() >= 18,
+        "expected the DragLaw enum, found {variants:?}"
+    );
     let section = settling_section();
 
     // Ceylan has no DragLaw variant, so the section must not offer it as a choice.
