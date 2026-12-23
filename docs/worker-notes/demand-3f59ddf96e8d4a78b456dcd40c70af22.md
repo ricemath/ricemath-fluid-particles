@@ -11,3 +11,4 @@ Added executable offline Central-probe cases for existing versions, 404, authori
 Offline Maven package is blocked by uncached Maven plugins, while the required JDK-only gate path passes. A new missing-secret regression exposed a test harness issue; correcting it before the final gate run.
 All 105 workflow/prerequisite regressions pass, including missing-secret checks under strict shell mode. Started a final gate run against the completed files; no publication, tag, push, or secret configuration was performed.
 Final review confirms canonical native paths, process-scoped extraction, both licences, source/javadoc attachments, and five-platform workflow matrix. Action-pin and whitespace checks pass; gate continues through the existing binding suites.
+Waiting for the full project gate; focused Java and all 105 workflow checks remain green. Maven Central publication and real-runner execution are reserved for CI and were not attempted offline.
