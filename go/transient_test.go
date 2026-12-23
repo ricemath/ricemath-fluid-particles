@@ -145,6 +145,27 @@ var pendingGo = []string{
 	"wen_yu_voidage_inertial_u",
 	"wen_yu_voidage_viscous_propagate",
 	"wen_yu_voidage_viscous_u",
+	// Part 5: drag_shape and transient.
+	"ganser_drag_coefficient_propagate",
+	"ganser_drag_coefficient_u",
+	"hadamard_rybczynski_drag_coefficient_propagate",
+	"hadamard_rybczynski_drag_coefficient_u",
+	"hadamard_rybczynski_factor_propagate",
+	"hadamard_rybczynski_factor_u",
+	"hadamard_rybczynski_terminal_velocity_propagate",
+	"hadamard_rybczynski_terminal_velocity_u",
+	"haider_levenspiel_shape_drag_coefficient_propagate",
+	"haider_levenspiel_shape_drag_coefficient_u",
+	"holzer_sommerfeld_drag_coefficient_propagate",
+	"holzer_sommerfeld_drag_coefficient_u",
+	"stokes_relaxation_time_propagate",
+	"stokes_relaxation_time_u",
+	"stokes_transient_distance_propagate",
+	"stokes_transient_distance_u",
+	"stokes_transient_velocity_propagate",
+	"stokes_transient_velocity_u",
+	"tran_cong_drag_coefficient_propagate",
+	"tran_cong_drag_coefficient_u",
 }
 
 // Given the public Rust functions, when compared with Go function values, then the sets are equal.

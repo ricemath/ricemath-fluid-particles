@@ -26,49 +26,12 @@ macro_rules! shape_pair {
         $u:ident, $prop:ident, $run:ident, $plain:ident, $n:literal, [$($arg:ident),+],
         $ranges:expr, $core:ident, $example:literal
     ) => {
-        /// The function of the same name without `_u`, with measured inputs: value, std_dev and warning.
-        ///
-        /// # Usage
-        /// The value has the bits of the plain result. The standard deviation is first order, in the
-        /// unit of the result. Arguments follow the plain function, each as one measured number.
-        /// A `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
-        /// # Errors
-        /// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite names its
-        /// input. An output without a single finite derivative is unavailable, with the input named.
-        /// Precision: derivatives use f64, rounded once for f32 results.
-        /// # Examples
-        /// ```
-        #[doc = concat!("use ricemath_fluid_particles::{drag_shape::", stringify!($u), ", uncertain::Measured};")]
-        #[doc = concat!("let [", stringify!($($arg),+), "] = ", $example, ".map(|x| Measured::new(x, 0.001 * x).unwrap());")]
-        #[doc = concat!("let r = ", stringify!($u), "(", stringify!($($arg),+), ").unwrap();")]
-        /// assert!(r.std_dev > 0.0);
-        /// ```
-        /// # See also
-        #[doc = concat!("[`", stringify!($prop), "`]")]
-        pub fn $u<T: Float>($($arg: Measured<T>),+) -> Result<Uncertain<T>, UncertainError> {
+        pub(super) fn $u<T: Float>($($arg: Measured<T>),+) -> Result<Uncertain<T>, UncertainError> {
             let m = [$($arg),+];
             Ok($run(m.map(Measured::value), m.map(Measured::std_dev), None, false)?.output)
         }
 
-        /// The function of the same name without `_propagate`, with the full gradient and optional correlations.
-        ///
-        /// # Usage
-        /// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to the
-        /// identity and must be symmetric, with unit diagonal and positive semidefinite. The gradient
-        /// holds the partial derivative of every input, also of an exact one.
-        /// # Errors
-        /// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
-        /// Precision: derivatives use f64, rounded once for f32 results.
-        /// # Examples
-        /// ```
-        #[doc = concat!("use ricemath_fluid_particles::drag_shape::", stringify!($prop), ";")]
-        #[doc = concat!("let v = ", $example, ";")]
-        #[doc = concat!("let p = ", stringify!($prop), "(v, v.map(|x| 0.001 * x), None).unwrap();")]
-        /// assert!(p.output.std_dev > 0.0);
-        /// ```
-        /// # See also
-        #[doc = concat!("[`", stringify!($u), "`]")]
-        pub fn $prop<T: Float>(
+        pub(super) fn $prop<T: Float>(
             values: [T; $n],
             std_dev: [T; $n],
             correlation: Option<[[T; $n]; $n]>,

@@ -50,15 +50,7 @@ use crate::error::{Error, check_non_negative, check_positive, check_reynolds, va
 use crate::float::Float;
 
 mod uncertain_part;
-pub use uncertain_part::{
-    ganser_drag_coefficient_propagate, ganser_drag_coefficient_u,
-    hadamard_rybczynski_drag_coefficient_propagate, hadamard_rybczynski_drag_coefficient_u,
-    hadamard_rybczynski_factor_propagate, hadamard_rybczynski_factor_u,
-    hadamard_rybczynski_terminal_velocity_propagate, hadamard_rybczynski_terminal_velocity_u,
-    haider_levenspiel_shape_drag_coefficient_propagate, haider_levenspiel_shape_drag_coefficient_u,
-    holzer_sommerfeld_drag_coefficient_propagate, holzer_sommerfeld_drag_coefficient_u,
-    tran_cong_drag_coefficient_propagate, tran_cong_drag_coefficient_u,
-};
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use crate::terminal::stokes_terminal_velocity;
 
 /// Hadamard–Rybczynski viscosity correction for a fluid sphere: `(2 + 3 kappa)/(3 (1 + kappa))`.
@@ -451,4 +443,468 @@ pub fn tran_cong_drag_coefficient<T: Float>(
             + T::from_f64(0.42) * r * r
                 / (root * (T::ONE + T::from_f64(42500.0) * x.powf(T::from_f64(-1.16)))),
     )
+}
+
+// Uncertain forms; the formulas are in the private submodule `uncertain_part`.
+
+/// The Hadamard-Rybczynski viscosity factor with measured inputs: value, std_dev and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`hadamard_rybczynski_factor`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{drag_shape::hadamard_rybczynski_factor_u, uncertain::Measured};
+/// let [viscosity_ratio] = [2.0_f64].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let r = hadamard_rybczynski_factor_u(viscosity_ratio).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`hadamard_rybczynski_factor_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn hadamard_rybczynski_factor_u<T: Float>(viscosity_ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::hadamard_rybczynski_factor_u(viscosity_ratio)
+}
+
+/// The Hadamard-Rybczynski viscosity factor with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::hadamard_rybczynski_factor_propagate;
+/// let v = [2.0_f64];
+/// let p = hadamard_rybczynski_factor_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`hadamard_rybczynski_factor_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn hadamard_rybczynski_factor_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    uncertain_part::hadamard_rybczynski_factor_propagate(values, std_dev, correlation)
+}
+
+/// The Hadamard-Rybczynski drag coefficient with measured inputs: value, std_dev and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`hadamard_rybczynski_drag_coefficient`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{drag_shape::hadamard_rybczynski_drag_coefficient_u, uncertain::Measured};
+/// let [re, viscosity_ratio] = [0.5_f64, 2.0].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let r = hadamard_rybczynski_drag_coefficient_u(re, viscosity_ratio).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`hadamard_rybczynski_drag_coefficient_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn hadamard_rybczynski_drag_coefficient_u<T: Float>(re: Measured<T>, viscosity_ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::hadamard_rybczynski_drag_coefficient_u(re, viscosity_ratio)
+}
+
+/// The Hadamard-Rybczynski drag coefficient with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::hadamard_rybczynski_drag_coefficient_propagate;
+/// let v = [0.5_f64, 2.0];
+/// let p = hadamard_rybczynski_drag_coefficient_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`hadamard_rybczynski_drag_coefficient_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn hadamard_rybczynski_drag_coefficient_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    uncertain_part::hadamard_rybczynski_drag_coefficient_propagate(values, std_dev, correlation)
+}
+
+/// The Hadamard-Rybczynski terminal velocity with measured inputs: value, std_dev and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`hadamard_rybczynski_terminal_velocity`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{drag_shape::hadamard_rybczynski_terminal_velocity_u, uncertain::Measured};
+/// let [diameter, rho_particle, rho_fluid, mu, mu_particle, g] = [1e-4_f64, 1000.0, 1.2, 1e-3, 1.8e-5, 9.80665].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let r = hadamard_rybczynski_terminal_velocity_u(diameter, rho_particle, rho_fluid, mu, mu_particle, g).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`hadamard_rybczynski_terminal_velocity_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn hadamard_rybczynski_terminal_velocity_u<T: Float>(diameter: Measured<T>, rho_particle: Measured<T>, rho_fluid: Measured<T>, mu: Measured<T>, mu_particle: Measured<T>, g: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::hadamard_rybczynski_terminal_velocity_u(diameter, rho_particle, rho_fluid, mu, mu_particle, g)
+}
+
+/// The Hadamard-Rybczynski terminal velocity with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::hadamard_rybczynski_terminal_velocity_propagate;
+/// let v = [1e-4_f64, 1000.0, 1.2, 1e-3, 1.8e-5, 9.80665];
+/// let p = hadamard_rybczynski_terminal_velocity_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`hadamard_rybczynski_terminal_velocity_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn hadamard_rybczynski_terminal_velocity_propagate<T: Float>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    uncertain_part::hadamard_rybczynski_terminal_velocity_propagate(values, std_dev, correlation)
+}
+
+/// The Haider-Levenspiel drag coefficient with sphericity with measured inputs: value, std_dev and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`haider_levenspiel_shape_drag_coefficient`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{drag_shape::haider_levenspiel_shape_drag_coefficient_u, uncertain::Measured};
+/// let [re, sphericity] = [10.0_f64, 0.8].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let r = haider_levenspiel_shape_drag_coefficient_u(re, sphericity).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`haider_levenspiel_shape_drag_coefficient_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn haider_levenspiel_shape_drag_coefficient_u<T: Float>(re: Measured<T>, sphericity: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::haider_levenspiel_shape_drag_coefficient_u(re, sphericity)
+}
+
+/// The Haider-Levenspiel drag coefficient with sphericity with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::haider_levenspiel_shape_drag_coefficient_propagate;
+/// let v = [10.0_f64, 0.8];
+/// let p = haider_levenspiel_shape_drag_coefficient_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`haider_levenspiel_shape_drag_coefficient_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn haider_levenspiel_shape_drag_coefficient_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    uncertain_part::haider_levenspiel_shape_drag_coefficient_propagate(values, std_dev, correlation)
+}
+
+/// The Ganser drag coefficient with measured inputs: value, std_dev and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`ganser_drag_coefficient`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{drag_shape::ganser_drag_coefficient_u, uncertain::Measured};
+/// let [re, sphericity] = [10.0_f64, 0.8].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let r = ganser_drag_coefficient_u(re, sphericity).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ganser_drag_coefficient_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn ganser_drag_coefficient_u<T: Float>(re: Measured<T>, sphericity: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::ganser_drag_coefficient_u(re, sphericity)
+}
+
+/// The Ganser drag coefficient with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::ganser_drag_coefficient_propagate;
+/// let v = [10.0_f64, 0.8];
+/// let p = ganser_drag_coefficient_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ganser_drag_coefficient_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn ganser_drag_coefficient_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    uncertain_part::ganser_drag_coefficient_propagate(values, std_dev, correlation)
+}
+
+/// The Holzer-Sommerfeld drag coefficient with measured inputs: value, std_dev and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`holzer_sommerfeld_drag_coefficient`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{drag_shape::holzer_sommerfeld_drag_coefficient_u, uncertain::Measured};
+/// let [re, sphericity, crosswise_sphericity] = [10.0_f64, 0.8, 0.7].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let r = holzer_sommerfeld_drag_coefficient_u(re, sphericity, crosswise_sphericity).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`holzer_sommerfeld_drag_coefficient_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn holzer_sommerfeld_drag_coefficient_u<T: Float>(re: Measured<T>, sphericity: Measured<T>, crosswise_sphericity: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::holzer_sommerfeld_drag_coefficient_u(re, sphericity, crosswise_sphericity)
+}
+
+/// The Holzer-Sommerfeld drag coefficient with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::holzer_sommerfeld_drag_coefficient_propagate;
+/// let v = [10.0_f64, 0.8, 0.7];
+/// let p = holzer_sommerfeld_drag_coefficient_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`holzer_sommerfeld_drag_coefficient_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn holzer_sommerfeld_drag_coefficient_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    uncertain_part::holzer_sommerfeld_drag_coefficient_propagate(values, std_dev, correlation)
+}
+
+/// The Tran-Cong drag coefficient with measured inputs: value, std_dev and warning.
+///
+/// # Usage
+///
+/// Same arguments as [`tran_cong_drag_coefficient`], each as one measured number. The value has the bits of the
+/// plain result; the standard deviation is first order, in the unit of the result. A
+/// `near_limit` warning names an input whose two-standard-deviation interval leaves its range.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; a standard deviation that is negative or
+/// nonfinite names its input. An output without a single finite slope is unavailable.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::{drag_shape::tran_cong_drag_coefficient_u, uncertain::Measured};
+/// let [re, diameter_ratio, circularity] = [10.0_f64, 1.0, 0.8].map(|x| Measured::new(x, 0.001 * x).unwrap());
+/// let r = tran_cong_drag_coefficient_u(re, diameter_ratio, circularity).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`tran_cong_drag_coefficient_propagate`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn tran_cong_drag_coefficient_u<T: Float>(re: Measured<T>, diameter_ratio: Measured<T>, circularity: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    uncertain_part::tran_cong_drag_coefficient_u(re, diameter_ratio, circularity)
+}
+
+/// The Tran-Cong drag coefficient with the full gradient and optional correlations.
+///
+/// # Usage
+///
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults to
+/// the identity and must be symmetric, with unit diagonal and positive semidefinite. The
+/// gradient holds the partial derivative of every input, also of an exact one.
+///
+/// # Errors
+///
+/// Wraps the errors of the plain call in `Plain`; rejects invalid standard deviations and
+/// correlations.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_particles::drag_shape::tran_cong_drag_coefficient_propagate;
+/// let v = [10.0_f64, 1.0, 0.8];
+/// let p = tran_cong_drag_coefficient_propagate(v, v.map(|x| 0.001 * x), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`tran_cong_drag_coefficient_u`]
+///
+/// Precision: derivatives use f64, rounded once for f32 results.
+pub fn tran_cong_drag_coefficient_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    uncertain_part::tran_cong_drag_coefficient_propagate(values, std_dev, correlation)
 }
