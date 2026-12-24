@@ -101,6 +101,19 @@ The table below is the index. Each name links to its section.
 | [`richardson_zaki_exponent`](#richardson_zaki_exponent) | Gives the exponent that tells how strongly a crowd of particles slows the settling. |
 | [`garside_al_dibouni_exponent`](#garside_al_dibouni_exponent) | Gives the exponent for the slowdown of a crowd of particles, with the method of Garside and Al-Dibouni. |
 | [`rowe_exponent`](#rowe_exponent) | Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe. |
+| [`di_felice_wall_factor`](#di_felice_wall_factor) | Gives the wall factor for a sphere that settles in a tube, with the method of Di Felice. |
+| [`dimensionless_diameter`](#dimensionless_diameter) | Gives the dimensionless diameter of a particle that settles in a fluid. |
+| [`dimensionless_velocity`](#dimensionless_velocity) | Gives the dimensionless velocity of a particle that settles in a fluid. |
+| [`ferguson_church_dimensionless_velocity`](#ferguson_church_dimensionless_velocity) | Gives the dimensionless settling velocity, with the method of Ferguson and Church. |
+| [`francis_wall_factor`](#francis_wall_factor) | Gives the wall factor for a sphere that settles in a tube, with the method of Francis. |
+| [`haberman_sayre_wall_factor`](#haberman_sayre_wall_factor) | Gives the wall factor for a sphere that settles in a tube, with the method of Haberman and Sayre. |
+| [`hadamard_rybczynski_drag_coefficient`](#hadamard_rybczynski_drag_coefficient) | Gives the drag coefficient of a fluid sphere (a drop or a bubble) at low flow, with the method of Hadamard and Rybczynski. |
+| [`hadamard_rybczynski_factor`](#hadamard_rybczynski_factor) | Gives the factor by which a fluid sphere is faster than a solid sphere at low flow, with the method of Hadamard and Rybczynski. |
+| [`hadamard_rybczynski_terminal_velocity`](#hadamard_rybczynski_terminal_velocity) | Gives the settling velocity of a fluid sphere (a drop or a bubble) at low flow, with the method of Hadamard and Rybczynski. |
+| [`holzer_sommerfeld_drag_coefficient`](#holzer_sommerfeld_drag_coefficient) | Gives the drag coefficient of a non-round particle, with the method of Holzer and Sommerfeld. |
+| [`munroe_wall_factor`](#munroe_wall_factor) | Gives the wall factor for a sphere that settles in a tube, with the method of Munroe. |
+| [`stokes_number`](#stokes_number) | Gives the Stokes number of a particle in a flow. |
+| [`tran_cong_drag_coefficient`](#tran_cong_drag_coefficient) | Gives the drag coefficient of a bubble or a non-round particle, with the method of Tran-Cong. |
 | [`hindered_settling_velocity`](#hindered_settling_velocity) | Tells you how fast a particle settles in a crowd, when you know how fast it settles alone. |
 | [`expanded_bed_voidage`](#expanded_bed_voidage) | Tells you how open a bed of particles becomes when fluid flows up through it at a given speed. |
 | [`ergun_pressure_gradient`](#ergun_pressure_gradient) | Tells you how much pressure you lose for each metre of a packed bed. |
@@ -1094,6 +1107,567 @@ The members `HAIDER_LEVENSPIEL_SHAPE` and `GANSER` use the sphericity of the par
   ```
 
 - **Method:** It uses the published Rowe fit.
+
+### `di_felice_wall_factor`
+
+**In plain words:** Gives the wall factor for a sphere that settles in a tube, with the method of Di Felice.
+
+- **Call:**
+
+  ```python
+  di_felice_wall_factor(
+      re: float,
+      wall_ratio: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite and 0 or more. |
+  | `wall_ratio` | `float` | none | The sphere diameter divided by the tube diameter | It must be finite, 0 or more, and less than 1. |
+
+- **Result:** `float`. The wall factor (no unit): the settling velocity in the tube divided by the velocity in open fluid.
+- **Errors:**
+  - `re` is not finite or is negative, or `wall_ratio` is not finite, is negative or is 1 or more (`InvalidInputError`, a `ValueError`).
+- **Also:** `di_felice_wall_factor_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.di_felice_wall_factor(re=10.0, wall_ratio=0.1)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.861575
+  ```
+
+- **Method:** It uses the published Di Felice fit.
+
+### `dimensionless_diameter`
+
+**In plain words:** Gives the dimensionless diameter of a particle that settles in a fluid.
+
+- **Call:**
+
+  ```python
+  dimensionless_diameter(
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      mu: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | The particle diameter | It must be finite and 0 or more. |
+  | `rho_particle` | `float` | kg/m³ | The density of the particle | It must be finite and 0 or more. |
+  | `rho_fluid` | `float` | kg/m³ | The density of the fluid | It must be finite and 0 or more. |
+  | `mu` | `float` | Pa·s | The dynamic viscosity of the fluid | It must be finite and more than 0. |
+  | `g` | `float` | m/s² | The gravity | It must be finite and more than 0. |
+
+- **Result:** `float`. The dimensionless diameter `d*` (no unit).
+- **Errors:**
+  - An input is outside its limit (`InvalidInputError`, a `ValueError`). The density difference must not be 0.
+- **Also:** `dimensionless_diameter_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.dimensionless_diameter(diameter=0.001, rho_particle=2650.0, rho_fluid=1000.0, mu=0.001, g=9.81)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  25.2959
+  ```
+
+- **Method:** It uses d* = d (Δρ ρf g / μ²)^(1/3).
+
+### `dimensionless_velocity`
+
+**In plain words:** Gives the dimensionless velocity of a particle that settles in a fluid.
+
+- **Call:**
+
+  ```python
+  dimensionless_velocity(
+      velocity: float,
+      rho_particle: float,
+      rho_fluid: float,
+      mu: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `velocity` | `float` | m/s | The settling velocity | It must be finite. |
+  | `rho_particle` | `float` | kg/m³ | The density of the particle | It must be finite and 0 or more. |
+  | `rho_fluid` | `float` | kg/m³ | The density of the fluid | It must be finite and 0 or more. |
+  | `mu` | `float` | Pa·s | The dynamic viscosity of the fluid | It must be finite and more than 0. |
+  | `g` | `float` | m/s² | The gravity | It must be finite and more than 0. |
+
+- **Result:** `float`. The dimensionless velocity `u*` (no unit).
+- **Errors:**
+  - An input is outside its limit (`InvalidInputError`, a `ValueError`). The density difference must not be 0.
+- **Also:** `dimensionless_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.dimensionless_velocity(velocity=0.1, rho_particle=2650.0, rho_fluid=1000.0, mu=0.001, g=9.81)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  3.9532
+  ```
+
+- **Method:** It uses u* = u (ρf² / (μ Δρ g))^(1/3).
+
+### `ferguson_church_dimensionless_velocity`
+
+**In plain words:** Gives the dimensionless settling velocity, with the method of Ferguson and Church.
+
+- **Call:**
+
+  ```python
+  ferguson_church_dimensionless_velocity(
+      d_star: float,
+      c1: float,
+      c2: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `d_star` | `float` | none | The dimensionless diameter | It must be finite and 0 or more. |
+  | `c1` | `float` | none | The first constant of the fit | It must be finite and more than 0. |
+  | `c2` | `float` | none | The second constant of the fit | It must be finite and more than 0. |
+
+- **Result:** `float`. The dimensionless velocity `u*` (no unit).
+- **Errors:**
+  - `d_star` is not finite or is negative, or a constant is not finite or is not more than 0 (`InvalidInputError`, a `ValueError`).
+- **Also:** `ferguson_church_dimensionless_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.ferguson_church_dimensionless_velocity(d_star=10.0, c1=18.0, c2=1.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  2.20332
+  ```
+
+- **Method:** It uses the published Ferguson and Church fit.
+
+### `francis_wall_factor`
+
+**In plain words:** Gives the wall factor for a sphere that settles in a tube, with the method of Francis.
+
+- **Call:**
+
+  ```python
+  francis_wall_factor(
+      wall_ratio: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `wall_ratio` | `float` | none | The sphere diameter divided by the tube diameter | It must be finite, 0 or more, and less than 1. |
+
+- **Result:** `float`. The wall factor (no unit).
+- **Errors:**
+  - `wall_ratio` is not finite, is negative or is 1 or more (`InvalidInputError`, a `ValueError`).
+- **Also:** `francis_wall_factor_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.francis_wall_factor(wall_ratio=0.1)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.797095
+  ```
+
+- **Method:** It uses the published Francis fit.
+
+### `haberman_sayre_wall_factor`
+
+**In plain words:** Gives the wall factor for a sphere that settles in a tube, with the method of Haberman and Sayre.
+
+- **Call:**
+
+  ```python
+  haberman_sayre_wall_factor(
+      wall_ratio: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `wall_ratio` | `float` | none | The sphere diameter divided by the tube diameter | It must be finite, 0 or more, and less than 1. |
+
+- **Result:** `float`. The wall factor (no unit).
+- **Errors:**
+  - `wall_ratio` is not finite, is negative or is 1 or more (`InvalidInputError`, a `ValueError`).
+- **Also:** `haberman_sayre_wall_factor_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.haberman_sayre_wall_factor(wall_ratio=0.1)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.791576
+  ```
+
+- **Method:** It uses the published Haberman and Sayre fit.
+
+### `hadamard_rybczynski_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a fluid sphere (a drop or a bubble) at low flow, with the method of Hadamard and Rybczynski.
+
+- **Call:**
+
+  ```python
+  hadamard_rybczynski_drag_coefficient(
+      re: float,
+      viscosity_ratio: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0 and 1 or less. |
+  | `viscosity_ratio` | `float` | none | The viscosity of the sphere divided by the viscosity of the fluid | It must be finite and 0 or more. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - `re` or `viscosity_ratio` is not finite or is negative (`InvalidInputError`, a `ValueError`).
+  - `re` is above 1 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+- **Also:** `hadamard_rybczynski_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.hadamard_rybczynski_drag_coefficient(re=0.1, viscosity_ratio=1.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  200
+  ```
+
+- **Method:** It uses the Hadamard and Rybczynski solution.
+
+### `hadamard_rybczynski_factor`
+
+**In plain words:** Gives the factor by which a fluid sphere is faster than a solid sphere at low flow, with the method of Hadamard and Rybczynski.
+
+- **Call:**
+
+  ```python
+  hadamard_rybczynski_factor(
+      viscosity_ratio: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `viscosity_ratio` | `float` | none | The viscosity of the sphere divided by the viscosity of the fluid | It must be finite and 0 or more. |
+
+- **Result:** `float`. The factor (no unit).
+- **Errors:**
+  - `viscosity_ratio` is not finite or is negative (`InvalidInputError`, a `ValueError`).
+- **Also:** `hadamard_rybczynski_factor_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.hadamard_rybczynski_factor(viscosity_ratio=1.0)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.833333
+  ```
+
+- **Method:** It uses the Hadamard and Rybczynski solution.
+
+### `hadamard_rybczynski_terminal_velocity`
+
+**In plain words:** Gives the settling velocity of a fluid sphere (a drop or a bubble) at low flow, with the method of Hadamard and Rybczynski.
+
+- **Call:**
+
+  ```python
+  hadamard_rybczynski_terminal_velocity(
+      diameter: float,
+      rho_particle: float,
+      rho_fluid: float,
+      mu: float,
+      mu_particle: float,
+      g: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `diameter` | `float` | m | The diameter of the sphere | It must be finite and more than 0. |
+  | `rho_particle` | `float` | kg/m³ | The density of the sphere | It must be finite and more than 0. |
+  | `rho_fluid` | `float` | kg/m³ | The density of the fluid | It must be finite and more than 0. |
+  | `mu` | `float` | Pa·s | The dynamic viscosity of the fluid | It must be finite and more than 0. |
+  | `mu_particle` | `float` | Pa·s | The dynamic viscosity of the sphere | It must be finite and 0 or more. |
+  | `g` | `float` | m/s² | The gravity | It must be finite and more than 0. |
+
+- **Result:** `float`. The settling velocity (m/s).
+- **Errors:**
+  - An input is outside its limit (`InvalidInputError`, a `ValueError`).
+  - The particle Reynolds number of the result is above 1 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+- **Also:** `hadamard_rybczynski_terminal_velocity_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.hadamard_rybczynski_terminal_velocity(diameter=5e-05, rho_particle=1000.0, rho_fluid=1.2, mu=1.8e-05, mu_particle=0.001, g=9.81)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.0760519
+  ```
+
+- **Method:** It uses the Hadamard and Rybczynski solution.
+
+### `holzer_sommerfeld_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a non-round particle, with the method of Holzer and Sommerfeld.
+
+- **Call:**
+
+  ```python
+  holzer_sommerfeld_drag_coefficient(
+      re: float,
+      sphericity: float,
+      crosswise_sphericity: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0 and 3e5 or less. |
+  | `sphericity` | `float` | none | The sphericity of the particle | It must be more than 0 and 1 or less. |
+  | `crosswise_sphericity` | `float` | none | The crosswise sphericity of the particle | It must be more than 0 and 1 or less. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - An input is not finite or is outside its limit (`InvalidInputError`, a `ValueError`).
+  - `re` is above 3e5 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+- **Also:** `holzer_sommerfeld_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.holzer_sommerfeld_drag_coefficient(re=100.0, sphericity=0.8, crosswise_sphericity=0.7)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  1.6981
+  ```
+
+- **Method:** It uses the published Holzer and Sommerfeld fit.
+
+### `munroe_wall_factor`
+
+**In plain words:** Gives the wall factor for a sphere that settles in a tube, with the method of Munroe.
+
+- **Call:**
+
+  ```python
+  munroe_wall_factor(
+      wall_ratio: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `wall_ratio` | `float` | none | The sphere diameter divided by the tube diameter | It must be finite, 0 or more, and less than 1. |
+
+- **Result:** `float`. The wall factor (no unit).
+- **Errors:**
+  - `wall_ratio` is not finite, is negative or is 1 or more (`InvalidInputError`, a `ValueError`).
+- **Also:** `munroe_wall_factor_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.munroe_wall_factor(wall_ratio=0.1)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.968377
+  ```
+
+- **Method:** It uses the published Munroe fit.
+
+### `stokes_number`
+
+**In plain words:** Gives the Stokes number of a particle in a flow.
+
+- **Call:**
+
+  ```python
+  stokes_number(
+      velocity: float,
+      diameter: float,
+      rho_particle: float,
+      mu: float,
+      length: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `velocity` | `float` | m/s | The velocity of the flow | It must be finite. |
+  | `diameter` | `float` | m | The particle diameter | It must be finite and 0 or more. |
+  | `rho_particle` | `float` | kg/m³ | The density of the particle | It must be finite and 0 or more. |
+  | `mu` | `float` | Pa·s | The dynamic viscosity of the fluid | It must be finite and more than 0. |
+  | `length` | `float` | m | The length of the flow | It must be finite and more than 0. |
+
+- **Result:** `float`. The Stokes number (no unit).
+- **Errors:**
+  - An input is outside its limit (`InvalidInputError`, a `ValueError`).
+- **Also:** `stokes_number_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.stokes_number(velocity=1.0, diameter=1e-05, rho_particle=1000.0, mu=1.8e-05, length=0.01)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  0.0308642
+  ```
+
+- **Method:** It uses St = ρp d² u / (18 μ L).
+
+### `tran_cong_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a bubble or a non-round particle, with the method of Tran-Cong.
+
+- **Call:**
+
+  ```python
+  tran_cong_drag_coefficient(
+      re: float,
+      diameter_ratio: float,
+      circularity: float
+  ) -> float
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `re` | `float` | none | The particle Reynolds number | It must be finite, more than 0 and 1500 or less. |
+  | `diameter_ratio` | `float` | none | The ratio of the diameters of the particle | It must be finite and more than 0. |
+  | `circularity` | `float` | none | The circularity of the particle | It must be more than 0 and 1 or less. |
+
+- **Result:** `float`. The drag coefficient `Cd` (no unit).
+- **Errors:**
+  - An input is not finite or is outside its limit (`InvalidInputError`, a `ValueError`).
+  - `re` is above 1500 (`OutOfRangeError`, a `ValueError`). The crate does not go outside the range of the method.
+- **Also:** `tran_cong_drag_coefficient_f32` has the same inputs. It rounds them to f32 and calculates in f32.
+- **Example:**
+
+  ```python
+  import pyrmathfluidparticles as fp
+
+  result = fp.tran_cong_drag_coefficient(re=100.0, diameter_ratio=1.0, circularity=0.9)
+  print(f"{result:.6g}")
+  ```
+
+  Output:
+
+  ```text
+  1.13997
+  ```
+
+- **Method:** It uses the published Tran-Cong fit.
 
 ### `hindered_settling_velocity`
 
