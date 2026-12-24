@@ -11,13 +11,17 @@ except ImportError:
 
 if _pyo3 is not None:
     from ._native_pyo3 import (
+        BadCorrelationError,
+        BadStdDevError,
         DragLaw,
         FluidParticlesError,
         InvalidInputError,
         LibraryNotFoundError,
+        NearLimitWarning,
         NoConvergenceError,
         NoValueError,
         OutOfRangeError,
+        UnavailableError,
         __version__,
         drag_law,
         drag_law_f32,
@@ -26,11 +30,15 @@ if _pyo3 is not None:
     _TABLE_FUNCTIONS = {name: getattr(_pyo3, name) for name in vars(_pyo3)["_FUNCTION_NAMES"]}
 else:
     from ._errors import (
+        BadCorrelationError,
+        BadStdDevError,
         FluidParticlesError,
         InvalidInputError,
+        NearLimitWarning,
         NoConvergenceError,
         NoValueError,
         OutOfRangeError,
+        UnavailableError,
     )
     from ._functions import FUNCTIONS, SETTLING_FUNCTIONS, X34_FUNCTIONS
     from ._laws import LAW_FUNCTIONS, DragLaw, drag_law, drag_law_f32
@@ -40,13 +48,17 @@ else:
     _TABLE_FUNCTIONS = FUNCTIONS | SETTLING_FUNCTIONS | LAW_FUNCTIONS | X34_FUNCTIONS
 
 __all__ = [
+    "BadCorrelationError",
+    "BadStdDevError",
     "DragLaw",
     "FluidParticlesError",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "OutOfRangeError",
+    "UnavailableError",
     "__version__",
     "drag_law",
     "drag_law_f32",
