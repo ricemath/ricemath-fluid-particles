@@ -5514,4 +5514,27 @@ Found 216 errors.
 
 == Python: package tests under pytest (ctypes over the C library)
 ........................................................................ [ 26%]
-........................
+.........................................................ss............. [ 53%]
+........................................................................ [ 79%]
+.......................................................                  [100%]
+=============================== warnings summary ===============================
+tests/test_uncertain.py::test_reference_rows
+  /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/python/tests/test_uncertain.py:86: NearLimitWarning: velocity: the two-standard-deviation interval reaches a limit
+    result = getattr(fp, name)(*args)
+
+tests/test_uncertain.py::test_reference_rows
+  /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/python/tests/test_uncertain.py:86: NearLimitWarning: diameter_ratio: the two-standard-deviation interval reaches a limit
+    result = getattr(fp, name)(*args)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+269 passed, 2 skipped, 2 warnings in 21.48s
+
+== Python: pyo3 module tests (python/pyo3, pyrmathfluidparticles._native_pyo3) under pytest
+.................................                                        [100%]
+33 passed in 0.97s
+
+== Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options locked, bindings from pyproject.toml
