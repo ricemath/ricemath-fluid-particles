@@ -2063,9 +2063,7 @@ def uncertain_program(functions: list[dict[str, Any]]) -> str:
         n = len(values)
         measured = [f"rm_measured({fnum(v)}, {fnum(s)})" for v, s in zip(values, devs)]
         plain = [fnum(v) for v in values]
-        body.append(wrap_call("p = ", [f"{name}("] and [", ".join(plain)], ")".join(["", ""]), indent=2).replace(
-            "p = ", f"p = {name}(", 1).rstrip() + ")" if False else
-            wrap_call(f"p = {name}(", plain, ")", indent=2))
+        body.append(wrap_call(f"p = {name}(", plain, ")", indent=2))
         body.append(wrap_call(f"r = {name}(", measured, ")", indent=2))
         body.append(wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
                               f"], {fnum(sd)})", indent=2))
@@ -2115,6 +2113,7 @@ contains
     type(rm_result), intent(in) :: p
     character(len=*), intent(in) :: label
     real(c_double), intent(in) :: value, gradient(:), sd
+    integer :: i
     if (r%status /= 0_c_int32_t) call die(label // " status")
     if (r%value /= p%value) call die(label // " nominal bits")
     if (.not. close(r%value, value)) call die(label // " value")
@@ -2146,6 +2145,7 @@ def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dic
         "test/replay.f90": replay_program(),
         "test/errors.f90": errors_program(),
         "test/page.f90": page_program(),
+        "test/uncertain.f90": uncertain_program(measured_functions()),
         "example/example.f90": example_program(),
         "example/measured.f90": measured_example_program(),
         ".gitignore": "build/\n",
