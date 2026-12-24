@@ -3075,3 +3075,2484 @@ all C# checks passed
     Finished `release` profile [optimized] target(s) in 0.01s
 
 == C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 5 exports, 10 declarations, 66 members match
+wasm replay: 4822 fixture rows with equal bits (f64 2412, f32 2410), 27 wrapper checks, 748 independent oracle rows
+TAP version 13
+# stokes_drag_coefficient: near_limit: re is within two standard deviations of a limit or a corner
+# Subtest: every example block runs on the built package and prints the output of its comments
+ok 1 - every example block runs on the built package and prints the output of its comments
+  ---
+  duration_ms: 3325.769587
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row
+ok 2 - the sections are in the order of the row
+  ---
+  duration_ms: 1.309979
+  type: 'test'
+  ...
+# Subtest: each public function has its own section with the parts of the row
+ok 3 - each public function has its own section with the parts of the row
+  ---
+  duration_ms: 0.785658
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// or \#  and no line names the old repository
+ok 4 - every link starts with https:// or \#  and no line names the old repository
+  ---
+  duration_ms: 2.157312
+  type: 'test'
+  ...
+# Subtest: a line that names the old repository is found and named
+ok 5 - a line that names the old repository is found and named
+  ---
+  duration_ms: 3.138563
+  type: 'test'
+  ...
+# Subtest: a link without https:// is found
+ok 6 - a link without https:// is found
+  ---
+  duration_ms: 0.19929
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3444.764454
+ok 1 Plain JavaScript compatibility: numbers keep their bits, signature and errors
+ok 2 JavaScript reference agreement: value, stdDev and gradient match the reference table
+ok 3 Shared variance propagation: sum of g[i] g[j] u[i] u[j] r[i][j]
+ok 4 JavaScript invalid inputs: std_dev, Uncertain objects and plain errors
+ok 5 JavaScript input limit warnings: near_limit names the input in warnings and console.warn
+ok 6 Runtime seam propagation: corners get u + s, jumps are unavailable, zero uncertainty is finite
+ok 7 JavaScript public contract
+uncertain check: 7 blocks passed
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+PYI021 Docstrings should not be included in stubs
+  --> python/pyrmathfluidparticles/__init__.pyi:19:5
+   |
+18 | class Measured(typing.Protocol):
+19 |     """A measured object: a nominal value and a standard deviation."""
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |
+21 |     nominal: float
+   |
+help: Remove docstring
+   |
+18 | class Measured(typing.Protocol):
+   -     """A measured object: a nominal value and a standard deviation."""
+19 +     
+20 |
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+E501 Line too long (109 > 100)
+  --> python/pyrmathfluidparticles/__init__.pyi:31:101
+   |
+29 | @typing.overload
+30 | def particle_reynolds_number(
+31 |     velocity: float | Measured, diameter: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+   |                                                                                                     ^^^^^^^^^
+32 | ) -> typing.Any: ...
+33 | @typing.overload
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `particle_reynolds_number`
+  --> python/pyrmathfluidparticles/__init__.pyi:32:6
+   |
+30 | def particle_reynolds_number(
+31 |     velocity: float | Measured, diameter: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+32 | ) -> typing.Any: ...
+   |      ^^^^^^^^^^
+33 | @typing.overload
+34 | def particle_reynolds_number_f32(
+   |
+
+E501 Line too long (109 > 100)
+  --> python/pyrmathfluidparticles/__init__.pyi:39:101
+   |
+37 | @typing.overload
+38 | def particle_reynolds_number_f32(
+39 |     velocity: float | Measured, diameter: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+   |                                                                                                     ^^^^^^^^^
+40 | ) -> typing.Any: ...
+41 | @typing.overload
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `particle_reynolds_number_f32`
+  --> python/pyrmathfluidparticles/__init__.pyi:40:6
+   |
+38 | def particle_reynolds_number_f32(
+39 |     velocity: float | Measured, diameter: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+40 | ) -> typing.Any: ...
+   |      ^^^^^^^^^^
+41 | @typing.overload
+42 | def packed_bed_reynolds_number(
+   |
+
+E501 Line too long (136 > 100)
+  --> python/pyrmathfluidparticles/__init__.pyi:47:101
+   |
+45 | …
+46 | …
+47 | …asured, rho_fluid: float | Measured, mu: float | Measured, voidage: float | Measured
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+48 | …
+49 | …
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `packed_bed_reynolds_number`
+  --> python/pyrmathfluidparticles/__init__.pyi:48:6
+   |
+46 | def packed_bed_reynolds_number(
+47 |     velocity: float | Measured, diameter: float | Measured, rho_fluid: float | Measured, mu: float | Measured, voidage: float | Measur…
+48 | ) -> typing.Any: ...
+   |      ^^^^^^^^^^
+49 | @typing.overload
+50 | def packed_bed_reynolds_number_f32(
+   |
+
+E501 Line too long (136 > 100)
+  --> python/pyrmathfluidparticles/__init__.pyi:55:101
+   |
+53 | …
+54 | …
+55 | …asured, rho_fluid: float | Measured, mu: float | Measured, voidage: float | Measured
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+56 | …
+57 | …
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `packed_bed_reynolds_number_f32`
+  --> python/pyrmathfluidparticles/__init__.pyi:56:6
+   |
+54 | def packed_bed_reynolds_number_f32(
+55 |     velocity: float | Measured, diameter: float | Measured, rho_fluid: float | Measured, mu: float | Measured, voidage: float | Measur…
+56 | ) -> typing.Any: ...
+   |      ^^^^^^^^^^
+57 | @typing.overload
+58 | def archimedes_number(
+   |
+
+E501 Line too long (134 > 100)
+  --> python/pyrmathfluidparticles/__init__.pyi:63:101
+   |
+61 | @typing.overload
+62 | def archimedes_number(
+63 |     diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, g: float | Measured
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+64 | ) -> typing.Any: ...
+65 | @typing.overload
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `archimedes_number`
+  --> python/pyrmathfluidparticles/__init__.pyi:64:6
+   |
+62 | def archimedes_number(
+63 |     diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, g: float | Measured
+64 | ) -> typing.Any: ...
+   |      ^^^^^^^^^^
+65 | @typing.overload
+66 | def archimedes_number_f32(
+   |
+
+E501 Line too long (134 > 100)
+  --> python/pyrmathfluidparticles/__init__.pyi:71:101
+   |
+69 | @typing.overload
+70 | def archimedes_number_f32(
+71 |     diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, g: float | Measured
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+72 | ) -> typing.Any: ...
+73 | @typing.overload
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `archimedes_number_f32`
+  --> python/pyrmathfluidparticles/__init__.pyi:72:6
+   |
+70 | def archimedes_number_f32(
+71 |     diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, g: float | Measured
+72 | ) -> typing.Any: ...
+   |      ^^^^^^^^^^
+73 | @typing.overload
+74 | def stokes_drag_coefficient(re: float) -> float: ...
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_drag_coefficient`
+  --> python/pyrmathfluidparticles/__init__.pyi:76:54
+   |
+74 | def stokes_drag_coefficient(re: float) -> float: ...
+75 | @typing.overload
+76 | def stokes_drag_coefficient(re: float | Measured) -> typing.Any: ...
+   |                                                      ^^^^^^^^^^
+77 | @typing.overload
+78 | def stokes_drag_coefficient_f32(re: float) -> float: ...
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_drag_coefficient_f32`
+  --> python/pyrmathfluidparticles/__init__.pyi:80:58
+   |
+78 | def stokes_drag_coefficient_f32(re: float) -> float: ...
+79 | @typing.overload
+80 | def stokes_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+   |                                                          ^^^^^^^^^^
+81 | @typing.overload
+82 | def oseen_drag_coefficient(re: float) -> float: ...
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `oseen_drag_coefficient`
+  --> python/pyrmathfluidparticles/__init__.pyi:84:53
+   |
+82 | def oseen_drag_coefficient(re: float) -> float: ...
+83 | @typing.overload
+84 | def oseen_drag_coefficient(re: float | Measured) -> typing.Any: ...
+   |                                                     ^^^^^^^^^^
+85 | @typing.overload
+86 | def oseen_drag_coefficient_f32(re: float) -> float: ...
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `oseen_drag_coefficient_f32`
+  --> python/pyrmathfluidparticles/__init__.pyi:88:57
+   |
+86 | def oseen_drag_coefficient_f32(re: float) -> float: ...
+87 | @typing.overload
+88 | def oseen_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+   |                                                         ^^^^^^^^^^
+89 | @typing.overload
+90 | def schiller_naumann_drag_coefficient(re: float) -> float: ...
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `schiller_naumann_drag_coefficient`
+  --> python/pyrmathfluidparticles/__init__.pyi:92:64
+   |
+90 | def schiller_naumann_drag_coefficient(re: float) -> float: ...
+91 | @typing.overload
+92 | def schiller_naumann_drag_coefficient(re: float | Measured) -> typing.Any: ...
+   |                                                                ^^^^^^^^^^
+93 | @typing.overload
+94 | def schiller_naumann_drag_coefficient_f32(re: float) -> float: ...
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `schiller_naumann_drag_coefficient_f32`
+  --> python/pyrmathfluidparticles/__init__.pyi:96:68
+   |
+94 | def schiller_naumann_drag_coefficient_f32(re: float) -> float: ...
+95 | @typing.overload
+96 | def schiller_naumann_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+   |                                                                    ^^^^^^^^^^
+97 | @typing.overload
+98 | def clift_gauvin_drag_coefficient(re: float) -> float: ...
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `clift_gauvin_drag_coefficient`
+   --> python/pyrmathfluidparticles/__init__.pyi:100:60
+    |
+ 98 | def clift_gauvin_drag_coefficient(re: float) -> float: ...
+ 99 | @typing.overload
+100 | def clift_gauvin_drag_coefficient(re: float | Measured) -> typing.Any: ...
+    |                                                            ^^^^^^^^^^
+101 | @typing.overload
+102 | def clift_gauvin_drag_coefficient_f32(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `clift_gauvin_drag_coefficient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:104:64
+    |
+102 | def clift_gauvin_drag_coefficient_f32(re: float) -> float: ...
+103 | @typing.overload
+104 | def clift_gauvin_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+    |                                                                ^^^^^^^^^^
+105 | @typing.overload
+106 | def haider_levenspiel_drag_coefficient(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `haider_levenspiel_drag_coefficient`
+   --> python/pyrmathfluidparticles/__init__.pyi:108:65
+    |
+106 | def haider_levenspiel_drag_coefficient(re: float) -> float: ...
+107 | @typing.overload
+108 | def haider_levenspiel_drag_coefficient(re: float | Measured) -> typing.Any: ...
+    |                                                                 ^^^^^^^^^^
+109 | @typing.overload
+110 | def haider_levenspiel_drag_coefficient_f32(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `haider_levenspiel_drag_coefficient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:112:69
+    |
+110 | def haider_levenspiel_drag_coefficient_f32(re: float) -> float: ...
+111 | @typing.overload
+112 | def haider_levenspiel_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+    |                                                                     ^^^^^^^^^^
+113 | @typing.overload
+114 | def morrison_drag_coefficient(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `morrison_drag_coefficient`
+   --> python/pyrmathfluidparticles/__init__.pyi:116:56
+    |
+114 | def morrison_drag_coefficient(re: float) -> float: ...
+115 | @typing.overload
+116 | def morrison_drag_coefficient(re: float | Measured) -> typing.Any: ...
+    |                                                        ^^^^^^^^^^
+117 | @typing.overload
+118 | def morrison_drag_coefficient_f32(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `morrison_drag_coefficient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:120:60
+    |
+118 | def morrison_drag_coefficient_f32(re: float) -> float: ...
+119 | @typing.overload
+120 | def morrison_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+    |                                                            ^^^^^^^^^^
+121 | @typing.overload
+122 | def cheng_drag_coefficient(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `cheng_drag_coefficient`
+   --> python/pyrmathfluidparticles/__init__.pyi:124:53
+    |
+122 | def cheng_drag_coefficient(re: float) -> float: ...
+123 | @typing.overload
+124 | def cheng_drag_coefficient(re: float | Measured) -> typing.Any: ...
+    |                                                     ^^^^^^^^^^
+125 | @typing.overload
+126 | def cheng_drag_coefficient_f32(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `cheng_drag_coefficient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:128:57
+    |
+126 | def cheng_drag_coefficient_f32(re: float) -> float: ...
+127 | @typing.overload
+128 | def cheng_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+    |                                                         ^^^^^^^^^^
+129 | @typing.overload
+130 | def khan_richardson_drag_coefficient(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `khan_richardson_drag_coefficient`
+   --> python/pyrmathfluidparticles/__init__.pyi:132:63
+    |
+130 | def khan_richardson_drag_coefficient(re: float) -> float: ...
+131 | @typing.overload
+132 | def khan_richardson_drag_coefficient(re: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+133 | @typing.overload
+134 | def khan_richardson_drag_coefficient_f32(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `khan_richardson_drag_coefficient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:136:67
+    |
+134 | def khan_richardson_drag_coefficient_f32(re: float) -> float: ...
+135 | @typing.overload
+136 | def khan_richardson_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+    |                                                                   ^^^^^^^^^^
+137 | @typing.overload
+138 | def swamee_ojha_drag_coefficient(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `swamee_ojha_drag_coefficient`
+   --> python/pyrmathfluidparticles/__init__.pyi:140:59
+    |
+138 | def swamee_ojha_drag_coefficient(re: float) -> float: ...
+139 | @typing.overload
+140 | def swamee_ojha_drag_coefficient(re: float | Measured) -> typing.Any: ...
+    |                                                           ^^^^^^^^^^
+141 | @typing.overload
+142 | def swamee_ojha_drag_coefficient_f32(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `swamee_ojha_drag_coefficient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:144:63
+    |
+142 | def swamee_ojha_drag_coefficient_f32(re: float) -> float: ...
+143 | @typing.overload
+144 | def swamee_ojha_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+145 | @typing.overload
+146 | def rouse_drag_coefficient(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `rouse_drag_coefficient`
+   --> python/pyrmathfluidparticles/__init__.pyi:148:53
+    |
+146 | def rouse_drag_coefficient(re: float) -> float: ...
+147 | @typing.overload
+148 | def rouse_drag_coefficient(re: float | Measured) -> typing.Any: ...
+    |                                                     ^^^^^^^^^^
+149 | @typing.overload
+150 | def rouse_drag_coefficient_f32(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `rouse_drag_coefficient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:152:57
+    |
+150 | def rouse_drag_coefficient_f32(re: float) -> float: ...
+151 | @typing.overload
+152 | def rouse_drag_coefficient_f32(re: float | Measured) -> typing.Any: ...
+    |                                                         ^^^^^^^^^^
+153 | @typing.overload
+154 | def haider_levenspiel_shape_drag_coefficient(re: float, sphericity: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `haider_levenspiel_shape_drag_coefficient`
+   --> python/pyrmathfluidparticles/__init__.pyi:156:101
+    |
+154 | def haider_levenspiel_shape_drag_coefficient(re: float, sphericity: float) -> float: ...
+155 | @typing.overload
+156 | def haider_levenspiel_shape_drag_coefficient(re: float | Measured, sphericity: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^
+157 | @typing.overload
+158 | def haider_levenspiel_shape_drag_coefficient_f32(re: float, sphericity: float) -> float: ...
+    |
+
+E501 Line too long (115 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:156:101
+    |
+154 | def haider_levenspiel_shape_drag_coefficient(re: float, sphericity: float) -> float: ...
+155 | @typing.overload
+156 | def haider_levenspiel_shape_drag_coefficient(re: float | Measured, sphericity: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^
+157 | @typing.overload
+158 | def haider_levenspiel_shape_drag_coefficient_f32(re: float, sphericity: float) -> float: ...
+    |
+
+E501 Line too long (119 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:160:101
+    |
+158 | def haider_levenspiel_shape_drag_coefficient_f32(re: float, sphericity: float) -> float: ...
+159 | @typing.overload
+160 | def haider_levenspiel_shape_drag_coefficient_f32(re: float | Measured, sphericity: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+161 | @typing.overload
+162 | def ganser_drag_coefficient(re: float, sphericity: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `haider_levenspiel_shape_drag_coefficient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:160:105
+    |
+158 | def haider_levenspiel_shape_drag_coefficient_f32(re: float, sphericity: float) -> float: ...
+159 | @typing.overload
+160 | def haider_levenspiel_shape_drag_coefficient_f32(re: float | Measured, sphericity: float | Measured) -> typing.Any: ...
+    |                                                                                                         ^^^^^^^^^^
+161 | @typing.overload
+162 | def ganser_drag_coefficient(re: float, sphericity: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ganser_drag_coefficient`
+   --> python/pyrmathfluidparticles/__init__.pyi:164:84
+    |
+162 | def ganser_drag_coefficient(re: float, sphericity: float) -> float: ...
+163 | @typing.overload
+164 | def ganser_drag_coefficient(re: float | Measured, sphericity: float | Measured) -> typing.Any: ...
+    |                                                                                    ^^^^^^^^^^
+165 | @typing.overload
+166 | def ganser_drag_coefficient_f32(re: float, sphericity: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ganser_drag_coefficient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:168:88
+    |
+166 | def ganser_drag_coefficient_f32(re: float, sphericity: float) -> float: ...
+167 | @typing.overload
+168 | def ganser_drag_coefficient_f32(re: float | Measured, sphericity: float | Measured) -> typing.Any: ...
+    |                                                                                        ^^^^^^^^^^
+169 | @typing.overload
+170 | def ergun_minimum_fluidization_reynolds(ar: float, voidage: float, sphericity: float) -> float: ...
+    |
+
+E501 Line too long (102 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:168:101
+    |
+166 | def ganser_drag_coefficient_f32(re: float, sphericity: float) -> float: ...
+167 | @typing.overload
+168 | def ganser_drag_coefficient_f32(re: float | Measured, sphericity: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^
+169 | @typing.overload
+170 | def ergun_minimum_fluidization_reynolds(ar: float, voidage: float, sphericity: float) -> float: ...
+    |
+
+E501 Line too long (137 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:172:101
+    |
+170 | …idage: float, sphericity: float) -> float: ...
+171 | …
+172 | …easured, voidage: float | Measured, sphericity: float | Measured) -> typing.Any: ...
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+173 | …
+174 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ergun_minimum_fluidization_reynolds`
+   --> python/pyrmathfluidparticles/__init__.pyi:172:123
+    |
+170 | …loat, sphericity: float) -> float: ...
+171 | …
+172 | … voidage: float | Measured, sphericity: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+173 | …
+174 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ergun_minimum_fluidization_reynolds_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:180:6
+    |
+178 | def ergun_minimum_fluidization_reynolds_f32(
+179 |     ar: float | Measured, voidage: float | Measured, sphericity: float | Measured
+180 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+181 | @typing.overload
+182 | def wen_yu_minimum_fluidization_reynolds(ar: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `wen_yu_minimum_fluidization_reynolds`
+   --> python/pyrmathfluidparticles/__init__.pyi:184:67
+    |
+182 | def wen_yu_minimum_fluidization_reynolds(ar: float) -> float: ...
+183 | @typing.overload
+184 | def wen_yu_minimum_fluidization_reynolds(ar: float | Measured) -> typing.Any: ...
+    |                                                                   ^^^^^^^^^^
+185 | @typing.overload
+186 | def wen_yu_minimum_fluidization_reynolds_f32(ar: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `wen_yu_minimum_fluidization_reynolds_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:188:71
+    |
+186 | def wen_yu_minimum_fluidization_reynolds_f32(ar: float) -> float: ...
+187 | @typing.overload
+188 | def wen_yu_minimum_fluidization_reynolds_f32(ar: float | Measured) -> typing.Any: ...
+    |                                                                       ^^^^^^^^^^
+189 | @typing.overload
+190 | def chitester_minimum_fluidization_reynolds(ar: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `chitester_minimum_fluidization_reynolds`
+   --> python/pyrmathfluidparticles/__init__.pyi:192:70
+    |
+190 | def chitester_minimum_fluidization_reynolds(ar: float) -> float: ...
+191 | @typing.overload
+192 | def chitester_minimum_fluidization_reynolds(ar: float | Measured) -> typing.Any: ...
+    |                                                                      ^^^^^^^^^^
+193 | @typing.overload
+194 | def chitester_minimum_fluidization_reynolds_f32(ar: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `chitester_minimum_fluidization_reynolds_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:196:74
+    |
+194 | def chitester_minimum_fluidization_reynolds_f32(ar: float) -> float: ...
+195 | @typing.overload
+196 | def chitester_minimum_fluidization_reynolds_f32(ar: float | Measured) -> typing.Any: ...
+    |                                                                          ^^^^^^^^^^
+197 | @typing.overload
+198 | def grace_minimum_fluidization_reynolds(ar: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `grace_minimum_fluidization_reynolds`
+   --> python/pyrmathfluidparticles/__init__.pyi:200:66
+    |
+198 | def grace_minimum_fluidization_reynolds(ar: float) -> float: ...
+199 | @typing.overload
+200 | def grace_minimum_fluidization_reynolds(ar: float | Measured) -> typing.Any: ...
+    |                                                                  ^^^^^^^^^^
+201 | @typing.overload
+202 | def grace_minimum_fluidization_reynolds_f32(ar: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `grace_minimum_fluidization_reynolds_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:204:70
+    |
+202 | def grace_minimum_fluidization_reynolds_f32(ar: float) -> float: ...
+203 | @typing.overload
+204 | def grace_minimum_fluidization_reynolds_f32(ar: float | Measured) -> typing.Any: ...
+    |                                                                      ^^^^^^^^^^
+205 | @typing.overload
+206 | def richardson_zaki_exponent(re: float, wall_ratio: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `richardson_zaki_exponent`
+   --> python/pyrmathfluidparticles/__init__.pyi:208:85
+    |
+206 | def richardson_zaki_exponent(re: float, wall_ratio: float) -> float: ...
+207 | @typing.overload
+208 | def richardson_zaki_exponent(re: float | Measured, wall_ratio: float | Measured) -> typing.Any: ...
+    |                                                                                     ^^^^^^^^^^
+209 | @typing.overload
+210 | def richardson_zaki_exponent_f32(re: float, wall_ratio: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `richardson_zaki_exponent_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:212:89
+    |
+210 | def richardson_zaki_exponent_f32(re: float, wall_ratio: float) -> float: ...
+211 | @typing.overload
+212 | def richardson_zaki_exponent_f32(re: float | Measured, wall_ratio: float | Measured) -> typing.Any: ...
+    |                                                                                         ^^^^^^^^^^
+213 | @typing.overload
+214 | def garside_al_dibouni_exponent(re: float) -> float: ...
+    |
+
+E501 Line too long (103 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:212:101
+    |
+210 | def richardson_zaki_exponent_f32(re: float, wall_ratio: float) -> float: ...
+211 | @typing.overload
+212 | def richardson_zaki_exponent_f32(re: float | Measured, wall_ratio: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^
+213 | @typing.overload
+214 | def garside_al_dibouni_exponent(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `garside_al_dibouni_exponent`
+   --> python/pyrmathfluidparticles/__init__.pyi:216:58
+    |
+214 | def garside_al_dibouni_exponent(re: float) -> float: ...
+215 | @typing.overload
+216 | def garside_al_dibouni_exponent(re: float | Measured) -> typing.Any: ...
+    |                                                          ^^^^^^^^^^
+217 | @typing.overload
+218 | def garside_al_dibouni_exponent_f32(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `garside_al_dibouni_exponent_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:220:62
+    |
+218 | def garside_al_dibouni_exponent_f32(re: float) -> float: ...
+219 | @typing.overload
+220 | def garside_al_dibouni_exponent_f32(re: float | Measured) -> typing.Any: ...
+    |                                                              ^^^^^^^^^^
+221 | @typing.overload
+222 | def rowe_exponent(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `rowe_exponent`
+   --> python/pyrmathfluidparticles/__init__.pyi:224:44
+    |
+222 | def rowe_exponent(re: float) -> float: ...
+223 | @typing.overload
+224 | def rowe_exponent(re: float | Measured) -> typing.Any: ...
+    |                                            ^^^^^^^^^^
+225 | @typing.overload
+226 | def rowe_exponent_f32(re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `rowe_exponent_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:228:48
+    |
+226 | def rowe_exponent_f32(re: float) -> float: ...
+227 | @typing.overload
+228 | def rowe_exponent_f32(re: float | Measured) -> typing.Any: ...
+    |                                                ^^^^^^^^^^
+229 | @typing.overload
+230 | def hindered_settling_velocity(v_terminal: float, voidage: float, n: float) -> float: ...
+    |
+
+E501 Line too long (127 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:232:101
+    |
+230 | def hindered_settling_velocity(v_terminal: float, voidage: float, n: float) -> float: ...
+231 | @typing.overload
+232 | def hindered_settling_velocity(v_terminal: float | Measured, voidage: float | Measured, n: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+233 | @typing.overload
+234 | def hindered_settling_velocity_f32(v_terminal: float, voidage: float, n: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `hindered_settling_velocity`
+   --> python/pyrmathfluidparticles/__init__.pyi:232:113
+    |
+230 | def hindered_settling_velocity(v_terminal: float, voidage: float, n: float) -> float: ...
+231 | @typing.overload
+232 | def hindered_settling_velocity(v_terminal: float | Measured, voidage: float | Measured, n: float | Measured) -> typing.Any: ...
+    |                                                                                                                 ^^^^^^^^^^
+233 | @typing.overload
+234 | def hindered_settling_velocity_f32(v_terminal: float, voidage: float, n: float) -> float: ...
+    |
+
+E501 Line too long (131 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:236:101
+    |
+234 | def hindered_settling_velocity_f32(v_terminal: float, voidage: float, n: float) -> float: ...
+235 | @typing.overload
+236 | def hindered_settling_velocity_f32(v_terminal: float | Measured, voidage: float | Measured, n: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+237 | @typing.overload
+238 | def expanded_bed_voidage(velocity: float, v_terminal: float, n: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `hindered_settling_velocity_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:236:117
+    |
+234 | def hindered_settling_velocity_f32(v_terminal: float, voidage: float, n: float) -> float: ...
+235 | @typing.overload
+236 | def hindered_settling_velocity_f32(v_terminal: float | Measured, voidage: float | Measured, n: float | Measured) -> typing.Any: ...
+    |                                                                                                                     ^^^^^^^^^^
+237 | @typing.overload
+238 | def expanded_bed_voidage(velocity: float, v_terminal: float, n: float) -> float: ...
+    |
+
+E501 Line too long (122 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:240:101
+    |
+238 | def expanded_bed_voidage(velocity: float, v_terminal: float, n: float) -> float: ...
+239 | @typing.overload
+240 | def expanded_bed_voidage(velocity: float | Measured, v_terminal: float | Measured, n: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+241 | @typing.overload
+242 | def expanded_bed_voidage_f32(velocity: float, v_terminal: float, n: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `expanded_bed_voidage`
+   --> python/pyrmathfluidparticles/__init__.pyi:240:108
+    |
+238 | def expanded_bed_voidage(velocity: float, v_terminal: float, n: float) -> float: ...
+239 | @typing.overload
+240 | def expanded_bed_voidage(velocity: float | Measured, v_terminal: float | Measured, n: float | Measured) -> typing.Any: ...
+    |                                                                                                            ^^^^^^^^^^
+241 | @typing.overload
+242 | def expanded_bed_voidage_f32(velocity: float, v_terminal: float, n: float) -> float: ...
+    |
+
+E501 Line too long (126 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:244:101
+    |
+242 | def expanded_bed_voidage_f32(velocity: float, v_terminal: float, n: float) -> float: ...
+243 | @typing.overload
+244 | def expanded_bed_voidage_f32(velocity: float | Measured, v_terminal: float | Measured, n: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+245 | @typing.overload
+246 | def ergun_pressure_gradient(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `expanded_bed_voidage_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:244:112
+    |
+242 | def expanded_bed_voidage_f32(velocity: float, v_terminal: float, n: float) -> float: ...
+243 | @typing.overload
+244 | def expanded_bed_voidage_f32(velocity: float | Measured, v_terminal: float | Measured, n: float | Measured) -> typing.Any: ...
+    |                                                                                                                ^^^^^^^^^^
+245 | @typing.overload
+246 | def ergun_pressure_gradient(
+    |
+
+E501 Line too long (136 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:251:101
+    |
+249 | …
+250 | …
+251 | …sured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+252 | …
+253 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ergun_pressure_gradient`
+   --> python/pyrmathfluidparticles/__init__.pyi:252:6
+    |
+250 | def ergun_pressure_gradient(
+251 |     diameter: float | Measured, voidage: float | Measured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measu…
+252 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+253 | @typing.overload
+254 | def ergun_pressure_gradient_f32(
+    |
+
+E501 Line too long (136 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:259:101
+    |
+257 | …
+258 | …
+259 | …sured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+260 | …
+261 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ergun_pressure_gradient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:260:6
+    |
+258 | def ergun_pressure_gradient_f32(
+259 |     diameter: float | Measured, voidage: float | Measured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measu…
+260 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+261 | @typing.overload
+262 | def kta_pressure_gradient(
+    |
+
+E501 Line too long (136 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:267:101
+    |
+265 | …
+266 | …
+267 | …sured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+268 | …
+269 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `kta_pressure_gradient`
+   --> python/pyrmathfluidparticles/__init__.pyi:268:6
+    |
+266 | def kta_pressure_gradient(
+267 |     diameter: float | Measured, voidage: float | Measured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measu…
+268 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+269 | @typing.overload
+270 | def kta_pressure_gradient_f32(
+    |
+
+E501 Line too long (136 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:275:101
+    |
+273 | …
+274 | …
+275 | …sured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+276 | …
+277 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `kta_pressure_gradient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:276:6
+    |
+274 | def kta_pressure_gradient_f32(
+275 |     diameter: float | Measured, voidage: float | Measured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measu…
+276 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+277 | @typing.overload
+278 | def kozeny_carman_pressure_gradient(
+    |
+
+E501 Line too long (136 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:283:101
+    |
+281 | …
+282 | …
+283 | …sured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+284 | …
+285 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `kozeny_carman_pressure_gradient`
+   --> python/pyrmathfluidparticles/__init__.pyi:284:6
+    |
+282 | def kozeny_carman_pressure_gradient(
+283 |     diameter: float | Measured, voidage: float | Measured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measu…
+284 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+285 | @typing.overload
+286 | def kozeny_carman_pressure_gradient_f32(
+    |
+
+E501 Line too long (136 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:291:101
+    |
+289 | …
+290 | …
+291 | …sured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+292 | …
+293 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `kozeny_carman_pressure_gradient_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:292:6
+    |
+290 | def kozeny_carman_pressure_gradient_f32(
+291 |     diameter: float | Measured, voidage: float | Measured, velocity: float | Measured, rho_fluid: float | Measured, mu: float | Measu…
+292 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+293 | @typing.overload
+294 | def ergun_superficial_velocity(
+    |
+
+E501 Line too long (136 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:299:101
+    |
+297 | …
+298 | …
+299 | …sured, gradient: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+300 | …
+301 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ergun_superficial_velocity`
+   --> python/pyrmathfluidparticles/__init__.pyi:300:6
+    |
+298 | def ergun_superficial_velocity(
+299 |     diameter: float | Measured, voidage: float | Measured, gradient: float | Measured, rho_fluid: float | Measured, mu: float | Measu…
+300 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+301 | @typing.overload
+302 | def ergun_superficial_velocity_f32(
+    |
+
+E501 Line too long (136 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:307:101
+    |
+305 | …
+306 | …
+307 | …sured, gradient: float | Measured, rho_fluid: float | Measured, mu: float | Measured
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+308 | …
+309 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ergun_superficial_velocity_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:308:6
+    |
+306 | def ergun_superficial_velocity_f32(
+307 |     diameter: float | Measured, voidage: float | Measured, gradient: float | Measured, rho_fluid: float | Measured, mu: float | Measu…
+308 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+309 | @typing.overload
+310 | def stokes_relaxation_time(diameter: float, rho_particle: float, mu: float) -> float: ...
+    |
+
+E501 Line too long (127 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:312:101
+    |
+310 | def stokes_relaxation_time(diameter: float, rho_particle: float, mu: float) -> float: ...
+311 | @typing.overload
+312 | def stokes_relaxation_time(diameter: float | Measured, rho_particle: float | Measured, mu: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+313 | @typing.overload
+314 | def stokes_relaxation_time_f32(diameter: float, rho_particle: float, mu: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_relaxation_time`
+   --> python/pyrmathfluidparticles/__init__.pyi:312:113
+    |
+310 | def stokes_relaxation_time(diameter: float, rho_particle: float, mu: float) -> float: ...
+311 | @typing.overload
+312 | def stokes_relaxation_time(diameter: float | Measured, rho_particle: float | Measured, mu: float | Measured) -> typing.Any: ...
+    |                                                                                                                 ^^^^^^^^^^
+313 | @typing.overload
+314 | def stokes_relaxation_time_f32(diameter: float, rho_particle: float, mu: float) -> float: ...
+    |
+
+E501 Line too long (131 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:316:101
+    |
+314 | def stokes_relaxation_time_f32(diameter: float, rho_particle: float, mu: float) -> float: ...
+315 | @typing.overload
+316 | def stokes_relaxation_time_f32(diameter: float | Measured, rho_particle: float | Measured, mu: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+317 | @typing.overload
+318 | def stokes_transient_velocity(time: float, tau: float, v0: float, v_terminal: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_relaxation_time_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:316:117
+    |
+314 | def stokes_relaxation_time_f32(diameter: float, rho_particle: float, mu: float) -> float: ...
+315 | @typing.overload
+316 | def stokes_relaxation_time_f32(diameter: float | Measured, rho_particle: float | Measured, mu: float | Measured) -> typing.Any: ...
+    |                                                                                                                     ^^^^^^^^^^
+317 | @typing.overload
+318 | def stokes_transient_velocity(time: float, tau: float, v0: float, v_terminal: float) -> float: ...
+    |
+
+E501 Line too long (147 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:320:101
+    |
+318 | … float, v_terminal: float) -> float: ...
+319 | …
+320 | … float | Measured, v0: float | Measured, v_terminal: float | Measured) -> typing.Any: ...
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+321 | …
+322 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_transient_velocity`
+   --> python/pyrmathfluidparticles/__init__.pyi:320:133
+    |
+318 | …minal: float) -> float: ...
+319 | …
+320 | …ured, v0: float | Measured, v_terminal: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+321 | …
+322 | …
+    |
+
+E501 Line too long (101 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:327:101
+    |
+325 | @typing.overload
+326 | def stokes_transient_velocity_f32(
+327 |     time: float | Measured, tau: float | Measured, v0: float | Measured, v_terminal: float | Measured
+    |                                                                                                     ^
+328 | ) -> typing.Any: ...
+329 | @typing.overload
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_transient_velocity_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:328:6
+    |
+326 | def stokes_transient_velocity_f32(
+327 |     time: float | Measured, tau: float | Measured, v0: float | Measured, v_terminal: float | Measured
+328 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+329 | @typing.overload
+330 | def stokes_transient_distance(time: float, tau: float, v0: float, v_terminal: float) -> float: ...
+    |
+
+E501 Line too long (147 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:332:101
+    |
+330 | … float, v_terminal: float) -> float: ...
+331 | …
+332 | … float | Measured, v0: float | Measured, v_terminal: float | Measured) -> typing.Any: ...
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+333 | …
+334 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_transient_distance`
+   --> python/pyrmathfluidparticles/__init__.pyi:332:133
+    |
+330 | …minal: float) -> float: ...
+331 | …
+332 | …ured, v0: float | Measured, v_terminal: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+333 | …
+334 | …
+    |
+
+E501 Line too long (101 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:339:101
+    |
+337 | @typing.overload
+338 | def stokes_transient_distance_f32(
+339 |     time: float | Measured, tau: float | Measured, v0: float | Measured, v_terminal: float | Measured
+    |                                                                                                     ^
+340 | ) -> typing.Any: ...
+341 | @typing.overload
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_transient_distance_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:340:6
+    |
+338 | def stokes_transient_distance_f32(
+339 |     time: float | Measured, tau: float | Measured, v0: float | Measured, v_terminal: float | Measured
+340 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+341 | @typing.overload
+342 | def stokes_terminal_velocity(
+    |
+
+E501 Line too long (134 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:347:101
+    |
+345 | @typing.overload
+346 | def stokes_terminal_velocity(
+347 |     diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, g: float | Measured
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+348 | ) -> typing.Any: ...
+349 | @typing.overload
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_terminal_velocity`
+   --> python/pyrmathfluidparticles/__init__.pyi:348:6
+    |
+346 | def stokes_terminal_velocity(
+347 |     diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, g: float | Measured
+348 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+349 | @typing.overload
+350 | def stokes_terminal_velocity_f32(
+    |
+
+E501 Line too long (134 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:355:101
+    |
+353 | @typing.overload
+354 | def stokes_terminal_velocity_f32(
+355 |     diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, g: float | Measured
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+356 | ) -> typing.Any: ...
+357 | def drag_coefficient(law: DragLaw | int, sphericity: float, re: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stokes_terminal_velocity_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:356:6
+    |
+354 | def stokes_terminal_velocity_f32(
+355 |     diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, g: float | Measured
+356 | ) -> typing.Any: ...
+    |      ^^^^^^^^^^
+357 | def drag_coefficient(law: DragLaw | int, sphericity: float, re: float) -> float: ...
+358 | def drag_coefficient_f32(law: DragLaw | int, sphericity: float, re: float) -> float: ...
+    |
+
+E501 Line too long (143 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:407:101
+    |
+405 | …
+406 | …
+407 | …diameter: float, rho_fluid: float, consistency: float, flow_index: float) -> float: ...
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+408 | …
+409 | …at, diameter: float, rho_fluid: float, consistency: float, flow_index: float) -> float: ...
+    |
+
+E501 Line too long (147 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:409:101
+    |
+407 | …ameter: float, rho_fluid: float, consistency: float, flow_index: float) -> float: ...
+408 | …
+409 | …, diameter: float, rho_fluid: float, consistency: float, flow_index: float) -> float: ...
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+410 | …
+411 | … | Measured, diameter: float | Measured, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured) -…
+    |
+
+E501 Line too long (207 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:411:101
+    |
+409 | …float, consistency: float, flow_index: float) -> float: ...
+410 | …
+411 | … Measured, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+412 | …
+413 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `power_law_particle_reynolds_number_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:411:193
+    |
+409 | …t) -> float: ...
+410 | …
+411 | …sistency: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+412 | …
+413 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `power_law_drag_coefficient_amu`
+   --> python/pyrmathfluidparticles/__init__.pyi:415:91
+    |
+413 | def power_law_drag_coefficient_amu(re: float, flow_index: float) -> float: ...
+414 | @typing.overload
+415 | def power_law_drag_coefficient_amu(re: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |                                                                                           ^^^^^^^^^^
+416 | @typing.overload
+417 | def power_law_drag_coefficient_amu_f32(re: float, flow_index: float) -> float: ...
+    |
+
+E501 Line too long (105 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:415:101
+    |
+413 | def power_law_drag_coefficient_amu(re: float, flow_index: float) -> float: ...
+414 | @typing.overload
+415 | def power_law_drag_coefficient_amu(re: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^
+416 | @typing.overload
+417 | def power_law_drag_coefficient_amu_f32(re: float, flow_index: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `power_law_drag_coefficient_amu_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:419:95
+    |
+417 | def power_law_drag_coefficient_amu_f32(re: float, flow_index: float) -> float: ...
+418 | @typing.overload
+419 | def power_law_drag_coefficient_amu_f32(re: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |                                                                                               ^^^^^^^^^^
+420 | @typing.overload
+421 | def power_law_drag_coefficient_kmy(re: float, flow_index: float) -> float: ...
+    |
+
+E501 Line too long (109 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:419:101
+    |
+417 | def power_law_drag_coefficient_amu_f32(re: float, flow_index: float) -> float: ...
+418 | @typing.overload
+419 | def power_law_drag_coefficient_amu_f32(re: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^
+420 | @typing.overload
+421 | def power_law_drag_coefficient_kmy(re: float, flow_index: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `power_law_drag_coefficient_kmy`
+   --> python/pyrmathfluidparticles/__init__.pyi:423:91
+    |
+421 | def power_law_drag_coefficient_kmy(re: float, flow_index: float) -> float: ...
+422 | @typing.overload
+423 | def power_law_drag_coefficient_kmy(re: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |                                                                                           ^^^^^^^^^^
+424 | @typing.overload
+425 | def power_law_drag_coefficient_kmy_f32(re: float, flow_index: float) -> float: ...
+    |
+
+E501 Line too long (105 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:423:101
+    |
+421 | def power_law_drag_coefficient_kmy(re: float, flow_index: float) -> float: ...
+422 | @typing.overload
+423 | def power_law_drag_coefficient_kmy(re: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^
+424 | @typing.overload
+425 | def power_law_drag_coefficient_kmy_f32(re: float, flow_index: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `power_law_drag_coefficient_kmy_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:427:95
+    |
+425 | def power_law_drag_coefficient_kmy_f32(re: float, flow_index: float) -> float: ...
+426 | @typing.overload
+427 | def power_law_drag_coefficient_kmy_f32(re: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |                                                                                               ^^^^^^^^^^
+428 | @typing.overload
+429 | def power_law_terminal_velocity_amu(diameter: float, rho_particle: float, rho_fluid: float, consistency: float, flow_index: float, g:…
+    |
+
+E501 Line too long (109 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:427:101
+    |
+425 | def power_law_drag_coefficient_kmy_f32(re: float, flow_index: float) -> float: ...
+426 | @typing.overload
+427 | def power_law_drag_coefficient_kmy_f32(re: float | Measured, flow_index: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^
+428 | @typing.overload
+429 | def power_law_terminal_velocity_amu(diameter: float, rho_particle: float, rho_fluid: float, consistency: float, flow_index: float, g:…
+    |
+
+E501 Line too long (154 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:429:101
+    |
+427 | …flow_index: float | Measured) -> typing.Any: ...
+428 | …
+429 | …icle: float, rho_fluid: float, consistency: float, flow_index: float, g: float) -> float: ...
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+430 | …
+431 | …d, rho_particle: float | Measured, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: floa…
+    |
+
+E501 Line too long (225 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:431:101
+    |
+429 | …sistency: float, flow_index: float, g: float) -> float: ...
+430 | …
+431 | … rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: float | Measured) -> typing.Any: ...
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+432 | …
+433 | … consistency: float, flow_index: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `power_law_terminal_velocity_amu`
+   --> python/pyrmathfluidparticles/__init__.pyi:431:211
+    |
+429 | …: ...
+430 | …
+431 | …sured, flow_index: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+432 | …
+433 | …loat: ...
+    |
+
+E501 Line too long (158 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:433:101
+    |
+431 | … rho_particle: float | Measured, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: float …
+432 | …
+433 | …rticle: float, rho_fluid: float, consistency: float, flow_index: float, g: float) -> float: ...
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+434 | …
+435 | …red, rho_particle: float | Measured, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: fl…
+    |
+
+E501 Line too long (229 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:435:101
+    |
+433 | … consistency: float, flow_index: float, g: float) -> float: ...
+434 | …
+435 | …red, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: float | Measured) -> typing.Any: ...
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+436 | …
+437 | …sistency: float, flow_index: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `power_law_terminal_velocity_amu_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:435:215
+    |
+433 | …: ...
+434 | …
+435 | …sured, flow_index: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+436 | …
+437 | ….
+    |
+
+E501 Line too long (154 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:437:101
+    |
+435 | …sured, rho_particle: float | Measured, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: …
+436 | …
+437 | …icle: float, rho_fluid: float, consistency: float, flow_index: float, g: float) -> float: ...
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+438 | …
+439 | …d, rho_particle: float | Measured, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: floa…
+    |
+
+E501 Line too long (225 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:439:101
+    |
+437 | …sistency: float, flow_index: float, g: float) -> float: ...
+438 | …
+439 | … rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: float | Measured) -> typing.Any: ...
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+440 | …
+441 | … consistency: float, flow_index: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `power_law_terminal_velocity_kmy`
+   --> python/pyrmathfluidparticles/__init__.pyi:439:211
+    |
+437 | …: ...
+438 | …
+439 | …sured, flow_index: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+440 | …
+441 | …loat: ...
+    |
+
+E501 Line too long (158 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:441:101
+    |
+439 | … rho_particle: float | Measured, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: float …
+440 | …
+441 | …rticle: float, rho_fluid: float, consistency: float, flow_index: float, g: float) -> float: ...
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+442 | …
+443 | …red, rho_particle: float | Measured, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: fl…
+    |
+
+E501 Line too long (229 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:443:101
+    |
+441 | … consistency: float, flow_index: float, g: float) -> float: ...
+442 | …
+443 | …red, rho_fluid: float | Measured, consistency: float | Measured, flow_index: float | Measured, g: float | Measured) -> typing.Any: ...
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+444 | …
+445 | …float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `power_law_terminal_velocity_kmy_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:443:215
+    |
+441 | …: ...
+442 | …
+443 | …sured, flow_index: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+444 | …
+445 | …
+    |
+
+E501 Line too long (125 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:445:101
+    |
+443 | def power_law_terminal_velocity_kmy_f32(diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, cons…
+444 | @typing.overload
+445 | def gravity_yield_number(yield_stress: float, diameter: float, rho_particle: float, rho_fluid: float, g: float) -> float: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+446 | @typing.overload
+447 | def gravity_yield_number(yield_stress: float | Measured, diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float…
+    |
+
+E501 Line too long (185 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:447:101
+    |
+445 | …float, rho_fluid: float, g: float) -> float: ...
+446 | …
+447 | …asured, rho_particle: float | Measured, rho_fluid: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+448 | …
+449 | …le: float, rho_fluid: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `gravity_yield_number`
+   --> python/pyrmathfluidparticles/__init__.pyi:447:171
+    |
+445 | …t) -> float: ...
+446 | …
+447 | …asured, rho_fluid: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+448 | …
+449 | …float) -> float: ...
+    |
+
+E501 Line too long (129 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:449:101
+    |
+447 | …asured, diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, g: float | Measured) -> typing.Any:…
+448 | …
+449 | … diameter: float, rho_particle: float, rho_fluid: float, g: float) -> float: ...
+    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+450 | …
+451 | …| Measured, diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, g: float | Measured) -> typing.…
+    |
+
+E501 Line too long (189 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:451:101
+    |
+449 | …: float, rho_fluid: float, g: float) -> float: ...
+450 | …
+451 | …Measured, rho_particle: float | Measured, rho_fluid: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+452 | …
+453 | …ce_tension: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `gravity_yield_number_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:451:175
+    |
+449 | …t) -> float: ...
+450 | …
+451 | …asured, rho_fluid: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+452 | …
+453 | …oat: ...
+    |
+
+E501 Line too long (121 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:453:101
+    |
+451 | def gravity_yield_number_f32(yield_stress: float | Measured, diameter: float | Measured, rho_particle: float | Measured, rho_fluid: f…
+452 | @typing.overload
+453 | def eotvos_number(diameter: float, rho_particle: float, rho_fluid: float, surface_tension: float, g: float) -> float: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+454 | @typing.overload
+455 | def eotvos_number(diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, surface_tension: float | M…
+    |
+
+E501 Line too long (181 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:455:101
+    |
+453 | …urface_tension: float, g: float) -> float: ...
+454 | …
+455 | …d, rho_fluid: float | Measured, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+456 | …
+457 | …t, surface_tension: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `eotvos_number`
+   --> python/pyrmathfluidparticles/__init__.pyi:455:167
+    |
+453 | …t) -> float: ...
+454 | …
+455 | …, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+456 | …
+457 | …float) -> float: ...
+    |
+
+E501 Line too long (125 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:457:101
+    |
+455 | def eotvos_number(diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, surface_tension: float | M…
+456 | @typing.overload
+457 | def eotvos_number_f32(diameter: float, rho_particle: float, rho_fluid: float, surface_tension: float, g: float) -> float: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+458 | @typing.overload
+459 | def eotvos_number_f32(diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, surface_tension: float…
+    |
+
+E501 Line too long (185 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:459:101
+    |
+457 | … surface_tension: float, g: float) -> float: ...
+458 | …
+459 | …red, rho_fluid: float | Measured, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+460 | …
+461 | …ension: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `eotvos_number_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:459:171
+    |
+457 | …t) -> float: ...
+458 | …
+459 | …, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+460 | …
+461 | …t: ...
+    |
+
+E501 Line too long (115 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:461:101
+    |
+459 | def eotvos_number_f32(diameter: float | Measured, rho_particle: float | Measured, rho_fluid: float | Measured, surface_tension: float…
+460 | @typing.overload
+461 | def morton_number(rho_particle: float, rho_fluid: float, mu: float, surface_tension: float, g: float) -> float: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^
+462 | @typing.overload
+463 | def morton_number(rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, surface_tension: float | Measure…
+    |
+
+E501 Line too long (175 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:463:101
+    |
+461 | …ace_tension: float, g: float) -> float: ...
+462 | …
+463 | …sured, mu: float | Measured, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+464 | …
+465 | …surface_tension: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `morton_number`
+   --> python/pyrmathfluidparticles/__init__.pyi:463:161
+    |
+461 | …t) -> float: ...
+462 | …
+463 | …, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+464 | …
+465 | …float) -> float: ...
+    |
+
+E501 Line too long (119 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:465:101
+    |
+463 | def morton_number(rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, surface_tension: float | Measure…
+464 | @typing.overload
+465 | def morton_number_f32(rho_particle: float, rho_fluid: float, mu: float, surface_tension: float, g: float) -> float: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+466 | @typing.overload
+467 | def morton_number_f32(rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, surface_tension: float | Mea…
+    |
+
+E501 Line too long (179 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:467:101
+    |
+465 | …rface_tension: float, g: float) -> float: ...
+466 | …
+467 | …easured, mu: float | Measured, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+468 | …
+469 | …ension: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `morton_number_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:467:165
+    |
+465 | …t) -> float: ...
+466 | …
+467 | …, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+468 | …
+469 | …loat: ...
+    |
+
+E501 Line too long (112 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:469:101
+    |
+467 | def morton_number_f32(rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, surface_tension: float | Mea…
+468 | @typing.overload
+469 | def mendelson_bubble_velocity(diameter: float, rho_fluid: float, surface_tension: float, g: float) -> float: ...
+    |                                                                                                     ^^^^^^^^^^^^
+470 | @typing.overload
+471 | def mendelson_bubble_velocity(diameter: float | Measured, rho_fluid: float | Measured, surface_tension: float | Measured, g: float | …
+    |
+
+E501 Line too long (161 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:471:101
+    |
+469 | …surface_tension: float, g: float) -> float: ...
+470 | …
+471 | …id: float | Measured, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+472 | …
+473 | …at, surface_tension: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `mendelson_bubble_velocity`
+   --> python/pyrmathfluidparticles/__init__.pyi:471:147
+    |
+469 | …at, g: float) -> float: ...
+470 | …
+471 | …, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+472 | …
+473 | … float, g: float) -> float: ...
+    |
+
+E501 Line too long (116 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:473:101
+    |
+471 | def mendelson_bubble_velocity(diameter: float | Measured, rho_fluid: float | Measured, surface_tension: float | Measured, g: float | …
+472 | @typing.overload
+473 | def mendelson_bubble_velocity_f32(diameter: float, rho_fluid: float, surface_tension: float, g: float) -> float: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+474 | @typing.overload
+475 | def mendelson_bubble_velocity_f32(diameter: float | Measured, rho_fluid: float | Measured, surface_tension: float | Measured, g: floa…
+    |
+
+E501 Line too long (165 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:475:101
+    |
+473 | …, surface_tension: float, g: float) -> float: ...
+474 | …
+475 | …luid: float | Measured, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+476 | …
+477 | …) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `mendelson_bubble_velocity_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:475:151
+    |
+473 | …at, g: float) -> float: ...
+474 | …
+475 | …, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+476 | …
+477 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `davies_taylor_bubble_velocity`
+   --> python/pyrmathfluidparticles/__init__.pyi:479:95
+    |
+477 | def davies_taylor_bubble_velocity(curvature_radius: float, g: float) -> float: ...
+478 | @typing.overload
+479 | def davies_taylor_bubble_velocity(curvature_radius: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                                                               ^^^^^^^^^^
+480 | @typing.overload
+481 | def davies_taylor_bubble_velocity_f32(curvature_radius: float, g: float) -> float: ...
+    |
+
+E501 Line too long (109 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:479:101
+    |
+477 | def davies_taylor_bubble_velocity(curvature_radius: float, g: float) -> float: ...
+478 | @typing.overload
+479 | def davies_taylor_bubble_velocity(curvature_radius: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^
+480 | @typing.overload
+481 | def davies_taylor_bubble_velocity_f32(curvature_radius: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `davies_taylor_bubble_velocity_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:483:99
+    |
+481 | def davies_taylor_bubble_velocity_f32(curvature_radius: float, g: float) -> float: ...
+482 | @typing.overload
+483 | def davies_taylor_bubble_velocity_f32(curvature_radius: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                                                                   ^^^^^^^^^^
+484 | @typing.overload
+485 | def bubble_drag_coefficient_tomiyama_clean(re: float, eotvos: float) -> float: ...
+    |
+
+E501 Line too long (113 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:483:101
+    |
+481 | def davies_taylor_bubble_velocity_f32(curvature_radius: float, g: float) -> float: ...
+482 | @typing.overload
+483 | def davies_taylor_bubble_velocity_f32(curvature_radius: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^
+484 | @typing.overload
+485 | def bubble_drag_coefficient_tomiyama_clean(re: float, eotvos: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `bubble_drag_coefficient_tomiyama_clean`
+   --> python/pyrmathfluidparticles/__init__.pyi:487:95
+    |
+485 | def bubble_drag_coefficient_tomiyama_clean(re: float, eotvos: float) -> float: ...
+486 | @typing.overload
+487 | def bubble_drag_coefficient_tomiyama_clean(re: float | Measured, eotvos: float | Measured) -> typing.Any: ...
+    |                                                                                               ^^^^^^^^^^
+488 | @typing.overload
+489 | def bubble_drag_coefficient_tomiyama_clean_f32(re: float, eotvos: float) -> float: ...
+    |
+
+E501 Line too long (109 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:487:101
+    |
+485 | def bubble_drag_coefficient_tomiyama_clean(re: float, eotvos: float) -> float: ...
+486 | @typing.overload
+487 | def bubble_drag_coefficient_tomiyama_clean(re: float | Measured, eotvos: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^
+488 | @typing.overload
+489 | def bubble_drag_coefficient_tomiyama_clean_f32(re: float, eotvos: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `bubble_drag_coefficient_tomiyama_clean_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:491:99
+    |
+489 | def bubble_drag_coefficient_tomiyama_clean_f32(re: float, eotvos: float) -> float: ...
+490 | @typing.overload
+491 | def bubble_drag_coefficient_tomiyama_clean_f32(re: float | Measured, eotvos: float | Measured) -> typing.Any: ...
+    |                                                                                                   ^^^^^^^^^^
+492 | @typing.overload
+493 | def bubble_drag_coefficient_tomiyama_contaminated(re: float, eotvos: float) -> float: ...
+    |
+
+E501 Line too long (113 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:491:101
+    |
+489 | def bubble_drag_coefficient_tomiyama_clean_f32(re: float, eotvos: float) -> float: ...
+490 | @typing.overload
+491 | def bubble_drag_coefficient_tomiyama_clean_f32(re: float | Measured, eotvos: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^
+492 | @typing.overload
+493 | def bubble_drag_coefficient_tomiyama_contaminated(re: float, eotvos: float) -> float: ...
+    |
+
+E501 Line too long (116 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:495:101
+    |
+493 | def bubble_drag_coefficient_tomiyama_contaminated(re: float, eotvos: float) -> float: ...
+494 | @typing.overload
+495 | def bubble_drag_coefficient_tomiyama_contaminated(re: float | Measured, eotvos: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+496 | @typing.overload
+497 | def bubble_drag_coefficient_tomiyama_contaminated_f32(re: float, eotvos: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `bubble_drag_coefficient_tomiyama_contaminated`
+   --> python/pyrmathfluidparticles/__init__.pyi:495:102
+    |
+493 | def bubble_drag_coefficient_tomiyama_contaminated(re: float, eotvos: float) -> float: ...
+494 | @typing.overload
+495 | def bubble_drag_coefficient_tomiyama_contaminated(re: float | Measured, eotvos: float | Measured) -> typing.Any: ...
+    |                                                                                                      ^^^^^^^^^^
+496 | @typing.overload
+497 | def bubble_drag_coefficient_tomiyama_contaminated_f32(re: float, eotvos: float) -> float: ...
+    |
+
+E501 Line too long (120 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:499:101
+    |
+497 | def bubble_drag_coefficient_tomiyama_contaminated_f32(re: float, eotvos: float) -> float: ...
+498 | @typing.overload
+499 | def bubble_drag_coefficient_tomiyama_contaminated_f32(re: float | Measured, eotvos: float | Measured) -> typing.Any: ...
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+500 | @typing.overload
+501 | def distorted_drag_coefficient_ishii_zuber(eotvos: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `bubble_drag_coefficient_tomiyama_contaminated_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:499:106
+    |
+497 | def bubble_drag_coefficient_tomiyama_contaminated_f32(re: float, eotvos: float) -> float: ...
+498 | @typing.overload
+499 | def bubble_drag_coefficient_tomiyama_contaminated_f32(re: float | Measured, eotvos: float | Measured) -> typing.Any: ...
+    |                                                                                                          ^^^^^^^^^^
+500 | @typing.overload
+501 | def distorted_drag_coefficient_ishii_zuber(eotvos: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `distorted_drag_coefficient_ishii_zuber`
+   --> python/pyrmathfluidparticles/__init__.pyi:503:73
+    |
+501 | def distorted_drag_coefficient_ishii_zuber(eotvos: float) -> float: ...
+502 | @typing.overload
+503 | def distorted_drag_coefficient_ishii_zuber(eotvos: float | Measured) -> typing.Any: ...
+    |                                                                         ^^^^^^^^^^
+504 | @typing.overload
+505 | def distorted_drag_coefficient_ishii_zuber_f32(eotvos: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `distorted_drag_coefficient_ishii_zuber_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:507:77
+    |
+505 | def distorted_drag_coefficient_ishii_zuber_f32(eotvos: float) -> float: ...
+506 | @typing.overload
+507 | def distorted_drag_coefficient_ishii_zuber_f32(eotvos: float | Measured) -> typing.Any: ...
+    |                                                                             ^^^^^^^^^^
+508 | @typing.overload
+509 | def grace_terminal_velocity(diameter: float, rho_particle: float, rho_fluid: float, mu: float, surface_tension: float, g: float) -> f…
+    |
+
+E501 Line too long (142 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:509:101
+    |
+507 | …float | Measured) -> typing.Any: ...
+508 | …
+509 | …le: float, rho_fluid: float, mu: float, surface_tension: float, g: float) -> float: ...
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+510 | …
+511 | … rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, surface_tension: float | Measured, g: float | Me…
+    |
+
+E501 Line too long (213 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:511:101
+    |
+509 | …at, surface_tension: float, g: float) -> float: ...
+510 | …
+511 | …_fluid: float | Measured, mu: float | Measured, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+512 | …
+513 | … float, surface_tension: float, g: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `grace_terminal_velocity`
+   --> python/pyrmathfluidparticles/__init__.pyi:511:199
+    |
+509 | …: ...
+510 | …
+511 | …, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+512 | …
+513 | …loat: ...
+    |
+
+E501 Line too long (146 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:513:101
+    |
+511 | …ho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, surface_tension: float | Measured, g: float | Meas…
+512 | …
+513 | …icle: float, rho_fluid: float, mu: float, surface_tension: float, g: float) -> float: ...
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+514 | …
+515 | …d, rho_particle: float | Measured, rho_fluid: float | Measured, mu: float | Measured, surface_tension: float | Measured, g: float | …
+    |
+
+E501 Line too long (217 > 100)
+   --> python/pyrmathfluidparticles/__init__.pyi:515:101
+    |
+513 | …loat, surface_tension: float, g: float) -> float: ...
+514 | …
+515 | …ho_fluid: float | Measured, mu: float | Measured, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+516 | …
+517 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `grace_terminal_velocity_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:515:203
+    |
+513 | …: ...
+514 | …
+515 | …, surface_tension: float | Measured, g: float | Measured) -> typing.Any: ...
+    |                                                               ^^^^^^^^^^
+516 | …
+517 | …
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `random_bed_voidage_jeschar`
+   --> python/pyrmathfluidparticles/__init__.pyi:519:69
+    |
+517 | def random_bed_voidage_jeschar(diameter_ratio: float) -> float: ...
+518 | @typing.overload
+519 | def random_bed_voidage_jeschar(diameter_ratio: float | Measured) -> typing.Any: ...
+    |                                                                     ^^^^^^^^^^
+520 | @typing.overload
+521 | def random_bed_voidage_jeschar_f32(diameter_ratio: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `random_bed_voidage_jeschar_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:523:73
+    |
+521 | def random_bed_voidage_jeschar_f32(diameter_ratio: float) -> float: ...
+522 | @typing.overload
+523 | def random_bed_voidage_jeschar_f32(diameter_ratio: float | Measured) -> typing.Any: ...
+    |                                                                         ^^^^^^^^^^
+524 | @typing.overload
+525 | def random_bed_voidage_dixon(diameter_ratio: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `random_bed_voidage_dixon`
+   --> python/pyrmathfluidparticles/__init__.pyi:527:67
+    |
+525 | def random_bed_voidage_dixon(diameter_ratio: float) -> float: ...
+526 | @typing.overload
+527 | def random_bed_voidage_dixon(diameter_ratio: float | Measured) -> typing.Any: ...
+    |                                                                   ^^^^^^^^^^
+528 | @typing.overload
+529 | def random_bed_voidage_dixon_f32(diameter_ratio: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `random_bed_voidage_dixon_f32`
+   --> python/pyrmathfluidparticles/__init__.pyi:531:71
+    |
+529 | def random_bed_voidage_dixon_f32(diameter_ratio: float) -> float: ...
+530 | @typing.overload
+531 | def random_bed_voidage_dixon_f32(diameter_ratio: float | Measured) -> typing.Any: ...
+    |                                                                       ^^^^^^^^^^
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `x`
+  --> python/pyrmathfluidparticles/_uncertain.py:36:20
+   |
+36 | def is_measured(x: Any) -> bool:
+   |                    ^^^
+37 |     """Return whether x looks like a measured object (checked after the plain path failed)."""
+38 |     return not isinstance(x, (int, float)) and hasattr(x, "nominal") and hasattr(x, "std_dev")
+   |
+
+FBT001 Boolean-typed positional argument in function definition
+  --> python/pyrmathfluidparticles/_uncertain.py:41:24
+   |
+41 | def _native(name: str, f32: bool) -> Any:
+   |                        ^^^
+42 |     from ._native import LIB
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `_native`
+  --> python/pyrmathfluidparticles/_uncertain.py:41:38
+   |
+41 | def _native(name: str, f32: bool) -> Any:
+   |                                      ^^^
+42 |     from ._native import LIB
+   |
+
+PLC0415 `import` should be at the top-level of a file
+  --> python/pyrmathfluidparticles/_uncertain.py:42:5
+   |
+41 | def _native(name: str, f32: bool) -> Any:
+42 |     from ._native import LIB
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+43 |
+44 |     function = getattr(LIB, f"rm_fluidparticles_{name}_propagate" + ("_f32" if f32 else ""))
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `detail`
+  --> python/pyrmathfluidparticles/_uncertain.py:85:31
+   |
+85 | def _raise(code: int, detail: Any, name: str, output: bool) -> None:
+   |                               ^^^
+86 |     kind = code & 255
+87 |     classes = {
+   |
+
+FBT001 Boolean-typed positional argument in function definition
+  --> python/pyrmathfluidparticles/_uncertain.py:85:47
+   |
+85 | def _raise(code: int, detail: Any, name: str, output: bool) -> None:
+   |                                               ^^^^^^
+86 |     kind = code & 255
+87 |     classes = {
+   |
+
+FBT001 Boolean-typed positional argument in function definition
+   --> python/pyrmathfluidparticles/_uncertain.py:107:5
+    |
+105 |     name: str,
+106 |     plain: Callable[..., float],
+107 |     f32: bool,
+    |     ^^^
+108 |     bound: dict[str, Any],
+109 |     rejected: BaseException,
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `dispatch`
+   --> python/pyrmathfluidparticles/_uncertain.py:110:6
+    |
+108 |     bound: dict[str, Any],
+109 |     rejected: BaseException,
+110 | ) -> Any:
+    |      ^^^
+111 |     """Re-raise the plain path's error unless a measured object is present, else propagate."""
+112 |     if not any(is_measured(x) for x in bound.values()):
+    |
+
+FBT001 Boolean-typed positional argument in function definition
+   --> python/pyrmathfluidparticles/_uncertain.py:118:64
+    |
+117 | def call(
+118 |     name: str, params: list[str], plain: Callable[..., float], f32: bool, bound: dict[str, Any]
+    |                                                                ^^^
+119 | ) -> Any:
+120 |     """Evaluate the plain function at the nominals and attach the first-order uncertainty."""
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `call`
+   --> python/pyrmathfluidparticles/_uncertain.py:119:6
+    |
+117 | def call(
+118 |     name: str, params: list[str], plain: Callable[..., float], f32: bool, bound: dict[str, Any]
+119 | ) -> Any:
+    |      ^^^
+120 |     """Evaluate the plain function at the nominals and attach the first-order uncertainty."""
+121 |     xs = [bound[p] for p in params]
+    |
+
+FBT003 Boolean positional value in function call
+   --> python/pyrmathfluidparticles/_uncertain.py:136:36
+    |
+134 |     code = function(values, std_devs, matrix, ct.byref(out), gradient, ct.byref(detail))
+135 |     if code:
+136 |         _raise(code, detail, name, True)
+    |                                    ^^^^
+137 |     note = out.note
+138 |     if (note & 255) == 2 or math.isnan(out.std_dev):
+    |
+
+E501 Line too long (109 > 100)
+  --> python/tests/test_readme.py:39:101
+   |
+38 | def _public_functions() -> list[str]:
+39 |     """Return the names of the public functions in the type stubs (overloads once), without the f32 forms."""
+   |                                                                                                     ^^^^^^^^^
+40 |     tree = ast.parse(
+41 |         (PYTHON / "pyrmathfluidparticles" / "__init__.pyi").read_text(encoding="utf-8")
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `func`
+  --> python/tests/test_uncertain.py:16:14
+   |
+16 | def _u(func: Any, *args: Any) -> Any:
+   |              ^^^
+17 |     """Call a function with measured arguments; the result is a measured object."""
+18 |     return func(*args)
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `*args`
+  --> python/tests/test_uncertain.py:16:26
+   |
+16 | def _u(func: Any, *args: Any) -> Any:
+   |                          ^^^
+17 |     """Call a function with measured arguments; the result is a measured object."""
+18 |     return func(*args)
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `_u`
+  --> python/tests/test_uncertain.py:16:34
+   |
+16 | def _u(func: Any, *args: Any) -> Any:
+   |                                  ^^^
+17 |     """Call a function with measured arguments; the result is a measured object."""
+18 |     return func(*args)
+   |
+
+ANN204 Missing return type annotation for special method `__init__`
+  --> python/tests/test_uncertain.py:24:9
+   |
+22 |     """A linear measured double: nominal plus coefficients over independent base variables."""
+23 |
+24 |     def __init__(self, nominal, terms):
+   |         ^^^^^^^^
+25 |         self.nominal, self.terms = float(nominal), dict(terms)
+   |
+help: Add return type annotation: `None`
+   |
+23 |
+   -     def __init__(self, nominal, terms):
+24 +     def __init__(self, nominal, terms) -> None:
+25 |         self.nominal, self.terms = float(nominal), dict(terms)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D107 Missing docstring in `__init__`
+  --> python/tests/test_uncertain.py:24:9
+   |
+22 |     """A linear measured double: nominal plus coefficients over independent base variables."""
+23 |
+24 |     def __init__(self, nominal, terms):
+   |         ^^^^^^^^
+25 |         self.nominal, self.terms = float(nominal), dict(terms)
+   |
+
+ANN001 Missing type annotation for function argument `nominal`
+  --> python/tests/test_uncertain.py:24:24
+   |
+22 |     """A linear measured double: nominal plus coefficients over independent base variables."""
+23 |
+24 |     def __init__(self, nominal, terms):
+   |                        ^^^^^^^
+25 |         self.nominal, self.terms = float(nominal), dict(terms)
+   |
+
+ANN001 Missing type annotation for function argument `terms`
+  --> python/tests/test_uncertain.py:24:33
+   |
+22 |     """A linear measured double: nominal plus coefficients over independent base variables."""
+23 |
+24 |     def __init__(self, nominal, terms):
+   |                                 ^^^^^
+25 |         self.nominal, self.terms = float(nominal), dict(terms)
+   |
+
+D102 Missing docstring in public method
+  --> python/tests/test_uncertain.py:28:9
+   |
+27 |     @classmethod
+28 |     def base(cls, nominal, std_dev, key) -> Any:
+   |         ^^^^
+29 |         return cls(nominal, {key: (1.0, float(std_dev))})
+   |
+
+ANN001 Missing type annotation for function argument `nominal`
+  --> python/tests/test_uncertain.py:28:19
+   |
+27 |     @classmethod
+28 |     def base(cls, nominal, std_dev, key) -> Any:
+   |                   ^^^^^^^
+29 |         return cls(nominal, {key: (1.0, float(std_dev))})
+   |
+
+ANN001 Missing type annotation for function argument `std_dev`
+  --> python/tests/test_uncertain.py:28:28
+   |
+27 |     @classmethod
+28 |     def base(cls, nominal, std_dev, key) -> Any:
+   |                            ^^^^^^^
+29 |         return cls(nominal, {key: (1.0, float(std_dev))})
+   |
+
+ANN001 Missing type annotation for function argument `key`
+  --> python/tests/test_uncertain.py:28:37
+   |
+27 |     @classmethod
+28 |     def base(cls, nominal, std_dev, key) -> Any:
+   |                                     ^^^
+29 |         return cls(nominal, {key: (1.0, float(std_dev))})
+   |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `base`
+  --> python/tests/test_uncertain.py:28:45
+   |
+27 |     @classmethod
+28 |     def base(cls, nominal, std_dev, key) -> Any:
+   |                                             ^^^
+29 |         return cls(nominal, {key: (1.0, float(std_dev))})
+   |
+
+ANN201 Missing return type annotation for public function `std_dev`
+  --> python/tests/test_uncertain.py:32:9
+   |
+31 |     @property
+32 |     def std_dev(self):
+   |         ^^^^^^^
+33 |         return math.sqrt(sum((c * s) ** 2 for c, s in self.terms.values()))
+   |
+help: Add return type annotation
+
+D102 Missing docstring in public method
+  --> python/tests/test_uncertain.py:32:9
+   |
+31 |     @property
+32 |     def std_dev(self):
+   |         ^^^^^^^
+33 |         return math.sqrt(sum((c * s) ** 2 for c, s in self.terms.values()))
+   |
+
+ANN201 Missing return type annotation for public function `covariance`
+  --> python/tests/test_uncertain.py:35:9
+   |
+33 |         return math.sqrt(sum((c * s) ** 2 for c, s in self.terms.values()))
+34 |
+35 |     def covariance(self, other):
+   |         ^^^^^^^^^^
+36 |         return sum(
+37 |             c * other.terms[k][0] * s * s for k, (c, s) in self.terms.items() if k in other.terms
+   |
+help: Add return type annotation
+
+D102 Missing docstring in public method
+  --> python/tests/test_uncertain.py:35:9
+   |
+33 |         return math.sqrt(sum((c * s) ** 2 for c, s in self.terms.values()))
+34 |
+35 |     def covariance(self, other):
+   |         ^^^^^^^^^^
+36 |         return sum(
+37 |             c * other.terms[k][0] * s * s for k, (c, s) in self.terms.items() if k in other.terms
+   |
+
+ANN001 Missing type annotation for function argument `other`
+  --> python/tests/test_uncertain.py:35:26
+   |
+33 |         return math.sqrt(sum((c * s) ** 2 for c, s in self.terms.values()))
+34 |
+35 |     def covariance(self, other):
+   |                          ^^^^^
+36 |         return sum(
+37 |             c * other.terms[k][0] * s * s for k, (c, s) in self.terms.items() if k in other.terms
+   |
+
+ANN202 Missing return type annotation for private function `_combine`
+  --> python/tests/test_uncertain.py:40:9
+   |
+38 |         )
+39 |
+40 |     def _combine(self, other, sign):
+   |         ^^^^^^^^
+41 |         terms = dict(self.terms)
+42 |         if isinstance(other, Lin):
+   |
+help: Add return type annotation
+
+ANN001 Missing type annotation for function argument `other`
+  --> python/tests/test_uncertain.py:40:24
+   |
+38 |         )
+39 |
+40 |     def _combine(self, other, sign):
+   |                        ^^^^^
+41 |         terms = dict(self.terms)
+42 |         if isinstance(other, Lin):
+   |
+
+ANN001 Missing type annotation for function argument `sign`
+  --> python/tests/test_uncertain.py:40:31
+   |
+38 |         )
+39 |
+40 |     def _combine(self, other, sign):
+   |                               ^^^^
+41 |         terms = dict(self.terms)
+42 |         if isinstance(other, Lin):
+   |
+
+ANN204 Missing return type annotation for special method `__add__`
+  --> python/tests/test_uncertain.py:48:9
+   |
+46 |         return Lin(self.nominal + sign * other, terms)
+47 |
+48 |     def __add__(self, other):
+   |         ^^^^^^^
+49 |         return self._combine(other, 1.0)
+   |
+help: Add return type annotation
+
+D105 Missing docstring in magic method
+  --> python/tests/test_uncertain.py:48:9
+   |
+46 |         return Lin(self.nominal + sign * other, terms)
+47 |
+48 |     def __add__(self, other):
+   |         ^^^^^^^
+49 |         return self._combine(other, 1.0)
+   |
+
+ANN001 Missing type annotation for function argument `other`
+  --> python/tests/test_uncertain.py:48:23
+   |
+46 |         return Lin(self.nominal + sign * other, terms)
+47 |
+48 |     def __add__(self, other):
+   |                       ^^^^^
+49 |         return self._combine(other, 1.0)
+   |
+
+ANN204 Missing return type annotation for special method `__sub__`
+  --> python/tests/test_uncertain.py:53:9
+   |
+51 |     __radd__ = __add__
+52 |
+53 |     def __sub__(self, other):
+   |         ^^^^^^^
+54 |         return self._combine(other, -1.0)
+   |
+help: Add return type annotation
+
+D105 Missing docstring in magic method
+  --> python/tests/test_uncertain.py:53:9
+   |
+51 |     __radd__ = __add__
+52 |
+53 |     def __sub__(self, other):
+   |         ^^^^^^^
+54 |         return self._combine(other, -1.0)
+   |
+
+ANN001 Missing type annotation for function argument `other`
+  --> python/tests/test_uncertain.py:53:23
+   |
+51 |     __radd__ = __add__
+52 |
+53 |     def __sub__(self, other):
+   |                       ^^^^^
+54 |         return self._combine(other, -1.0)
+   |
+
+ANN204 Missing return type annotation for special method `__mul__`
+  --> python/tests/test_uncertain.py:56:9
+   |
+54 |         return self._combine(other, -1.0)
+55 |
+56 |     def __mul__(self, k):
+   |         ^^^^^^^
+57 |         return Lin(self.nominal * k, {key: (c * k, s) for key, (c, s) in self.terms.items()})
+   |
+help: Add return type annotation
+
+D105 Missing docstring in magic method
+  --> python/tests/test_uncertain.py:56:9
+   |
+54 |         return self._combine(other, -1.0)
+55 |
+56 |     def __mul__(self, k):
+   |         ^^^^^^^
+57 |         return Lin(self.nominal * k, {key: (c * k, s) for key, (c, s) in self.terms.items()})
+   |
+
+ANN001 Missing type annotation for function argument `k`
+  --> python/tests/test_uncertain.py:56:23
+   |
+54 |         return self._combine(other, -1.0)
+55 |
+56 |     def __mul__(self, k):
+   |                       ^
+57 |         return Lin(self.nominal * k, {key: (c * k, s) for key, (c, s) in self.terms.items()})
+   |
+
+ANN204 Missing return type annotation for special method `__init__`
+  --> python/tests/test_uncertain.py:65:9
+   |
+63 |     """A measured double with an arbitrary, possibly invalid, deviation."""
+64 |
+65 |     def __init__(self, nominal, std_dev):
+   |         ^^^^^^^^
+66 |         self.nominal, self.std_dev = nominal, std_dev
+   |
+help: Add return type annotation: `None`
+   |
+64 |
+   -     def __init__(self, nominal, std_dev):
+65 +     def __init__(self, nominal, std_dev) -> None:
+66 |         self.nominal, self.std_dev = nominal, std_dev
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+D107 Missing docstring in `__init__`
+  --> python/tests/test_uncertain.py:65:9
+   |
+63 |     """A measured double with an arbitrary, possibly invalid, deviation."""
+64 |
+65 |     def __init__(self, nominal, std_dev):
+   |         ^^^^^^^^
+66 |         self.nominal, self.std_dev = nominal, std_dev
+   |
+
+ANN001 Missing type annotation for function argument `nominal`
+  --> python/tests/test_uncertain.py:65:24
+   |
+63 |     """A measured double with an arbitrary, possibly invalid, deviation."""
+64 |
+65 |     def __init__(self, nominal, std_dev):
+   |                        ^^^^^^^
+66 |         self.nominal, self.std_dev = nominal, std_dev
+   |
+
+ANN001 Missing type annotation for function argument `std_dev`
+  --> python/tests/test_uncertain.py:65:33
+   |
+63 |     """A measured double with an arbitrary, possibly invalid, deviation."""
+64 |
+65 |     def __init__(self, nominal, std_dev):
+   |                                 ^^^^^^^
+66 |         self.nominal, self.std_dev = nominal, std_dev
+   |
+
+ANN201 Missing return type annotation for public function `rows`
+  --> python/tests/test_uncertain.py:69:5
+   |
+69 | def rows():
+   |     ^^^^
+70 |     for line in REFERENCE.read_text().splitlines():
+71 |         if line.startswith("#") or not line.strip():
+   |
+help: Add return type annotation
+
+D103 Missing docstring in public function
+  --> python/tests/test_uncertain.py:69:5
+   |
+69 | def rows():
+   |     ^^^^
+70 |     for line in REFERENCE.read_text().splitlines():
+71 |         if line.startswith("#") or not line.strip():
+   |
+
+E501 Line too long (104 > 100)
+   --> python/tests/test_uncertain.py:160:101
+    |
+158 |     """Given the stub, then the plain signature comes first and the overload follows."""
+159 |     text = (Path(fp.__file__).parent / "__init__.pyi").read_text()
+160 |     plain = "@typing.overload\ndef stokes_drag_coefficient(re: float) -> float: ...\n@typing.overload\n"
+    |                                                                                                     ^^^^
+161 |     assert plain + "def stokes_drag_coefficient(re: float | Measured) -> typing.Any: ...\n" in text
+    |
+
+Found 216 errors.
+3 unsafe fixes available with `--fix --unsafe-fixes`.
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 26%]
+.........................................................ss............. [ 53%]
+........................................................................ [ 79%]
+.......................................................                  [100%]
+=============================== warnings summary ===============================
+tests/test_uncertain.py::test_reference_rows
+  /home/kevin/.cache/skybuild-keeper-runs/run-157752-01ea7e15812b41b18e2c8982eefb6ba2/demand-468db2e2ffc742ac86ca326e9accdd33-20261224-051915/work/python/tests/test_uncertain.py:86: NearLimitWarning: velocity: the two-standard-deviation interval reaches a limit
+    result = getattr(fp, name)(*args)
+
+tests/test_uncertain.py::test_reference_rows
+  /home/kevin/.cache/skybuild-keeper-runs/run-157752-01ea7e15812b41b18e2c8982eefb6ba2/demand-468db2e2ffc742ac86ca326e9accdd33-20261224-051915/work/python/tests/test_uncertain.py:86: NearLimitWarning: diameter_ratio: the two-standard-deviation interval reaches a limit
+    result = getattr(fp, name)(*args)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+269 passed, 2 skipped, 2 warnings in 4.90s
+
+== Python: pyo3 module tests (python/pyo3, pyrmathfluidparticles._native_pyo3) under pytest
+.................................                                        [100%]
+33 passed in 0.91s
+
+== Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options locked, bindings from pyproject.toml
+📦 Including files matching "pyrmathfluidparticles/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathfluidparticles-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+wheel: pyrmathfluidparticles-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+.............                                                            [100%]
+13 passed in 0.16s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/fluid-particles	3.811s
+ok  	ricemath.com/fluid-particles/cgo	1.292s
+?   	ricemath.com/fluid-particles/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/fluid-particles	0.019s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/fluid-particles/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkStokesDragCoefficientGo-88     	       1	      1769 ns/op
+BenchmarkStokesDragCoefficientCgo-88    	       1	     16599 ns/op
+BenchmarkDragCoefficientGo-88           	       1	      1068 ns/op
+BenchmarkDragCoefficientCgo-88          	       1	     16092 ns/op
+PASS
+ok  	ricemath.com/fluid-particles/cgo	0.024s
+?   	ricemath.com/fluid-particles/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/fluid-particles	1.596s
+?   	ricemath.com/fluid-particles/cgo	[no test files]
+?   	ricemath.com/fluid-particles/internal/fixture	[no test files]
+
+== Ada: gate regression tests
+Ada gate regression checks passed
+
+== Ada: gprbuild
