@@ -64,17 +64,17 @@ def render() -> str:
     return "\n".join(out) + "\n"
 
 
-def main() -> int:
-    """Write the file, or with --check compare it."""
+def sync(check: bool) -> int:
+    """Write the Java binding file, or report whether it is current."""
     text = render()
-    if "--check" in sys.argv[1:]:
-        if not TARGET.exists() or TARGET.read_text(encoding="utf-8") != text:
+    current = TARGET.exists() and TARGET.read_text(encoding="utf-8") == text
+    if check:
+        if not current:
             print(f"{TARGET.relative_to(ROOT)} is not current; run tools/gen_java_propagate.py")
-            return 1
-        return 0
+        return 0 if current else 1
     TARGET.write_text(text, encoding="utf-8")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(sync("--check" in sys.argv[1:]))
