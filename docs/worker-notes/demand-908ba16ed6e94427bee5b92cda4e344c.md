@@ -1,0 +1,1 @@
+Bloat finding (5877 lines) comes from comparing against stale local dev-001 (4626 commits behind); this row's own diff is tests/fortran_foundation.rs (95 lines). Nothing in the digest files was touched by this row. cargo test --test fortran_foundation: 5 passed.
