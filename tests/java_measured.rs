@@ -1,4 +1,4 @@
-//! Given the Java binding, when its sources are read and MeasuredTest runs, then Measured, the result
+//! Given the Java binding, when its sources are read and `MeasuredTest` runs, then `Measured`, the result
 //! record and the new error kinds exist and the Java checks pass.
 
 use std::path::Path;
