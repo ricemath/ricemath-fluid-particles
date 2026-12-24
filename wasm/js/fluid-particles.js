@@ -239,9 +239,10 @@ export async function load(source) {
         return call(name, /** @type {number[]} */ (args));
       };
     }
-    return /** @type {import('./fluid-particles.d.ts').Functions} */ (
-      /** @type {unknown} */ ({ call, propagate, ...named })
-    );
+    const table = { call, ...named };
+    // Not enumerable: the function list of a precision object stays the numbered functions.
+    Object.defineProperty(table, 'propagate', { value: propagate, enumerable: false });
+    return /** @type {import('./fluid-particles.d.ts').Functions} */ (/** @type {unknown} */ (table));
   }
   return { version, exports, functionNames,
     f64: functions(exports.rm_fluidparticles_wasm_call, exports.rm_fluidparticles_wasm_propagate),
