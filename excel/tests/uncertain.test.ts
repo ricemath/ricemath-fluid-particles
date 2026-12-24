@@ -46,7 +46,8 @@ await test("Given a _U call, when the value is compared with the plain call, the
   }
 });
 await test("Given empty or zero std_dev cells, when called, then std_dev is 0 and the note is empty", (): void => {
-  const fn = u.stokes_drag_coefficient_u!;
+  const fn = u.stokes_drag_coefficient_u;
+  assert.ok(fn);
   assert.deepEqual(fn(0.5, 0), [[48, 0, ""]]);
   assert.deepEqual(fn(0.5, undefined as unknown as number), [[48, 0, ""]]);
 });
@@ -56,7 +57,8 @@ await test("Given a nominal point near a limit, when called, then the note names
   assert.equal(typeof cells[0], "number");
 });
 await test("Given a bad std_dev or an out-of-range nominal value, when called, then it is #NUM! and names the input", (): void => {
-  const fn = u.stokes_drag_coefficient_u!;
+  const fn = u.stokes_drag_coefficient_u;
+  assert.ok(fn);
   for (const bad of [-1, Infinity, NaN]) assert.throws(() => fn(0.5, bad), /#NUM!.*std_dev/);
   assert.throws(() => fn(0, 0.1), /#NUM!.*re/);
 });
