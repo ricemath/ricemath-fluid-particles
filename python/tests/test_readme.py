@@ -36,12 +36,12 @@ def _dedent(text: str) -> str:
 
 
 def _public_functions() -> list[str]:
-    """Return the names of the public functions in the type stubs, without the f32 forms."""
+    """Return the names of the public functions in the type stubs (overloads once), without the f32 forms."""
     tree = ast.parse(
         (PYTHON / "pyrmathfluidparticles" / "__init__.pyi").read_text(encoding="utf-8")
     )
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
-    return [n for n in names if not n.endswith("_f32")]
+    return list(dict.fromkeys(n for n in names if not n.endswith("_f32")))
 
 
 def test_examples_print_the_documented_output(
