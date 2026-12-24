@@ -1519,7 +1519,7 @@ end program page
 def fpm_toml() -> str:
     """Return fpm.toml."""
     return """name = "ricemath_fluidparticles"
-version = "0.1.1"
+version = "0.1.2"
 license = "MIT"
 author = "Kevin J. Rice"
 copyright = "Copyright (c) 2026 Kevin J. Rice"
@@ -1733,7 +1733,7 @@ Not in this language: {not_in}.
 
 ## Release notes
 
-- 0.1.1: first Fortran package. It calls the C library. Each function has a double precision form \
+- 0.1.2: first Fortran package. It calls the C library. Each function has a double precision form \
 and an `_f32` form.
 
 ## Source

@@ -1432,7 +1432,7 @@ Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batc
 
 ## Release notes
 
-- 0.1.1: first Fortran package. It calls the C library. Each function has a double precision form and an `_f32` form.
+- 0.1.2: first Fortran package. It calls the C library. Each function has a double precision form and an `_f32` form.
 
 ## Source
 
