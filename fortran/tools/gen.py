@@ -1250,7 +1250,8 @@ contains
       return
     end if
     slash = index(expect, ":")
-    if (slash == 0 .and. trim(expect) /= "NoValue" .and. trim(expect) /= "NoConvergence") then
+    if (slash == 0 .and. trim(expect) /= "NoValue" .and. trim(expect) /= "NoConvergence" &
+        .and. trim(expect) /= "InvalidInput" .and. trim(expect) /= "OutOfRange") then
       label = "InvalidInput"
       field = expect
     else if (slash == 0) then
