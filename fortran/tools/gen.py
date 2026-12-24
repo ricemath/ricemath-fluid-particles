@@ -2031,6 +2031,112 @@ def attach_comments(header: str, functions: list[dict[str, Any]]) -> None:
             pending = ""
 
 
+def reference_rows() -> dict[str, tuple[list[str], list[str], str, list[str], str]]:
+    """Return the _propagate rows of tests/data/uncertain_reference.tsv by function name."""
+    rows = {}
+    path = ROOT / "tests" / "data" / "uncertain_reference.tsv"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        cells = line.split("\t")
+        if len(cells) != 6 or not cells[0].endswith("_propagate"):
+            continue
+        rows.setdefault(cells[0][: -len("_propagate")], (cells[1].split(","), cells[2].split(","),
+                                                        cells[3], cells[4].split(","), cells[5]))
+    return rows
+
+
+def fnum(text: str) -> str:
+    """Return a double literal from a reference cell (read from the file, never typed)."""
+    return f"{float(text)!r}_c_double"
+
+
+def uncertain_program(functions: list[dict[str, Any]]) -> str:
+    """Return the program that checks every measured generic against the reference file."""
+    rows = reference_rows()
+    body = []
+    for fn in functions:
+        name = fn["name"]
+        if name not in rows:
+            raise SystemExit(f"no reference row for {name}")
+        values, devs, value, grad, sd = rows[name]
+        n = len(values)
+        measured = [f"rm_measured({fnum(v)}, {fnum(s)})" for v, s in zip(values, devs)]
+        plain = [fnum(v) for v in values]
+        body.append(wrap_call("p = ", [f"{name}("] and [", ".join(plain)], ")".join(["", ""]), indent=2).replace(
+            "p = ", f"p = {name}(", 1).rstrip() + ")" if False else
+            wrap_call(f"p = {name}(", plain, ")", indent=2))
+        body.append(wrap_call(f"r = {name}(", measured, ")", indent=2))
+        body.append(wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
+                              f"], {fnum(sd)})", indent=2))
+        body.append(wrap_call(f"r = {name}(", measured + [f"correlation=eye({n})"], ")", indent=2))
+        body.append(wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
+                              f"], {fnum(sd)})", indent=2))
+        body.append(wrap_call(f"r = {name}(", [m.replace(f", {fnum(s)})", ", 0.0_c_double)")
+                                                for m, s in zip(measured, devs)], ")", indent=2))
+        body.append(f'  if (r%status /= 0_c_int32_t .or. r%std_dev /= 0.0_c_double) call die("{name} exact")')
+    calls = "\n".join(body)
+    return f"""! Given the reference file of the C layer, when each measured generic runs with the correlation
+! omitted and supplied, then value, deviation and gradient agree and the nominal value is the plain
+! result bit for bit. Exact inputs give zero deviation; a bad deviation names std_dev.
+program uncertain
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+  use, intrinsic :: iso_fortran_env, only: error_unit
+  use ricemath_fluidparticles
+  implicit none
+  type(rm_result) :: p
+  type(rm_measured_result) :: r
+{calls}
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, -1.0_c_double))
+  if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("negative std_dev")
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, huge(1.0_c_double) * 2.0_c_double))
+  if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("infinite std_dev")
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, sqrt(-1.0_c_double)))
+  if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("nan std_dev")
+  r = stokes_drag_coefficient(rm_measured(10.0_c_double, 0.0_c_double))
+  if (r%status == 0_c_int32_t .or. r%kind /= RM_FLUIDPARTICLES_OUT_OF_RANGE) call die("nominal error")
+  r = stokes_drag_coefficient(rm_measured(0.99_c_double, 0.01_c_double))
+  if (r%status /= 0_c_int32_t .or. r%note_kind /= RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT) call die("near_limit")
+  if (index(note_text(r%note), "near_limit") == 0 .or. trim(r%note_input) /= "re") call die("note text")
+  write(*, "(a)") "uncertain ok"
+contains
+  function eye(n) result(m)
+    integer, intent(in) :: n
+    real(c_double) :: m(n, n)
+    integer :: i
+    m = 0.0_c_double
+    do i = 1, n
+      m(i, i) = 1.0_c_double
+    end do
+  end function eye
+
+  subroutine expect(r, p, label, value, gradient, sd)
+    type(rm_measured_result), intent(in) :: r
+    type(rm_result), intent(in) :: p
+    character(len=*), intent(in) :: label
+    real(c_double), intent(in) :: value, gradient(:), sd
+    if (r%status /= 0_c_int32_t) call die(label // " status")
+    if (r%value /= p%value) call die(label // " nominal bits")
+    if (.not. close(r%value, value)) call die(label // " value")
+    if (.not. close(r%std_dev, sd)) call die(label // " std_dev")
+    if (size(r%gradient) /= size(gradient)) call die(label // " gradient size")
+    if (any(.not. [(close(r%gradient(i), gradient(i)), i = 1, size(gradient))])) call die(label // " gradient")
+  end subroutine expect
+
+  logical function close(a, b)
+    real(c_double), intent(in) :: a, b
+    close = abs(a - b) <= 1.0e-9_c_double * max(abs(b), 1.0e-300_c_double) + 1.0e-300_c_double
+  end function close
+
+  subroutine die(msg)
+    character(len=*), intent(in) :: msg
+    write(error_unit, "(a)") msg
+    error stop 1
+  end subroutine die
+end program uncertain
+"""
+
+
 def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dict[str, str]:
     """Return the generated Fortran files, relative to fortran/."""
     return {
