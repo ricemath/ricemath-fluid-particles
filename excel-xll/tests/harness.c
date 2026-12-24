@@ -80,8 +80,8 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     if (text_equal(args[1], rows_u[index].procedure)) {
       ++matched;
       ++rows_u[index].seen;
-      check(text_equal(args[2], rows_u[index].type) && text_equal(args[3], rows_u[index].arguments));
-      check(text_equal(args[9], rows_u[index].help) && text_equal(args[4], rows_u[index].name));
+      check(text_equal(args[2], rows_u[index].type) && text_equal(args[3], rows_u[index].name));
+      check(text_equal(args[9], rows_u[index].help) && text_equal(args[4], rows_u[index].arguments));
     }
   }
   check(matched == 1);
