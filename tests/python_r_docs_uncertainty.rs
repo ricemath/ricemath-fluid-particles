@@ -1,6 +1,6 @@
 //! Given the Python and R user pages, when their order and wording are read, then the plain call comes
 //! first without uncertainty wording, a later section shows both calls with the same name and argument
-//! order, says plain calls do not change, and explains std_dev units, exact inputs, warnings and
+//! order, says plain calls do not change, and explains `std_dev` units, exact inputs, warnings and
 //! unavailable results.
 
 fn read(p: &str) -> String {
