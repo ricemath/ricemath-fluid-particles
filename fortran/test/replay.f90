@@ -517,7 +517,7 @@ contains
 
   subroutine split_on(line, sep, fields, nfields)
     character(len=*), intent(in) :: line, sep
-    character(len=512), intent(out) :: fields(16)
+    character(len=512), intent(out) :: fields(:)
     integer, intent(out) :: nfields
     integer :: i, start, n
     n = len_trim(line)

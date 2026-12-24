@@ -9,7 +9,7 @@ module replay_support
   use ricemath_fluidparticles
   implicit none
   integer, parameter :: nfun = 78
-  character(len=64), parameter :: fun_names(nfun) = [ &
+  character(len=*), parameter :: fun_names(nfun) = [character(len=64) :: &
     "particle_reynolds_number", &
     "packed_bed_reynolds_number", &
     "archimedes_number", &
@@ -97,84 +97,84 @@ contains
     character(len=*), intent(in) :: name
     integer :: k
     select case (trim(name))
-  case ("particle_reynolds_number"); fun_index = 1
-  case ("packed_bed_reynolds_number"); fun_index = 2
-  case ("archimedes_number"); fun_index = 3
-  case ("stokes_drag_coefficient"); fun_index = 4
-  case ("oseen_drag_coefficient"); fun_index = 5
-  case ("schiller_naumann_drag_coefficient"); fun_index = 6
-  case ("clift_gauvin_drag_coefficient"); fun_index = 7
-  case ("haider_levenspiel_drag_coefficient"); fun_index = 8
-  case ("morrison_drag_coefficient"); fun_index = 9
-  case ("almedeij_drag_coefficient"); fun_index = 10
-  case ("ceylan_drag_coefficient"); fun_index = 11
-  case ("cheng_drag_coefficient"); fun_index = 12
-  case ("khan_richardson_drag_coefficient"); fun_index = 13
-  case ("swamee_ojha_drag_coefficient"); fun_index = 14
-  case ("rouse_drag_coefficient"); fun_index = 15
-  case ("engelund_hansen_drag_coefficient"); fun_index = 16
-  case ("graf_drag_coefficient"); fun_index = 17
-  case ("mikhailov_freire_drag_coefficient"); fun_index = 18
-  case ("haider_levenspiel_shape_drag_coefficient"); fun_index = 19
-  case ("ganser_drag_coefficient"); fun_index = 20
-  case ("ergun_minimum_fluidization_reynolds"); fun_index = 21
-  case ("wen_yu_minimum_fluidization_reynolds"); fun_index = 22
-  case ("chitester_minimum_fluidization_reynolds"); fun_index = 23
-  case ("grace_minimum_fluidization_reynolds"); fun_index = 24
-  case ("wen_yu_voidage_inertial"); fun_index = 25
-  case ("wen_yu_voidage_viscous"); fun_index = 26
-  case ("richardson_zaki_exponent"); fun_index = 27
-  case ("garside_al_dibouni_exponent"); fun_index = 28
-  case ("rowe_exponent"); fun_index = 29
-  case ("hindered_settling_velocity"); fun_index = 30
-  case ("expanded_bed_voidage"); fun_index = 31
-  case ("ergun_pressure_gradient"); fun_index = 32
-  case ("kta_pressure_gradient"); fun_index = 33
-  case ("kozeny_carman_pressure_gradient"); fun_index = 34
-  case ("ergun_superficial_velocity"); fun_index = 35
-  case ("stokes_relaxation_time"); fun_index = 36
-  case ("stokes_transient_velocity"); fun_index = 37
-  case ("stokes_transient_distance"); fun_index = 38
-  case ("stokes_terminal_velocity"); fun_index = 39
-  case ("fluidized_bed_pressure_drop"); fun_index = 40
-  case ("bed_height_at_voidage"); fun_index = 41
-  case ("richardson_minimum_fluidization_reynolds"); fun_index = 42
-  case ("saxena_vogel_minimum_fluidization_reynolds"); fun_index = 43
-  case ("babu_minimum_fluidization_reynolds"); fun_index = 44
-  case ("thonglimp_minimum_fluidization_reynolds"); fun_index = 45
-  case ("drag_coefficient"); fun_index = 46
-  case ("settling_velocity"); fun_index = 47
-  case ("terminal_reynolds_number"); fun_index = 48
-  case ("terminal_velocity"); fun_index = 49
-  case ("francis_wall_factor"); fun_index = 50
-  case ("haberman_sayre_wall_factor"); fun_index = 51
-  case ("munroe_wall_factor"); fun_index = 52
-  case ("di_felice_wall_factor"); fun_index = 53
-  case ("dimensionless_diameter"); fun_index = 54
-  case ("dimensionless_velocity"); fun_index = 55
-  case ("stokes_number"); fun_index = 56
-  case ("ferguson_church_dimensionless_velocity"); fun_index = 57
-  case ("hadamard_rybczynski_factor"); fun_index = 58
-  case ("hadamard_rybczynski_drag_coefficient"); fun_index = 59
-  case ("hadamard_rybczynski_terminal_velocity"); fun_index = 60
-  case ("holzer_sommerfeld_drag_coefficient"); fun_index = 61
-  case ("tran_cong_drag_coefficient"); fun_index = 62
-  case ("power_law_particle_reynolds_number"); fun_index = 63
-  case ("power_law_drag_coefficient_amu"); fun_index = 64
-  case ("power_law_drag_coefficient_kmy"); fun_index = 65
-  case ("power_law_terminal_velocity_amu"); fun_index = 66
-  case ("power_law_terminal_velocity_kmy"); fun_index = 67
-  case ("gravity_yield_number"); fun_index = 68
-  case ("eotvos_number"); fun_index = 69
-  case ("morton_number"); fun_index = 70
-  case ("mendelson_bubble_velocity"); fun_index = 71
-  case ("davies_taylor_bubble_velocity"); fun_index = 72
-  case ("bubble_drag_coefficient_tomiyama_clean"); fun_index = 73
-  case ("bubble_drag_coefficient_tomiyama_contaminated"); fun_index = 74
-  case ("distorted_drag_coefficient_ishii_zuber"); fun_index = 75
-  case ("grace_terminal_velocity"); fun_index = 76
-  case ("random_bed_voidage_jeschar"); fun_index = 77
-  case ("random_bed_voidage_dixon"); fun_index = 78
+  case ("particle_reynolds_number"); k = 1
+  case ("packed_bed_reynolds_number"); k = 2
+  case ("archimedes_number"); k = 3
+  case ("stokes_drag_coefficient"); k = 4
+  case ("oseen_drag_coefficient"); k = 5
+  case ("schiller_naumann_drag_coefficient"); k = 6
+  case ("clift_gauvin_drag_coefficient"); k = 7
+  case ("haider_levenspiel_drag_coefficient"); k = 8
+  case ("morrison_drag_coefficient"); k = 9
+  case ("almedeij_drag_coefficient"); k = 10
+  case ("ceylan_drag_coefficient"); k = 11
+  case ("cheng_drag_coefficient"); k = 12
+  case ("khan_richardson_drag_coefficient"); k = 13
+  case ("swamee_ojha_drag_coefficient"); k = 14
+  case ("rouse_drag_coefficient"); k = 15
+  case ("engelund_hansen_drag_coefficient"); k = 16
+  case ("graf_drag_coefficient"); k = 17
+  case ("mikhailov_freire_drag_coefficient"); k = 18
+  case ("haider_levenspiel_shape_drag_coefficient"); k = 19
+  case ("ganser_drag_coefficient"); k = 20
+  case ("ergun_minimum_fluidization_reynolds"); k = 21
+  case ("wen_yu_minimum_fluidization_reynolds"); k = 22
+  case ("chitester_minimum_fluidization_reynolds"); k = 23
+  case ("grace_minimum_fluidization_reynolds"); k = 24
+  case ("wen_yu_voidage_inertial"); k = 25
+  case ("wen_yu_voidage_viscous"); k = 26
+  case ("richardson_zaki_exponent"); k = 27
+  case ("garside_al_dibouni_exponent"); k = 28
+  case ("rowe_exponent"); k = 29
+  case ("hindered_settling_velocity"); k = 30
+  case ("expanded_bed_voidage"); k = 31
+  case ("ergun_pressure_gradient"); k = 32
+  case ("kta_pressure_gradient"); k = 33
+  case ("kozeny_carman_pressure_gradient"); k = 34
+  case ("ergun_superficial_velocity"); k = 35
+  case ("stokes_relaxation_time"); k = 36
+  case ("stokes_transient_velocity"); k = 37
+  case ("stokes_transient_distance"); k = 38
+  case ("stokes_terminal_velocity"); k = 39
+  case ("fluidized_bed_pressure_drop"); k = 40
+  case ("bed_height_at_voidage"); k = 41
+  case ("richardson_minimum_fluidization_reynolds"); k = 42
+  case ("saxena_vogel_minimum_fluidization_reynolds"); k = 43
+  case ("babu_minimum_fluidization_reynolds"); k = 44
+  case ("thonglimp_minimum_fluidization_reynolds"); k = 45
+  case ("drag_coefficient"); k = 46
+  case ("settling_velocity"); k = 47
+  case ("terminal_reynolds_number"); k = 48
+  case ("terminal_velocity"); k = 49
+  case ("francis_wall_factor"); k = 50
+  case ("haberman_sayre_wall_factor"); k = 51
+  case ("munroe_wall_factor"); k = 52
+  case ("di_felice_wall_factor"); k = 53
+  case ("dimensionless_diameter"); k = 54
+  case ("dimensionless_velocity"); k = 55
+  case ("stokes_number"); k = 56
+  case ("ferguson_church_dimensionless_velocity"); k = 57
+  case ("hadamard_rybczynski_factor"); k = 58
+  case ("hadamard_rybczynski_drag_coefficient"); k = 59
+  case ("hadamard_rybczynski_terminal_velocity"); k = 60
+  case ("holzer_sommerfeld_drag_coefficient"); k = 61
+  case ("tran_cong_drag_coefficient"); k = 62
+  case ("power_law_particle_reynolds_number"); k = 63
+  case ("power_law_drag_coefficient_amu"); k = 64
+  case ("power_law_drag_coefficient_kmy"); k = 65
+  case ("power_law_terminal_velocity_amu"); k = 66
+  case ("power_law_terminal_velocity_kmy"); k = 67
+  case ("gravity_yield_number"); k = 68
+  case ("eotvos_number"); k = 69
+  case ("morton_number"); k = 70
+  case ("mendelson_bubble_velocity"); k = 71
+  case ("davies_taylor_bubble_velocity"); k = 72
+  case ("bubble_drag_coefficient_tomiyama_clean"); k = 73
+  case ("bubble_drag_coefficient_tomiyama_contaminated"); k = 74
+  case ("distorted_drag_coefficient_ishii_zuber"); k = 75
+  case ("grace_terminal_velocity"); k = 76
+  case ("random_bed_voidage_jeschar"); k = 77
+  case ("random_bed_voidage_dixon"); k = 78
     case default
       k = 0
     end select
@@ -184,22 +184,22 @@ contains
     character(len=*), intent(in) :: name
     character(len=64) :: out
     select case (trim(name))
-  case ("re_pl"); canonical = "power_law_particle_reynolds_number"
-  case ("cd_amu"); canonical = "power_law_drag_coefficient_amu"
-  case ("cd_kmy"); canonical = "power_law_drag_coefficient_kmy"
-  case ("vt_amu"); canonical = "power_law_terminal_velocity_amu"
-  case ("vt_kmy"); canonical = "power_law_terminal_velocity_kmy"
-  case ("yield"); canonical = "gravity_yield_number"
-  case ("eotvos"); canonical = "eotvos_number"
-  case ("morton"); canonical = "morton_number"
-  case ("mendelson"); canonical = "mendelson_bubble_velocity"
-  case ("davies_taylor"); canonical = "davies_taylor_bubble_velocity"
-  case ("tom_clean"); canonical = "bubble_drag_coefficient_tomiyama_clean"
-  case ("tom_dirty"); canonical = "bubble_drag_coefficient_tomiyama_contaminated"
-  case ("ishii_zuber"); canonical = "distorted_drag_coefficient_ishii_zuber"
-  case ("grace"); canonical = "grace_terminal_velocity"
-  case ("jeschar"); canonical = "random_bed_voidage_jeschar"
-  case ("dixon"); canonical = "random_bed_voidage_dixon"
+  case ("re_pl"); out = "power_law_particle_reynolds_number"
+  case ("cd_amu"); out = "power_law_drag_coefficient_amu"
+  case ("cd_kmy"); out = "power_law_drag_coefficient_kmy"
+  case ("vt_amu"); out = "power_law_terminal_velocity_amu"
+  case ("vt_kmy"); out = "power_law_terminal_velocity_kmy"
+  case ("yield"); out = "gravity_yield_number"
+  case ("eotvos"); out = "eotvos_number"
+  case ("morton"); out = "morton_number"
+  case ("mendelson"); out = "mendelson_bubble_velocity"
+  case ("davies_taylor"); out = "davies_taylor_bubble_velocity"
+  case ("tom_clean"); out = "bubble_drag_coefficient_tomiyama_clean"
+  case ("tom_dirty"); out = "bubble_drag_coefficient_tomiyama_contaminated"
+  case ("ishii_zuber"); out = "distorted_drag_coefficient_ishii_zuber"
+  case ("grace"); out = "grace_terminal_velocity"
+  case ("jeschar"); out = "random_bed_voidage_jeschar"
+  case ("dixon"); out = "random_bed_voidage_dixon"
     case default
       out = name
     end select
@@ -209,84 +209,84 @@ contains
     character(len=*), intent(in) :: name
     integer :: n
     select case (trim(name))
-  case ("particle_reynolds_number"); arity_of = 4
-  case ("packed_bed_reynolds_number"); arity_of = 5
-  case ("archimedes_number"); arity_of = 5
-  case ("stokes_drag_coefficient"); arity_of = 1
-  case ("oseen_drag_coefficient"); arity_of = 1
-  case ("schiller_naumann_drag_coefficient"); arity_of = 1
-  case ("clift_gauvin_drag_coefficient"); arity_of = 1
-  case ("haider_levenspiel_drag_coefficient"); arity_of = 1
-  case ("morrison_drag_coefficient"); arity_of = 1
-  case ("almedeij_drag_coefficient"); arity_of = 1
-  case ("ceylan_drag_coefficient"); arity_of = 1
-  case ("cheng_drag_coefficient"); arity_of = 1
-  case ("khan_richardson_drag_coefficient"); arity_of = 1
-  case ("swamee_ojha_drag_coefficient"); arity_of = 1
-  case ("rouse_drag_coefficient"); arity_of = 1
-  case ("engelund_hansen_drag_coefficient"); arity_of = 1
-  case ("graf_drag_coefficient"); arity_of = 1
-  case ("mikhailov_freire_drag_coefficient"); arity_of = 1
-  case ("haider_levenspiel_shape_drag_coefficient"); arity_of = 2
-  case ("ganser_drag_coefficient"); arity_of = 2
-  case ("ergun_minimum_fluidization_reynolds"); arity_of = 3
-  case ("wen_yu_minimum_fluidization_reynolds"); arity_of = 1
-  case ("chitester_minimum_fluidization_reynolds"); arity_of = 1
-  case ("grace_minimum_fluidization_reynolds"); arity_of = 1
-  case ("wen_yu_voidage_inertial"); arity_of = 1
-  case ("wen_yu_voidage_viscous"); arity_of = 1
-  case ("richardson_zaki_exponent"); arity_of = 2
-  case ("garside_al_dibouni_exponent"); arity_of = 1
-  case ("rowe_exponent"); arity_of = 1
-  case ("hindered_settling_velocity"); arity_of = 3
-  case ("expanded_bed_voidage"); arity_of = 3
-  case ("ergun_pressure_gradient"); arity_of = 5
-  case ("kta_pressure_gradient"); arity_of = 5
-  case ("kozeny_carman_pressure_gradient"); arity_of = 5
-  case ("ergun_superficial_velocity"); arity_of = 5
-  case ("stokes_relaxation_time"); arity_of = 3
-  case ("stokes_transient_velocity"); arity_of = 4
-  case ("stokes_transient_distance"); arity_of = 4
-  case ("stokes_terminal_velocity"); arity_of = 5
-  case ("fluidized_bed_pressure_drop"); arity_of = 5
-  case ("bed_height_at_voidage"); arity_of = 3
-  case ("richardson_minimum_fluidization_reynolds"); arity_of = 1
-  case ("saxena_vogel_minimum_fluidization_reynolds"); arity_of = 1
-  case ("babu_minimum_fluidization_reynolds"); arity_of = 1
-  case ("thonglimp_minimum_fluidization_reynolds"); arity_of = 1
-  case ("drag_coefficient"); arity_of = 2
-  case ("settling_velocity"); arity_of = 6
-  case ("terminal_reynolds_number"); arity_of = 2
-  case ("terminal_velocity"); arity_of = 6
-  case ("francis_wall_factor"); arity_of = 1
-  case ("haberman_sayre_wall_factor"); arity_of = 1
-  case ("munroe_wall_factor"); arity_of = 1
-  case ("di_felice_wall_factor"); arity_of = 2
-  case ("dimensionless_diameter"); arity_of = 5
-  case ("dimensionless_velocity"); arity_of = 5
-  case ("stokes_number"); arity_of = 5
-  case ("ferguson_church_dimensionless_velocity"); arity_of = 3
-  case ("hadamard_rybczynski_factor"); arity_of = 1
-  case ("hadamard_rybczynski_drag_coefficient"); arity_of = 2
-  case ("hadamard_rybczynski_terminal_velocity"); arity_of = 6
-  case ("holzer_sommerfeld_drag_coefficient"); arity_of = 3
-  case ("tran_cong_drag_coefficient"); arity_of = 3
-  case ("power_law_particle_reynolds_number"); arity_of = 5
-  case ("power_law_drag_coefficient_amu"); arity_of = 2
-  case ("power_law_drag_coefficient_kmy"); arity_of = 2
-  case ("power_law_terminal_velocity_amu"); arity_of = 6
-  case ("power_law_terminal_velocity_kmy"); arity_of = 6
-  case ("gravity_yield_number"); arity_of = 5
-  case ("eotvos_number"); arity_of = 5
-  case ("morton_number"); arity_of = 5
-  case ("mendelson_bubble_velocity"); arity_of = 4
-  case ("davies_taylor_bubble_velocity"); arity_of = 2
-  case ("bubble_drag_coefficient_tomiyama_clean"); arity_of = 2
-  case ("bubble_drag_coefficient_tomiyama_contaminated"); arity_of = 2
-  case ("distorted_drag_coefficient_ishii_zuber"); arity_of = 1
-  case ("grace_terminal_velocity"); arity_of = 6
-  case ("random_bed_voidage_jeschar"); arity_of = 1
-  case ("random_bed_voidage_dixon"); arity_of = 1
+  case ("particle_reynolds_number"); n = 4
+  case ("packed_bed_reynolds_number"); n = 5
+  case ("archimedes_number"); n = 5
+  case ("stokes_drag_coefficient"); n = 1
+  case ("oseen_drag_coefficient"); n = 1
+  case ("schiller_naumann_drag_coefficient"); n = 1
+  case ("clift_gauvin_drag_coefficient"); n = 1
+  case ("haider_levenspiel_drag_coefficient"); n = 1
+  case ("morrison_drag_coefficient"); n = 1
+  case ("almedeij_drag_coefficient"); n = 1
+  case ("ceylan_drag_coefficient"); n = 1
+  case ("cheng_drag_coefficient"); n = 1
+  case ("khan_richardson_drag_coefficient"); n = 1
+  case ("swamee_ojha_drag_coefficient"); n = 1
+  case ("rouse_drag_coefficient"); n = 1
+  case ("engelund_hansen_drag_coefficient"); n = 1
+  case ("graf_drag_coefficient"); n = 1
+  case ("mikhailov_freire_drag_coefficient"); n = 1
+  case ("haider_levenspiel_shape_drag_coefficient"); n = 2
+  case ("ganser_drag_coefficient"); n = 2
+  case ("ergun_minimum_fluidization_reynolds"); n = 3
+  case ("wen_yu_minimum_fluidization_reynolds"); n = 1
+  case ("chitester_minimum_fluidization_reynolds"); n = 1
+  case ("grace_minimum_fluidization_reynolds"); n = 1
+  case ("wen_yu_voidage_inertial"); n = 1
+  case ("wen_yu_voidage_viscous"); n = 1
+  case ("richardson_zaki_exponent"); n = 2
+  case ("garside_al_dibouni_exponent"); n = 1
+  case ("rowe_exponent"); n = 1
+  case ("hindered_settling_velocity"); n = 3
+  case ("expanded_bed_voidage"); n = 3
+  case ("ergun_pressure_gradient"); n = 5
+  case ("kta_pressure_gradient"); n = 5
+  case ("kozeny_carman_pressure_gradient"); n = 5
+  case ("ergun_superficial_velocity"); n = 5
+  case ("stokes_relaxation_time"); n = 3
+  case ("stokes_transient_velocity"); n = 4
+  case ("stokes_transient_distance"); n = 4
+  case ("stokes_terminal_velocity"); n = 5
+  case ("fluidized_bed_pressure_drop"); n = 5
+  case ("bed_height_at_voidage"); n = 3
+  case ("richardson_minimum_fluidization_reynolds"); n = 1
+  case ("saxena_vogel_minimum_fluidization_reynolds"); n = 1
+  case ("babu_minimum_fluidization_reynolds"); n = 1
+  case ("thonglimp_minimum_fluidization_reynolds"); n = 1
+  case ("drag_coefficient"); n = 2
+  case ("settling_velocity"); n = 6
+  case ("terminal_reynolds_number"); n = 2
+  case ("terminal_velocity"); n = 6
+  case ("francis_wall_factor"); n = 1
+  case ("haberman_sayre_wall_factor"); n = 1
+  case ("munroe_wall_factor"); n = 1
+  case ("di_felice_wall_factor"); n = 2
+  case ("dimensionless_diameter"); n = 5
+  case ("dimensionless_velocity"); n = 5
+  case ("stokes_number"); n = 5
+  case ("ferguson_church_dimensionless_velocity"); n = 3
+  case ("hadamard_rybczynski_factor"); n = 1
+  case ("hadamard_rybczynski_drag_coefficient"); n = 2
+  case ("hadamard_rybczynski_terminal_velocity"); n = 6
+  case ("holzer_sommerfeld_drag_coefficient"); n = 3
+  case ("tran_cong_drag_coefficient"); n = 3
+  case ("power_law_particle_reynolds_number"); n = 5
+  case ("power_law_drag_coefficient_amu"); n = 2
+  case ("power_law_drag_coefficient_kmy"); n = 2
+  case ("power_law_terminal_velocity_amu"); n = 6
+  case ("power_law_terminal_velocity_kmy"); n = 6
+  case ("gravity_yield_number"); n = 5
+  case ("eotvos_number"); n = 5
+  case ("morton_number"); n = 5
+  case ("mendelson_bubble_velocity"); n = 4
+  case ("davies_taylor_bubble_velocity"); n = 2
+  case ("bubble_drag_coefficient_tomiyama_clean"); n = 2
+  case ("bubble_drag_coefficient_tomiyama_contaminated"); n = 2
+  case ("distorted_drag_coefficient_ishii_zuber"); n = 1
+  case ("grace_terminal_velocity"); n = 6
+  case ("random_bed_voidage_jeschar"); n = 1
+  case ("random_bed_voidage_dixon"); n = 1
     case default
       n = -1
     end select
@@ -304,18 +304,18 @@ contains
       name = variant
     end if
     select case (trim(name))
-  case ("stokes"); law_code_of = 0_c_int32_t
-  case ("oseen"); law_code_of = 1_c_int32_t
-  case ("schiller_naumann"); law_code_of = 2_c_int32_t
-  case ("clift_gauvin"); law_code_of = 3_c_int32_t
-  case ("haider_levenspiel"); law_code_of = 4_c_int32_t
-  case ("morrison"); law_code_of = 5_c_int32_t
-  case ("cheng"); law_code_of = 6_c_int32_t
-  case ("khan_richardson"); law_code_of = 7_c_int32_t
-  case ("swamee_ojha"); law_code_of = 8_c_int32_t
-  case ("rouse"); law_code_of = 9_c_int32_t
-  case ("haider_levenspiel_shape"); law_code_of = 10_c_int32_t
-  case ("ganser"); law_code_of = 11_c_int32_t
+  case ("stokes"); code = 0_c_int32_t
+  case ("oseen"); code = 1_c_int32_t
+  case ("schiller_naumann"); code = 2_c_int32_t
+  case ("clift_gauvin"); code = 3_c_int32_t
+  case ("haider_levenspiel"); code = 4_c_int32_t
+  case ("morrison"); code = 5_c_int32_t
+  case ("cheng"); code = 6_c_int32_t
+  case ("khan_richardson"); code = 7_c_int32_t
+  case ("swamee_ojha"); code = 8_c_int32_t
+  case ("rouse"); code = 9_c_int32_t
+  case ("haider_levenspiel_shape"); code = 10_c_int32_t
+  case ("ganser"); code = 11_c_int32_t
     case default
       code = -1_c_int32_t
     end select
@@ -587,7 +587,7 @@ contains
       known = .false.
       return
     end if
-        res64 = terminal_reynolds_number(c_funloc(seed_drag_f64), args(1), re_max_of(variant))
+        res64 = terminal_reynolds_number(c_funloc(seed_drag_f64), c_null_ptr, args(1), re_max_of(variant))
     seen64(fun_index('terminal_reynolds_number')) = .true.
   case ("terminal_velocity")
     call select_seed(variant)
@@ -595,7 +595,7 @@ contains
       known = .false.
       return
     end if
-        res64 = terminal_velocity(c_funloc(seed_drag_f64), &
+        res64 = terminal_velocity(c_funloc(seed_drag_f64), c_null_ptr, &
       args(1), args(2), args(3), args(4), args(5), re_max_of(variant))
     seen64(fun_index('terminal_velocity')) = .true.
   case ("francis_wall_factor")
@@ -847,7 +847,7 @@ contains
       known = .false.
       return
     end if
-        res32 = terminal_reynolds_number_f32(c_funloc(seed_drag_f32), a(1), &
+        res32 = terminal_reynolds_number_f32(c_funloc(seed_drag_f32), c_null_ptr, a(1), &
       real(re_max_of(variant), c_float))
     seen32(fun_index('terminal_reynolds_number')) = .true.
   case ("terminal_velocity")
@@ -856,7 +856,7 @@ contains
       known = .false.
       return
     end if
-        res32 = terminal_velocity_f32(c_funloc(seed_drag_f32), a(1), a(2), a(3), a(4), a(5), &
+        res32 = terminal_velocity_f32(c_funloc(seed_drag_f32), c_null_ptr, a(1), a(2), a(3), a(4), a(5), &
       real(re_max_of(variant), c_float))
     seen32(fun_index('terminal_velocity')) = .true.
   case ("francis_wall_factor")
