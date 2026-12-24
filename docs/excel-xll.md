@@ -244,3 +244,80 @@ FLUIDPARTICLES.PARTICLE_REYNOLDS_NUMBER(0.1,0.001,1000,0.001) = 100
 FLUIDPARTICLES.STOKES_TRANSIENT_VELOCITY(1,1,0,1) = 0.632120558829
 FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0) = #NUM!
 ```
+
+## Uncertainty
+
+Existing formulas do not change: the plain formulas keep their names, arguments, results and errors.
+
+A cell holds one number, so the same name cannot also return an uncertainty. Each function with an uncertain form has a second function with `_U` at the end of the name. Its arguments are the inputs in the order of the plain function, then one standard deviation for each input in the same order. The result is one row of three cells: value, std_dev, note. The note cell is empty, or holds the `near_limit` warning as text. An empty std_dev cell counts as 0.
+
+| Plain call | Uncertain call |
+|---|---|
+| `=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0.5)` | `=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT_U(0.5,0.0005)` |
+| one number, `48` | row `48`, `0.048`, empty note |
+
+A std_dev that is negative, infinite or not a number shows `#NUM!`. A result that is not available shows `#N/A`. The value cell has the same bits as the plain result. The XLL registers these functions beside the plain ones; the C library supplies the standard deviation (`rm_fluidparticles_<name>_propagate`). The functions that take a drag-law code have no `_U` form.
+
+| Excel name | Arguments |
+|---|---|
+| `FLUIDPARTICLES.ALMEDEIJ_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.ARCHIMEDES_NUMBER_U` | diameter,rho_particle,rho_fluid,mu,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,g_std_dev |
+| `FLUIDPARTICLES.BABU_MINIMUM_FLUIDIZATION_REYNOLDS_U` | ar,ar_std_dev |
+| `FLUIDPARTICLES.BED_HEIGHT_AT_VOIDAGE_U` | height0,voidage0,voidage,height0_std_dev,voidage0_std_dev,voidage_std_dev |
+| `FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN_U` | re,eotvos,re_std_dev,eotvos_std_dev |
+| `FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED_U` | re,eotvos,re_std_dev,eotvos_std_dev |
+| `FLUIDPARTICLES.CEYLAN_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.CHENG_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS_U` | ar,ar_std_dev |
+| `FLUIDPARTICLES.CLIFT_GAUVIN_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.DAVIES_TAYLOR_BUBBLE_VELOCITY_U` | curvature_radius,g,curvature_radius_std_dev,g_std_dev |
+| `FLUIDPARTICLES.DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER_U` | eotvos,eotvos_std_dev |
+| `FLUIDPARTICLES.ENGELUND_HANSEN_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.EOTVOS_NUMBER_U` | diameter,rho_particle,rho_fluid,surface_tension,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,surface_tension_std_dev,g_std_dev |
+| `FLUIDPARTICLES.ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS_U` | ar,voidage,sphericity,ar_std_dev,voidage_std_dev,sphericity_std_dev |
+| `FLUIDPARTICLES.ERGUN_PRESSURE_GRADIENT_U` | diameter,voidage,velocity,rho_fluid,mu,diameter_std_dev,voidage_std_dev,velocity_std_dev,rho_fluid_std_dev,mu_std_dev |
+| `FLUIDPARTICLES.ERGUN_SUPERFICIAL_VELOCITY_U` | diameter,voidage,gradient,rho_fluid,mu,diameter_std_dev,voidage_std_dev,gradient_std_dev,rho_fluid_std_dev,mu_std_dev |
+| `FLUIDPARTICLES.EXPANDED_BED_VOIDAGE_U` | velocity,v_terminal,n,velocity_std_dev,v_terminal_std_dev,n_std_dev |
+| `FLUIDPARTICLES.FLUIDIZED_BED_PRESSURE_DROP_U` | height,voidage,rho_particle,rho_fluid,g,height_std_dev,voidage_std_dev,rho_particle_std_dev,rho_fluid_std_dev,g_std_dev |
+| `FLUIDPARTICLES.GANSER_DRAG_COEFFICIENT_U` | re,sphericity,re_std_dev,sphericity_std_dev |
+| `FLUIDPARTICLES.GARSIDE_AL_DIBOUNI_EXPONENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.GRACE_MINIMUM_FLUIDIZATION_REYNOLDS_U` | ar,ar_std_dev |
+| `FLUIDPARTICLES.GRACE_TERMINAL_VELOCITY_U` | diameter,rho_particle,rho_fluid,mu,surface_tension,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,surface_tension_std_dev,g_std_dev |
+| `FLUIDPARTICLES.GRAF_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.GRAVITY_YIELD_NUMBER_U` | yield_stress,diameter,rho_particle,rho_fluid,g,yield_stress_std_dev,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,g_std_dev |
+| `FLUIDPARTICLES.HAIDER_LEVENSPIEL_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT_U` | re,sphericity,re_std_dev,sphericity_std_dev |
+| `FLUIDPARTICLES.HINDERED_SETTLING_VELOCITY_U` | v_terminal,voidage,n,v_terminal_std_dev,voidage_std_dev,n_std_dev |
+| `FLUIDPARTICLES.KHAN_RICHARDSON_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.KOZENY_CARMAN_PRESSURE_GRADIENT_U` | diameter,voidage,velocity,rho_fluid,mu,diameter_std_dev,voidage_std_dev,velocity_std_dev,rho_fluid_std_dev,mu_std_dev |
+| `FLUIDPARTICLES.KTA_PRESSURE_GRADIENT_U` | diameter,voidage,velocity,rho_fluid,mu,diameter_std_dev,voidage_std_dev,velocity_std_dev,rho_fluid_std_dev,mu_std_dev |
+| `FLUIDPARTICLES.MENDELSON_BUBBLE_VELOCITY_U` | diameter,rho_fluid,surface_tension,g,diameter_std_dev,rho_fluid_std_dev,surface_tension_std_dev,g_std_dev |
+| `FLUIDPARTICLES.MIKHAILOV_FREIRE_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.MORRISON_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.MORTON_NUMBER_U` | rho_particle,rho_fluid,mu,surface_tension,g,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,surface_tension_std_dev,g_std_dev |
+| `FLUIDPARTICLES.OSEEN_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.PACKED_BED_REYNOLDS_NUMBER_U` | velocity,diameter,rho_fluid,mu,voidage,velocity_std_dev,diameter_std_dev,rho_fluid_std_dev,mu_std_dev,voidage_std_dev |
+| `FLUIDPARTICLES.PARTICLE_REYNOLDS_NUMBER_U` | velocity,diameter,rho_fluid,mu,velocity_std_dev,diameter_std_dev,rho_fluid_std_dev,mu_std_dev |
+| `FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_AMU_U` | re,flow_index,re_std_dev,flow_index_std_dev |
+| `FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_KMY_U` | re,flow_index,re_std_dev,flow_index_std_dev |
+| `FLUIDPARTICLES.POWER_LAW_PARTICLE_REYNOLDS_NUMBER_U` | velocity,diameter,rho_fluid,consistency,flow_index,velocity_std_dev,diameter_std_dev,rho_fluid_std_dev,consistency_std_dev,flow_index_std_dev |
+| `FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_AMU_U` | diameter,rho_particle,rho_fluid,consistency,flow_index,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,consistency_std_dev,flow_index_std_dev,g_std_dev |
+| `FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_KMY_U` | diameter,rho_particle,rho_fluid,consistency,flow_index,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,consistency_std_dev,flow_index_std_dev,g_std_dev |
+| `FLUIDPARTICLES.RANDOM_BED_VOIDAGE_DIXON_U` | diameter_ratio,diameter_ratio_std_dev |
+| `FLUIDPARTICLES.RANDOM_BED_VOIDAGE_JESCHAR_U` | diameter_ratio,diameter_ratio_std_dev |
+| `FLUIDPARTICLES.RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS_U` | ar,ar_std_dev |
+| `FLUIDPARTICLES.RICHARDSON_ZAKI_EXPONENT_U` | re,wall_ratio,re_std_dev,wall_ratio_std_dev |
+| `FLUIDPARTICLES.ROUSE_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.ROWE_EXPONENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS_U` | ar,ar_std_dev |
+| `FLUIDPARTICLES.SCHILLER_NAUMANN_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.STOKES_RELAXATION_TIME_U` | diameter,rho_particle,mu,diameter_std_dev,rho_particle_std_dev,mu_std_dev |
+| `FLUIDPARTICLES.STOKES_TERMINAL_VELOCITY_U` | diameter,rho_particle,rho_fluid,mu,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,g_std_dev |
+| `FLUIDPARTICLES.STOKES_TRANSIENT_DISTANCE_U` | time,tau,v0,v_terminal,time_std_dev,tau_std_dev,v0_std_dev,v_terminal_std_dev |
+| `FLUIDPARTICLES.STOKES_TRANSIENT_VELOCITY_U` | time,tau,v0,v_terminal,time_std_dev,tau_std_dev,v0_std_dev,v_terminal_std_dev |
+| `FLUIDPARTICLES.SWAMEE_OJHA_DRAG_COEFFICIENT_U` | re,re_std_dev |
+| `FLUIDPARTICLES.THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS_U` | ar,ar_std_dev |
+| `FLUIDPARTICLES.WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS_U` | ar,ar_std_dev |
+| `FLUIDPARTICLES.WEN_YU_VOIDAGE_INERTIAL_U` | sphericity,sphericity_std_dev |
+| `FLUIDPARTICLES.WEN_YU_VOIDAGE_VISCOUS_U` | sphericity,sphericity_std_dev |

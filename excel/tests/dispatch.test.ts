@@ -51,7 +51,9 @@ await test("call maps wrapper kinds and preserves other exceptions", (): void =>
   for (const kind of Object.values(STATUS).filter(
     (value: number): boolean => value !== STATUS.OK,
   )) {
-    const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
+    const bad =
+      kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE || kind === STATUS.BAD_STD_DEV;
+    const code = bad ? "#NUM!" : kind === STATUS.UNAVAILABLE ? "#N/A" : "#VALUE!";
     const failure = new FluidParticlesError(kind, "failure", "re", "detail");
     assert.throws(
       () =>

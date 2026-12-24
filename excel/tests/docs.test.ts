@@ -64,7 +64,9 @@ await test("Given the document, when checked, then every function id and require
     functions: { id: string }[];
   };
   for (const { id } of metadata.functions) {
-    assert.ok(document.includes(`### \`${id}\`\n`), `missing section of Excel function ${id}`);
+    // A _U function has a row in the Uncertainty section, not a section of its own.
+    if (!id.endsWith("_U"))
+      assert.ok(document.includes(`### \`${id}\`\n`), `missing section of Excel function ${id}`);
     assert.ok(
       document.includes(`\`=FLUIDPARTICLES.${id}(`),
       `missing call of Excel function ${id}`,
@@ -82,6 +84,10 @@ await test("Given the document, when checked, then every function id and require
     "Technical notes",
   ])
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
+  assert.match(document, /## Uncertainty\n/);
+  assert.match(document, /existing formula gives the same value/);
+  assert.match(document, /cannot also return an uncertainty/);
+  assert.match(document, /not in Excel today/);
   assert.match(document, /owner steps/i);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
@@ -101,8 +107,9 @@ await test("Given the page examples, when they run, then each Example block equa
     functions: { id: string }[];
   };
   const actual = result.stdout.trimEnd().split("\n");
-  assert.equal(actual.length, metadata.functions.length, "one example line for each function");
-  for (const { id } of metadata.functions) {
+  const plainIds = metadata.functions.filter(({ id }) => !id.endsWith("_U"));
+  assert.equal(actual.length, plainIds.length, "one example line for each function");
+  for (const { id } of plainIds) {
     const section = document.split(`### \`${id}\`\n`)[1]?.split("\n### ")[0];
     assert.ok(section, `missing section ${id}`);
     const block = /\*\*Example:\*\*\n\n {2}```text\n {2}(.*)\n {2}```/.exec(section);

@@ -1770,6 +1770,2525 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "STOKES_DRAG_COEFFICIENT_U",
+      "name": "STOKES_DRAG_COEFFICIENT_U",
+      "description": "An empty or missing standard deviation cell counts as 0 (an exact input). */ function spread(cell: number | null | undefined | string): number { return cell === undefined || cell === null || cell === \"\" ? 0 : Number(cell); } /** Drag coefficient of a sphere in creeping flow using Stokes' law. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OSEEN_DRAG_COEFFICIENT_U",
+      "name": "OSEEN_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere with Oseen's first correction. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SCHILLER_NAUMANN_DRAG_COEFFICIENT_U",
+      "name": "SCHILLER_NAUMANN_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the Schiller-Naumann correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLIFT_GAUVIN_DRAG_COEFFICIENT_U",
+      "name": "CLIFT_GAUVIN_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere below the drag crisis using the Clift-Gauvin fit. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 300000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HAIDER_LEVENSPIEL_DRAG_COEFFICIENT_U",
+      "name": "HAIDER_LEVENSPIEL_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the haider-levenspiel correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 260000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MORRISON_DRAG_COEFFICIENT_U",
+      "name": "MORRISON_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the morrison correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALMEDEIJ_DRAG_COEFFICIENT_U",
+      "name": "ALMEDEIJ_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the almedeij correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CEYLAN_DRAG_COEFFICIENT_U",
+      "name": "CEYLAN_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the ceylan correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0.1 <= re <= 1000000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHENG_DRAG_COEFFICIENT_U",
+      "name": "CHENG_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the cheng correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 200000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KHAN_RICHARDSON_DRAG_COEFFICIENT_U",
+      "name": "KHAN_RICHARDSON_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the khan-richardson correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 100000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SWAMEE_OJHA_DRAG_COEFFICIENT_U",
+      "name": "SWAMEE_OJHA_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the swamee-ojha correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 150000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUSE_DRAG_COEFFICIENT_U",
+      "name": "ROUSE_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the rouse correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 200000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENGELUND_HANSEN_DRAG_COEFFICIENT_U",
+      "name": "ENGELUND_HANSEN_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the engelund-hansen correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 200000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRAF_DRAG_COEFFICIENT_U",
+      "name": "GRAF_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the graf correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 200000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIKHAILOV_FREIRE_DRAG_COEFFICIENT_U",
+      "name": "MIKHAILOV_FREIRE_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a sphere using the mikhailov-freire correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, 0 < re <= 118300.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEN_YU_VOIDAGE_INERTIAL_U",
+      "name": "WEN_YU_VOIDAGE_INERTIAL_U",
+      "description": "Wen-Yu inertial-limit minimum-fluidization voidage. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sphericity",
+          "description": "Particle sphericity (dimensionless), finite, 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity_std_dev",
+          "description": "Standard deviation of sphericity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEN_YU_VOIDAGE_VISCOUS_U",
+      "name": "WEN_YU_VOIDAGE_VISCOUS_U",
+      "description": "Wen-Yu viscous-limit minimum-fluidization voidage. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sphericity",
+          "description": "Particle sphericity (dimensionless), finite, 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity_std_dev",
+          "description": "Standard deviation of sphericity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLUIDIZED_BED_PRESSURE_DROP_U",
+      "name": "FLUIDIZED_BED_PRESSURE_DROP_U",
+      "description": "Pressure drop across a fluidized bed. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "height",
+          "description": "Bed height (m), finite, height > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Fluid volume fraction (dimensionless), finite, 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, rho_particle > rho_fluid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, rho_fluid > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Acceleration (m/s^2), finite, g > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_std_dev",
+          "description": "Standard deviation of height, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage_std_dev",
+          "description": "Standard deviation of voidage, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BED_HEIGHT_AT_VOIDAGE_U",
+      "name": "BED_HEIGHT_AT_VOIDAGE_U",
+      "description": "Bed height after expansion to a different voidage. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "height0",
+          "description": "Initial bed height (m), finite, height0 > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage0",
+          "description": "Initial fluid volume fraction (dimensionless), finite, 0 < voidage0 < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Fluid volume fraction (dimensionless), finite, 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height0_std_dev",
+          "description": "Standard deviation of height0, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage0_std_dev",
+          "description": "Standard deviation of voidage0, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage_std_dev",
+          "description": "Standard deviation of voidage, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "name": "ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "description": "Minimum-fluidization Reynolds number using the ergun fit. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Fluid volume fraction (dimensionless), finite, 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Particle sphericity (dimensionless), finite, 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ar_std_dev",
+          "description": "Standard deviation of ar, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage_std_dev",
+          "description": "Standard deviation of voidage, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity_std_dev",
+          "description": "Standard deviation of sphericity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "name": "WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "description": "Minimum-fluidization Reynolds number using the wen-yu fit. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ar_std_dev",
+          "description": "Standard deviation of ar, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "name": "CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "description": "Minimum-fluidization Reynolds number using the chitester fit. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ar_std_dev",
+          "description": "Standard deviation of ar, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRACE_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "name": "GRACE_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "description": "Minimum-fluidization Reynolds number using the grace fit. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ar_std_dev",
+          "description": "Standard deviation of ar, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "name": "RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "description": "Minimum-fluidization Reynolds number using the richardson fit. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ar_std_dev",
+          "description": "Standard deviation of ar, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "name": "SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "description": "Minimum-fluidization Reynolds number using the saxena-vogel fit. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ar_std_dev",
+          "description": "Standard deviation of ar, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BABU_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "name": "BABU_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "description": "Minimum-fluidization Reynolds number using the babu fit. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ar_std_dev",
+          "description": "Standard deviation of ar, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "name": "THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS_U",
+      "description": "Minimum-fluidization Reynolds number using the thonglimp fit. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ar",
+          "description": "Archimedes number (dimensionless), finite, ar >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ar_std_dev",
+          "description": "Standard deviation of ar, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RICHARDSON_ZAKI_EXPONENT_U",
+      "name": "RICHARDSON_ZAKI_EXPONENT_U",
+      "description": "Richardson-Zaki hindered-settling exponent. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Terminal Reynolds number (dimensionless), finite, re >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_ratio",
+          "description": "Particle/vessel diameter ratio (dimensionless), finite, 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_ratio_std_dev",
+          "description": "Standard deviation of wall_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GARSIDE_AL_DIBOUNI_EXPONENT_U",
+      "name": "GARSIDE_AL_DIBOUNI_EXPONENT_U",
+      "description": "Garside-al-dibouni hindered-settling exponent. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Terminal Reynolds number (dimensionless), finite, re >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROWE_EXPONENT_U",
+      "name": "ROWE_EXPONENT_U",
+      "description": "Rowe hindered-settling exponent. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Terminal Reynolds number (dimensionless), finite, re >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HINDERED_SETTLING_VELOCITY_U",
+      "name": "HINDERED_SETTLING_VELOCITY_U",
+      "description": "Hindered settling velocity retaining the terminal velocity sign. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "v_terminal",
+          "description": "Signed terminal velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Fluid volume fraction (dimensionless), finite, 0 < voidage <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Exponent (dimensionless), finite, n >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal_std_dev",
+          "description": "Standard deviation of v_terminal, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage_std_dev",
+          "description": "Standard deviation of voidage, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPANDED_BED_VOIDAGE_U",
+      "name": "EXPANDED_BED_VOIDAGE_U",
+      "description": "Expanded bed voidage from the hindered-settling relation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite, 0 <= velocity <= v_terminal.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal",
+          "description": "Terminal velocity (m/s), finite, v_terminal > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Exponent (dimensionless), finite, n > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_std_dev",
+          "description": "Standard deviation of velocity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal_std_dev",
+          "description": "Standard deviation of v_terminal, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_std_dev",
+          "description": "Standard deviation of n, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARTICLE_REYNOLDS_NUMBER_U",
+      "name": "PARTICLE_REYNOLDS_NUMBER_U",
+      "description": "Particle Reynolds number from velocity, diameter and fluid properties. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Relative velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_std_dev",
+          "description": "Standard deviation of velocity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PACKED_BED_REYNOLDS_NUMBER_U",
+      "name": "PACKED_BED_REYNOLDS_NUMBER_U",
+      "description": "Packed-bed Reynolds number. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_std_dev",
+          "description": "Standard deviation of velocity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage_std_dev",
+          "description": "Standard deviation of voidage, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ARCHIMEDES_NUMBER_U",
+      "name": "ARCHIMEDES_NUMBER_U",
+      "description": "Archimedes number of a particle in a fluid. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERGUN_PRESSURE_GRADIENT_U",
+      "name": "ERGUN_PRESSURE_GRADIENT_U",
+      "description": "Pressure gradient of a packed bed from the Ergun equation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage_std_dev",
+          "description": "Standard deviation of voidage, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_std_dev",
+          "description": "Standard deviation of velocity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KTA_PRESSURE_GRADIENT_U",
+      "name": "KTA_PRESSURE_GRADIENT_U",
+      "description": "Pressure gradient of a packed bed from the KTA equation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage_std_dev",
+          "description": "Standard deviation of voidage, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_std_dev",
+          "description": "Standard deviation of velocity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KOZENY_CARMAN_PRESSURE_GRADIENT_U",
+      "name": "KOZENY_CARMAN_PRESSURE_GRADIENT_U",
+      "description": "Pressure gradient of a packed bed from the Kozeny-Carman equation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity",
+          "description": "Superficial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage_std_dev",
+          "description": "Standard deviation of voidage, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_std_dev",
+          "description": "Standard deviation of velocity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ERGUN_SUPERFICIAL_VELOCITY_U",
+      "name": "ERGUN_SUPERFICIAL_VELOCITY_U",
+      "description": "Superficial velocity of a packed bed for a given Ergun pressure gradient. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage",
+          "description": "Bed voidage (dimensionless), 0 < voidage < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient",
+          "description": "Pressure gradient (Pa/m), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "voidage_std_dev",
+          "description": "Standard deviation of voidage, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gradient_std_dev",
+          "description": "Standard deviation of gradient, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STOKES_TERMINAL_VELOCITY_U",
+      "name": "STOKES_TERMINAL_VELOCITY_U",
+      "description": "Terminal velocity of a sphere in creeping flow. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT_U",
+      "name": "HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a non-spherical particle using the haider-levenspiel correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity_std_dev",
+          "description": "Standard deviation of sphericity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GANSER_DRAG_COEFFICIENT_U",
+      "name": "GANSER_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a non-spherical particle using the ganser correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity_std_dev",
+          "description": "Standard deviation of sphericity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STOKES_RELAXATION_TIME_U",
+      "name": "STOKES_RELAXATION_TIME_U",
+      "description": "Stokes relaxation time of a particle. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STOKES_TRANSIENT_VELOCITY_U",
+      "name": "STOKES_TRANSIENT_VELOCITY_U",
+      "description": "Particle velocity at a time under Stokes drag. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "time",
+          "description": "Time (s), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Relaxation time (s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal",
+          "description": "Terminal velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "time_std_dev",
+          "description": "Standard deviation of time, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau_std_dev",
+          "description": "Standard deviation of tau, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v0_std_dev",
+          "description": "Standard deviation of v0, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal_std_dev",
+          "description": "Standard deviation of v_terminal, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STOKES_TRANSIENT_DISTANCE_U",
+      "name": "STOKES_TRANSIENT_DISTANCE_U",
+      "description": "Particle travel distance at a time under Stokes drag. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "time",
+          "description": "Time (s), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Relaxation time (s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v0",
+          "description": "Initial velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal",
+          "description": "Terminal velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "time_std_dev",
+          "description": "Standard deviation of time, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau_std_dev",
+          "description": "Standard deviation of tau, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v0_std_dev",
+          "description": "Standard deviation of v0, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v_terminal_std_dev",
+          "description": "Standard deviation of v_terminal, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_LAW_PARTICLE_REYNOLDS_NUMBER_U",
+      "name": "POWER_LAW_PARTICLE_REYNOLDS_NUMBER_U",
+      "description": "Particle Reynolds number in a power-law fluid. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Relative velocity (m/s), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "consistency",
+          "description": "Consistency index of the power law (Pa s^n), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_std_dev",
+          "description": "Standard deviation of velocity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "consistency_std_dev",
+          "description": "Standard deviation of consistency, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index_std_dev",
+          "description": "Standard deviation of flow_index, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_LAW_DRAG_COEFFICIENT_AMU_U",
+      "name": "POWER_LAW_DRAG_COEFFICIENT_AMU_U",
+      "description": "Creeping-flow drag coefficient of a sphere in a power-law fluid, first correction factor. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number of a power-law fluid (dimensionless), 0 < re <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index_std_dev",
+          "description": "Standard deviation of flow_index, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_LAW_DRAG_COEFFICIENT_KMY_U",
+      "name": "POWER_LAW_DRAG_COEFFICIENT_KMY_U",
+      "description": "Creeping-flow drag coefficient of a sphere in a power-law fluid, second correction factor. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number of a power-law fluid (dimensionless), 0 < re <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index_std_dev",
+          "description": "Standard deviation of flow_index, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_LAW_TERMINAL_VELOCITY_AMU_U",
+      "name": "POWER_LAW_TERMINAL_VELOCITY_AMU_U",
+      "description": "Creeping-flow terminal velocity of a sphere in a power-law fluid, first correction factor. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, >= rho_fluid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "consistency",
+          "description": "Consistency index of the power law (Pa s^n), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "consistency_std_dev",
+          "description": "Standard deviation of consistency, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index_std_dev",
+          "description": "Standard deviation of flow_index, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_LAW_TERMINAL_VELOCITY_KMY_U",
+      "name": "POWER_LAW_TERMINAL_VELOCITY_KMY_U",
+      "description": "Creeping-flow terminal velocity of a sphere in a power-law fluid, second correction factor. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, >= rho_fluid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "consistency",
+          "description": "Consistency index of the power law (Pa s^n), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index",
+          "description": "Flow behaviour index (dimensionless), 0.1 <= flow_index <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "consistency_std_dev",
+          "description": "Standard deviation of consistency, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_index_std_dev",
+          "description": "Standard deviation of flow_index, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRAVITY_YIELD_NUMBER_U",
+      "name": "GRAVITY_YIELD_NUMBER_U",
+      "description": "Gravity yield number of a particle in a fluid with a yield stress. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress (Pa), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0, not equal to rho_fluid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "yield_stress_std_dev",
+          "description": "Standard deviation of yield_stress, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EOTVOS_NUMBER_U",
+      "name": "EOTVOS_NUMBER_U",
+      "description": "Eotvos number of a bubble or drop. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension",
+          "description": "Surface tension (N/m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension_std_dev",
+          "description": "Standard deviation of surface_tension, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MORTON_NUMBER_U",
+      "name": "MORTON_NUMBER_U",
+      "description": "Morton number of a bubble or drop system. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension",
+          "description": "Surface tension (N/m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension_std_dev",
+          "description": "Standard deviation of surface_tension, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MENDELSON_BUBBLE_VELOCITY_U",
+      "name": "MENDELSON_BUBBLE_VELOCITY_U",
+      "description": "Rise velocity of a bubble by the Mendelson wave analogy. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension",
+          "description": "Surface tension (N/m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension_std_dev",
+          "description": "Standard deviation of surface_tension, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DAVIES_TAYLOR_BUBBLE_VELOCITY_U",
+      "name": "DAVIES_TAYLOR_BUBBLE_VELOCITY_U",
+      "description": "Rise velocity of a spherical-cap bubble by Davies and Taylor. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "curvature_radius",
+          "description": "Radius of curvature of the cap (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "curvature_radius_std_dev",
+          "description": "Standard deviation of curvature_radius, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN_U",
+      "name": "BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN_U",
+      "description": "Drag coefficient of a bubble in a clean system by Tomiyama. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Bubble Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eotvos",
+          "description": "Eotvos number (dimensionless), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eotvos_std_dev",
+          "description": "Standard deviation of eotvos, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED_U",
+      "name": "BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED_U",
+      "description": "Drag coefficient of a bubble in a contaminated system by Tomiyama. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Bubble Reynolds number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eotvos",
+          "description": "Eotvos number (dimensionless), finite, >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eotvos_std_dev",
+          "description": "Standard deviation of eotvos, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER_U",
+      "name": "DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER_U",
+      "description": "Drag coefficient of a distorted bubble or drop by Ishii and Zuber. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "eotvos",
+          "description": "Eotvos number (dimensionless), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eotvos_std_dev",
+          "description": "Standard deviation of eotvos, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GRACE_TERMINAL_VELOCITY_U",
+      "name": "GRACE_TERMINAL_VELOCITY_U",
+      "description": "Terminal velocity of a bubble or drop by the Grace correlation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension",
+          "description": "Surface tension (N/m), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s^2), finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_tension_std_dev",
+          "description": "Standard deviation of surface_tension, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RANDOM_BED_VOIDAGE_JESCHAR_U",
+      "name": "RANDOM_BED_VOIDAGE_JESCHAR_U",
+      "description": "Voidage of a random bed of spheres by the Jeschar relation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter_ratio",
+          "description": "Particle diameter divided by bed diameter (dimensionless), 0 < diameter_ratio <= 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio_std_dev",
+          "description": "Standard deviation of diameter_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RANDOM_BED_VOIDAGE_DIXON_U",
+      "name": "RANDOM_BED_VOIDAGE_DIXON_U",
+      "description": "Voidage of a random bed of spheres by the Dixon relation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter_ratio",
+          "description": "Particle diameter divided by bed diameter (dimensionless), 0 < diameter_ratio <= 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio_std_dev",
+          "description": "Standard deviation of diameter_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

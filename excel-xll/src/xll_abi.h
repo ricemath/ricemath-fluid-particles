@@ -37,6 +37,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel operand tag offset");
 #define xlbitDLLFree 0x4000U
 #define xlerrValue 15
 #define xlerrNum 36
+#define xlerrNA 42
 #define xlretSuccess 0
 #define xlSpecial 0x4000
 #define xlFree (0 | xlSpecial)

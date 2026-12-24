@@ -1,5 +1,5 @@
 import { FluidParticlesError, STATUS } from "../../wasm/js/fluid-particles.js";
-import type { FluidParticles } from "../../wasm/js/fluid-particles.js";
+import type { FluidParticles, Uncertain } from "../../wasm/js/fluid-particles.js";
 
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
@@ -28,8 +28,17 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof FluidParticlesError)) throw error;
-    const code =
-      error.kind === STATUS.INVALID_INPUT || error.kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
+    const bad =
+      error.kind === STATUS.INVALID_INPUT ||
+      error.kind === STATUS.NO_VALUE ||
+      error.kind === STATUS.BAD_STD_DEV;
+    const code = bad ? "#NUM!" : error.kind === STATUS.UNAVAILABLE ? "#N/A" : "#VALUE!";
     throw errorFactory(code, [error.field, error.reason || error.code].filter(Boolean).join(": "));
   }
+}
+
+/** Run an uncertain call and return one row: value, std_dev, note. */
+export function uncertain(fn: () => Uncertain): (number | string)[][] {
+  const result = call(fn);
+  return [[result.value, result.stdDev, result.warnings.map((w) => w.message).join("; ")]];
 }
