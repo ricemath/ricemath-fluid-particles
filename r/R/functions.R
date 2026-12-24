@@ -69,7 +69,104 @@ rm_callback <- function(drag, run) {
 # The version of the C library.
 version <- function() .Call(w_version)
 
+# Uncertain inputs. Only a call with an S3 object of class "uncertain" or "errors" comes here.
+# The accessors nominal(), std_dev() and covariance() (or drop_errors() and errors()) are the
+# caller's own functions: the package imports nothing.
+rm_uncertain_classes <- c("uncertain", "errors")
+
+rm_has_uncertain <- function(args) {
+  any(vapply(args, inherits, NA, what = rm_uncertain_classes))
+}
+
+rm_accessor <- function(env, names, required = TRUE) {
+  for (n in names) {
+    f <- get0(n, envir = env, mode = "function")
+    if (!is.null(f)) {
+      return(f)
+    }
+  }
+  if (required) {
+    stop(sprintf("an uncertain object needs the accessor function `%s`", names[1L]),
+      call. = FALSE)
+  }
+  NULL
+}
+
+rm_condition <- function(message, class, ...) {
+  structure(class = c(class, "condition"), list(message = message, call = NULL, ...))
+}
+
+# The correlation matrix (row-major) from covariance(), or NULL for independent inputs.
+rm_correlation <- function(args, flags, sds, covariance) {
+  n <- length(args)
+  matrix <- diag(n)
+  used <- FALSE
+  for (i in seq_len(n - 1L)) {
+    for (j in (i + 1L):n) {
+      if (!flags[i] || !flags[j]) next
+      r <- 0
+      if (identical(args[[i]], args[[j]]) && sds[i] > 0) {
+        r <- 1
+      } else if (!is.null(covariance) && sds[i] > 0 && sds[j] > 0) {
+        r <- as.double(covariance(args[[i]], args[[j]])) / (sds[i] * sds[j])
+      }
+      if (is.finite(r) && r != 0) {
+        matrix[i, j] <- matrix[j, i] <- r
+        used <- TRUE
+      }
+    }
+  }
+  if (used) as.double(t(matrix)) else NULL
+}
+
+rm_uncertain <- function(plain, name, args, env, single) {
+  params <- names(args)
+  flags <- vapply(args, inherits, NA, what = rm_uncertain_classes)
+  nominal <- rm_accessor(env, c("nominal", "drop_errors"))
+  std_dev <- rm_accessor(env, c("std_dev", "errors"))
+  covariance <- rm_accessor(env, "covariance", required = FALSE)
+  for (i in which(flags)) {
+    if (length(args[[i]]) != 1L) {
+      stop(sprintf("`%s` must be one uncertain number, not a batch of measured values",
+        params[i]), call. = FALSE)
+    }
+  }
+  nominals <- args
+  sds <- numeric(length(args))
+  for (i in which(flags)) {
+    nominals[[i]] <- nominal(args[[i]])
+    sds[i] <- rm_number(std_dev(args[[i]]), "std_dev")
+  }
+  value <- do.call(plain, nominals)
+  x <- vapply(seq_along(args), function(i) rm_number(nominals[[i]], params[i]), 0)
+  matrix <- rm_correlation(args, flags, sds, covariance)
+  out <- rm_check(.Call(w_propagate, name, x, sds, matrix, single))
+  kind <- bitwAnd(out$note, 255L)
+  if (kind == 2L || is.nan(out$std_dev)) {
+    stop(rm_condition(
+      sprintf("unavailable (%s): the output has no finite single-valued uncertainty", name),
+      c("ricemath_unavailable", "ricemath_error", "error"), kind = "unavailable", name = name))
+  }
+  if (kind == 1L) {
+    index <- bitwShiftR(out$note, 8L)
+    label <- if (index >= 1L && index <= length(params)) params[index] else "input"
+    warning(rm_condition(
+      sprintf("%s: the two-standard-deviation interval reaches a limit", label),
+      c("near_limit", "ricemath_warning", "warning"), name = label))
+  }
+  result <- value
+  for (i in which(flags)) {
+    result <- result + out$gradient[i] * (args[[i]] - nominals[[i]])
+  }
+  result
+}
+
 particle_reynolds_number <- function(velocity, diameter, rho_fluid, mu) {
+  if ((is.object(velocity) || is.object(diameter) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "particle_reynolds_number", list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_particle_reynolds_number,
     rm_number(velocity, "velocity"),
     rm_number(diameter, "diameter"),
@@ -78,6 +175,11 @@ particle_reynolds_number <- function(velocity, diameter, rho_fluid, mu) {
 }
 
 particle_reynolds_number_f32 <- function(velocity, diameter, rho_fluid, mu) {
+  if ((is.object(velocity) || is.object(diameter) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "particle_reynolds_number", list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_particle_reynolds_number_f32,
     rm_number(velocity, "velocity"),
     rm_number(diameter, "diameter"),
@@ -86,6 +188,11 @@ particle_reynolds_number_f32 <- function(velocity, diameter, rho_fluid, mu) {
 }
 
 packed_bed_reynolds_number <- function(velocity, diameter, rho_fluid, mu, voidage) {
+  if ((is.object(velocity) || is.object(diameter) || is.object(rho_fluid) || is.object(mu) || is.object(voidage)) &&
+      rm_has_uncertain(list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, mu = mu, voidage = voidage))) {
+    return(rm_uncertain(sys.function(), "packed_bed_reynolds_number", list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, mu = mu, voidage = voidage),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_packed_bed_reynolds_number,
     rm_number(velocity, "velocity"),
     rm_number(diameter, "diameter"),
@@ -95,6 +202,11 @@ packed_bed_reynolds_number <- function(velocity, diameter, rho_fluid, mu, voidag
 }
 
 packed_bed_reynolds_number_f32 <- function(velocity, diameter, rho_fluid, mu, voidage) {
+  if ((is.object(velocity) || is.object(diameter) || is.object(rho_fluid) || is.object(mu) || is.object(voidage)) &&
+      rm_has_uncertain(list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, mu = mu, voidage = voidage))) {
+    return(rm_uncertain(sys.function(), "packed_bed_reynolds_number", list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, mu = mu, voidage = voidage),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_packed_bed_reynolds_number_f32,
     rm_number(velocity, "velocity"),
     rm_number(diameter, "diameter"),
@@ -104,6 +216,11 @@ packed_bed_reynolds_number_f32 <- function(velocity, diameter, rho_fluid, mu, vo
 }
 
 archimedes_number <- function(diameter, rho_particle, rho_fluid, mu, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g))) {
+    return(rm_uncertain(sys.function(), "archimedes_number", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_archimedes_number,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -113,6 +230,11 @@ archimedes_number <- function(diameter, rho_particle, rho_fluid, mu, g) {
 }
 
 archimedes_number_f32 <- function(diameter, rho_particle, rho_fluid, mu, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g))) {
+    return(rm_uncertain(sys.function(), "archimedes_number", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_archimedes_number_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -122,180 +244,355 @@ archimedes_number_f32 <- function(diameter, rho_particle, rho_fluid, mu, g) {
 }
 
 stokes_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "stokes_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_stokes_drag_coefficient,
     rm_number(re, "re")))
 }
 
 stokes_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "stokes_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_stokes_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 oseen_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "oseen_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_oseen_drag_coefficient,
     rm_number(re, "re")))
 }
 
 oseen_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "oseen_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_oseen_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 schiller_naumann_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "schiller_naumann_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_schiller_naumann_drag_coefficient,
     rm_number(re, "re")))
 }
 
 schiller_naumann_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "schiller_naumann_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_schiller_naumann_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 clift_gauvin_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "clift_gauvin_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_clift_gauvin_drag_coefficient,
     rm_number(re, "re")))
 }
 
 clift_gauvin_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "clift_gauvin_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_clift_gauvin_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 haider_levenspiel_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "haider_levenspiel_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_haider_levenspiel_drag_coefficient,
     rm_number(re, "re")))
 }
 
 haider_levenspiel_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "haider_levenspiel_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_haider_levenspiel_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 morrison_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "morrison_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_morrison_drag_coefficient,
     rm_number(re, "re")))
 }
 
 morrison_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "morrison_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_morrison_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 almedeij_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "almedeij_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_almedeij_drag_coefficient,
     rm_number(re, "re")))
 }
 
 almedeij_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "almedeij_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_almedeij_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 ceylan_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "ceylan_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_ceylan_drag_coefficient,
     rm_number(re, "re")))
 }
 
 ceylan_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "ceylan_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_ceylan_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 cheng_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "cheng_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_cheng_drag_coefficient,
     rm_number(re, "re")))
 }
 
 cheng_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "cheng_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_cheng_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 khan_richardson_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "khan_richardson_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_khan_richardson_drag_coefficient,
     rm_number(re, "re")))
 }
 
 khan_richardson_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "khan_richardson_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_khan_richardson_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 swamee_ojha_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "swamee_ojha_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_swamee_ojha_drag_coefficient,
     rm_number(re, "re")))
 }
 
 swamee_ojha_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "swamee_ojha_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_swamee_ojha_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 rouse_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "rouse_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_rouse_drag_coefficient,
     rm_number(re, "re")))
 }
 
 rouse_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "rouse_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_rouse_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 engelund_hansen_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "engelund_hansen_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_engelund_hansen_drag_coefficient,
     rm_number(re, "re")))
 }
 
 engelund_hansen_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "engelund_hansen_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_engelund_hansen_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 graf_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "graf_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_graf_drag_coefficient,
     rm_number(re, "re")))
 }
 
 graf_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "graf_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_graf_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 mikhailov_freire_drag_coefficient <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "mikhailov_freire_drag_coefficient", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_mikhailov_freire_drag_coefficient,
     rm_number(re, "re")))
 }
 
 mikhailov_freire_drag_coefficient_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "mikhailov_freire_drag_coefficient", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_mikhailov_freire_drag_coefficient_f32,
     rm_number(re, "re")))
 }
 
 haider_levenspiel_shape_drag_coefficient <- function(re, sphericity) {
+  if ((is.object(re) || is.object(sphericity)) &&
+      rm_has_uncertain(list(re = re, sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "haider_levenspiel_shape_drag_coefficient", list(re = re, sphericity = sphericity),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_haider_levenspiel_shape_drag_coefficient,
     rm_number(re, "re"),
     rm_number(sphericity, "sphericity")))
 }
 
 haider_levenspiel_shape_drag_coefficient_f32 <- function(re, sphericity) {
+  if ((is.object(re) || is.object(sphericity)) &&
+      rm_has_uncertain(list(re = re, sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "haider_levenspiel_shape_drag_coefficient", list(re = re, sphericity = sphericity),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_haider_levenspiel_shape_drag_coefficient_f32,
     rm_number(re, "re"),
     rm_number(sphericity, "sphericity")))
 }
 
 ganser_drag_coefficient <- function(re, sphericity) {
+  if ((is.object(re) || is.object(sphericity)) &&
+      rm_has_uncertain(list(re = re, sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "ganser_drag_coefficient", list(re = re, sphericity = sphericity),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_ganser_drag_coefficient,
     rm_number(re, "re"),
     rm_number(sphericity, "sphericity")))
 }
 
 ganser_drag_coefficient_f32 <- function(re, sphericity) {
+  if ((is.object(re) || is.object(sphericity)) &&
+      rm_has_uncertain(list(re = re, sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "ganser_drag_coefficient", list(re = re, sphericity = sphericity),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_ganser_drag_coefficient_f32,
     rm_number(re, "re"),
     rm_number(sphericity, "sphericity")))
 }
 
 ergun_minimum_fluidization_reynolds <- function(ar, voidage, sphericity) {
+  if ((is.object(ar) || is.object(voidage) || is.object(sphericity)) &&
+      rm_has_uncertain(list(ar = ar, voidage = voidage, sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "ergun_minimum_fluidization_reynolds", list(ar = ar, voidage = voidage, sphericity = sphericity),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_ergun_minimum_fluidization_reynolds,
     rm_number(ar, "ar"),
     rm_number(voidage, "voidage"),
@@ -303,6 +600,11 @@ ergun_minimum_fluidization_reynolds <- function(ar, voidage, sphericity) {
 }
 
 ergun_minimum_fluidization_reynolds_f32 <- function(ar, voidage, sphericity) {
+  if ((is.object(ar) || is.object(voidage) || is.object(sphericity)) &&
+      rm_has_uncertain(list(ar = ar, voidage = voidage, sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "ergun_minimum_fluidization_reynolds", list(ar = ar, voidage = voidage, sphericity = sphericity),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_ergun_minimum_fluidization_reynolds_f32,
     rm_number(ar, "ar"),
     rm_number(voidage, "voidage"),
@@ -310,88 +612,173 @@ ergun_minimum_fluidization_reynolds_f32 <- function(ar, voidage, sphericity) {
 }
 
 wen_yu_minimum_fluidization_reynolds <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "wen_yu_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_wen_yu_minimum_fluidization_reynolds,
     rm_number(ar, "ar")))
 }
 
 wen_yu_minimum_fluidization_reynolds_f32 <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "wen_yu_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_wen_yu_minimum_fluidization_reynolds_f32,
     rm_number(ar, "ar")))
 }
 
 chitester_minimum_fluidization_reynolds <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "chitester_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_chitester_minimum_fluidization_reynolds,
     rm_number(ar, "ar")))
 }
 
 chitester_minimum_fluidization_reynolds_f32 <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "chitester_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_chitester_minimum_fluidization_reynolds_f32,
     rm_number(ar, "ar")))
 }
 
 grace_minimum_fluidization_reynolds <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "grace_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_grace_minimum_fluidization_reynolds,
     rm_number(ar, "ar")))
 }
 
 grace_minimum_fluidization_reynolds_f32 <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "grace_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_grace_minimum_fluidization_reynolds_f32,
     rm_number(ar, "ar")))
 }
 
 wen_yu_voidage_inertial <- function(sphericity) {
+  if ((is.object(sphericity)) &&
+      rm_has_uncertain(list(sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "wen_yu_voidage_inertial", list(sphericity = sphericity),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_wen_yu_voidage_inertial,
     rm_number(sphericity, "sphericity")))
 }
 
 wen_yu_voidage_inertial_f32 <- function(sphericity) {
+  if ((is.object(sphericity)) &&
+      rm_has_uncertain(list(sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "wen_yu_voidage_inertial", list(sphericity = sphericity),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_wen_yu_voidage_inertial_f32,
     rm_number(sphericity, "sphericity")))
 }
 
 wen_yu_voidage_viscous <- function(sphericity) {
+  if ((is.object(sphericity)) &&
+      rm_has_uncertain(list(sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "wen_yu_voidage_viscous", list(sphericity = sphericity),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_wen_yu_voidage_viscous,
     rm_number(sphericity, "sphericity")))
 }
 
 wen_yu_voidage_viscous_f32 <- function(sphericity) {
+  if ((is.object(sphericity)) &&
+      rm_has_uncertain(list(sphericity = sphericity))) {
+    return(rm_uncertain(sys.function(), "wen_yu_voidage_viscous", list(sphericity = sphericity),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_wen_yu_voidage_viscous_f32,
     rm_number(sphericity, "sphericity")))
 }
 
 richardson_zaki_exponent <- function(re, wall_ratio) {
+  if ((is.object(re) || is.object(wall_ratio)) &&
+      rm_has_uncertain(list(re = re, wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "richardson_zaki_exponent", list(re = re, wall_ratio = wall_ratio),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_richardson_zaki_exponent,
     rm_number(re, "re"),
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 richardson_zaki_exponent_f32 <- function(re, wall_ratio) {
+  if ((is.object(re) || is.object(wall_ratio)) &&
+      rm_has_uncertain(list(re = re, wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "richardson_zaki_exponent", list(re = re, wall_ratio = wall_ratio),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_richardson_zaki_exponent_f32,
     rm_number(re, "re"),
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 garside_al_dibouni_exponent <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "garside_al_dibouni_exponent", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_garside_al_dibouni_exponent,
     rm_number(re, "re")))
 }
 
 garside_al_dibouni_exponent_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "garside_al_dibouni_exponent", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_garside_al_dibouni_exponent_f32,
     rm_number(re, "re")))
 }
 
 rowe_exponent <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "rowe_exponent", list(re = re),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_rowe_exponent,
     rm_number(re, "re")))
 }
 
 rowe_exponent_f32 <- function(re) {
+  if ((is.object(re)) &&
+      rm_has_uncertain(list(re = re))) {
+    return(rm_uncertain(sys.function(), "rowe_exponent", list(re = re),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_rowe_exponent_f32,
     rm_number(re, "re")))
 }
 
 hindered_settling_velocity <- function(v_terminal, voidage, n) {
+  if ((is.object(v_terminal) || is.object(voidage) || is.object(n)) &&
+      rm_has_uncertain(list(v_terminal = v_terminal, voidage = voidage, n = n))) {
+    return(rm_uncertain(sys.function(), "hindered_settling_velocity", list(v_terminal = v_terminal, voidage = voidage, n = n),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_hindered_settling_velocity,
     rm_number(v_terminal, "v_terminal"),
     rm_number(voidage, "voidage"),
@@ -399,6 +786,11 @@ hindered_settling_velocity <- function(v_terminal, voidage, n) {
 }
 
 hindered_settling_velocity_f32 <- function(v_terminal, voidage, n) {
+  if ((is.object(v_terminal) || is.object(voidage) || is.object(n)) &&
+      rm_has_uncertain(list(v_terminal = v_terminal, voidage = voidage, n = n))) {
+    return(rm_uncertain(sys.function(), "hindered_settling_velocity", list(v_terminal = v_terminal, voidage = voidage, n = n),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_hindered_settling_velocity_f32,
     rm_number(v_terminal, "v_terminal"),
     rm_number(voidage, "voidage"),
@@ -406,6 +798,11 @@ hindered_settling_velocity_f32 <- function(v_terminal, voidage, n) {
 }
 
 expanded_bed_voidage <- function(velocity, v_terminal, n) {
+  if ((is.object(velocity) || is.object(v_terminal) || is.object(n)) &&
+      rm_has_uncertain(list(velocity = velocity, v_terminal = v_terminal, n = n))) {
+    return(rm_uncertain(sys.function(), "expanded_bed_voidage", list(velocity = velocity, v_terminal = v_terminal, n = n),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_expanded_bed_voidage,
     rm_number(velocity, "velocity"),
     rm_number(v_terminal, "v_terminal"),
@@ -413,6 +810,11 @@ expanded_bed_voidage <- function(velocity, v_terminal, n) {
 }
 
 expanded_bed_voidage_f32 <- function(velocity, v_terminal, n) {
+  if ((is.object(velocity) || is.object(v_terminal) || is.object(n)) &&
+      rm_has_uncertain(list(velocity = velocity, v_terminal = v_terminal, n = n))) {
+    return(rm_uncertain(sys.function(), "expanded_bed_voidage", list(velocity = velocity, v_terminal = v_terminal, n = n),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_expanded_bed_voidage_f32,
     rm_number(velocity, "velocity"),
     rm_number(v_terminal, "v_terminal"),
@@ -420,6 +822,11 @@ expanded_bed_voidage_f32 <- function(velocity, v_terminal, n) {
 }
 
 ergun_pressure_gradient <- function(diameter, voidage, velocity, rho_fluid, mu) {
+  if ((is.object(diameter) || is.object(voidage) || is.object(velocity) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "ergun_pressure_gradient", list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_ergun_pressure_gradient,
     rm_number(diameter, "diameter"),
     rm_number(voidage, "voidage"),
@@ -429,6 +836,11 @@ ergun_pressure_gradient <- function(diameter, voidage, velocity, rho_fluid, mu) 
 }
 
 ergun_pressure_gradient_f32 <- function(diameter, voidage, velocity, rho_fluid, mu) {
+  if ((is.object(diameter) || is.object(voidage) || is.object(velocity) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "ergun_pressure_gradient", list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_ergun_pressure_gradient_f32,
     rm_number(diameter, "diameter"),
     rm_number(voidage, "voidage"),
@@ -438,6 +850,11 @@ ergun_pressure_gradient_f32 <- function(diameter, voidage, velocity, rho_fluid, 
 }
 
 kta_pressure_gradient <- function(diameter, voidage, velocity, rho_fluid, mu) {
+  if ((is.object(diameter) || is.object(voidage) || is.object(velocity) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "kta_pressure_gradient", list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_kta_pressure_gradient,
     rm_number(diameter, "diameter"),
     rm_number(voidage, "voidage"),
@@ -447,6 +864,11 @@ kta_pressure_gradient <- function(diameter, voidage, velocity, rho_fluid, mu) {
 }
 
 kta_pressure_gradient_f32 <- function(diameter, voidage, velocity, rho_fluid, mu) {
+  if ((is.object(diameter) || is.object(voidage) || is.object(velocity) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "kta_pressure_gradient", list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_kta_pressure_gradient_f32,
     rm_number(diameter, "diameter"),
     rm_number(voidage, "voidage"),
@@ -456,6 +878,11 @@ kta_pressure_gradient_f32 <- function(diameter, voidage, velocity, rho_fluid, mu
 }
 
 kozeny_carman_pressure_gradient <- function(diameter, voidage, velocity, rho_fluid, mu) {
+  if ((is.object(diameter) || is.object(voidage) || is.object(velocity) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "kozeny_carman_pressure_gradient", list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_kozeny_carman_pressure_gradient,
     rm_number(diameter, "diameter"),
     rm_number(voidage, "voidage"),
@@ -465,6 +892,11 @@ kozeny_carman_pressure_gradient <- function(diameter, voidage, velocity, rho_flu
 }
 
 kozeny_carman_pressure_gradient_f32 <- function(diameter, voidage, velocity, rho_fluid, mu) {
+  if ((is.object(diameter) || is.object(voidage) || is.object(velocity) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "kozeny_carman_pressure_gradient", list(diameter = diameter, voidage = voidage, velocity = velocity, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_kozeny_carman_pressure_gradient_f32,
     rm_number(diameter, "diameter"),
     rm_number(voidage, "voidage"),
@@ -474,6 +906,11 @@ kozeny_carman_pressure_gradient_f32 <- function(diameter, voidage, velocity, rho
 }
 
 ergun_superficial_velocity <- function(diameter, voidage, gradient, rho_fluid, mu) {
+  if ((is.object(diameter) || is.object(voidage) || is.object(gradient) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, voidage = voidage, gradient = gradient, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "ergun_superficial_velocity", list(diameter = diameter, voidage = voidage, gradient = gradient, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_ergun_superficial_velocity,
     rm_number(diameter, "diameter"),
     rm_number(voidage, "voidage"),
@@ -483,6 +920,11 @@ ergun_superficial_velocity <- function(diameter, voidage, gradient, rho_fluid, m
 }
 
 ergun_superficial_velocity_f32 <- function(diameter, voidage, gradient, rho_fluid, mu) {
+  if ((is.object(diameter) || is.object(voidage) || is.object(gradient) || is.object(rho_fluid) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, voidage = voidage, gradient = gradient, rho_fluid = rho_fluid, mu = mu))) {
+    return(rm_uncertain(sys.function(), "ergun_superficial_velocity", list(diameter = diameter, voidage = voidage, gradient = gradient, rho_fluid = rho_fluid, mu = mu),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_ergun_superficial_velocity_f32,
     rm_number(diameter, "diameter"),
     rm_number(voidage, "voidage"),
@@ -492,6 +934,11 @@ ergun_superficial_velocity_f32 <- function(diameter, voidage, gradient, rho_flui
 }
 
 stokes_relaxation_time <- function(diameter, rho_particle, mu) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, mu = mu))) {
+    return(rm_uncertain(sys.function(), "stokes_relaxation_time", list(diameter = diameter, rho_particle = rho_particle, mu = mu),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_stokes_relaxation_time,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -499,6 +946,11 @@ stokes_relaxation_time <- function(diameter, rho_particle, mu) {
 }
 
 stokes_relaxation_time_f32 <- function(diameter, rho_particle, mu) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(mu)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, mu = mu))) {
+    return(rm_uncertain(sys.function(), "stokes_relaxation_time", list(diameter = diameter, rho_particle = rho_particle, mu = mu),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_stokes_relaxation_time_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -506,6 +958,11 @@ stokes_relaxation_time_f32 <- function(diameter, rho_particle, mu) {
 }
 
 stokes_transient_velocity <- function(time, tau, v0, v_terminal) {
+  if ((is.object(time) || is.object(tau) || is.object(v0) || is.object(v_terminal)) &&
+      rm_has_uncertain(list(time = time, tau = tau, v0 = v0, v_terminal = v_terminal))) {
+    return(rm_uncertain(sys.function(), "stokes_transient_velocity", list(time = time, tau = tau, v0 = v0, v_terminal = v_terminal),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_stokes_transient_velocity,
     rm_number(time, "time"),
     rm_number(tau, "tau"),
@@ -514,6 +971,11 @@ stokes_transient_velocity <- function(time, tau, v0, v_terminal) {
 }
 
 stokes_transient_velocity_f32 <- function(time, tau, v0, v_terminal) {
+  if ((is.object(time) || is.object(tau) || is.object(v0) || is.object(v_terminal)) &&
+      rm_has_uncertain(list(time = time, tau = tau, v0 = v0, v_terminal = v_terminal))) {
+    return(rm_uncertain(sys.function(), "stokes_transient_velocity", list(time = time, tau = tau, v0 = v0, v_terminal = v_terminal),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_stokes_transient_velocity_f32,
     rm_number(time, "time"),
     rm_number(tau, "tau"),
@@ -522,6 +984,11 @@ stokes_transient_velocity_f32 <- function(time, tau, v0, v_terminal) {
 }
 
 stokes_transient_distance <- function(time, tau, v0, v_terminal) {
+  if ((is.object(time) || is.object(tau) || is.object(v0) || is.object(v_terminal)) &&
+      rm_has_uncertain(list(time = time, tau = tau, v0 = v0, v_terminal = v_terminal))) {
+    return(rm_uncertain(sys.function(), "stokes_transient_distance", list(time = time, tau = tau, v0 = v0, v_terminal = v_terminal),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_stokes_transient_distance,
     rm_number(time, "time"),
     rm_number(tau, "tau"),
@@ -530,6 +997,11 @@ stokes_transient_distance <- function(time, tau, v0, v_terminal) {
 }
 
 stokes_transient_distance_f32 <- function(time, tau, v0, v_terminal) {
+  if ((is.object(time) || is.object(tau) || is.object(v0) || is.object(v_terminal)) &&
+      rm_has_uncertain(list(time = time, tau = tau, v0 = v0, v_terminal = v_terminal))) {
+    return(rm_uncertain(sys.function(), "stokes_transient_distance", list(time = time, tau = tau, v0 = v0, v_terminal = v_terminal),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_stokes_transient_distance_f32,
     rm_number(time, "time"),
     rm_number(tau, "tau"),
@@ -538,6 +1010,11 @@ stokes_transient_distance_f32 <- function(time, tau, v0, v_terminal) {
 }
 
 stokes_terminal_velocity <- function(diameter, rho_particle, rho_fluid, mu, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g))) {
+    return(rm_uncertain(sys.function(), "stokes_terminal_velocity", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_stokes_terminal_velocity,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -547,6 +1024,11 @@ stokes_terminal_velocity <- function(diameter, rho_particle, rho_fluid, mu, g) {
 }
 
 stokes_terminal_velocity_f32 <- function(diameter, rho_particle, rho_fluid, mu, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g))) {
+    return(rm_uncertain(sys.function(), "stokes_terminal_velocity", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_stokes_terminal_velocity_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -556,6 +1038,11 @@ stokes_terminal_velocity_f32 <- function(diameter, rho_particle, rho_fluid, mu, 
 }
 
 fluidized_bed_pressure_drop <- function(height, voidage, rho_particle, rho_fluid, g) {
+  if ((is.object(height) || is.object(voidage) || is.object(rho_particle) || is.object(rho_fluid) || is.object(g)) &&
+      rm_has_uncertain(list(height = height, voidage = voidage, rho_particle = rho_particle, rho_fluid = rho_fluid, g = g))) {
+    return(rm_uncertain(sys.function(), "fluidized_bed_pressure_drop", list(height = height, voidage = voidage, rho_particle = rho_particle, rho_fluid = rho_fluid, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_fluidized_bed_pressure_drop,
     rm_number(height, "height"),
     rm_number(voidage, "voidage"),
@@ -565,6 +1052,11 @@ fluidized_bed_pressure_drop <- function(height, voidage, rho_particle, rho_fluid
 }
 
 fluidized_bed_pressure_drop_f32 <- function(height, voidage, rho_particle, rho_fluid, g) {
+  if ((is.object(height) || is.object(voidage) || is.object(rho_particle) || is.object(rho_fluid) || is.object(g)) &&
+      rm_has_uncertain(list(height = height, voidage = voidage, rho_particle = rho_particle, rho_fluid = rho_fluid, g = g))) {
+    return(rm_uncertain(sys.function(), "fluidized_bed_pressure_drop", list(height = height, voidage = voidage, rho_particle = rho_particle, rho_fluid = rho_fluid, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_fluidized_bed_pressure_drop_f32,
     rm_number(height, "height"),
     rm_number(voidage, "voidage"),
@@ -574,6 +1066,11 @@ fluidized_bed_pressure_drop_f32 <- function(height, voidage, rho_particle, rho_f
 }
 
 bed_height_at_voidage <- function(height0, voidage0, voidage) {
+  if ((is.object(height0) || is.object(voidage0) || is.object(voidage)) &&
+      rm_has_uncertain(list(height0 = height0, voidage0 = voidage0, voidage = voidage))) {
+    return(rm_uncertain(sys.function(), "bed_height_at_voidage", list(height0 = height0, voidage0 = voidage0, voidage = voidage),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_bed_height_at_voidage,
     rm_number(height0, "height0"),
     rm_number(voidage0, "voidage0"),
@@ -581,6 +1078,11 @@ bed_height_at_voidage <- function(height0, voidage0, voidage) {
 }
 
 bed_height_at_voidage_f32 <- function(height0, voidage0, voidage) {
+  if ((is.object(height0) || is.object(voidage0) || is.object(voidage)) &&
+      rm_has_uncertain(list(height0 = height0, voidage0 = voidage0, voidage = voidage))) {
+    return(rm_uncertain(sys.function(), "bed_height_at_voidage", list(height0 = height0, voidage0 = voidage0, voidage = voidage),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_bed_height_at_voidage_f32,
     rm_number(height0, "height0"),
     rm_number(voidage0, "voidage0"),
@@ -588,41 +1090,81 @@ bed_height_at_voidage_f32 <- function(height0, voidage0, voidage) {
 }
 
 richardson_minimum_fluidization_reynolds <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "richardson_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_richardson_minimum_fluidization_reynolds,
     rm_number(ar, "ar")))
 }
 
 richardson_minimum_fluidization_reynolds_f32 <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "richardson_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_richardson_minimum_fluidization_reynolds_f32,
     rm_number(ar, "ar")))
 }
 
 saxena_vogel_minimum_fluidization_reynolds <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "saxena_vogel_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_saxena_vogel_minimum_fluidization_reynolds,
     rm_number(ar, "ar")))
 }
 
 saxena_vogel_minimum_fluidization_reynolds_f32 <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "saxena_vogel_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_saxena_vogel_minimum_fluidization_reynolds_f32,
     rm_number(ar, "ar")))
 }
 
 babu_minimum_fluidization_reynolds <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "babu_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_babu_minimum_fluidization_reynolds,
     rm_number(ar, "ar")))
 }
 
 babu_minimum_fluidization_reynolds_f32 <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "babu_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_babu_minimum_fluidization_reynolds_f32,
     rm_number(ar, "ar")))
 }
 
 thonglimp_minimum_fluidization_reynolds <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "thonglimp_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_thonglimp_minimum_fluidization_reynolds,
     rm_number(ar, "ar")))
 }
 
 thonglimp_minimum_fluidization_reynolds_f32 <- function(ar) {
+  if ((is.object(ar)) &&
+      rm_has_uncertain(list(ar = ar))) {
+    return(rm_uncertain(sys.function(), "thonglimp_minimum_fluidization_reynolds", list(ar = ar),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_thonglimp_minimum_fluidization_reynolds_f32,
     rm_number(ar, "ar")))
 }
@@ -700,48 +1242,93 @@ terminal_velocity_f32 <- function(drag, diameter, rho_particle, rho_fluid, mu, g
 }
 
 francis_wall_factor <- function(wall_ratio) {
+  if ((is.object(wall_ratio)) &&
+      rm_has_uncertain(list(wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "francis_wall_factor", list(wall_ratio = wall_ratio),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_francis_wall_factor,
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 francis_wall_factor_f32 <- function(wall_ratio) {
+  if ((is.object(wall_ratio)) &&
+      rm_has_uncertain(list(wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "francis_wall_factor", list(wall_ratio = wall_ratio),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_francis_wall_factor_f32,
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 haberman_sayre_wall_factor <- function(wall_ratio) {
+  if ((is.object(wall_ratio)) &&
+      rm_has_uncertain(list(wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "haberman_sayre_wall_factor", list(wall_ratio = wall_ratio),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_haberman_sayre_wall_factor,
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 haberman_sayre_wall_factor_f32 <- function(wall_ratio) {
+  if ((is.object(wall_ratio)) &&
+      rm_has_uncertain(list(wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "haberman_sayre_wall_factor", list(wall_ratio = wall_ratio),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_haberman_sayre_wall_factor_f32,
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 munroe_wall_factor <- function(wall_ratio) {
+  if ((is.object(wall_ratio)) &&
+      rm_has_uncertain(list(wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "munroe_wall_factor", list(wall_ratio = wall_ratio),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_munroe_wall_factor,
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 munroe_wall_factor_f32 <- function(wall_ratio) {
+  if ((is.object(wall_ratio)) &&
+      rm_has_uncertain(list(wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "munroe_wall_factor", list(wall_ratio = wall_ratio),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_munroe_wall_factor_f32,
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 di_felice_wall_factor <- function(re, wall_ratio) {
+  if ((is.object(re) || is.object(wall_ratio)) &&
+      rm_has_uncertain(list(re = re, wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "di_felice_wall_factor", list(re = re, wall_ratio = wall_ratio),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_di_felice_wall_factor,
     rm_number(re, "re"),
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 di_felice_wall_factor_f32 <- function(re, wall_ratio) {
+  if ((is.object(re) || is.object(wall_ratio)) &&
+      rm_has_uncertain(list(re = re, wall_ratio = wall_ratio))) {
+    return(rm_uncertain(sys.function(), "di_felice_wall_factor", list(re = re, wall_ratio = wall_ratio),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_di_felice_wall_factor_f32,
     rm_number(re, "re"),
     rm_number(wall_ratio, "wall_ratio")))
 }
 
 dimensionless_diameter <- function(diameter, rho_particle, rho_fluid, mu, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g))) {
+    return(rm_uncertain(sys.function(), "dimensionless_diameter", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_dimensionless_diameter,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -751,6 +1338,11 @@ dimensionless_diameter <- function(diameter, rho_particle, rho_fluid, mu, g) {
 }
 
 dimensionless_diameter_f32 <- function(diameter, rho_particle, rho_fluid, mu, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g))) {
+    return(rm_uncertain(sys.function(), "dimensionless_diameter", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_dimensionless_diameter_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -760,6 +1352,11 @@ dimensionless_diameter_f32 <- function(diameter, rho_particle, rho_fluid, mu, g)
 }
 
 dimensionless_velocity <- function(velocity, rho_particle, rho_fluid, mu, g) {
+  if ((is.object(velocity) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(g)) &&
+      rm_has_uncertain(list(velocity = velocity, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g))) {
+    return(rm_uncertain(sys.function(), "dimensionless_velocity", list(velocity = velocity, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_dimensionless_velocity,
     rm_number(velocity, "velocity"),
     rm_number(rho_particle, "rho_particle"),
@@ -769,6 +1366,11 @@ dimensionless_velocity <- function(velocity, rho_particle, rho_fluid, mu, g) {
 }
 
 dimensionless_velocity_f32 <- function(velocity, rho_particle, rho_fluid, mu, g) {
+  if ((is.object(velocity) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(g)) &&
+      rm_has_uncertain(list(velocity = velocity, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g))) {
+    return(rm_uncertain(sys.function(), "dimensionless_velocity", list(velocity = velocity, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_dimensionless_velocity_f32,
     rm_number(velocity, "velocity"),
     rm_number(rho_particle, "rho_particle"),
@@ -778,6 +1380,11 @@ dimensionless_velocity_f32 <- function(velocity, rho_particle, rho_fluid, mu, g)
 }
 
 stokes_number <- function(velocity, diameter, rho_particle, mu, length) {
+  if ((is.object(velocity) || is.object(diameter) || is.object(rho_particle) || is.object(mu) || is.object(length)) &&
+      rm_has_uncertain(list(velocity = velocity, diameter = diameter, rho_particle = rho_particle, mu = mu, length = length))) {
+    return(rm_uncertain(sys.function(), "stokes_number", list(velocity = velocity, diameter = diameter, rho_particle = rho_particle, mu = mu, length = length),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_stokes_number,
     rm_number(velocity, "velocity"),
     rm_number(diameter, "diameter"),
@@ -787,6 +1394,11 @@ stokes_number <- function(velocity, diameter, rho_particle, mu, length) {
 }
 
 stokes_number_f32 <- function(velocity, diameter, rho_particle, mu, length) {
+  if ((is.object(velocity) || is.object(diameter) || is.object(rho_particle) || is.object(mu) || is.object(length)) &&
+      rm_has_uncertain(list(velocity = velocity, diameter = diameter, rho_particle = rho_particle, mu = mu, length = length))) {
+    return(rm_uncertain(sys.function(), "stokes_number", list(velocity = velocity, diameter = diameter, rho_particle = rho_particle, mu = mu, length = length),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_stokes_number_f32,
     rm_number(velocity, "velocity"),
     rm_number(diameter, "diameter"),
@@ -796,6 +1408,11 @@ stokes_number_f32 <- function(velocity, diameter, rho_particle, mu, length) {
 }
 
 ferguson_church_dimensionless_velocity <- function(d_star, c1, c2) {
+  if ((is.object(d_star) || is.object(c1) || is.object(c2)) &&
+      rm_has_uncertain(list(d_star = d_star, c1 = c1, c2 = c2))) {
+    return(rm_uncertain(sys.function(), "ferguson_church_dimensionless_velocity", list(d_star = d_star, c1 = c1, c2 = c2),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_ferguson_church_dimensionless_velocity,
     rm_number(d_star, "d_star"),
     rm_number(c1, "c1"),
@@ -803,6 +1420,11 @@ ferguson_church_dimensionless_velocity <- function(d_star, c1, c2) {
 }
 
 ferguson_church_dimensionless_velocity_f32 <- function(d_star, c1, c2) {
+  if ((is.object(d_star) || is.object(c1) || is.object(c2)) &&
+      rm_has_uncertain(list(d_star = d_star, c1 = c1, c2 = c2))) {
+    return(rm_uncertain(sys.function(), "ferguson_church_dimensionless_velocity", list(d_star = d_star, c1 = c1, c2 = c2),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_ferguson_church_dimensionless_velocity_f32,
     rm_number(d_star, "d_star"),
     rm_number(c1, "c1"),
@@ -810,28 +1432,53 @@ ferguson_church_dimensionless_velocity_f32 <- function(d_star, c1, c2) {
 }
 
 hadamard_rybczynski_factor <- function(viscosity_ratio) {
+  if ((is.object(viscosity_ratio)) &&
+      rm_has_uncertain(list(viscosity_ratio = viscosity_ratio))) {
+    return(rm_uncertain(sys.function(), "hadamard_rybczynski_factor", list(viscosity_ratio = viscosity_ratio),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_hadamard_rybczynski_factor,
     rm_number(viscosity_ratio, "viscosity_ratio")))
 }
 
 hadamard_rybczynski_factor_f32 <- function(viscosity_ratio) {
+  if ((is.object(viscosity_ratio)) &&
+      rm_has_uncertain(list(viscosity_ratio = viscosity_ratio))) {
+    return(rm_uncertain(sys.function(), "hadamard_rybczynski_factor", list(viscosity_ratio = viscosity_ratio),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_hadamard_rybczynski_factor_f32,
     rm_number(viscosity_ratio, "viscosity_ratio")))
 }
 
 hadamard_rybczynski_drag_coefficient <- function(re, viscosity_ratio) {
+  if ((is.object(re) || is.object(viscosity_ratio)) &&
+      rm_has_uncertain(list(re = re, viscosity_ratio = viscosity_ratio))) {
+    return(rm_uncertain(sys.function(), "hadamard_rybczynski_drag_coefficient", list(re = re, viscosity_ratio = viscosity_ratio),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_hadamard_rybczynski_drag_coefficient,
     rm_number(re, "re"),
     rm_number(viscosity_ratio, "viscosity_ratio")))
 }
 
 hadamard_rybczynski_drag_coefficient_f32 <- function(re, viscosity_ratio) {
+  if ((is.object(re) || is.object(viscosity_ratio)) &&
+      rm_has_uncertain(list(re = re, viscosity_ratio = viscosity_ratio))) {
+    return(rm_uncertain(sys.function(), "hadamard_rybczynski_drag_coefficient", list(re = re, viscosity_ratio = viscosity_ratio),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_hadamard_rybczynski_drag_coefficient_f32,
     rm_number(re, "re"),
     rm_number(viscosity_ratio, "viscosity_ratio")))
 }
 
 hadamard_rybczynski_terminal_velocity <- function(diameter, rho_particle, rho_fluid, mu, mu_particle, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(mu_particle) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, mu_particle = mu_particle, g = g))) {
+    return(rm_uncertain(sys.function(), "hadamard_rybczynski_terminal_velocity", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, mu_particle = mu_particle, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_hadamard_rybczynski_terminal_velocity,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -842,6 +1489,11 @@ hadamard_rybczynski_terminal_velocity <- function(diameter, rho_particle, rho_fl
 }
 
 hadamard_rybczynski_terminal_velocity_f32 <- function(diameter, rho_particle, rho_fluid, mu, mu_particle, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(mu_particle) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, mu_particle = mu_particle, g = g))) {
+    return(rm_uncertain(sys.function(), "hadamard_rybczynski_terminal_velocity", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, mu_particle = mu_particle, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_hadamard_rybczynski_terminal_velocity_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -852,6 +1504,11 @@ hadamard_rybczynski_terminal_velocity_f32 <- function(diameter, rho_particle, rh
 }
 
 holzer_sommerfeld_drag_coefficient <- function(re, sphericity, crosswise_sphericity) {
+  if ((is.object(re) || is.object(sphericity) || is.object(crosswise_sphericity)) &&
+      rm_has_uncertain(list(re = re, sphericity = sphericity, crosswise_sphericity = crosswise_sphericity))) {
+    return(rm_uncertain(sys.function(), "holzer_sommerfeld_drag_coefficient", list(re = re, sphericity = sphericity, crosswise_sphericity = crosswise_sphericity),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_holzer_sommerfeld_drag_coefficient,
     rm_number(re, "re"),
     rm_number(sphericity, "sphericity"),
@@ -859,6 +1516,11 @@ holzer_sommerfeld_drag_coefficient <- function(re, sphericity, crosswise_spheric
 }
 
 holzer_sommerfeld_drag_coefficient_f32 <- function(re, sphericity, crosswise_sphericity) {
+  if ((is.object(re) || is.object(sphericity) || is.object(crosswise_sphericity)) &&
+      rm_has_uncertain(list(re = re, sphericity = sphericity, crosswise_sphericity = crosswise_sphericity))) {
+    return(rm_uncertain(sys.function(), "holzer_sommerfeld_drag_coefficient", list(re = re, sphericity = sphericity, crosswise_sphericity = crosswise_sphericity),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_holzer_sommerfeld_drag_coefficient_f32,
     rm_number(re, "re"),
     rm_number(sphericity, "sphericity"),
@@ -866,6 +1528,11 @@ holzer_sommerfeld_drag_coefficient_f32 <- function(re, sphericity, crosswise_sph
 }
 
 tran_cong_drag_coefficient <- function(re, diameter_ratio, circularity) {
+  if ((is.object(re) || is.object(diameter_ratio) || is.object(circularity)) &&
+      rm_has_uncertain(list(re = re, diameter_ratio = diameter_ratio, circularity = circularity))) {
+    return(rm_uncertain(sys.function(), "tran_cong_drag_coefficient", list(re = re, diameter_ratio = diameter_ratio, circularity = circularity),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_tran_cong_drag_coefficient,
     rm_number(re, "re"),
     rm_number(diameter_ratio, "diameter_ratio"),
@@ -873,6 +1540,11 @@ tran_cong_drag_coefficient <- function(re, diameter_ratio, circularity) {
 }
 
 tran_cong_drag_coefficient_f32 <- function(re, diameter_ratio, circularity) {
+  if ((is.object(re) || is.object(diameter_ratio) || is.object(circularity)) &&
+      rm_has_uncertain(list(re = re, diameter_ratio = diameter_ratio, circularity = circularity))) {
+    return(rm_uncertain(sys.function(), "tran_cong_drag_coefficient", list(re = re, diameter_ratio = diameter_ratio, circularity = circularity),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_tran_cong_drag_coefficient_f32,
     rm_number(re, "re"),
     rm_number(diameter_ratio, "diameter_ratio"),
@@ -880,6 +1552,11 @@ tran_cong_drag_coefficient_f32 <- function(re, diameter_ratio, circularity) {
 }
 
 power_law_particle_reynolds_number <- function(velocity, diameter, rho_fluid, consistency, flow_index) {
+  if ((is.object(velocity) || is.object(diameter) || is.object(rho_fluid) || is.object(consistency) || is.object(flow_index)) &&
+      rm_has_uncertain(list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index))) {
+    return(rm_uncertain(sys.function(), "power_law_particle_reynolds_number", list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_power_law_particle_reynolds_number,
     rm_number(velocity, "velocity"),
     rm_number(diameter, "diameter"),
@@ -889,6 +1566,11 @@ power_law_particle_reynolds_number <- function(velocity, diameter, rho_fluid, co
 }
 
 power_law_particle_reynolds_number_f32 <- function(velocity, diameter, rho_fluid, consistency, flow_index) {
+  if ((is.object(velocity) || is.object(diameter) || is.object(rho_fluid) || is.object(consistency) || is.object(flow_index)) &&
+      rm_has_uncertain(list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index))) {
+    return(rm_uncertain(sys.function(), "power_law_particle_reynolds_number", list(velocity = velocity, diameter = diameter, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_power_law_particle_reynolds_number_f32,
     rm_number(velocity, "velocity"),
     rm_number(diameter, "diameter"),
@@ -898,30 +1580,55 @@ power_law_particle_reynolds_number_f32 <- function(velocity, diameter, rho_fluid
 }
 
 power_law_drag_coefficient_amu <- function(re, flow_index) {
+  if ((is.object(re) || is.object(flow_index)) &&
+      rm_has_uncertain(list(re = re, flow_index = flow_index))) {
+    return(rm_uncertain(sys.function(), "power_law_drag_coefficient_amu", list(re = re, flow_index = flow_index),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_power_law_drag_coefficient_amu,
     rm_number(re, "re"),
     rm_number(flow_index, "flow_index")))
 }
 
 power_law_drag_coefficient_amu_f32 <- function(re, flow_index) {
+  if ((is.object(re) || is.object(flow_index)) &&
+      rm_has_uncertain(list(re = re, flow_index = flow_index))) {
+    return(rm_uncertain(sys.function(), "power_law_drag_coefficient_amu", list(re = re, flow_index = flow_index),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_power_law_drag_coefficient_amu_f32,
     rm_number(re, "re"),
     rm_number(flow_index, "flow_index")))
 }
 
 power_law_drag_coefficient_kmy <- function(re, flow_index) {
+  if ((is.object(re) || is.object(flow_index)) &&
+      rm_has_uncertain(list(re = re, flow_index = flow_index))) {
+    return(rm_uncertain(sys.function(), "power_law_drag_coefficient_kmy", list(re = re, flow_index = flow_index),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_power_law_drag_coefficient_kmy,
     rm_number(re, "re"),
     rm_number(flow_index, "flow_index")))
 }
 
 power_law_drag_coefficient_kmy_f32 <- function(re, flow_index) {
+  if ((is.object(re) || is.object(flow_index)) &&
+      rm_has_uncertain(list(re = re, flow_index = flow_index))) {
+    return(rm_uncertain(sys.function(), "power_law_drag_coefficient_kmy", list(re = re, flow_index = flow_index),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_power_law_drag_coefficient_kmy_f32,
     rm_number(re, "re"),
     rm_number(flow_index, "flow_index")))
 }
 
 power_law_terminal_velocity_amu <- function(diameter, rho_particle, rho_fluid, consistency, flow_index, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(consistency) || is.object(flow_index) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index, g = g))) {
+    return(rm_uncertain(sys.function(), "power_law_terminal_velocity_amu", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_power_law_terminal_velocity_amu,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -932,6 +1639,11 @@ power_law_terminal_velocity_amu <- function(diameter, rho_particle, rho_fluid, c
 }
 
 power_law_terminal_velocity_amu_f32 <- function(diameter, rho_particle, rho_fluid, consistency, flow_index, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(consistency) || is.object(flow_index) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index, g = g))) {
+    return(rm_uncertain(sys.function(), "power_law_terminal_velocity_amu", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_power_law_terminal_velocity_amu_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -942,6 +1654,11 @@ power_law_terminal_velocity_amu_f32 <- function(diameter, rho_particle, rho_flui
 }
 
 power_law_terminal_velocity_kmy <- function(diameter, rho_particle, rho_fluid, consistency, flow_index, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(consistency) || is.object(flow_index) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index, g = g))) {
+    return(rm_uncertain(sys.function(), "power_law_terminal_velocity_kmy", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_power_law_terminal_velocity_kmy,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -952,6 +1669,11 @@ power_law_terminal_velocity_kmy <- function(diameter, rho_particle, rho_fluid, c
 }
 
 power_law_terminal_velocity_kmy_f32 <- function(diameter, rho_particle, rho_fluid, consistency, flow_index, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(consistency) || is.object(flow_index) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index, g = g))) {
+    return(rm_uncertain(sys.function(), "power_law_terminal_velocity_kmy", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, consistency = consistency, flow_index = flow_index, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_power_law_terminal_velocity_kmy_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -962,6 +1684,11 @@ power_law_terminal_velocity_kmy_f32 <- function(diameter, rho_particle, rho_flui
 }
 
 gravity_yield_number <- function(yield_stress, diameter, rho_particle, rho_fluid, g) {
+  if ((is.object(yield_stress) || is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(g)) &&
+      rm_has_uncertain(list(yield_stress = yield_stress, diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, g = g))) {
+    return(rm_uncertain(sys.function(), "gravity_yield_number", list(yield_stress = yield_stress, diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_gravity_yield_number,
     rm_number(yield_stress, "yield_stress"),
     rm_number(diameter, "diameter"),
@@ -971,6 +1698,11 @@ gravity_yield_number <- function(yield_stress, diameter, rho_particle, rho_fluid
 }
 
 gravity_yield_number_f32 <- function(yield_stress, diameter, rho_particle, rho_fluid, g) {
+  if ((is.object(yield_stress) || is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(g)) &&
+      rm_has_uncertain(list(yield_stress = yield_stress, diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, g = g))) {
+    return(rm_uncertain(sys.function(), "gravity_yield_number", list(yield_stress = yield_stress, diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_gravity_yield_number_f32,
     rm_number(yield_stress, "yield_stress"),
     rm_number(diameter, "diameter"),
@@ -980,6 +1712,11 @@ gravity_yield_number_f32 <- function(yield_stress, diameter, rho_particle, rho_f
 }
 
 eotvos_number <- function(diameter, rho_particle, rho_fluid, surface_tension, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(surface_tension) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, surface_tension = surface_tension, g = g))) {
+    return(rm_uncertain(sys.function(), "eotvos_number", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, surface_tension = surface_tension, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_eotvos_number,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -989,6 +1726,11 @@ eotvos_number <- function(diameter, rho_particle, rho_fluid, surface_tension, g)
 }
 
 eotvos_number_f32 <- function(diameter, rho_particle, rho_fluid, surface_tension, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(surface_tension) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, surface_tension = surface_tension, g = g))) {
+    return(rm_uncertain(sys.function(), "eotvos_number", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, surface_tension = surface_tension, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_eotvos_number_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -998,6 +1740,11 @@ eotvos_number_f32 <- function(diameter, rho_particle, rho_fluid, surface_tension
 }
 
 morton_number <- function(rho_particle, rho_fluid, mu, surface_tension, g) {
+  if ((is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(surface_tension) || is.object(g)) &&
+      rm_has_uncertain(list(rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, surface_tension = surface_tension, g = g))) {
+    return(rm_uncertain(sys.function(), "morton_number", list(rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, surface_tension = surface_tension, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_morton_number,
     rm_number(rho_particle, "rho_particle"),
     rm_number(rho_fluid, "rho_fluid"),
@@ -1007,6 +1754,11 @@ morton_number <- function(rho_particle, rho_fluid, mu, surface_tension, g) {
 }
 
 morton_number_f32 <- function(rho_particle, rho_fluid, mu, surface_tension, g) {
+  if ((is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(surface_tension) || is.object(g)) &&
+      rm_has_uncertain(list(rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, surface_tension = surface_tension, g = g))) {
+    return(rm_uncertain(sys.function(), "morton_number", list(rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, surface_tension = surface_tension, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_morton_number_f32,
     rm_number(rho_particle, "rho_particle"),
     rm_number(rho_fluid, "rho_fluid"),
@@ -1016,6 +1768,11 @@ morton_number_f32 <- function(rho_particle, rho_fluid, mu, surface_tension, g) {
 }
 
 mendelson_bubble_velocity <- function(diameter, rho_fluid, surface_tension, g) {
+  if ((is.object(diameter) || is.object(rho_fluid) || is.object(surface_tension) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_fluid = rho_fluid, surface_tension = surface_tension, g = g))) {
+    return(rm_uncertain(sys.function(), "mendelson_bubble_velocity", list(diameter = diameter, rho_fluid = rho_fluid, surface_tension = surface_tension, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_mendelson_bubble_velocity,
     rm_number(diameter, "diameter"),
     rm_number(rho_fluid, "rho_fluid"),
@@ -1024,6 +1781,11 @@ mendelson_bubble_velocity <- function(diameter, rho_fluid, surface_tension, g) {
 }
 
 mendelson_bubble_velocity_f32 <- function(diameter, rho_fluid, surface_tension, g) {
+  if ((is.object(diameter) || is.object(rho_fluid) || is.object(surface_tension) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_fluid = rho_fluid, surface_tension = surface_tension, g = g))) {
+    return(rm_uncertain(sys.function(), "mendelson_bubble_velocity", list(diameter = diameter, rho_fluid = rho_fluid, surface_tension = surface_tension, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_mendelson_bubble_velocity_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_fluid, "rho_fluid"),
@@ -1032,52 +1794,97 @@ mendelson_bubble_velocity_f32 <- function(diameter, rho_fluid, surface_tension, 
 }
 
 davies_taylor_bubble_velocity <- function(curvature_radius, g) {
+  if ((is.object(curvature_radius) || is.object(g)) &&
+      rm_has_uncertain(list(curvature_radius = curvature_radius, g = g))) {
+    return(rm_uncertain(sys.function(), "davies_taylor_bubble_velocity", list(curvature_radius = curvature_radius, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_davies_taylor_bubble_velocity,
     rm_number(curvature_radius, "curvature_radius"),
     rm_number(g, "g")))
 }
 
 davies_taylor_bubble_velocity_f32 <- function(curvature_radius, g) {
+  if ((is.object(curvature_radius) || is.object(g)) &&
+      rm_has_uncertain(list(curvature_radius = curvature_radius, g = g))) {
+    return(rm_uncertain(sys.function(), "davies_taylor_bubble_velocity", list(curvature_radius = curvature_radius, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_davies_taylor_bubble_velocity_f32,
     rm_number(curvature_radius, "curvature_radius"),
     rm_number(g, "g")))
 }
 
 bubble_drag_coefficient_tomiyama_clean <- function(re, eotvos) {
+  if ((is.object(re) || is.object(eotvos)) &&
+      rm_has_uncertain(list(re = re, eotvos = eotvos))) {
+    return(rm_uncertain(sys.function(), "bubble_drag_coefficient_tomiyama_clean", list(re = re, eotvos = eotvos),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_bubble_drag_coefficient_tomiyama_clean,
     rm_number(re, "re"),
     rm_number(eotvos, "eotvos")))
 }
 
 bubble_drag_coefficient_tomiyama_clean_f32 <- function(re, eotvos) {
+  if ((is.object(re) || is.object(eotvos)) &&
+      rm_has_uncertain(list(re = re, eotvos = eotvos))) {
+    return(rm_uncertain(sys.function(), "bubble_drag_coefficient_tomiyama_clean", list(re = re, eotvos = eotvos),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_bubble_drag_coefficient_tomiyama_clean_f32,
     rm_number(re, "re"),
     rm_number(eotvos, "eotvos")))
 }
 
 bubble_drag_coefficient_tomiyama_contaminated <- function(re, eotvos) {
+  if ((is.object(re) || is.object(eotvos)) &&
+      rm_has_uncertain(list(re = re, eotvos = eotvos))) {
+    return(rm_uncertain(sys.function(), "bubble_drag_coefficient_tomiyama_contaminated", list(re = re, eotvos = eotvos),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_bubble_drag_coefficient_tomiyama_contaminated,
     rm_number(re, "re"),
     rm_number(eotvos, "eotvos")))
 }
 
 bubble_drag_coefficient_tomiyama_contaminated_f32 <- function(re, eotvos) {
+  if ((is.object(re) || is.object(eotvos)) &&
+      rm_has_uncertain(list(re = re, eotvos = eotvos))) {
+    return(rm_uncertain(sys.function(), "bubble_drag_coefficient_tomiyama_contaminated", list(re = re, eotvos = eotvos),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_bubble_drag_coefficient_tomiyama_contaminated_f32,
     rm_number(re, "re"),
     rm_number(eotvos, "eotvos")))
 }
 
 distorted_drag_coefficient_ishii_zuber <- function(eotvos) {
+  if ((is.object(eotvos)) &&
+      rm_has_uncertain(list(eotvos = eotvos))) {
+    return(rm_uncertain(sys.function(), "distorted_drag_coefficient_ishii_zuber", list(eotvos = eotvos),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_distorted_drag_coefficient_ishii_zuber,
     rm_number(eotvos, "eotvos")))
 }
 
 distorted_drag_coefficient_ishii_zuber_f32 <- function(eotvos) {
+  if ((is.object(eotvos)) &&
+      rm_has_uncertain(list(eotvos = eotvos))) {
+    return(rm_uncertain(sys.function(), "distorted_drag_coefficient_ishii_zuber", list(eotvos = eotvos),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_distorted_drag_coefficient_ishii_zuber_f32,
     rm_number(eotvos, "eotvos")))
 }
 
 grace_terminal_velocity <- function(diameter, rho_particle, rho_fluid, mu, surface_tension, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(surface_tension) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, surface_tension = surface_tension, g = g))) {
+    return(rm_uncertain(sys.function(), "grace_terminal_velocity", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, surface_tension = surface_tension, g = g),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_grace_terminal_velocity,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -1088,6 +1895,11 @@ grace_terminal_velocity <- function(diameter, rho_particle, rho_fluid, mu, surfa
 }
 
 grace_terminal_velocity_f32 <- function(diameter, rho_particle, rho_fluid, mu, surface_tension, g) {
+  if ((is.object(diameter) || is.object(rho_particle) || is.object(rho_fluid) || is.object(mu) || is.object(surface_tension) || is.object(g)) &&
+      rm_has_uncertain(list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, surface_tension = surface_tension, g = g))) {
+    return(rm_uncertain(sys.function(), "grace_terminal_velocity", list(diameter = diameter, rho_particle = rho_particle, rho_fluid = rho_fluid, mu = mu, surface_tension = surface_tension, g = g),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_grace_terminal_velocity_f32,
     rm_number(diameter, "diameter"),
     rm_number(rho_particle, "rho_particle"),
@@ -1098,21 +1910,41 @@ grace_terminal_velocity_f32 <- function(diameter, rho_particle, rho_fluid, mu, s
 }
 
 random_bed_voidage_jeschar <- function(diameter_ratio) {
+  if ((is.object(diameter_ratio)) &&
+      rm_has_uncertain(list(diameter_ratio = diameter_ratio))) {
+    return(rm_uncertain(sys.function(), "random_bed_voidage_jeschar", list(diameter_ratio = diameter_ratio),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_random_bed_voidage_jeschar,
     rm_number(diameter_ratio, "diameter_ratio")))
 }
 
 random_bed_voidage_jeschar_f32 <- function(diameter_ratio) {
+  if ((is.object(diameter_ratio)) &&
+      rm_has_uncertain(list(diameter_ratio = diameter_ratio))) {
+    return(rm_uncertain(sys.function(), "random_bed_voidage_jeschar", list(diameter_ratio = diameter_ratio),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_random_bed_voidage_jeschar_f32,
     rm_number(diameter_ratio, "diameter_ratio")))
 }
 
 random_bed_voidage_dixon <- function(diameter_ratio) {
+  if ((is.object(diameter_ratio)) &&
+      rm_has_uncertain(list(diameter_ratio = diameter_ratio))) {
+    return(rm_uncertain(sys.function(), "random_bed_voidage_dixon", list(diameter_ratio = diameter_ratio),
+      parent.frame(), FALSE))
+  }
   rm_check(.Call(w_random_bed_voidage_dixon,
     rm_number(diameter_ratio, "diameter_ratio")))
 }
 
 random_bed_voidage_dixon_f32 <- function(diameter_ratio) {
+  if ((is.object(diameter_ratio)) &&
+      rm_has_uncertain(list(diameter_ratio = diameter_ratio))) {
+    return(rm_uncertain(sys.function(), "random_bed_voidage_dixon", list(diameter_ratio = diameter_ratio),
+      parent.frame(), TRUE))
+  }
   rm_check(.Call(w_random_bed_voidage_dixon_f32,
     rm_number(diameter_ratio, "diameter_ratio")))
 }
