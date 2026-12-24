@@ -1,0 +1,1 @@
+Merge had no conflict markers left. Removed dead code (LIB_RS, public_functions, pair), fixed pyright None checks and refurb items in fortran/tools/gen.py; gen.py --check passes. Gate not run: COBOL step needs libcob.h.

@@ -19,7 +19,6 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_fluidparticles.h"
 FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
-LIB_RS = ROOT / "src" / "lib.rs"
 
 X34 = {
     "re_pl": "power_law_particle_reynolds_number",
@@ -81,17 +80,6 @@ nice -n 10 fpm test --compiler gfortran --build-dir "$PWD/target/fortran" \
   --link-flag "-L$PWD/target/release -Wl,-rpath,$PWD/target/release" \
   --directory fortran
 """
-
-
-def public_functions(lib_text: str) -> list[str]:
-    """Return lowercase names re-exported at the crate root."""
-    names = []
-    for block in re.findall(
-        r"pub use [a-z_]+::\{(.*?)\};|pub use [a-z_]+::(\w+);", lib_text, re.DOTALL
-    ):
-        items = re.split(r"[,\s]+", block[0] or block[1])
-        names += [item for item in items if item and item[0].islower()]
-    return names
 
 
 def parse_header(text: str) -> tuple[list[tuple[str, int]], list[dict[str, Any]]]:
@@ -185,15 +173,6 @@ def f64_functions(functions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
-def pair(
-    functions: list[dict[str, Any]], name: str
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Return the f64 and f32 prototypes of one base name."""
-    f64 = next(fn for fn in functions if fn["name"] == name)
-    f32 = next(fn for fn in functions if fn["name"] == name + "_f32")
-    return f64, f32
-
-
 def wrap_call(prefix: str, items: list[str], suffix: str, indent: int = 4) -> str:
     """Join a call and break it so a line stays under 100 characters."""
     pad = " " * indent
@@ -238,10 +217,7 @@ def c_interface(fn: dict[str, Any]) -> str:
         if needed:
             imports.append(needed)
         decls.append(template.format(name=arg["name"]))
-    ordered = []
-    for item in imports:
-        if item not in ordered:
-            ordered.append(item)
+    ordered = list(dict.fromkeys(imports))
     c_name = "c_" + fn["name"]
     lines = [
         f"function {c_name}({', '.join(arg['name'] for arg in fn['args'])}) &",
@@ -250,8 +226,7 @@ def c_interface(fn: dict[str, Any]) -> str:
         "  implicit none",
     ]
     lines.extend(f"  {decl}" for decl in decls)
-    lines.append("  integer(c_int32_t) :: status")
-    lines.append("end function")
+    lines.extend(("  integer(c_int32_t) :: status", "end function"))
     return "\n".join(lines)
 
 
@@ -285,27 +260,23 @@ def wrapper(fn: dict[str, Any]) -> str:
             c_args.append("ctx_c")
     lines = [f"function {name}({', '.join(arg_names)}) result(res)"]
     lines.extend(f"  {decl}" for decl in decls)
-    lines.append(f"  type({result}) :: res")
-    lines.append("  type(rm_c_detail) :: detail")
+    lines.extend((f"  type({result}) :: res", "  type(rm_c_detail) :: detail"))
     lines.append(f"  real({real}) :: out")
     lines.append("  integer(c_int32_t) :: status")
     if any(arg["kind"] == "ctx" for arg in args):
-        lines.append("  type(c_ptr) :: ctx_c")
-        lines.append("  if (present(ctx)) then")
+        lines.extend(("  type(c_ptr) :: ctx_c", "  if (present(ctx)) then"))
         lines.append("    ctx_c = ctx")
         lines.append("  else")
         lines.append("    ctx_c = c_null_ptr")
         lines.append("  end if")
-    lines.append(f"  out = {zero}")
-    lines.append("  call clear_detail(detail)")
+    lines.extend((f"  out = {zero}", "  call clear_detail(detail)"))
     call = wrap_call(
         f"status = c_{name}(",
         [*c_args, "out", "detail"],
         ")",
         indent=2,
     )
-    lines.append(call)
-    lines.append(f"  res = {pack}(status, out, detail)")
+    lines.extend((call, f"  res = {pack}(status, out, detail)"))
     lines.append("end function")
     return "\n".join(lines)
 
@@ -548,8 +519,7 @@ def call_case(fn: dict[str, Any], prec: int) -> str:
         if passed:
             items.append(passed)
         items.append("re_max_of(variant)" if prec == 64 else "real(re_max_of(variant), c_float)")
-        body.append(wrap_call(f"{res} = {fn['name']}(", items, ")"))
-        body.append(mark)
+        body.extend((wrap_call(f"{res} = {fn['name']}(", items, ")"), mark))
     elif kind == "law":
         shape = "shape_of(variant)" if prec == 64 else "real(shape_of(variant), c_float)"
         items = ["law_code_of(variant)", shape]
@@ -1589,8 +1559,12 @@ def readme_text(
     for name in documented:
         fn = by_name[name]
         f32 = by_name[name + "_f32"]
-        chunks.append(f"### `{name}`\n\n{sections[name]}\n\n**Fortran:** {fortran_sig(fn)}\n")
-        chunks.append(f"The single precision form is {fortran_sig(f32)}\n")
+        chunks.extend(
+            (
+                f"### `{name}`\n\n{sections[name]}\n\n**Fortran:** {fortran_sig(fn)}\n",
+                f"The single precision form is {fortran_sig(f32)}\n",
+            )
+        )
     extra = []
     for fn in f64_functions(functions):
         if fn["name"] in documented:
@@ -1752,7 +1726,7 @@ def attach_comments(header: str, functions: list[dict[str, Any]]) -> None:
     """Copy the C comment above each prototype onto the function."""
     lines = header.splitlines()
     pending = ""
-    for _index, line in enumerate(lines):
+    for line in lines:
         if line.startswith("/*") and line.endswith("*/"):
             pending = line.strip()[2:-2].strip()
         match = re.match(r"^(int32_t|const char \*) (rm_fluidparticles_[A-Za-z0-9_]+)\(", line)
@@ -1888,6 +1862,8 @@ def patch_tree() -> None:
 def load_pages() -> tuple[str, str]:
     """Load LANG and FOOT from tools/check_pages.py."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools" / "check_pages.py")
+    if spec is None or spec.loader is None:
+        raise SystemExit("cannot load tools/check_pages.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.LANG, module.FOOT
