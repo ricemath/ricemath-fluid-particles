@@ -298,7 +298,7 @@ exports! {
     "Returns the result address, valid until the next call.", rm_fluidparticles_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
     "Returns the result count (zero or one).", rm_fluidparticles_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     "Returns the address of the last call detail (208 bytes).", rm_fluidparticles_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
-    "Returns the number of numbered functions.", rm_fluidparticles_wasm_function_count() -> u32, 65;
+    "Returns the number of numbered functions.", rm_fluidparticles_wasm_function_count() -> u32, 78;
     "Returns a static function name, or zero for an unknown number.", rm_fluidparticles_wasm_function_name(function: u32) -> u32, usize::try_from(function) .ok() .and_then(|i| FUNCTION_NAMES.get(i)) .map_or(0, |n| address(n.as_ptr()));
     "Returns a static NUL-terminated status name.", rm_fluidparticles_wasm_status_name(status: i32) -> u32, address(status_name(status));
     "Returns the static NUL-terminated core version.", rm_fluidparticles_wasm_version() -> u32, address(c::rm_fluidparticles_version());
@@ -362,7 +362,7 @@ mod tests {
         let source = include_str!("../../capi/tests/replay.rs"); let table = source.split("dispatch! {").nth(1).unwrap().split('}').next().unwrap();
         let names: Vec<_> = table.lines().filter_map(|line| line.split(',').next()?.split_whitespace().nth(1)).collect();
         assert_eq!(FUNCTION_NAMES.iter().map(|n| n.to_str().unwrap()).take(36).collect::<Vec<_>>(), names);
-        assert_eq!(rm_fluidparticles_wasm_function_count(), 65); assert_eq!(rm_fluidparticles_wasm_function_name(65), 0);
+        assert_eq!(rm_fluidparticles_wasm_function_count(), 78); assert_eq!(rm_fluidparticles_wasm_function_name(78), 0);
         // SAFETY: status_name returns a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(status_name(100)) }, c"bad_call");
         // SAFETY: status_name returns a static NUL-terminated string.
