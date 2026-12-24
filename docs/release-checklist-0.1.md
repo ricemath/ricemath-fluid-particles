@@ -143,9 +143,9 @@ Owner steps for trusted publishing, after the first publish by hand:
 1. crates.io, crate `ricemath-fluid-particles`, Settings, Trusted Publishing: add repository
    `ricemath/ricemath-fluid-particles-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub, repository Settings, Environments: add the environment `crates-io` with required reviewers.
-3. Later versions: set `version` in `Cargo.toml`, merge, push the tag `v<version>`. The workflow
-   `.github/workflows/release.yml` runs the gate, checks the tag and publishes only a version that is
-   not on crates.io.
+3. Later versions: set `version` in `Cargo.toml`, merge, push the tag `v<version>`. A tag `v*` starts a
+   light check in `.github/workflows/release.yml`, and trusted publishing sends the crate. The workflow
+   publishes only a version that is not on crates.io.
 
 Proof (run once, not a gate step):
 
