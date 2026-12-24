@@ -2066,15 +2066,15 @@ def uncertain_program(functions: list[dict[str, Any]]) -> str:
         body.extend((
             wrap_call(f"p = {name}(", plain, ")", indent=2),
             wrap_call(f"r = {name}(", measured, ")", indent=2),
+            wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
+                      f"], {fnum(sd)})", indent=2),
+            wrap_call(f"r = {name}(", measured + [f"correlation=eye({n})"], ")", indent=2),
+            wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
+                      f"], {fnum(sd)})", indent=2),
+            wrap_call(f"r = {name}(", [m.replace(f", {fnum(s)})", ", 0.0_c_double)")
+                                       for m, s in zip(measured, devs)], ")", indent=2),
+            f'  if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) call die("{name} exact")',
         ))
-        body.append(wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
-                              f"], {fnum(sd)})", indent=2))
-        body.append(wrap_call(f"r = {name}(", measured + [f"correlation=eye({n})"], ")", indent=2))
-        body.append(wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
-                              f"], {fnum(sd)})", indent=2))
-        body.append(wrap_call(f"r = {name}(", [m.replace(f", {fnum(s)})", ", 0.0_c_double)")
-                                                for m, s in zip(measured, devs)], ")", indent=2))
-        body.append(f'  if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) call die("{name} exact")')
     calls = "\n".join(body)
     return f"""! Given the reference file of the C layer, when each measured generic runs with the correlation
 ! omitted and supplied, then value, deviation and gradient agree and the nominal value is the plain
