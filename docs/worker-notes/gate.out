@@ -5555,3 +5555,18 @@ wheel: pyrmathfluidparticles-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
 ok  	ricemath.com/fluid-particles	11.411s
 ok  	ricemath.com/fluid-particles/cgo	1.321s
 ?   	ricemath.com/fluid-particles/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/fluid-particles	0.007s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/fluid-particles/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkStokesDragCoefficientGo-88     	       1	      2456 ns/op
+BenchmarkStokesDragCoefficientCgo-88    	       1	     22579 ns/op
+BenchmarkDragCoefficientGo-88           	       1	      2102 ns/op
+BenchmarkDragCoefficientCgo-88          	       1	      7908 ns/op
+PASS
+ok  	ricemath.com/fluid-particles/cgo	0.024s
+?   	ricemath.com/fluid-particles/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
