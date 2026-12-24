@@ -10,7 +10,7 @@ fn every_scoped_function_has_a_propagate_method() {
     let scope = std::fs::read_to_string("docs/uncertainty-scope.md").expect("scope");
     let java = std::fs::read_to_string(format!("{DIR}/Propagation.java")).expect("Propagation");
     let in_scope = scope.lines().filter(|l| l.contains("| in scope |")).count();
-    let methods = java.matches("Propagate(double[] values").count();
+    let methods = java.matches("Propagate(\n").count();
     assert!(in_scope > 0);
     assert_eq!(methods, in_scope);
 }
