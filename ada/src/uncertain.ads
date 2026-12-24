@@ -23,7 +23,6 @@ package Uncertain with SPARK_Mode => Off is
       High : Real;
    end record;
    type Limit_Array is array (Positive range <>) of Limit_Pair;
-   type Name_Array is array (Positive range <>) of access constant String;
    Unavailable_Value : exception;
    --  The result of a measured call: value, deviation, gradient and Note.
    type Measured_Out is record
@@ -59,6 +58,7 @@ package Uncertain with SPARK_Mode => Off is
       end case;
    end record;
    --  Variance sum g_i g_j r_ij s_i s_j; identity correlation when absent.
+   --  Names lists the input names, separated by commas.
    --  Limits are the plain ranges: a two deviation interval that leaves one
    --  gives near_limit. Plain is the plain result; its errors are kept.
    function Propagate
@@ -67,7 +67,7 @@ package Uncertain with SPARK_Mode => Off is
       Devs     : Real_Array;
       Gradient : Real_Array;
       Limits   : Limit_Array;
-      Names    : Name_Array;
+      Names    : String;
       Corr     : Correlation) return Measured_Result;
    function Propagate
      (Plain    : Result;
@@ -75,7 +75,7 @@ package Uncertain with SPARK_Mode => Off is
       Devs     : Real_Array;
       Gradient : Real_Array;
       Limits   : Limit_Array;
-      Names    : Name_Array) return Measured_Result;
+      Names    : String) return Measured_Result;
    --  Seam rule. U is the largest propagated deviation over the nearby sides,
    --  S the output step. S <= 0.01 U gives near_limit, deviation U + S and the
    --  gradient scaled to match; a larger step makes the output unavailable.
