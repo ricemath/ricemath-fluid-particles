@@ -195,6 +195,43 @@ Invalid input: true
 Field: velocity; reason: must be finite
 ```
 
+## Uncertainty calls
+
+Each in-scope function has a `U` call for one measured input set and a `Propagate` call for the value, standard deviation and gradient. Use a plain call when you have no standard deviations; plain calls do not change. A `U` call returns the same nominal value as the plain call, with the same bits, and adds a first-order `StdDev`. `NewMeasured(value, stdDev)` rejects a negative, infinite or NaN standard deviation.
+
+| Plain call | Equivalent `U` call |
+|---|---|
+| `StokesDragCoefficient[float64](0.5)` | `StokesDragCoefficientU(measured)`, with `measured` from `NewMeasured(0.5, 0.01)` |
+
+The marked block below runs as `ExampleStokesDragCoefficientU` in `go/example_test.go`; the plain and `U` calls are side by side.
+
+```go
+plain, err := fluidparticles.StokesDragCoefficient[float64](0.5)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+measured, err := fluidparticles.NewMeasured(0.5, 0.01)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+result, err := fluidparticles.StokesDragCoefficientU(measured)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+fmt.Printf("Plain Cd: %.10g\n", plain)
+fmt.Printf("U Cd: %.10g +/- %.10g\n", result.Value, result.StdDev)
+fmt.Printf("Same bits: %t\n", math.Float64bits(plain) == math.Float64bits(result.Value))
+```
+
+```text
+Plain Cd: 48
+U Cd: 48 +/- 0.96
+Same bits: true
+```
+
 ## cgo package
 
 Import `ricemath.com/fluid-particles/cgo` as
