@@ -200,10 +200,10 @@ static void check_uncertain(HMODULE module) {
     if (address == NULL) { continue; }
     XLOPER12 *(WINAPI *call)(double, double, double, double, double, double, double, double, double, double, double, double) = NULL;
     memcpy((void *)&call, (const void *)&address, sizeof call);
-    const XLOPER12 *row = call(args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11]);
-    check(row->xltype == xltypeMulti && row->val.array.rows == 1 && row->val.array.columns == 3);
-    if (row->xltype != xltypeMulti) { continue; }
-    const XLOPER12 *cells = row->val.array.lparray;
+    const XLOPER12 *cell_row = call(args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11]);
+    check(cell_row->xltype == xltypeMulti && cell_row->val.array.rows == 1 && cell_row->val.array.columns == 3);
+    if (cell_row->xltype != xltypeMulti) { continue; }
+    const XLOPER12 *cells = cell_row->val.array.lparray;
     check(cells[0].xltype == xltypeNum && cells[1].xltype == xltypeNum && cells[2].xltype == xltypeStr);
     check(close_to(cells[0].val.num, strtod(fields[3], NULL)));
     check(close_to(cells[1].val.num, strtod(fields[5], NULL)));
