@@ -2950,3 +2950,107 @@ running 5 tests
 test given_forced_scalar_when_batch_tests_run_then_bits_and_errors_match ... ok
 test given_scalar_implementation_when_queried_then_scalar_is_reported ... ok
 test common::helpers_are_used ... ok
+test f32_lanes_match_scalar_bits_and_errors ... ok
+test f64_lanes_match_scalar_bits_and_errors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.58s
+
+
+== cargo doc, warnings are errors
+    Checking ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
+ Documenting ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
+    Checking ricemath-fluid-particles-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi)
+ Documenting ricemath-fluid-particles-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi)
+ Documenting ricemath-fluid-particles-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.68s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/target/doc/ricemath_fluid_particles/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.51s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.07s
+TAP version 13
+# Subtest: Maven workflow: pinned actions, native matrix, replay and protected publication
+ok 1 - Maven workflow: pinned actions, native matrix, replay and protected publication
+  ---
+  duration_ms: 11.320436
+  type: 'test'
+  ...
+# Subtest: Maven Central probe: status 200, matching tag true
+ok 2 - Maven Central probe: status 200, matching tag true
+  ---
+  duration_ms: 107.92299
+  type: 'test'
+  ...
+# Subtest: Maven Central probe: status 404, matching tag true
+ok 3 - Maven Central probe: status 404, matching tag true
+  ---
+  duration_ms: 122.300513
+  type: 'test'
+  ...
+# Subtest: Maven Central probe: status 401, matching tag true
+ok 4 - Maven Central probe: status 401, matching tag true
+  ---
+  duration_ms: 232.32217
+  type: 'test'
+  ...
+# Subtest: Maven Central probe: status 500, matching tag true
+ok 5 - Maven Central probe: status 500, matching tag true
+  ---
+  duration_ms: 271.052239
+  type: 'test'
+  ...
+# Subtest: Maven Central probe: status 404, matching tag false
+ok 6 - Maven Central probe: status 404, matching tag false
+  ---
+  duration_ms: 256.153646
+  type: 'test'
+  ...
+# Subtest: Maven workflow: missing secrets fail clearly before publishing
+ok 7 - Maven workflow: missing secrets fail clearly before publishing
+  ---
+  duration_ms: 20.991625
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1190.198308
+
+== Java: Maven metadata and Cargo version agree
+Java POM: Central metadata, source and javadoc jars, no dependencies, Cargo version
+
+== Java: Java 22 FFM binding, strict compilation and documentation
+
+== Java: header coverage, replay, errors, callbacks, four threads, loader and user page
+coverage: 159 C functions
+measured: ok
+Dec 24, 2026 2:34:32 AM com.ricemath.fluidparticles.Native propagate
+WARNING: stokes_drag_coefficient: near_limit at re
+propagation: ok
+errors: complete details and continued execution
+callbacks: successful solve and exception containment
+threads: 4 concurrent callers
+replay: 4822 rows, identical bits and error fields
+native parity: 152 scalar entry points
+loader: property, environment, packed jar, system path and diagnostics
+page: complete example, exact output, error handling and every C function
+
+== Java: bundled jar replay without native overrides or library paths
+errors: complete details and continued execution
+callbacks: successful solve and exception containment
+threads: 4 concurrent callers
+replay: 4822 rows, identical bits and error fields
+native parity: 152 scalar entry points
+
+== C#: build without a package source, format check, replay tests
