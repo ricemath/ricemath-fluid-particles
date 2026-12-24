@@ -1499,10 +1499,6 @@ def page_program() -> str:
     " "//trim(bad%reason)
   good = stokes_drag_coefficient(0.5_c_double)
   write(line4, "(a, f0.1)") "Stokes Cd: ", good%value
-  write(error_unit, "(a)") "DBG1 "//trim(line1)
-  write(error_unit, "(a)") "DBG2 "//trim(line2)
-  write(error_unit, "(a)") "DBG3 "//trim(line3)
-  write(error_unit, "(a)") "DBG4 "//trim(line4)
   if (index(text, trim(line1)) == 0) call missing(line1)
   if (index(text, trim(line2)) == 0) call missing(line2)
   if (index(text, trim(line3)) == 0) call missing(line3)
@@ -1673,8 +1669,8 @@ end program
 Output:
 
 ```text
-settling speed: PENDING m/s
-Reynolds number: PENDING
+settling speed: 0.007967 m/s
+Reynolds number: 0.7967
 ```
 
 ## Errors
@@ -1706,8 +1702,8 @@ write(*, "(a, f0.1)") "Stokes Cd: ", good%value
 Output:
 
 ```text
-PENDING error line
-Stokes Cd: PENDING
+out_of_range re above the upper end of the stated range of the correlation
+Stokes Cd: 48.0
 ```
 
 The second call runs after the rejected call. The process does not stop.
@@ -1943,10 +1939,7 @@ def main() -> None:
     lang, foot = load_pages()
     readme = readme_text(laws, functions, lang, foot, intro_paragraph())
     readme_path = ROOT / "fortran" / "README.md"
-    if readme_path.exists() and "PENDING" not in readme_path.read_text(encoding="utf-8"):
-        sys.stdout.write("fortran/README.md already has example output; left it in place\n")
-    else:
-        readme_path.write_text(readme, encoding="utf-8")
+    readme_path.write_text(readme, encoding="utf-8")
     sys.stdout.write(f"generated {len(f64_functions(functions))} functions\n")
 
 

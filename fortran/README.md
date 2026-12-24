@@ -86,8 +86,8 @@ end program
 Output:
 
 ```text
-settling speed: PENDING m/s
-Reynolds number: PENDING
+settling speed: 0.007967 m/s
+Reynolds number: 0.7967
 ```
 
 ## Errors
@@ -115,8 +115,8 @@ write(*, "(a, f0.1)") "Stokes Cd: ", good%value
 Output:
 
 ```text
-PENDING error line
-Stokes Cd: PENDING
+out_of_range re above the upper end of the stated range of the correlation
+Stokes Cd: 48.0
 ```
 
 The second call runs after the rejected call. The process does not stop.
