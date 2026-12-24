@@ -1092,3 +1092,2892 @@ static const rm_entry rm_table[] = {
   {"wen_yu_voidage_inertial", 1U, 0, rm_call_wen_yu_voidage_inertial},
   {"wen_yu_voidage_viscous", 1U, 0, rm_call_wen_yu_voidage_viscous},
 };
+
+static int32_t rm_pcall_almedeij_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_almedeij_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_almedeij_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_archimedes_number(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_archimedes_number_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_archimedes_number_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_babu_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_babu_minimum_fluidization_reynolds_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_babu_minimum_fluidization_reynolds_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_bed_height_at_voidage(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[3] = {0.0F};
+    float fs[3] = {0.0F};
+    float fg[3] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 3U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_bed_height_at_voidage_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 3U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[3] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_bed_height_at_voidage_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 3U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_bubble_drag_coefficient_tomiyama_clean(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_bubble_drag_coefficient_tomiyama_contaminated(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_ceylan_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_ceylan_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_ceylan_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_cheng_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_cheng_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_cheng_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_chitester_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_chitester_minimum_fluidization_reynolds_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_chitester_minimum_fluidization_reynolds_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_clift_gauvin_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_clift_gauvin_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_clift_gauvin_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_davies_taylor_bubble_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_davies_taylor_bubble_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_davies_taylor_bubble_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_di_felice_wall_factor(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_di_felice_wall_factor_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_di_felice_wall_factor_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_dimensionless_diameter(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_dimensionless_diameter_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_dimensionless_diameter_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_dimensionless_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_dimensionless_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_dimensionless_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_distorted_drag_coefficient_ishii_zuber(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_engelund_hansen_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_engelund_hansen_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_engelund_hansen_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_eotvos_number(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_eotvos_number_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_eotvos_number_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_ergun_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[3] = {0.0F};
+    float fs[3] = {0.0F};
+    float fg[3] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 3U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_ergun_minimum_fluidization_reynolds_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 3U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[3] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_ergun_minimum_fluidization_reynolds_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 3U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_ergun_pressure_gradient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_ergun_pressure_gradient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_ergun_pressure_gradient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_ergun_superficial_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_ergun_superficial_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_ergun_superficial_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_expanded_bed_voidage(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[3] = {0.0F};
+    float fs[3] = {0.0F};
+    float fg[3] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 3U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_expanded_bed_voidage_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 3U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[3] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_expanded_bed_voidage_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 3U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_ferguson_church_dimensionless_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[3] = {0.0F};
+    float fs[3] = {0.0F};
+    float fg[3] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 3U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_ferguson_church_dimensionless_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 3U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[3] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_ferguson_church_dimensionless_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 3U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_fluidized_bed_pressure_drop(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_fluidized_bed_pressure_drop_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_fluidized_bed_pressure_drop_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_francis_wall_factor(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_francis_wall_factor_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_francis_wall_factor_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_ganser_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_ganser_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_ganser_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_garside_al_dibouni_exponent(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_garside_al_dibouni_exponent_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_garside_al_dibouni_exponent_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_grace_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_grace_minimum_fluidization_reynolds_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_grace_minimum_fluidization_reynolds_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_grace_terminal_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[6] = {0.0F};
+    float fs[6] = {0.0F};
+    float fg[6] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 6U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_grace_terminal_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 6U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[6] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_grace_terminal_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 6U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_graf_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_graf_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_graf_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_gravity_yield_number(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_gravity_yield_number_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_gravity_yield_number_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_haberman_sayre_wall_factor(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_haberman_sayre_wall_factor_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_haberman_sayre_wall_factor_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_hadamard_rybczynski_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_hadamard_rybczynski_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_hadamard_rybczynski_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_hadamard_rybczynski_factor(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_hadamard_rybczynski_factor_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_hadamard_rybczynski_factor_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_hadamard_rybczynski_terminal_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[6] = {0.0F};
+    float fs[6] = {0.0F};
+    float fg[6] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 6U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_hadamard_rybczynski_terminal_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 6U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[6] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_hadamard_rybczynski_terminal_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 6U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_haider_levenspiel_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_haider_levenspiel_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_haider_levenspiel_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_haider_levenspiel_shape_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_hindered_settling_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[3] = {0.0F};
+    float fs[3] = {0.0F};
+    float fg[3] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 3U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_hindered_settling_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 3U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[3] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_hindered_settling_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 3U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_holzer_sommerfeld_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[3] = {0.0F};
+    float fs[3] = {0.0F};
+    float fg[3] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 3U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_holzer_sommerfeld_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 3U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[3] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_holzer_sommerfeld_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 3U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_khan_richardson_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_khan_richardson_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_khan_richardson_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_kozeny_carman_pressure_gradient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_kozeny_carman_pressure_gradient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_kozeny_carman_pressure_gradient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_kta_pressure_gradient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_kta_pressure_gradient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_kta_pressure_gradient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_mendelson_bubble_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[4] = {0.0F};
+    float fs[4] = {0.0F};
+    float fg[4] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 4U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_mendelson_bubble_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 4U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[4] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_mendelson_bubble_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 4U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_mikhailov_freire_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_mikhailov_freire_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_mikhailov_freire_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_morrison_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_morrison_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_morrison_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_morton_number(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_morton_number_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_morton_number_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_munroe_wall_factor(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_munroe_wall_factor_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_munroe_wall_factor_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_oseen_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_oseen_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_oseen_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_packed_bed_reynolds_number(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_packed_bed_reynolds_number_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_packed_bed_reynolds_number_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_particle_reynolds_number(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[4] = {0.0F};
+    float fs[4] = {0.0F};
+    float fg[4] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 4U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_particle_reynolds_number_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 4U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[4] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_particle_reynolds_number_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 4U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_power_law_drag_coefficient_amu(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_power_law_drag_coefficient_amu_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_power_law_drag_coefficient_amu_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_power_law_drag_coefficient_kmy(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_power_law_drag_coefficient_kmy_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_power_law_drag_coefficient_kmy_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_power_law_particle_reynolds_number(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_power_law_particle_reynolds_number_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_power_law_particle_reynolds_number_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_power_law_terminal_velocity_amu(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[6] = {0.0F};
+    float fs[6] = {0.0F};
+    float fg[6] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 6U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_power_law_terminal_velocity_amu_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 6U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[6] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_power_law_terminal_velocity_amu_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 6U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_power_law_terminal_velocity_kmy(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[6] = {0.0F};
+    float fs[6] = {0.0F};
+    float fg[6] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 6U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_power_law_terminal_velocity_kmy_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 6U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[6] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_power_law_terminal_velocity_kmy_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 6U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_random_bed_voidage_dixon(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_random_bed_voidage_dixon_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_random_bed_voidage_dixon_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_random_bed_voidage_jeschar(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_random_bed_voidage_jeschar_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_random_bed_voidage_jeschar_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_richardson_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_richardson_minimum_fluidization_reynolds_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_richardson_minimum_fluidization_reynolds_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_richardson_zaki_exponent(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[2] = {0.0F};
+    float fs[2] = {0.0F};
+    float fg[2] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 2U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_richardson_zaki_exponent_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 2U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[2] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_richardson_zaki_exponent_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 2U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_rouse_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_rouse_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_rouse_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_rowe_exponent(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_rowe_exponent_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_rowe_exponent_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_saxena_vogel_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_schiller_naumann_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_schiller_naumann_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_schiller_naumann_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_stokes_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_stokes_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_stokes_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_stokes_number(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_stokes_number_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_stokes_number_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_stokes_relaxation_time(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[3] = {0.0F};
+    float fs[3] = {0.0F};
+    float fg[3] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 3U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_stokes_relaxation_time_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 3U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[3] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_stokes_relaxation_time_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 3U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_stokes_terminal_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[5] = {0.0F};
+    float fs[5] = {0.0F};
+    float fg[5] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 5U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_stokes_terminal_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 5U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[5] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_stokes_terminal_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 5U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_stokes_transient_distance(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[4] = {0.0F};
+    float fs[4] = {0.0F};
+    float fg[4] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 4U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_stokes_transient_distance_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 4U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[4] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_stokes_transient_distance_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 4U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_stokes_transient_velocity(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[4] = {0.0F};
+    float fs[4] = {0.0F};
+    float fg[4] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 4U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_stokes_transient_velocity_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 4U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[4] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_stokes_transient_velocity_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 4U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_swamee_ojha_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_swamee_ojha_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_swamee_ojha_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_thonglimp_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_tran_cong_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[3] = {0.0F};
+    float fs[3] = {0.0F};
+    float fg[3] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 3U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_tran_cong_drag_coefficient_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 3U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[3] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_tran_cong_drag_coefficient_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 3U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_wen_yu_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_wen_yu_voidage_inertial(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_wen_yu_voidage_inertial_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_wen_yu_voidage_inertial_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static int32_t rm_pcall_wen_yu_voidage_viscous(const double *v, const double *s, int single,
+                            double *res,
+                            rm_fluidparticles_error_detail *d)
+{
+  if (single != 0) {
+    float fv[1] = {0.0F};
+    float fs[1] = {0.0F};
+    float fg[1] = {0.0F};
+    rm_measured_out_f32 o = {0.0F, 0.0F, 0};
+    for (size_t i = 0U; i < 1U; i++) {
+      fv[i] = (float)v[i];
+      fs[i] = (float)s[i];
+    }
+    const int32_t st = rm_fluidparticles_wen_yu_voidage_viscous_propagate_f32(fv, fs, NULL, &o, fg, d);
+    if (st == 0) {
+      res[0] = (double)o.value;
+      res[1] = (double)o.std_dev;
+      res[2] = (double)o.note;
+      for (size_t i = 0U; i < 1U; i++) {
+        res[3U + i] = (double)fg[i];
+      }
+    }
+    return st;
+  }
+  double g[1] = {0.0};
+  rm_measured_out o = {0.0, 0.0, 0};
+  const int32_t st = rm_fluidparticles_wen_yu_voidage_viscous_propagate(v, s, NULL, &o, g, d);
+  if (st == 0) {
+    res[0] = o.value;
+    res[1] = o.std_dev;
+    res[2] = (double)o.note;
+    for (size_t i = 0U; i < 1U; i++) {
+      res[3U + i] = g[i];
+    }
+  }
+  return st;
+}
+
+static const rm_pentry rm_ptable[] = {
+  {"almedeij_drag_coefficient_propagate", 1U, "re", rm_pcall_almedeij_drag_coefficient},
+  {"archimedes_number_propagate", 5U, "diameter,rho_particle,rho_fluid,mu,g", rm_pcall_archimedes_number},
+  {"babu_minimum_fluidization_reynolds_propagate", 1U, "ar", rm_pcall_babu_minimum_fluidization_reynolds},
+  {"bed_height_at_voidage_propagate", 3U, "height0,voidage0,voidage", rm_pcall_bed_height_at_voidage},
+  {"bubble_drag_coefficient_tomiyama_clean_propagate", 2U, "re,eotvos", rm_pcall_bubble_drag_coefficient_tomiyama_clean},
+  {"bubble_drag_coefficient_tomiyama_contaminated_propagate", 2U, "re,eotvos", rm_pcall_bubble_drag_coefficient_tomiyama_contaminated},
+  {"ceylan_drag_coefficient_propagate", 1U, "re", rm_pcall_ceylan_drag_coefficient},
+  {"cheng_drag_coefficient_propagate", 1U, "re", rm_pcall_cheng_drag_coefficient},
+  {"chitester_minimum_fluidization_reynolds_propagate", 1U, "ar", rm_pcall_chitester_minimum_fluidization_reynolds},
+  {"clift_gauvin_drag_coefficient_propagate", 1U, "re", rm_pcall_clift_gauvin_drag_coefficient},
+  {"davies_taylor_bubble_velocity_propagate", 2U, "curvature_radius,g", rm_pcall_davies_taylor_bubble_velocity},
+  {"di_felice_wall_factor_propagate", 2U, "re,wall_ratio", rm_pcall_di_felice_wall_factor},
+  {"dimensionless_diameter_propagate", 5U, "diameter,rho_particle,rho_fluid,mu,g", rm_pcall_dimensionless_diameter},
+  {"dimensionless_velocity_propagate", 5U, "velocity,rho_particle,rho_fluid,mu,g", rm_pcall_dimensionless_velocity},
+  {"distorted_drag_coefficient_ishii_zuber_propagate", 1U, "eotvos", rm_pcall_distorted_drag_coefficient_ishii_zuber},
+  {"engelund_hansen_drag_coefficient_propagate", 1U, "re", rm_pcall_engelund_hansen_drag_coefficient},
+  {"eotvos_number_propagate", 5U, "diameter,rho_particle,rho_fluid,surface_tension,g", rm_pcall_eotvos_number},
+  {"ergun_minimum_fluidization_reynolds_propagate", 3U, "ar,voidage,sphericity", rm_pcall_ergun_minimum_fluidization_reynolds},
+  {"ergun_pressure_gradient_propagate", 5U, "diameter,voidage,velocity,rho_fluid,mu", rm_pcall_ergun_pressure_gradient},
+  {"ergun_superficial_velocity_propagate", 5U, "diameter,voidage,gradient,rho_fluid,mu", rm_pcall_ergun_superficial_velocity},
+  {"expanded_bed_voidage_propagate", 3U, "velocity,v_terminal,n", rm_pcall_expanded_bed_voidage},
+  {"ferguson_church_dimensionless_velocity_propagate", 3U, "d_star,c1,c2", rm_pcall_ferguson_church_dimensionless_velocity},
+  {"fluidized_bed_pressure_drop_propagate", 5U, "height,voidage,rho_particle,rho_fluid,g", rm_pcall_fluidized_bed_pressure_drop},
+  {"francis_wall_factor_propagate", 1U, "wall_ratio", rm_pcall_francis_wall_factor},
+  {"ganser_drag_coefficient_propagate", 2U, "re,sphericity", rm_pcall_ganser_drag_coefficient},
+  {"garside_al_dibouni_exponent_propagate", 1U, "re", rm_pcall_garside_al_dibouni_exponent},
+  {"grace_minimum_fluidization_reynolds_propagate", 1U, "ar", rm_pcall_grace_minimum_fluidization_reynolds},
+  {"grace_terminal_velocity_propagate", 6U, "diameter,rho_particle,rho_fluid,mu,surface_tension,g", rm_pcall_grace_terminal_velocity},
+  {"graf_drag_coefficient_propagate", 1U, "re", rm_pcall_graf_drag_coefficient},
+  {"gravity_yield_number_propagate", 5U, "yield_stress,diameter,rho_particle,rho_fluid,g", rm_pcall_gravity_yield_number},
+  {"haberman_sayre_wall_factor_propagate", 1U, "wall_ratio", rm_pcall_haberman_sayre_wall_factor},
+  {"hadamard_rybczynski_drag_coefficient_propagate", 2U, "re,viscosity_ratio", rm_pcall_hadamard_rybczynski_drag_coefficient},
+  {"hadamard_rybczynski_factor_propagate", 1U, "viscosity_ratio", rm_pcall_hadamard_rybczynski_factor},
+  {"hadamard_rybczynski_terminal_velocity_propagate", 6U, "diameter,rho_particle,rho_fluid,mu,mu_particle,g", rm_pcall_hadamard_rybczynski_terminal_velocity},
+  {"haider_levenspiel_drag_coefficient_propagate", 1U, "re", rm_pcall_haider_levenspiel_drag_coefficient},
+  {"haider_levenspiel_shape_drag_coefficient_propagate", 2U, "re,sphericity", rm_pcall_haider_levenspiel_shape_drag_coefficient},
+  {"hindered_settling_velocity_propagate", 3U, "v_terminal,voidage,n", rm_pcall_hindered_settling_velocity},
+  {"holzer_sommerfeld_drag_coefficient_propagate", 3U, "re,sphericity,crosswise_sphericity", rm_pcall_holzer_sommerfeld_drag_coefficient},
+  {"khan_richardson_drag_coefficient_propagate", 1U, "re", rm_pcall_khan_richardson_drag_coefficient},
+  {"kozeny_carman_pressure_gradient_propagate", 5U, "diameter,voidage,velocity,rho_fluid,mu", rm_pcall_kozeny_carman_pressure_gradient},
+  {"kta_pressure_gradient_propagate", 5U, "diameter,voidage,velocity,rho_fluid,mu", rm_pcall_kta_pressure_gradient},
+  {"mendelson_bubble_velocity_propagate", 4U, "diameter,rho_fluid,surface_tension,g", rm_pcall_mendelson_bubble_velocity},
+  {"mikhailov_freire_drag_coefficient_propagate", 1U, "re", rm_pcall_mikhailov_freire_drag_coefficient},
+  {"morrison_drag_coefficient_propagate", 1U, "re", rm_pcall_morrison_drag_coefficient},
+  {"morton_number_propagate", 5U, "rho_particle,rho_fluid,mu,surface_tension,g", rm_pcall_morton_number},
+  {"munroe_wall_factor_propagate", 1U, "wall_ratio", rm_pcall_munroe_wall_factor},
+  {"oseen_drag_coefficient_propagate", 1U, "re", rm_pcall_oseen_drag_coefficient},
+  {"packed_bed_reynolds_number_propagate", 5U, "velocity,diameter,rho_fluid,mu,voidage", rm_pcall_packed_bed_reynolds_number},
+  {"particle_reynolds_number_propagate", 4U, "velocity,diameter,rho_fluid,mu", rm_pcall_particle_reynolds_number},
+  {"power_law_drag_coefficient_amu_propagate", 2U, "re,flow_index", rm_pcall_power_law_drag_coefficient_amu},
+  {"power_law_drag_coefficient_kmy_propagate", 2U, "re,flow_index", rm_pcall_power_law_drag_coefficient_kmy},
+  {"power_law_particle_reynolds_number_propagate", 5U, "velocity,diameter,rho_fluid,consistency,flow_index", rm_pcall_power_law_particle_reynolds_number},
+  {"power_law_terminal_velocity_amu_propagate", 6U, "diameter,rho_particle,rho_fluid,consistency,flow_index,g", rm_pcall_power_law_terminal_velocity_amu},
+  {"power_law_terminal_velocity_kmy_propagate", 6U, "diameter,rho_particle,rho_fluid,consistency,flow_index,g", rm_pcall_power_law_terminal_velocity_kmy},
+  {"random_bed_voidage_dixon_propagate", 1U, "diameter_ratio", rm_pcall_random_bed_voidage_dixon},
+  {"random_bed_voidage_jeschar_propagate", 1U, "diameter_ratio", rm_pcall_random_bed_voidage_jeschar},
+  {"richardson_minimum_fluidization_reynolds_propagate", 1U, "ar", rm_pcall_richardson_minimum_fluidization_reynolds},
+  {"richardson_zaki_exponent_propagate", 2U, "re,wall_ratio", rm_pcall_richardson_zaki_exponent},
+  {"rouse_drag_coefficient_propagate", 1U, "re", rm_pcall_rouse_drag_coefficient},
+  {"rowe_exponent_propagate", 1U, "re", rm_pcall_rowe_exponent},
+  {"saxena_vogel_minimum_fluidization_reynolds_propagate", 1U, "ar", rm_pcall_saxena_vogel_minimum_fluidization_reynolds},
+  {"schiller_naumann_drag_coefficient_propagate", 1U, "re", rm_pcall_schiller_naumann_drag_coefficient},
+  {"stokes_drag_coefficient_propagate", 1U, "re", rm_pcall_stokes_drag_coefficient},
+  {"stokes_number_propagate", 5U, "velocity,diameter,rho_particle,mu,length", rm_pcall_stokes_number},
+  {"stokes_relaxation_time_propagate", 3U, "diameter,rho_particle,mu", rm_pcall_stokes_relaxation_time},
+  {"stokes_terminal_velocity_propagate", 5U, "diameter,rho_particle,rho_fluid,mu,g", rm_pcall_stokes_terminal_velocity},
+  {"stokes_transient_distance_propagate", 4U, "time,tau,v0,v_terminal", rm_pcall_stokes_transient_distance},
+  {"stokes_transient_velocity_propagate", 4U, "time,tau,v0,v_terminal", rm_pcall_stokes_transient_velocity},
+  {"swamee_ojha_drag_coefficient_propagate", 1U, "re", rm_pcall_swamee_ojha_drag_coefficient},
+  {"thonglimp_minimum_fluidization_reynolds_propagate", 1U, "ar", rm_pcall_thonglimp_minimum_fluidization_reynolds},
+  {"tran_cong_drag_coefficient_propagate", 3U, "re,diameter_ratio,circularity", rm_pcall_tran_cong_drag_coefficient},
+  {"wen_yu_minimum_fluidization_reynolds_propagate", 1U, "ar", rm_pcall_wen_yu_minimum_fluidization_reynolds},
+  {"wen_yu_voidage_inertial_propagate", 1U, "sphericity", rm_pcall_wen_yu_voidage_inertial},
+  {"wen_yu_voidage_viscous_propagate", 1U, "sphericity", rm_pcall_wen_yu_voidage_viscous},
+};
