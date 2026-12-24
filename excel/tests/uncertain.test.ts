@@ -53,6 +53,7 @@ await test("Given empty or zero std_dev cells, when called, then std_dev is 0 an
 });
 await test("Given a nominal point near a limit, when called, then the note names the input", (): void => {
   const cells = u.stokes_drag_coefficient_u?.(0.99, 0.01)[0];
+  assert.ok(cells);
   assert.match(String(cells[2]), /near_limit: re/);
   assert.equal(typeof cells[0], "number");
 });
