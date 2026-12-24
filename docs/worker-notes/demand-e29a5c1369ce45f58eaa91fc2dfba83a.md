@@ -1,2 +1,3 @@
 Plan: read AGENTS.md, check which listed functions are really missing per language, add them one language at a time (python first), commit after each.
 Branch has only the packet commit; no prior code work.
+- 2026-12-24T21:36:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e29a5c1369ce45f58eaa91fc2dfba83a.md.
