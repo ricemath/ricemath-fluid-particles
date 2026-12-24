@@ -109,6 +109,27 @@ If a callback throws, the solve receives NaN and stops. The same unchecked excep
 or error is thrown again after the C call returns. No Java exception crosses C.
 Callbacks must be safe for the threads from which you call the solver.
 
+## Measured inputs
+
+Every calculation method above also accepts one `Measured` argument for each plain
+argument, in the same order. The plain call is not changed: it keeps its signature,
+return type, error messages and result bits. The `Measured` call returns a
+`MeasuredResult` with the value, the standard deviation and the gradient.
+
+```java
+double plain = FluidParticles.particleReynoldsNumber(2.0, 0.01, 1000.0, 0.001);
+MeasuredResult measured = FluidParticles.particleReynoldsNumber(
+    new Measured(2.0, 0.1), Measured.exact(0.01), Measured.exact(1000.0), new Measured(0.001, 0.00001));
+double value = measured.getValue();   // the same bits as plain when the inputs match
+double stdDev = measured.getStdDev();
+```
+
+`Measured.exact(x)` is an input with a zero standard deviation. A standard deviation
+uses the unit of its input; for a temperature it is a temperature difference. The inputs
+are independent. For correlated inputs, call the matching method of `Propagation`
+with a correlation matrix. A `near_limit` warning is in `warnings()` and is logged once.
+A call that cannot give a result throws `FluidParticlesException`.
+
 ## Functions
 
 All methods below are static members of `FluidParticles`. Use all `double`
