@@ -52,6 +52,82 @@ def functions() -> list[tuple[str, list[tuple[str, str]]]]:
     return found
 
 
+def propagating() -> list[str]:
+    """Return the names (without _propagate) of the functions that have a propagation form."""
+    text = (ROOT / "capi/include/ricemath_fluid_particles_uncertain.h").read_text(encoding="utf-8")
+    return re.findall(r"^int32_t " + PREFIX + r"(\w+?)_propagate\(", text, re.MULTILINE)
+
+
+def c_propagate(names: list[str]) -> str:
+    """Return the generic propagation wrapper and its table."""
+    rows = "\n".join(
+        f'  {{"{n}", {PREFIX}{n}_propagate, {PREFIX}{n}_propagate_f32}},' for n in names)
+    return PROPAGATE_C.replace("ROWS", rows)
+
+
+PROPAGATE_C = """typedef struct {
+  const char *name;
+  int32_t (*wide)(const double *, const double *, const double *, rm_measured_out *, double *,
+                  rm_fluidparticles_error_detail *);
+  int32_t (*narrow)(const float *, const float *, const float *, rm_measured_out_f32 *, float *,
+                    rm_fluidparticles_error_detail *);
+} rm_propagate_entry;
+
+static const rm_propagate_entry rm_propagate_table[] = {
+ROWS
+  {NULL, NULL, NULL}};
+
+/* One propagation: a list(value, std_dev, note, gradient), or the error list of rm_r_result. */
+static SEXP w_propagate(SEXP a_name, SEXP a_values, SEXP a_std_devs, SEXP a_correlation,
+                        SEXP a_single) {
+  const char *name = CHAR(STRING_ELT(a_name, 0));
+  const rm_propagate_entry *entry = rm_propagate_table;
+  while (entry->name != NULL && strcmp(entry->name, name) != 0) entry++;
+  if (entry->name == NULL) Rf_error("no propagation for %s", name);
+  const int single = Rf_asLogical(a_single) == 1;
+  const R_xlen_t n = Rf_xlength(a_values);
+  const R_xlen_t square = Rf_isNull(a_correlation) ? 0 : n * n;
+  double *gradient = (double *)R_alloc((size_t)n, sizeof(double));
+  float *gradient32 = (float *)R_alloc((size_t)n, sizeof(float));
+  float *values32 = (float *)R_alloc((size_t)n, sizeof(float));
+  float *std32 = (float *)R_alloc((size_t)n, sizeof(float));
+  float *matrix32 = (float *)R_alloc((size_t)(square > 0 ? square : 1), sizeof(float));
+  for (R_xlen_t i = 0; i < n; i++) {
+    values32[i] = (float)REAL(a_values)[i];
+    std32[i] = (float)REAL(a_std_devs)[i];
+  }
+  for (R_xlen_t i = 0; i < square; i++) matrix32[i] = (float)REAL(a_correlation)[i];
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  rm_measured_out out = {0, 0, 0};
+  rm_measured_out_f32 out32 = {0, 0, 0};
+  int32_t status;
+  if (single) {
+    status = entry->narrow(values32, std32, square > 0 ? matrix32 : NULL, &out32, gradient32,
+                           &detail);
+    out.value = out32.value;
+    out.std_dev = out32.std_dev;
+    out.note = out32.note;
+    for (R_xlen_t i = 0; i < n; i++) gradient[i] = gradient32[i];
+  } else {
+    status = entry->wide(REAL(a_values), REAL(a_std_devs),
+                         square > 0 ? REAL(a_correlation) : NULL, &out, gradient, &detail);
+  }
+  if (status != 0) return rm_r_result(status, 0.0, &detail);
+  const char *names[] = {"value", "std_dev", "note", "gradient", ""};
+  SEXP list = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(list, 0, Rf_ScalarReal(out.value));
+  SET_VECTOR_ELT(list, 1, Rf_ScalarReal(out.std_dev));
+  SET_VECTOR_ELT(list, 2, Rf_ScalarInteger(out.note));
+  SEXP grad = PROTECT(Rf_allocVector(REALSXP, n));
+  for (R_xlen_t i = 0; i < n; i++) REAL(grad)[i] = gradient[i];
+  SET_VECTOR_ELT(list, 3, grad);
+  UNPROTECT(2);
+  return list;
+}
+"""
+
+
 def c_wrapper(name: str, inputs: list[tuple[str, str]]) -> str:
     """Return the .Call wrapper of one function."""
     narrow = name.endswith("_f32")
@@ -83,6 +159,7 @@ C_HEAD = """/* NOTE */
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 #include "ricemath_fluidparticles.h"
+#include "ricemath_fluid_particles_uncertain.h"
 
 /* Call the R drag function. An R error must not unwind through the library. */
 static double rm_r_drag(double re, void *ctx) {
@@ -132,7 +209,9 @@ def wrappers(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
     """Return r/src/wrappers.c."""
     parts = [C_HEAD.replace("NOTE", NOTE)]
     parts += [c_wrapper(n, i) for n, i in funcs]
-    rows = ['    {"w_version", (DL_FUNC)&w_version, 0},']
+    parts.append(c_propagate(propagating()))
+    rows = ['    {"w_version", (DL_FUNC)&w_version, 0},',
+            '    {"w_propagate", (DL_FUNC)&w_propagate, 5},']
     rows += [f'    {{"w_{n}", (DL_FUNC)&w_{n}, {len(i)}}},' for n, i in funcs]
     parts.append("static const R_CallMethodDef calls[] = {\n" + "\n".join(rows)
                  + "\n    {NULL, NULL, 0}};")
@@ -201,7 +280,101 @@ rm_callback <- function(drag, run) {
 
 # The version of the C library.
 version <- function() .Call(w_version)
+
+# Uncertain inputs. Only a call with an S3 object of class "uncertain" or "errors" comes here.
+# The accessors nominal(), std_dev() and covariance() (or drop_errors() and errors()) are the
+# caller's own functions: the package imports nothing.
+rm_uncertain_classes <- c("uncertain", "errors")
+
+rm_has_uncertain <- function(args) {
+  any(vapply(args, inherits, NA, what = rm_uncertain_classes))
+}
+
+rm_accessor <- function(env, names, required = TRUE) {
+  for (n in names) {
+    f <- get0(n, envir = env, mode = "function")
+    if (!is.null(f)) {
+      return(f)
+    }
+  }
+  if (required) {
+    stop(sprintf("an uncertain object needs the accessor function `%s`", names[1L]),
+      call. = FALSE)
+  }
+  NULL
+}
+
+rm_condition <- function(message, class, ...) {
+  structure(class = c(class, "condition"), list(message = message, call = NULL, ...))
+}
+
+# The correlation matrix (row-major) from covariance(), or NULL for independent inputs.
+rm_correlation <- function(args, flags, sds, covariance) {
+  n <- length(args)
+  matrix <- diag(n)
+  used <- FALSE
+  for (i in seq_len(n - 1L)) {
+    for (j in (i + 1L):n) {
+      if (!flags[i] || !flags[j]) next
+      r <- 0
+      if (identical(args[[i]], args[[j]]) && sds[i] > 0) {
+        r <- 1
+      } else if (!is.null(covariance) && sds[i] > 0 && sds[j] > 0) {
+        r <- as.double(covariance(args[[i]], args[[j]])) / (sds[i] * sds[j])
+      }
+      if (is.finite(r) && r != 0) {
+        matrix[i, j] <- matrix[j, i] <- r
+        used <- TRUE
+      }
+    }
+  }
+  if (used) as.double(t(matrix)) else NULL
+}
+
+rm_uncertain <- function(plain, name, args, env, single) {
+  params <- names(args)
+  flags <- vapply(args, inherits, NA, what = rm_uncertain_classes)
+  nominal <- rm_accessor(env, c("nominal", "drop_errors"))
+  std_dev <- rm_accessor(env, c("std_dev", "errors"))
+  covariance <- rm_accessor(env, "covariance", required = FALSE)
+  nominals <- args
+  sds <- numeric(length(args))
+  for (i in which(flags)) {
+    nominals[[i]] <- nominal(args[[i]])
+    if (length(nominals[[i]]) != 1L || length(std_dev(args[[i]])) != 1L) {
+      stop(sprintf("`%s` must be one uncertain number, not a batch of measured values",
+        params[i]), call. = FALSE)
+    }
+    sds[i] <- rm_number(std_dev(args[[i]]), "std_dev")
+  }
+  value <- do.call(plain, nominals)
+  x <- vapply(seq_along(args), function(i) rm_number(nominals[[i]], params[i]), 0)
+  matrix <- rm_correlation(args, flags, sds, covariance)
+  out <- .Call(w_propagate, name, x, sds, matrix, single)
+  if (!is.null(out$status) && bitwAnd(out$status, 255L) != 10L) rm_check(out)
+  if (!is.null(out$status) || bitwAnd(out$note, 255L) == 2L || is.nan(out$std_dev)) {
+    stop(rm_condition(
+      sprintf("unavailable (%s): the output has no finite single-valued uncertainty", name),
+      c("ricemath_unavailable", "ricemath_error", "error"), kind = "unavailable", name = name))
+  }
+  kind <- bitwAnd(out$note, 255L)
+  if (kind == 1L) {
+    index <- bitwShiftR(out$note, 8L)
+    label <- if (index >= 1L && index <= length(params)) params[index] else "input"
+    warning(rm_condition(
+      sprintf("%s: the two-standard-deviation interval reaches a limit", label),
+      c("near_limit", "ricemath_warning", "warning"), name = label))
+  }
+  result <- value
+  for (i in which(flags)) {
+    result <- result + out$gradient[i] * (args[[i]] - nominals[[i]])
+  }
+  result
+}
 """
+
+
+PROPAGATING = set(propagating())
 
 
 def r_function(name: str, inputs: list[tuple[str, str]]) -> str:
@@ -220,6 +393,14 @@ def r_function(name: str, inputs: list[tuple[str, str]]) -> str:
         body = f"  rm_callback(drag, function(safe) {call})"
     else:
         body = f"  rm_check({call})"
+    base = name.removesuffix("_f32")
+    if base in PROPAGATING and all(a != "law" for _, a in inputs):
+        listed = ", ".join(f"{a} = {a}" for _, a in inputs)
+        seen = " || ".join(f"is.object({a})" for _, a in inputs)
+        single = "TRUE" if name.endswith("_f32") else "FALSE"
+        body = (f"  if (({seen}) &&\n      rm_has_uncertain(list({listed}))) {{\n"
+                f'    return(rm_uncertain(sys.function(), "{base}", list({listed}),\n'
+                f"      parent.frame(), {single}))\n  }}\n" + body)
     return f"{name} <- function({args}) {{\n{body}\n}}\n"
 
 
@@ -332,6 +513,17 @@ result <- tryCatch(stokes_drag_coefficient(10),
 ```
 
 If your own drag function raises an error, you get that error back.
+
+## Uncertain inputs
+
+A function that has a propagation form in the C library also accepts S3 objects of the class
+`uncertain` (or `errors`) in any scalar position. Plain numbers stay exact. The package imports
+no uncertainty package: you supply the accessors `nominal(x)` and `std_dev(x)` (or `drop_errors`
+and `errors`), and optionally `covariance(x, y)`, and the operators `+`, `-` and `*` of your
+class. The result is the plain value plus the gradient times the centered inputs. A bad standard
+deviation raises an error that names `std_dev`. An interval that reaches a limit gives a warning
+of class `near_limit`. An output with no single-valued uncertainty raises an error of class
+`ricemath_unavailable`. A batch of measured values is a type error.
 
 ## Functions
 
