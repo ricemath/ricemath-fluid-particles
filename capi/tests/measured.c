@@ -118,6 +118,7 @@ static int worker_failed[WORKERS];
 static void *worker(void *arg) {
     int *slot = arg;
     int id = (int)(slot - worker_failed);
+    *slot = 0;
     int k;
     for (k = 0; k < LOOPS; ++k) {
         double re = 0.1 + (0.1 * id);
