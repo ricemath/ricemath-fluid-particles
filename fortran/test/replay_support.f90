@@ -9,7 +9,7 @@ module replay_support
   use ricemath_fluidparticles
   implicit none
   integer, parameter :: nfun = 78
-  character(len=*), parameter :: fun_names(nfun) = [character(len=64) :: &
+  character(len=64), parameter :: fun_names(nfun) = [character(len=64) :: &
     "particle_reynolds_number", &
     "packed_bed_reynolds_number", &
     "archimedes_number", &
@@ -587,7 +587,7 @@ contains
       known = .false.
       return
     end if
-        res64 = terminal_reynolds_number(c_funloc(seed_drag_f64), c_null_ptr, args(1), re_max_of(variant))
+        res64 = terminal_reynolds_number(c_funloc(seed_drag_f64), args(1), re_max_of(variant))
     seen64(fun_index('terminal_reynolds_number')) = .true.
   case ("terminal_velocity")
     call select_seed(variant)
@@ -595,7 +595,7 @@ contains
       known = .false.
       return
     end if
-        res64 = terminal_velocity(c_funloc(seed_drag_f64), c_null_ptr, &
+        res64 = terminal_velocity(c_funloc(seed_drag_f64), &
       args(1), args(2), args(3), args(4), args(5), re_max_of(variant))
     seen64(fun_index('terminal_velocity')) = .true.
   case ("francis_wall_factor")
@@ -847,7 +847,7 @@ contains
       known = .false.
       return
     end if
-        res32 = terminal_reynolds_number_f32(c_funloc(seed_drag_f32), c_null_ptr, a(1), &
+        res32 = terminal_reynolds_number_f32(c_funloc(seed_drag_f32), a(1), &
       real(re_max_of(variant), c_float))
     seen32(fun_index('terminal_reynolds_number')) = .true.
   case ("terminal_velocity")
@@ -856,7 +856,7 @@ contains
       known = .false.
       return
     end if
-        res32 = terminal_velocity_f32(c_funloc(seed_drag_f32), c_null_ptr, a(1), a(2), a(3), a(4), a(5), &
+        res32 = terminal_velocity_f32(c_funloc(seed_drag_f32), a(1), a(2), a(3), a(4), a(5), &
       real(re_max_of(variant), c_float))
     seen32(fun_index('terminal_velocity')) = .true.
   case ("francis_wall_factor")
