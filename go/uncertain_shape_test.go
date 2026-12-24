@@ -15,46 +15,60 @@ type multiCase struct {
 }
 
 var shapeCases = []multiCase{
-	{"hadamard_rybczynski_factor",
+	{
+		"hadamard_rybczynski_factor",
 		func(v []float64) (float64, error) { return HadamardRybczynskiFactor(v[0]) },
 		func(m []Measured[float64]) (Uncertain[float64], error) { return HadamardRybczynskiFactorU(m[0]) },
-		HadamardRybczynskiFactorPropagate[float64]},
-	{"hadamard_rybczynski_drag_coefficient",
+		HadamardRybczynskiFactorPropagate[float64],
+	},
+	{
+		"hadamard_rybczynski_drag_coefficient",
 		func(v []float64) (float64, error) { return HadamardRybczynskiDragCoefficient(v[0], v[1]) },
 		func(m []Measured[float64]) (Uncertain[float64], error) {
 			return HadamardRybczynskiDragCoefficientU(m[0], m[1])
 		},
-		HadamardRybczynskiDragCoefficientPropagate[float64]},
-	{"hadamard_rybczynski_terminal_velocity",
+		HadamardRybczynskiDragCoefficientPropagate[float64],
+	},
+	{
+		"hadamard_rybczynski_terminal_velocity",
 		func(v []float64) (float64, error) {
 			return HadamardRybczynskiTerminalVelocity(v[0], v[1], v[2], v[3], v[4], v[5])
 		},
 		func(m []Measured[float64]) (Uncertain[float64], error) {
 			return HadamardRybczynskiTerminalVelocityU(m[0], m[1], m[2], m[3], m[4], m[5])
 		},
-		HadamardRybczynskiTerminalVelocityPropagate[float64]},
-	{"haider_levenspiel_shape_drag_coefficient",
+		HadamardRybczynskiTerminalVelocityPropagate[float64],
+	},
+	{
+		"haider_levenspiel_shape_drag_coefficient",
 		func(v []float64) (float64, error) { return HaiderLevenspielShapeDragCoefficient(v[0], v[1]) },
 		func(m []Measured[float64]) (Uncertain[float64], error) {
 			return HaiderLevenspielShapeDragCoefficientU(m[0], m[1])
 		},
-		HaiderLevenspielShapeDragCoefficientPropagate[float64]},
-	{"ganser_drag_coefficient",
+		HaiderLevenspielShapeDragCoefficientPropagate[float64],
+	},
+	{
+		"ganser_drag_coefficient",
 		func(v []float64) (float64, error) { return GanserDragCoefficient(v[0], v[1]) },
 		func(m []Measured[float64]) (Uncertain[float64], error) { return GanserDragCoefficientU(m[0], m[1]) },
-		GanserDragCoefficientPropagate[float64]},
-	{"holzer_sommerfeld_drag_coefficient",
+		GanserDragCoefficientPropagate[float64],
+	},
+	{
+		"holzer_sommerfeld_drag_coefficient",
 		func(v []float64) (float64, error) { return HolzerSommerfeldDragCoefficient(v[0], v[1], v[2]) },
 		func(m []Measured[float64]) (Uncertain[float64], error) {
 			return HolzerSommerfeldDragCoefficientU(m[0], m[1], m[2])
 		},
-		HolzerSommerfeldDragCoefficientPropagate[float64]},
-	{"tran_cong_drag_coefficient",
+		HolzerSommerfeldDragCoefficientPropagate[float64],
+	},
+	{
+		"tran_cong_drag_coefficient",
 		func(v []float64) (float64, error) { return TranCongDragCoefficient(v[0], v[1], v[2]) },
 		func(m []Measured[float64]) (Uncertain[float64], error) {
 			return TranCongDragCoefficientU(m[0], m[1], m[2])
 		},
-		TranCongDragCoefficientPropagate[float64]},
+		TranCongDragCoefficientPropagate[float64],
+	},
 }
 
 // replayMulti replays every reference row of the given cases.

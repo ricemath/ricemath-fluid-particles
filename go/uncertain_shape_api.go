@@ -17,8 +17,10 @@ func HadamardRybczynskiFactorPropagate[T Float](values, stdDev []T, correlation 
 		values, stdDev, correlation, true, HadamardRybczynskiFactorNames, HadamardRybczynskiFactorRanges, factorCore)
 }
 
-var HadamardRybczynskiFactorNames = []string{"viscosity_ratio"}
-var HadamardRybczynskiFactorRanges = [][2]float64{{0.0, math.Inf(1)}}
+var (
+	HadamardRybczynskiFactorNames  = []string{"viscosity_ratio"}
+	HadamardRybczynskiFactorRanges = [][2]float64{{0.0, math.Inf(1)}}
+)
 
 // HadamardRybczynskiDragCoefficientU returns the first-order uncertainty of HadamardRybczynskiDragCoefficient; one Measured per input in plain argument order.
 func HadamardRybczynskiDragCoefficientU[T Float](re Measured[T], viscosityRatio Measured[T]) (Uncertain[T], error) {
@@ -35,8 +37,10 @@ func HadamardRybczynskiDragCoefficientPropagate[T Float](values, stdDev []T, cor
 		values, stdDev, correlation, true, HadamardRybczynskiDragCoefficientNames, HadamardRybczynskiDragCoefficientRanges, hrDragCore)
 }
 
-var HadamardRybczynskiDragCoefficientNames = []string{"re", "viscosity_ratio"}
-var HadamardRybczynskiDragCoefficientRanges = [][2]float64{{0.0, 1.0}, {0.0, math.Inf(1)}}
+var (
+	HadamardRybczynskiDragCoefficientNames  = []string{"re", "viscosity_ratio"}
+	HadamardRybczynskiDragCoefficientRanges = [][2]float64{{0.0, 1.0}, {0.0, math.Inf(1)}}
+)
 
 // HadamardRybczynskiTerminalVelocityU returns the first-order uncertainty of HadamardRybczynskiTerminalVelocity; one Measured per input in plain argument order.
 func HadamardRybczynskiTerminalVelocityU[T Float](diameter Measured[T], rhoParticle Measured[T], rhoFluid Measured[T], mu Measured[T], muParticle Measured[T], g Measured[T]) (Uncertain[T], error) {
@@ -57,8 +61,10 @@ func HadamardRybczynskiTerminalVelocityPropagate[T Float](values, stdDev []T, co
 		values, stdDev, correlation, true, HadamardRybczynskiTerminalVelocityNames, HadamardRybczynskiTerminalVelocityRanges, hrVelocityCore)
 }
 
-var HadamardRybczynskiTerminalVelocityNames = []string{"diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g"}
-var HadamardRybczynskiTerminalVelocityRanges = [][2]float64{{0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}}
+var (
+	HadamardRybczynskiTerminalVelocityNames  = []string{"diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g"}
+	HadamardRybczynskiTerminalVelocityRanges = [][2]float64{{0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}}
+)
 
 // HaiderLevenspielShapeDragCoefficientU returns the first-order uncertainty of HaiderLevenspielShapeDragCoefficient; one Measured per input in plain argument order.
 func HaiderLevenspielShapeDragCoefficientU[T Float](re Measured[T], sphericity Measured[T]) (Uncertain[T], error) {
@@ -75,8 +81,10 @@ func HaiderLevenspielShapeDragCoefficientPropagate[T Float](values, stdDev []T, 
 		values, stdDev, correlation, true, HaiderLevenspielShapeDragCoefficientNames, HaiderLevenspielShapeDragCoefficientRanges, hlCore)
 }
 
-var HaiderLevenspielShapeDragCoefficientNames = []string{"re", "sphericity"}
-var HaiderLevenspielShapeDragCoefficientRanges = [][2]float64{{0.0, 2.6e5}, {0.026, 1.0}}
+var (
+	HaiderLevenspielShapeDragCoefficientNames  = []string{"re", "sphericity"}
+	HaiderLevenspielShapeDragCoefficientRanges = [][2]float64{{0.0, 2.6e5}, {0.026, 1.0}}
+)
 
 // GanserDragCoefficientU returns the first-order uncertainty of GanserDragCoefficient; one Measured per input in plain argument order.
 func GanserDragCoefficientU[T Float](re Measured[T], sphericity Measured[T]) (Uncertain[T], error) {
@@ -93,8 +101,10 @@ func GanserDragCoefficientPropagate[T Float](values, stdDev []T, correlation [][
 		values, stdDev, correlation, true, GanserDragCoefficientNames, GanserDragCoefficientRanges, ganserCore)
 }
 
-var GanserDragCoefficientNames = []string{"re", "sphericity"}
-var GanserDragCoefficientRanges = [][2]float64{{0.0, 1e5}, {0.1, 1.0}}
+var (
+	GanserDragCoefficientNames  = []string{"re", "sphericity"}
+	GanserDragCoefficientRanges = [][2]float64{{0.0, 1e5}, {0.1, 1.0}}
+)
 
 // HolzerSommerfeldDragCoefficientU returns the first-order uncertainty of HolzerSommerfeldDragCoefficient; one Measured per input in plain argument order.
 func HolzerSommerfeldDragCoefficientU[T Float](re Measured[T], sphericity Measured[T], crosswiseSphericity Measured[T]) (Uncertain[T], error) {
@@ -113,8 +123,10 @@ func HolzerSommerfeldDragCoefficientPropagate[T Float](values, stdDev []T, corre
 		values, stdDev, correlation, true, HolzerSommerfeldDragCoefficientNames, HolzerSommerfeldDragCoefficientRanges, holzerCore)
 }
 
-var HolzerSommerfeldDragCoefficientNames = []string{"re", "sphericity", "crosswise_sphericity"}
-var HolzerSommerfeldDragCoefficientRanges = [][2]float64{{0.0, 3e5}, {0.0, 1.0}, {0.0, 1.0}}
+var (
+	HolzerSommerfeldDragCoefficientNames  = []string{"re", "sphericity", "crosswise_sphericity"}
+	HolzerSommerfeldDragCoefficientRanges = [][2]float64{{0.0, 3e5}, {0.0, 1.0}, {0.0, 1.0}}
+)
 
 // TranCongDragCoefficientU returns the first-order uncertainty of TranCongDragCoefficient; one Measured per input in plain argument order.
 func TranCongDragCoefficientU[T Float](re Measured[T], diameterRatio Measured[T], circularity Measured[T]) (Uncertain[T], error) {
@@ -131,5 +143,7 @@ func TranCongDragCoefficientPropagate[T Float](values, stdDev []T, correlation [
 		values, stdDev, correlation, true, TranCongDragCoefficientNames, TranCongDragCoefficientRanges, tranCongCore)
 }
 
-var TranCongDragCoefficientNames = []string{"re", "diameter_ratio", "circularity"}
-var TranCongDragCoefficientRanges = [][2]float64{{0.0, 1500.0}, {0.0, math.Inf(1)}, {0.0, 1.0}}
+var (
+	TranCongDragCoefficientNames  = []string{"re", "diameter_ratio", "circularity"}
+	TranCongDragCoefficientRanges = [][2]float64{{0.0, 1500.0}, {0.0, math.Inf(1)}, {0.0, 1.0}}
+)
