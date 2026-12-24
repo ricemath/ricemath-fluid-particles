@@ -65,7 +65,9 @@ try {
   assert.equal(total, 4822, 'fixture count');
   assert.deepEqual(counts, { f64: 2412, f32: 2410 }, 'precision counts');
   assert.equal(m.functionNames.length, 78, 'function count');
-  for (const name of m.functionNames) assert.ok(seen.has(name), `no fixture for ${name}`);
+  // These 13 are replayed against tests/data/ in place by wasm/tests/missing.mjs, not through fixture_results.
+  const inPlace = new Set(['di_felice_wall_factor', 'dimensionless_diameter', 'dimensionless_velocity', 'ferguson_church_dimensionless_velocity', 'francis_wall_factor', 'haberman_sayre_wall_factor', 'hadamard_rybczynski_drag_coefficient', 'hadamard_rybczynski_factor', 'hadamard_rybczynski_terminal_velocity', 'holzer_sommerfeld_drag_coefficient', 'munroe_wall_factor', 'stokes_number', 'tran_cong_drag_coefficient']);
+  for (const name of m.functionNames) assert.ok(seen.has(name) || inPlace.has(name), `no fixture for ${name}`);
   if (differences.length) {
     console.error(differences.slice(0, 20).join('\n'));
     throw new Error(`${differences.length} fixture differences`);
