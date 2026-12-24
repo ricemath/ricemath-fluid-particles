@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+export PATH="$HOME/.local/rlang/bin:$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -756,6 +756,20 @@ require_tool Rscript
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
 bash r/tools/test.sh
+
+step "Fortran: generated sources match the C header (fortran/)"
+python3 -I fortran/tools/gen.py --check
+step "Fortran: fpm build and fixture replay (fortran/)"
+require_tool gfortran
+require_tool fpm
+cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
+export LIBRARY_PATH="$PWD/target/release${LIBRARY_PATH:+:$LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export RICEMATH_FLUIDPARTICLES_ROOT="$PWD"
+nice -n 10 fpm test --compiler gfortran --build-dir "$PWD/target/fortran" \
+  --flag "-std=f2018 -Wall -Wextra" \
+  --link-flag "-L$PWD/target/release -Wl,-rpath,$PWD/target/release" \
+  --directory fortran
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
