@@ -173,7 +173,8 @@ for my $row (@TABLE) {
         my $sub   = sub {
             croak "$name$suffix needs $count arguments (@arg)" if @_ != $count;
             for (@_) {
-                return Math::RiceMath::FluidParticles::FFI::call_uncertain( $cname, $type, \@arg, @_ )
+                return Math::RiceMath::FluidParticles::FFI::call_uncertain( $cname, $type, \@arg,
+                    @_ )
                     if ref;
             }
             return Math::RiceMath::FluidParticles::FFI::call( $cname, $type, @_ );
