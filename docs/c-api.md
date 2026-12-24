@@ -3408,7 +3408,7 @@ Prebuilt archives are on the releases page: https://github.com/ricemath/ricemath
 | `...-x86_64-pc-windows-msvc-x86-64-v3` | Windows x86-64 | x86-64-v3 | Only for a processor with AVX2. |
 | `...-x86_64-pc-windows-msvc-x86-64-v4` | Windows x86-64 | x86-64-v4 | Only for a processor with AVX-512. |
 
-- **Result bits:** the level archives are built with fused multiply-add switched off. Each level archive gives the same result bits as the normal archive; the release workflow replays the fixtures to check this. If the build machine has no AVX-512, the v4 archive is built and not run: the release text says `<target> x86-64-v4: built and not run`.
+- **Result bits:** the level archives are built with fused multiply-add switched off. Each level archive gives the same result bits as the normal archive; the release workflow replays the reference results to check this. If the build machine has no AVX-512, the v4 archive is built and not run: the release text says `<target> x86-64-v4: built and not run`.
 - **See the level of a processor** on Linux with `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end names the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
 - **A program stops** on a processor below the level of its archive (illegal instruction). Use the normal archive when you do not know the processor.
 - **Content:** the header `include/ricemath_fluidparticles.h`, the shared and static libraries in `lib/`, and the files `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
