@@ -18,3 +18,4 @@ all four languages already have the functions; running gate
 - 2026-12-24T21:10:26Z launcher: no commit for 63 s; 1118 s elapsed. Files changed so far: docs/worker-notes/demand-d58ae4a3bb03462a8a18b8751e0f6ccc.md, excel-xll/src/xll_law.h.
 - 2026-12-24T21:11:27Z launcher: no commit for 60 s; 1178 s elapsed. Files changed so far: docs/worker-notes/demand-d58ae4a3bb03462a8a18b8751e0f6ccc.md, excel-xll/src/xll_law.h.
 - 2026-12-24T21:12:27Z launcher: no commit for 60 s; 1239 s elapsed. Files changed so far: docs/worker-notes/demand-d58ae4a3bb03462a8a18b8751e0f6ccc.md, excel-xll/src/xll_law.h.
+python README sections + docs/python.md table missing for 13 fns; gate failing on 4 py tests; writing them
