@@ -1,4 +1,4 @@
-"""Generate java/.../Propagation.java: one `<name>Propagate` method for each C `_propagate` export.
+"""Generate java/.../Propagation.java: one Propagate method for each C export.
 
 Each method checks nothing itself; it passes arrays and a correlation matrix to `Native.propagate`.
 Use `--check` to compare the file without writing it.
@@ -34,8 +34,8 @@ def render() -> str:
         "",
         "/** Uncertainty propagation with arrays and a correlation matrix, through the C library.",
         " * Each method takes the nominal values and standard deviations in plain argument order and a",
-        " * correlation matrix, or null for independent inputs. It returns the value, deviation and gradient,",
-        " * or throws {@link FluidParticlesException}. A near_limit warning is written once to the",
+        " * correlation matrix, or null for independent inputs. It returns the value, deviation and",
+        " * gradient, or throws {@link FluidParticlesException}. A near_limit warning is written once to the",
         " * {@link System.Logger} named {@code com.ricemath.fluidparticles}. */",
         "public final class Propagation {",
         "    private Propagation() {}",
@@ -52,8 +52,10 @@ def render() -> str:
             "     * @param correlation square correlation matrix, or null for independent inputs",
             "     * @return the result",
             "     */",
-            f"    public static MeasuredResult {camel(name)}Propagate(double[] values, double[] stdDevs, double[][] correlation) {{",
-            f'        return Native.propagate("{name}", new String[] {{{names}}}, values, stdDevs, correlation);',
+            f"    public static MeasuredResult {camel(name)}Propagate(",
+            "            double[] values, double[] stdDevs, double[][] correlation) {",
+            f'        return Native.propagate("{name}", new String[] {{{names}}},',
+            "            values, stdDevs, correlation);",
             "    }",
             "",
         ]

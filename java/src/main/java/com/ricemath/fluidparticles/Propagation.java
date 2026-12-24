@@ -3,8 +3,8 @@ package com.ricemath.fluidparticles;
 
 /** Uncertainty propagation with arrays and a correlation matrix, through the C library.
  * Each method takes the nominal values and standard deviations in plain argument order and a
- * correlation matrix, or null for independent inputs. It returns the value, deviation and gradient,
- * or throws {@link FluidParticlesException}. A near_limit warning is written once to the
+ * correlation matrix, or null for independent inputs. It returns the value, deviation and
+ * gradient, or throws {@link FluidParticlesException}. A near_limit warning is written once to the
  * {@link System.Logger} named {@code com.ricemath.fluidparticles}. */
 public final class Propagation {
     private Propagation() {}
@@ -16,8 +16,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult particleReynoldsNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("particle_reynolds_number", new String[] {"velocity", "diameter", "rho_fluid", "mu"}, values, stdDevs, correlation);
+    public static MeasuredResult particleReynoldsNumberPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("particle_reynolds_number", new String[] {"velocity", "diameter", "rho_fluid", "mu"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through packed_bed_reynolds_number.
@@ -27,8 +29,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult packedBedReynoldsNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("packed_bed_reynolds_number", new String[] {"velocity", "diameter", "rho_fluid", "mu", "voidage"}, values, stdDevs, correlation);
+    public static MeasuredResult packedBedReynoldsNumberPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("packed_bed_reynolds_number", new String[] {"velocity", "diameter", "rho_fluid", "mu", "voidage"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through archimedes_number.
@@ -38,8 +42,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult archimedesNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("archimedes_number", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult archimedesNumberPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("archimedes_number", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through stokes_drag_coefficient.
@@ -49,8 +55,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult stokesDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("stokes_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult stokesDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("stokes_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through oseen_drag_coefficient.
@@ -60,8 +68,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult oseenDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("oseen_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult oseenDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("oseen_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through schiller_naumann_drag_coefficient.
@@ -71,8 +81,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult schillerNaumannDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("schiller_naumann_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult schillerNaumannDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("schiller_naumann_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through clift_gauvin_drag_coefficient.
@@ -82,8 +94,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult cliftGauvinDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("clift_gauvin_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult cliftGauvinDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("clift_gauvin_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through haider_levenspiel_drag_coefficient.
@@ -93,8 +107,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult haiderLevenspielDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("haider_levenspiel_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult haiderLevenspielDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("haider_levenspiel_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through morrison_drag_coefficient.
@@ -104,8 +120,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult morrisonDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("morrison_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult morrisonDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("morrison_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through almedeij_drag_coefficient.
@@ -115,8 +133,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult almedeijDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("almedeij_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult almedeijDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("almedeij_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through ceylan_drag_coefficient.
@@ -126,8 +146,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult ceylanDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("ceylan_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult ceylanDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("ceylan_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through cheng_drag_coefficient.
@@ -137,8 +159,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult chengDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("cheng_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult chengDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("cheng_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through khan_richardson_drag_coefficient.
@@ -148,8 +172,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult khanRichardsonDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("khan_richardson_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult khanRichardsonDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("khan_richardson_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through swamee_ojha_drag_coefficient.
@@ -159,8 +185,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult swameeOjhaDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("swamee_ojha_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult swameeOjhaDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("swamee_ojha_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through rouse_drag_coefficient.
@@ -170,8 +198,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult rouseDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("rouse_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult rouseDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rouse_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through engelund_hansen_drag_coefficient.
@@ -181,8 +211,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult engelundHansenDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("engelund_hansen_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult engelundHansenDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("engelund_hansen_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through graf_drag_coefficient.
@@ -192,8 +224,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult grafDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("graf_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult grafDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("graf_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through mikhailov_freire_drag_coefficient.
@@ -203,8 +237,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult mikhailovFreireDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("mikhailov_freire_drag_coefficient", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult mikhailovFreireDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("mikhailov_freire_drag_coefficient", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through haider_levenspiel_shape_drag_coefficient.
@@ -214,8 +250,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult haiderLevenspielShapeDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("haider_levenspiel_shape_drag_coefficient", new String[] {"re", "sphericity"}, values, stdDevs, correlation);
+    public static MeasuredResult haiderLevenspielShapeDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("haider_levenspiel_shape_drag_coefficient", new String[] {"re", "sphericity"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through ganser_drag_coefficient.
@@ -225,8 +263,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult ganserDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("ganser_drag_coefficient", new String[] {"re", "sphericity"}, values, stdDevs, correlation);
+    public static MeasuredResult ganserDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("ganser_drag_coefficient", new String[] {"re", "sphericity"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through ergun_minimum_fluidization_reynolds.
@@ -236,8 +276,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult ergunMinimumFluidizationReynoldsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("ergun_minimum_fluidization_reynolds", new String[] {"ar", "voidage", "sphericity"}, values, stdDevs, correlation);
+    public static MeasuredResult ergunMinimumFluidizationReynoldsPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("ergun_minimum_fluidization_reynolds", new String[] {"ar", "voidage", "sphericity"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through wen_yu_minimum_fluidization_reynolds.
@@ -247,8 +289,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult wenYuMinimumFluidizationReynoldsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("wen_yu_minimum_fluidization_reynolds", new String[] {"ar"}, values, stdDevs, correlation);
+    public static MeasuredResult wenYuMinimumFluidizationReynoldsPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("wen_yu_minimum_fluidization_reynolds", new String[] {"ar"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through chitester_minimum_fluidization_reynolds.
@@ -258,8 +302,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult chitesterMinimumFluidizationReynoldsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("chitester_minimum_fluidization_reynolds", new String[] {"ar"}, values, stdDevs, correlation);
+    public static MeasuredResult chitesterMinimumFluidizationReynoldsPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("chitester_minimum_fluidization_reynolds", new String[] {"ar"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through grace_minimum_fluidization_reynolds.
@@ -269,8 +315,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult graceMinimumFluidizationReynoldsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("grace_minimum_fluidization_reynolds", new String[] {"ar"}, values, stdDevs, correlation);
+    public static MeasuredResult graceMinimumFluidizationReynoldsPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("grace_minimum_fluidization_reynolds", new String[] {"ar"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through wen_yu_voidage_inertial.
@@ -280,8 +328,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult wenYuVoidageInertialPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("wen_yu_voidage_inertial", new String[] {"sphericity"}, values, stdDevs, correlation);
+    public static MeasuredResult wenYuVoidageInertialPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("wen_yu_voidage_inertial", new String[] {"sphericity"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through wen_yu_voidage_viscous.
@@ -291,8 +341,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult wenYuVoidageViscousPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("wen_yu_voidage_viscous", new String[] {"sphericity"}, values, stdDevs, correlation);
+    public static MeasuredResult wenYuVoidageViscousPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("wen_yu_voidage_viscous", new String[] {"sphericity"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through richardson_zaki_exponent.
@@ -302,8 +354,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult richardsonZakiExponentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("richardson_zaki_exponent", new String[] {"re", "wall_ratio"}, values, stdDevs, correlation);
+    public static MeasuredResult richardsonZakiExponentPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("richardson_zaki_exponent", new String[] {"re", "wall_ratio"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through garside_al_dibouni_exponent.
@@ -313,8 +367,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult garsideAlDibouniExponentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("garside_al_dibouni_exponent", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult garsideAlDibouniExponentPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("garside_al_dibouni_exponent", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through rowe_exponent.
@@ -324,8 +380,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult roweExponentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("rowe_exponent", new String[] {"re"}, values, stdDevs, correlation);
+    public static MeasuredResult roweExponentPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("rowe_exponent", new String[] {"re"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through hindered_settling_velocity.
@@ -335,8 +393,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult hinderedSettlingVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("hindered_settling_velocity", new String[] {"v_terminal", "voidage", "n"}, values, stdDevs, correlation);
+    public static MeasuredResult hinderedSettlingVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("hindered_settling_velocity", new String[] {"v_terminal", "voidage", "n"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through expanded_bed_voidage.
@@ -346,8 +406,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult expandedBedVoidagePropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("expanded_bed_voidage", new String[] {"velocity", "v_terminal", "n"}, values, stdDevs, correlation);
+    public static MeasuredResult expandedBedVoidagePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("expanded_bed_voidage", new String[] {"velocity", "v_terminal", "n"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through ergun_pressure_gradient.
@@ -357,8 +419,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult ergunPressureGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("ergun_pressure_gradient", new String[] {"diameter", "voidage", "velocity", "rho_fluid", "mu"}, values, stdDevs, correlation);
+    public static MeasuredResult ergunPressureGradientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("ergun_pressure_gradient", new String[] {"diameter", "voidage", "velocity", "rho_fluid", "mu"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through kta_pressure_gradient.
@@ -368,8 +432,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult ktaPressureGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("kta_pressure_gradient", new String[] {"diameter", "voidage", "velocity", "rho_fluid", "mu"}, values, stdDevs, correlation);
+    public static MeasuredResult ktaPressureGradientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("kta_pressure_gradient", new String[] {"diameter", "voidage", "velocity", "rho_fluid", "mu"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through kozeny_carman_pressure_gradient.
@@ -379,8 +445,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult kozenyCarmanPressureGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("kozeny_carman_pressure_gradient", new String[] {"diameter", "voidage", "velocity", "rho_fluid", "mu"}, values, stdDevs, correlation);
+    public static MeasuredResult kozenyCarmanPressureGradientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("kozeny_carman_pressure_gradient", new String[] {"diameter", "voidage", "velocity", "rho_fluid", "mu"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through ergun_superficial_velocity.
@@ -390,8 +458,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult ergunSuperficialVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("ergun_superficial_velocity", new String[] {"diameter", "voidage", "gradient", "rho_fluid", "mu"}, values, stdDevs, correlation);
+    public static MeasuredResult ergunSuperficialVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("ergun_superficial_velocity", new String[] {"diameter", "voidage", "gradient", "rho_fluid", "mu"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through stokes_relaxation_time.
@@ -401,8 +471,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult stokesRelaxationTimePropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("stokes_relaxation_time", new String[] {"diameter", "rho_particle", "mu"}, values, stdDevs, correlation);
+    public static MeasuredResult stokesRelaxationTimePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("stokes_relaxation_time", new String[] {"diameter", "rho_particle", "mu"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through stokes_transient_velocity.
@@ -412,8 +484,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult stokesTransientVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("stokes_transient_velocity", new String[] {"time", "tau", "v0", "v_terminal"}, values, stdDevs, correlation);
+    public static MeasuredResult stokesTransientVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("stokes_transient_velocity", new String[] {"time", "tau", "v0", "v_terminal"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through stokes_transient_distance.
@@ -423,8 +497,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult stokesTransientDistancePropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("stokes_transient_distance", new String[] {"time", "tau", "v0", "v_terminal"}, values, stdDevs, correlation);
+    public static MeasuredResult stokesTransientDistancePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("stokes_transient_distance", new String[] {"time", "tau", "v0", "v_terminal"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through stokes_terminal_velocity.
@@ -434,8 +510,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult stokesTerminalVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("stokes_terminal_velocity", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult stokesTerminalVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("stokes_terminal_velocity", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through fluidized_bed_pressure_drop.
@@ -445,8 +523,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult fluidizedBedPressureDropPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("fluidized_bed_pressure_drop", new String[] {"height", "voidage", "rho_particle", "rho_fluid", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult fluidizedBedPressureDropPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("fluidized_bed_pressure_drop", new String[] {"height", "voidage", "rho_particle", "rho_fluid", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through bed_height_at_voidage.
@@ -456,8 +536,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult bedHeightAtVoidagePropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("bed_height_at_voidage", new String[] {"height0", "voidage0", "voidage"}, values, stdDevs, correlation);
+    public static MeasuredResult bedHeightAtVoidagePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("bed_height_at_voidage", new String[] {"height0", "voidage0", "voidage"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through richardson_minimum_fluidization_reynolds.
@@ -467,8 +549,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult richardsonMinimumFluidizationReynoldsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("richardson_minimum_fluidization_reynolds", new String[] {"ar"}, values, stdDevs, correlation);
+    public static MeasuredResult richardsonMinimumFluidizationReynoldsPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("richardson_minimum_fluidization_reynolds", new String[] {"ar"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through saxena_vogel_minimum_fluidization_reynolds.
@@ -478,8 +562,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult saxenaVogelMinimumFluidizationReynoldsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("saxena_vogel_minimum_fluidization_reynolds", new String[] {"ar"}, values, stdDevs, correlation);
+    public static MeasuredResult saxenaVogelMinimumFluidizationReynoldsPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("saxena_vogel_minimum_fluidization_reynolds", new String[] {"ar"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through babu_minimum_fluidization_reynolds.
@@ -489,8 +575,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult babuMinimumFluidizationReynoldsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("babu_minimum_fluidization_reynolds", new String[] {"ar"}, values, stdDevs, correlation);
+    public static MeasuredResult babuMinimumFluidizationReynoldsPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("babu_minimum_fluidization_reynolds", new String[] {"ar"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through thonglimp_minimum_fluidization_reynolds.
@@ -500,8 +588,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult thonglimpMinimumFluidizationReynoldsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("thonglimp_minimum_fluidization_reynolds", new String[] {"ar"}, values, stdDevs, correlation);
+    public static MeasuredResult thonglimpMinimumFluidizationReynoldsPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("thonglimp_minimum_fluidization_reynolds", new String[] {"ar"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through francis_wall_factor.
@@ -511,8 +601,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult francisWallFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("francis_wall_factor", new String[] {"wall_ratio"}, values, stdDevs, correlation);
+    public static MeasuredResult francisWallFactorPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("francis_wall_factor", new String[] {"wall_ratio"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through haberman_sayre_wall_factor.
@@ -522,8 +614,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult habermanSayreWallFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("haberman_sayre_wall_factor", new String[] {"wall_ratio"}, values, stdDevs, correlation);
+    public static MeasuredResult habermanSayreWallFactorPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("haberman_sayre_wall_factor", new String[] {"wall_ratio"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through munroe_wall_factor.
@@ -533,8 +627,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult munroeWallFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("munroe_wall_factor", new String[] {"wall_ratio"}, values, stdDevs, correlation);
+    public static MeasuredResult munroeWallFactorPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("munroe_wall_factor", new String[] {"wall_ratio"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through di_felice_wall_factor.
@@ -544,8 +640,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult diFeliceWallFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("di_felice_wall_factor", new String[] {"re", "wall_ratio"}, values, stdDevs, correlation);
+    public static MeasuredResult diFeliceWallFactorPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("di_felice_wall_factor", new String[] {"re", "wall_ratio"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through dimensionless_diameter.
@@ -555,8 +653,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult dimensionlessDiameterPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("dimensionless_diameter", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult dimensionlessDiameterPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("dimensionless_diameter", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through dimensionless_velocity.
@@ -566,8 +666,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult dimensionlessVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("dimensionless_velocity", new String[] {"velocity", "rho_particle", "rho_fluid", "mu", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult dimensionlessVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("dimensionless_velocity", new String[] {"velocity", "rho_particle", "rho_fluid", "mu", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through stokes_number.
@@ -577,8 +679,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult stokesNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("stokes_number", new String[] {"velocity", "diameter", "rho_particle", "mu", "length"}, values, stdDevs, correlation);
+    public static MeasuredResult stokesNumberPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("stokes_number", new String[] {"velocity", "diameter", "rho_particle", "mu", "length"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through ferguson_church_dimensionless_velocity.
@@ -588,8 +692,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult fergusonChurchDimensionlessVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("ferguson_church_dimensionless_velocity", new String[] {"d_star", "c1", "c2"}, values, stdDevs, correlation);
+    public static MeasuredResult fergusonChurchDimensionlessVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("ferguson_church_dimensionless_velocity", new String[] {"d_star", "c1", "c2"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through hadamard_rybczynski_factor.
@@ -599,8 +705,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult hadamardRybczynskiFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("hadamard_rybczynski_factor", new String[] {"viscosity_ratio"}, values, stdDevs, correlation);
+    public static MeasuredResult hadamardRybczynskiFactorPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("hadamard_rybczynski_factor", new String[] {"viscosity_ratio"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through hadamard_rybczynski_drag_coefficient.
@@ -610,8 +718,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult hadamardRybczynskiDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("hadamard_rybczynski_drag_coefficient", new String[] {"re", "viscosity_ratio"}, values, stdDevs, correlation);
+    public static MeasuredResult hadamardRybczynskiDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("hadamard_rybczynski_drag_coefficient", new String[] {"re", "viscosity_ratio"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through hadamard_rybczynski_terminal_velocity.
@@ -621,8 +731,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult hadamardRybczynskiTerminalVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("hadamard_rybczynski_terminal_velocity", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult hadamardRybczynskiTerminalVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("hadamard_rybczynski_terminal_velocity", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through holzer_sommerfeld_drag_coefficient.
@@ -632,8 +744,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult holzerSommerfeldDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("holzer_sommerfeld_drag_coefficient", new String[] {"re", "sphericity", "crosswise_sphericity"}, values, stdDevs, correlation);
+    public static MeasuredResult holzerSommerfeldDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("holzer_sommerfeld_drag_coefficient", new String[] {"re", "sphericity", "crosswise_sphericity"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through tran_cong_drag_coefficient.
@@ -643,8 +757,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult tranCongDragCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("tran_cong_drag_coefficient", new String[] {"re", "diameter_ratio", "circularity"}, values, stdDevs, correlation);
+    public static MeasuredResult tranCongDragCoefficientPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("tran_cong_drag_coefficient", new String[] {"re", "diameter_ratio", "circularity"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through power_law_particle_reynolds_number.
@@ -654,8 +770,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult powerLawParticleReynoldsNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("power_law_particle_reynolds_number", new String[] {"velocity", "diameter", "rho_fluid", "consistency", "flow_index"}, values, stdDevs, correlation);
+    public static MeasuredResult powerLawParticleReynoldsNumberPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("power_law_particle_reynolds_number", new String[] {"velocity", "diameter", "rho_fluid", "consistency", "flow_index"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through power_law_drag_coefficient_amu.
@@ -665,8 +783,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult powerLawDragCoefficientAmuPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("power_law_drag_coefficient_amu", new String[] {"re", "flow_index"}, values, stdDevs, correlation);
+    public static MeasuredResult powerLawDragCoefficientAmuPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("power_law_drag_coefficient_amu", new String[] {"re", "flow_index"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through power_law_drag_coefficient_kmy.
@@ -676,8 +796,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult powerLawDragCoefficientKmyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("power_law_drag_coefficient_kmy", new String[] {"re", "flow_index"}, values, stdDevs, correlation);
+    public static MeasuredResult powerLawDragCoefficientKmyPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("power_law_drag_coefficient_kmy", new String[] {"re", "flow_index"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through power_law_terminal_velocity_amu.
@@ -687,8 +809,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult powerLawTerminalVelocityAmuPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("power_law_terminal_velocity_amu", new String[] {"diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult powerLawTerminalVelocityAmuPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("power_law_terminal_velocity_amu", new String[] {"diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through power_law_terminal_velocity_kmy.
@@ -698,8 +822,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult powerLawTerminalVelocityKmyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("power_law_terminal_velocity_kmy", new String[] {"diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult powerLawTerminalVelocityKmyPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("power_law_terminal_velocity_kmy", new String[] {"diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through gravity_yield_number.
@@ -709,8 +835,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult gravityYieldNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("gravity_yield_number", new String[] {"yield_stress", "diameter", "rho_particle", "rho_fluid", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult gravityYieldNumberPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("gravity_yield_number", new String[] {"yield_stress", "diameter", "rho_particle", "rho_fluid", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through eotvos_number.
@@ -720,8 +848,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult eotvosNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("eotvos_number", new String[] {"diameter", "rho_particle", "rho_fluid", "surface_tension", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult eotvosNumberPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("eotvos_number", new String[] {"diameter", "rho_particle", "rho_fluid", "surface_tension", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through morton_number.
@@ -731,8 +861,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult mortonNumberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("morton_number", new String[] {"rho_particle", "rho_fluid", "mu", "surface_tension", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult mortonNumberPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("morton_number", new String[] {"rho_particle", "rho_fluid", "mu", "surface_tension", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through mendelson_bubble_velocity.
@@ -742,8 +874,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult mendelsonBubbleVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("mendelson_bubble_velocity", new String[] {"diameter", "rho_fluid", "surface_tension", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult mendelsonBubbleVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("mendelson_bubble_velocity", new String[] {"diameter", "rho_fluid", "surface_tension", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through davies_taylor_bubble_velocity.
@@ -753,8 +887,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult daviesTaylorBubbleVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("davies_taylor_bubble_velocity", new String[] {"curvature_radius", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult daviesTaylorBubbleVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("davies_taylor_bubble_velocity", new String[] {"curvature_radius", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through bubble_drag_coefficient_tomiyama_clean.
@@ -764,8 +900,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult bubbleDragCoefficientTomiyamaCleanPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("bubble_drag_coefficient_tomiyama_clean", new String[] {"re", "eotvos"}, values, stdDevs, correlation);
+    public static MeasuredResult bubbleDragCoefficientTomiyamaCleanPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("bubble_drag_coefficient_tomiyama_clean", new String[] {"re", "eotvos"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through bubble_drag_coefficient_tomiyama_contaminated.
@@ -775,8 +913,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult bubbleDragCoefficientTomiyamaContaminatedPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("bubble_drag_coefficient_tomiyama_contaminated", new String[] {"re", "eotvos"}, values, stdDevs, correlation);
+    public static MeasuredResult bubbleDragCoefficientTomiyamaContaminatedPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("bubble_drag_coefficient_tomiyama_contaminated", new String[] {"re", "eotvos"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through distorted_drag_coefficient_ishii_zuber.
@@ -786,8 +926,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult distortedDragCoefficientIshiiZuberPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("distorted_drag_coefficient_ishii_zuber", new String[] {"eotvos"}, values, stdDevs, correlation);
+    public static MeasuredResult distortedDragCoefficientIshiiZuberPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("distorted_drag_coefficient_ishii_zuber", new String[] {"eotvos"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through grace_terminal_velocity.
@@ -797,8 +939,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult graceTerminalVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("grace_terminal_velocity", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "surface_tension", "g"}, values, stdDevs, correlation);
+    public static MeasuredResult graceTerminalVelocityPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("grace_terminal_velocity", new String[] {"diameter", "rho_particle", "rho_fluid", "mu", "surface_tension", "g"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through random_bed_voidage_jeschar.
@@ -808,8 +952,10 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult randomBedVoidageJescharPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("random_bed_voidage_jeschar", new String[] {"diameter_ratio"}, values, stdDevs, correlation);
+    public static MeasuredResult randomBedVoidageJescharPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("random_bed_voidage_jeschar", new String[] {"diameter_ratio"},
+            values, stdDevs, correlation);
     }
 
     /** Propagate uncertainty through random_bed_voidage_dixon.
@@ -819,7 +965,9 @@ public final class Propagation {
      * @param correlation square correlation matrix, or null for independent inputs
      * @return the result
      */
-    public static MeasuredResult randomBedVoidageDixonPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        return Native.propagate("random_bed_voidage_dixon", new String[] {"diameter_ratio"}, values, stdDevs, correlation);
+    public static MeasuredResult randomBedVoidageDixonPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.propagate("random_bed_voidage_dixon", new String[] {"diameter_ratio"},
+            values, stdDevs, correlation);
     }
 }
