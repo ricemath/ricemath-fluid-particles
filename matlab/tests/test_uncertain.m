@@ -13,11 +13,11 @@ end
 %!            rows{end + 1} = f; %#ok<AGROW>
 %!        end
 %!    end
-%!end
+%!endfunction
 
 %!function x = numbers(text)
 %!    x = cellfun(@str2double, strsplit(text, ','));
-%!end
+%!endfunction
 
 %!test
 %! % Given the reference file, when measured calls run, then value, std_dev and gradient agree.
