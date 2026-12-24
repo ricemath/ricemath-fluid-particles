@@ -46,7 +46,7 @@ static const XLOPER12 *call_SENARY(FARPROC address, const double *a) {
 }
 #define ARGS_LAW3 (int32_t)a[0], a[1], a[2]
 #define call_LAW3 call_TERNARY
-#define ARGS_LAW4 law_drag, &(law_context){(int32_t)a[0], a[1]}, a[2], a[3]
+#define ARGS_LAW4 law_drag, &(law_context){(int32_t)a[0], a[1], 0}, a[2], a[3]
 #define call_LAW4 call_QUATERNARY
 #define ARGS_LAW7 (int32_t)a[0], a[1], a[2], a[3], a[4], a[5], a[6]
 static const XLOPER12 *call_LAW7(FARPROC address, const double *a) {
