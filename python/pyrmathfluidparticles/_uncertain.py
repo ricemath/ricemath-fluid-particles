@@ -12,7 +12,6 @@ import warnings
 from collections.abc import Callable
 from typing import Any
 
-from ._native import ERROR_DETAIL
 from ._errors import (
     BadCorrelationError,
     BadStdDevError,
@@ -20,6 +19,7 @@ from ._errors import (
     UnavailableError,
     check,
 )
+from ._native import ERROR_DETAIL
 
 _BAD_STD_DEV, _BAD_CORRELATION, _UNAVAILABLE = 8, 9, 10
 _PROTOTYPED: set[str] = set()
@@ -45,7 +45,7 @@ def _native(name: str, f32: bool) -> Any:
     key = function.__name__
     if key not in _PROTOTYPED:
         scalar, out = (ct.c_float, _OutF32) if f32 else (ct.c_double, _Out)
-        function.argtypes = [
+        argtypes = [
             ct.POINTER(scalar),
             ct.POINTER(scalar),
             ct.POINTER(scalar),
@@ -53,7 +53,8 @@ def _native(name: str, f32: bool) -> Any:
             ct.POINTER(scalar),
             ct.POINTER(ERROR_DETAIL),
         ]
-        function.restype = ct.c_int32
+        for attribute, declared in (("argtypes", argtypes), ("restype", ct.c_int32)):
+            setattr(function, attribute, declared)
         _PROTOTYPED.add(key)
     return function
 
