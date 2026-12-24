@@ -101,7 +101,13 @@ fn page_section_comes_last_and_covers_the_topics() {
     let at = at.unwrap_or(0);
     assert!(page.find("## Functions").unwrap_or(usize::MAX) < at);
     let section = &page[at..];
-    for t in ["standard deviation", "exact", "note", "side by side", "correlat"] {
+    for t in [
+        "standard deviation",
+        "exact",
+        "note",
+        "side by side",
+        "correlat",
+    ] {
         assert!(section.contains(t), "section lacks {t}");
     }
     let note = section.find("rm_fluidparticles_note_text");
