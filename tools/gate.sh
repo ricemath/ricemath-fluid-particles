@@ -668,6 +668,8 @@ cp -R perl/. "$cpan_src/"
 tar -xzf "$cpan_src/Math-RiceMath-FluidParticles-v0.1.2.tar.gz" -C "$cpan_out"
 (cd "$cpan_out/Math-RiceMath-FluidParticles-v0.1.2" && perl Makefile.PL && RICEMATH_FLUID_PARTICLES_LIB="$cpan_lib" make test)
 rm -rf "$cpan_src" "$cpan_out"
+# cobc must compile with the system C compiler that has libcob.h, not a cross compiler earlier on PATH.
+[ -x /usr/bin/gcc ] && export COB_CC=/usr/bin/gcc
 step "COBOL: cobc is GnuCOBOL 3 or later"
 require_tool cobc
 cobc_major=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9].*/\1/p')
