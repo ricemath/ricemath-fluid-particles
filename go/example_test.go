@@ -69,3 +69,31 @@ func Example_errors() {
 	// Invalid input: true
 	// Field: velocity; reason: must be finite
 }
+
+func ExampleStokesDragCoefficientU() {
+	// docs-u:start
+	plain, err := fluidparticles.StokesDragCoefficient[float64](0.5)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+	measured, err := fluidparticles.NewMeasured(0.5, 0.01)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+	result, err := fluidparticles.StokesDragCoefficientU(measured)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+	fmt.Printf("Plain Cd: %.10g\n", plain)
+	fmt.Printf("U Cd: %.10g +/- %.10g\n", result.Value, result.StdDev)
+	fmt.Printf("Same bits: %t\n", math.Float64bits(plain) == math.Float64bits(result.Value))
+	// docs-u:end
+
+	// Output:
+	// Plain Cd: 48
+	// U Cd: 48 +/- 0.96
+	// Same bits: true
+}
