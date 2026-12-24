@@ -35,6 +35,14 @@ package body Uncertain is
       return Text & " (" & Note_Text (Item) & ")";
    end Image;
 
+   function Name_At (Names : String; Index : Positive) return String;
+   procedure Set_Note
+     (Item  : in out Measured_Out;
+      Kind  : Note_Kind;
+      Input : Positive;
+      Name  : String);
+   function Failure (Name, Reason : String) return Measured_Result;
+
    function Name_At (Names : String; Index : Positive) return String is
       First : Positive := Names'First;
       Count : Positive := 1;
@@ -52,8 +60,8 @@ package body Uncertain is
    end Name_At;
 
    procedure Set_Note
-     (Item : in out Measured_Out;
-      Kind : Note_Kind;
+     (Item  : in out Measured_Out;
+      Kind  : Note_Kind;
       Input : Positive;
       Name  : String) is
    begin
@@ -153,7 +161,8 @@ package body Uncertain is
       for I in Identity'Range (1) loop
          Identity (I, I) := 1.0;
       end loop;
-      return Propagate (Plain, Values, Devs, Gradient, Limits, Names, Identity);
+      return
+        Propagate (Plain, Values, Devs, Gradient, Limits, Names, Identity);
    end Propagate;
 
    procedure Apply_Seam

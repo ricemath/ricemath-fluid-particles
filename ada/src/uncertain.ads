@@ -54,7 +54,8 @@ package Uncertain with SPARK_Mode => Off is
 
          when False =>
             Problem :
-              Ricemath_Fluid_Particles.Error (Kind, Name_Length, Reason_Length);
+              Ricemath_Fluid_Particles.Error
+                (Kind, Name_Length, Reason_Length);
       end case;
    end record;
    --  Variance sum g_i g_j r_ij s_i s_j; identity correlation when absent.
