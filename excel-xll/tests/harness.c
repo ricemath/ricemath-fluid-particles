@@ -103,7 +103,7 @@ static void check_error(const XLOPER12 *actual, int error) {
   check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == error);
 }
 static void check_law(const replay_row *dispatch, FARPROC address, double *a) {
-  if (strcmp(dispatch->name, "drag_coefficient") == 0 || strlen(dispatch->type) == 9) {
+  if (strcmp(dispatch->name, "drag_coefficient") == 0 || strcmp(dispatch->name, "terminal_reynolds_number") == 0 || strlen(dispatch->type) == 9) {
     const double invalid[] = {-1, 0.5, 12, 1e300, NAN, INFINITY};
     const double saved = a[0];
     for (uint64_t i = 0; i < sizeof invalid / sizeof invalid[0]; ++i) {
@@ -160,7 +160,8 @@ static void check_udf(HMODULE module, const row *entry) {
   if (count == 1 && strstr(dispatch->name, "drag_coefficient") != NULL && strstr(dispatch->name, "distorted") == NULL) {
     check_error(dispatch->call(address, (double[]){0}), xlerrNum);
     check_error(dispatch->call(address, (double[]){-1}), xlerrNum);
-    check_error(dispatch->call(address, (double[]){DBL_MIN}), xlerrNum);
+    /* Ceylan has a lower Reynolds limit of 0.1, so a tiny value is out of range, not invalid. */
+    check_error(dispatch->call(address, (double[]){DBL_MIN}), strcmp(dispatch->name, "ceylan_drag_coefficient") == 0 ? xlerrValue : xlerrNum);
     check_error(dispatch->call(address, (double[]){1000001}), xlerrValue);
   }
   if (failures != before) { (void)fprintf(stderr, "%s: smoke check failed\n", dispatch->name); }
