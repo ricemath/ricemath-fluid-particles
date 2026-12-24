@@ -2,10 +2,13 @@
 ! Do not edit by hand. The module calls the C library. It holds no error state.
 module ricemath_fluidparticles
   use, intrinsic :: iso_c_binding, only: c_int32_t, c_int64_t, c_double, c_float, &
-    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer
+    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer, c_loc
   implicit none
   private
-  public :: rm_result, rm_result32
+  public :: rm_result, rm_result32, rm_measured, rm_measured_result, note_text
+  public :: RM_FLUIDPARTICLES_BAD_STD_DEV, RM_FLUIDPARTICLES_BAD_CORRELATION
+  public :: RM_FLUIDPARTICLES_UNAVAILABLE, RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT
+  public :: RM_FLUIDPARTICLES_NOTE_UNAVAILABLE
   public :: rm_drag_fn, rm_drag_fn_f32
   public :: error_kind, error_kind_name, version
   public :: RM_FLUIDPARTICLES_OK, RM_FLUIDPARTICLES_INVALID_INPUT
@@ -213,6 +216,41 @@ module ricemath_fluidparticles
     character(kind=c_char, len=1) :: field(32)
     character(kind=c_char, len=1) :: reason(128)
   end type rm_c_detail
+
+
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_BAD_STD_DEV = 8
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_BAD_CORRELATION = 9
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_UNAVAILABLE = 10
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT = 1
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_NOTE_UNAVAILABLE = 2
+
+  type, bind(C) :: rm_c_measured_out
+    real(c_double) :: value
+    real(c_double) :: std_dev
+    integer(c_int32_t) :: note
+  end type rm_c_measured_out
+
+  ! A measured input: a value and its standard deviation (zero for an exact input).
+  type :: rm_measured
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+  end type rm_measured
+
+  ! The result of a measured call: status, value, standard deviation, the note and the gradient.
+  type :: rm_measured_result
+    integer(c_int32_t) :: status = 0
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+    integer(c_int32_t) :: note = 0
+    integer(c_int32_t) :: note_kind = 0
+    integer(c_int32_t) :: note_position = -1
+    character(len=32) :: note_input = ""
+    integer(c_int32_t) :: kind = 0
+    integer(c_int32_t) :: position = -1
+    character(len=32) :: field = ""
+    character(len=128) :: reason = ""
+    real(c_double), allocatable :: gradient(:)
+  end type rm_measured_result
 
   type :: rm_result
     integer(c_int32_t) :: status = 0
@@ -2097,7 +2135,717 @@ module ricemath_fluidparticles
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
+      function c_note_text_ptr(note) bind(C, name="rm_fluidparticles_note_text") result(ptr)
+        import c_int32_t, c_ptr
+        implicit none
+        integer(c_int32_t), value :: note
+        type(c_ptr) :: ptr
+      end function c_note_text_ptr
+    function c_particle_reynolds_number_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_particle_reynolds_number_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_packed_bed_reynolds_number_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_packed_bed_reynolds_number_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_archimedes_number_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_archimedes_number_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_stokes_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_stokes_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_oseen_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_oseen_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_schiller_naumann_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_schiller_naumann_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_clift_gauvin_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_clift_gauvin_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_haider_levenspiel_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_haider_levenspiel_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_morrison_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_morrison_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_almedeij_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_almedeij_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_ceylan_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_ceylan_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_cheng_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_cheng_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_khan_richardson_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_khan_richardson_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_swamee_ojha_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_swamee_ojha_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_rouse_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_rouse_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_engelund_hansen_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_engelund_hansen_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_graf_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_graf_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_mikhailov_freire_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_mikhailov_freire_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_haider_levenspiel_shape_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_ganser_drag_coefficient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_ganser_drag_coefficient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_ergun_minimum_fluidization_reynolds_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_ergun_minimum_fluidization_reynolds_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_wen_yu_minimum_fluidization_reynolds_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_chitester_minimum_fluidization_reynolds_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_chitester_minimum_fluidization_reynolds_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_grace_minimum_fluidization_reynolds_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_grace_minimum_fluidization_reynolds_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_wen_yu_voidage_inertial_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_wen_yu_voidage_inertial_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_wen_yu_voidage_viscous_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_wen_yu_voidage_viscous_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_richardson_zaki_exponent_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_richardson_zaki_exponent_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_garside_al_dibouni_exponent_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_garside_al_dibouni_exponent_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_rowe_exponent_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_rowe_exponent_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_hindered_settling_velocity_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_hindered_settling_velocity_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_expanded_bed_voidage_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_expanded_bed_voidage_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_ergun_pressure_gradient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_ergun_pressure_gradient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_kta_pressure_gradient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_kta_pressure_gradient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_kozeny_carman_pressure_gradient_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_kozeny_carman_pressure_gradient_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_ergun_superficial_velocity_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_ergun_superficial_velocity_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_stokes_relaxation_time_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_stokes_relaxation_time_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_stokes_transient_velocity_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_stokes_transient_velocity_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_stokes_transient_distance_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_stokes_transient_distance_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_stokes_terminal_velocity_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_stokes_terminal_velocity_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_fluidized_bed_pressure_drop_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_fluidized_bed_pressure_drop_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_bed_height_at_voidage_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_bed_height_at_voidage_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_richardson_minimum_fluidization_reynolds_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_richardson_minimum_fluidization_reynolds_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_saxena_vogel_minimum_fluidization_reynolds_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_babu_minimum_fluidization_reynolds_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_babu_minimum_fluidization_reynolds_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
   end interface
+
+  interface particle_reynolds_number
+    module procedure particle_reynolds_number
+    module procedure particle_reynolds_number_measured
+  end interface particle_reynolds_number
+  interface packed_bed_reynolds_number
+    module procedure packed_bed_reynolds_number
+    module procedure packed_bed_reynolds_number_measured
+  end interface packed_bed_reynolds_number
+  interface archimedes_number
+    module procedure archimedes_number
+    module procedure archimedes_number_measured
+  end interface archimedes_number
+  interface stokes_drag_coefficient
+    module procedure stokes_drag_coefficient
+    module procedure stokes_drag_coefficient_measured
+  end interface stokes_drag_coefficient
+  interface oseen_drag_coefficient
+    module procedure oseen_drag_coefficient
+    module procedure oseen_drag_coefficient_measured
+  end interface oseen_drag_coefficient
+  interface schiller_naumann_drag_coefficient
+    module procedure schiller_naumann_drag_coefficient
+    module procedure schiller_naumann_drag_coefficient_measured
+  end interface schiller_naumann_drag_coefficient
+  interface clift_gauvin_drag_coefficient
+    module procedure clift_gauvin_drag_coefficient
+    module procedure clift_gauvin_drag_coefficient_measured
+  end interface clift_gauvin_drag_coefficient
+  interface haider_levenspiel_drag_coefficient
+    module procedure haider_levenspiel_drag_coefficient
+    module procedure haider_levenspiel_drag_coefficient_measured
+  end interface haider_levenspiel_drag_coefficient
+  interface morrison_drag_coefficient
+    module procedure morrison_drag_coefficient
+    module procedure morrison_drag_coefficient_measured
+  end interface morrison_drag_coefficient
+  interface almedeij_drag_coefficient
+    module procedure almedeij_drag_coefficient
+    module procedure almedeij_drag_coefficient_measured
+  end interface almedeij_drag_coefficient
+  interface ceylan_drag_coefficient
+    module procedure ceylan_drag_coefficient
+    module procedure ceylan_drag_coefficient_measured
+  end interface ceylan_drag_coefficient
+  interface cheng_drag_coefficient
+    module procedure cheng_drag_coefficient
+    module procedure cheng_drag_coefficient_measured
+  end interface cheng_drag_coefficient
+  interface khan_richardson_drag_coefficient
+    module procedure khan_richardson_drag_coefficient
+    module procedure khan_richardson_drag_coefficient_measured
+  end interface khan_richardson_drag_coefficient
+  interface swamee_ojha_drag_coefficient
+    module procedure swamee_ojha_drag_coefficient
+    module procedure swamee_ojha_drag_coefficient_measured
+  end interface swamee_ojha_drag_coefficient
+  interface rouse_drag_coefficient
+    module procedure rouse_drag_coefficient
+    module procedure rouse_drag_coefficient_measured
+  end interface rouse_drag_coefficient
+  interface engelund_hansen_drag_coefficient
+    module procedure engelund_hansen_drag_coefficient
+    module procedure engelund_hansen_drag_coefficient_measured
+  end interface engelund_hansen_drag_coefficient
+  interface graf_drag_coefficient
+    module procedure graf_drag_coefficient
+    module procedure graf_drag_coefficient_measured
+  end interface graf_drag_coefficient
+  interface mikhailov_freire_drag_coefficient
+    module procedure mikhailov_freire_drag_coefficient
+    module procedure mikhailov_freire_drag_coefficient_measured
+  end interface mikhailov_freire_drag_coefficient
+  interface haider_levenspiel_shape_drag_coefficient
+    module procedure haider_levenspiel_shape_drag_coefficient
+    module procedure haider_levenspiel_shape_drag_coefficient_measured
+  end interface haider_levenspiel_shape_drag_coefficient
+  interface ganser_drag_coefficient
+    module procedure ganser_drag_coefficient
+    module procedure ganser_drag_coefficient_measured
+  end interface ganser_drag_coefficient
+  interface ergun_minimum_fluidization_reynolds
+    module procedure ergun_minimum_fluidization_reynolds
+    module procedure ergun_minimum_fluidization_reynolds_measured
+  end interface ergun_minimum_fluidization_reynolds
+  interface wen_yu_minimum_fluidization_reynolds
+    module procedure wen_yu_minimum_fluidization_reynolds
+    module procedure wen_yu_minimum_fluidization_reynolds_measured
+  end interface wen_yu_minimum_fluidization_reynolds
+  interface chitester_minimum_fluidization_reynolds
+    module procedure chitester_minimum_fluidization_reynolds
+    module procedure chitester_minimum_fluidization_reynolds_measured
+  end interface chitester_minimum_fluidization_reynolds
+  interface grace_minimum_fluidization_reynolds
+    module procedure grace_minimum_fluidization_reynolds
+    module procedure grace_minimum_fluidization_reynolds_measured
+  end interface grace_minimum_fluidization_reynolds
+  interface wen_yu_voidage_inertial
+    module procedure wen_yu_voidage_inertial
+    module procedure wen_yu_voidage_inertial_measured
+  end interface wen_yu_voidage_inertial
+  interface wen_yu_voidage_viscous
+    module procedure wen_yu_voidage_viscous
+    module procedure wen_yu_voidage_viscous_measured
+  end interface wen_yu_voidage_viscous
+  interface richardson_zaki_exponent
+    module procedure richardson_zaki_exponent
+    module procedure richardson_zaki_exponent_measured
+  end interface richardson_zaki_exponent
+  interface garside_al_dibouni_exponent
+    module procedure garside_al_dibouni_exponent
+    module procedure garside_al_dibouni_exponent_measured
+  end interface garside_al_dibouni_exponent
+  interface rowe_exponent
+    module procedure rowe_exponent
+    module procedure rowe_exponent_measured
+  end interface rowe_exponent
+  interface hindered_settling_velocity
+    module procedure hindered_settling_velocity
+    module procedure hindered_settling_velocity_measured
+  end interface hindered_settling_velocity
+  interface expanded_bed_voidage
+    module procedure expanded_bed_voidage
+    module procedure expanded_bed_voidage_measured
+  end interface expanded_bed_voidage
+  interface ergun_pressure_gradient
+    module procedure ergun_pressure_gradient
+    module procedure ergun_pressure_gradient_measured
+  end interface ergun_pressure_gradient
+  interface kta_pressure_gradient
+    module procedure kta_pressure_gradient
+    module procedure kta_pressure_gradient_measured
+  end interface kta_pressure_gradient
+  interface kozeny_carman_pressure_gradient
+    module procedure kozeny_carman_pressure_gradient
+    module procedure kozeny_carman_pressure_gradient_measured
+  end interface kozeny_carman_pressure_gradient
+  interface ergun_superficial_velocity
+    module procedure ergun_superficial_velocity
+    module procedure ergun_superficial_velocity_measured
+  end interface ergun_superficial_velocity
+  interface stokes_relaxation_time
+    module procedure stokes_relaxation_time
+    module procedure stokes_relaxation_time_measured
+  end interface stokes_relaxation_time
+  interface stokes_transient_velocity
+    module procedure stokes_transient_velocity
+    module procedure stokes_transient_velocity_measured
+  end interface stokes_transient_velocity
+  interface stokes_transient_distance
+    module procedure stokes_transient_distance
+    module procedure stokes_transient_distance_measured
+  end interface stokes_transient_distance
+  interface stokes_terminal_velocity
+    module procedure stokes_terminal_velocity
+    module procedure stokes_terminal_velocity_measured
+  end interface stokes_terminal_velocity
+  interface fluidized_bed_pressure_drop
+    module procedure fluidized_bed_pressure_drop
+    module procedure fluidized_bed_pressure_drop_measured
+  end interface fluidized_bed_pressure_drop
+  interface bed_height_at_voidage
+    module procedure bed_height_at_voidage
+    module procedure bed_height_at_voidage_measured
+  end interface bed_height_at_voidage
+  interface richardson_minimum_fluidization_reynolds
+    module procedure richardson_minimum_fluidization_reynolds
+    module procedure richardson_minimum_fluidization_reynolds_measured
+  end interface richardson_minimum_fluidization_reynolds
+  interface saxena_vogel_minimum_fluidization_reynolds
+    module procedure saxena_vogel_minimum_fluidization_reynolds
+    module procedure saxena_vogel_minimum_fluidization_reynolds_measured
+  end interface saxena_vogel_minimum_fluidization_reynolds
+  interface babu_minimum_fluidization_reynolds
+    module procedure babu_minimum_fluidization_reynolds
+    module procedure babu_minimum_fluidization_reynolds_measured
+  end interface babu_minimum_fluidization_reynolds
 
 contains
 
@@ -4382,5 +5130,1270 @@ function random_bed_voidage_dixon_f32(diameter_ratio) result(res)
   status = c_random_bed_voidage_dixon_f32(diameter_ratio, out, detail)
   res = pack32(status, out, detail)
 end function
+
+function particle_reynolds_number_measured(velocity, diameter, rho_fluid, mu, correlation) result(res)
+  type(rm_measured), intent(in) :: velocity, diameter, rho_fluid, mu
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(4), std_devs(4), grad(4)
+  character(len=16), parameter :: names(4) = [character(len=16) :: "velocity", "diameter", &
+    "rho_fluid", "mu"]
+  real(c_double), target :: corr(16)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [velocity%value, diameter%value, rho_fluid%value, mu%value]
+  std_devs = [velocity%std_dev, diameter%std_dev, rho_fluid%std_dev, mu%std_dev]
+  call load_correlation(4, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_particle_reynolds_number_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 4)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function packed_bed_reynolds_number_measured(velocity, diameter, rho_fluid, mu, voidage, correlation) result(res)
+  type(rm_measured), intent(in) :: velocity, diameter, rho_fluid, mu, voidage
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "velocity", "diameter", &
+    "rho_fluid", "mu", "voidage"]
+  real(c_double), target :: corr(25)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [velocity%value, diameter%value, rho_fluid%value, mu%value, voidage%value]
+  std_devs = [velocity%std_dev, diameter%std_dev, rho_fluid%std_dev, mu%std_dev, voidage%std_dev]
+  call load_correlation(5, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_packed_bed_reynolds_number_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function archimedes_number_measured(diameter, rho_particle, rho_fluid, mu, g, correlation) result(res)
+  type(rm_measured), intent(in) :: diameter, rho_particle, rho_fluid, mu, g
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "rho_particle", &
+    "rho_fluid", "mu", "g"]
+  real(c_double), target :: corr(25)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [diameter%value, rho_particle%value, rho_fluid%value, mu%value, g%value]
+  std_devs = [diameter%std_dev, rho_particle%std_dev, rho_fluid%std_dev, mu%std_dev, g%std_dev]
+  call load_correlation(5, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_archimedes_number_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function stokes_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_stokes_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function oseen_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_oseen_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function schiller_naumann_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_schiller_naumann_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function clift_gauvin_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_clift_gauvin_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function haider_levenspiel_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_haider_levenspiel_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function morrison_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_morrison_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function almedeij_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_almedeij_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function ceylan_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_ceylan_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function cheng_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_cheng_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function khan_richardson_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_khan_richardson_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function swamee_ojha_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_swamee_ojha_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function rouse_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_rouse_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function engelund_hansen_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_engelund_hansen_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function graf_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_graf_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function mikhailov_freire_drag_coefficient_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_mikhailov_freire_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function haider_levenspiel_shape_drag_coefficient_measured(re, sphericity, correlation) result(res)
+  type(rm_measured), intent(in) :: re, sphericity
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(2), std_devs(2), grad(2)
+  character(len=16), parameter :: names(2) = [character(len=16) :: "re", "sphericity"]
+  real(c_double), target :: corr(4)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value, sphericity%value]
+  std_devs = [re%std_dev, sphericity%std_dev]
+  call load_correlation(2, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_haider_levenspiel_shape_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 2)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function ganser_drag_coefficient_measured(re, sphericity, correlation) result(res)
+  type(rm_measured), intent(in) :: re, sphericity
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(2), std_devs(2), grad(2)
+  character(len=16), parameter :: names(2) = [character(len=16) :: "re", "sphericity"]
+  real(c_double), target :: corr(4)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value, sphericity%value]
+  std_devs = [re%std_dev, sphericity%std_dev]
+  call load_correlation(2, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_ganser_drag_coefficient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 2)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function ergun_minimum_fluidization_reynolds_measured(ar, voidage, sphericity, correlation) result(res)
+  type(rm_measured), intent(in) :: ar, voidage, sphericity
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "ar", "voidage", "sphericity"]
+  real(c_double), target :: corr(9)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [ar%value, voidage%value, sphericity%value]
+  std_devs = [ar%std_dev, voidage%std_dev, sphericity%std_dev]
+  call load_correlation(3, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_ergun_minimum_fluidization_reynolds_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function wen_yu_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
+  type(rm_measured), intent(in) :: ar
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [ar%value]
+  std_devs = [ar%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_wen_yu_minimum_fluidization_reynolds_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function chitester_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
+  type(rm_measured), intent(in) :: ar
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [ar%value]
+  std_devs = [ar%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_chitester_minimum_fluidization_reynolds_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function grace_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
+  type(rm_measured), intent(in) :: ar
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [ar%value]
+  std_devs = [ar%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_grace_minimum_fluidization_reynolds_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function wen_yu_voidage_inertial_measured(sphericity, correlation) result(res)
+  type(rm_measured), intent(in) :: sphericity
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "sphericity"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [sphericity%value]
+  std_devs = [sphericity%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_wen_yu_voidage_inertial_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function wen_yu_voidage_viscous_measured(sphericity, correlation) result(res)
+  type(rm_measured), intent(in) :: sphericity
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "sphericity"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [sphericity%value]
+  std_devs = [sphericity%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_wen_yu_voidage_viscous_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function richardson_zaki_exponent_measured(re, wall_ratio, correlation) result(res)
+  type(rm_measured), intent(in) :: re, wall_ratio
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(2), std_devs(2), grad(2)
+  character(len=16), parameter :: names(2) = [character(len=16) :: "re", "wall_ratio"]
+  real(c_double), target :: corr(4)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value, wall_ratio%value]
+  std_devs = [re%std_dev, wall_ratio%std_dev]
+  call load_correlation(2, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_richardson_zaki_exponent_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 2)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function garside_al_dibouni_exponent_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_garside_al_dibouni_exponent_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function rowe_exponent_measured(re, correlation) result(res)
+  type(rm_measured), intent(in) :: re
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value]
+  std_devs = [re%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_rowe_exponent_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function hindered_settling_velocity_measured(v_terminal, voidage, n, correlation) result(res)
+  type(rm_measured), intent(in) :: v_terminal, voidage, n
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "v_terminal", "voidage", "n"]
+  real(c_double), target :: corr(9)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [v_terminal%value, voidage%value, n%value]
+  std_devs = [v_terminal%std_dev, voidage%std_dev, n%std_dev]
+  call load_correlation(3, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_hindered_settling_velocity_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function expanded_bed_voidage_measured(velocity, v_terminal, n, correlation) result(res)
+  type(rm_measured), intent(in) :: velocity, v_terminal, n
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "velocity", "v_terminal", "n"]
+  real(c_double), target :: corr(9)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [velocity%value, v_terminal%value, n%value]
+  std_devs = [velocity%std_dev, v_terminal%std_dev, n%std_dev]
+  call load_correlation(3, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_expanded_bed_voidage_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function ergun_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, correlation) result(res)
+  type(rm_measured), intent(in) :: diameter, voidage, velocity, rho_fluid, mu
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "voidage", &
+    "velocity", "rho_fluid", "mu"]
+  real(c_double), target :: corr(25)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [diameter%value, voidage%value, velocity%value, rho_fluid%value, mu%value]
+  std_devs = [diameter%std_dev, voidage%std_dev, velocity%std_dev, rho_fluid%std_dev, mu%std_dev]
+  call load_correlation(5, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_ergun_pressure_gradient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function kta_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, correlation) result(res)
+  type(rm_measured), intent(in) :: diameter, voidage, velocity, rho_fluid, mu
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "voidage", &
+    "velocity", "rho_fluid", "mu"]
+  real(c_double), target :: corr(25)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [diameter%value, voidage%value, velocity%value, rho_fluid%value, mu%value]
+  std_devs = [diameter%std_dev, voidage%std_dev, velocity%std_dev, rho_fluid%std_dev, mu%std_dev]
+  call load_correlation(5, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_kta_pressure_gradient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function kozeny_carman_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, correlation) result(res)
+  type(rm_measured), intent(in) :: diameter, voidage, velocity, rho_fluid, mu
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "voidage", &
+    "velocity", "rho_fluid", "mu"]
+  real(c_double), target :: corr(25)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [diameter%value, voidage%value, velocity%value, rho_fluid%value, mu%value]
+  std_devs = [diameter%std_dev, voidage%std_dev, velocity%std_dev, rho_fluid%std_dev, mu%std_dev]
+  call load_correlation(5, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_kozeny_carman_pressure_gradient_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function ergun_superficial_velocity_measured(diameter, voidage, gradient, rho_fluid, mu, correlation) result(res)
+  type(rm_measured), intent(in) :: diameter, voidage, gradient, rho_fluid, mu
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "voidage", &
+    "gradient", "rho_fluid", "mu"]
+  real(c_double), target :: corr(25)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [diameter%value, voidage%value, gradient%value, rho_fluid%value, mu%value]
+  std_devs = [diameter%std_dev, voidage%std_dev, gradient%std_dev, rho_fluid%std_dev, mu%std_dev]
+  call load_correlation(5, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_ergun_superficial_velocity_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function stokes_relaxation_time_measured(diameter, rho_particle, mu, correlation) result(res)
+  type(rm_measured), intent(in) :: diameter, rho_particle, mu
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "diameter", "rho_particle", "mu"]
+  real(c_double), target :: corr(9)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [diameter%value, rho_particle%value, mu%value]
+  std_devs = [diameter%std_dev, rho_particle%std_dev, mu%std_dev]
+  call load_correlation(3, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_stokes_relaxation_time_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function stokes_transient_velocity_measured(time, tau, v0, v_terminal, correlation) result(res)
+  type(rm_measured), intent(in) :: time, tau, v0, v_terminal
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(4), std_devs(4), grad(4)
+  character(len=16), parameter :: names(4) = [character(len=16) :: "time", "tau", "v0", &
+    "v_terminal"]
+  real(c_double), target :: corr(16)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [time%value, tau%value, v0%value, v_terminal%value]
+  std_devs = [time%std_dev, tau%std_dev, v0%std_dev, v_terminal%std_dev]
+  call load_correlation(4, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_stokes_transient_velocity_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 4)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function stokes_transient_distance_measured(time, tau, v0, v_terminal, correlation) result(res)
+  type(rm_measured), intent(in) :: time, tau, v0, v_terminal
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(4), std_devs(4), grad(4)
+  character(len=16), parameter :: names(4) = [character(len=16) :: "time", "tau", "v0", &
+    "v_terminal"]
+  real(c_double), target :: corr(16)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [time%value, tau%value, v0%value, v_terminal%value]
+  std_devs = [time%std_dev, tau%std_dev, v0%std_dev, v_terminal%std_dev]
+  call load_correlation(4, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_stokes_transient_distance_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 4)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function stokes_terminal_velocity_measured(diameter, rho_particle, rho_fluid, mu, g, correlation) result(res)
+  type(rm_measured), intent(in) :: diameter, rho_particle, rho_fluid, mu, g
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "rho_particle", &
+    "rho_fluid", "mu", "g"]
+  real(c_double), target :: corr(25)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [diameter%value, rho_particle%value, rho_fluid%value, mu%value, g%value]
+  std_devs = [diameter%std_dev, rho_particle%std_dev, rho_fluid%std_dev, mu%std_dev, g%std_dev]
+  call load_correlation(5, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_stokes_terminal_velocity_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function fluidized_bed_pressure_drop_measured(height, voidage, rho_particle, rho_fluid, g, correlation) result(res)
+  type(rm_measured), intent(in) :: height, voidage, rho_particle, rho_fluid, g
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "height", "voidage", &
+    "rho_particle", "rho_fluid", "g"]
+  real(c_double), target :: corr(25)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [height%value, voidage%value, rho_particle%value, rho_fluid%value, g%value]
+  std_devs = [height%std_dev, voidage%std_dev, rho_particle%std_dev, rho_fluid%std_dev, g%std_dev]
+  call load_correlation(5, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_fluidized_bed_pressure_drop_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function bed_height_at_voidage_measured(height0, voidage0, voidage, correlation) result(res)
+  type(rm_measured), intent(in) :: height0, voidage0, voidage
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "height0", "voidage0", "voidage"]
+  real(c_double), target :: corr(9)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [height0%value, voidage0%value, voidage%value]
+  std_devs = [height0%std_dev, voidage0%std_dev, voidage%std_dev]
+  call load_correlation(3, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_bed_height_at_voidage_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function richardson_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
+  type(rm_measured), intent(in) :: ar
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [ar%value]
+  std_devs = [ar%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_richardson_minimum_fluidization_reynolds_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function saxena_vogel_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
+  type(rm_measured), intent(in) :: ar
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [ar%value]
+  std_devs = [ar%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_saxena_vogel_minimum_fluidization_reynolds_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function babu_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
+  type(rm_measured), intent(in) :: ar
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
+  real(c_double), target :: corr(1)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [ar%value]
+  std_devs = [ar%std_dev]
+  call load_correlation(1, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_babu_minimum_fluidization_reynolds_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+  function note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=160) :: text
+    text = text_from_ptr(c_note_text_ptr(note), 160)
+  end function note_text
+
+  subroutine load_correlation(n, correlation, corr, corr_ptr, detail, ok)
+    integer, intent(in) :: n
+    real(c_double), intent(in), optional :: correlation(:,:)
+    real(c_double), intent(inout), target :: corr(*)
+    type(c_ptr), intent(out) :: corr_ptr
+    type(rm_c_detail), intent(inout) :: detail
+    logical, intent(out) :: ok
+    character(len=*), parameter :: field = "correlation"
+    character(len=*), parameter :: reason = "correlation must be n by n"
+    integer :: i, j
+    ok = .true.
+    corr_ptr = c_null_ptr
+    if (.not. present(correlation)) return
+    if (size(correlation, 1) /= n .or. size(correlation, 2) /= n) then
+      ok = .false.
+      detail%field = c_null_char
+      detail%reason = c_null_char
+      do i = 1, len(field)
+        detail%field(i) = field(i:i)
+      end do
+      do i = 1, len(reason)
+        detail%reason(i) = reason(i:i)
+      end do
+      return
+    end if
+    do i = 1, n
+      do j = 1, n
+        corr((i - 1) * n + j) = correlation(i, j)
+      end do
+    end do
+    corr_ptr = c_loc(corr(1))
+  end subroutine load_correlation
+
+  function pack_measured(status, out, grad, detail, n) result(res)
+    integer(c_int32_t), intent(in) :: status
+    type(rm_c_measured_out), intent(in) :: out
+    real(c_double), intent(in) :: grad(*)
+    type(rm_c_detail), intent(in) :: detail
+    integer, intent(in) :: n
+    type(rm_measured_result) :: res
+    res%status = status
+    res%kind = iand(status, 255_c_int32_t)
+    allocate(res%gradient(n))
+    res%gradient = 0.0_c_double
+    if (status == 0_c_int32_t) then
+      res%value = out%value
+      res%std_dev = out%std_dev
+      res%note = out%note
+      if (out%note /= 0_c_int32_t) then
+        res%note_kind = iand(out%note, 255_c_int32_t)
+        res%note_position = out%note / 256 - 1
+      end if
+      res%gradient = grad(1:n)
+    else
+      res%position = status / 256 - 1
+      res%field = chars_to_text(detail%field, 32)
+      res%reason = chars_to_text(detail%reason, 128)
+    end if
+  end function pack_measured
 
 end module ricemath_fluidparticles
