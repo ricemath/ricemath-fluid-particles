@@ -5977,3 +5977,14 @@ ok 23 - Every x34 wasm export has an Excel custom function
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/excel-xll/src/xll.c.
 71651 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/excel-xll/tests/harness.c.
+146989 warnings generated.
+
+== XLL: UDF harness under wine
+XLL replay: 2120 f64 rows, 292 unregistered, 0 differences (4822 total records)
+FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0.5) = 48
+FLUIDPARTICLES.PARTICLE_REYNOLDS_NUMBER(0.1,0.001,1000,0.001) = 100
+FLUIDPARTICLES.STOKES_TRANSIENT_VELOCITY(1,1,0,1) = 0.632120558829
+FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0) = #NUM!
+XLL: 63 UDFs, 0 failures
+
+GATE GREEN
