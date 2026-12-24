@@ -5,6 +5,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 #include "ricemath_fluidparticles.h"
+#include "ricemath_fluid_particles_uncertain.h"
 
 /* Call the R drag function. An R error must not unwind through the library. */
 static double rm_r_drag(double re, void *ctx) {
@@ -1297,8 +1298,144 @@ static SEXP w_random_bed_voidage_dixon_f32(SEXP a_diameter_ratio) {
   return rm_r_result(status, (double)out, &detail);
 }
 
+typedef struct {
+  const char *name;
+  int32_t (*wide)(const double *, const double *, const double *, rm_measured_out *, double *,
+                  rm_fluidparticles_error_detail *);
+  int32_t (*narrow)(const float *, const float *, const float *, rm_measured_out_f32 *, float *,
+                    rm_fluidparticles_error_detail *);
+} rm_propagate_entry;
+
+static const rm_propagate_entry rm_propagate_table[] = {
+  {"particle_reynolds_number", rm_fluidparticles_particle_reynolds_number_propagate, rm_fluidparticles_particle_reynolds_number_propagate_f32},
+  {"packed_bed_reynolds_number", rm_fluidparticles_packed_bed_reynolds_number_propagate, rm_fluidparticles_packed_bed_reynolds_number_propagate_f32},
+  {"archimedes_number", rm_fluidparticles_archimedes_number_propagate, rm_fluidparticles_archimedes_number_propagate_f32},
+  {"stokes_drag_coefficient", rm_fluidparticles_stokes_drag_coefficient_propagate, rm_fluidparticles_stokes_drag_coefficient_propagate_f32},
+  {"oseen_drag_coefficient", rm_fluidparticles_oseen_drag_coefficient_propagate, rm_fluidparticles_oseen_drag_coefficient_propagate_f32},
+  {"schiller_naumann_drag_coefficient", rm_fluidparticles_schiller_naumann_drag_coefficient_propagate, rm_fluidparticles_schiller_naumann_drag_coefficient_propagate_f32},
+  {"clift_gauvin_drag_coefficient", rm_fluidparticles_clift_gauvin_drag_coefficient_propagate, rm_fluidparticles_clift_gauvin_drag_coefficient_propagate_f32},
+  {"haider_levenspiel_drag_coefficient", rm_fluidparticles_haider_levenspiel_drag_coefficient_propagate, rm_fluidparticles_haider_levenspiel_drag_coefficient_propagate_f32},
+  {"morrison_drag_coefficient", rm_fluidparticles_morrison_drag_coefficient_propagate, rm_fluidparticles_morrison_drag_coefficient_propagate_f32},
+  {"almedeij_drag_coefficient", rm_fluidparticles_almedeij_drag_coefficient_propagate, rm_fluidparticles_almedeij_drag_coefficient_propagate_f32},
+  {"ceylan_drag_coefficient", rm_fluidparticles_ceylan_drag_coefficient_propagate, rm_fluidparticles_ceylan_drag_coefficient_propagate_f32},
+  {"cheng_drag_coefficient", rm_fluidparticles_cheng_drag_coefficient_propagate, rm_fluidparticles_cheng_drag_coefficient_propagate_f32},
+  {"khan_richardson_drag_coefficient", rm_fluidparticles_khan_richardson_drag_coefficient_propagate, rm_fluidparticles_khan_richardson_drag_coefficient_propagate_f32},
+  {"swamee_ojha_drag_coefficient", rm_fluidparticles_swamee_ojha_drag_coefficient_propagate, rm_fluidparticles_swamee_ojha_drag_coefficient_propagate_f32},
+  {"rouse_drag_coefficient", rm_fluidparticles_rouse_drag_coefficient_propagate, rm_fluidparticles_rouse_drag_coefficient_propagate_f32},
+  {"engelund_hansen_drag_coefficient", rm_fluidparticles_engelund_hansen_drag_coefficient_propagate, rm_fluidparticles_engelund_hansen_drag_coefficient_propagate_f32},
+  {"graf_drag_coefficient", rm_fluidparticles_graf_drag_coefficient_propagate, rm_fluidparticles_graf_drag_coefficient_propagate_f32},
+  {"mikhailov_freire_drag_coefficient", rm_fluidparticles_mikhailov_freire_drag_coefficient_propagate, rm_fluidparticles_mikhailov_freire_drag_coefficient_propagate_f32},
+  {"haider_levenspiel_shape_drag_coefficient", rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_propagate, rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_propagate_f32},
+  {"ganser_drag_coefficient", rm_fluidparticles_ganser_drag_coefficient_propagate, rm_fluidparticles_ganser_drag_coefficient_propagate_f32},
+  {"ergun_minimum_fluidization_reynolds", rm_fluidparticles_ergun_minimum_fluidization_reynolds_propagate, rm_fluidparticles_ergun_minimum_fluidization_reynolds_propagate_f32},
+  {"wen_yu_minimum_fluidization_reynolds", rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_propagate, rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_propagate_f32},
+  {"chitester_minimum_fluidization_reynolds", rm_fluidparticles_chitester_minimum_fluidization_reynolds_propagate, rm_fluidparticles_chitester_minimum_fluidization_reynolds_propagate_f32},
+  {"grace_minimum_fluidization_reynolds", rm_fluidparticles_grace_minimum_fluidization_reynolds_propagate, rm_fluidparticles_grace_minimum_fluidization_reynolds_propagate_f32},
+  {"wen_yu_voidage_inertial", rm_fluidparticles_wen_yu_voidage_inertial_propagate, rm_fluidparticles_wen_yu_voidage_inertial_propagate_f32},
+  {"wen_yu_voidage_viscous", rm_fluidparticles_wen_yu_voidage_viscous_propagate, rm_fluidparticles_wen_yu_voidage_viscous_propagate_f32},
+  {"richardson_zaki_exponent", rm_fluidparticles_richardson_zaki_exponent_propagate, rm_fluidparticles_richardson_zaki_exponent_propagate_f32},
+  {"garside_al_dibouni_exponent", rm_fluidparticles_garside_al_dibouni_exponent_propagate, rm_fluidparticles_garside_al_dibouni_exponent_propagate_f32},
+  {"rowe_exponent", rm_fluidparticles_rowe_exponent_propagate, rm_fluidparticles_rowe_exponent_propagate_f32},
+  {"hindered_settling_velocity", rm_fluidparticles_hindered_settling_velocity_propagate, rm_fluidparticles_hindered_settling_velocity_propagate_f32},
+  {"expanded_bed_voidage", rm_fluidparticles_expanded_bed_voidage_propagate, rm_fluidparticles_expanded_bed_voidage_propagate_f32},
+  {"ergun_pressure_gradient", rm_fluidparticles_ergun_pressure_gradient_propagate, rm_fluidparticles_ergun_pressure_gradient_propagate_f32},
+  {"kta_pressure_gradient", rm_fluidparticles_kta_pressure_gradient_propagate, rm_fluidparticles_kta_pressure_gradient_propagate_f32},
+  {"kozeny_carman_pressure_gradient", rm_fluidparticles_kozeny_carman_pressure_gradient_propagate, rm_fluidparticles_kozeny_carman_pressure_gradient_propagate_f32},
+  {"ergun_superficial_velocity", rm_fluidparticles_ergun_superficial_velocity_propagate, rm_fluidparticles_ergun_superficial_velocity_propagate_f32},
+  {"stokes_relaxation_time", rm_fluidparticles_stokes_relaxation_time_propagate, rm_fluidparticles_stokes_relaxation_time_propagate_f32},
+  {"stokes_transient_velocity", rm_fluidparticles_stokes_transient_velocity_propagate, rm_fluidparticles_stokes_transient_velocity_propagate_f32},
+  {"stokes_transient_distance", rm_fluidparticles_stokes_transient_distance_propagate, rm_fluidparticles_stokes_transient_distance_propagate_f32},
+  {"stokes_terminal_velocity", rm_fluidparticles_stokes_terminal_velocity_propagate, rm_fluidparticles_stokes_terminal_velocity_propagate_f32},
+  {"fluidized_bed_pressure_drop", rm_fluidparticles_fluidized_bed_pressure_drop_propagate, rm_fluidparticles_fluidized_bed_pressure_drop_propagate_f32},
+  {"bed_height_at_voidage", rm_fluidparticles_bed_height_at_voidage_propagate, rm_fluidparticles_bed_height_at_voidage_propagate_f32},
+  {"richardson_minimum_fluidization_reynolds", rm_fluidparticles_richardson_minimum_fluidization_reynolds_propagate, rm_fluidparticles_richardson_minimum_fluidization_reynolds_propagate_f32},
+  {"saxena_vogel_minimum_fluidization_reynolds", rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_propagate, rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_propagate_f32},
+  {"babu_minimum_fluidization_reynolds", rm_fluidparticles_babu_minimum_fluidization_reynolds_propagate, rm_fluidparticles_babu_minimum_fluidization_reynolds_propagate_f32},
+  {"thonglimp_minimum_fluidization_reynolds", rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_propagate, rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_propagate_f32},
+  {"francis_wall_factor", rm_fluidparticles_francis_wall_factor_propagate, rm_fluidparticles_francis_wall_factor_propagate_f32},
+  {"haberman_sayre_wall_factor", rm_fluidparticles_haberman_sayre_wall_factor_propagate, rm_fluidparticles_haberman_sayre_wall_factor_propagate_f32},
+  {"munroe_wall_factor", rm_fluidparticles_munroe_wall_factor_propagate, rm_fluidparticles_munroe_wall_factor_propagate_f32},
+  {"di_felice_wall_factor", rm_fluidparticles_di_felice_wall_factor_propagate, rm_fluidparticles_di_felice_wall_factor_propagate_f32},
+  {"dimensionless_diameter", rm_fluidparticles_dimensionless_diameter_propagate, rm_fluidparticles_dimensionless_diameter_propagate_f32},
+  {"dimensionless_velocity", rm_fluidparticles_dimensionless_velocity_propagate, rm_fluidparticles_dimensionless_velocity_propagate_f32},
+  {"stokes_number", rm_fluidparticles_stokes_number_propagate, rm_fluidparticles_stokes_number_propagate_f32},
+  {"ferguson_church_dimensionless_velocity", rm_fluidparticles_ferguson_church_dimensionless_velocity_propagate, rm_fluidparticles_ferguson_church_dimensionless_velocity_propagate_f32},
+  {"hadamard_rybczynski_factor", rm_fluidparticles_hadamard_rybczynski_factor_propagate, rm_fluidparticles_hadamard_rybczynski_factor_propagate_f32},
+  {"hadamard_rybczynski_drag_coefficient", rm_fluidparticles_hadamard_rybczynski_drag_coefficient_propagate, rm_fluidparticles_hadamard_rybczynski_drag_coefficient_propagate_f32},
+  {"hadamard_rybczynski_terminal_velocity", rm_fluidparticles_hadamard_rybczynski_terminal_velocity_propagate, rm_fluidparticles_hadamard_rybczynski_terminal_velocity_propagate_f32},
+  {"holzer_sommerfeld_drag_coefficient", rm_fluidparticles_holzer_sommerfeld_drag_coefficient_propagate, rm_fluidparticles_holzer_sommerfeld_drag_coefficient_propagate_f32},
+  {"tran_cong_drag_coefficient", rm_fluidparticles_tran_cong_drag_coefficient_propagate, rm_fluidparticles_tran_cong_drag_coefficient_propagate_f32},
+  {"power_law_particle_reynolds_number", rm_fluidparticles_power_law_particle_reynolds_number_propagate, rm_fluidparticles_power_law_particle_reynolds_number_propagate_f32},
+  {"power_law_drag_coefficient_amu", rm_fluidparticles_power_law_drag_coefficient_amu_propagate, rm_fluidparticles_power_law_drag_coefficient_amu_propagate_f32},
+  {"power_law_drag_coefficient_kmy", rm_fluidparticles_power_law_drag_coefficient_kmy_propagate, rm_fluidparticles_power_law_drag_coefficient_kmy_propagate_f32},
+  {"power_law_terminal_velocity_amu", rm_fluidparticles_power_law_terminal_velocity_amu_propagate, rm_fluidparticles_power_law_terminal_velocity_amu_propagate_f32},
+  {"power_law_terminal_velocity_kmy", rm_fluidparticles_power_law_terminal_velocity_kmy_propagate, rm_fluidparticles_power_law_terminal_velocity_kmy_propagate_f32},
+  {"gravity_yield_number", rm_fluidparticles_gravity_yield_number_propagate, rm_fluidparticles_gravity_yield_number_propagate_f32},
+  {"eotvos_number", rm_fluidparticles_eotvos_number_propagate, rm_fluidparticles_eotvos_number_propagate_f32},
+  {"morton_number", rm_fluidparticles_morton_number_propagate, rm_fluidparticles_morton_number_propagate_f32},
+  {"mendelson_bubble_velocity", rm_fluidparticles_mendelson_bubble_velocity_propagate, rm_fluidparticles_mendelson_bubble_velocity_propagate_f32},
+  {"davies_taylor_bubble_velocity", rm_fluidparticles_davies_taylor_bubble_velocity_propagate, rm_fluidparticles_davies_taylor_bubble_velocity_propagate_f32},
+  {"bubble_drag_coefficient_tomiyama_clean", rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_propagate, rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_propagate_f32},
+  {"bubble_drag_coefficient_tomiyama_contaminated", rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_propagate, rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_propagate_f32},
+  {"distorted_drag_coefficient_ishii_zuber", rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_propagate, rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_propagate_f32},
+  {"grace_terminal_velocity", rm_fluidparticles_grace_terminal_velocity_propagate, rm_fluidparticles_grace_terminal_velocity_propagate_f32},
+  {"random_bed_voidage_jeschar", rm_fluidparticles_random_bed_voidage_jeschar_propagate, rm_fluidparticles_random_bed_voidage_jeschar_propagate_f32},
+  {"random_bed_voidage_dixon", rm_fluidparticles_random_bed_voidage_dixon_propagate, rm_fluidparticles_random_bed_voidage_dixon_propagate_f32},
+  {NULL, NULL, NULL}};
+
+/* One propagation: a list(value, std_dev, note, gradient), or the error list of rm_r_result. */
+static SEXP w_propagate(SEXP a_name, SEXP a_values, SEXP a_std_devs, SEXP a_correlation,
+                        SEXP a_single) {
+  const char *name = CHAR(STRING_ELT(a_name, 0));
+  const rm_propagate_entry *entry = rm_propagate_table;
+  while (entry->name != NULL && strcmp(entry->name, name) != 0) entry++;
+  if (entry->name == NULL) Rf_error("no propagation for %s", name);
+  const int single = Rf_asLogical(a_single) == 1;
+  const R_xlen_t n = Rf_xlength(a_values);
+  const R_xlen_t square = Rf_isNull(a_correlation) ? 0 : n * n;
+  double *gradient = (double *)R_alloc((size_t)n, sizeof(double));
+  float *gradient32 = (float *)R_alloc((size_t)n, sizeof(float));
+  float *values32 = (float *)R_alloc((size_t)n, sizeof(float));
+  float *std32 = (float *)R_alloc((size_t)n, sizeof(float));
+  float *matrix32 = (float *)R_alloc((size_t)(square > 0 ? square : 1), sizeof(float));
+  for (R_xlen_t i = 0; i < n; i++) {
+    values32[i] = (float)REAL(a_values)[i];
+    std32[i] = (float)REAL(a_std_devs)[i];
+  }
+  for (R_xlen_t i = 0; i < square; i++) matrix32[i] = (float)REAL(a_correlation)[i];
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  rm_measured_out out = {0, 0, 0};
+  rm_measured_out_f32 out32 = {0, 0, 0};
+  int32_t status;
+  if (single) {
+    status = entry->narrow(values32, std32, square > 0 ? matrix32 : NULL, &out32, gradient32,
+                           &detail);
+    out.value = out32.value;
+    out.std_dev = out32.std_dev;
+    out.note = out32.note;
+    for (R_xlen_t i = 0; i < n; i++) gradient[i] = gradient32[i];
+  } else {
+    status = entry->wide(REAL(a_values), REAL(a_std_devs),
+                         square > 0 ? REAL(a_correlation) : NULL, &out, gradient, &detail);
+  }
+  if (status != 0) return rm_r_result(status, 0.0, &detail);
+  const char *names[] = {"value", "std_dev", "note", "gradient", ""};
+  SEXP list = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(list, 0, Rf_ScalarReal(out.value));
+  SET_VECTOR_ELT(list, 1, Rf_ScalarReal(out.std_dev));
+  SET_VECTOR_ELT(list, 2, Rf_ScalarInteger(out.note));
+  SEXP grad = PROTECT(Rf_allocVector(REALSXP, n));
+  for (R_xlen_t i = 0; i < n; i++) REAL(grad)[i] = gradient[i];
+  SET_VECTOR_ELT(list, 3, grad);
+  UNPROTECT(2);
+  return list;
+}
+
+
 static const R_CallMethodDef calls[] = {
     {"w_version", (DL_FUNC)&w_version, 0},
+    {"w_propagate", (DL_FUNC)&w_propagate, 5},
     {"w_particle_reynolds_number", (DL_FUNC)&w_particle_reynolds_number, 4},
     {"w_particle_reynolds_number_f32", (DL_FUNC)&w_particle_reynolds_number_f32, 4},
     {"w_packed_bed_reynolds_number", (DL_FUNC)&w_packed_bed_reynolds_number, 5},
