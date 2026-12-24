@@ -4,7 +4,7 @@
 lin <- function(nominal, terms) structure(list(nominal = nominal, terms = terms), class = "uncertain")
 base_var <- function(nominal, sd, key) lin(nominal, structure(list(c(1, sd)), names = key))
 nominal <- function(x) x$nominal
-std_dev <- function(x) sqrt(sum(vapply(x$terms, function(t) (t[1] * t[2])^2, 0)))
+std_dev <- function(x) if (!is.null(x$sd)) x$sd else sqrt(sum(vapply(x$terms, function(t) (t[1] * t[2])^2, 0)))
 covariance <- function(x, y) {
   sum(vapply(intersect(names(x$terms), names(y$terms)), function(k) {
     x$terms[[k]][1] * y$terms[[k]][1] * x$terms[[k]][2]^2
@@ -29,6 +29,7 @@ Ops.uncertain <- function(e1, e2) {
     "*" = if (inherits(e1, "uncertain")) scale(e1, e2) else scale(e2, e1),
     stop("operator not supported"))
 }
+registerS3method("Ops", "uncertain", Ops.uncertain)
 
 reference <- function() {
   folder <- Sys.getenv("RICEMATH_FLUIDPARTICLES_DATA")
@@ -86,7 +87,7 @@ test_that("R preserves shared input correlations", {
 })
 
 test_that("R rejects invalid inputs", {
-  raw <- function(n, s) structure(list(nominal = n, terms = list(x = c(1, s))), class = "uncertain")
+  raw <- function(n, s) structure(list(nominal = n, sd = s, terms = list(x = c(1, 0.1))), class = "uncertain")
   for (bad in c(-1, Inf, NaN)) {
     expect_error(stokes_drag_coefficient(raw(0.5, bad)), "std_dev")
   }
@@ -105,25 +106,23 @@ test_that("R warns at input limits", {
 })
 
 test_that("R handles correlated corners", {
-  # A seam of a piecewise law: the result still carries the full gradient and a finite deviation.
-  seam <- 1000
-  result <- tryCatch(schiller_naumann_drag_coefficient(base_var(seam * 0.999, 0.1, "x")),
-    warning = identity)
-  expect_true(inherits(result, "near_limit") || is.finite(std_dev(result)))
+  # A corner of the exponent law at re = 200 (docs/uncertainty-scope.md): both slopes agree, so
+  # the result is finite and the near_limit warning names the input.
+  w <- tryCatch(richardson_zaki_exponent(base_var(200, 1, "x"), 0), warning = identity)
+  expect_s3_class(w, "near_limit")
+  expect_match(conditionMessage(w), "re")
+  result <- suppressWarnings(richardson_zaki_exponent(base_var(200, 1, "x"), 0))
+  expect_true(is.finite(std_dev(result)))
+  expect_gte(std_dev(result), 0.0013 * 1)
+  expect_identical(result$nominal, richardson_zaki_exponent(200, 0))
 })
 
 test_that("R reports unavailable outputs", {
-  caught <- NULL
-  for (re in c(0.1, 0.5, 2, 20, 100, 1000)) {
-    for (cd in c(1e-6, 1e-3, 0.05)) {
-      r <- tryCatch(suppressWarnings(clift_gauvin_drag_coefficient(base_var(re, re * cd, "x"))),
-        ricemath_unavailable = identity, error = function(e) NULL)
-      if (inherits(r, "ricemath_unavailable")) caught <- r
-    }
-  }
-  if (!is.null(caught)) {
-    expect_identical(caught$name, "clift_gauvin_drag_coefficient")
-    expect_match(conditionMessage(caught), "unavailable")
-  }
-  expect_true(TRUE)
+  # A jump of the exponent law at re = 0.2 leaves no single-valued uncertainty.
+  caught <- tryCatch(suppressWarnings(richardson_zaki_exponent(base_var(0.2, 0.001, "x"), 0)),
+    error = identity)
+  expect_s3_class(caught, "ricemath_unavailable")
+  expect_identical(caught$name, "richardson_zaki_exponent")
+  expect_match(conditionMessage(caught), "richardson_zaki_exponent")
+  expect_identical(richardson_zaki_exponent(0.2, 0), richardson_zaki_exponent(0.2, 0))
 })

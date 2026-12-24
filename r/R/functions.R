@@ -139,13 +139,13 @@ rm_uncertain <- function(plain, name, args, env, single) {
   x <- vapply(seq_along(args), function(i) rm_number(nominals[[i]], params[i]), 0)
   matrix <- rm_correlation(args, flags, sds, covariance)
   out <- .Call(w_propagate, name, x, sds, matrix, single)
-  if (!is.null(out$status)) rm_check(out)
-  kind <- bitwAnd(out$note, 255L)
-  if (kind == 2L || is.nan(out$std_dev)) {
+  if (!is.null(out$status) && bitwAnd(out$status, 255L) != 10L) rm_check(out)
+  if (!is.null(out$status) || bitwAnd(out$note, 255L) == 2L || is.nan(out$std_dev)) {
     stop(rm_condition(
       sprintf("unavailable (%s): the output has no finite single-valued uncertainty", name),
       c("ricemath_unavailable", "ricemath_error", "error"), kind = "unavailable", name = name))
   }
+  kind <- bitwAnd(out$note, 255L)
   if (kind == 1L) {
     index <- bitwShiftR(out$note, 8L)
     label <- if (index >= 1L && index <= length(params)) params[index] else "input"
