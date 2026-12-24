@@ -63,5 +63,6 @@ public final class BindingTest {
     /** Run the binding checks. @param args unused @throws Exception on failure */
     public static void main(String[] args) throws Exception {
         coverage();
+        MeasuredTest.main(args);
     }
 }

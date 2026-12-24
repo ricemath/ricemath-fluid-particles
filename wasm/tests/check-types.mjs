@@ -16,9 +16,12 @@ try {
   function members(name) {
     const body = ts.match(new RegExp(`^export interface ${name} \\{([^}]+)\\}`, 'm'));
     assert.ok(body, `missing interface ${name}`);
-    return [...body[1].matchAll(/^\s+([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => x[1]);
+    return [...new Set([...body[1].matchAll(/^\s+([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => x[1]))];
   }
-  const functions = members('Functions');
+  // propagate is a non-enumerable member, so the numbered function list stays unchanged.
+  assert.equal(Object.keys(m.f64).includes('propagate'), false, 'propagate is not enumerable');
+  assert.equal(typeof m.f64.propagate, 'function', 'propagate exists');
+  const functions = members('Functions').filter(name => name !== 'propagate');
   equalNames(functions, Object.keys(m.f64), 'Functions versus f64');
   equalNames(functions, Object.keys(m.f32), 'Functions versus f32');
   equalNames(members('FluidParticles'), Object.keys(m), 'FluidParticles members');

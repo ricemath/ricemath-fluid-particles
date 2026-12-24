@@ -6,6 +6,7 @@ from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import ERROR_DETAIL, LIB, PROTOTYPES, X34_PROTOTYPES
+from ._uncertain import dispatch
 
 
 def _make(name: str, parameters: str, suffix: str) -> Callable[..., float]:
@@ -22,7 +23,10 @@ def _make(name: str, parameters: str, suffix: str) -> Callable[..., float]:
     def call(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
         output, detail = scalar(), ERROR_DETAIL()
-        check(native(*bound.arguments.values(), ct.byref(output), ct.byref(detail)), detail)
+        try:
+            check(native(*bound.arguments.values(), ct.byref(output), ct.byref(detail)), detail)
+        except ct.ArgumentError as error:
+            return dispatch(name, call, bool(suffix), dict(bound.arguments), error)
         return output.value
 
     call.__name__ = call.__qualname__ = name + suffix

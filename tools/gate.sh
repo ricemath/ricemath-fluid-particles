@@ -569,6 +569,9 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_fluid_particles_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_fluid_particles_wasm.wasm < target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+python3 -I tools/gen_wasm_propagate.py --check
+python3 -I tools/gen_wasm_dts.py --check
+node wasm/tests/uncertain.mjs target/wasm/ricemath_fluid_particles_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_fluid_particles_wasm.wasm > target/wasm/example.actual

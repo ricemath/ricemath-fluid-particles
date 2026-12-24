@@ -169,6 +169,10 @@ Other public exports:
 | `OutOfRangeError` | Kind 2, also a ValueError |
 | `NoValueError` | Kind 3, also an ArithmeticError |
 | `NoConvergenceError` | Kind 4, also an ArithmeticError |
+| `BadCorrelationError` | Invalid correlation matrix passed with uncertain inputs |
+| `BadStdDevError` | Negative, infinite or NaN std_dev of an uncertain input |
+| `UnavailableError` | Every requested uncertain output is unavailable |
+| `NearLimitWarning` | UserWarning: an input lies within two standard deviations of its limit |
 | `LibraryNotFoundError` | OSError raised if the shared library cannot be loaded |
 | `__version__` | Version string from rm_fluidparticles_version |
 
