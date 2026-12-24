@@ -1499,6 +1499,10 @@ def page_program() -> str:
     " "//trim(bad%reason)
   good = stokes_drag_coefficient(0.5_c_double)
   write(line4, "(a, f0.1)") "Stokes Cd: ", good%value
+  write(error_unit, "(a)") "DBG1 "//trim(line1)
+  write(error_unit, "(a)") "DBG2 "//trim(line2)
+  write(error_unit, "(a)") "DBG3 "//trim(line3)
+  write(error_unit, "(a)") "DBG4 "//trim(line4)
   if (index(text, trim(line1)) == 0) call missing(line1)
   if (index(text, trim(line2)) == 0) call missing(line2)
   if (index(text, trim(line3)) == 0) call missing(line3)
