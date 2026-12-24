@@ -21,3 +21,4 @@ all four languages already have the functions; running gate
 python README sections + docs/python.md table missing for 13 fns; gate failing on 4 py tests; writing them
 python README/docs table done, pytest green; running full gate
 - 2026-12-24T21:15:40Z launcher: no commit for 68 s; 1432 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-d58ae4a3bb03462a8a18b8751e0f6ccc.md, excel-xll/src/xll_law.h, python/README.md, python/tests/test_pyo3_parity.py.
+- 2026-12-24T21:16:45Z launcher: no commit for 61 s; 1497 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-d58ae4a3bb03462a8a18b8751e0f6ccc.md, excel-xll/src/xll_law.h, python/README.md, python/tests/test_pyo3_parity.py.
