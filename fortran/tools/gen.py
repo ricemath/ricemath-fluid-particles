@@ -2072,14 +2072,15 @@ def uncertain_program(functions: list[dict[str, Any]]) -> str:
                               f"], {fnum(sd)})", indent=2))
         body.append(wrap_call(f"r = {name}(", [m.replace(f", {fnum(s)})", ", 0.0_c_double)")
                                                 for m, s in zip(measured, devs)], ")", indent=2))
-        body.append(f'  if (r%status /= 0_c_int32_t .or. r%std_dev /= 0.0_c_double) call die("{name} exact")')
+        body.append(f'  if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) call die("{name} exact")')
     calls = "\n".join(body)
     return f"""! Given the reference file of the C layer, when each measured generic runs with the correlation
 ! omitted and supplied, then value, deviation and gradient agree and the nominal value is the plain
 ! result bit for bit. Exact inputs give zero deviation; a bad deviation names std_dev.
 program uncertain
-  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t, c_int64_t
   use, intrinsic :: iso_fortran_env, only: error_unit
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_positive_inf, ieee_quiet_nan
   use ricemath_fluidparticles
   implicit none
   type(rm_result) :: p
@@ -2087,9 +2088,9 @@ program uncertain
 {calls}
   r = stokes_drag_coefficient(rm_measured(0.5_c_double, -1.0_c_double))
   if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("negative std_dev")
-  r = stokes_drag_coefficient(rm_measured(0.5_c_double, huge(1.0_c_double) * 2.0_c_double))
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, ieee_value(1.0_c_double, ieee_positive_inf)))
   if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("infinite std_dev")
-  r = stokes_drag_coefficient(rm_measured(0.5_c_double, sqrt(-1.0_c_double)))
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, ieee_value(1.0_c_double, ieee_quiet_nan)))
   if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("nan std_dev")
   r = stokes_drag_coefficient(rm_measured(10.0_c_double, 0.0_c_double))
   if (r%status == 0_c_int32_t .or. r%kind /= RM_FLUIDPARTICLES_OUT_OF_RANGE) call die("nominal error")
@@ -2115,7 +2116,7 @@ contains
     real(c_double), intent(in) :: value, gradient(:), sd
     integer :: i
     if (r%status /= 0_c_int32_t) call die(label // " status")
-    if (r%value /= p%value) call die(label // " nominal bits")
+    if (transfer(r%value, 0_c_int64_t) /= transfer(p%value, 0_c_int64_t)) call die(label // " nominal bits")
     if (.not. close(r%value, value)) call die(label // " value")
     if (.not. close(r%std_dev, sd)) call die(label // " std_dev")
     if (size(r%gradient) /= size(gradient)) call die(label // " gradient size")
