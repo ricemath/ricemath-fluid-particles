@@ -2,6 +2,7 @@
 #include "ricemath_fluid_particles_uncertain.h"
 #include <math.h>
 #include <pthread.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 static int failures = 0;
@@ -10,6 +11,20 @@ static void check(const char *label, int condition) {
         (void)printf("FAIL: %s\n", label);
         failures = 1;
     }
+}
+static int same64(double a, double b) {
+    uint64_t x;
+    uint64_t y;
+    (void)memcpy(&x, &a, sizeof x);
+    (void)memcpy(&y, &b, sizeof y);
+    return x == y;
+}
+static int same32(float a, float b) {
+    uint32_t x;
+    uint32_t y;
+    (void)memcpy(&x, &a, sizeof x);
+    (void)memcpy(&y, &b, sizeof y);
+    return x == y;
 }
 static int close_to(double a, double b) { return fabs(a - b) <= (1e-12 * fabs(b)) + 1e-300; }
 static void sentinel(rm_measured_out *o) {
@@ -39,17 +54,17 @@ static void plain_parity(void) {
     check("plain", rm_fluidparticles_stokes_drag_coefficient(0.5, &plain, NULL) == 0);
     check("plain32", rm_fluidparticles_stokes_drag_coefficient_f32(0.5F, &plain32, NULL) == 0);
     check("u status", rm_fluidparticles_stokes_drag_coefficient_u(mk(0.5, 0.0), &o, NULL) == 0);
-    check("u bits", memcmp(&o.value, &plain, sizeof plain) == 0);
+    check("u bits", same64(o.value, plain));
     check("u exact sd", o.std_dev == 0.0 && o.note == 0);
     check("f32_u status", rm_fluidparticles_stokes_drag_coefficient_f32_u(mk32(0.5F, 0.0F), &o32, NULL) == 0);
-    check("f32_u bits", memcmp(&o32.value, &plain32, sizeof plain32) == 0);
+    check("f32_u bits", same32(o32.value, plain32));
     check("f32_u exact sd", o32.std_dev == 0.0F && o32.note == 0);
     check("u sd", rm_fluidparticles_stokes_drag_coefficient_u(mk(0.5, 0.0005), &o, NULL) == 0 && close_to(o.std_dev, 0.048));
     {
         double r = 0.0;
         check("four inputs plain", rm_fluidparticles_particle_reynolds_number(0.1, 0.001, 1000.0, 0.001, &r, NULL) == 0);
         check("four inputs status", rm_fluidparticles_particle_reynolds_number_u(mk(0.1, 0.0), mk(0.001, 0.0), mk(1000.0, 0.0), mk(0.001, 0.0), &o, NULL) == 0);
-        check("four inputs bits", memcmp(&o.value, &r, sizeof r) == 0 && o.std_dev == 0.0 && o.note == 0);
+        check("four inputs bits", same64(o.value, r) && o.std_dev == 0.0 && o.note == 0);
     }
 }
 
@@ -101,7 +116,8 @@ static void errors(void) {
 #define LOOPS 3000
 static int worker_failed[WORKERS];
 static void *worker(void *arg) {
-    int id = (int)(intptr_t)arg;
+    const int *idp = (const int *)arg;
+    int id = *idp;
     int k;
     for (k = 0; k < LOOPS; ++k) {
         double re = 0.1 + (0.1 * id);
@@ -132,9 +148,10 @@ static void *worker(void *arg) {
 
 static void threads(void) {
     pthread_t t[WORKERS];
+    static int ids[WORKERS] = {0, 1, 2, 3};
     int i;
     for (i = 0; i < WORKERS; ++i) {
-        check("create", pthread_create(&t[i], NULL, worker, (void *)(intptr_t)i) == 0);
+        check("create", pthread_create(&t[i], NULL, worker, &ids[i]) == 0);
     }
     for (i = 0; i < WORKERS; ++i) {
         (void)pthread_join(t[i], NULL);
