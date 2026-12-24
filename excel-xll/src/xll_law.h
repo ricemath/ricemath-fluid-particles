@@ -8,6 +8,7 @@
 
 typedef struct { int32_t law; double shape; } law_context;
 /* The drag of the chosen law at re; a failure gives NaN, so the error never crosses the C call. */
+// cppcheck-suppress constParameterCallback ; the C callback type takes a non-const context
 static double law_drag(double re, void *context) {
   const law_context *chosen = context;
   double output = 0;

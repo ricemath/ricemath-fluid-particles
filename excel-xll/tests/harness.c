@@ -130,6 +130,16 @@ static void sample_inputs(const char *name, double *a) {
     if (strcmp(name, samples[i].name) == 0) { memcpy(a, samples[i].a, sizeof samples[i].a); }
   }
 }
+/* A one-argument drag function: zero and negative are invalid, a tiny value is invalid or below the range, and above 1e6 is out of range. */
+static void check_drag_limits(const replay_row *dispatch, FARPROC address, uint64_t count) {
+  if (count != 1 || strstr(dispatch->name, "drag_coefficient") == NULL || strstr(dispatch->name, "distorted") != NULL) { return; }
+  /* Ceylan has a lower Reynolds limit of 0.1, so a tiny value is out of range, not invalid. */
+  const int tiny = strcmp(dispatch->name, "ceylan_drag_coefficient") == 0 ? xlerrValue : xlerrNum;
+  check_error(dispatch->call(address, (double[]){0}), xlerrNum);
+  check_error(dispatch->call(address, (double[]){-1}), xlerrNum);
+  check_error(dispatch->call(address, (double[]){DBL_MIN}), tiny);
+  check_error(dispatch->call(address, (double[]){1000001}), xlerrValue);
+}
 static void check_udf(HMODULE module, const row *entry) {
   const unsigned before = failures;
   const replay_row *dispatch = lookup(entry->procedure + 4);
@@ -157,13 +167,7 @@ static void check_udf(HMODULE module, const row *entry) {
   const int32_t status = dispatch->core(a, &expected);
   check(status == 0);
   check(same_result(dispatch->call(address, a), status, number_bits(expected)));
-  if (count == 1 && strstr(dispatch->name, "drag_coefficient") != NULL && strstr(dispatch->name, "distorted") == NULL) {
-    check_error(dispatch->call(address, (double[]){0}), xlerrNum);
-    check_error(dispatch->call(address, (double[]){-1}), xlerrNum);
-    /* Ceylan has a lower Reynolds limit of 0.1, so a tiny value is out of range, not invalid. */
-    check_error(dispatch->call(address, (double[]){DBL_MIN}), strcmp(dispatch->name, "ceylan_drag_coefficient") == 0 ? xlerrValue : xlerrNum);
-    check_error(dispatch->call(address, (double[]){1000001}), xlerrValue);
-  }
+  check_drag_limits(dispatch, address, count);
   if (failures != before) { (void)fprintf(stderr, "%s: smoke check failed\n", dispatch->name); }
 }
 
