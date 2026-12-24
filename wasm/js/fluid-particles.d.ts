@@ -1,6 +1,7 @@
 export declare const STATUS: Readonly<{
   OK: 0; INVALID_INPUT: 1; OUT_OF_RANGE: 2; NO_VALUE: 3; NO_CONVERGENCE: 4;
-  NULL_POINTER: 5; PANIC: 6; UNKNOWN_ERROR: 7; BAD_CALL: 100;
+  NULL_POINTER: 5; PANIC: 6; UNKNOWN_ERROR: 7; BAD_STD_DEV: 8; BAD_CORRELATION: 9;
+  UNAVAILABLE: 10; BAD_CALL: 100;
 }>;
 export declare const LAW: Readonly<{
   STOKES: 0; OSEEN: 1; SCHILLER_NAUMANN: 2; CLIFT_GAUVIN: 3;
@@ -15,7 +16,7 @@ export declare class FluidParticlesError extends Error {
   position: number;
   field: string;
   reason: string;
-  constructor(status: number, code: string, field?: string, reason?: string);
+  constructor(status: number, code: string, field?: string, reason?: string, position?: number);
 }
 /** File name of the module that the npm package holds next to fluid-particles.js. */
 export declare const WASM_FILE: 'fluid-particles.wasm';

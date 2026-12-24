@@ -16,7 +16,7 @@ try {
   function members(name) {
     const body = ts.match(new RegExp(`^export interface ${name} \\{([^}]+)\\}`, 'm'));
     assert.ok(body, `missing interface ${name}`);
-    return [...body[1].matchAll(/^\s+([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => x[1]);
+    return [...new Set([...body[1].matchAll(/^\s+([A-Za-z_$][\w$]*)\s*[:(]/gm)].map(x => x[1]))];
   }
   const functions = members('Functions');
   equalNames(functions, Object.keys(m.f64), 'Functions versus f64');
