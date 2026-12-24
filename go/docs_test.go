@@ -181,3 +181,21 @@ func TestGoNoReplaceText(t *testing.T) {
 	})
 	require(t, err == nil, err)
 }
+
+// Given the uncertainty example, when the document and example source are read,
+// then the plain example comes first, the U section is later and the blocks match.
+func TestDocsGoUncertaintySection(t *testing.T) {
+	doc := string(repoFile(t, "docs/go.md"))
+	source := readGoDoc(t, "example_test.go")
+	head, tail, ok := strings.Cut(doc, "## Uncertainty calls")
+	require(t, ok, "missing Uncertainty calls section")
+	require(t, !strings.Contains(strings.ToLower(head), "uncertain"), "uncertainty term before its section")
+	require(t, strings.Contains(head, "```go"), "no plain example first")
+	require(t, strings.Contains(tail, "plain calls do not change"), "missing unchanged statement")
+	marked := regexp.MustCompile("(?s)// docs-u:start\n(.*?)// docs-u:end\\s*// Output:\n(.*?)\n}").FindStringSubmatch(source)
+	require(t, marked != nil, "missing docs-u example")
+	code := strings.TrimSpace(strings.ReplaceAll(marked[1], "\n\t", "\n"))
+	output := strings.TrimPrefix(strings.ReplaceAll(strings.TrimSpace(marked[2]), "\n\t// ", "\n"), "// ")
+	require(t, strings.Contains(tail, "```go\n"+code+"\n```"), "docs-u code missing from docs/go.md")
+	require(t, strings.Contains(tail, "```text\n"+output+"\n```"), "docs-u output missing from docs/go.md")
+}
