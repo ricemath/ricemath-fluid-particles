@@ -21,7 +21,10 @@ fn plain_call_checks_for_a_reference_only_after_the_arity_check() {
 fn uncertain_path_follows_the_shared_rules() {
     let ffi = read("perl/lib/Math/RiceMath/FluidParticles/FFI.pm");
     assert!(ffi.contains("_propagate"));
-    assert!(ffi.contains("undef,"), "independent inputs: no correlation matrix");
+    assert!(
+        ffi.contains("undef,"),
+        "independent inputs: no correlation matrix"
+    );
     assert!(ffi.contains("correlations would be lost"));
     assert!(ffi.contains("std_dev"));
     assert!(ffi.contains("carp \"near_limit:"));
@@ -34,14 +37,19 @@ fn every_table_function_has_a_c_propagate_twin() {
     let pm = read("perl/lib/Math/RiceMath/FluidParticles.pm");
     let header = read("capi/include/ricemath_fluid_particles_uncertain.h");
     let start = pm.find("my @TABLE").expect("table");
-    let end = pm.find("# Functions that take a drag law first").expect("end");
+    let end = pm
+        .find("# Functions that take a drag law first")
+        .expect("end");
     let mut seen = 0;
     for line in pm[start..end].split("[ '").skip(1) {
         let name: String = line
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
             .collect();
-        assert!(header.contains(&format!("rm_fluidparticles_{name}_propagate(")), "{name}");
+        assert!(
+            header.contains(&format!("rm_fluidparticles_{name}_propagate(")),
+            "{name}"
+        );
         seen += 1;
     }
     assert!(seen >= 40);
