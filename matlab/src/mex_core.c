@@ -276,6 +276,35 @@ static mxArray *function_names(void)
   return cells;
 }
 
+/* The measured commands: a '<name>_propagate' call, or ('inputs', '<name>_propagate'). */
+static int measured_dispatch(const char *name, int nlhs, mxArray *plhs[], int nrhs,
+                             const mxArray *prhs[])
+{
+  const rm_pentry *pe = find_pentry(name);
+  if (pe != NULL) {
+    if (nrhs < 2 || (size_t)nrhs != (2U * pe->nargs) + 2U) {
+      mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "%s takes %u arguments",
+                        name, (unsigned)(2U * pe->nargs));
+    }
+    run_propagate(pe, nlhs, plhs, prhs + 2, (mxGetScalar(prhs[1]) != 0.0) ? 1 : 0);
+    return 1;
+  }
+  if (nrhs == 2 && mxIsChar(prhs[1]) && strcmp(name, "inputs") == 0) {
+    char target[96];
+    const rm_pentry *named = NULL;
+    if (mxGetString(prhs[1], target, (mwSize)sizeof target) == 0) {
+      named = find_pentry(target);
+    }
+    if (named == NULL) {
+      mexErrMsgIdAndTxt("ricemath:fluidparticles:unknown_function", "no measured call: %s", name);
+      return 1;
+    }
+    plhs[0] = input_names(named);
+    return 1;
+  }
+  return 0;
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[96];
@@ -295,25 +324,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   }
   const rm_entry *e = find_entry(name);
   if (e == NULL) {
-    const rm_pentry *pe = find_pentry(name);
-    if (pe != NULL) {
-      if (nrhs < 2 || (size_t)nrhs != (2U * pe->nargs) + 2U) {
-        mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "%s takes %u arguments",
-                          name, (unsigned)(2U * pe->nargs));
-      }
-      run_propagate(pe, nlhs, plhs, prhs + 2, (mxGetScalar(prhs[1]) != 0.0) ? 1 : 0);
-      return;
-    }
-    if (nrhs == 2 && mxIsChar(prhs[1]) && strcmp(name, "inputs") == 0) {
-      char target[96];
-      if (mxGetString(prhs[1], target, (mwSize)sizeof target) == 0) {
-        const rm_pentry *named = find_pentry(target);
-        if (named != NULL) {
-          plhs[0] = input_names(named);
-          return;
-        }
-      }
-      mexErrMsgIdAndTxt("ricemath:fluidparticles:unknown_function", "no measured call: %s", name);
+    if (measured_dispatch(name, nlhs, plhs, nrhs, prhs) != 0) {
       return;
     }
     mexErrMsgIdAndTxt("ricemath:fluidparticles:unknown_function", "unknown function: %s", name);
