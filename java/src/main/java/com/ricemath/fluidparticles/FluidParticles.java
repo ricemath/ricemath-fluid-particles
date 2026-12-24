@@ -1623,4 +1623,866 @@ public final class FluidParticles {
     public static float randomBedVoidageDixon(float diameterRatio) {
         return Native.scalar("random_bed_voidage_dixon_f32", true, diameterRatio).floatValue();
     }
+
+    // BEGIN generated measured overloads (tools/gen_java_propagate.py)
+
+
+    /** Compute particle reynolds number with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param velocity measured input, in plain units
+     * @param diameter measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult particleReynoldsNumber(Measured velocity, Measured diameter, Measured rhoFluid, Measured mu) {
+        return Propagation.particleReynoldsNumberPropagate(
+            new double[] {velocity.value(), diameter.value(), rhoFluid.value(), mu.value()}, new double[] {velocity.stdDev(), diameter.stdDev(), rhoFluid.stdDev(), mu.stdDev()}, null);
+    }
+
+    /** Compute packed bed reynolds number with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param velocity measured input, in plain units
+     * @param diameter measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @param voidage measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult packedBedReynoldsNumber(Measured velocity, Measured diameter, Measured rhoFluid, Measured mu, Measured voidage) {
+        return Propagation.packedBedReynoldsNumberPropagate(
+            new double[] {velocity.value(), diameter.value(), rhoFluid.value(), mu.value(), voidage.value()}, new double[] {velocity.stdDev(), diameter.stdDev(), rhoFluid.stdDev(), mu.stdDev(), voidage.stdDev()}, null);
+    }
+
+    /** Compute archimedes number with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult archimedesNumber(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g) {
+        return Propagation.archimedesNumberPropagate(
+            new double[] {diameter.value(), rhoParticle.value(), rhoFluid.value(), mu.value(), g.value()}, new double[] {diameter.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), mu.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute stokes drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult stokesDragCoefficient(Measured re) {
+        return Propagation.stokesDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute oseen drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult oseenDragCoefficient(Measured re) {
+        return Propagation.oseenDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute schiller naumann drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult schillerNaumannDragCoefficient(Measured re) {
+        return Propagation.schillerNaumannDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute clift gauvin drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult cliftGauvinDragCoefficient(Measured re) {
+        return Propagation.cliftGauvinDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute haider levenspiel drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult haiderLevenspielDragCoefficient(Measured re) {
+        return Propagation.haiderLevenspielDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute morrison drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult morrisonDragCoefficient(Measured re) {
+        return Propagation.morrisonDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute almedeij drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult almedeijDragCoefficient(Measured re) {
+        return Propagation.almedeijDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute ceylan drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult ceylanDragCoefficient(Measured re) {
+        return Propagation.ceylanDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute cheng drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult chengDragCoefficient(Measured re) {
+        return Propagation.chengDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute khan richardson drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult khanRichardsonDragCoefficient(Measured re) {
+        return Propagation.khanRichardsonDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute swamee ojha drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult swameeOjhaDragCoefficient(Measured re) {
+        return Propagation.swameeOjhaDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute rouse drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult rouseDragCoefficient(Measured re) {
+        return Propagation.rouseDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute engelund hansen drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult engelundHansenDragCoefficient(Measured re) {
+        return Propagation.engelundHansenDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute graf drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult grafDragCoefficient(Measured re) {
+        return Propagation.grafDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute mikhailov freire drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult mikhailovFreireDragCoefficient(Measured re) {
+        return Propagation.mikhailovFreireDragCoefficientPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute haider levenspiel shape drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param sphericity measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult haiderLevenspielShapeDragCoefficient(Measured re, Measured sphericity) {
+        return Propagation.haiderLevenspielShapeDragCoefficientPropagate(
+            new double[] {re.value(), sphericity.value()}, new double[] {re.stdDev(), sphericity.stdDev()}, null);
+    }
+
+    /** Compute ganser drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param sphericity measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult ganserDragCoefficient(Measured re, Measured sphericity) {
+        return Propagation.ganserDragCoefficientPropagate(
+            new double[] {re.value(), sphericity.value()}, new double[] {re.stdDev(), sphericity.stdDev()}, null);
+    }
+
+    /** Compute ergun minimum fluidization reynolds with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param ar measured input, in plain units
+     * @param voidage measured input, in plain units
+     * @param sphericity measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult ergunMinimumFluidizationReynolds(Measured ar, Measured voidage, Measured sphericity) {
+        return Propagation.ergunMinimumFluidizationReynoldsPropagate(
+            new double[] {ar.value(), voidage.value(), sphericity.value()}, new double[] {ar.stdDev(), voidage.stdDev(), sphericity.stdDev()}, null);
+    }
+
+    /** Compute wen yu minimum fluidization reynolds with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param ar measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult wenYuMinimumFluidizationReynolds(Measured ar) {
+        return Propagation.wenYuMinimumFluidizationReynoldsPropagate(
+            new double[] {ar.value()}, new double[] {ar.stdDev()}, null);
+    }
+
+    /** Compute chitester minimum fluidization reynolds with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param ar measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult chitesterMinimumFluidizationReynolds(Measured ar) {
+        return Propagation.chitesterMinimumFluidizationReynoldsPropagate(
+            new double[] {ar.value()}, new double[] {ar.stdDev()}, null);
+    }
+
+    /** Compute grace minimum fluidization reynolds with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param ar measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult graceMinimumFluidizationReynolds(Measured ar) {
+        return Propagation.graceMinimumFluidizationReynoldsPropagate(
+            new double[] {ar.value()}, new double[] {ar.stdDev()}, null);
+    }
+
+    /** Compute wen yu voidage inertial with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param sphericity measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult wenYuVoidageInertial(Measured sphericity) {
+        return Propagation.wenYuVoidageInertialPropagate(
+            new double[] {sphericity.value()}, new double[] {sphericity.stdDev()}, null);
+    }
+
+    /** Compute wen yu voidage viscous with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param sphericity measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult wenYuVoidageViscous(Measured sphericity) {
+        return Propagation.wenYuVoidageViscousPropagate(
+            new double[] {sphericity.value()}, new double[] {sphericity.stdDev()}, null);
+    }
+
+    /** Compute richardson zaki exponent with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param wallRatio measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult richardsonZakiExponent(Measured re, Measured wallRatio) {
+        return Propagation.richardsonZakiExponentPropagate(
+            new double[] {re.value(), wallRatio.value()}, new double[] {re.stdDev(), wallRatio.stdDev()}, null);
+    }
+
+    /** Compute garside al dibouni exponent with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult garsideAlDibouniExponent(Measured re) {
+        return Propagation.garsideAlDibouniExponentPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute rowe exponent with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult roweExponent(Measured re) {
+        return Propagation.roweExponentPropagate(
+            new double[] {re.value()}, new double[] {re.stdDev()}, null);
+    }
+
+    /** Compute hindered settling velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param vTerminal measured input, in plain units
+     * @param voidage measured input, in plain units
+     * @param n measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult hinderedSettlingVelocity(Measured vTerminal, Measured voidage, Measured n) {
+        return Propagation.hinderedSettlingVelocityPropagate(
+            new double[] {vTerminal.value(), voidage.value(), n.value()}, new double[] {vTerminal.stdDev(), voidage.stdDev(), n.stdDev()}, null);
+    }
+
+    /** Compute expanded bed voidage with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param velocity measured input, in plain units
+     * @param vTerminal measured input, in plain units
+     * @param n measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult expandedBedVoidage(Measured velocity, Measured vTerminal, Measured n) {
+        return Propagation.expandedBedVoidagePropagate(
+            new double[] {velocity.value(), vTerminal.value(), n.value()}, new double[] {velocity.stdDev(), vTerminal.stdDev(), n.stdDev()}, null);
+    }
+
+    /** Compute ergun pressure gradient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param voidage measured input, in plain units
+     * @param velocity measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult ergunPressureGradient(Measured diameter, Measured voidage, Measured velocity, Measured rhoFluid, Measured mu) {
+        return Propagation.ergunPressureGradientPropagate(
+            new double[] {diameter.value(), voidage.value(), velocity.value(), rhoFluid.value(), mu.value()}, new double[] {diameter.stdDev(), voidage.stdDev(), velocity.stdDev(), rhoFluid.stdDev(), mu.stdDev()}, null);
+    }
+
+    /** Compute kta pressure gradient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param voidage measured input, in plain units
+     * @param velocity measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult ktaPressureGradient(Measured diameter, Measured voidage, Measured velocity, Measured rhoFluid, Measured mu) {
+        return Propagation.ktaPressureGradientPropagate(
+            new double[] {diameter.value(), voidage.value(), velocity.value(), rhoFluid.value(), mu.value()}, new double[] {diameter.stdDev(), voidage.stdDev(), velocity.stdDev(), rhoFluid.stdDev(), mu.stdDev()}, null);
+    }
+
+    /** Compute kozeny carman pressure gradient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param voidage measured input, in plain units
+     * @param velocity measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult kozenyCarmanPressureGradient(Measured diameter, Measured voidage, Measured velocity, Measured rhoFluid, Measured mu) {
+        return Propagation.kozenyCarmanPressureGradientPropagate(
+            new double[] {diameter.value(), voidage.value(), velocity.value(), rhoFluid.value(), mu.value()}, new double[] {diameter.stdDev(), voidage.stdDev(), velocity.stdDev(), rhoFluid.stdDev(), mu.stdDev()}, null);
+    }
+
+    /** Compute ergun superficial velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param voidage measured input, in plain units
+     * @param gradient measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult ergunSuperficialVelocity(Measured diameter, Measured voidage, Measured gradient, Measured rhoFluid, Measured mu) {
+        return Propagation.ergunSuperficialVelocityPropagate(
+            new double[] {diameter.value(), voidage.value(), gradient.value(), rhoFluid.value(), mu.value()}, new double[] {diameter.stdDev(), voidage.stdDev(), gradient.stdDev(), rhoFluid.stdDev(), mu.stdDev()}, null);
+    }
+
+    /** Compute stokes relaxation time with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param mu measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult stokesRelaxationTime(Measured diameter, Measured rhoParticle, Measured mu) {
+        return Propagation.stokesRelaxationTimePropagate(
+            new double[] {diameter.value(), rhoParticle.value(), mu.value()}, new double[] {diameter.stdDev(), rhoParticle.stdDev(), mu.stdDev()}, null);
+    }
+
+    /** Compute stokes transient velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param time measured input, in plain units
+     * @param tau measured input, in plain units
+     * @param v0 measured input, in plain units
+     * @param vTerminal measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult stokesTransientVelocity(Measured time, Measured tau, Measured v0, Measured vTerminal) {
+        return Propagation.stokesTransientVelocityPropagate(
+            new double[] {time.value(), tau.value(), v0.value(), vTerminal.value()}, new double[] {time.stdDev(), tau.stdDev(), v0.stdDev(), vTerminal.stdDev()}, null);
+    }
+
+    /** Compute stokes transient distance with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param time measured input, in plain units
+     * @param tau measured input, in plain units
+     * @param v0 measured input, in plain units
+     * @param vTerminal measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult stokesTransientDistance(Measured time, Measured tau, Measured v0, Measured vTerminal) {
+        return Propagation.stokesTransientDistancePropagate(
+            new double[] {time.value(), tau.value(), v0.value(), vTerminal.value()}, new double[] {time.stdDev(), tau.stdDev(), v0.stdDev(), vTerminal.stdDev()}, null);
+    }
+
+    /** Compute stokes terminal velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult stokesTerminalVelocity(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g) {
+        return Propagation.stokesTerminalVelocityPropagate(
+            new double[] {diameter.value(), rhoParticle.value(), rhoFluid.value(), mu.value(), g.value()}, new double[] {diameter.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), mu.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute fluidized bed pressure drop with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param height measured input, in plain units
+     * @param voidage measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult fluidizedBedPressureDrop(Measured height, Measured voidage, Measured rhoParticle, Measured rhoFluid, Measured g) {
+        return Propagation.fluidizedBedPressureDropPropagate(
+            new double[] {height.value(), voidage.value(), rhoParticle.value(), rhoFluid.value(), g.value()}, new double[] {height.stdDev(), voidage.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute bed height at voidage with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param height0 measured input, in plain units
+     * @param voidage0 measured input, in plain units
+     * @param voidage measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult bedHeightAtVoidage(Measured height0, Measured voidage0, Measured voidage) {
+        return Propagation.bedHeightAtVoidagePropagate(
+            new double[] {height0.value(), voidage0.value(), voidage.value()}, new double[] {height0.stdDev(), voidage0.stdDev(), voidage.stdDev()}, null);
+    }
+
+    /** Compute richardson minimum fluidization reynolds with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param ar measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult richardsonMinimumFluidizationReynolds(Measured ar) {
+        return Propagation.richardsonMinimumFluidizationReynoldsPropagate(
+            new double[] {ar.value()}, new double[] {ar.stdDev()}, null);
+    }
+
+    /** Compute saxena vogel minimum fluidization reynolds with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param ar measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult saxenaVogelMinimumFluidizationReynolds(Measured ar) {
+        return Propagation.saxenaVogelMinimumFluidizationReynoldsPropagate(
+            new double[] {ar.value()}, new double[] {ar.stdDev()}, null);
+    }
+
+    /** Compute babu minimum fluidization reynolds with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param ar measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult babuMinimumFluidizationReynolds(Measured ar) {
+        return Propagation.babuMinimumFluidizationReynoldsPropagate(
+            new double[] {ar.value()}, new double[] {ar.stdDev()}, null);
+    }
+
+    /** Compute thonglimp minimum fluidization reynolds with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param ar measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult thonglimpMinimumFluidizationReynolds(Measured ar) {
+        return Propagation.thonglimpMinimumFluidizationReynoldsPropagate(
+            new double[] {ar.value()}, new double[] {ar.stdDev()}, null);
+    }
+
+    /** Compute francis wall factor with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param wallRatio measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult francisWallFactor(Measured wallRatio) {
+        return Propagation.francisWallFactorPropagate(
+            new double[] {wallRatio.value()}, new double[] {wallRatio.stdDev()}, null);
+    }
+
+    /** Compute haberman sayre wall factor with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param wallRatio measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult habermanSayreWallFactor(Measured wallRatio) {
+        return Propagation.habermanSayreWallFactorPropagate(
+            new double[] {wallRatio.value()}, new double[] {wallRatio.stdDev()}, null);
+    }
+
+    /** Compute munroe wall factor with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param wallRatio measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult munroeWallFactor(Measured wallRatio) {
+        return Propagation.munroeWallFactorPropagate(
+            new double[] {wallRatio.value()}, new double[] {wallRatio.stdDev()}, null);
+    }
+
+    /** Compute di felice wall factor with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param wallRatio measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult diFeliceWallFactor(Measured re, Measured wallRatio) {
+        return Propagation.diFeliceWallFactorPropagate(
+            new double[] {re.value(), wallRatio.value()}, new double[] {re.stdDev(), wallRatio.stdDev()}, null);
+    }
+
+    /** Compute dimensionless diameter with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult dimensionlessDiameter(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g) {
+        return Propagation.dimensionlessDiameterPropagate(
+            new double[] {diameter.value(), rhoParticle.value(), rhoFluid.value(), mu.value(), g.value()}, new double[] {diameter.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), mu.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute dimensionless velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param velocity measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult dimensionlessVelocity(Measured velocity, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g) {
+        return Propagation.dimensionlessVelocityPropagate(
+            new double[] {velocity.value(), rhoParticle.value(), rhoFluid.value(), mu.value(), g.value()}, new double[] {velocity.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), mu.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute stokes number with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param velocity measured input, in plain units
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param mu measured input, in plain units
+     * @param length measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult stokesNumber(Measured velocity, Measured diameter, Measured rhoParticle, Measured mu, Measured length) {
+        return Propagation.stokesNumberPropagate(
+            new double[] {velocity.value(), diameter.value(), rhoParticle.value(), mu.value(), length.value()}, new double[] {velocity.stdDev(), diameter.stdDev(), rhoParticle.stdDev(), mu.stdDev(), length.stdDev()}, null);
+    }
+
+    /** Compute ferguson church dimensionless velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param dStar measured input, in plain units
+     * @param c1 measured input, in plain units
+     * @param c2 measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult fergusonChurchDimensionlessVelocity(Measured dStar, Measured c1, Measured c2) {
+        return Propagation.fergusonChurchDimensionlessVelocityPropagate(
+            new double[] {dStar.value(), c1.value(), c2.value()}, new double[] {dStar.stdDev(), c1.stdDev(), c2.stdDev()}, null);
+    }
+
+    /** Compute hadamard rybczynski factor with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param viscosityRatio measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult hadamardRybczynskiFactor(Measured viscosityRatio) {
+        return Propagation.hadamardRybczynskiFactorPropagate(
+            new double[] {viscosityRatio.value()}, new double[] {viscosityRatio.stdDev()}, null);
+    }
+
+    /** Compute hadamard rybczynski drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param viscosityRatio measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult hadamardRybczynskiDragCoefficient(Measured re, Measured viscosityRatio) {
+        return Propagation.hadamardRybczynskiDragCoefficientPropagate(
+            new double[] {re.value(), viscosityRatio.value()}, new double[] {re.stdDev(), viscosityRatio.stdDev()}, null);
+    }
+
+    /** Compute hadamard rybczynski terminal velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @param muParticle measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult hadamardRybczynskiTerminalVelocity(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured muParticle, Measured g) {
+        return Propagation.hadamardRybczynskiTerminalVelocityPropagate(
+            new double[] {diameter.value(), rhoParticle.value(), rhoFluid.value(), mu.value(), muParticle.value(), g.value()}, new double[] {diameter.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), mu.stdDev(), muParticle.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute holzer sommerfeld drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param sphericity measured input, in plain units
+     * @param crosswiseSphericity measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult holzerSommerfeldDragCoefficient(Measured re, Measured sphericity, Measured crosswiseSphericity) {
+        return Propagation.holzerSommerfeldDragCoefficientPropagate(
+            new double[] {re.value(), sphericity.value(), crosswiseSphericity.value()}, new double[] {re.stdDev(), sphericity.stdDev(), crosswiseSphericity.stdDev()}, null);
+    }
+
+    /** Compute tran cong drag coefficient with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param diameterRatio measured input, in plain units
+     * @param circularity measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult tranCongDragCoefficient(Measured re, Measured diameterRatio, Measured circularity) {
+        return Propagation.tranCongDragCoefficientPropagate(
+            new double[] {re.value(), diameterRatio.value(), circularity.value()}, new double[] {re.stdDev(), diameterRatio.stdDev(), circularity.stdDev()}, null);
+    }
+
+    /** Compute power law particle reynolds number with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param velocity measured input, in plain units
+     * @param diameter measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param consistency measured input, in plain units
+     * @param flowIndex measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult powerLawParticleReynoldsNumber(Measured velocity, Measured diameter, Measured rhoFluid, Measured consistency, Measured flowIndex) {
+        return Propagation.powerLawParticleReynoldsNumberPropagate(
+            new double[] {velocity.value(), diameter.value(), rhoFluid.value(), consistency.value(), flowIndex.value()}, new double[] {velocity.stdDev(), diameter.stdDev(), rhoFluid.stdDev(), consistency.stdDev(), flowIndex.stdDev()}, null);
+    }
+
+    /** Compute power law drag coefficient amu with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param flowIndex measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult powerLawDragCoefficientAmu(Measured re, Measured flowIndex) {
+        return Propagation.powerLawDragCoefficientAmuPropagate(
+            new double[] {re.value(), flowIndex.value()}, new double[] {re.stdDev(), flowIndex.stdDev()}, null);
+    }
+
+    /** Compute power law drag coefficient kmy with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param flowIndex measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult powerLawDragCoefficientKmy(Measured re, Measured flowIndex) {
+        return Propagation.powerLawDragCoefficientKmyPropagate(
+            new double[] {re.value(), flowIndex.value()}, new double[] {re.stdDev(), flowIndex.stdDev()}, null);
+    }
+
+    /** Compute power law terminal velocity amu with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param consistency measured input, in plain units
+     * @param flowIndex measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult powerLawTerminalVelocityAmu(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured consistency, Measured flowIndex, Measured g) {
+        return Propagation.powerLawTerminalVelocityAmuPropagate(
+            new double[] {diameter.value(), rhoParticle.value(), rhoFluid.value(), consistency.value(), flowIndex.value(), g.value()}, new double[] {diameter.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), consistency.stdDev(), flowIndex.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute power law terminal velocity kmy with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param consistency measured input, in plain units
+     * @param flowIndex measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult powerLawTerminalVelocityKmy(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured consistency, Measured flowIndex, Measured g) {
+        return Propagation.powerLawTerminalVelocityKmyPropagate(
+            new double[] {diameter.value(), rhoParticle.value(), rhoFluid.value(), consistency.value(), flowIndex.value(), g.value()}, new double[] {diameter.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), consistency.stdDev(), flowIndex.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute gravity yield number with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param yieldStress measured input, in plain units
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult gravityYieldNumber(Measured yieldStress, Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured g) {
+        return Propagation.gravityYieldNumberPropagate(
+            new double[] {yieldStress.value(), diameter.value(), rhoParticle.value(), rhoFluid.value(), g.value()}, new double[] {yieldStress.stdDev(), diameter.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute eotvos number with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param surfaceTension measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult eotvosNumber(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured surfaceTension, Measured g) {
+        return Propagation.eotvosNumberPropagate(
+            new double[] {diameter.value(), rhoParticle.value(), rhoFluid.value(), surfaceTension.value(), g.value()}, new double[] {diameter.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), surfaceTension.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute morton number with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @param surfaceTension measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult mortonNumber(Measured rhoParticle, Measured rhoFluid, Measured mu, Measured surfaceTension, Measured g) {
+        return Propagation.mortonNumberPropagate(
+            new double[] {rhoParticle.value(), rhoFluid.value(), mu.value(), surfaceTension.value(), g.value()}, new double[] {rhoParticle.stdDev(), rhoFluid.stdDev(), mu.stdDev(), surfaceTension.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute mendelson bubble velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param surfaceTension measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult mendelsonBubbleVelocity(Measured diameter, Measured rhoFluid, Measured surfaceTension, Measured g) {
+        return Propagation.mendelsonBubbleVelocityPropagate(
+            new double[] {diameter.value(), rhoFluid.value(), surfaceTension.value(), g.value()}, new double[] {diameter.stdDev(), rhoFluid.stdDev(), surfaceTension.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute davies taylor bubble velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param curvatureRadius measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult daviesTaylorBubbleVelocity(Measured curvatureRadius, Measured g) {
+        return Propagation.daviesTaylorBubbleVelocityPropagate(
+            new double[] {curvatureRadius.value(), g.value()}, new double[] {curvatureRadius.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute bubble drag coefficient tomiyama clean with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param eotvos measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult bubbleDragCoefficientTomiyamaClean(Measured re, Measured eotvos) {
+        return Propagation.bubbleDragCoefficientTomiyamaCleanPropagate(
+            new double[] {re.value(), eotvos.value()}, new double[] {re.stdDev(), eotvos.stdDev()}, null);
+    }
+
+    /** Compute bubble drag coefficient tomiyama contaminated with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param re measured input, in plain units
+     * @param eotvos measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult bubbleDragCoefficientTomiyamaContaminated(Measured re, Measured eotvos) {
+        return Propagation.bubbleDragCoefficientTomiyamaContaminatedPropagate(
+            new double[] {re.value(), eotvos.value()}, new double[] {re.stdDev(), eotvos.stdDev()}, null);
+    }
+
+    /** Compute distorted drag coefficient ishii zuber with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param eotvos measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult distortedDragCoefficientIshiiZuber(Measured eotvos) {
+        return Propagation.distortedDragCoefficientIshiiZuberPropagate(
+            new double[] {eotvos.value()}, new double[] {eotvos.stdDev()}, null);
+    }
+
+    /** Compute grace terminal velocity with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameter measured input, in plain units
+     * @param rhoParticle measured input, in plain units
+     * @param rhoFluid measured input, in plain units
+     * @param mu measured input, in plain units
+     * @param surfaceTension measured input, in plain units
+     * @param g measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult graceTerminalVelocity(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured surfaceTension, Measured g) {
+        return Propagation.graceTerminalVelocityPropagate(
+            new double[] {diameter.value(), rhoParticle.value(), rhoFluid.value(), mu.value(), surfaceTension.value(), g.value()}, new double[] {diameter.stdDev(), rhoParticle.stdDev(), rhoFluid.stdDev(), mu.stdDev(), surfaceTension.stdDev(), g.stdDev()}, null);
+    }
+
+    /** Compute random bed voidage jeschar with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameterRatio measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult randomBedVoidageJeschar(Measured diameterRatio) {
+        return Propagation.randomBedVoidageJescharPropagate(
+            new double[] {diameterRatio.value()}, new double[] {diameterRatio.stdDev()}, null);
+    }
+
+    /** Compute random bed voidage dixon with measured inputs.
+     * For correlated inputs call the Propagate method in {@link Propagation}.
+     * @param diameterRatio measured input, in plain units
+     * @return the value, standard deviation and gradient
+     */
+    public static MeasuredResult randomBedVoidageDixon(Measured diameterRatio) {
+        return Propagation.randomBedVoidageDixonPropagate(
+            new double[] {diameterRatio.value()}, new double[] {diameterRatio.stdDev()}, null);
+    }
+    // END generated measured overloads
 }
