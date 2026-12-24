@@ -38,3 +38,19 @@ def check(code: int, detail: ERROR_DETAIL) -> None:
     if code:
         classes = {1: InvalidInputError, 2: OutOfRangeError, 3: NoValueError, 4: NoConvergenceError}
         raise classes.get(LIB.rm_fluidparticles_error_kind(code), FluidParticlesError)(code, detail)
+
+
+class NearLimitWarning(UserWarning):
+    """A valid input has a two-standard-deviation interval that reaches a limit or a corner."""
+
+
+class BadStdDevError(FluidParticlesError, ValueError):
+    """A standard deviation is negative, infinite or NaN; the message names ``std_dev``."""
+
+
+class BadCorrelationError(FluidParticlesError, ValueError):
+    """The correlation matrix handed to the native layer is invalid."""
+
+
+class UnavailableError(FluidParticlesError, ArithmeticError):
+    """No finite, single-valued uncertainty exists for the output."""
