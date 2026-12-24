@@ -87,7 +87,7 @@ static XLOPER12 *apply_LAW3(function_LAW3 function, double a0, double a1, double
 typedef int32_t (*function_LAW4)(rm_fluidparticles_drag_fn, void *, double, double, double *, rm_fluidparticles_error_detail *);
 static XLOPER12 *apply_LAW4(function_LAW4 function, double a0, double a1, double a2, double a3) {
   if (!valid_law(a0)) { return finish(RM_FLUIDPARTICLES_INVALID_INPUT, 0); }
-  law_context context = {(int32_t)a0, a1};
+  law_context context = {(int32_t)a0, a1, 0};
   double output = 0; const int32_t status = function(law_drag, &context, a2, a3, &output, NULL); return finish(status, output);
 }
 #define LAW4(name) \
