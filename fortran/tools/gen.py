@@ -192,7 +192,9 @@ def wrap(line, indent="  "):
     """Break a long line with Fortran continuation marks."""
     out = []
     while len(line) > 110:
-        cut = line.rfind(", ", 0, 108)
+        cut = max(line.rfind(", ", 0, 108), line.rfind("; ", 0, 108))
+        if cut <= len(indent):
+            break
         out.append(line[: cut + 1] + " &")
         line = indent + "    " + line[cut + 2 :]
     return "\n".join([*out, line])
