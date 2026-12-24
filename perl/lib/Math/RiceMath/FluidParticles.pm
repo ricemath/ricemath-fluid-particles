@@ -172,6 +172,11 @@ for my $row (@TABLE) {
         my $count = scalar @arg;
         my $sub   = sub {
             croak "$name$suffix needs $count arguments (@arg)" if @_ != $count;
+            for (@_) {
+                return Math::RiceMath::FluidParticles::FFI::call_uncertain( $cname, $type, \@arg,
+                    @_ )
+                    if ref;
+            }
             return Math::RiceMath::FluidParticles::FFI::call( $cname, $type, @_ );
         };
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- the public subs are made from the table
