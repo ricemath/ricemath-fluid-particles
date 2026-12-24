@@ -201,6 +201,24 @@ The core field can name an internally computed quantity with no C position.
 `LibraryNotFoundError` reports the override and fallback paths; it has no native
 error fields because no C call was made.
 
+## Measured inputs
+
+Plain calls do not change: `fp.stokes_drag_coefficient(0.5)` gives the same float as before.
+A measured number is an object with the attributes `nominal` and `std_dev`. The call with a
+measured input uses the same function name and the same argument order:
+
+| Plain | Measured |
+|---|---|
+| `fp.stokes_drag_coefficient(0.5)` | `fp.stokes_drag_coefficient(m)` with `m.nominal == 0.5` and `m.std_dev == 0.01` |
+
+- `std_dev` is one standard deviation in the unit of the input; a temperature difference uses
+  the difference unit.
+- A `std_dev` of zero means the input is exact. A plain number is exact.
+- A `NearLimitWarning` says the interval of two standard deviations reaches a limit; the result
+  is still returned.
+- `BadStdDevError` names `std_dev`. `UnavailableError` means the output has no single-valued
+  uncertainty.
+
 ## Threads
 
 The C library keeps no stored error data. Each Python call creates its own output

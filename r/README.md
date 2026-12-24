@@ -56,7 +56,22 @@ result <- tryCatch(stokes_drag_coefficient(10),
 
 If your own drag function raises an error, you get that error back.
 
-## Uncertain inputs
+## Measured inputs
+
+Plain calls do not change: `stokes_drag_coefficient(0.5)` gives the same number as before. The
+call with a measured input has the same name and the same argument order:
+
+```r
+stokes_drag_coefficient(0.5)
+stokes_drag_coefficient(errors::set_errors(0.5, 0.01))
+```
+
+The `std_dev` is one standard deviation in the unit of the input. A temperature difference uses
+the difference unit. A `std_dev` of zero, and a plain number, mean the input is exact. A
+`near_limit` warning says the interval reaches a limit and the result is still returned. An
+output with no single-valued uncertainty raises `ricemath_unavailable`.
+
+## Uncertain inputs (details)
 
 A function that has a propagation form in the C library also accepts S3 objects of the class
 `uncertain` (or `errors`) in any scalar position. Plain numbers stay exact. The package imports

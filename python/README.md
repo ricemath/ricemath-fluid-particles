@@ -2671,6 +2671,45 @@ The members `HAIDER_LEVENSPIEL_SHAPE` and `GANSER` use the sphericity of the par
 
 - **Method:** It picks the drag function of the law that you name.
 
+## Measured inputs
+
+The plain call above does not change. The same function also takes measured numbers. A measured
+number is an object with the attributes `nominal` and `std_dev`; the package imports no library
+for it. The second call below has the same function name and the same argument order as the first.
+
+```python
+import pyrmathfluidparticles as fp
+
+
+class Measured:
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Measured(self.nominal - float(getattr(other, "nominal", other)), self.std_dev)
+
+    def __rmul__(self, k):
+        return Measured(k * self.nominal, abs(k) * self.std_dev)
+
+    def __radd__(self, k):
+        return Measured(k + self.nominal, self.std_dev)
+
+
+plain = fp.stokes_drag_coefficient(0.5)
+measured = fp.stokes_drag_coefficient(Measured(0.5, 0.01))
+print(plain, measured.nominal, measured.std_dev)
+```
+
+- `std_dev` is one standard deviation, in the unit of the input. For a temperature difference use
+  the difference unit, for example kelvin.
+- A `std_dev` of zero, and a plain number, mean the input is exact.
+- The result is the plain value plus the slope times the centered input. Your own operators build it.
+- If the interval of two standard deviations reaches the limit of a correlation, you get the result
+  and a `NearLimitWarning`. A negative, infinite or NaN `std_dev` raises `BadStdDevError`, and a
+  bad correlation raises `BadCorrelationError`.
+- If the output has no single-valued uncertainty, the call raises `UnavailableError`.
+- An input at an error point of the C function raises the usual error with the input name.
+
 ## Errors
 
 All native errors are subclasses of `FluidParticlesError`:
