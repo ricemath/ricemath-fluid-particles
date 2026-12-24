@@ -51,6 +51,10 @@ end
 %! r = ricemath.fluidparticles.particle_reynolds_number(1, d, 1000, 0.001);
 %! assert(r.std_dev, 0);
 
+%!function one_call(x)
+%!    ricemath.fluidparticles.stokes_drag_coefficient(x);
+%!endfunction
+
 %!test
 %! % Given a number, when it is mixed with a struct, then the number is exact.
 %! d = struct('value', 0.01, 'std_dev', 1e-4);
@@ -67,12 +71,12 @@ end
 %! r = ricemath.fluidparticles.stokes_drag_coefficient(struct('value', single(0.25), 'std_dev', 0));
 %! assert(class(r.value), 'single');
 
-%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 1, 'std_dev', -1))
-%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 1, 'std_dev', NaN))
-%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 1, 'std_dev', Inf))
-%!error <array> ricemath.fluidparticles.stokes_drag_coefficient(repmat(struct('value', 1, 'std_dev', 0), 1, 2))
-%!error <invalid input re> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', -1, 'std_dev', 0))
-%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 0.25))
+%!error <std_dev> one_call(struct('value', 1, 'std_dev', -1))
+%!error <std_dev> one_call(struct('value', 1, 'std_dev', NaN))
+%!error <std_dev> one_call(struct('value', 1, 'std_dev', Inf))
+%!error <array> one_call(repmat(struct('value', 1, 'std_dev', 0), 1, 2))
+%!error <invalid input re> one_call(struct('value', -1, 'std_dev', 0))
+%!error <std_dev> one_call(struct('value', 0.25))
 
 %!test
 %! % Given an interval that leaves the range, when a call runs, then the result and a warning come.
