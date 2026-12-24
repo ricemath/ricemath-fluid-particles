@@ -14,9 +14,9 @@ fn root() -> PathBuf {
 fn numbers(cell: &str) -> Vec<f64> {
     cell.split(',')
         .map(|x| {
-            x.trim()
-                .parse()
-                .unwrap_or_else(|_| panic!("bad number {x}"))
+            let v = x.trim().parse::<f64>();
+            assert!(v.is_ok(), "bad number {x}");
+            v.unwrap_or(f64::NAN)
         })
         .collect()
 }
@@ -176,9 +176,9 @@ fn measured_replay_matches_reference_in_both_precisions() {
 }
 
 fn run(cmd: &mut Command) -> String {
-    let out = cmd
-        .output()
-        .unwrap_or_else(|e| panic!("command did not start: {e}"));
+    let out = cmd.output();
+    assert!(out.is_ok(), "command did not start");
+    let Ok(out) = out else { return String::new() };
     assert!(
         out.status.success(),
         "{}",
