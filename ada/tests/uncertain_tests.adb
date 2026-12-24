@@ -31,7 +31,7 @@ package body Uncertain_Tests is
       Assert (Bad.Problem.Name = "std_dev", "names std_dev");
       Assert
         (not Drag.Stokes_Drag_Coefficient ((Value => 2.0, Std_Dev => 0.1))
-           .Success,
+               .Success,
          "plain error kept");
       Assert (Edge.Success, "limit warning is not an error");
       Assert (U.Note_Text (Edge.Output) = "near_limit: re", "near_limit");

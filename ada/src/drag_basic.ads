@@ -21,10 +21,8 @@ package Drag_Basic with SPARK_Mode => Off is
    function Schiller_Naumann_Drag_Coefficient (Re : Real) return Result;
    --  Measured overloads: Re carries a standard deviation in its own unit.
    --  The plain functions above do not change.
-   function Stokes_Drag_Coefficient
-     (Re : U.Measured) return U.Measured_Result;
-   function Oseen_Drag_Coefficient
-     (Re : U.Measured) return U.Measured_Result;
+   function Stokes_Drag_Coefficient (Re : U.Measured) return U.Measured_Result;
+   function Oseen_Drag_Coefficient (Re : U.Measured) return U.Measured_Result;
    function Schiller_Naumann_Drag_Coefficient
      (Re : U.Measured) return U.Measured_Result;
    function Stokes_Drag_Coefficient

@@ -8,7 +8,7 @@ generic
    with package N is new Ricemath_Fluid_Particles.Numerics (Real);
 package Uncertain with SPARK_Mode => Off is
    use N;
-   Max_Inputs : constant := 8;
+   Max_Inputs        : constant := 8;
    --  A number with its standard deviation, in the unit of the input.
    --  A zero Std_Dev marks an exact input.
    type Measured is record

@@ -17,8 +17,8 @@ package body Uncertain is
 
    function Note_Text (Item : Measured_Out) return String
    is (case Item.Note is
-         when No_Note => "",
-         when Near_Limit =>
+         when No_Note          => "",
+         when Near_Limit       =>
            "near_limit: " & Item.Note_Name (1 .. Item.Note_Len),
          when Unavailable_Note =>
            "unavailable: " & Item.Note_Name (1 .. Item.Note_Len));
@@ -97,11 +97,12 @@ package body Uncertain is
       Out_Item : Measured_Out;
    begin
       if not Plain.Success then
-         return (False,
-                 Plain.Name_Length,
-                 Plain.Reason_Length,
-                 Plain.Kind,
-                 Plain.Problem);
+         return
+           (False,
+            Plain.Name_Length,
+            Plain.Reason_Length,
+            Plain.Kind,
+            Plain.Problem);
       end if;
       for D of Devs loop
          if Is_Nan (D) or else not Is_Finite (D) or else D < 0.0 then
@@ -166,10 +167,8 @@ package body Uncertain is
    end Propagate;
 
    procedure Apply_Seam
-     (Item  : in out Measured_Out;
-      U, S  : Real;
-      Input : Positive;
-      Name  : String) is
+     (Item : in out Measured_Out; U, S : Real; Input : Positive; Name : String)
+   is
    begin
       if S <= 0.01 * U then
          --  Scale the gradient with the deviation; u = 0 needs no scaling.

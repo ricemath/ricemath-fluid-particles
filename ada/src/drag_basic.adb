@@ -28,10 +28,8 @@ package body Drag_Basic is
           else Check));
 
    function Single
-     (Plain : Result;
-      Re    : U.Measured;
-      Slope : Real;
-      Upper : Real) return U.Measured_Result
+     (Plain : Result; Re : U.Measured; Slope : Real; Upper : Real)
+      return U.Measured_Result
    is (U.Propagate
          (Plain,
           [Re.Value],
@@ -41,8 +39,7 @@ package body Drag_Basic is
           "re"));
    function Stokes_Slope (R : Real) return Real
    is (-F64 (24.0) / (R * R));
-   function Stokes_Drag_Coefficient
-     (Re : U.Measured) return U.Measured_Result
+   function Stokes_Drag_Coefficient (Re : U.Measured) return U.Measured_Result
    is (Single
          (Stokes_Drag_Coefficient (Re.Value),
           Re,
@@ -58,8 +55,7 @@ package body Drag_Basic is
           [(Low => 0.0, High => Stokes_Re_Max)],
           "re",
           Corr));
-   function Oseen_Drag_Coefficient
-     (Re : U.Measured) return U.Measured_Result
+   function Oseen_Drag_Coefficient (Re : U.Measured) return U.Measured_Result
    is (Single
          (Oseen_Drag_Coefficient (Re.Value),
           Re,
