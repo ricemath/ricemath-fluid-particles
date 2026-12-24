@@ -1,8 +1,12 @@
 /** Error kinds; a positioned status is kind + 256 * (position + 1). */
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, OUT_OF_RANGE: 2, NO_VALUE: 3, NO_CONVERGENCE: 4,
-  NULL_POINTER: 5, PANIC: 6, UNKNOWN_ERROR: 7, BAD_CALL: 100,
+  NULL_POINTER: 5, PANIC: 6, UNKNOWN_ERROR: 7, BAD_STD_DEV: 8, BAD_CORRELATION: 9,
+  UNAVAILABLE: 10, BAD_CALL: 100,
 });
+
+/** Names of the error kinds that the C status names do not know. */
+const UNCERTAIN_CODES = Object.freeze({ 8: 'bad_std_dev', 9: 'bad_correlation', 10: 'unavailable' });
 
 /** Drag law codes accepted by the module. */
 export const LAW = Object.freeze({
@@ -35,6 +39,10 @@ export class FluidParticlesError extends Error {
  * rm_fluidparticles_wasm_args: (count: number) => number,
  * rm_fluidparticles_wasm_call: (id: number) => number,
  * rm_fluidparticles_wasm_call_f32: (id: number) => number,
+ * rm_fluidparticles_wasm_propagate: (id: number) => number,
+ * rm_fluidparticles_wasm_propagate_f32: (id: number) => number,
+ * rm_fluidparticles_wasm_argument_names: (id: number) => number,
+ * rm_fluidparticles_wasm_result_len: () => number,
  * rm_fluidparticles_wasm_result_ptr: () => number,
  * rm_fluidparticles_wasm_detail_ptr: () => number,
  * rm_fluidparticles_wasm_function_count: () => number,
