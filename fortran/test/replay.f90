@@ -227,7 +227,12 @@ contains
       end if
       call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
     else
-      call check_error(fields(1), prec, "-", args, fields(7), line, rows, faults)
+      if (trim(fields(7)) == "NoValue" .or. trim(fields(7)) == "OutOfRange" &
+          .or. trim(fields(7)) == "NoConvergence") then
+        call check_error(fields(1), prec, "-", args, fields(7), line, rows, faults)
+      else
+        call check_error(fields(1), prec, "-", args, "InvalidInput:"//trim(fields(7)), line, rows, faults)
+      end if
     end if
   end subroutine play_five
 
@@ -472,7 +477,7 @@ contains
       field = expect(slash + 1:)
     end if
     if (kind_label(kind) /= trim(label)) then
-      call fault(line, "wrong kind", rows, faults)
+      call fault(line, "wrong kind got "//trim(kind_label(kind)), rows, faults)
       return
     end if
     if (field /= "" .and. trim(got_field) /= trim(field)) then
