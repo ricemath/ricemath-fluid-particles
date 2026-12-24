@@ -136,7 +136,7 @@ def classify_arg(raw: str) -> dict[str, str]:
     """Classify one C parameter."""
     for prefix, kind in _ARG_PREFIXES:
         if raw.startswith(prefix):
-            name = "detail" if kind == "detail" else raw.rsplit(maxsplit=1)[-1]
+            name = "detail" if kind == "detail" else raw.rsplit(maxsplit=1)[-1].lstrip("*")
             return {"kind": kind, "name": name}
     msg = f"unparsed C argument: {raw}"
     raise SystemExit(msg)

@@ -266,7 +266,7 @@ module ricemath_fluidparticles
       implicit none
       type(c_ptr) :: ptr
     end function c_version
-    function c_particle_reynolds_number(velocity, diameter, rho_fluid, mu, *out, detail) &
+    function c_particle_reynolds_number(velocity, diameter, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_particle_reynolds_number") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -274,12 +274,12 @@ module ricemath_fluidparticles
       real(c_double), value :: diameter
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_particle_reynolds_number_f32(velocity, diameter, rho_fluid, mu, *out, detail) &
+    function c_particle_reynolds_number_f32(velocity, diameter, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_particle_reynolds_number_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -287,12 +287,12 @@ module ricemath_fluidparticles
       real(c_float), value :: diameter
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_packed_bed_reynolds_number(velocity, diameter, rho_fluid, mu, voidage, *out, detail) &
+    function c_packed_bed_reynolds_number(velocity, diameter, rho_fluid, mu, voidage, out, detail) &
         bind(C, name="rm_fluidparticles_packed_bed_reynolds_number") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -301,12 +301,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
       real(c_double), value :: voidage
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_packed_bed_reynolds_number_f32(velocity, diameter, rho_fluid, mu, voidage, *out, detail) &
+    function c_packed_bed_reynolds_number_f32(velocity, diameter, rho_fluid, mu, voidage, out, detail) &
         bind(C, name="rm_fluidparticles_packed_bed_reynolds_number_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -315,12 +315,12 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
       real(c_float), value :: voidage
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_archimedes_number(diameter, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_archimedes_number(diameter, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_archimedes_number") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -329,12 +329,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_archimedes_number_f32(diameter, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_archimedes_number_f32(diameter, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_archimedes_number_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -343,590 +343,590 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_drag_coefficient(re, *out, detail) &
+    function c_stokes_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_drag_coefficient_f32(re, *out, detail) &
+    function c_stokes_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_oseen_drag_coefficient(re, *out, detail) &
+    function c_oseen_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_oseen_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_oseen_drag_coefficient_f32(re, *out, detail) &
+    function c_oseen_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_oseen_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_schiller_naumann_drag_coefficient(re, *out, detail) &
+    function c_schiller_naumann_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_schiller_naumann_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_schiller_naumann_drag_coefficient_f32(re, *out, detail) &
+    function c_schiller_naumann_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_schiller_naumann_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_clift_gauvin_drag_coefficient(re, *out, detail) &
+    function c_clift_gauvin_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_clift_gauvin_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_clift_gauvin_drag_coefficient_f32(re, *out, detail) &
+    function c_clift_gauvin_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_clift_gauvin_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_haider_levenspiel_drag_coefficient(re, *out, detail) &
+    function c_haider_levenspiel_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_haider_levenspiel_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_haider_levenspiel_drag_coefficient_f32(re, *out, detail) &
+    function c_haider_levenspiel_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_haider_levenspiel_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_morrison_drag_coefficient(re, *out, detail) &
+    function c_morrison_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_morrison_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_morrison_drag_coefficient_f32(re, *out, detail) &
+    function c_morrison_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_morrison_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_almedeij_drag_coefficient(re, *out, detail) &
+    function c_almedeij_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_almedeij_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_almedeij_drag_coefficient_f32(re, *out, detail) &
+    function c_almedeij_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_almedeij_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ceylan_drag_coefficient(re, *out, detail) &
+    function c_ceylan_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_ceylan_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ceylan_drag_coefficient_f32(re, *out, detail) &
+    function c_ceylan_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_ceylan_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_cheng_drag_coefficient(re, *out, detail) &
+    function c_cheng_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_cheng_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_cheng_drag_coefficient_f32(re, *out, detail) &
+    function c_cheng_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_cheng_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_khan_richardson_drag_coefficient(re, *out, detail) &
+    function c_khan_richardson_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_khan_richardson_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_khan_richardson_drag_coefficient_f32(re, *out, detail) &
+    function c_khan_richardson_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_khan_richardson_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_swamee_ojha_drag_coefficient(re, *out, detail) &
+    function c_swamee_ojha_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_swamee_ojha_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_swamee_ojha_drag_coefficient_f32(re, *out, detail) &
+    function c_swamee_ojha_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_swamee_ojha_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_rouse_drag_coefficient(re, *out, detail) &
+    function c_rouse_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_rouse_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_rouse_drag_coefficient_f32(re, *out, detail) &
+    function c_rouse_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_rouse_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_engelund_hansen_drag_coefficient(re, *out, detail) &
+    function c_engelund_hansen_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_engelund_hansen_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_engelund_hansen_drag_coefficient_f32(re, *out, detail) &
+    function c_engelund_hansen_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_engelund_hansen_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_graf_drag_coefficient(re, *out, detail) &
+    function c_graf_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_graf_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_graf_drag_coefficient_f32(re, *out, detail) &
+    function c_graf_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_graf_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_mikhailov_freire_drag_coefficient(re, *out, detail) &
+    function c_mikhailov_freire_drag_coefficient(re, out, detail) &
         bind(C, name="rm_fluidparticles_mikhailov_freire_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_mikhailov_freire_drag_coefficient_f32(re, *out, detail) &
+    function c_mikhailov_freire_drag_coefficient_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_mikhailov_freire_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_haider_levenspiel_shape_drag_coefficient(re, sphericity, *out, detail) &
+    function c_haider_levenspiel_shape_drag_coefficient(re, sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_haider_levenspiel_shape_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: sphericity
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_haider_levenspiel_shape_drag_coefficient_f32(re, sphericity, *out, detail) &
+    function c_haider_levenspiel_shape_drag_coefficient_f32(re, sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: sphericity
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ganser_drag_coefficient(re, sphericity, *out, detail) &
+    function c_ganser_drag_coefficient(re, sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_ganser_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: sphericity
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ganser_drag_coefficient_f32(re, sphericity, *out, detail) &
+    function c_ganser_drag_coefficient_f32(re, sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_ganser_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: sphericity
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ergun_minimum_fluidization_reynolds(ar, voidage, sphericity, *out, detail) &
+    function c_ergun_minimum_fluidization_reynolds(ar, voidage, sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_ergun_minimum_fluidization_reynolds") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: ar
       real(c_double), value :: voidage
       real(c_double), value :: sphericity
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ergun_minimum_fluidization_reynolds_f32(ar, voidage, sphericity, *out, detail) &
+    function c_ergun_minimum_fluidization_reynolds_f32(ar, voidage, sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: ar
       real(c_float), value :: voidage
       real(c_float), value :: sphericity
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_wen_yu_minimum_fluidization_reynolds(ar, *out, detail) &
+    function c_wen_yu_minimum_fluidization_reynolds(ar, out, detail) &
         bind(C, name="rm_fluidparticles_wen_yu_minimum_fluidization_reynolds") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: ar
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_wen_yu_minimum_fluidization_reynolds_f32(ar, *out, detail) &
+    function c_wen_yu_minimum_fluidization_reynolds_f32(ar, out, detail) &
         bind(C, name="rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: ar
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_chitester_minimum_fluidization_reynolds(ar, *out, detail) &
+    function c_chitester_minimum_fluidization_reynolds(ar, out, detail) &
         bind(C, name="rm_fluidparticles_chitester_minimum_fluidization_reynolds") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: ar
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_chitester_minimum_fluidization_reynolds_f32(ar, *out, detail) &
+    function c_chitester_minimum_fluidization_reynolds_f32(ar, out, detail) &
         bind(C, name="rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: ar
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_grace_minimum_fluidization_reynolds(ar, *out, detail) &
+    function c_grace_minimum_fluidization_reynolds(ar, out, detail) &
         bind(C, name="rm_fluidparticles_grace_minimum_fluidization_reynolds") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: ar
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_grace_minimum_fluidization_reynolds_f32(ar, *out, detail) &
+    function c_grace_minimum_fluidization_reynolds_f32(ar, out, detail) &
         bind(C, name="rm_fluidparticles_grace_minimum_fluidization_reynolds_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: ar
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_wen_yu_voidage_inertial(sphericity, *out, detail) &
+    function c_wen_yu_voidage_inertial(sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_wen_yu_voidage_inertial") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: sphericity
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_wen_yu_voidage_inertial_f32(sphericity, *out, detail) &
+    function c_wen_yu_voidage_inertial_f32(sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_wen_yu_voidage_inertial_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: sphericity
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_wen_yu_voidage_viscous(sphericity, *out, detail) &
+    function c_wen_yu_voidage_viscous(sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_wen_yu_voidage_viscous") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: sphericity
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_wen_yu_voidage_viscous_f32(sphericity, *out, detail) &
+    function c_wen_yu_voidage_viscous_f32(sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_wen_yu_voidage_viscous_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: sphericity
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_richardson_zaki_exponent(re, wall_ratio, *out, detail) &
+    function c_richardson_zaki_exponent(re, wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_richardson_zaki_exponent") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: wall_ratio
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_richardson_zaki_exponent_f32(re, wall_ratio, *out, detail) &
+    function c_richardson_zaki_exponent_f32(re, wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_richardson_zaki_exponent_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: wall_ratio
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_garside_al_dibouni_exponent(re, *out, detail) &
+    function c_garside_al_dibouni_exponent(re, out, detail) &
         bind(C, name="rm_fluidparticles_garside_al_dibouni_exponent") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_garside_al_dibouni_exponent_f32(re, *out, detail) &
+    function c_garside_al_dibouni_exponent_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_garside_al_dibouni_exponent_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_rowe_exponent(re, *out, detail) &
+    function c_rowe_exponent(re, out, detail) &
         bind(C, name="rm_fluidparticles_rowe_exponent") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_rowe_exponent_f32(re, *out, detail) &
+    function c_rowe_exponent_f32(re, out, detail) &
         bind(C, name="rm_fluidparticles_rowe_exponent_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_hindered_settling_velocity(v_terminal, voidage, n, *out, detail) &
+    function c_hindered_settling_velocity(v_terminal, voidage, n, out, detail) &
         bind(C, name="rm_fluidparticles_hindered_settling_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: v_terminal
       real(c_double), value :: voidage
       real(c_double), value :: n
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_hindered_settling_velocity_f32(v_terminal, voidage, n, *out, detail) &
+    function c_hindered_settling_velocity_f32(v_terminal, voidage, n, out, detail) &
         bind(C, name="rm_fluidparticles_hindered_settling_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: v_terminal
       real(c_float), value :: voidage
       real(c_float), value :: n
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_expanded_bed_voidage(velocity, v_terminal, n, *out, detail) &
+    function c_expanded_bed_voidage(velocity, v_terminal, n, out, detail) &
         bind(C, name="rm_fluidparticles_expanded_bed_voidage") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: velocity
       real(c_double), value :: v_terminal
       real(c_double), value :: n
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_expanded_bed_voidage_f32(velocity, v_terminal, n, *out, detail) &
+    function c_expanded_bed_voidage_f32(velocity, v_terminal, n, out, detail) &
         bind(C, name="rm_fluidparticles_expanded_bed_voidage_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: velocity
       real(c_float), value :: v_terminal
       real(c_float), value :: n
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu, *out, detail) &
+    function c_ergun_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_ergun_pressure_gradient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -935,12 +935,12 @@ module ricemath_fluidparticles
       real(c_double), value :: velocity
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ergun_pressure_gradient_f32(diameter, voidage, velocity, rho_fluid, mu, *out, detail) &
+    function c_ergun_pressure_gradient_f32(diameter, voidage, velocity, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_ergun_pressure_gradient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -949,12 +949,12 @@ module ricemath_fluidparticles
       real(c_float), value :: velocity
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu, *out, detail) &
+    function c_kta_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_kta_pressure_gradient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -963,12 +963,12 @@ module ricemath_fluidparticles
       real(c_double), value :: velocity
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_kta_pressure_gradient_f32(diameter, voidage, velocity, rho_fluid, mu, *out, detail) &
+    function c_kta_pressure_gradient_f32(diameter, voidage, velocity, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_kta_pressure_gradient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -977,12 +977,12 @@ module ricemath_fluidparticles
       real(c_float), value :: velocity
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu, *out, detail) &
+    function c_kozeny_carman_pressure_gradient(diameter, voidage, velocity, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_kozeny_carman_pressure_gradient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -991,12 +991,12 @@ module ricemath_fluidparticles
       real(c_double), value :: velocity
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_kozeny_carman_pressure_gradient_f32(diameter, voidage, velocity, rho_fluid, mu, *out, detail) &
+    function c_kozeny_carman_pressure_gradient_f32(diameter, voidage, velocity, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_kozeny_carman_pressure_gradient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1005,12 +1005,12 @@ module ricemath_fluidparticles
       real(c_float), value :: velocity
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ergun_superficial_velocity(diameter, voidage, gradient, rho_fluid, mu, *out, detail) &
+    function c_ergun_superficial_velocity(diameter, voidage, gradient, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_ergun_superficial_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1019,12 +1019,12 @@ module ricemath_fluidparticles
       real(c_double), value :: gradient
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ergun_superficial_velocity_f32(diameter, voidage, gradient, rho_fluid, mu, *out, detail) &
+    function c_ergun_superficial_velocity_f32(diameter, voidage, gradient, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_ergun_superficial_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1033,36 +1033,36 @@ module ricemath_fluidparticles
       real(c_float), value :: gradient
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_relaxation_time(diameter, rho_particle, mu, *out, detail) &
+    function c_stokes_relaxation_time(diameter, rho_particle, mu, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_relaxation_time") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: diameter
       real(c_double), value :: rho_particle
       real(c_double), value :: mu
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_relaxation_time_f32(diameter, rho_particle, mu, *out, detail) &
+    function c_stokes_relaxation_time_f32(diameter, rho_particle, mu, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_relaxation_time_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: diameter
       real(c_float), value :: rho_particle
       real(c_float), value :: mu
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_transient_velocity(time, tau, v0, v_terminal, *out, detail) &
+    function c_stokes_transient_velocity(time, tau, v0, v_terminal, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_transient_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1070,12 +1070,12 @@ module ricemath_fluidparticles
       real(c_double), value :: tau
       real(c_double), value :: v0
       real(c_double), value :: v_terminal
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_transient_velocity_f32(time, tau, v0, v_terminal, *out, detail) &
+    function c_stokes_transient_velocity_f32(time, tau, v0, v_terminal, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_transient_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1083,12 +1083,12 @@ module ricemath_fluidparticles
       real(c_float), value :: tau
       real(c_float), value :: v0
       real(c_float), value :: v_terminal
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_transient_distance(time, tau, v0, v_terminal, *out, detail) &
+    function c_stokes_transient_distance(time, tau, v0, v_terminal, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_transient_distance") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1096,12 +1096,12 @@ module ricemath_fluidparticles
       real(c_double), value :: tau
       real(c_double), value :: v0
       real(c_double), value :: v_terminal
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_transient_distance_f32(time, tau, v0, v_terminal, *out, detail) &
+    function c_stokes_transient_distance_f32(time, tau, v0, v_terminal, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_transient_distance_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1109,12 +1109,12 @@ module ricemath_fluidparticles
       real(c_float), value :: tau
       real(c_float), value :: v0
       real(c_float), value :: v_terminal
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_stokes_terminal_velocity(diameter, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_terminal_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1123,12 +1123,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_terminal_velocity_f32(diameter, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_stokes_terminal_velocity_f32(diameter, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_terminal_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1137,12 +1137,12 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_fluidized_bed_pressure_drop(height, voidage, rho_particle, rho_fluid, g, *out, detail) &
+    function c_fluidized_bed_pressure_drop(height, voidage, rho_particle, rho_fluid, g, out, detail) &
         bind(C, name="rm_fluidparticles_fluidized_bed_pressure_drop") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1151,12 +1151,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_particle
       real(c_double), value :: rho_fluid
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_fluidized_bed_pressure_drop_f32(height, voidage, rho_particle, rho_fluid, g, *out, detail) &
+    function c_fluidized_bed_pressure_drop_f32(height, voidage, rho_particle, rho_fluid, g, out, detail) &
         bind(C, name="rm_fluidparticles_fluidized_bed_pressure_drop_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1165,140 +1165,140 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_particle
       real(c_float), value :: rho_fluid
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_bed_height_at_voidage(height0, voidage0, voidage, *out, detail) &
+    function c_bed_height_at_voidage(height0, voidage0, voidage, out, detail) &
         bind(C, name="rm_fluidparticles_bed_height_at_voidage") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: height0
       real(c_double), value :: voidage0
       real(c_double), value :: voidage
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_bed_height_at_voidage_f32(height0, voidage0, voidage, *out, detail) &
+    function c_bed_height_at_voidage_f32(height0, voidage0, voidage, out, detail) &
         bind(C, name="rm_fluidparticles_bed_height_at_voidage_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: height0
       real(c_float), value :: voidage0
       real(c_float), value :: voidage
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_richardson_minimum_fluidization_reynolds(ar, *out, detail) &
+    function c_richardson_minimum_fluidization_reynolds(ar, out, detail) &
         bind(C, name="rm_fluidparticles_richardson_minimum_fluidization_reynolds") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: ar
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_richardson_minimum_fluidization_reynolds_f32(ar, *out, detail) &
+    function c_richardson_minimum_fluidization_reynolds_f32(ar, out, detail) &
         bind(C, name="rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: ar
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_saxena_vogel_minimum_fluidization_reynolds(ar, *out, detail) &
+    function c_saxena_vogel_minimum_fluidization_reynolds(ar, out, detail) &
         bind(C, name="rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: ar
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_saxena_vogel_minimum_fluidization_reynolds_f32(ar, *out, detail) &
+    function c_saxena_vogel_minimum_fluidization_reynolds_f32(ar, out, detail) &
         bind(C, name="rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: ar
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_babu_minimum_fluidization_reynolds(ar, *out, detail) &
+    function c_babu_minimum_fluidization_reynolds(ar, out, detail) &
         bind(C, name="rm_fluidparticles_babu_minimum_fluidization_reynolds") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: ar
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_babu_minimum_fluidization_reynolds_f32(ar, *out, detail) &
+    function c_babu_minimum_fluidization_reynolds_f32(ar, out, detail) &
         bind(C, name="rm_fluidparticles_babu_minimum_fluidization_reynolds_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: ar
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_thonglimp_minimum_fluidization_reynolds(ar, *out, detail) &
+    function c_thonglimp_minimum_fluidization_reynolds(ar, out, detail) &
         bind(C, name="rm_fluidparticles_thonglimp_minimum_fluidization_reynolds") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: ar
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_thonglimp_minimum_fluidization_reynolds_f32(ar, *out, detail) &
+    function c_thonglimp_minimum_fluidization_reynolds_f32(ar, out, detail) &
         bind(C, name="rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: ar
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_drag_coefficient(law, sphericity, re, *out, detail) &
+    function c_drag_coefficient(law, sphericity, re, out, detail) &
         bind(C, name="rm_fluidparticles_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       integer(c_int32_t), value :: law
       real(c_double), value :: sphericity
       real(c_double), value :: re
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_drag_coefficient_f32(law, sphericity, re, *out, detail) &
+    function c_drag_coefficient_f32(law, sphericity, re, out, detail) &
         bind(C, name="rm_fluidparticles_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       integer(c_int32_t), value :: law
       real(c_float), value :: sphericity
       real(c_float), value :: re
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_settling_velocity(law, sphericity, diameter, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_settling_velocity(law, sphericity, diameter, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_settling_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1309,12 +1309,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_settling_velocity_f32(law, sphericity, diameter, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_settling_velocity_f32(law, sphericity, diameter, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_settling_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1325,154 +1325,154 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_terminal_reynolds_number(drag, *ctx, ar, re_max, *out, detail) &
+    function c_terminal_reynolds_number(drag, ctx, ar, re_max, out, detail) &
         bind(C, name="rm_fluidparticles_terminal_reynolds_number") result(status)
       import c_int32_t, rm_c_detail, c_funptr, c_ptr, c_double
       implicit none
       type(c_funptr), value :: drag
-      type(c_ptr), value :: *ctx
+      type(c_ptr), value :: ctx
       real(c_double), value :: ar
       real(c_double), value :: re_max
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_terminal_reynolds_number_f32(drag, *ctx, ar, re_max, *out, detail) &
+    function c_terminal_reynolds_number_f32(drag, ctx, ar, re_max, out, detail) &
         bind(C, name="rm_fluidparticles_terminal_reynolds_number_f32") result(status)
       import c_int32_t, rm_c_detail, c_funptr, c_ptr, c_float
       implicit none
       type(c_funptr), value :: drag
-      type(c_ptr), value :: *ctx
+      type(c_ptr), value :: ctx
       real(c_float), value :: ar
       real(c_float), value :: re_max
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_terminal_velocity(drag, *ctx, diameter, rho_particle, rho_fluid, mu, g, re_max, *out, detail) &
+    function c_terminal_velocity(drag, ctx, diameter, rho_particle, rho_fluid, mu, g, re_max, out, detail) &
         bind(C, name="rm_fluidparticles_terminal_velocity") result(status)
       import c_int32_t, rm_c_detail, c_funptr, c_ptr, c_double
       implicit none
       type(c_funptr), value :: drag
-      type(c_ptr), value :: *ctx
+      type(c_ptr), value :: ctx
       real(c_double), value :: diameter
       real(c_double), value :: rho_particle
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
       real(c_double), value :: g
       real(c_double), value :: re_max
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_terminal_velocity_f32(drag, *ctx, diameter, rho_particle, rho_fluid, mu, g, re_max, *out, detail) &
+    function c_terminal_velocity_f32(drag, ctx, diameter, rho_particle, rho_fluid, mu, g, re_max, out, detail) &
         bind(C, name="rm_fluidparticles_terminal_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_funptr, c_ptr, c_float
       implicit none
       type(c_funptr), value :: drag
-      type(c_ptr), value :: *ctx
+      type(c_ptr), value :: ctx
       real(c_float), value :: diameter
       real(c_float), value :: rho_particle
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
       real(c_float), value :: g
       real(c_float), value :: re_max
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_francis_wall_factor(wall_ratio, *out, detail) &
+    function c_francis_wall_factor(wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_francis_wall_factor") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: wall_ratio
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_francis_wall_factor_f32(wall_ratio, *out, detail) &
+    function c_francis_wall_factor_f32(wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_francis_wall_factor_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: wall_ratio
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_haberman_sayre_wall_factor(wall_ratio, *out, detail) &
+    function c_haberman_sayre_wall_factor(wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_haberman_sayre_wall_factor") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: wall_ratio
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_haberman_sayre_wall_factor_f32(wall_ratio, *out, detail) &
+    function c_haberman_sayre_wall_factor_f32(wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_haberman_sayre_wall_factor_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: wall_ratio
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_munroe_wall_factor(wall_ratio, *out, detail) &
+    function c_munroe_wall_factor(wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_munroe_wall_factor") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: wall_ratio
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_munroe_wall_factor_f32(wall_ratio, *out, detail) &
+    function c_munroe_wall_factor_f32(wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_munroe_wall_factor_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: wall_ratio
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_di_felice_wall_factor(re, wall_ratio, *out, detail) &
+    function c_di_felice_wall_factor(re, wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_di_felice_wall_factor") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: wall_ratio
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_di_felice_wall_factor_f32(re, wall_ratio, *out, detail) &
+    function c_di_felice_wall_factor_f32(re, wall_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_di_felice_wall_factor_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: wall_ratio
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_dimensionless_diameter(diameter, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_dimensionless_diameter(diameter, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_dimensionless_diameter") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1481,12 +1481,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_dimensionless_diameter_f32(diameter, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_dimensionless_diameter_f32(diameter, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_dimensionless_diameter_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1495,12 +1495,12 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_dimensionless_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1509,12 +1509,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_fluid
       real(c_double), value :: mu
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_dimensionless_velocity_f32(velocity, rho_particle, rho_fluid, mu, g, *out, detail) &
+    function c_dimensionless_velocity_f32(velocity, rho_particle, rho_fluid, mu, g, out, detail) &
         bind(C, name="rm_fluidparticles_dimensionless_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1523,12 +1523,12 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_fluid
       real(c_float), value :: mu
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_number(velocity, diameter, rho_particle, mu, length, *out, detail) &
+    function c_stokes_number(velocity, diameter, rho_particle, mu, length, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_number") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1537,12 +1537,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_particle
       real(c_double), value :: mu
       real(c_double), value :: length
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_stokes_number_f32(velocity, diameter, rho_particle, mu, length, *out, detail) &
+    function c_stokes_number_f32(velocity, diameter, rho_particle, mu, length, out, detail) &
         bind(C, name="rm_fluidparticles_stokes_number_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1551,78 +1551,78 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_particle
       real(c_float), value :: mu
       real(c_float), value :: length
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ferguson_church_dimensionless_velocity(d_star, c1, c2, *out, detail) &
+    function c_ferguson_church_dimensionless_velocity(d_star, c1, c2, out, detail) &
         bind(C, name="rm_fluidparticles_ferguson_church_dimensionless_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: d_star
       real(c_double), value :: c1
       real(c_double), value :: c2
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_ferguson_church_dimensionless_velocity_f32(d_star, c1, c2, *out, detail) &
+    function c_ferguson_church_dimensionless_velocity_f32(d_star, c1, c2, out, detail) &
         bind(C, name="rm_fluidparticles_ferguson_church_dimensionless_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: d_star
       real(c_float), value :: c1
       real(c_float), value :: c2
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_hadamard_rybczynski_factor(viscosity_ratio, *out, detail) &
+    function c_hadamard_rybczynski_factor(viscosity_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_hadamard_rybczynski_factor") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: viscosity_ratio
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_hadamard_rybczynski_factor_f32(viscosity_ratio, *out, detail) &
+    function c_hadamard_rybczynski_factor_f32(viscosity_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_hadamard_rybczynski_factor_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: viscosity_ratio
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_hadamard_rybczynski_drag_coefficient(re, viscosity_ratio, *out, detail) &
+    function c_hadamard_rybczynski_drag_coefficient(re, viscosity_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_hadamard_rybczynski_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: viscosity_ratio
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_hadamard_rybczynski_drag_coefficient_f32(re, viscosity_ratio, *out, detail) &
+    function c_hadamard_rybczynski_drag_coefficient_f32(re, viscosity_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_hadamard_rybczynski_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: viscosity_ratio
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_fluid, mu, mu_particle, g, *out, detail) &
+    function c_hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_fluid, mu, mu_particle, g, out, detail) &
         bind(C, name="rm_fluidparticles_hadamard_rybczynski_terminal_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1632,12 +1632,12 @@ module ricemath_fluidparticles
       real(c_double), value :: mu
       real(c_double), value :: mu_particle
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_hadamard_rybczynski_terminal_velocity_f32(diameter, rho_particle, rho_fluid, mu, mu_particle, g, *out, detail) &
+    function c_hadamard_rybczynski_terminal_velocity_f32(diameter, rho_particle, rho_fluid, mu, mu_particle, g, out, detail) &
         bind(C, name="rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1647,60 +1647,60 @@ module ricemath_fluidparticles
       real(c_float), value :: mu
       real(c_float), value :: mu_particle
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphericity, *out, detail) &
+    function c_holzer_sommerfeld_drag_coefficient(re, sphericity, crosswise_sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_holzer_sommerfeld_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: sphericity
       real(c_double), value :: crosswise_sphericity
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_holzer_sommerfeld_drag_coefficient_f32(re, sphericity, crosswise_sphericity, *out, detail) &
+    function c_holzer_sommerfeld_drag_coefficient_f32(re, sphericity, crosswise_sphericity, out, detail) &
         bind(C, name="rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: sphericity
       real(c_float), value :: crosswise_sphericity
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_tran_cong_drag_coefficient(re, diameter_ratio, circularity, *out, detail) &
+    function c_tran_cong_drag_coefficient(re, diameter_ratio, circularity, out, detail) &
         bind(C, name="rm_fluidparticles_tran_cong_drag_coefficient") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: diameter_ratio
       real(c_double), value :: circularity
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_tran_cong_drag_coefficient_f32(re, diameter_ratio, circularity, *out, detail) &
+    function c_tran_cong_drag_coefficient_f32(re, diameter_ratio, circularity, out, detail) &
         bind(C, name="rm_fluidparticles_tran_cong_drag_coefficient_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: diameter_ratio
       real(c_float), value :: circularity
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index, *out, detail) &
+    function c_power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_particle_reynolds_number") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1709,12 +1709,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_fluid
       real(c_double), value :: consistency
       real(c_double), value :: flow_index
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_particle_reynolds_number_f32(velocity, diameter, rho_fluid, consistency, flow_index, *out, detail) &
+    function c_power_law_particle_reynolds_number_f32(velocity, diameter, rho_fluid, consistency, flow_index, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_particle_reynolds_number_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1723,56 +1723,56 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_fluid
       real(c_float), value :: consistency
       real(c_float), value :: flow_index
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_drag_coefficient_amu(re, flow_index, *out, detail) &
+    function c_power_law_drag_coefficient_amu(re, flow_index, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_drag_coefficient_amu") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: flow_index
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_drag_coefficient_amu_f32(re, flow_index, *out, detail) &
+    function c_power_law_drag_coefficient_amu_f32(re, flow_index, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_drag_coefficient_amu_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: flow_index
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_drag_coefficient_kmy(re, flow_index, *out, detail) &
+    function c_power_law_drag_coefficient_kmy(re, flow_index, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_drag_coefficient_kmy") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: flow_index
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_drag_coefficient_kmy_f32(re, flow_index, *out, detail) &
+    function c_power_law_drag_coefficient_kmy_f32(re, flow_index, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_drag_coefficient_kmy_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: flow_index
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g, *out, detail) &
+    function c_power_law_terminal_velocity_amu(diameter, rho_particle, rho_fluid, consistency, flow_index, g, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_terminal_velocity_amu") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1782,12 +1782,12 @@ module ricemath_fluidparticles
       real(c_double), value :: consistency
       real(c_double), value :: flow_index
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_terminal_velocity_amu_f32(diameter, rho_particle, rho_fluid, consistency, flow_index, g, *out, detail) &
+    function c_power_law_terminal_velocity_amu_f32(diameter, rho_particle, rho_fluid, consistency, flow_index, g, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_terminal_velocity_amu_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1797,12 +1797,12 @@ module ricemath_fluidparticles
       real(c_float), value :: consistency
       real(c_float), value :: flow_index
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g, *out, detail) &
+    function c_power_law_terminal_velocity_kmy(diameter, rho_particle, rho_fluid, consistency, flow_index, g, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_terminal_velocity_kmy") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1812,12 +1812,12 @@ module ricemath_fluidparticles
       real(c_double), value :: consistency
       real(c_double), value :: flow_index
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_power_law_terminal_velocity_kmy_f32(diameter, rho_particle, rho_fluid, consistency, flow_index, g, *out, detail) &
+    function c_power_law_terminal_velocity_kmy_f32(diameter, rho_particle, rho_fluid, consistency, flow_index, g, out, detail) &
         bind(C, name="rm_fluidparticles_power_law_terminal_velocity_kmy_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1827,12 +1827,12 @@ module ricemath_fluidparticles
       real(c_float), value :: consistency
       real(c_float), value :: flow_index
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g, *out, detail) &
+    function c_gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g, out, detail) &
         bind(C, name="rm_fluidparticles_gravity_yield_number") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1841,12 +1841,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_particle
       real(c_double), value :: rho_fluid
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_gravity_yield_number_f32(yield_stress, diameter, rho_particle, rho_fluid, g, *out, detail) &
+    function c_gravity_yield_number_f32(yield_stress, diameter, rho_particle, rho_fluid, g, out, detail) &
         bind(C, name="rm_fluidparticles_gravity_yield_number_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1855,12 +1855,12 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_particle
       real(c_float), value :: rho_fluid
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g, *out, detail) &
+    function c_eotvos_number(diameter, rho_particle, rho_fluid, surface_tension, g, out, detail) &
         bind(C, name="rm_fluidparticles_eotvos_number") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1869,12 +1869,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_fluid
       real(c_double), value :: surface_tension
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_eotvos_number_f32(diameter, rho_particle, rho_fluid, surface_tension, g, *out, detail) &
+    function c_eotvos_number_f32(diameter, rho_particle, rho_fluid, surface_tension, g, out, detail) &
         bind(C, name="rm_fluidparticles_eotvos_number_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1883,12 +1883,12 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_fluid
       real(c_float), value :: surface_tension
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_morton_number(rho_particle, rho_fluid, mu, surface_tension, g, *out, detail) &
+    function c_morton_number(rho_particle, rho_fluid, mu, surface_tension, g, out, detail) &
         bind(C, name="rm_fluidparticles_morton_number") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1897,12 +1897,12 @@ module ricemath_fluidparticles
       real(c_double), value :: mu
       real(c_double), value :: surface_tension
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_morton_number_f32(rho_particle, rho_fluid, mu, surface_tension, g, *out, detail) &
+    function c_morton_number_f32(rho_particle, rho_fluid, mu, surface_tension, g, out, detail) &
         bind(C, name="rm_fluidparticles_morton_number_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1911,12 +1911,12 @@ module ricemath_fluidparticles
       real(c_float), value :: mu
       real(c_float), value :: surface_tension
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g, *out, detail) &
+    function c_mendelson_bubble_velocity(diameter, rho_fluid, surface_tension, g, out, detail) &
         bind(C, name="rm_fluidparticles_mendelson_bubble_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -1924,12 +1924,12 @@ module ricemath_fluidparticles
       real(c_double), value :: rho_fluid
       real(c_double), value :: surface_tension
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_mendelson_bubble_velocity_f32(diameter, rho_fluid, surface_tension, g, *out, detail) &
+    function c_mendelson_bubble_velocity_f32(diameter, rho_fluid, surface_tension, g, out, detail) &
         bind(C, name="rm_fluidparticles_mendelson_bubble_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -1937,98 +1937,98 @@ module ricemath_fluidparticles
       real(c_float), value :: rho_fluid
       real(c_float), value :: surface_tension
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_davies_taylor_bubble_velocity(curvature_radius, g, *out, detail) &
+    function c_davies_taylor_bubble_velocity(curvature_radius, g, out, detail) &
         bind(C, name="rm_fluidparticles_davies_taylor_bubble_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: curvature_radius
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_davies_taylor_bubble_velocity_f32(curvature_radius, g, *out, detail) &
+    function c_davies_taylor_bubble_velocity_f32(curvature_radius, g, out, detail) &
         bind(C, name="rm_fluidparticles_davies_taylor_bubble_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: curvature_radius
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_bubble_drag_coefficient_tomiyama_clean(re, eotvos, *out, detail) &
+    function c_bubble_drag_coefficient_tomiyama_clean(re, eotvos, out, detail) &
         bind(C, name="rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: eotvos
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_bubble_drag_coefficient_tomiyama_clean_f32(re, eotvos, *out, detail) &
+    function c_bubble_drag_coefficient_tomiyama_clean_f32(re, eotvos, out, detail) &
         bind(C, name="rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: eotvos
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_bubble_drag_coefficient_tomiyama_contaminated(re, eotvos, *out, detail) &
+    function c_bubble_drag_coefficient_tomiyama_contaminated(re, eotvos, out, detail) &
         bind(C, name="rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: re
       real(c_double), value :: eotvos
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_bubble_drag_coefficient_tomiyama_contaminated_f32(re, eotvos, *out, detail) &
+    function c_bubble_drag_coefficient_tomiyama_contaminated_f32(re, eotvos, out, detail) &
         bind(C, name="rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: re
       real(c_float), value :: eotvos
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_distorted_drag_coefficient_ishii_zuber(eotvos, *out, detail) &
+    function c_distorted_drag_coefficient_ishii_zuber(eotvos, out, detail) &
         bind(C, name="rm_fluidparticles_distorted_drag_coefficient_ishii_zuber") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: eotvos
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_distorted_drag_coefficient_ishii_zuber_f32(eotvos, *out, detail) &
+    function c_distorted_drag_coefficient_ishii_zuber_f32(eotvos, out, detail) &
         bind(C, name="rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: eotvos
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g, *out, detail) &
+    function c_grace_terminal_velocity(diameter, rho_particle, rho_fluid, mu, surface_tension, g, out, detail) &
         bind(C, name="rm_fluidparticles_grace_terminal_velocity") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
@@ -2038,12 +2038,12 @@ module ricemath_fluidparticles
       real(c_double), value :: mu
       real(c_double), value :: surface_tension
       real(c_double), value :: g
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_grace_terminal_velocity_f32(diameter, rho_particle, rho_fluid, mu, surface_tension, g, *out, detail) &
+    function c_grace_terminal_velocity_f32(diameter, rho_particle, rho_fluid, mu, surface_tension, g, out, detail) &
         bind(C, name="rm_fluidparticles_grace_terminal_velocity_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
@@ -2053,47 +2053,47 @@ module ricemath_fluidparticles
       real(c_float), value :: mu
       real(c_float), value :: surface_tension
       real(c_float), value :: g
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_random_bed_voidage_jeschar(diameter_ratio, *out, detail) &
+    function c_random_bed_voidage_jeschar(diameter_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_random_bed_voidage_jeschar") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: diameter_ratio
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_random_bed_voidage_jeschar_f32(diameter_ratio, *out, detail) &
+    function c_random_bed_voidage_jeschar_f32(diameter_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_random_bed_voidage_jeschar_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: diameter_ratio
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_random_bed_voidage_dixon(diameter_ratio, *out, detail) &
+    function c_random_bed_voidage_dixon(diameter_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_random_bed_voidage_dixon") result(status)
       import c_int32_t, rm_c_detail, c_double
       implicit none
       real(c_double), value :: diameter_ratio
-      real(c_double), intent(out) :: *out
+      real(c_double), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
 
-    function c_random_bed_voidage_dixon_f32(diameter_ratio, *out, detail) &
+    function c_random_bed_voidage_dixon_f32(diameter_ratio, out, detail) &
         bind(C, name="rm_fluidparticles_random_bed_voidage_dixon_f32") result(status)
       import c_int32_t, rm_c_detail, c_float
       implicit none
       real(c_float), value :: diameter_ratio
-      real(c_float), intent(out) :: *out
+      real(c_float), intent(out) :: out
       type(rm_c_detail), intent(out) :: detail
       integer(c_int32_t) :: status
     end function
@@ -3455,7 +3455,7 @@ end function
 
 function terminal_reynolds_number(drag, ar, re_max, ctx) result(res)
   type(c_funptr), intent(in) :: drag
-  type(c_ptr), intent(in), optional :: *ctx
+  type(c_ptr), intent(in), optional :: ctx
   real(c_double), intent(in) :: ar
   real(c_double), intent(in) :: re_max
   type(rm_result) :: res
@@ -3476,7 +3476,7 @@ end function
 
 function terminal_reynolds_number_f32(drag, ar, re_max, ctx) result(res)
   type(c_funptr), intent(in) :: drag
-  type(c_ptr), intent(in), optional :: *ctx
+  type(c_ptr), intent(in), optional :: ctx
   real(c_float), intent(in) :: ar
   real(c_float), intent(in) :: re_max
   type(rm_result32) :: res
@@ -3497,7 +3497,7 @@ end function
 
 function terminal_velocity(drag, diameter, rho_particle, rho_fluid, mu, g, re_max, ctx) result(res)
   type(c_funptr), intent(in) :: drag
-  type(c_ptr), intent(in), optional :: *ctx
+  type(c_ptr), intent(in), optional :: ctx
   real(c_double), intent(in) :: diameter
   real(c_double), intent(in) :: rho_particle
   real(c_double), intent(in) :: rho_fluid
@@ -3523,7 +3523,7 @@ end function
 
 function terminal_velocity_f32(drag, diameter, rho_particle, rho_fluid, mu, g, re_max, ctx) result(res)
   type(c_funptr), intent(in) :: drag
-  type(c_ptr), intent(in), optional :: *ctx
+  type(c_ptr), intent(in), optional :: ctx
   real(c_float), intent(in) :: diameter
   real(c_float), intent(in) :: rho_particle
   real(c_float), intent(in) :: rho_fluid
