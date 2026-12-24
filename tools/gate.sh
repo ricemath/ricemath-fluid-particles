@@ -537,8 +537,9 @@ for field in "<id>RiceMath.FluidParticles</id>" "<version>$cargo_version</versio
   grep -qF "$field" target/nuget/package.nuspec || { echo "GATE: nuspec lacks $field" >&2; exit 1; }
 done
 if grep -q "<dependency " target/nuget/package.nuspec; then echo "GATE: the package has a dependency" >&2; exit 1; fi
-unzip -l "$nupkg" | grep -q "runtimes/$nuget_rid/native/libricemath_fluid_particles_capi.so"
-unzip -l "$nupkg" | grep -q "lib/net10.0/RiceMath.FluidParticles.xml"
+unzip -l "$nupkg" > target/nuget/list.txt
+grep -q "runtimes/$nuget_rid/native/libricemath_fluid_particles_capi.so" target/nuget/list.txt
+grep -q "lib/net10.0/RiceMath.FluidParticles.xml" target/nuget/list.txt
 dotnet build csharp/package-test/RiceMath.FluidParticles.PackageTests.csproj --nologo -v q -c Release \
   -p:RestoreSources="$PWD/target/nuget/pkg" -p:PackageVersion="$cargo_version"
 env -u RICEMATH_FLUID_PARTICLES_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \

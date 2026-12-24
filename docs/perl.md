@@ -2085,7 +2085,7 @@ Newest first. This list holds only what a Perl user can see. The [full CHANGELOG
 
 ### 0.1.1 (2026-12-13)
 
-- The Perl module `Math::RiceMath::FluidParticles` 0.1.1 is in the `perl/` folder. It is not on CPAN. You build it from a checkout.
+- The Perl module `Math::RiceMath::FluidParticles` 0.1.2 is on CPAN. Install it with `cpanm Math::RiceMath::FluidParticles`. You can also build it from the `perl/` folder of a checkout.
 - It has 49 functions. Each has an f64 form and an f32 form.
 - It calls the C library, which is built from the Rust core.
 

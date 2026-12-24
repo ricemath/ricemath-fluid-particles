@@ -2064,6 +2064,26 @@ Gives the voidage of a random bed of equal spheres in a tube, with the formula o
 - Complex, sparse and non-numeric inputs are rejected with `ricemath:fluidparticles:invalid_argument`.
 - Each element calls the Rust core. The gateway keeps the bits of `double`. It widens `single` exactly, and it restores `single` for the result.
 
+## Uncertainty calls
+
+The plain calls above do not change. This section is for inputs that you measured.
+
+Any argument of a function may be a scalar struct with the fields `value` and `std_dev` instead of a number. You can mix structs and plain numbers. A plain number is an exact input. The `std_dev` is one standard deviation. An array of structs is an error, and so is a struct without both fields. Uncertain inputs are scalars.
+
+Plain and uncertain calls side by side:
+
+```matlab
+plain    = ricemath.fluidparticles.stokes_drag_coefficient(0.5);                          % a number
+measured = ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 0.5, 'std_dev', 0.0005));
+printf('%.6g +- %.3g\n', measured.value, measured.std_dev);
+```
+
+Plain calls do not change: a call with only numbers has the same signature, errors, return type and result bits as before.
+
+Record inputs are independent. The call does not take a correlation between two structs. If your inputs are correlated, take `gradient` from the result and combine it with your own covariance. A RiceMath handle that you stored in a plain double cannot be recognized, so the call treats it as an exact number.
+
+The result is a struct with `value`, `std_dev`, `gradient` (one entry per input, in argument order) and `unavailable`. A `std_dev` that is negative, infinite or NaN is an error `ricemath:fluidparticles:bad_std_dev` that names `std_dev`. A value outside the range is the same error as in the plain call. When an input interval of two standard deviations reaches a limit or a corner of the range, the call still returns the full result and `warning` raises `ricemath:fluidparticles:near_limit` with the name of the input. An output that cannot have an uncertainty is `NaN`, and `unavailable` maps its name to a reason; if no output remains, the call fails with `ricemath:fluidparticles:unavailable`.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) covers 36 functions, each in `f64` and in `f32`. It checks 4322 reference cases. 1196 of them are error cases. The largest error is 39.34, in units of `eps * scale` (`khan_richardson_drag_coefficient`, `f64`). Some coefficients come from the commonly quoted forms of the formulas. They are not yet checked against their papers.
