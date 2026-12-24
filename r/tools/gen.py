@@ -337,22 +337,21 @@ rm_uncertain <- function(plain, name, args, env, single) {
   nominal <- rm_accessor(env, c("nominal", "drop_errors"))
   std_dev <- rm_accessor(env, c("std_dev", "errors"))
   covariance <- rm_accessor(env, "covariance", required = FALSE)
-  for (i in which(flags)) {
-    if (length(args[[i]]) != 1L) {
-      stop(sprintf("`%s` must be one uncertain number, not a batch of measured values",
-        params[i]), call. = FALSE)
-    }
-  }
   nominals <- args
   sds <- numeric(length(args))
   for (i in which(flags)) {
     nominals[[i]] <- nominal(args[[i]])
+    if (length(nominals[[i]]) != 1L || length(std_dev(args[[i]])) != 1L) {
+      stop(sprintf("`%s` must be one uncertain number, not a batch of measured values",
+        params[i]), call. = FALSE)
+    }
     sds[i] <- rm_number(std_dev(args[[i]]), "std_dev")
   }
   value <- do.call(plain, nominals)
   x <- vapply(seq_along(args), function(i) rm_number(nominals[[i]], params[i]), 0)
   matrix <- rm_correlation(args, flags, sds, covariance)
-  out <- rm_check(.Call(w_propagate, name, x, sds, matrix, single))
+  out <- .Call(w_propagate, name, x, sds, matrix, single)
+  if (!is.null(out$status)) rm_check(out)
   kind <- bitwAnd(out$note, 255L)
   if (kind == 2L || is.nan(out$std_dev)) {
     stop(rm_condition(
