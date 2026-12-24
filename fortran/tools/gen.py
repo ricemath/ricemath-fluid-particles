@@ -25,6 +25,13 @@ FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
 # MEASURED_LIMIT in-scope functions in header order (plus three shared helpers); the rest follow
 # in a continuation task.
 MEASURED_LIMIT = 44
+MEASURED_OUTPUT = (
+    "plain Stokes Cd: 48.0\n"
+    "measured Stokes Cd: 48.0 +/- .48\n"
+    "note: 0\n"
+    "near the limit: 24.24 +/- .24\n"
+    "near_limit: an input interval reaches a limit or a corner: re\n"
+)
 
 X34 = {
     "re_pl": "power_law_particle_reynolds_number",
@@ -342,6 +349,12 @@ def measured_wrapper(fn: dict[str, Any]) -> str:
             "  real(c_double), intent(in), optional :: correlation(:,:)",
             "  type(rm_measured_result) :: res",
             f"  real(c_double) :: values({n}), std_devs({n}), grad({n})",
+            wrap_call(
+                "character(len=16), parameter :: names(" + str(n) + ") = [character(len=16) :: ",
+                [f'"{a}"' for a in args],
+                "]",
+                indent=2,
+            ),
             f"  real(c_double), target :: corr({n * n})",
             "  type(c_ptr) :: corr_ptr",
             "  type(rm_c_measured_out) :: out",
@@ -360,6 +373,7 @@ def measured_wrapper(fn: dict[str, Any]) -> str:
             "    status = RM_FLUIDPARTICLES_BAD_CORRELATION",
             "  end if",
             f"  res = pack_measured(status, out, grad, detail, {n})",
+            "  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)",
             "end function",
         )
     )
@@ -405,6 +419,7 @@ MEASURED_TYPES = """
     integer(c_int32_t) :: note = 0
     integer(c_int32_t) :: note_kind = 0
     integer(c_int32_t) :: note_position = -1
+    character(len=32) :: note_input = ""
     integer(c_int32_t) :: kind = 0
     integer(c_int32_t) :: position = -1
     character(len=32) :: field = ""
@@ -1668,7 +1683,7 @@ def measured_example_program() -> str:
   write(*, "(a, i0)") "note: ", r%note
   r = stokes_drag_coefficient(rm_measured(0.99_c_double, 0.01_c_double))
   write(*, "(a, f0.2, a, f0.2)") "near the limit: ", r%value, " +/- ", r%std_dev
-  write(*, "(a)") trim(note_text(r%note))
+  write(*, "(a)") trim(note_text(r%note))//": "//trim(r%note_input)
 end program measured
 """
 
@@ -1938,19 +1953,19 @@ real numbers and returns an `rm_result`. This section is for inputs that come fr
 Each double precision function in the list of this page has a second form with the same name. \
 Give each input as `rm_measured(value, std_dev)`, with the standard deviation in the unit of the \
 input (for a temperature, a difference). An input with no `std_dev` is exact. The result is an \
-`rm_measured_result` with `value`, `std_dev`, `gradient`, `note`, and the same `status`, `kind`, \
+`rm_measured_result` with `value`, `std_dev`, `gradient`, `note`, `note_input`, and the same `status`, `kind`, \
 `field` and `reason` as a plain result. An optional last argument `correlation` is an n by n \
 matrix; leave it out and the inputs are independent. A negative, infinite or NaN `std_dev` is \
 rejected with `std_dev` in the reason. Read `note`: 0 means nothing to report, and \
 `note_text(note)` gives the text.
 
 ```fortran
-@@MEASURED@@```
+{measured_example_program()}```
 
 Output:
 
 ```text
-@@OUTPUT@@```
+{MEASURED_OUTPUT}```
 
 | Call | Result |
 |---|---|
