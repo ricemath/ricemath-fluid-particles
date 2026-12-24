@@ -1,7 +1,0 @@
-FPART-LANGUAGES-MISSING-FUNCTIONS: XLL law context gets all fields set, so the -Werror cross build passes
-
-The cross build stopped on missing-field-initializers for the status field of law_context
-(xll.c and the harness replay). Both initializers now set status to 0. XLL cross build,
-clang-tidy, cppcheck and the wine harness pass (77 UDFs, 0 failures, 0 replay differences).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
