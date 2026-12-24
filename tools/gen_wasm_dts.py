@@ -63,8 +63,7 @@ def render(text: str) -> str:
     out = []
     for line in lines:
         if line == "export interface Functions {":
-            out.append(TYPES.rstrip("\n"))
-            out.append("")
+            out.extend((TYPES.rstrip("\n"), ""))
         out.append(line)
         match = PLAIN.match(line)
         if match and match.group(1) in supported:
