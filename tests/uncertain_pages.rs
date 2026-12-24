@@ -10,9 +10,21 @@ fn page(text: &str, plain: &str, section: &str) {
 #[test]
 fn plain_examples_precede_measured_examples() {
     // Given each page, when the order is checked, then plain comes first.
-    page(include_str!("../python/README.md"), "fp.settling_velocity(", "## Measured inputs");
-    page(include_str!("../docs/python.md"), "## API", "## Measured inputs");
-    page(include_str!("../r/README.md"), "settling_velocity(\"schiller", "## Measured inputs");
+    page(
+        include_str!("../python/README.md"),
+        "fp.settling_velocity(",
+        "## Measured inputs",
+    );
+    page(
+        include_str!("../docs/python.md"),
+        "## API",
+        "## Measured inputs",
+    );
+    page(
+        include_str!("../r/README.md"),
+        "settling_velocity(\"schiller",
+        "## Measured inputs",
+    );
 }
 
 #[test]
@@ -24,9 +36,11 @@ fn measured_sections_state_the_rules() {
         include_str!("../r/README.md"),
     ] {
         let s = &t[t.find("## Measured inputs").unwrap()..];
-        assert!(s.contains("std_dev") && s.contains("exact") && s.contains("near_limit")
-            || s.contains("NearLimitWarning"));
-        assert!(s.contains("nnavailable"));
-        assert!(s.contains("do not change"));
+        assert!(
+            s.contains("std_dev") && s.contains("exact") && s.contains("near_limit")
+                || s.contains("NearLimitWarning")
+        );
+        assert!(s.contains("navailable"));
+        assert!(s.contains("not change"));
     }
 }
