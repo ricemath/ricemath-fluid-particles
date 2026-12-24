@@ -116,7 +116,7 @@ func guardDifference(x, sd []float64, lower [][]float64, names []string, plus, m
 }
 
 // dualCore evaluates one function with derivatives: inputs, standard deviations and the lower factor.
-type dualCore func(x, sd []float64, lower [][]float64) (Dual, *Warning, error)
+type dualCore func(x, sd []float64, lower [][]float64, full bool) (Dual, *Warning, error)
 
 // runDual is the shared driver of the U and Propagate forms of a multi-input function.
 func runDual[T Float](plain func() (T, error), values, sd []T, correlation [][]T, full bool, names []string, ranges [][2]float64, core dualCore) (Propagated[T], error) {
@@ -138,7 +138,7 @@ func runDual[T Float](plain func() (T, error), values, sd []T, correlation [][]T
 		return Propagated[T]{}, err
 	}
 	x, s64 := toF64(values), toF64(sd)
-	dual, extra, err := core(x, s64, lower)
+	dual, extra, err := core(x, s64, lower, full)
 	if err != nil {
 		return Propagated[T]{}, err
 	}
