@@ -2063,8 +2063,10 @@ def uncertain_program(functions: list[dict[str, Any]]) -> str:
         n = len(values)
         measured = [f"rm_measured({fnum(v)}, {fnum(s)})" for v, s in zip(values, devs)]
         plain = [fnum(v) for v in values]
-        body.append(wrap_call(f"p = {name}(", plain, ")", indent=2))
-        body.append(wrap_call(f"r = {name}(", measured, ")", indent=2))
+        body.extend((
+            wrap_call(f"p = {name}(", plain, ")", indent=2),
+            wrap_call(f"r = {name}(", measured, ")", indent=2),
+        ))
         body.append(wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
                               f"], {fnum(sd)})", indent=2))
         body.append(wrap_call(f"r = {name}(", measured + [f"correlation=eye({n})"], ")", indent=2))
