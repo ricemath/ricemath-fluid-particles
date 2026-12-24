@@ -5611,3 +5611,136 @@ perl/t/22-pod.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/04-x34.t ..... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=9, Tests=1151,  3 wallclock secs ( 0.14 usr  0.03 sys +  2.53 cusr  0.43 csys =  3.13 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test outside the repository
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::FluidParticles
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-FluidParticles-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-FluidParticles-v0.1.2', 'best');"
+mkdir Math-RiceMath-FluidParticles-v0.1.2
+mkdir Math-RiceMath-FluidParticles-v0.1.2/t
+mkdir Math-RiceMath-FluidParticles-v0.1.2/lib
+mkdir Math-RiceMath-FluidParticles-v0.1.2/lib/Math
+mkdir Math-RiceMath-FluidParticles-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-FluidParticles-v0.1.2/lib/Math/RiceMath/FluidParticles
+mkdir Math-RiceMath-FluidParticles-v0.1.2/examples
+mkdir Math-RiceMath-FluidParticles-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-FluidParticles-v0.1.2.tar Math-RiceMath-FluidParticles-v0.1.2
+Math-RiceMath-FluidParticles-v0.1.2/
+Math-RiceMath-FluidParticles-v0.1.2/META.json
+Math-RiceMath-FluidParticles-v0.1.2/META.yml
+Math-RiceMath-FluidParticles-v0.1.2/MANIFEST
+Math-RiceMath-FluidParticles-v0.1.2/Makefile.PL
+Math-RiceMath-FluidParticles-v0.1.2/.perlcriticrc
+Math-RiceMath-FluidParticles-v0.1.2/Changes
+Math-RiceMath-FluidParticles-v0.1.2/README.md
+Math-RiceMath-FluidParticles-v0.1.2/LICENSE
+Math-RiceMath-FluidParticles-v0.1.2/.perltidyrc
+Math-RiceMath-FluidParticles-v0.1.2/examples/
+Math-RiceMath-FluidParticles-v0.1.2/examples/example.pl
+Math-RiceMath-FluidParticles-v0.1.2/lib/
+Math-RiceMath-FluidParticles-v0.1.2/lib/Math/
+Math-RiceMath-FluidParticles-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-FluidParticles-v0.1.2/lib/Math/RiceMath/FluidParticles.pm
+Math-RiceMath-FluidParticles-v0.1.2/lib/Math/RiceMath/FluidParticles/
+Math-RiceMath-FluidParticles-v0.1.2/lib/Math/RiceMath/FluidParticles/FFI.pm
+Math-RiceMath-FluidParticles-v0.1.2/lib/Math/RiceMath/FluidParticles/Error.pm
+Math-RiceMath-FluidParticles-v0.1.2/t/
+Math-RiceMath-FluidParticles-v0.1.2/t/03-part3.t
+Math-RiceMath-FluidParticles-v0.1.2/t/21-dist.t
+Math-RiceMath-FluidParticles-v0.1.2/t/lib/
+Math-RiceMath-FluidParticles-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-FluidParticles-v0.1.2/t/01-smoke.t
+Math-RiceMath-FluidParticles-v0.1.2/t/04-x34.t
+Math-RiceMath-FluidParticles-v0.1.2/t/20-docs.t
+Math-RiceMath-FluidParticles-v0.1.2/t/10-replay.t
+Math-RiceMath-FluidParticles-v0.1.2/t/00-dist.t
+Math-RiceMath-FluidParticles-v0.1.2/t/02-part2.t
+Math-RiceMath-FluidParticles-v0.1.2/t/22-pod.t
+rm -rf Math-RiceMath-FluidParticles-v0.1.2
+gzip --best Math-RiceMath-FluidParticles-v0.1.2.tar
+Created Math-RiceMath-FluidParticles-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::FluidParticles
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/FluidParticles/Error.pm blib/lib/Math/RiceMath/FluidParticles/Error.pm
+cp lib/Math/RiceMath/FluidParticles.pm blib/lib/Math/RiceMath/FluidParticles.pm
+cp lib/Math/RiceMath/FluidParticles/FFI.pm blib/lib/Math/RiceMath/FluidParticles/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+# Skipping repository-only workflow checks outside a repository checkout
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... skipped: RICEMATH_FLUID_PARTICLES_RESULTS is not set
+t/03-part3.t ... skipped: RICEMATH_FLUID_PARTICLES_RESULTS is not set
+t/04-x34.t ..... skipped: repository checkout required
+t/10-replay.t .. skipped: repository checkout or RICEMATH_FLUID_PARTICLES_RESULTS required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=9, Tests=159,  2 wallclock secs ( 0.07 usr  0.01 sys +  1.40 cusr  0.21 csys =  1.69 CPU)
+Result: PASS
+
+== COBOL: cobc is GnuCOBOL 3 or later
+
+== COBOL: replay.cob matches the C header
+gen_replay ok
+
+== COBOL: build and run the example and the replay of the fixture results (cobol/)
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+replayed 00002290 rows, skipped 00000122, failed 00000000
+COBOL REPLAY OK
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 79 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 79 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 79 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+test_docs: 2 of 2 passed, 0 skipped
+test_errors: 4 of 4 passed, 0 skipped
+test_part1: 7 of 7 passed, 0 skipped
+warning: doc_cache_create: unusable help text found in file 'ricemath_fluidparticles_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 35 column 5
+
+test_pkg: 2 of 2 passed, 0 skipped
