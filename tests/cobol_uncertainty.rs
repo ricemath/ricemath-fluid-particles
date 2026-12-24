@@ -14,7 +14,11 @@ fn cobol_files_are_generated_without_drift() {
         .args(["-I", "cobol/tools/gen_uncertain.py", "--check"])
         .output()
         .expect("python3");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let book = read("cobol/copy/RMUNCERTAIN.cpy");
     assert!(book.contains("RM-STOKES-DRAG-COEFFICIENT-U"));
     assert!(book.contains("rm_fluidparticles_stokes_drag_coefficient_propagate"));
@@ -38,7 +42,11 @@ fn cobol_page_has_plain_part_first() {
         .args(["-I", "tools/check_pages.py"])
         .output()
         .expect("python3");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 }
 
 // The reference check program and the note example run with cobc (skipped without it).
@@ -48,7 +56,14 @@ fn cobol_programs_match_references() {
         return;
     }
     let build = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-fluid-particles-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "-p",
+            "ricemath-fluid-particles-capi",
+        ])
         .status()
         .expect("cargo");
     assert!(build.success());
@@ -56,7 +71,10 @@ fn cobol_programs_match_references() {
     let lib = root.join("target/release");
     let dir = root.join("target/cobol-measured");
     std::fs::create_dir_all(&dir).expect("dir");
-    for (src, exe) in [("cobol/tests/uncertain.cob", "uncertain"), ("cobol/examples/measured.cob", "measured")] {
+    for (src, exe) in [
+        ("cobol/tests/uncertain.cob", "uncertain"),
+        ("cobol/examples/measured.cob", "measured"),
+    ] {
         let bin = dir.join(exe);
         let c = Command::new("cobc")
             .args(["-x", "-free", "-fstatic-call", "-I", "cobol/copy", "-o"])
@@ -68,8 +86,15 @@ fn cobol_programs_match_references() {
             .output()
             .expect("cobc");
         assert!(c.status.success(), "{}", String::from_utf8_lossy(&c.stderr));
-        let run = Command::new(&bin).env("LD_LIBRARY_PATH", &lib).output().expect("run");
-        assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+        let run = Command::new(&bin)
+            .env("LD_LIBRARY_PATH", &lib)
+            .output()
+            .expect("run");
+        assert!(
+            run.status.success(),
+            "{}",
+            String::from_utf8_lossy(&run.stderr)
+        );
         let text = String::from_utf8_lossy(&run.stdout);
         if exe == "uncertain" {
             assert_eq!(text.trim(), "uncertain ok");
