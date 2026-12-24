@@ -244,6 +244,7 @@ module ricemath_fluidparticles
     integer(c_int32_t) :: note = 0
     integer(c_int32_t) :: note_kind = 0
     integer(c_int32_t) :: note_position = -1
+    character(len=32) :: note_input = ""
     integer(c_int32_t) :: kind = 0
     integer(c_int32_t) :: position = -1
     character(len=32) :: field = ""
@@ -5135,6 +5136,8 @@ function particle_reynolds_number_measured(velocity, diameter, rho_fluid, mu, co
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(4), std_devs(4), grad(4)
+  character(len=16), parameter :: names(4) = [character(len=16) :: "velocity", "diameter", &
+    "rho_fluid", "mu"]
   real(c_double), target :: corr(16)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5153,6 +5156,7 @@ function particle_reynolds_number_measured(velocity, diameter, rho_fluid, mu, co
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 4)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function packed_bed_reynolds_number_measured(velocity, diameter, rho_fluid, mu, voidage, correlation) result(res)
@@ -5160,6 +5164,8 @@ function packed_bed_reynolds_number_measured(velocity, diameter, rho_fluid, mu, 
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "velocity", "diameter", &
+    "rho_fluid", "mu", "voidage"]
   real(c_double), target :: corr(25)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5178,6 +5184,7 @@ function packed_bed_reynolds_number_measured(velocity, diameter, rho_fluid, mu, 
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function archimedes_number_measured(diameter, rho_particle, rho_fluid, mu, g, correlation) result(res)
@@ -5185,6 +5192,8 @@ function archimedes_number_measured(diameter, rho_particle, rho_fluid, mu, g, co
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "rho_particle", &
+    "rho_fluid", "mu", "g"]
   real(c_double), target :: corr(25)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5203,6 +5212,7 @@ function archimedes_number_measured(diameter, rho_particle, rho_fluid, mu, g, co
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function stokes_drag_coefficient_measured(re, correlation) result(res)
@@ -5210,6 +5220,7 @@ function stokes_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5228,6 +5239,7 @@ function stokes_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function oseen_drag_coefficient_measured(re, correlation) result(res)
@@ -5235,6 +5247,7 @@ function oseen_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5253,6 +5266,7 @@ function oseen_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function schiller_naumann_drag_coefficient_measured(re, correlation) result(res)
@@ -5260,6 +5274,7 @@ function schiller_naumann_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5278,6 +5293,7 @@ function schiller_naumann_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function clift_gauvin_drag_coefficient_measured(re, correlation) result(res)
@@ -5285,6 +5301,7 @@ function clift_gauvin_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5303,6 +5320,7 @@ function clift_gauvin_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function haider_levenspiel_drag_coefficient_measured(re, correlation) result(res)
@@ -5310,6 +5328,7 @@ function haider_levenspiel_drag_coefficient_measured(re, correlation) result(res
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5328,6 +5347,7 @@ function haider_levenspiel_drag_coefficient_measured(re, correlation) result(res
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function morrison_drag_coefficient_measured(re, correlation) result(res)
@@ -5335,6 +5355,7 @@ function morrison_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5353,6 +5374,7 @@ function morrison_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function almedeij_drag_coefficient_measured(re, correlation) result(res)
@@ -5360,6 +5382,7 @@ function almedeij_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5378,6 +5401,7 @@ function almedeij_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function ceylan_drag_coefficient_measured(re, correlation) result(res)
@@ -5385,6 +5409,7 @@ function ceylan_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5403,6 +5428,7 @@ function ceylan_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function cheng_drag_coefficient_measured(re, correlation) result(res)
@@ -5410,6 +5436,7 @@ function cheng_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5428,6 +5455,7 @@ function cheng_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function khan_richardson_drag_coefficient_measured(re, correlation) result(res)
@@ -5435,6 +5463,7 @@ function khan_richardson_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5453,6 +5482,7 @@ function khan_richardson_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function swamee_ojha_drag_coefficient_measured(re, correlation) result(res)
@@ -5460,6 +5490,7 @@ function swamee_ojha_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5478,6 +5509,7 @@ function swamee_ojha_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function rouse_drag_coefficient_measured(re, correlation) result(res)
@@ -5485,6 +5517,7 @@ function rouse_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5503,6 +5536,7 @@ function rouse_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function engelund_hansen_drag_coefficient_measured(re, correlation) result(res)
@@ -5510,6 +5544,7 @@ function engelund_hansen_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5528,6 +5563,7 @@ function engelund_hansen_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function graf_drag_coefficient_measured(re, correlation) result(res)
@@ -5535,6 +5571,7 @@ function graf_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5553,6 +5590,7 @@ function graf_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function mikhailov_freire_drag_coefficient_measured(re, correlation) result(res)
@@ -5560,6 +5598,7 @@ function mikhailov_freire_drag_coefficient_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5578,6 +5617,7 @@ function mikhailov_freire_drag_coefficient_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function haider_levenspiel_shape_drag_coefficient_measured(re, sphericity, correlation) result(res)
@@ -5585,6 +5625,7 @@ function haider_levenspiel_shape_drag_coefficient_measured(re, sphericity, corre
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(2), std_devs(2), grad(2)
+  character(len=16), parameter :: names(2) = [character(len=16) :: "re", "sphericity"]
   real(c_double), target :: corr(4)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5603,6 +5644,7 @@ function haider_levenspiel_shape_drag_coefficient_measured(re, sphericity, corre
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 2)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function ganser_drag_coefficient_measured(re, sphericity, correlation) result(res)
@@ -5610,6 +5652,7 @@ function ganser_drag_coefficient_measured(re, sphericity, correlation) result(re
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(2), std_devs(2), grad(2)
+  character(len=16), parameter :: names(2) = [character(len=16) :: "re", "sphericity"]
   real(c_double), target :: corr(4)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5628,6 +5671,7 @@ function ganser_drag_coefficient_measured(re, sphericity, correlation) result(re
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 2)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function ergun_minimum_fluidization_reynolds_measured(ar, voidage, sphericity, correlation) result(res)
@@ -5635,6 +5679,7 @@ function ergun_minimum_fluidization_reynolds_measured(ar, voidage, sphericity, c
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "ar", "voidage", "sphericity"]
   real(c_double), target :: corr(9)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5653,6 +5698,7 @@ function ergun_minimum_fluidization_reynolds_measured(ar, voidage, sphericity, c
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function wen_yu_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
@@ -5660,6 +5706,7 @@ function wen_yu_minimum_fluidization_reynolds_measured(ar, correlation) result(r
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5678,6 +5725,7 @@ function wen_yu_minimum_fluidization_reynolds_measured(ar, correlation) result(r
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function chitester_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
@@ -5685,6 +5733,7 @@ function chitester_minimum_fluidization_reynolds_measured(ar, correlation) resul
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5703,6 +5752,7 @@ function chitester_minimum_fluidization_reynolds_measured(ar, correlation) resul
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function grace_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
@@ -5710,6 +5760,7 @@ function grace_minimum_fluidization_reynolds_measured(ar, correlation) result(re
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5728,6 +5779,7 @@ function grace_minimum_fluidization_reynolds_measured(ar, correlation) result(re
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function wen_yu_voidage_inertial_measured(sphericity, correlation) result(res)
@@ -5735,6 +5787,7 @@ function wen_yu_voidage_inertial_measured(sphericity, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "sphericity"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5753,6 +5806,7 @@ function wen_yu_voidage_inertial_measured(sphericity, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function wen_yu_voidage_viscous_measured(sphericity, correlation) result(res)
@@ -5760,6 +5814,7 @@ function wen_yu_voidage_viscous_measured(sphericity, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "sphericity"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5778,6 +5833,7 @@ function wen_yu_voidage_viscous_measured(sphericity, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function richardson_zaki_exponent_measured(re, wall_ratio, correlation) result(res)
@@ -5785,6 +5841,7 @@ function richardson_zaki_exponent_measured(re, wall_ratio, correlation) result(r
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(2), std_devs(2), grad(2)
+  character(len=16), parameter :: names(2) = [character(len=16) :: "re", "wall_ratio"]
   real(c_double), target :: corr(4)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5803,6 +5860,7 @@ function richardson_zaki_exponent_measured(re, wall_ratio, correlation) result(r
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 2)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function garside_al_dibouni_exponent_measured(re, correlation) result(res)
@@ -5810,6 +5868,7 @@ function garside_al_dibouni_exponent_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5828,6 +5887,7 @@ function garside_al_dibouni_exponent_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function rowe_exponent_measured(re, correlation) result(res)
@@ -5835,6 +5895,7 @@ function rowe_exponent_measured(re, correlation) result(res)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "re"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5853,6 +5914,7 @@ function rowe_exponent_measured(re, correlation) result(res)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function hindered_settling_velocity_measured(v_terminal, voidage, n, correlation) result(res)
@@ -5860,6 +5922,7 @@ function hindered_settling_velocity_measured(v_terminal, voidage, n, correlation
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "v_terminal", "voidage", "n"]
   real(c_double), target :: corr(9)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5878,6 +5941,7 @@ function hindered_settling_velocity_measured(v_terminal, voidage, n, correlation
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function expanded_bed_voidage_measured(velocity, v_terminal, n, correlation) result(res)
@@ -5885,6 +5949,7 @@ function expanded_bed_voidage_measured(velocity, v_terminal, n, correlation) res
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "velocity", "v_terminal", "n"]
   real(c_double), target :: corr(9)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5903,6 +5968,7 @@ function expanded_bed_voidage_measured(velocity, v_terminal, n, correlation) res
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function ergun_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, correlation) result(res)
@@ -5910,6 +5976,8 @@ function ergun_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "voidage", &
+    "velocity", "rho_fluid", "mu"]
   real(c_double), target :: corr(25)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5928,6 +5996,7 @@ function ergun_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function kta_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, correlation) result(res)
@@ -5935,6 +6004,8 @@ function kta_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, 
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "voidage", &
+    "velocity", "rho_fluid", "mu"]
   real(c_double), target :: corr(25)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5953,6 +6024,7 @@ function kta_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, 
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function kozeny_carman_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, correlation) result(res)
@@ -5960,6 +6032,8 @@ function kozeny_carman_pressure_gradient_measured(diameter, voidage, velocity, r
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "voidage", &
+    "velocity", "rho_fluid", "mu"]
   real(c_double), target :: corr(25)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -5978,6 +6052,7 @@ function kozeny_carman_pressure_gradient_measured(diameter, voidage, velocity, r
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function ergun_superficial_velocity_measured(diameter, voidage, gradient, rho_fluid, mu, correlation) result(res)
@@ -5985,6 +6060,8 @@ function ergun_superficial_velocity_measured(diameter, voidage, gradient, rho_fl
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "voidage", &
+    "gradient", "rho_fluid", "mu"]
   real(c_double), target :: corr(25)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6003,6 +6080,7 @@ function ergun_superficial_velocity_measured(diameter, voidage, gradient, rho_fl
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function stokes_relaxation_time_measured(diameter, rho_particle, mu, correlation) result(res)
@@ -6010,6 +6088,7 @@ function stokes_relaxation_time_measured(diameter, rho_particle, mu, correlation
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "diameter", "rho_particle", "mu"]
   real(c_double), target :: corr(9)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6028,6 +6107,7 @@ function stokes_relaxation_time_measured(diameter, rho_particle, mu, correlation
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function stokes_transient_velocity_measured(time, tau, v0, v_terminal, correlation) result(res)
@@ -6035,6 +6115,8 @@ function stokes_transient_velocity_measured(time, tau, v0, v_terminal, correlati
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(4), std_devs(4), grad(4)
+  character(len=16), parameter :: names(4) = [character(len=16) :: "time", "tau", "v0", &
+    "v_terminal"]
   real(c_double), target :: corr(16)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6053,6 +6135,7 @@ function stokes_transient_velocity_measured(time, tau, v0, v_terminal, correlati
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 4)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function stokes_transient_distance_measured(time, tau, v0, v_terminal, correlation) result(res)
@@ -6060,6 +6143,8 @@ function stokes_transient_distance_measured(time, tau, v0, v_terminal, correlati
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(4), std_devs(4), grad(4)
+  character(len=16), parameter :: names(4) = [character(len=16) :: "time", "tau", "v0", &
+    "v_terminal"]
   real(c_double), target :: corr(16)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6078,6 +6163,7 @@ function stokes_transient_distance_measured(time, tau, v0, v_terminal, correlati
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 4)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function stokes_terminal_velocity_measured(diameter, rho_particle, rho_fluid, mu, g, correlation) result(res)
@@ -6085,6 +6171,8 @@ function stokes_terminal_velocity_measured(diameter, rho_particle, rho_fluid, mu
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "diameter", "rho_particle", &
+    "rho_fluid", "mu", "g"]
   real(c_double), target :: corr(25)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6103,6 +6191,7 @@ function stokes_terminal_velocity_measured(diameter, rho_particle, rho_fluid, mu
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function fluidized_bed_pressure_drop_measured(height, voidage, rho_particle, rho_fluid, g, correlation) result(res)
@@ -6110,6 +6199,8 @@ function fluidized_bed_pressure_drop_measured(height, voidage, rho_particle, rho
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(5), std_devs(5), grad(5)
+  character(len=16), parameter :: names(5) = [character(len=16) :: "height", "voidage", &
+    "rho_particle", "rho_fluid", "g"]
   real(c_double), target :: corr(25)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6128,6 +6219,7 @@ function fluidized_bed_pressure_drop_measured(height, voidage, rho_particle, rho
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 5)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function bed_height_at_voidage_measured(height0, voidage0, voidage, correlation) result(res)
@@ -6135,6 +6227,7 @@ function bed_height_at_voidage_measured(height0, voidage0, voidage, correlation)
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(3), std_devs(3), grad(3)
+  character(len=16), parameter :: names(3) = [character(len=16) :: "height0", "voidage0", "voidage"]
   real(c_double), target :: corr(9)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6153,6 +6246,7 @@ function bed_height_at_voidage_measured(height0, voidage0, voidage, correlation)
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 3)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function richardson_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
@@ -6160,6 +6254,7 @@ function richardson_minimum_fluidization_reynolds_measured(ar, correlation) resu
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6178,6 +6273,7 @@ function richardson_minimum_fluidization_reynolds_measured(ar, correlation) resu
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function saxena_vogel_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
@@ -6185,6 +6281,7 @@ function saxena_vogel_minimum_fluidization_reynolds_measured(ar, correlation) re
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6203,6 +6300,7 @@ function saxena_vogel_minimum_fluidization_reynolds_measured(ar, correlation) re
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
 function babu_minimum_fluidization_reynolds_measured(ar, correlation) result(res)
@@ -6210,6 +6308,7 @@ function babu_minimum_fluidization_reynolds_measured(ar, correlation) result(res
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(1), std_devs(1), grad(1)
+  character(len=16), parameter :: names(1) = [character(len=16) :: "ar"]
   real(c_double), target :: corr(1)
   type(c_ptr) :: corr_ptr
   type(rm_c_measured_out) :: out
@@ -6228,6 +6327,7 @@ function babu_minimum_fluidization_reynolds_measured(ar, correlation) result(res
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 1)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
   function note_text(note) result(text)

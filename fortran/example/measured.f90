@@ -11,5 +11,5 @@ program measured
   write(*, "(a, i0)") "note: ", r%note
   r = stokes_drag_coefficient(rm_measured(0.99_c_double, 0.01_c_double))
   write(*, "(a, f0.2, a, f0.2)") "near the limit: ", r%value, " +/- ", r%std_dev
-  write(*, "(a)") trim(note_text(r%note))
+  write(*, "(a)") trim(note_text(r%note))//": "//trim(r%note_input)
 end program measured
