@@ -60,7 +60,10 @@ def rows(suffix: str) -> list[tuple[str, list[float], str, float, float]]:
         n = ARITY[name]
         args = [float(a) for a in cells[1 : 1 + n]]
         if name == "hadamard_rybczynski_terminal_velocity":
-            out.append((name, args, "-", float(cells[7]), float(cells[8])))
+            # The Rust test adds the rounding of the density difference to the scale.
+            o = float(cells[7])
+            spread = (abs(args[1]) + abs(args[2])) / abs(args[1] - args[2])
+            out.append((name, args, "-", o, float(cells[8]) * (1.0 + spread)))
         elif cells[3] != "X":  # X rows are the force evaluation, outside the range of the function
             out.append((name, args, cells[4], *_ok(cells, 4)))
     return out
