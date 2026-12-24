@@ -1,3 +1,0 @@
-- Plan: write unzip listing once to target/nuget/list.txt; grep -q the file for both checks.
-- Done: tools/gate.sh lines 540-541 changed; grep for piped unzip -l now finds nothing.
-- Not done: bash -n and full gate run blocked by shell approval / offline tools; CHANGELOG not edited.
