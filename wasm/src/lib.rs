@@ -80,6 +80,8 @@ macro_rules! dispatch {
     ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
         /// Function names in numbered call order, as static NUL-terminated strings.
         pub const FUNCTION_NAMES: [&CStr; 65] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
+        /// Argument names of the numbered functions in plain order (after any law and shape), comma separated.
+        pub const ARGUMENT_NAMES: [&CStr; 65] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($($arg),+), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
         dispatch!(@one dispatch64, f64, drag64; $($mode $name, $c64, ($($arg),+);)+);
         dispatch!(@one dispatch32, f32, drag32; $($mode $name, $c32, ($($arg),+);)+);
         #[cfg(test)]
@@ -168,6 +170,57 @@ dispatch! {
     scalar random_bed_voidage_jeschar, core_api::random_bed::random_bed_voidage_jeschar, rm_fluidparticles_random_bed_voidage_jeschar, rm_fluidparticles_random_bed_voidage_jeschar_f32, (diameter_ratio);
     scalar random_bed_voidage_dixon, core_api::random_bed::random_bed_voidage_dixon, rm_fluidparticles_random_bed_voidage_dixon, rm_fluidparticles_random_bed_voidage_dixon_f32, (diameter_ratio);
 }
+/// One propagation function for each precision: inputs are `values`, `std_devs`, then an optional
+/// row-major correlation matrix; the result is `value`, `std_dev`, `note`, then the gradient.
+macro_rules! propagate_rows {
+    ($($name:ident, $c64:ident, $c32:ident, $n:literal;)+) => {
+        propagate_rows!(@one propagate64, f64, $($name, $c64, $n;)+);
+        propagate_rows!(@one propagate32, f32, $($name, $c32, $n;)+);
+    };
+    (@one $dispatch:ident, $ty:ty, $($name:ident, $c:ident, $n:literal;)+) => {
+        fn $dispatch(function: u32, args: &[f64], out: &mut Vec<f64>, error: &mut Detail) -> Result<(), DispatchFault> {
+            let name = usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).ok_or(DispatchFault::BadCall("unknown function number"))?;
+            let n: usize = match name.to_bytes() {
+                $(s if s == stringify!($name).as_bytes() => $n,)+
+                _ => return Err(DispatchFault::BadCall("function has no uncertainty form")),
+            };
+            let bad_count = DispatchFault::BadCall("wrong argument count");
+            let (values, rest) = args.split_at_checked(n).ok_or(DispatchFault::BadCall("wrong argument count"))?;
+            let (std_devs, matrix) = rest.split_at_checked(n).ok_or(DispatchFault::BadCall("wrong argument count"))?;
+            if !matrix.is_empty() && matrix.len() != n * n { return Err(bad_count); }
+            let values: Vec<$ty> = values.iter().map(|x| <$ty>::from_f64(*x)).collect();
+            let std_devs: Vec<$ty> = std_devs.iter().map(|x| <$ty>::from_f64(*x)).collect();
+            let matrix: Vec<$ty> = matrix.iter().map(|x| <$ty>::from_f64(*x)).collect();
+            let correlation = if matrix.is_empty() { core::ptr::null() } else { matrix.as_ptr() };
+            let mut output = c::uncertain::RmMeasuredOut { value: <$ty>::NAN, std_dev: <$ty>::NAN, note: 0 };
+            let mut gradient = vec![<$ty>::NAN; n];
+            let mut d = detail(0);
+            let status = match name.to_bytes() {
+                // SAFETY: inputs have n values (n * n for the matrix); output, gradient and detail are separate live locals.
+                $(s if s == stringify!($name).as_bytes() => unsafe { c::uncertain::$c(values.as_ptr(), std_devs.as_ptr(), correlation, &raw mut output, gradient.as_mut_ptr(), &raw mut d) },)+
+                _ => return Err(DispatchFault::BadCall("function has no uncertainty form")),
+            };
+            if status != 0 { *error = d; return Err(DispatchFault::C); }
+            out.extend([output.value.to_f64(), output.std_dev.to_f64(), f64::from(output.note)]);
+            out.extend(gradient.iter().map(|g| g.to_f64()));
+            Ok(())
+        }
+    };
+}
+include!("propagate_table.rs");
+/// Propagates uncertainty through one numbered function; replaces results on success and clears them on failure.
+/// # Errors
+/// Returns `BadCall` for invalid call structure, or the unchanged C error detail.
+#[rustfmt::skip]
+pub fn call_propagate<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    let mut detail = detail(0);
+    let result = if T::MANTISSA_DIGITS == 24 { propagate32(function, args, out, &mut detail) }
+        else { propagate64(function, args, out, &mut detail) };
+    result.map_err(|e| { out.clear(); match e {
+        DispatchFault::BadCall(reason) => Fault::BadCall(reason), DispatchFault::C => Fault::C(Box::new(detail)),
+    } })
+}
 /// Calls one numbered C function, replacing results on success and clearing them on failure.
 /// # Errors
 /// Returns `BadCall` for invalid call structure, or the unchanged C error detail.
@@ -193,10 +246,12 @@ fn args_ptr(count: u32) -> *mut f64 {
         s.args.resize(usize::try_from(count).unwrap_or(0), 0.0); s.args.as_mut_ptr() })
 }
 #[rustfmt::skip]
-fn run<T: Float>(function: u32) -> i32 {
+fn run<T: Float>(function: u32) -> i32 { run_with(function, call::<T>) }
+#[rustfmt::skip]
+fn run_with(function: u32, call: fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>) -> i32 {
     STATE.with(|state| {
         let mut s = state.borrow_mut(); let State { args, out, detail: d } = &mut *s;
-        *d = match call::<T>(function, args, out) {
+        *d = match call(function, args, out) {
             Ok(()) => detail(0), Err(Fault::C(d)) => *d,
             Err(Fault::BadCall(reason)) => {
                 let mut d = detail(RM_FLUIDPARTICLES_WASM_BAD_CALL);
@@ -222,6 +277,9 @@ exports! {
     "Resets arguments to count zeros and returns their address.", rm_fluidparticles_wasm_args(count: u32) -> u32, address(args_ptr(count));
     "Runs the numbered function in f64 precision.", rm_fluidparticles_wasm_call(function: u32) -> i32, run::<f64>(function);
     "Runs the numbered function in f32 precision with f64 input and result storage.", rm_fluidparticles_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
+    "Propagates uncertainty in f64 precision: args are values, std_devs, then an optional correlation matrix; the result is value, std_dev, note and the gradient.", rm_fluidparticles_wasm_propagate(function: u32) -> i32, run_with(function, call_propagate::<f64>);
+    "Propagates uncertainty in f32 precision with f64 input and result storage.", rm_fluidparticles_wasm_propagate_f32(function: u32) -> i32, run_with(function, call_propagate::<f32>);
+    "Returns the static comma separated argument names of a numbered function, or zero.", rm_fluidparticles_wasm_argument_names(function: u32) -> u32, usize::try_from(function) .ok() .and_then(|i| ARGUMENT_NAMES.get(i)) .map_or(0, |n| address(n.as_ptr()));
     "Returns the result address, valid until the next call.", rm_fluidparticles_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
     "Returns the result count (zero or one).", rm_fluidparticles_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or(0));
     "Returns the address of the last call detail (208 bytes).", rm_fluidparticles_wasm_detail_ptr() -> u32, STATE.with(|s| address(&raw const s.borrow().detail));
