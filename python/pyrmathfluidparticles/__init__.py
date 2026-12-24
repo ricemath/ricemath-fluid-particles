@@ -11,13 +11,17 @@ except ImportError:
 
 if _pyo3 is not None:
     from ._native_pyo3 import (
+        BadCorrelationError,
+        BadStdDevError,
         DragLaw,
         FluidParticlesError,
         InvalidInputError,
         LibraryNotFoundError,
+        NearLimitWarning,
         NoConvergenceError,
         NoValueError,
         OutOfRangeError,
+        UnavailableError,
         __version__,
         drag_law,
         drag_law_f32,
@@ -44,19 +48,21 @@ else:
     _TABLE_FUNCTIONS = FUNCTIONS | SETTLING_FUNCTIONS | LAW_FUNCTIONS | X34_FUNCTIONS
 
 __all__ = [
+    "BadCorrelationError",
+    "BadStdDevError",
     "DragLaw",
     "FluidParticlesError",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "OutOfRangeError",
+    "UnavailableError",
     "__version__",
     "drag_law",
     "drag_law_f32",
 ]
-if _pyo3 is None:
-    __all__ += ["BadCorrelationError", "BadStdDevError", "NearLimitWarning", "UnavailableError"]
 globals().update(_TABLE_FUNCTIONS)
 # The table names exist only at import time; __init__.pyi is the static surface.
 globals()["__all__"] = [*__all__, *_TABLE_FUNCTIONS]

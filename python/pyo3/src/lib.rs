@@ -118,6 +118,30 @@ class NoConvergenceError(FluidParticlesError, ArithmeticError):
     __module__ = "pyrmathfluidparticles._native_pyo3"
 
 
+class NearLimitWarning(UserWarning):
+    """A valid input has a two-standard-deviation interval that reaches a limit or a corner."""
+
+    __module__ = "pyrmathfluidparticles._native_pyo3"
+
+
+class BadStdDevError(FluidParticlesError, ValueError):
+    """A standard deviation is negative, infinite or NaN."""
+
+    __module__ = "pyrmathfluidparticles._native_pyo3"
+
+
+class BadCorrelationError(FluidParticlesError, ValueError):
+    """The correlation matrix is invalid."""
+
+    __module__ = "pyrmathfluidparticles._native_pyo3"
+
+
+class UnavailableError(FluidParticlesError, ArithmeticError):
+    """No finite, single-valued uncertainty exists for the output."""
+
+    __module__ = "pyrmathfluidparticles._native_pyo3"
+
+
 STATUS_CLASSES = {
     1: InvalidInputError,
     2: OutOfRangeError,
