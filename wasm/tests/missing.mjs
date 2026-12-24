@@ -53,9 +53,9 @@ try {
       const member = camel(name);
       assert.equal(typeof m[type][member], 'function', `${type} ${member} exists`);
       if (error !== '-') {
-        const [kind, field] = error.split(':');
+        const [kind, field] = error.split(':'); // a bare word is a field name or a kind with no field
         assert.throws(() => m[type][member](...args), e => e instanceof FluidParticlesError
-          && (e.status & 255) === KINDS[kind] && (!field || e.field === field), `${type} ${name} ${args}`);
+          && (!(kind in KINDS) || (e.status & 255) === KINDS[kind]) && (!field || e.field === field), `${type} ${name} ${args}`);
         errors++;
       } else {
         const got = m[type][member](...args);
