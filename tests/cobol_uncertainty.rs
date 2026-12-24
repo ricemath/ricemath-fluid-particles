@@ -76,7 +76,13 @@ fn cobol_programs_match_references() {
         ("cobol/examples/measured.cob", "measured"),
     ] {
         let bin = dir.join(exe);
-        let c = Command::new("cobc")
+        // The gate puts a conda gcc first on PATH; it has no gmp.h, so use the system gcc for cobc.
+        let system_cc = std::path::Path::new("/usr/bin/gcc");
+        let mut cmd = Command::new("cobc");
+        if system_cc.exists() {
+            cmd.env("COB_CC", system_cc);
+        }
+        let c = cmd
             .args(["-x", "-free", "-fstatic-call", "-I", "cobol/copy", "-o"])
             .arg(&bin)
             .arg(src)
