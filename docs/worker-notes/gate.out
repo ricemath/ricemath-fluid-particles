@@ -681,3 +681,735 @@ All checks passed!
    Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
    Compiling ricemath-fluid-particles-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi)
    Compiling ricemath-fluid-particles-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 47.93s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-particles/6ba0436851b825da/out/ricemath_fluid_particles-6ba0436851b825da)
+
+running 13 tests
+test drag_basic::tests::drag_falls_with_re ... ok
+test drag_basic::tests::ends_of_the_ranges ... ok
+test drag_basic::tests::small_re_limit_is_stokes ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test error::tests::range_checks ... ok
+test float::tests::constants ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test numbers::tests::errors_in_argument_order ... ok
+test numbers::tests::packed_bed_number_is_the_particle_number_over_one_minus_voidage ... ok
+test numbers::tests::sign_of_the_velocity_and_equal_densities ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-fluid-particles/b44a49b49e77167b/out/batch-b44a49b49e77167b)
+
+running 4 tests
+test given_scalar_implementation_when_queried_then_scalar_is_reported ... ok
+test common::helpers_are_used ... ok
+test f64_lanes_match_scalar_bits_and_errors ... ok
+test f32_lanes_match_scalar_bits_and_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/bed_voidage.rs (target/debug/build/ricemath-fluid-particles/9a14863e02e92e94/out/bed_voidage-9a14863e02e92e94)
+
+running 2 tests
+test inertial_voidage_rejection_boundary ... ok
+test replay_rows_and_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-fluid-particles/ec0d0893f0e107d6/out/doc_examples-ec0d0893f0e107d6)
+
+running 16 tests
+Cd = 1.091731091094873
+Cd: Haider-Levenspiel 1.718734713004356; Ganser 1.9274169355740116
+n = 2.80776018293686; velocity = 0.010688823844625984 m/s; voidage = 0.8
+Wen-Yu: Re_mf = 0.009793586997829612, U_mf = 0.00009793586997829611 m/s; other Re_mf: 0.011503896062854516, 0.013922407805938763, 0.01213302330414524
+Ergun = 219.14062499999997 Pa/m; KTA = 237.46736461732326 Pa/m; Kozeny-Carman = 253.12499999999994 Pa/m
+test guide_drag_coefficient_of_a_sphere_block_1 ... ok
+test guide_drag_coefficient_of_a_non_spherical_particle_block_1 ... ok
+tau = 0.0014722222222222224 s; velocity = 0.0056824029883830686 m/s; displacement = 0.000004868677429139742 m
+test guide_hindered_settling_and_bed_expansion_block_1 ... ok
+test guide_minimum_fluidization_reynolds_number_block_1 ... ok
+test guide_packed_bed_pressure_drop_block_1 ... ok
+test guide_index_covers_readme_task_groups_and_questions ... ok
+test guide_transient_settling_under_stokes_drag_block_1 ... ok
+test public_numerical_constants_have_documented_units_and_examples ... ok
+test readme_errors_out_of_range_and_invalid_input ... ok
+test readme_f32_same_call_as_f64 ... ok
+test readme_quick_start_settling_velocity_of_sand_in_water ... ok
+test guide_pages_have_matching_runnable_examples ... ok
+test readme_and_guide_links_resolve_to_repository_files ... ok
+Terminal speed = 0.007967111493586062 m/s
+test guide_terminal_settling_velocity_block_1 ... ok
+test public_numerical_functions_have_precision_and_compiled_examples ... ok
+test readme_examples_print_the_block_after_them ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.30s
+
+     Running tests/drag_basic.rs (target/debug/build/ricemath-fluid-particles/7ff97f13bb83db83/out/drag_basic-7ff97f13bb83db83)
+
+running 6 tests
+test ends_of_the_ranges ... ok
+test order_and_limits ... ok
+test f32_agrees_with_f64 ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/drag_curve.rs (target/debug/build/ricemath-fluid-particles/51f0fcacf4756805/out/drag_curve-51f0fcacf4756805)
+
+running 8 tests
+test ends_of_the_ranges ... ok
+test f32_agrees_with_f64 ... ok
+test falls_with_re ... ok
+test stable_at_small_f32 ... ok
+test tends_to_stokes ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/drag_more_curve.rs (target/debug/build/ricemath-fluid-particles/2085f8cc4d3548d2/out/drag_more_curve-2085f8cc4d3548d2)
+
+running 2 tests
+test replay_rows ... ok
+test properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/drag_more_shape.rs (target/debug/build/ricemath-fluid-particles/a86329a65417a406/out/drag_more_shape-a86329a65417a406)
+
+running 3 tests
+test range_ends ... ok
+test properties ... ok
+test replay_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/drag_more_simple.rs (target/debug/build/ricemath-fluid-particles/ab824573b05665ad/out/drag_more_simple-ab824573b05665ad)
+
+running 3 tests
+test replay_f64 ... ok
+test replay_f32 ... ok
+test route_p ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/drag_shape.rs (target/debug/build/ricemath-fluid-particles/078a958cae4403d3/out/drag_shape-078a958cae4403d3)
+
+running 7 tests
+test drag_rises_as_sphericity_falls ... ok
+test f32_agrees_with_f64 ... ok
+test input_domains_and_check_order ... ok
+test ganser_sphere_limit ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/drag_simple.rs (target/debug/build/ricemath-fluid-particles/14a40c0825230d17/out/drag_simple-14a40c0825230d17)
+
+running 8 tests
+test drag_falls_with_re ... ok
+test f32_agrees_with_f64_at_the_same_input ... ok
+test factored_swamee_ojha_is_finite_at_small_re_f32 ... ok
+test range_endpoints_and_nan ... ok
+test small_re_limit_is_stokes ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-fluid-particles/7e222583ad89f75b/out/fixtures-7e222583ad89f75b)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test common::helpers_are_used ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/fluid_sphere.rs (target/debug/build/ricemath-fluid-particles/c5b2021b4b6b6bae/out/fluid_sphere-c5b2021b4b6b6bae)
+
+running 3 tests
+test properties ... ok
+test terminal_velocity_checks ... ok
+test replay_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fluidization.rs (target/debug/build/ricemath-fluid-particles/e5d56e0de7540c32/out/fluidization-e5d56e0de7540c32)
+
+running 8 tests
+test ergun_balance ... ok
+test increasing_ar ... ok
+test f32_agrees_with_f64 ... ok
+test small_ar_limit ... ok
+test zero_and_invalid_inputs ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/fluidization_more.rs (target/debug/build/ricemath-fluid-particles/8c7854a076143e93/out/fluidization_more-8c7854a076143e93)
+
+running 1 test
+test replay_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-fluid-particles/9ee9cc35028b7329/out/fn_docs-9ee9cc35028b7329)
+
+running 4 tests
+test given_missing_sections_when_checked_then_report_function_line_and_sections ... ok
+test given_non_items_and_detached_docs_when_checked_then_only_real_items_count ... ok
+test given_documented_functions_when_checked_then_only_result_needs_errors ... ok
+test given_crate_when_checked_then_all_public_functions_pass ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/go_docs_uncertainty.rs (target/debug/build/ricemath-fluid-particles/5d6f88e377ad6561/out/go_docs_uncertainty-5d6f88e377ad6561)
+
+running 2 tests
+test later_section_shows_both_calls_and_states_plain_is_unchanged ... ok
+test plain_example_comes_before_any_uncertainty_text ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hindered.rs (target/debug/build/ricemath-fluid-particles/4b2a2bb4c9468159/out/hindered-4b2a2bb4c9468159)
+
+running 7 tests
+test endpoint_values_and_input_order ... ok
+test velocity_sign_and_domain_errors ... ok
+test exponent_bounds_and_limits ... ok
+test velocity_voidage_round_trip ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/java_measured.rs (target/debug/build/ricemath-fluid-particles/af1d5e84e6614718/out/java_measured-af1d5e84e6614718)
+
+running 2 tests
+test sources_declare_the_types_and_kinds ... ok
+test java_measured_checks_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.22s
+
+     Running tests/java_propagate.rs (target/debug/build/ricemath-fluid-particles/6fcfb14f0eb3031e/out/java_propagate-6fcfb14f0eb3031e)
+
+running 2 tests
+test every_scoped_function_has_a_propagate_method ... ok
+test java_propagation_checks_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+
+     Running tests/law.rs (target/debug/build/ricemath-fluid-particles/fe6e7e83bb9f4564/out/law-fe6e7e83bb9f4564)
+
+running 6 tests
+test dispatch_is_bitwise_equivalent_f32 ... ok
+test dispatch_is_bitwise_equivalent_f64 ... ok
+test every_fixture_variant_is_recognized ... ok
+test replay_f64 ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/law_more.rs (target/debug/build/ricemath-fluid-particles/41eaeb39291fbafe/out/law_more-41eaeb39291fbafe)
+
+running 2 tests
+test replay_f64_and_f32 ... ok
+test common::helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-fluid-particles/01ec446525a61b69/out/lint_standard-01ec446525a61b69)
+
+running 3 tests
+test given_ruff_standard_when_compared_with_packet_then_no_package_exceptions ... ok
+test given_repository_when_checked_then_configs_and_baselines_match ... ok
+test given_self_test_when_mutated_then_lint_weakening_is_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/mutants_1_terminal_float.rs (target/debug/build/ricemath-fluid-particles/666c69f58218b451/out/mutants_1_terminal_float-666c69f58218b451)
+
+running 11 tests
+test float_order_and_equal_zero_bits ... ok
+test natural_logarithm_has_nonzero_values_and_domain_behavior ... ok
+test packed_bed_upper_limits_are_inclusive ... ok
+test terminal_accepts_root_exactly_at_law_limit ... ok
+test terminal_equal_residuals_choose_upper_neighbor ... ok
+test terminal_exact_midpoint_keeps_upper_endpoint ... ok
+test terminal_range_check_accepts_exact_force_balance ... ok
+test terminal_fallback_accepts_exact_force_balance_at_limit ... ok
+test terminal_smaller_lower_residual_selects_lower_neighbor ... ok
+test terminal_starts_at_exact_stokes_bound ... ok
+test transient_half_relaxation_time_preserves_uniform_motion ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_drag_shape_numbers.rs (target/debug/build/ricemath-fluid-particles/f8aa4d5e7ff91014/out/mutants_2_drag_shape_numbers-f8aa4d5e7ff91014)
+
+running 7 tests
+test ferguson_church_inertial_term_overflows ... ok
+test ferguson_church_viscous_term_overflows ... ok
+test hadamard_bubble_above_the_limit_is_refused ... ok
+test hadamard_bubble_below_the_limit_is_accepted ... ok
+test hadamard_rigid_limit_exactly_at_the_limit_is_accepted ... ok
+test stokes_reynolds_above_the_limit_is_refused ... ok
+test stokes_reynolds_exactly_at_the_limit_is_accepted ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_fluidization_terminal.rs (target/debug/build/ricemath-fluid-particles/64f4cd71da06d97d/out/mutants_3_fluidization_terminal-64f4cd71da06d97d)
+
+running 3 tests
+test lower_bracket_search_stops_at_underflow_before_the_halving_limit ... ok
+test viscous_voidage_tie_points_belong_to_the_low_end_f32 ... ok
+test viscous_voidage_tie_points_belong_to_the_low_end_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/numbers.rs (target/debug/build/ricemath-fluid-particles/5c881ed7c577d6a3/out/numbers-5c881ed7c577d6a3)
+
+running 7 tests
+test archimedes_is_18_times_the_stokes_reynolds_number ... ok
+test checks_in_order ... ok
+test f32_agrees_with_f64 ... ok
+test scaling ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/packed_bed.rs (target/debug/build/ricemath-fluid-particles/0bfc42f6d77f653c/out/packed_bed-0bfc42f6d77f653c)
+
+running 8 tests
+test ergun_round_trip ... ok
+test gradients_rise_with_velocity ... ok
+test kozeny_carman_is_the_viscous_ergun_term ... ok
+test stated_ranges ... ok
+test zero_gradient_and_voidage_one ... ok
+test common::helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-fluid-particles/7eec637d60515bd5/out/plain_api_unchanged-7eec637d60515bd5)
+
+running 4 tests
+test write_plain_api_data ... ignored, writes the plain API data file; run it only after an intended change
+test c_functions_are_unchanged ... ok
+test result_bits_are_unchanged ... ok
+test rust_signatures_are_unchanged ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-fluid-particles/7474f2ddf260c62c/out/readme_for_users-7474f2ddf260c62c)
+
+running 7 tests
+test readme_first_line_is_the_crate_name ... ok
+test readme_first_paragraph_describes_the_crate ... ok
+test readme_install_has_cargo_add ... ok
+test readme_has_release_notes_footer_and_no_progress_table ... ok
+test readme_sections_are_in_order ... ok
+test readme_has_no_text_about_the_repository_work ... ok
+test readme_has_a_section_for_each_function ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-fluid-particles/9d4d314d88efe416/out/replay_guard-9d4d314d88efe416)
+
+running 12 tests
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_range_check - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test common::helpers_are_used ... ok
+test replay_rejects_the_published_morrison_form_in_f32 - should panic ... ok
+test replay_rejects_the_textbook_transient_distance - should panic ... ok
+test replay_rejects_the_textbook_ergun_inverse - should panic ... ok
+test replay_rejects_the_textbook_wen_yu_form - should panic ... ok
+test helpers_accept_the_f32_oracle ... ok
+test helpers_accept_the_f64_oracle ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/settling_doc.rs (target/debug/build/ricemath-fluid-particles/7809998d7fb3bff6/out/settling_doc-7809998d7fb3bff6)
+
+running 3 tests
+test settling_velocity_refusals_are_real_error_kinds ... ok
+test settling_velocity_names_only_real_drag_laws ... ok
+test every_page_names_only_real_drag_laws ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/settling_numbers.rs (target/debug/build/ricemath-fluid-particles/022bef8469412f93/out/settling_numbers-022bef8469412f93)
+
+running 1 test
+test replay_rows_and_route_p ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-fluid-particles/125a48fd0a44f65f/out/sverif-125a48fd0a44f65f)
+
+running 30 tests
+test closure_errors_preserve_payloads ... ok
+test documented_inertial_voidage_admissibility ... ok
+test binding_suites_use_shared_replay ... ok
+test empirical_f32_rounds_once ... ok
+test extreme_viscosity_factor ... ok
+test endpoint_neighbors ... ok
+test documented_later_scope_matches_implemented_specs ... ok
+test hindered_endpoints ... ok
+test inertial_voidage_is_physically_admissible ... ok
+test inertial_voidage_tiny_sphericity_out_of_range ... ok
+test bed_rows_keep_independent_x ... ok
+test invalid_pair_precedence ... ok
+test later_suites_call_common_replay ... ignored, D7.3 open: later suites keep a local replay; see docs/sverif/report.md
+test packed_bed_derived_neighbors ... ok
+test packed_bed_exact_limits ... ok
+test regime_neighbors ... ok
+test finite_extreme_matrix ... ok
+test fresh_f64 ... ok
+test fresh_f32 ... ok
+test terminal_boundary_neighbors ... ok
+test terminal_root_endpoints ... ok
+test transient_branch_neighbors ... ok
+test units_and_solids_inventory ... ok
+test row_suite_scan_is_complete ... ok
+test shape_upper_neighbors ... ok
+test shape_lower_neighbors ... ok
+test common::helpers_are_used ... ok
+test finite_extreme_matrix_remaining ... ok
+test invalid_pair_precedence_remaining ... ok
+test every_law_inverse_roots_and_velocities ... ok
+
+test result: ok. 29 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/terminal.rs (target/debug/build/ricemath-fluid-particles/fe0ce7125a532671/out/terminal-fe0ce7125a532671)
+
+running 9 tests
+test drag_error_passes_through_and_zero_ar_is_zero ... ok
+test lighter_and_heavier_particles_have_the_same_speed ... ok
+test schiller_naumann_meets_the_force_balance ... ok
+test stokes_closed_form_matches_the_force_balance ... ok
+test stokes_reynolds_number_is_ar_over_18 ... ok
+test terminal_velocity_rises_with_diameter ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/transient.rs (target/debug/build/ricemath-fluid-particles/8a698d8129ee342f/out/transient-8a698d8129ee342f)
+
+running 11 tests
+test constant_velocity ... ok
+test distance_derivative_is_velocity ... ok
+test distance_joins_at_half_relaxation_time ... ok
+test invalid_time_and_tau_are_named ... ok
+test f32_agrees_with_f64 ... ok
+test initial_conditions ... ok
+test relaxation_time_scaling ... ok
+test terminal_velocity_limit ... ok
+test common::helpers_are_used ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-fluid-particles/bbf550eff2a9cd48/out/uncertain-bbf550eff2a9cd48)
+
+running 86 tests
+test displays_include_warnings_and_error_details ... ok
+test eotvos_limits_and_density_no_slope ... ok
+test every_drag_input_limit_warns_and_nominal_outside_errors ... ok
+test measured_contract_and_plain_bits ... ok
+test matrices_reject_invalid_and_accept_singular_psd ... ok
+test part2_density_no_slope_morton ... ok
+test part2_near_limit_warnings_and_errors ... ok
+test part2_replay_bed_height_at_voidage ... ok
+test part2_replay_bubble_drag_coefficient_tomiyama_contaminated ... ok
+test part2_replay_bubble_drag_coefficient_tomiyama_clean ... ok
+test eotvos_reference_and_bits ... ok
+test part2_replay_chitester_minimum_fluidization_reynolds ... ok
+test part2_replay_davies_taylor_bubble_velocity ... ok
+test part2_replay_distorted_drag_coefficient_ishii_zuber ... ok
+test part2_replay_fluidized_bed_pressure_drop ... ok
+test part2_replay_ergun_minimum_fluidization_reynolds ... ok
+test part2_replay_grace_terminal_velocity ... ok
+test part2_replay_grace_minimum_fluidization_reynolds ... ok
+test part2_replay_mendelson_bubble_velocity ... ok
+test part2_replay_morton_number ... ok
+test part2_replay_richardson_minimum_fluidization_reynolds ... ok
+test part2_replay_wen_yu_voidage_inertial ... ok
+test part2_replay_wen_yu_minimum_fluidization_reynolds ... ok
+test part2_replay_wen_yu_voidage_viscous ... ok
+test part3_no_slope_points ... ok
+test part3_near_limit_names_each_input_with_a_range ... ok
+test part3_replay_babu ... ok
+test part3_replay_di_felice ... ok
+test part3_replay_drag_amu ... ok
+test part3_replay_drag_kmy ... ok
+test part3_replay_expanded_bed ... ok
+test part3_replay_francis ... ok
+test part3_replay_garside ... ok
+test part3_replay_haberman ... ok
+test part3_replay_hindered_settling ... ok
+test part3_replay_munroe ... ok
+test part3_replay_power_law_reynolds ... ok
+test part3_replay_richardson_zaki ... ok
+test part3_replay_rowe ... ok
+test part3_replay_saxena_vogel ... ok
+test part3_replay_thonglimp ... ok
+test part3_replay_terminal_amu ... ok
+test part3_richardson_zaki_jumps_are_unavailable_and_far_points_are_clean ... ok
+test part3_richardson_zaki_corner_has_warning_and_monte_carlo_floor ... ok
+test part4::part4_near_limit_packed_bed_and_terminal ... ok
+test part4::part4_near_limit_warnings_and_nominal_errors ... ok
+test part4::part4_no_slope_at_zero_velocity_and_density_difference ... ok
+test part4::part4_no_slope_density_difference ... ok
+test part4::part4_replay_archimedes_number ... ok
+test part4::part4_replay_dimensionless_diameter ... ok
+test part4::part4_replay_dimensionless_velocity ... ok
+test part4::part4_replay_ergun_pressure_gradient ... ok
+test part4::part4_replay_ergun_superficial_velocity ... ok
+test part4::part4_replay_ferguson_church ... ok
+test part4::part4_replay_gravity_yield_number ... ok
+test part4::part4_replay_kozeny_carman ... ok
+test part4::part4_replay_kta_pressure_gradient ... ok
+test part4::part4_replay_packed_bed_reynolds_number ... ok
+test part4::part4_replay_particle_reynolds_number ... ok
+test part4::part4_replay_power_law_terminal_velocity_kmy ... ok
+test part4::part4_replay_random_bed_dixon ... ok
+test part4::part4_replay_random_bed_jeschar ... ok
+test part4::part4_replay_stokes_number ... ok
+test part4::part4_replay_stokes_terminal_velocity ... ok
+test part5::part5_exact_inputs_and_matrix_checks ... ok
+test part4::part4_fixed_seed_monte_carlo_with_correlated_inputs ... ok
+test part5::part5_near_limit_warnings_and_range_errors ... ok
+test part5::part5_no_slope_at_sphericity_one_and_density_difference ... ok
+test part5::part5_replay_ganser_drag_coefficient ... ok
+test part5::part5_replay_hadamard_rybczynski_drag_coefficient ... ok
+test part5::part5_replay_hadamard_rybczynski_factor ... ok
+test part5::part5_replay_hadamard_rybczynski_terminal_velocity ... ok
+test part3_fixed_seed_monte_carlo_with_correlated_inputs ... ok
+test part5::part5_replay_haider_levenspiel_shape_drag_coefficient ... ok
+test part5::part5_replay_holzer_sommerfeld_drag_coefficient ... ok
+test part5::part5_replay_stokes_transient_distance ... ok
+test part5::part5_replay_stokes_relaxation_time ... ok
+test part5::part5_replay_stokes_transient_velocity ... ok
+test part5::part5_replay_tran_cong_drag_coefficient ... ok
+test reference_replay_and_nominal_bits_all_functions ... ok
+test part2_grace_seam_jump_corner_and_monte_carlo ... ok
+test fixed_seed_monte_carlo_five_functions_including_correlated_eotvos ... ok
+test part4::part4_fixed_seed_monte_carlo_uncorrelated ... ok
+test part2_tomiyama_corner_not_below_monte_carlo_and_correlated ... ok
+test part2_monte_carlo_smooth_functions ... ok
+test part5::part5_fixed_seed_monte_carlo_five_functions_one_correlated ... ok
+
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+     Running tests/uncertainty_scope.rs (target/debug/build/ricemath-fluid-particles/aca488b261939d94/out/uncertainty_scope-aca488b261939d94)
+
+running 3 tests
+test the_seam_table_has_a_verdict_for_each_seam ... ok
+test the_table_names_no_function_that_is_gone ... ok
+test each_public_function_is_in_the_scope_table ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/wall_factor.rs (target/debug/build/ricemath-fluid-particles/87373505ec5f8652/out/wall_factor-87373505ec5f8652)
+
+running 1 test
+test oracle_rows_and_physical_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/x34.rs (target/debug/build/ricemath-fluid-particles/9ec4314b3b9d5adf/out/x34-9ec4314b3b9d5adf)
+
+running 4 tests
+test errors_name_the_argument ... ok
+test neutral_particle_stays_at_rest ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/x34_bindings.rs (target/debug/build/ricemath-fluid-particles/e96ab92ea936190d/out/x34_bindings-e96ab92ea936190d)
+
+running 2 tests
+test x34_later_work_list_is_fixed ... ok
+test x34_functions_have_bindings_and_later_work_has_none ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-particles-capi/c88f846547ccd206/out/ricemath_fluid_particles_capi-c88f846547ccd206)
+
+running 117 tests
+test tests::almedeij_drag_coefficient::double ... ok
+test tests::archimedes_number::double ... ok
+test tests::almedeij_drag_coefficient::single ... ok
+test tests::archimedes_number::single ... ok
+test tests::archimedes_number_valid_f32 ... ok
+test tests::babu_minimum_fluidization_reynolds::double ... ok
+test tests::babu_minimum_fluidization_reynolds::single ... ok
+test tests::bed_height_at_voidage::double ... ok
+test tests::bed_height_at_voidage::single ... ok
+test tests::ceylan_drag_coefficient::double ... ok
+test tests::ceylan_drag_coefficient::single ... ok
+test tests::cheng_drag_coefficient::double ... ok
+test tests::cheng_drag_coefficient::single ... ok
+test tests::cheng_drag_coefficient_valid_f32 ... ok
+test tests::chitester_minimum_fluidization_reynolds::double ... ok
+test tests::chitester_minimum_fluidization_reynolds::single ... ok
+test tests::clift_gauvin_drag_coefficient::double ... ok
+test tests::clift_gauvin_drag_coefficient::single ... ok
+test tests::clift_gauvin_drag_coefficient_valid_f32 ... ok
+test tests::core_fault_details ... ok
+test tests::detail_layout ... ok
+test tests::detail_text_boundaries ... ok
+test tests::engelund_hansen_drag_coefficient::single ... ok
+test tests::details_f32 ... ok
+test tests::engelund_hansen_drag_coefficient::double ... ok
+test tests::ergun_pressure_gradient::single ... ok
+test tests::ergun_minimum_fluidization_reynolds::double ... ok
+test tests::details_f64 ... ok
+test tests::concurrent_details ... ok
+test tests::ergun_minimum_fluidization_reynolds::single ... ok
+test tests::ergun_superficial_velocity::double ... ok
+test tests::ergun_superficial_velocity::single ... ok
+test tests::expanded_bed_voidage::double ... ok
+test tests::expanded_bed_voidage::single ... ok
+test tests::ergun_pressure_gradient::double ... ok
+test tests::fluidized_bed_pressure_drop::double ... ok
+test tests::fluidized_bed_pressure_drop::single ... ok
+test tests::ganser_drag_coefficient::single ... ok
+test tests::ganser_drag_coefficient::double ... ok
+test tests::ganser_drag_coefficient_valid_f32 ... ok
+test tests::garside_al_dibouni_exponent::double ... ok
+test tests::garside_al_dibouni_exponent::single ... ok
+test tests::grace_minimum_fluidization_reynolds::double ... ok
+test tests::grace_minimum_fluidization_reynolds::single ... ok
+test tests::graf_drag_coefficient::double ... ok
+test tests::graf_drag_coefficient::single ... ok
+test tests::haider_levenspiel_drag_coefficient::double ... ok
+test tests::haider_levenspiel_drag_coefficient::single ... ok
+test tests::haider_levenspiel_drag_coefficient_valid_f32 ... ok
+test tests::haider_levenspiel_shape_drag_coefficient::double ... ok
+test tests::haider_levenspiel_shape_drag_coefficient::single ... ok
+test tests::haider_levenspiel_shape_drag_coefficient_valid_f32 ... ok
+test tests::helpers_and_strings ... ok
+test tests::hindered_settling_velocity::double ... ok
+test tests::hindered_settling_velocity::single ... ok
+test tests::khan_richardson_drag_coefficient::double ... ok
+test tests::khan_richardson_drag_coefficient::single ... ok
+test tests::khan_richardson_drag_coefficient_valid_f32 ... ok
+test tests::kozeny_carman_pressure_gradient::double ... ok
+test tests::kozeny_carman_pressure_gradient::single ... ok
+test tests::kta_pressure_gradient::double ... ok
+test tests::kta_pressure_gradient::single ... ok
+test tests::mikhailov_freire_drag_coefficient::double ... ok
+test tests::morrison_drag_coefficient::double ... ok
+test tests::mikhailov_freire_drag_coefficient::single ... ok
+test tests::morrison_drag_coefficient::single ... ok
+test tests::morrison_drag_coefficient_valid_f32 ... ok
+test tests::oseen_drag_coefficient::double ... ok
+test tests::oseen_drag_coefficient::single ... ok
+test tests::oseen_drag_coefficient_valid_f32 ... ok
+test tests::packed_bed_reynolds_number::double ... ok
+test tests::packed_bed_reynolds_number::single ... ok
+test tests::packed_bed_reynolds_number_valid_f32 ... ok
+test tests::panic_preserves_output ... ok
+test tests::particle_reynolds_number::single ... ok
+test tests::particle_reynolds_number_valid_f32 ... ok
+test tests::richardson_minimum_fluidization_reynolds::double ... ok
+test tests::richardson_minimum_fluidization_reynolds::single ... ok
+test tests::richardson_zaki_exponent::double ... ok
+test tests::richardson_zaki_exponent::single ... ok
+test tests::rouse_drag_coefficient::double ... ok
+test tests::rouse_drag_coefficient::single ... ok
+test tests::rouse_drag_coefficient_valid_f32 ... ok
+test tests::rowe_exponent::double ... ok
+test tests::rowe_exponent::single ... ok
+test tests::saxena_vogel_minimum_fluidization_reynolds::double ... ok
+test tests::schiller_naumann_drag_coefficient::double ... ok
+test tests::saxena_vogel_minimum_fluidization_reynolds::single ... ok
+test tests::schiller_naumann_drag_coefficient::single ... ok
+test tests::schiller_naumann_drag_coefficient_valid_f32 ... ok
+test tests::statuses_f32 ... ok
+test tests::statuses_f64 ... ok
+test tests::settling_f64 ... ok
+test tests::stokes_drag_coefficient::double ... ok
+test tests::settling_f32 ... ok
+test tests::stokes_drag_coefficient_valid_f32 ... ok
+test tests::stokes_drag_coefficient::single ... ok
+test tests::stokes_relaxation_time::double ... ok
+test tests::stokes_relaxation_time::single ... ok
+test tests::stokes_terminal_velocity::double ... ok
+test tests::stokes_terminal_velocity::single ... ok
+test tests::stokes_transient_distance::double ... ok
+test tests::stokes_transient_distance::single ... ok
+test tests::stokes_transient_velocity::double ... ok
+test tests::stokes_transient_velocity::single ... ok
+test tests::swamee_ojha_drag_coefficient::double ... ok
+test tests::swamee_ojha_drag_coefficient::single ... ok
+test tests::swamee_ojha_drag_coefficient_valid_f32 ... ok
+test tests::thonglimp_minimum_fluidization_reynolds::double ... ok
+test tests::thonglimp_minimum_fluidization_reynolds::single ... ok
+test tests::wen_yu_minimum_fluidization_reynolds::double ... ok
+test tests::wen_yu_minimum_fluidization_reynolds::single ... ok
+test tests::wen_yu_voidage_inertial::double ... ok
+test tests::wen_yu_voidage_inertial::single ... ok
+test tests::wen_yu_voidage_viscous::single ... ok
+test tests::wen_yu_voidage_viscous::double ... ok
+test tests::particle_reynolds_number::double ... ok
+
+test result: ok. 117 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/c_release.rs (target/debug/build/ricemath-fluid-particles-capi/c71378fa1c3a42ef/out/c_release-c71378fa1c3a42ef)
+
+running 4 tests
+test workflow_packages_both_headers_and_header_includes_plain ... ok
+test page_section_comes_last_and_covers_the_topics ... ok
+test example_reads_note_and_matches_the_page ... ok
+test c99_and_cpp_consumers_compile_with_the_packaged_headers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-fluid-particles-capi/ba4f0f82fb3d3108/out/c_release_workflow-ba4f0f82fb3d3108)
+
+running 8 tests
+test nuget_check_catches_dispatch_publish ... ok
+test nuget_check_catches_foreign_workflow ... ok
+test nuget_workflow_is_good ... ok
+test workflow_check_catches_dispatch_release ... ok
+test workflow_is_good ... ok
+test workflow_check_catches_removed_pin ... ok
+test nuget_check_catches_removed_pin ... ok
+test docs_have_prebuilt_archives ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/measured.rs (target/debug/build/ricemath-fluid-particles-capi/7af97bc19db2948f/out/measured-7af97bc19db2948f)
+
+running 3 tests
+   Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
+test measured_replay_matches_reference_in_both_precisions ... ok
+    Blocking waiting for file lock on build directory
