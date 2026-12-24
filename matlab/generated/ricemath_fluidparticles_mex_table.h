@@ -1093,7 +1093,8 @@ static const rm_entry rm_table[] = {
   {"wen_yu_voidage_viscous", 1U, 0, rm_call_wen_yu_voidage_viscous},
 };
 
-static int32_t rm_pcall_almedeij_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_almedeij_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1130,7 +1131,8 @@ static int32_t rm_pcall_almedeij_drag_coefficient(const double *v, const double 
   return st;
 }
 
-static int32_t rm_pcall_archimedes_number(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_archimedes_number(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1167,7 +1169,8 @@ static int32_t rm_pcall_archimedes_number(const double *v, const double *s, int 
   return st;
 }
 
-static int32_t rm_pcall_babu_minimum_fluidization_reynolds(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_babu_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1204,7 +1207,8 @@ static int32_t rm_pcall_babu_minimum_fluidization_reynolds(const double *v, cons
   return st;
 }
 
-static int32_t rm_pcall_bed_height_at_voidage(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_bed_height_at_voidage(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1241,7 +1245,8 @@ static int32_t rm_pcall_bed_height_at_voidage(const double *v, const double *s, 
   return st;
 }
 
-static int32_t rm_pcall_bubble_drag_coefficient_tomiyama_clean(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_bubble_drag_coefficient_tomiyama_clean(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1278,7 +1283,8 @@ static int32_t rm_pcall_bubble_drag_coefficient_tomiyama_clean(const double *v, 
   return st;
 }
 
-static int32_t rm_pcall_bubble_drag_coefficient_tomiyama_contaminated(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_bubble_drag_coefficient_tomiyama_contaminated(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1315,7 +1321,8 @@ static int32_t rm_pcall_bubble_drag_coefficient_tomiyama_contaminated(const doub
   return st;
 }
 
-static int32_t rm_pcall_ceylan_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_ceylan_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1352,7 +1359,8 @@ static int32_t rm_pcall_ceylan_drag_coefficient(const double *v, const double *s
   return st;
 }
 
-static int32_t rm_pcall_cheng_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_cheng_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1389,7 +1397,8 @@ static int32_t rm_pcall_cheng_drag_coefficient(const double *v, const double *s,
   return st;
 }
 
-static int32_t rm_pcall_chitester_minimum_fluidization_reynolds(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_chitester_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1426,7 +1435,8 @@ static int32_t rm_pcall_chitester_minimum_fluidization_reynolds(const double *v,
   return st;
 }
 
-static int32_t rm_pcall_clift_gauvin_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_clift_gauvin_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1463,7 +1473,8 @@ static int32_t rm_pcall_clift_gauvin_drag_coefficient(const double *v, const dou
   return st;
 }
 
-static int32_t rm_pcall_davies_taylor_bubble_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_davies_taylor_bubble_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1500,7 +1511,8 @@ static int32_t rm_pcall_davies_taylor_bubble_velocity(const double *v, const dou
   return st;
 }
 
-static int32_t rm_pcall_di_felice_wall_factor(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_di_felice_wall_factor(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1537,7 +1549,8 @@ static int32_t rm_pcall_di_felice_wall_factor(const double *v, const double *s, 
   return st;
 }
 
-static int32_t rm_pcall_dimensionless_diameter(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_dimensionless_diameter(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1574,7 +1587,8 @@ static int32_t rm_pcall_dimensionless_diameter(const double *v, const double *s,
   return st;
 }
 
-static int32_t rm_pcall_dimensionless_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_dimensionless_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1611,7 +1625,8 @@ static int32_t rm_pcall_dimensionless_velocity(const double *v, const double *s,
   return st;
 }
 
-static int32_t rm_pcall_distorted_drag_coefficient_ishii_zuber(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_distorted_drag_coefficient_ishii_zuber(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1648,7 +1663,8 @@ static int32_t rm_pcall_distorted_drag_coefficient_ishii_zuber(const double *v, 
   return st;
 }
 
-static int32_t rm_pcall_engelund_hansen_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_engelund_hansen_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1685,7 +1701,8 @@ static int32_t rm_pcall_engelund_hansen_drag_coefficient(const double *v, const 
   return st;
 }
 
-static int32_t rm_pcall_eotvos_number(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_eotvos_number(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1722,7 +1739,8 @@ static int32_t rm_pcall_eotvos_number(const double *v, const double *s, int sing
   return st;
 }
 
-static int32_t rm_pcall_ergun_minimum_fluidization_reynolds(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_ergun_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1759,7 +1777,8 @@ static int32_t rm_pcall_ergun_minimum_fluidization_reynolds(const double *v, con
   return st;
 }
 
-static int32_t rm_pcall_ergun_pressure_gradient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_ergun_pressure_gradient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1796,7 +1815,8 @@ static int32_t rm_pcall_ergun_pressure_gradient(const double *v, const double *s
   return st;
 }
 
-static int32_t rm_pcall_ergun_superficial_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_ergun_superficial_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1833,7 +1853,8 @@ static int32_t rm_pcall_ergun_superficial_velocity(const double *v, const double
   return st;
 }
 
-static int32_t rm_pcall_expanded_bed_voidage(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_expanded_bed_voidage(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1870,7 +1891,8 @@ static int32_t rm_pcall_expanded_bed_voidage(const double *v, const double *s, i
   return st;
 }
 
-static int32_t rm_pcall_ferguson_church_dimensionless_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_ferguson_church_dimensionless_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1907,7 +1929,8 @@ static int32_t rm_pcall_ferguson_church_dimensionless_velocity(const double *v, 
   return st;
 }
 
-static int32_t rm_pcall_fluidized_bed_pressure_drop(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_fluidized_bed_pressure_drop(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1944,7 +1967,8 @@ static int32_t rm_pcall_fluidized_bed_pressure_drop(const double *v, const doubl
   return st;
 }
 
-static int32_t rm_pcall_francis_wall_factor(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_francis_wall_factor(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -1981,7 +2005,8 @@ static int32_t rm_pcall_francis_wall_factor(const double *v, const double *s, in
   return st;
 }
 
-static int32_t rm_pcall_ganser_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_ganser_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2018,7 +2043,8 @@ static int32_t rm_pcall_ganser_drag_coefficient(const double *v, const double *s
   return st;
 }
 
-static int32_t rm_pcall_garside_al_dibouni_exponent(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_garside_al_dibouni_exponent(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2055,7 +2081,8 @@ static int32_t rm_pcall_garside_al_dibouni_exponent(const double *v, const doubl
   return st;
 }
 
-static int32_t rm_pcall_grace_minimum_fluidization_reynolds(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_grace_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2092,7 +2119,8 @@ static int32_t rm_pcall_grace_minimum_fluidization_reynolds(const double *v, con
   return st;
 }
 
-static int32_t rm_pcall_grace_terminal_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_grace_terminal_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2129,7 +2157,8 @@ static int32_t rm_pcall_grace_terminal_velocity(const double *v, const double *s
   return st;
 }
 
-static int32_t rm_pcall_graf_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_graf_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2166,7 +2195,8 @@ static int32_t rm_pcall_graf_drag_coefficient(const double *v, const double *s, 
   return st;
 }
 
-static int32_t rm_pcall_gravity_yield_number(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_gravity_yield_number(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2203,7 +2233,8 @@ static int32_t rm_pcall_gravity_yield_number(const double *v, const double *s, i
   return st;
 }
 
-static int32_t rm_pcall_haberman_sayre_wall_factor(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_haberman_sayre_wall_factor(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2240,7 +2271,8 @@ static int32_t rm_pcall_haberman_sayre_wall_factor(const double *v, const double
   return st;
 }
 
-static int32_t rm_pcall_hadamard_rybczynski_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_hadamard_rybczynski_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2277,7 +2309,8 @@ static int32_t rm_pcall_hadamard_rybczynski_drag_coefficient(const double *v, co
   return st;
 }
 
-static int32_t rm_pcall_hadamard_rybczynski_factor(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_hadamard_rybczynski_factor(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2314,7 +2347,8 @@ static int32_t rm_pcall_hadamard_rybczynski_factor(const double *v, const double
   return st;
 }
 
-static int32_t rm_pcall_hadamard_rybczynski_terminal_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_hadamard_rybczynski_terminal_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2351,7 +2385,8 @@ static int32_t rm_pcall_hadamard_rybczynski_terminal_velocity(const double *v, c
   return st;
 }
 
-static int32_t rm_pcall_haider_levenspiel_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_haider_levenspiel_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2388,7 +2423,8 @@ static int32_t rm_pcall_haider_levenspiel_drag_coefficient(const double *v, cons
   return st;
 }
 
-static int32_t rm_pcall_haider_levenspiel_shape_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_haider_levenspiel_shape_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2425,7 +2461,8 @@ static int32_t rm_pcall_haider_levenspiel_shape_drag_coefficient(const double *v
   return st;
 }
 
-static int32_t rm_pcall_hindered_settling_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_hindered_settling_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2462,7 +2499,8 @@ static int32_t rm_pcall_hindered_settling_velocity(const double *v, const double
   return st;
 }
 
-static int32_t rm_pcall_holzer_sommerfeld_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_holzer_sommerfeld_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2499,7 +2537,8 @@ static int32_t rm_pcall_holzer_sommerfeld_drag_coefficient(const double *v, cons
   return st;
 }
 
-static int32_t rm_pcall_khan_richardson_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_khan_richardson_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2536,7 +2575,8 @@ static int32_t rm_pcall_khan_richardson_drag_coefficient(const double *v, const 
   return st;
 }
 
-static int32_t rm_pcall_kozeny_carman_pressure_gradient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_kozeny_carman_pressure_gradient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2573,7 +2613,8 @@ static int32_t rm_pcall_kozeny_carman_pressure_gradient(const double *v, const d
   return st;
 }
 
-static int32_t rm_pcall_kta_pressure_gradient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_kta_pressure_gradient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2610,7 +2651,8 @@ static int32_t rm_pcall_kta_pressure_gradient(const double *v, const double *s, 
   return st;
 }
 
-static int32_t rm_pcall_mendelson_bubble_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_mendelson_bubble_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2647,7 +2689,8 @@ static int32_t rm_pcall_mendelson_bubble_velocity(const double *v, const double 
   return st;
 }
 
-static int32_t rm_pcall_mikhailov_freire_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_mikhailov_freire_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2684,7 +2727,8 @@ static int32_t rm_pcall_mikhailov_freire_drag_coefficient(const double *v, const
   return st;
 }
 
-static int32_t rm_pcall_morrison_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_morrison_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2721,7 +2765,8 @@ static int32_t rm_pcall_morrison_drag_coefficient(const double *v, const double 
   return st;
 }
 
-static int32_t rm_pcall_morton_number(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_morton_number(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2758,7 +2803,8 @@ static int32_t rm_pcall_morton_number(const double *v, const double *s, int sing
   return st;
 }
 
-static int32_t rm_pcall_munroe_wall_factor(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_munroe_wall_factor(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2795,7 +2841,8 @@ static int32_t rm_pcall_munroe_wall_factor(const double *v, const double *s, int
   return st;
 }
 
-static int32_t rm_pcall_oseen_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_oseen_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2832,7 +2879,8 @@ static int32_t rm_pcall_oseen_drag_coefficient(const double *v, const double *s,
   return st;
 }
 
-static int32_t rm_pcall_packed_bed_reynolds_number(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_packed_bed_reynolds_number(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2869,7 +2917,8 @@ static int32_t rm_pcall_packed_bed_reynolds_number(const double *v, const double
   return st;
 }
 
-static int32_t rm_pcall_particle_reynolds_number(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_particle_reynolds_number(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2906,7 +2955,8 @@ static int32_t rm_pcall_particle_reynolds_number(const double *v, const double *
   return st;
 }
 
-static int32_t rm_pcall_power_law_drag_coefficient_amu(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_power_law_drag_coefficient_amu(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2943,7 +2993,8 @@ static int32_t rm_pcall_power_law_drag_coefficient_amu(const double *v, const do
   return st;
 }
 
-static int32_t rm_pcall_power_law_drag_coefficient_kmy(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_power_law_drag_coefficient_kmy(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -2980,7 +3031,8 @@ static int32_t rm_pcall_power_law_drag_coefficient_kmy(const double *v, const do
   return st;
 }
 
-static int32_t rm_pcall_power_law_particle_reynolds_number(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_power_law_particle_reynolds_number(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3017,7 +3069,8 @@ static int32_t rm_pcall_power_law_particle_reynolds_number(const double *v, cons
   return st;
 }
 
-static int32_t rm_pcall_power_law_terminal_velocity_amu(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_power_law_terminal_velocity_amu(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3054,7 +3107,8 @@ static int32_t rm_pcall_power_law_terminal_velocity_amu(const double *v, const d
   return st;
 }
 
-static int32_t rm_pcall_power_law_terminal_velocity_kmy(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_power_law_terminal_velocity_kmy(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3091,7 +3145,8 @@ static int32_t rm_pcall_power_law_terminal_velocity_kmy(const double *v, const d
   return st;
 }
 
-static int32_t rm_pcall_random_bed_voidage_dixon(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_random_bed_voidage_dixon(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3128,7 +3183,8 @@ static int32_t rm_pcall_random_bed_voidage_dixon(const double *v, const double *
   return st;
 }
 
-static int32_t rm_pcall_random_bed_voidage_jeschar(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_random_bed_voidage_jeschar(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3165,7 +3221,8 @@ static int32_t rm_pcall_random_bed_voidage_jeschar(const double *v, const double
   return st;
 }
 
-static int32_t rm_pcall_richardson_minimum_fluidization_reynolds(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_richardson_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3202,7 +3259,8 @@ static int32_t rm_pcall_richardson_minimum_fluidization_reynolds(const double *v
   return st;
 }
 
-static int32_t rm_pcall_richardson_zaki_exponent(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_richardson_zaki_exponent(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3239,7 +3297,8 @@ static int32_t rm_pcall_richardson_zaki_exponent(const double *v, const double *
   return st;
 }
 
-static int32_t rm_pcall_rouse_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_rouse_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3276,7 +3335,8 @@ static int32_t rm_pcall_rouse_drag_coefficient(const double *v, const double *s,
   return st;
 }
 
-static int32_t rm_pcall_rowe_exponent(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_rowe_exponent(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3313,7 +3373,8 @@ static int32_t rm_pcall_rowe_exponent(const double *v, const double *s, int sing
   return st;
 }
 
-static int32_t rm_pcall_saxena_vogel_minimum_fluidization_reynolds(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_saxena_vogel_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3350,7 +3411,8 @@ static int32_t rm_pcall_saxena_vogel_minimum_fluidization_reynolds(const double 
   return st;
 }
 
-static int32_t rm_pcall_schiller_naumann_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_schiller_naumann_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3387,7 +3449,8 @@ static int32_t rm_pcall_schiller_naumann_drag_coefficient(const double *v, const
   return st;
 }
 
-static int32_t rm_pcall_stokes_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_stokes_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3424,7 +3487,8 @@ static int32_t rm_pcall_stokes_drag_coefficient(const double *v, const double *s
   return st;
 }
 
-static int32_t rm_pcall_stokes_number(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_stokes_number(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3461,7 +3525,8 @@ static int32_t rm_pcall_stokes_number(const double *v, const double *s, int sing
   return st;
 }
 
-static int32_t rm_pcall_stokes_relaxation_time(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_stokes_relaxation_time(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3498,7 +3563,8 @@ static int32_t rm_pcall_stokes_relaxation_time(const double *v, const double *s,
   return st;
 }
 
-static int32_t rm_pcall_stokes_terminal_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_stokes_terminal_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3535,7 +3601,8 @@ static int32_t rm_pcall_stokes_terminal_velocity(const double *v, const double *
   return st;
 }
 
-static int32_t rm_pcall_stokes_transient_distance(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_stokes_transient_distance(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3572,7 +3639,8 @@ static int32_t rm_pcall_stokes_transient_distance(const double *v, const double 
   return st;
 }
 
-static int32_t rm_pcall_stokes_transient_velocity(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_stokes_transient_velocity(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3609,7 +3677,8 @@ static int32_t rm_pcall_stokes_transient_velocity(const double *v, const double 
   return st;
 }
 
-static int32_t rm_pcall_swamee_ojha_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_swamee_ojha_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3646,7 +3715,8 @@ static int32_t rm_pcall_swamee_ojha_drag_coefficient(const double *v, const doub
   return st;
 }
 
-static int32_t rm_pcall_thonglimp_minimum_fluidization_reynolds(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_thonglimp_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3683,7 +3753,8 @@ static int32_t rm_pcall_thonglimp_minimum_fluidization_reynolds(const double *v,
   return st;
 }
 
-static int32_t rm_pcall_tran_cong_drag_coefficient(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_tran_cong_drag_coefficient(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3720,7 +3791,8 @@ static int32_t rm_pcall_tran_cong_drag_coefficient(const double *v, const double
   return st;
 }
 
-static int32_t rm_pcall_wen_yu_minimum_fluidization_reynolds(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_wen_yu_minimum_fluidization_reynolds(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3757,7 +3829,8 @@ static int32_t rm_pcall_wen_yu_minimum_fluidization_reynolds(const double *v, co
   return st;
 }
 
-static int32_t rm_pcall_wen_yu_voidage_inertial(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_wen_yu_voidage_inertial(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {
@@ -3794,7 +3867,8 @@ static int32_t rm_pcall_wen_yu_voidage_inertial(const double *v, const double *s
   return st;
 }
 
-static int32_t rm_pcall_wen_yu_voidage_viscous(const double *v, const double *s, int single, double *res,
+static int32_t rm_pcall_wen_yu_voidage_viscous(const double *v, const double *s, int single,
+                            double *res,
                             rm_fluidparticles_error_detail *d)
 {
   if (single != 0) {

@@ -16,7 +16,7 @@ Bound = dict[str, tuple[list[Param], str]]
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_fluidparticles.h"
 UHEADER = ROOT / "capi/include/ricemath_fluid_particles_uncertain.h"
-PROP = re.compile(r"^int32_t rm_fluidparticles_(\w+)_propagate\(", re.M)
+PROP = re.compile(r"^int32_t rm_fluidparticles_(\w+)_propagate\(", re.MULTILINE)
 LICENSE = ROOT / "LICENSE-MIT"
 OUT = ROOT / "matlab/generated"
 WRAP = "+ricemath/+fluidparticles"
@@ -137,7 +137,8 @@ def p_call(name: str, params: list[Param]) -> str:
     count = len(params)
     base = f"rm_fluidparticles_{name}_propagate"
     return (
-        f"static int32_t rm_pcall_{name}(const double *v, const double *s, int single, double *res,\n"
+        f"static int32_t rm_pcall_{name}(const double *v, const double *s, int single,\n"
+        "                            double *res,\n"
         "                            rm_fluidparticles_error_detail *d)\n"
         "{\n"
         "  if (single != 0) {\n"
