@@ -2,10 +2,11 @@
 package com.ricemath.fluidparticles;
 
 /** Uncertainty propagation with arrays and a correlation matrix, through the C library.
- * Each method takes the nominal values and standard deviations in plain argument order and a
- * correlation matrix, or null for independent inputs. It returns the value, deviation and
- * gradient, or throws {@link FluidParticlesException}. A near_limit warning is written once to the
- * {@link System.Logger} named {@code com.ricemath.fluidparticles}. */
+ * Each method takes nominal values and standard deviations in plain argument order,
+ * and a correlation matrix, or null for independent inputs. It returns the value,
+ * deviation and gradient, or throws {@link FluidParticlesException}. A near_limit
+ * warning is written once to the {@link System.Logger} named
+ * {@code com.ricemath.fluidparticles}. */
 public final class Propagation {
     private Propagation() {}
 
