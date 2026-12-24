@@ -107,7 +107,9 @@ scratch_build_checks() {
   if git rev-parse --git-dir >/dev/null 2>&1; then
     files=$(git ls-files)
   else
-    files=$(find . -path ./target -prune -o -type f -print | sed 's#^\./##')
+    files=$(cd . && shopt -s globstar nullglob dotglob && for f in **/*; do
+      if [ -f "$f" ]; then printf '%s\n' "$f"; fi
+    done | grep -v '^target/' || true)
   fi
   bad=$(printf '%s\n' "$files" | grep -E "$pattern" || true)
   [ -z "$bad" ] || fail "tracked scratch or build files: $bad"
