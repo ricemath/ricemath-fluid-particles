@@ -84,10 +84,10 @@ def render_overloads(rows: list) -> str:
         devs = ", ".join(f"{camel(a)}.stdDev()" for a in args)
         out += [
             "",
-            f"    /** Compute {name.replace('_', ' ')} with measured inputs, independent by default.",
+            f"    /** Compute {name.replace('_', ' ')} with measured inputs.",
             "     * For correlated inputs call the Propagate method in {@link Propagation}.",
         ]
-        out += [f"     * @param {camel(a)} measured input in the units of the plain method" for a in args]
+        out += [f"     * @param {camel(a)} measured input, in plain units" for a in args]
         out += [
             "     * @return the value, standard deviation and gradient",
             "     */",
