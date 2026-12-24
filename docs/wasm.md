@@ -204,6 +204,35 @@ console.log(m.f64.settlingVelocity(LAW.SCHILLER_NAUMANN, 1,
   1e-4, 2650, 1000, 1e-3, 9.81));
 ```
 
+## Uncertainty
+
+Plain calls do not change: a call with only numbers keeps its signature, return type, errors and
+result bits. Every function that takes plain real numbers also accepts `{ value, stdDev }` records
+under the same name, mixed with numbers. A number is exact (standard deviation zero). The result
+holds `value`, `stdDev`, `gradient` (in plain argument order), `warnings` and `unavailable`.
+
+```js
+const r = f64.stokesDragCoefficient({ value: 0.25, stdDev: 0.00025 });
+console.log(r.value, r.stdDev, r.gradient[0]);
+```
+
+The inputs of a record call are independent. For linked inputs call
+`f64.propagate(name, values, stdDevs, correlation)` with a correlation matrix, or combine the
+returned gradient yourself: the variance is the sum of
+`gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * correlation[i][j]`.
+
+When a value plus or minus two standard deviations leaves a range, `warnings` holds a `near_limit`
+entry that names the input, and `console.warn` is called. At a corner the standard deviation is
+`u + s` (see [uncertainty-scope.md](uncertainty-scope.md)); a jump throws `unavailable`. A bad
+standard deviation throws `bad_std_dev` with field `std_dev`; an Uncertain object is refused.
+
+The module exports `rm_fluidparticles_wasm_propagate` and `rm_fluidparticles_wasm_propagate_f32`
+for the numbered functions. The arguments are the values, then the standard deviations, then an
+optional row-major correlation matrix. The result is `value`, `std_dev`, a note code and the
+gradient. `rm_fluidparticles_wasm_argument_names` gives the argument names. The rows of
+`wasm/src/propagate_table.rs` are made by `tools/gen_wasm_propagate.py`, and the overloads of
+`wasm/js/fluid-particles.d.ts` by `tools/gen_wasm_dts.py`; do not edit them by hand.
+
 ## Rules
 
 - One instance is for one thread. Use a separate instance for each thread.
