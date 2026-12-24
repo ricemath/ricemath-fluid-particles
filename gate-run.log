@@ -5556,3 +5556,58 @@ ok  	ricemath.com/fluid-particles	1.596s
 Ada gate regression checks passed
 
 == Ada: gprbuild
+
+== Ada: gnatformat
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (13 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-157752-01ea7e15812b41b18e2c8982eefb6ba2/demand-468db2e2ffc742ac86ca326e9accdd33-20261224-051915/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit
+SKIPPED: AUnit
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/FluidParticles/Error.pm syntax OK
+perl/lib/Math/RiceMath/FluidParticles/FFI.pm syntax OK
+perl/lib/Math/RiceMath/FluidParticles.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-x34.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/lib/Math/RiceMath/FluidParticles/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/FluidParticles/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/FluidParticles.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/FluidParticles/Error.pm source OK
+perl/lib/Math/RiceMath/FluidParticles/FFI.pm source OK
+perl/lib/Math/RiceMath/FluidParticles.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/04-x34.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
