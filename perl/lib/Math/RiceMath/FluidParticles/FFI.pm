@@ -203,8 +203,7 @@ sub _result {
     my %result = ( unavailable => {} );
     if ( $kind == 1 ) {
         my $input = $position >= 0 && defined $name->[$position] ? $name->[$position] : 'input';
-        carp
-            "near_limit: $input is within two standard deviations of its limit; the value is valid";
+        carp "near_limit: $input is within two standard deviations of its limit";
     }
     if ( $kind == 2 || $value != $value || $std != $std ) {
         $result{unavailable}{value} = 'the output has no uncertainty at this point';
