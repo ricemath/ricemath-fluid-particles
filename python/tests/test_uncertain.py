@@ -13,6 +13,11 @@ import pytest
 REFERENCE = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
 
 
+def _u(func: Any, *args: Any) -> Any:
+    """Call a function with measured arguments; the result is a measured object."""
+    return func(*args)
+
+
 class Lin:
     """A linear measured double: nominal plus coefficients over independent base variables."""
 
@@ -89,16 +94,16 @@ def test_reference_rows() -> None:
 def test_mixed_exact_and_plain() -> None:
     """Given a plain number mixed with a double, then exact inputs add no variance."""
     x = Lin.base(0.1, 0.0, "x")
-    assert fp.particle_reynolds_number(x, 0.001, 1000.0, 0.001).std_dev == 0.0
-    assert fp.stokes_drag_coefficient(Lin.base(0.5, 0.0005, "x")).nominal == 48.0
+    assert _u(fp.particle_reynolds_number, x, 0.001, 1000.0, 0.001).std_dev == 0.0
+    assert _u(fp.stokes_drag_coefficient, Lin.base(0.5, 0.0005, "x")).nominal == 48.0
 
 
 def test_shared_input_cancels() -> None:
     """Given one input used in two calls, when subtracted, then the deviation is zero."""
     x = Lin.base(0.5, 0.01, "x")
-    a, b = fp.stokes_drag_coefficient(x), fp.stokes_drag_coefficient(x)
+    a, b = _u(fp.stokes_drag_coefficient, x), _u(fp.stokes_drag_coefficient, x)
     assert (a - b).std_dev == 0.0
-    assert (a - fp.schiller_naumann_drag_coefficient(x)).std_dev > 0.0
+    assert (a - _u(fp.schiller_naumann_drag_coefficient, x)).std_dev > 0.0
 
 
 def test_correlated_inputs_use_covariance() -> None:
@@ -106,9 +111,11 @@ def test_correlated_inputs_use_covariance() -> None:
     v = Lin.base(0.1, 0.0001, "v")
     d = v * 0.01
     plain = fp.particle_reynolds_number(0.1, 0.001, 1000.0, 0.001)
-    result = fp.particle_reynolds_number(v, d, 1000.0, 0.001)
+    result = _u(fp.particle_reynolds_number, v, d, 1000.0, 0.001)
     assert result.nominal == plain
-    independent = fp.particle_reynolds_number(v, Lin.base(0.001, 0.000001, "d"), 1000.0, 0.001)
+    independent = _u(
+        fp.particle_reynolds_number, v, Lin.base(0.001, 0.000001, "d"), 1000.0, 0.001
+    )
     assert result.std_dev != independent.std_dev
 
 
@@ -133,7 +140,7 @@ def test_near_limit_warning() -> None:
     """Given an interval leaving the range, then NearLimitWarning names the input."""
     assert issubclass(fp.NearLimitWarning, UserWarning)
     with pytest.warns(fp.NearLimitWarning, match="re"):
-        result = fp.stokes_drag_coefficient(Lin.base(0.99, 0.01, "x"))
+        result = _u(fp.stokes_drag_coefficient, Lin.base(0.99, 0.01, "x"))
     assert math.isfinite(result.std_dev)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
