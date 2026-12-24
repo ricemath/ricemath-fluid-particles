@@ -3,9 +3,9 @@ package Math::RiceMath::FluidParticles::FFI;
 use strict;
 use warnings;
 
-use Carp qw(carp croak);
+use Carp                                  qw(carp croak);
 use File::Basename                        ();
-use Scalar::Util ();
+use Scalar::Util                          ();
 use File::Spec                            ();
 use Math::RiceMath::FluidParticles::Error ();
 
@@ -149,16 +149,23 @@ sub call_uncertain {
     Math::RiceMath::FluidParticles::Measured::layout();
     my $fn = $function{$pname} //= _ffi()->function(
         $pname => [
-            "${type}[$count]", "${type}[$count]", 'opaque',
-            $type eq 'float' ? 'record(Math::RiceMath::FluidParticles::MeasuredF32)*'
+            "${type}[$count]",
+            "${type}[$count]",
+            'opaque',
+            $type eq 'float'
+            ? 'record(Math::RiceMath::FluidParticles::MeasuredF32)*'
             : 'record(Math::RiceMath::FluidParticles::Measured)*',
-            "${type}[$count]", 'detail_t'
+            "${type}[$count]",
+            'detail_t'
         ] => 'sint32'
     );
     my $detail = Math::RiceMath::FluidParticles::Detail->new;
-    my $out    = ( $type eq 'float' ? 'Math::RiceMath::FluidParticles::MeasuredF32' : 'Math::RiceMath::FluidParticles::Measured' )->new;
+    my $out
+        = ( $type eq 'float'
+        ? 'Math::RiceMath::FluidParticles::MeasuredF32'
+        : 'Math::RiceMath::FluidParticles::Measured' )->new;
     my @gradient = (0) x $count;
-    my $status = $fn->call( \@value, \@std, undef, $out, \@gradient, $detail );
+    my $status   = $fn->call( \@value, \@std, undef, $out, \@gradient, $detail );
     Math::RiceMath::FluidParticles::Error->throw_status( $status, $detail ) if $status;
     return _result( $out, \@gradient, $name );
 }
@@ -191,12 +198,13 @@ sub _measured {
 
 sub _result {
     my ( $out, $gradient, $name ) = @_;
-    my ( $value, $std, $note ) = ( $out->value, $out->std_dev, $out->note );
-    my ( $kind, $position ) = ( $note & 255, ( $note >> 8 ) - 1 );
+    my ( $value, $std, $note )    = ( $out->value, $out->std_dev, $out->note );
+    my ( $kind, $position )       = ( $note & 255, ( $note >> 8 ) - 1 );
     my %result = ( unavailable => {} );
     if ( $kind == 1 ) {
         my $input = $position >= 0 && defined $name->[$position] ? $name->[$position] : 'input';
-        carp "near_limit: $input is within two standard deviations of its limit; the value is valid";
+        carp
+            "near_limit: $input is within two standard deviations of its limit; the value is valid";
     }
     if ( $kind == 2 || $value != $value || $std != $std ) {
         $result{unavailable}{value} = 'the output has no uncertainty at this point';
@@ -268,9 +276,18 @@ my $m_laid;
 sub layout {
     return if $m_laid++;
     require FFI::Platypus::Record;
-    FFI::Platypus::Record::record_layout_1( double => 'value', double => 'std_dev', sint32 => 'note' );
+    FFI::Platypus::Record::record_layout_1(
+        double => 'value',
+        double => 'std_dev',
+        sint32 => 'note'
+    );
+
     package Math::RiceMath::FluidParticles::MeasuredF32;
-    FFI::Platypus::Record::record_layout_1( float => 'value', float => 'std_dev', sint32 => 'note' );
+    FFI::Platypus::Record::record_layout_1(
+        float  => 'value',
+        float  => 'std_dev',
+        sint32 => 'note'
+    );
     return;
 }
 
