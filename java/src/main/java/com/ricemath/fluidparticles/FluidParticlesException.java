@@ -16,7 +16,10 @@ public final class FluidParticlesException extends RuntimeException {
         /** Solver failed. */ NO_CONVERGENCE,
         /** Missing native pointer. */ NULL_POINTER,
         /** Native panic caught at the boundary. */ PANIC,
-        /** Unrecognized category. */ UNKNOWN_ERROR;
+        /** Unrecognized category. */ UNKNOWN_ERROR,
+        /** A standard deviation is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** A correlation is not valid. */ BAD_CORRELATION,
+        /** No output is available. */ UNAVAILABLE;
 
         static Kind of(int code) {
             int kind = code & 255;
@@ -46,6 +49,14 @@ public final class FluidParticlesException extends RuntimeException {
             memory.get(JAVA_LONG, 8), memory.get(JAVA_LONG, 16), memory.get(JAVA_LONG, 24),
             memory.get(JAVA_DOUBLE, 32), memory.get(JAVA_DOUBLE, 40),
             memory.asSlice(48, 32).getString(0), memory.asSlice(80, 128).getString(0)));
+    }
+
+    /** Binding-side error with no native detail.
+     * @param kind error category
+     * @param field name of the offending input or output
+     * @param reason explanation */
+    FluidParticlesException(Kind kind, String field, String reason) {
+        this(new Detail(kind.ordinal(), 0, 0, 0, 0, 0, 0, field, reason));
     }
 
     private FluidParticlesException(Detail detail) {
