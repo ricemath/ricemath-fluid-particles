@@ -52,8 +52,9 @@ func referenceRows(t *testing.T) [][]string {
 
 func refNumbers(t *testing.T, cell string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, s := range strings.Split(cell, ",") {
+	parts := strings.Split(cell, ",")
+	out := make([]float64, 0, len(parts))
+	for _, s := range parts {
 		x, err := strconv.ParseFloat(s, 64)
 		if err != nil {
 			t.Fatal(err)

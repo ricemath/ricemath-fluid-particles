@@ -34,8 +34,8 @@ func hrDragCore(x, _ []float64, _ [][]float64, _ bool) (Dual, *Warning, error) {
 }
 
 func hrVelocityCore(x, sd []float64, l [][]float64, full bool) (Dual, *Warning, error) {
-	names := HadamardRybczynskiTerminalVelocityNames
-	if err := guardDifference(x, sd, l, names, 1, 2, full); err != nil {
+	names := hadamardRybczynskiTerminalVelocityNames
+	if err := guardDifference(x, sd, l, names, full); err != nil {
 		return Dual{}, nil, err
 	}
 	v := DualVars(x)

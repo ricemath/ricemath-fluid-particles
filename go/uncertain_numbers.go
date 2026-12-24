@@ -5,9 +5,10 @@ package fluidparticles
 const velocitySlope = "velocity: |velocity| has no single slope near zero"
 
 // guardAbs is unavailable when |x[k]| has no single slope: at 0, or within 2 standard deviations of 0.
-func guardAbs(x, sd []float64, k int, full bool, reason string) error {
+func guardAbs(x, sd []float64, full bool) error {
+	const k = 0
 	if (sd[k] > 0 && absf(x[k]) <= 2*sd[k]) || (x[k] == 0 && full) {
-		return unavailable(reason)
+		return unavailable(velocitySlope)
 	}
 	return nil
 }
@@ -20,7 +21,7 @@ func absf(v float64) float64 {
 }
 
 func particleReynoldsCore(x, sd []float64, _ [][]float64, full bool) (Dual, *Warning, error) {
-	if err := guardAbs(x, sd, 0, full, velocitySlope); err != nil {
+	if err := guardAbs(x, sd, full); err != nil {
 		return Dual{}, nil, err
 	}
 	v := DualVars(x)
@@ -28,7 +29,7 @@ func particleReynoldsCore(x, sd []float64, _ [][]float64, full bool) (Dual, *War
 }
 
 func packedBedReynoldsCore(x, sd []float64, _ [][]float64, full bool) (Dual, *Warning, error) {
-	if err := guardAbs(x, sd, 0, full, velocitySlope); err != nil {
+	if err := guardAbs(x, sd, full); err != nil {
 		return Dual{}, nil, err
 	}
 	v := DualVars(x)
@@ -36,7 +37,7 @@ func packedBedReynoldsCore(x, sd []float64, _ [][]float64, full bool) (Dual, *Wa
 }
 
 func archimedesCore(x, sd []float64, l [][]float64, full bool) (Dual, *Warning, error) {
-	if err := guardDifference(x, sd, l, ArchimedesNumberNames, 1, 2, full); err != nil {
+	if err := guardDifference(x, sd, l, archimedesNumberNames, full); err != nil {
 		return Dual{}, nil, err
 	}
 	v := DualVars(x)
@@ -46,7 +47,7 @@ func archimedesCore(x, sd []float64, l [][]float64, full bool) (Dual, *Warning, 
 }
 
 func dimensionlessDiameterCore(x, sd []float64, l [][]float64, full bool) (Dual, *Warning, error) {
-	if err := guardDifference(x, sd, l, DimensionlessDiameterNames, 1, 2, full); err != nil {
+	if err := guardDifference(x, sd, l, dimensionlessDiameterNames, full); err != nil {
 		return Dual{}, nil, err
 	}
 	v := DualVars(x)
@@ -56,10 +57,10 @@ func dimensionlessDiameterCore(x, sd []float64, l [][]float64, full bool) (Dual,
 }
 
 func dimensionlessVelocityCore(x, sd []float64, l [][]float64, full bool) (Dual, *Warning, error) {
-	if err := guardAbs(x, sd, 0, full, velocitySlope); err != nil {
+	if err := guardAbs(x, sd, full); err != nil {
 		return Dual{}, nil, err
 	}
-	if err := guardDifference(x, sd, l, DimensionlessVelocityNames, 1, 2, full); err != nil {
+	if err := guardDifference(x, sd, l, dimensionlessVelocityNames, full); err != nil {
 		return Dual{}, nil, err
 	}
 	v := DualVars(x)
@@ -69,7 +70,7 @@ func dimensionlessVelocityCore(x, sd []float64, l [][]float64, full bool) (Dual,
 }
 
 func stokesNumberCore(x, sd []float64, _ [][]float64, full bool) (Dual, *Warning, error) {
-	if err := guardAbs(x, sd, 0, full, velocitySlope); err != nil {
+	if err := guardAbs(x, sd, full); err != nil {
 		return Dual{}, nil, err
 	}
 	v := DualVars(x)

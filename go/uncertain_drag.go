@@ -52,6 +52,15 @@ func dragGradient(name string, r float64) float64 {
 			0.411*pw(x, 0.06)/(1.0+q)/r*(0.06-8.0*q/(1.0+q)) + 0.8*pw(r, -0.2)/461000.0
 	case "almedeij":
 		return almedeijGradient(r)
+	}
+	return dragGradientMore(name, r)
+}
+
+// dragGradientMore holds the remaining correlations of dragGradient.
+func dragGradientMore(name string, r float64) float64 {
+	stokes := -24.0 / r / r
+	pw := math.Pow
+	switch name {
 	case "ceylan":
 		a := 0.952 * pw(r, -0.25)
 		b := 1.30 * pw(r, -0.5)

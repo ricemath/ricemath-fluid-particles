@@ -100,8 +100,9 @@ func (a Dual) Pw(e Dual) Dual {
 	return Dual{v, d}
 }
 
-// guardDifference is unavailable when a difference of two inputs has no single derivative.
-func guardDifference(x, sd []float64, lower [][]float64, names []string, plus, minus int, full bool) error {
+// guardDifference is unavailable when the difference of inputs 1 and 2 has no single derivative.
+func guardDifference(x, sd []float64, lower [][]float64, names []string, full bool) error {
+	const plus, minus = 1, 2
 	g := make([]float64, len(x))
 	g[plus], g[minus] = 1, -1
 	delta := x[plus] - x[minus]
