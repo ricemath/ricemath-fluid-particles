@@ -260,15 +260,25 @@ def wrapper(fn: dict[str, Any]) -> str:
             c_args.append("ctx_c")
     lines = [f"function {name}({', '.join(arg_names)}) result(res)"]
     lines.extend(f"  {decl}" for decl in decls)
-    lines.extend((f"  type({result}) :: res", "  type(rm_c_detail) :: detail"))
-    lines.append(f"  real({real}) :: out")
-    lines.append("  integer(c_int32_t) :: status")
+    lines.extend(
+        (
+            f"  type({result}) :: res",
+            "  type(rm_c_detail) :: detail",
+            f"  real({real}) :: out",
+            "  integer(c_int32_t) :: status",
+        )
+    )
     if any(arg["kind"] == "ctx" for arg in args):
-        lines.extend(("  type(c_ptr) :: ctx_c", "  if (present(ctx)) then"))
-        lines.append("    ctx_c = ctx")
-        lines.append("  else")
-        lines.append("    ctx_c = c_null_ptr")
-        lines.append("  end if")
+        lines.extend(
+            (
+                "  type(c_ptr) :: ctx_c",
+                "  if (present(ctx)) then",
+                "    ctx_c = ctx",
+                "  else",
+                "    ctx_c = c_null_ptr",
+                "  end if",
+            )
+        )
     lines.extend((f"  out = {zero}", "  call clear_detail(detail)"))
     call = wrap_call(
         f"status = c_{name}(",
