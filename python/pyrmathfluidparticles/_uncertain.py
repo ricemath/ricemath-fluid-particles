@@ -101,10 +101,16 @@ def _raise(code: int, detail: Any, name: str, output: bool) -> None:
     raise error
 
 
-def dispatch(name: str, plain: Callable[..., float], f32: bool, bound: dict[str, Any]) -> Any:
-    """Re-raise the caller's error unless a measured object is present, else propagate."""
+def dispatch(
+    name: str,
+    plain: Callable[..., float],
+    f32: bool,
+    bound: dict[str, Any],
+    rejected: BaseException,
+) -> Any:
+    """Re-raise the plain path's error unless a measured object is present, else propagate."""
     if not any(is_measured(x) for x in bound.values()):
-        raise
+        raise rejected
     return call(name, list(bound), plain, f32, bound)
 
 

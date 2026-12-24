@@ -5,6 +5,7 @@ import math
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
 import pyrmathfluidparticles as fp
 import pytest
@@ -19,8 +20,8 @@ class Lin:
         self.nominal, self.terms = float(nominal), dict(terms)
 
     @classmethod
-    def base(cls, nominal, std_dev, key):
-        return cls(nominal, dict([(key, (1.0, float(std_dev)))]))
+    def base(cls, nominal, std_dev, key) -> Any:
+        return cls(nominal, {key: (1.0, float(std_dev))})
 
     @property
     def std_dev(self):
@@ -122,10 +123,10 @@ def test_out_of_range_and_nonnumber() -> None:
     """Given a bad nominal or a non-number, then the plain errors are kept."""
     with pytest.raises(fp.OutOfRangeError):
         fp.stokes_drag_coefficient(Lin.base(5.0, 0.1, "x"))
-    with pytest.raises(Exception, match=r"."):
-        fp.stokes_drag_coefficient([0.5])
-    with pytest.raises(Exception, match=r"."):
-        fp.stokes_drag_coefficient("a")
+    nonnumbers: list[Any] = [[0.5], "a"]
+    for bad in nonnumbers:
+        with pytest.raises(Exception, match=r"."):
+            fp.stokes_drag_coefficient(bad)
 
 
 def test_near_limit_warning() -> None:
