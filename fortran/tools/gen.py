@@ -18,7 +18,13 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_fluidparticles.h"
+UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_fluid_particles_uncertain.h"
 FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
+
+# The owner limit is 50 new functions per task. The measured layer covers the first
+# MEASURED_LIMIT in-scope functions in header order (plus three shared helpers); the rest follow
+# in a continuation task.
+MEASURED_LIMIT = 44
 
 X34 = {
     "re_pl": "power_law_particle_reynolds_number",
@@ -291,6 +297,200 @@ def wrapper(fn: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+
+def measured_functions() -> list[dict[str, Any]]:
+    """Return the in-scope double-precision functions with a C _propagate entry."""
+    text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
+    found = []
+    for line in text.splitlines():
+        match = re.match(r"^int32_t rm_fluidparticles_([a-z0-9_]+)_u\((.*), rm_measured_out \*out, ", line)
+        if not match or match.group(1).endswith("_f32"):
+            continue
+        names = [piece.split()[-1] for piece in match.group(2).split(",")]
+        found.append({"name": match.group(1), "args": names})
+    return found[:MEASURED_LIMIT]
+
+
+def measured_interface(fn: dict[str, Any]) -> str:
+    """Return the Fortran interface body of one C _propagate function."""
+    name = fn["name"]
+    return "\n".join(
+        (
+            f"function c_{name}_propagate(values, std_devs, correlation, out, gradient, detail) &",
+            f'    bind(C, name="rm_fluidparticles_{name}_propagate") result(status)',
+            "  import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out",
+            "  implicit none",
+            "  real(c_double), intent(in) :: values(*), std_devs(*)",
+            "  type(c_ptr), value :: correlation",
+            "  type(rm_c_measured_out), intent(out) :: out",
+            "  real(c_double), intent(out) :: gradient(*)",
+            "  type(rm_c_detail), intent(out) :: detail",
+            "  integer(c_int32_t) :: status",
+            "end function",
+        )
+    )
+
+
+def measured_wrapper(fn: dict[str, Any]) -> str:
+    """Return the measured Fortran procedure of one function."""
+    name, args = fn["name"], fn["args"]
+    n = len(args)
+    lines = [f"function {name}_measured({', '.join(args)}, correlation) result(res)"]
+    lines.append(f"  type(rm_measured), intent(in) :: {', '.join(args)}")
+    lines.extend(
+        (
+            "  real(c_double), intent(in), optional :: correlation(:,:)",
+            "  type(rm_measured_result) :: res",
+            f"  real(c_double) :: values({n}), std_devs({n}), grad({n})",
+            f"  real(c_double), target :: corr({n * n})",
+            "  type(c_ptr) :: corr_ptr",
+            "  type(rm_c_measured_out) :: out",
+            "  type(rm_c_detail) :: detail",
+            "  integer(c_int32_t) :: status",
+            "  logical :: ok",
+            "  call clear_detail(detail)",
+            "  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)",
+            "  grad = 0.0_c_double",
+            wrap_call("values = [", [f"{a}%value" for a in args], "]", indent=2),
+            wrap_call("std_devs = [", [f"{a}%std_dev" for a in args], "]", indent=2),
+            f"  call load_correlation({n}, correlation, corr, corr_ptr, detail, ok)",
+            "  if (ok) then",
+            f"    status = c_{name}_propagate(values, std_devs, corr_ptr, out, grad, detail)",
+            "  else",
+            "    status = RM_FLUIDPARTICLES_BAD_CORRELATION",
+            "  end if",
+            f"  res = pack_measured(status, out, grad, detail, {n})",
+            "end function",
+        )
+    )
+    return "\n".join(lines)
+
+
+def measured_generics(functions: list[dict[str, Any]]) -> str:
+    """Return the generic interfaces that keep each plain procedure."""
+    blocks = []
+    for fn in functions:
+        name = fn["name"]
+        blocks.append(
+            f"interface {name}\n  module procedure {name}\n  module procedure {name}_measured\n"
+            f"end interface {name}"
+        )
+    return "\n".join(blocks)
+
+
+MEASURED_TYPES = """
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_BAD_STD_DEV = 8
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_BAD_CORRELATION = 9
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_UNAVAILABLE = 10
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT = 1
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_NOTE_UNAVAILABLE = 2
+
+  type, bind(C) :: rm_c_measured_out
+    real(c_double) :: value
+    real(c_double) :: std_dev
+    integer(c_int32_t) :: note
+  end type rm_c_measured_out
+
+  ! A measured input: a value and its standard deviation (zero for an exact input).
+  type :: rm_measured
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+  end type rm_measured
+
+  ! The result of a measured call: status, value, standard deviation, the note and the gradient.
+  type :: rm_measured_result
+    integer(c_int32_t) :: status = 0
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+    integer(c_int32_t) :: note = 0
+    integer(c_int32_t) :: note_kind = 0
+    integer(c_int32_t) :: note_position = -1
+    integer(c_int32_t) :: kind = 0
+    integer(c_int32_t) :: position = -1
+    character(len=32) :: field = ""
+    character(len=128) :: reason = ""
+    real(c_double), allocatable :: gradient(:)
+  end type rm_measured_result
+"""
+
+MEASURED_HELPERS = """
+  function c_note_text_ptr(note) bind(C, name="rm_fluidparticles_note_text") result(ptr)
+    import c_int32_t, c_ptr
+    implicit none
+    integer(c_int32_t), value :: note
+    type(c_ptr) :: ptr
+  end function c_note_text_ptr
+"""
+
+MEASURED_BODY = """
+  function note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=160) :: text
+    text = text_from_ptr(c_note_text_ptr(note), 160)
+  end function note_text
+
+  subroutine load_correlation(n, correlation, corr, corr_ptr, detail, ok)
+    integer, intent(in) :: n
+    real(c_double), intent(in), optional :: correlation(:,:)
+    real(c_double), intent(inout), target :: corr(*)
+    type(c_ptr), intent(out) :: corr_ptr
+    type(rm_c_detail), intent(inout) :: detail
+    logical, intent(out) :: ok
+    character(len=*), parameter :: field = "correlation"
+    character(len=*), parameter :: reason = "correlation must be n by n"
+    integer :: i, j
+    ok = .true.
+    corr_ptr = c_null_ptr
+    if (.not. present(correlation)) return
+    if (size(correlation, 1) /= n .or. size(correlation, 2) /= n) then
+      ok = .false.
+      detail%field = c_null_char
+      detail%reason = c_null_char
+      do i = 1, len(field)
+        detail%field(i) = field(i:i)
+      end do
+      do i = 1, len(reason)
+        detail%reason(i) = reason(i:i)
+      end do
+      return
+    end if
+    do i = 1, n
+      do j = 1, n
+        corr((i - 1) * n + j) = correlation(i, j)
+      end do
+    end do
+    corr_ptr = c_loc(corr(1))
+  end subroutine load_correlation
+
+  function pack_measured(status, out, grad, detail, n) result(res)
+    integer(c_int32_t), intent(in) :: status
+    type(rm_c_measured_out), intent(in) :: out
+    real(c_double), intent(in) :: grad(*)
+    type(rm_c_detail), intent(in) :: detail
+    integer, intent(in) :: n
+    type(rm_measured_result) :: res
+    res%status = status
+    res%kind = iand(status, 255_c_int32_t)
+    allocate(res%gradient(n))
+    res%gradient = 0.0_c_double
+    if (status == 0_c_int32_t) then
+      res%value = out%value
+      res%std_dev = out%std_dev
+      res%note = out%note
+      if (out%note /= 0_c_int32_t) then
+        res%note_kind = iand(out%note, 255_c_int32_t)
+        res%note_position = out%note / 256 - 1
+      end if
+      res%gradient = grad(1:n)
+    else
+      res%position = status / 256 - 1
+      res%field = chars_to_text(detail%field, 32)
+      res%reason = chars_to_text(detail%reason, 128)
+    end if
+  end function pack_measured
+"""
+
+
 def module_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> str:
     """Return the library module source."""
     numeric = [fn for fn in functions if role(fn) != "special"]
@@ -302,14 +502,21 @@ def module_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) ->
     publics = ", &\n    ".join(names)
     interfaces = "\n\n".join(c_interface(fn) for fn in numeric)
     wrappers = "\n\n".join(wrapper(fn) for fn in numeric)
+    measured = measured_functions()
+    m_interfaces = "\n\n".join(measured_interface(fn) for fn in measured)
+    m_wrappers = "\n\n".join(measured_wrapper(fn) for fn in measured)
+    m_generics = measured_generics(measured)
     return f"""! Generated by fortran/tools/gen.py from capi/include/ricemath_fluidparticles.h.
 ! Do not edit by hand. The module calls the C library. It holds no error state.
 module ricemath_fluidparticles
   use, intrinsic :: iso_c_binding, only: c_int32_t, c_int64_t, c_double, c_float, &
-    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer
+    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer, c_loc
   implicit none
   private
-  public :: rm_result, rm_result32
+  public :: rm_result, rm_result32, rm_measured, rm_measured_result, note_text
+  public :: RM_FLUIDPARTICLES_BAD_STD_DEV, RM_FLUIDPARTICLES_BAD_CORRELATION
+  public :: RM_FLUIDPARTICLES_UNAVAILABLE, RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT
+  public :: RM_FLUIDPARTICLES_NOTE_UNAVAILABLE
   public :: rm_drag_fn, rm_drag_fn_f32
   public :: error_kind, error_kind_name, version
   public :: RM_FLUIDPARTICLES_OK, RM_FLUIDPARTICLES_INVALID_INPUT
@@ -341,6 +548,7 @@ module ricemath_fluidparticles
     character(kind=c_char, len=1) :: reason(128)
   end type rm_c_detail
 
+{MEASURED_TYPES}
   type :: rm_result
     integer(c_int32_t) :: status = 0
     real(c_double) :: value = 0.0_c_double
@@ -394,7 +602,11 @@ module ricemath_fluidparticles
       type(c_ptr) :: ptr
     end function c_version
 {indent_block(interfaces, 4)}
+{indent_block(MEASURED_HELPERS.strip("\n"), 4)}
+{indent_block(m_interfaces, 4)}
   end interface
+
+{indent_block(m_generics, 2)}
 
 contains
 
@@ -495,6 +707,8 @@ contains
 
 {wrappers}
 
+{m_wrappers}
+{MEASURED_BODY}
 end module ricemath_fluidparticles
 """
 
