@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python, JavaScript, Excel add-in and Excel XLL: the C library functions that these folders lacked are added (13 in Python, JavaScript and the add-in, 14 in the XLL), each with a test against the reference data of `tests/data/` and one invalid input.
 - Excel (add-in and XLL): 61 functions have a `_U` form that takes one standard deviation for each input and returns a row of value, std_dev and note (`near_limit` warning as text); a bad std_dev shows `#NUM!`, an unavailable result `#N/A`. Existing formulas do not change. `excel/tools/gen_uncertain.mjs` generates `excel/src/functions_u.ts`; the add-in and XLL tests compare with `tests/data/uncertain_reference.tsv`.
 - Gate: the NuGet check writes the `unzip -l` listing once to `target/nuget/list.txt` and tests both entries against it, so `grep -q` no longer closes a pipe early and the gate no longer ends with exit 141. The checks are unchanged.
 - R: the existing functions accept S3 `uncertain` objects in scalar positions through the C propagation forms; plain calls are unchanged and no Imports entry is added.
