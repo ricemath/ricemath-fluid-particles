@@ -8,4 +8,5 @@
 #define UREG_QUINARY(name, id, help) UREG(name, id, "QBBBBBBBBBB$", "a,b,c,d,e,a_std_dev,b_std_dev,c_std_dev,d_std_dev,e_std_dev", help UHELP)
 #define UREG_SENARY(name, id, help) UREG(name, id, "QBBBBBBBBBBBB$", "a,b,c,d,e,f,a_std_dev,b_std_dev,c_std_dev,d_std_dev,e_std_dev,f_std_dev", help UHELP)
 #define UREG_LAW3(name, id, help)
+#define UREG_LAW4(name, id, help)
 #define UREG_LAW7(name, id, help)

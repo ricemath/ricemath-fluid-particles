@@ -122,6 +122,8 @@ static const sample samples[] = {
   {"eotvos_number", {0.004, 1.2, 998, 0.072, 9.81}},
   {"morton_number", {1.2, 998, 0.001, 0.072, 9.81}},
   {"grace_terminal_velocity", {0.002, 1.2, 998, 0.001, 0.072, 9.81}},
+  {"fluidized_bed_pressure_drop", {1, 0.4, 2650, 1000, 9.81}},
+  {"terminal_reynolds_number", {2, 1, 100, 1000}},
 };
 static void sample_inputs(const char *name, double *a) {
   for (uint64_t i = 0; i < sizeof samples / sizeof samples[0]; ++i) {

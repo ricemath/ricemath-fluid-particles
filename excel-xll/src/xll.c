@@ -6,6 +6,7 @@
 #include "ricemath_fluidparticles.h"
 #include "ricemath_fluid_particles_uncertain.h"
 #include "udf_u.h"
+#include "xll_law.h"
 #include "xll_abi.h"
 
 typedef int (WINAPI *excel_callback)(int, int, XLOPER12 **, XLOPER12 *);
@@ -83,6 +84,15 @@ static XLOPER12 *apply_LAW3(function_LAW3 function, double a0, double a1, double
 #define LAW3(name) \
   __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2); \
   XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2) { return apply_LAW3(rm_fluidparticles_##name, a0, a1, a2); }
+typedef int32_t (*function_LAW4)(rm_fluidparticles_drag_fn, void *, double, double, double *, rm_fluidparticles_error_detail *);
+static XLOPER12 *apply_LAW4(function_LAW4 function, double a0, double a1, double a2, double a3) {
+  if (!valid_law(a0)) { return finish(RM_FLUIDPARTICLES_INVALID_INPUT, 0); }
+  law_context context = {(int32_t)a0, a1};
+  double output = 0; const int32_t status = function(law_drag, &context, a2, a3, &output, NULL); return finish(status, output);
+}
+#define LAW4(name) \
+  __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3); \
+  XLOPER12 *WINAPI xll_##name(double a0, double a1, double a2, double a3) { return apply_LAW4(rm_fluidparticles_##name, a0, a1, a2, a3); }
 typedef int32_t (*function_LAW7)(int32_t, double, double, double, double, double, double, double *, rm_fluidparticles_error_detail *);
 static XLOPER12 *apply_LAW7(function_LAW7 function, double a0, double a1, double a2, double a3, double a4, double a5, double a6) {
   if (!valid_law(a0)) { return finish(RM_FLUIDPARTICLES_INVALID_INPUT, 0); }
@@ -101,6 +111,7 @@ static XLOPER12 *apply_LAW7(function_LAW7 function, double a0, double a1, double
 #undef QUINARY
 #undef SENARY
 #undef LAW3
+#undef LAW4
 #undef LAW7
 /* Uncertain (_U) functions: inputs, then one std_dev for each input; the result is one row of three cells. */
 typedef int32_t (*function_PROPAGATE)(const double *, const double *, const double *, rm_measured_out *, double *, rm_fluidparticles_error_detail *);
@@ -153,6 +164,7 @@ static XLOPER12 *apply_U(function_PROPAGATE function, const double *values, cons
   __declspec(dllexport) XLOPER12 *WINAPI xll_##name##_u(double a0, double a1, double a2, double a3, double a4, double a5, double s0, double s1, double s2, double s3, double s4, double s5); \
   XLOPER12 *WINAPI xll_##name##_u(double a0, double a1, double a2, double a3, double a4, double a5, double s0, double s1, double s2, double s3, double s4, double s5) { const double v[] = {a0, a1, a2, a3, a4, a5}; const double s[] = {s0, s1, s2, s3, s4, s5}; return apply_U(rm_fluidparticles_##name##_propagate, v, s); }
 #define UNC_LAW3(name)
+#define UNC_LAW4(name)
 #define UNC_LAW7(name)
 #define UDF(name, id, shape, help) UNC_##shape(name)
 #include "udf_list.h"
@@ -171,7 +183,9 @@ typedef struct { const char *procedure; const char *name; const char *type; cons
 #define TYPE_SENARY "QBBBBBB$"
 #define NAMES_SENARY "a,b,c,d,e,f"
 #define TYPE_LAW3 "QBBB$"
+#define TYPE_LAW4 "QBBBB$"
 #define NAMES_LAW3 "a,b,c"
+#define NAMES_LAW4 "a,b,c,d"
 #define TYPE_LAW7 "QBBBBBBB$"
 #define NAMES_LAW7 "a,b,c,d,e,f,g"
 #define UDF(name, id, shape, help) {"xll_" #name, "FLUIDPARTICLES." #id, TYPE_##shape, NAMES_##shape, help},
