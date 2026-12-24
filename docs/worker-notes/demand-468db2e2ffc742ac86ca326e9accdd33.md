@@ -1,0 +1,1 @@
+- Finding: bloat 3314 over 3000. Cause: tracked root artifact gate-run.log (5923 lines) from an earlier wip commit; no gate step reads it. Plan: git rm it, run gate.
