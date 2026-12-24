@@ -1258,6 +1258,312 @@ export function random_bed_voidage_dixon_u(
     }),
   );
 }
+/** Wall factor of a sphere in a tube by the Di Felice relation. Result row: value, std_dev, note.
+ * @customfunction DI_FELICE_WALL_FACTOR_U
+ * @param re Particle Reynolds number (dimensionless), finite, re >= 0.
+ * @param wall_ratio Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.
+ * @param re_std_dev Standard deviation of re, same unit; empty counts as 0.
+ * @param wall_ratio_std_dev Standard deviation of wall_ratio, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function di_felice_wall_factor_u(
+  re: number,
+  wall_ratio: number,
+  re_std_dev: number,
+  wall_ratio_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.diFeliceWallFactor(
+      { value: re, stdDev: spread(re_std_dev) },
+      { value: wall_ratio, stdDev: spread(wall_ratio_std_dev) },
+    ),
+  );
+}
+/** Dimensionless particle diameter d* of settling theory. Result row: value, std_dev, note.
+ * @customfunction DIMENSIONLESS_DIAMETER_U
+ * @param diameter Particle diameter (m), positive.
+ * @param rho_particle Particle density (kg/m^3), positive.
+ * @param rho_fluid Fluid density (kg/m^3), positive.
+ * @param mu Fluid dynamic viscosity (Pa s), positive.
+ * @param g Gravitational acceleration (m/s^2), positive.
+ * @param diameter_std_dev Standard deviation of diameter, same unit; empty counts as 0.
+ * @param rho_particle_std_dev Standard deviation of rho_particle, same unit; empty counts as 0.
+ * @param rho_fluid_std_dev Standard deviation of rho_fluid, same unit; empty counts as 0.
+ * @param mu_std_dev Standard deviation of mu, same unit; empty counts as 0.
+ * @param g_std_dev Standard deviation of g, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function dimensionless_diameter_u(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  g: number,
+  diameter_std_dev: number,
+  rho_particle_std_dev: number,
+  rho_fluid_std_dev: number,
+  mu_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.dimensionlessDiameter(
+      { value: diameter, stdDev: spread(diameter_std_dev) },
+      { value: rho_particle, stdDev: spread(rho_particle_std_dev) },
+      { value: rho_fluid, stdDev: spread(rho_fluid_std_dev) },
+      { value: mu, stdDev: spread(mu_std_dev) },
+      { value: g, stdDev: spread(g_std_dev) },
+    ),
+  );
+}
+/** Dimensionless settling velocity v* of settling theory; the sign of the velocity is ignored. Result row: value, std_dev, note.
+ * @customfunction DIMENSIONLESS_VELOCITY_U
+ * @param velocity Particle velocity (m/s), finite, either sign.
+ * @param rho_particle Particle density (kg/m^3), positive.
+ * @param rho_fluid Fluid density (kg/m^3), positive.
+ * @param mu Fluid dynamic viscosity (Pa s), positive.
+ * @param g Gravitational acceleration (m/s^2), positive.
+ * @param velocity_std_dev Standard deviation of velocity, same unit; empty counts as 0.
+ * @param rho_particle_std_dev Standard deviation of rho_particle, same unit; empty counts as 0.
+ * @param rho_fluid_std_dev Standard deviation of rho_fluid, same unit; empty counts as 0.
+ * @param mu_std_dev Standard deviation of mu, same unit; empty counts as 0.
+ * @param g_std_dev Standard deviation of g, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function dimensionless_velocity_u(
+  velocity: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  g: number,
+  velocity_std_dev: number,
+  rho_particle_std_dev: number,
+  rho_fluid_std_dev: number,
+  mu_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.dimensionlessVelocity(
+      { value: velocity, stdDev: spread(velocity_std_dev) },
+      { value: rho_particle, stdDev: spread(rho_particle_std_dev) },
+      { value: rho_fluid, stdDev: spread(rho_fluid_std_dev) },
+      { value: mu, stdDev: spread(mu_std_dev) },
+      { value: g, stdDev: spread(g_std_dev) },
+    ),
+  );
+}
+/** Dimensionless settling velocity by the Ferguson-Church law. Result row: value, std_dev, note.
+ * @customfunction FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY_U
+ * @param d_star Dimensionless diameter (dimensionless), nonnegative.
+ * @param c1 Shape constant c1 (dimensionless), positive.
+ * @param c2 Drag constant c2 (dimensionless), positive.
+ * @param d_star_std_dev Standard deviation of d_star, same unit; empty counts as 0.
+ * @param c1_std_dev Standard deviation of c1, same unit; empty counts as 0.
+ * @param c2_std_dev Standard deviation of c2, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function ferguson_church_dimensionless_velocity_u(
+  d_star: number,
+  c1: number,
+  c2: number,
+  d_star_std_dev: number,
+  c1_std_dev: number,
+  c2_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.fergusonChurchDimensionlessVelocity(
+      { value: d_star, stdDev: spread(d_star_std_dev) },
+      { value: c1, stdDev: spread(c1_std_dev) },
+      { value: c2, stdDev: spread(c2_std_dev) },
+    ),
+  );
+}
+/** Wall factor of a sphere in a tube by the Francis relation. Result row: value, std_dev, note.
+ * @customfunction FRANCIS_WALL_FACTOR_U
+ * @param wall_ratio Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.
+ * @param wall_ratio_std_dev Standard deviation of wall_ratio, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function francis_wall_factor_u(wall_ratio: number, wall_ratio_std_dev: number): Row {
+  return uncertain(() =>
+    engine().f64.francisWallFactor({ value: wall_ratio, stdDev: spread(wall_ratio_std_dev) }),
+  );
+}
+/** Wall factor of a sphere in a tube by the Haberman-Sayre relation. Result row: value, std_dev, note.
+ * @customfunction HABERMAN_SAYRE_WALL_FACTOR_U
+ * @param wall_ratio Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.
+ * @param wall_ratio_std_dev Standard deviation of wall_ratio, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function haberman_sayre_wall_factor_u(wall_ratio: number, wall_ratio_std_dev: number): Row {
+  return uncertain(() =>
+    engine().f64.habermanSayreWallFactor({ value: wall_ratio, stdDev: spread(wall_ratio_std_dev) }),
+  );
+}
+/** Drag coefficient of a fluid sphere by the Hadamard-Rybczynski relation. Result row: value, std_dev, note.
+ * @customfunction HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT_U
+ * @param re Particle Reynolds number (dimensionless), 0 < re <= 1.
+ * @param viscosity_ratio Internal to external dynamic viscosity ratio (dimensionless), nonnegative.
+ * @param re_std_dev Standard deviation of re, same unit; empty counts as 0.
+ * @param viscosity_ratio_std_dev Standard deviation of viscosity_ratio, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function hadamard_rybczynski_drag_coefficient_u(
+  re: number,
+  viscosity_ratio: number,
+  re_std_dev: number,
+  viscosity_ratio_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.hadamardRybczynskiDragCoefficient(
+      { value: re, stdDev: spread(re_std_dev) },
+      { value: viscosity_ratio, stdDev: spread(viscosity_ratio_std_dev) },
+    ),
+  );
+}
+/** Viscosity factor of a fluid sphere by Hadamard-Rybczynski. Result row: value, std_dev, note.
+ * @customfunction HADAMARD_RYBCZYNSKI_FACTOR_U
+ * @param viscosity_ratio Internal to external dynamic viscosity ratio (dimensionless), nonnegative.
+ * @param viscosity_ratio_std_dev Standard deviation of viscosity_ratio, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function hadamard_rybczynski_factor_u(
+  viscosity_ratio: number,
+  viscosity_ratio_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.hadamardRybczynskiFactor({
+      value: viscosity_ratio,
+      stdDev: spread(viscosity_ratio_std_dev),
+    }),
+  );
+}
+/** Terminal velocity of a bubble or drop in the Stokes range by Hadamard-Rybczynski. Result row: value, std_dev, note.
+ * @customfunction HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY_U
+ * @param diameter Sphere diameter (m), positive.
+ * @param rho_particle Sphere density (kg/m^3), positive.
+ * @param rho_fluid Fluid density (kg/m^3), positive.
+ * @param mu External dynamic viscosity (Pa s), positive.
+ * @param mu_particle Internal dynamic viscosity (Pa s), nonnegative.
+ * @param g Gravitational acceleration (m/s^2), positive.
+ * @param diameter_std_dev Standard deviation of diameter, same unit; empty counts as 0.
+ * @param rho_particle_std_dev Standard deviation of rho_particle, same unit; empty counts as 0.
+ * @param rho_fluid_std_dev Standard deviation of rho_fluid, same unit; empty counts as 0.
+ * @param mu_std_dev Standard deviation of mu, same unit; empty counts as 0.
+ * @param mu_particle_std_dev Standard deviation of mu_particle, same unit; empty counts as 0.
+ * @param g_std_dev Standard deviation of g, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function hadamard_rybczynski_terminal_velocity_u(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  mu_particle: number,
+  g: number,
+  diameter_std_dev: number,
+  rho_particle_std_dev: number,
+  rho_fluid_std_dev: number,
+  mu_std_dev: number,
+  mu_particle_std_dev: number,
+  g_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.hadamardRybczynskiTerminalVelocity(
+      { value: diameter, stdDev: spread(diameter_std_dev) },
+      { value: rho_particle, stdDev: spread(rho_particle_std_dev) },
+      { value: rho_fluid, stdDev: spread(rho_fluid_std_dev) },
+      { value: mu, stdDev: spread(mu_std_dev) },
+      { value: mu_particle, stdDev: spread(mu_particle_std_dev) },
+      { value: g, stdDev: spread(g_std_dev) },
+    ),
+  );
+}
+/** Drag coefficient of a non-spherical particle by Holzer-Sommerfeld. Result row: value, std_dev, note.
+ * @customfunction HOLZER_SOMMERFELD_DRAG_COEFFICIENT_U
+ * @param re Particle Reynolds number (dimensionless), 0 < re <= 300000.
+ * @param sphericity Sphericity (dimensionless), 0 < sphericity <= 1.
+ * @param crosswise_sphericity Crosswise sphericity (dimensionless), 0 < crosswise_sphericity <= 1.
+ * @param re_std_dev Standard deviation of re, same unit; empty counts as 0.
+ * @param sphericity_std_dev Standard deviation of sphericity, same unit; empty counts as 0.
+ * @param crosswise_sphericity_std_dev Standard deviation of crosswise_sphericity, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function holzer_sommerfeld_drag_coefficient_u(
+  re: number,
+  sphericity: number,
+  crosswise_sphericity: number,
+  re_std_dev: number,
+  sphericity_std_dev: number,
+  crosswise_sphericity_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.holzerSommerfeldDragCoefficient(
+      { value: re, stdDev: spread(re_std_dev) },
+      { value: sphericity, stdDev: spread(sphericity_std_dev) },
+      { value: crosswise_sphericity, stdDev: spread(crosswise_sphericity_std_dev) },
+    ),
+  );
+}
+/** Wall factor of a sphere in a tube by the Munroe relation. Result row: value, std_dev, note.
+ * @customfunction MUNROE_WALL_FACTOR_U
+ * @param wall_ratio Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.
+ * @param wall_ratio_std_dev Standard deviation of wall_ratio, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function munroe_wall_factor_u(wall_ratio: number, wall_ratio_std_dev: number): Row {
+  return uncertain(() =>
+    engine().f64.munroeWallFactor({ value: wall_ratio, stdDev: spread(wall_ratio_std_dev) }),
+  );
+}
+/** Stokes number of a particle in a flow. Result row: value, std_dev, note.
+ * @customfunction STOKES_NUMBER_U
+ * @param velocity Flow velocity (m/s), finite, either sign.
+ * @param diameter Particle diameter (m), positive.
+ * @param rho_particle Particle density (kg/m^3), positive.
+ * @param mu Fluid dynamic viscosity (Pa s), positive.
+ * @param length Characteristic length (m), positive.
+ * @param velocity_std_dev Standard deviation of velocity, same unit; empty counts as 0.
+ * @param diameter_std_dev Standard deviation of diameter, same unit; empty counts as 0.
+ * @param rho_particle_std_dev Standard deviation of rho_particle, same unit; empty counts as 0.
+ * @param mu_std_dev Standard deviation of mu, same unit; empty counts as 0.
+ * @param length_std_dev Standard deviation of length, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function stokes_number_u(
+  velocity: number,
+  diameter: number,
+  rho_particle: number,
+  mu: number,
+  length: number,
+  velocity_std_dev: number,
+  diameter_std_dev: number,
+  rho_particle_std_dev: number,
+  mu_std_dev: number,
+  length_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.stokesNumber(
+      { value: velocity, stdDev: spread(velocity_std_dev) },
+      { value: diameter, stdDev: spread(diameter_std_dev) },
+      { value: rho_particle, stdDev: spread(rho_particle_std_dev) },
+      { value: mu, stdDev: spread(mu_std_dev) },
+      { value: length, stdDev: spread(length_std_dev) },
+    ),
+  );
+}
+/** Drag coefficient of a non-spherical particle by Tran-Cong. Result row: value, std_dev, note.
+ * @customfunction TRAN_CONG_DRAG_COEFFICIENT_U
+ * @param re Particle Reynolds number (dimensionless), 0 < re <= 1500.
+ * @param diameter_ratio Area diameter over equal-volume diameter (dimensionless), positive.
+ * @param circularity Circularity (dimensionless), 0 < circularity <= 1.
+ * @param re_std_dev Standard deviation of re, same unit; empty counts as 0.
+ * @param diameter_ratio_std_dev Standard deviation of diameter_ratio, same unit; empty counts as 0.
+ * @param circularity_std_dev Standard deviation of circularity, same unit; empty counts as 0.
+ * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
+export function tran_cong_drag_coefficient_u(
+  re: number,
+  diameter_ratio: number,
+  circularity: number,
+  re_std_dev: number,
+  diameter_ratio_std_dev: number,
+  circularity_std_dev: number,
+): Row {
+  return uncertain(() =>
+    engine().f64.tranCongDragCoefficient(
+      { value: re, stdDev: spread(re_std_dev) },
+      { value: diameter_ratio, stdDev: spread(diameter_ratio_std_dev) },
+      { value: circularity, stdDev: spread(circularity_std_dev) },
+    ),
+  );
+}
 
 export const registrations_u = {
   STOKES_DRAG_COEFFICIENT_U: stokes_drag_coefficient_u,
@@ -1321,4 +1627,17 @@ export const registrations_u = {
   GRACE_TERMINAL_VELOCITY_U: grace_terminal_velocity_u,
   RANDOM_BED_VOIDAGE_JESCHAR_U: random_bed_voidage_jeschar_u,
   RANDOM_BED_VOIDAGE_DIXON_U: random_bed_voidage_dixon_u,
+  DI_FELICE_WALL_FACTOR_U: di_felice_wall_factor_u,
+  DIMENSIONLESS_DIAMETER_U: dimensionless_diameter_u,
+  DIMENSIONLESS_VELOCITY_U: dimensionless_velocity_u,
+  FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY_U: ferguson_church_dimensionless_velocity_u,
+  FRANCIS_WALL_FACTOR_U: francis_wall_factor_u,
+  HABERMAN_SAYRE_WALL_FACTOR_U: haberman_sayre_wall_factor_u,
+  HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT_U: hadamard_rybczynski_drag_coefficient_u,
+  HADAMARD_RYBCZYNSKI_FACTOR_U: hadamard_rybczynski_factor_u,
+  HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY_U: hadamard_rybczynski_terminal_velocity_u,
+  HOLZER_SOMMERFELD_DRAG_COEFFICIENT_U: holzer_sommerfeld_drag_coefficient_u,
+  MUNROE_WALL_FACTOR_U: munroe_wall_factor_u,
+  STOKES_NUMBER_U: stokes_number_u,
+  TRAN_CONG_DRAG_COEFFICIENT_U: tran_cong_drag_coefficient_u,
 };
