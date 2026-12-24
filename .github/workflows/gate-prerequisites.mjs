@@ -30,6 +30,7 @@ const tools = [
   "cppcheck",
   "g++",
   "gcc",
+  "gfortran",
   "go",
   "gofumpt",
   "goimports",

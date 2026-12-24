@@ -227,12 +227,7 @@ contains
       end if
       call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., line, rows, faults)
     else
-      if (trim(fields(7)) == "NoValue" .or. trim(fields(7)) == "OutOfRange" &
-          .or. trim(fields(7)) == "NoConvergence") then
-        call check_error(fields(1), prec, "-", args, fields(7), line, rows, faults)
-      else
-        call check_error(fields(1), prec, "-", args, "InvalidInput:"//trim(fields(7)), line, rows, faults)
-      end if
+      call check_error(fields(1), prec, "-", args, fields(7), line, rows, faults)
     end if
   end subroutine play_five
 
@@ -469,7 +464,11 @@ contains
       return
     end if
     slash = index(expect, ":")
-    if (slash == 0) then
+    if (slash == 0 .and. trim(expect) /= "NoValue" .and. trim(expect) /= "NoConvergence" &
+        .and. trim(expect) /= "InvalidInput" .and. trim(expect) /= "OutOfRange") then
+      label = "InvalidInput"
+      field = expect
+    else if (slash == 0) then
       label = expect
       field = ""
     else
@@ -477,7 +476,7 @@ contains
       field = expect(slash + 1:)
     end if
     if (kind_label(kind) /= trim(label)) then
-      call fault(line, "wrong kind got "//trim(kind_label(kind)), rows, faults)
+      call fault(line, "wrong kind", rows, faults)
       return
     end if
     if (field /= "" .and. trim(got_field) /= trim(field)) then
@@ -522,22 +521,23 @@ contains
 
   subroutine split_on(line, sep, fields, nfields)
     character(len=*), intent(in) :: line, sep
-    character(len=512), intent(out) :: fields(:)
+    character(len=*), intent(out) :: fields(:)
     integer, intent(out) :: nfields
-    integer :: i, start, n
+    integer :: i, start, n, cap
+    cap = size(fields)
     n = len_trim(line)
     nfields = 0
     start = 1
     do i = 1, n
       if (line(i:i) == sep) then
         nfields = nfields + 1
-        if (nfields <= 16) fields(nfields) = line(start:i - 1)
+        if (nfields <= cap) fields(nfields) = line(start:i - 1)
         start = i + 1
       end if
     end do
     nfields = nfields + 1
-    if (nfields <= 16) fields(nfields) = line(start:n)
-    if (nfields > 16) nfields = 16
+    if (nfields <= cap) fields(nfields) = line(start:n)
+    if (nfields > cap) nfields = cap
   end subroutine split_on
 
   function parse_real(text, x) result(ok)
