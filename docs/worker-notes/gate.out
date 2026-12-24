@@ -3054,3 +3054,19 @@ replay: 4822 rows, identical bits and error fields
 native parity: 152 scalar entry points
 
 == C#: build without a package source, format check, replay tests
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:11.33
+ok: header coverage
+ok: replay of the reference rows
+ok: replay on four threads
+ok: rejected input
+ok: callbacks
+ok: loader message
+ok: page
+all C# checks passed
+
+== C#: pack the NuGet package for this platform, replay the tests against it
