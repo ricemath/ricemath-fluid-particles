@@ -87,7 +87,7 @@ fn c99_and_cpp_consumers_compile_with_the_packaged_headers() {
         "ok\n"
     );
     let plain = dir.join("plain.c");
-    let body = "#include \"ricemath_fluidparticles.h\"\nint main(void) {\n    double o = 0.0;\n    return rm_fluidparticles_stokes_drag_coefficient(0.5, &o, NULL);\n}\n";
+    let body = "#include \"ricemath_fluidparticles.h\"\n#include <stddef.h>\nint main(void) {\n    double o = 0.0;\n    return rm_fluidparticles_stokes_drag_coefficient(0.5, &o, NULL);\n}\n";
     assert!(fs::write(&plain, body).is_ok());
     assert_eq!(cc("cc", "-std=c99", &plain, &dir.join("plain"), &lib), "");
 }
