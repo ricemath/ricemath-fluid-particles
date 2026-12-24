@@ -3,7 +3,9 @@ package Math::RiceMath::FluidParticles::FFI;
 use strict;
 use warnings;
 
+use Carp                                  qw(carp croak);
 use File::Basename                        ();
+use Scalar::Util                          ();
 use File::Spec                            ();
 use Math::RiceMath::FluidParticles::Error ();
 
@@ -130,6 +132,90 @@ sub call_with {
     return $out;
 }
 
+# Measured call. $name: the input names. Each argument is a number or { value => ..., std_dev => ... }.
+# Records are independent inputs. The result is { value, std_dev, gradient, unavailable }.
+sub call_uncertain {
+    my ( $cname, $type, $name, @arg ) = @_;
+    my ( @value, @std );
+    for my $index ( 0 .. $#arg ) {
+        my ( $v, $s ) = _measured( $name->[$index], $arg[$index] );
+        push @value, $v;
+        push @std,   $s;
+    }
+    my $count = scalar @arg;
+    my $short = $type eq 'float' ? '_f32' : q{};
+    ( my $base = $cname ) =~ s/_f32\z//xms;
+    my $pname = "${base}_propagate$short";
+    Math::RiceMath::FluidParticles::Measured::layout();
+    my $fn = $function{$pname} //= _ffi()->function(
+        $pname => [
+            "${type}[$count]",
+            "${type}[$count]",
+            'opaque',
+            $type eq 'float'
+            ? 'record(Math::RiceMath::FluidParticles::MeasuredF32)*'
+            : 'record(Math::RiceMath::FluidParticles::Measured)*',
+            "${type}[$count]",
+            'detail_t'
+        ] => 'sint32'
+    );
+    my $detail = Math::RiceMath::FluidParticles::Detail->new;
+    my $out    = (
+        $type eq 'float'
+        ? 'Math::RiceMath::FluidParticles::MeasuredF32'
+        : 'Math::RiceMath::FluidParticles::Measured'
+    )->new;
+    my @gradient = (0) x $count;
+    my $status   = $fn->call( \@value, \@std, undef, $out, \@gradient, $detail );
+    Math::RiceMath::FluidParticles::Error->throw_status( $status, $detail ) if $status;
+    return _result( $out, \@gradient, $name );
+}
+
+sub _finite {
+    my ($x) = @_;
+    return defined $x && !ref $x && $x == $x && $x != 9**9**9 && $x != -9**9**9;
+}
+
+sub _measured {
+    my ( $input, $arg ) = @_;
+    return ( $arg, 0 ) if !ref $arg;
+    croak "$input: a RiceMath Uncertain object is refused because its correlations would be lost; "
+        . 'pass { value => ..., std_dev => ... } for an independent input'
+        if Scalar::Util::blessed($arg);
+    croak "$input: an uncertain input is { value => ..., std_dev => ... }" if ref $arg ne 'HASH';
+    my ( $v, $s ) = @{$arg}{qw(value std_dev)};
+    Math::RiceMath::FluidParticles::Error::InvalidInput->throw(
+        kind_name => 'invalid_input',
+        field     => $input,
+        reason    => "$input: value must be a finite number",
+    ) if !_finite($v);
+    Math::RiceMath::FluidParticles::Error::InvalidInput->throw(
+        kind_name => 'invalid_input',
+        field     => 'std_dev',
+        reason    => "std_dev of $input must be finite and not negative",
+    ) if !_finite($s) || $s < 0;
+    return ( $v, $s );
+}
+
+sub _result {
+    my ( $out, $gradient, $name ) = @_;
+    my ( $value, $std, $note )    = ( $out->value, $out->std_dev, $out->note );
+    my ( $kind, $position )       = ( $note & 255, ( $note >> 8 ) - 1 );
+    my %result = ( unavailable => {} );
+    if ( $kind == 1 ) {
+        my $input = $position >= 0 && defined $name->[$position] ? $name->[$position] : 'input';
+        carp "near_limit: $input is within two standard deviations of its limit";
+    }
+    if ( $kind == 2 || $value != $value || $std != $std ) {
+        $result{unavailable}{value} = 'the output has no uncertainty at this point';
+        croak 'unavailable: no output remains (value: the output has no uncertainty at this point)';
+    }
+    $result{value}    = $value;
+    $result{std_dev}  = $std;
+    $result{gradient} = [ map { $_ == $_ ? $_ : undef } @{$gradient} ];
+    return \%result;
+}
+
 # Calls a function that takes a drag callback. A die in the Perl code is caught here (it must not
 # unwind through the library): the closure gives NaN, and the saved exception is thrown again
 # unchanged after the C call.
@@ -179,6 +265,28 @@ sub layout {
         double        => 'found_value',
         'string(32)'  => 'field',
         'string(128)' => 'reason',
+    );
+    return;
+}
+
+## no critic (Modules::ProhibitMultiplePackages) -- keep the measured output records with the loader
+package Math::RiceMath::FluidParticles::Measured;
+my $m_laid;
+
+sub layout {
+    return if $m_laid++;
+    require FFI::Platypus::Record;
+    FFI::Platypus::Record::record_layout_1(
+        double => 'value',
+        double => 'std_dev',
+        sint32 => 'note'
+    );
+
+    package Math::RiceMath::FluidParticles::MeasuredF32;
+    FFI::Platypus::Record::record_layout_1(
+        float  => 'value',
+        float  => 'std_dev',
+        sint32 => 'note'
     );
     return;
 }

@@ -2048,6 +2048,29 @@ Every function has two forms.
 Perl numbers are doubles. An f32 result is exact as a double, but it is only as close to the true value as f32 allows.
 
 
+## Uncertainty calls
+
+The plain calls above do not change. This section is for inputs that you measured.
+
+Any argument of a function may be a hash reference `{ value => ..., std_dev => ... }` instead of a number. You can mix records and plain numbers. A plain number is an exact input. The `std_dev` is one standard deviation in the unit of the value. The call then returns a hash reference with `value`, `std_dev` and `gradient` (the partial derivative for each argument, in argument order). The `value` has the same bits as the plain call.
+
+Plain and uncertain calls side by side:
+
+```perl
+use Math::RiceMath::FluidParticles qw(stokes_drag_coefficient);
+
+my $plain     = stokes_drag_coefficient(0.5);                                  # a number
+my $measured  = stokes_drag_coefficient( { value => 0.5, std_dev => 0.0005 } ); # a hash reference
+printf "%.6g +- %.3g\n", $measured->{value}, $measured->{std_dev};
+```
+
+Plain calls do not change: a call with only numbers has the same signature, errors, return type and result bits as before.
+
+Record inputs are independent. The module does not take a correlation between two records, and it refuses a RiceMath `Uncertain` object, because its correlations would be lost. If your inputs are correlated, take `gradient` and combine it with your own covariance: the variance is the sum over `i` and `j` of `gradient[i] * gradient[j] * covariance[i][j]`.
+
+A `std_dev` that is negative, infinite or NaN is an error that names `std_dev`. A value outside the range is the same error as in the plain call. When an input interval of two standard deviations reaches a limit or a corner of the range, the call still returns the full result and `carp` warns `near_limit` with the name of the input. An output that cannot have an uncertainty is `undef`, and `unavailable` maps its name to a reason; if no output remains, the call dies.
+
+
 ## Accuracy
 
 The Perl module contains no formulas. It calls the C library, which is built from the Rust core. So the Perl numbers have the same bits as the Rust numbers.
