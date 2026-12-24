@@ -517,22 +517,23 @@ contains
 
   subroutine split_on(line, sep, fields, nfields)
     character(len=*), intent(in) :: line, sep
-    character(len=512), intent(out) :: fields(16)
+    character(len=*), intent(out) :: fields(:)
     integer, intent(out) :: nfields
-    integer :: i, start, n
+    integer :: i, start, n, cap
+    cap = size(fields)
     n = len_trim(line)
     nfields = 0
     start = 1
     do i = 1, n
       if (line(i:i) == sep) then
         nfields = nfields + 1
-        if (nfields <= 16) fields(nfields) = line(start:i - 1)
+        if (nfields <= cap) fields(nfields) = line(start:i - 1)
         start = i + 1
       end if
     end do
     nfields = nfields + 1
-    if (nfields <= 16) fields(nfields) = line(start:n)
-    if (nfields > 16) nfields = 16
+    if (nfields <= cap) fields(nfields) = line(start:n)
+    if (nfields > cap) nfields = cap
   end subroutine split_on
 
   function parse_real(text, x) result(ok)
