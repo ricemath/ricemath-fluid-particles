@@ -651,3 +651,31 @@ lint standard v1: self-test ok, 7 mutations rejected
 
 == C lint v1
    Compiling libm v0.2.16
+   Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
+   Compiling ricemath-fluid-particles-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi)
+    Finished `release` profile [optimized] target(s) in 16.64s
+[1/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi/examples/example.c.
+3854 warnings generated.
+[2/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi/examples/uncertain_example.c.
+5272 warnings generated.
+[3/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi/tests/measured.c.
+10290 warnings generated.
+[4/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi/tests/propagate.c.
+14355 warnings generated.
+[5/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi/tests/propagate_types.c.
+15179 warnings generated.
+[6/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi/tests/smoke.c.
+19278 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
