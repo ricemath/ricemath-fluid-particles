@@ -3037,3 +3037,41 @@ replay: 4822 rows, identical bits and error fields
 native parity: 152 scalar entry points
 
 == C#: build without a package source, format check, replay tests
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.98
+ok: header coverage
+ok: replay of the reference rows
+ok: replay on four threads
+ok: rejected input
+ok: callbacks
+ok: loader message
+ok: page
+all C# checks passed
+
+== C#: pack the NuGet package for this platform, replay the tests against it
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.56
+ok: header coverage
+ok: replay of the reference rows
+ok: replay on four threads
+ok: rejected input
+ok: callbacks
+ok: loader message
+ok: page
+all C# checks passed
+
+== C library: C99 smoke test
+214 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
