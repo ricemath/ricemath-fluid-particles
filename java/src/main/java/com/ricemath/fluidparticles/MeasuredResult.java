@@ -63,6 +63,8 @@ public record MeasuredResult(String name, double value, double stdDev, double[] 
      * @return a copy, or throws when unavailable */
     public double[] getGradient() { require(); return gradient.clone(); }
 
+    /** The gradient.
+     * @return a copy */
     @Override public double[] gradient() { return gradient.clone(); }
 
     @Override public String toString() {
