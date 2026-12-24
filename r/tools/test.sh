@@ -15,6 +15,7 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include r/tools/c_results.c 
 export R_LIBS="$work/lib${R_LIBS:+:$R_LIBS}"
 export RICEMATH_FLUIDPARTICLES_C_RESULTS="$work/c_results.tsv"
 export RICEMATH_FLUIDPARTICLES_FIXTURES="$PWD/tests/fixtures"
+export RICEMATH_FLUIDPARTICLES_DATA="$PWD/tests/data"
 Rscript -e 'testthat::test_dir("r/tests/testthat", package = "ricemathfluidparticles", load_package = "installed", stop_on_failure = TRUE, stop_on_warning = TRUE)'
 Rscript r/tests/example.R >"$work/example.out"
 diff -u r/tests/example.out "$work/example.out"
