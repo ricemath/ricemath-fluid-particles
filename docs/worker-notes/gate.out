@@ -1413,3 +1413,409 @@ running 3 tests
    Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
 test measured_replay_matches_reference_in_both_precisions ... ok
     Blocking waiting for file lock on build directory
+   Compiling ricemath-fluid-particles-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.49s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.39s
+test measured_symbols_are_declared_and_exported ... ok
+test c99_measured_calls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.78s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-fluid-particles-capi/e1b763cfa96bafdf/out/page_examples-e1b763cfa96bafdf)
+
+running 2 tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+test page_has_a_section_for_each_function_of_the_header ... ok
+test page_examples_print_what_the_page_shows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s
+
+     Running tests/propagate.rs (target/debug/build/ricemath-fluid-particles-capi/11758f162875d475/out/propagate-11758f162875d475)
+
+running 3 tests
+test propagation_reference_replay ... ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+test plain_header_unchanged_and_symbols_exported ... ok
+test c99_cpp_layouts_and_propagation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+     Running tests/replay.rs (target/debug/build/ricemath-fluid-particles-capi/7dc1240f6302946b/out/replay-7dc1240f6302946b)
+
+running 5 tests
+test replay_added_exports ... ok
+test independent_all_exports ... ok
+test input_checks ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/threads.rs (target/debug/build/ricemath-fluid-particles-capi/044ba388ec490db4/out/threads-044ba388ec490db4)
+
+running 1 test
+test independent_calls ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-particles-wasm/6a00fbdbbc978ca5/out/ricemath_fluid_particles_wasm-6a00fbdbbc978ca5)
+
+running 3 tests
+test tests::errors_clear_results_and_success_clears_detail ... ok
+test tests::names_status_and_version ... ok
+test tests::all_functions_both_precisions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+   Doc-tests ricemath_fluid_particles
+
+running 240 tests
+test src/drag_basic.rs - drag_basic::oseen_drag_coefficient (line 100) ... ok
+test src/batch.rs - batch::stokes_drag_coefficient_batch (line 94) ... ok
+test src/drag_basic.rs - drag_basic::oseen_drag_coefficient_propagate (line 270) ... ok
+test src/batch.rs - batch::batch_kernel (line 44) ... ok
+test src/batch.rs - batch::rouse_drag_coefficient_batch (line 152) ... ok
+test src/batch.rs - batch::oseen_drag_coefficient_batch (line 123) ... ok
+test src/drag_basic.rs - drag_basic::schiller_naumann_drag_coefficient (line 143) ... ok
+test src/drag_basic.rs - drag_basic::oseen_drag_coefficient_u (line 248) ... ok
+test src/drag_basic.rs - drag_basic::schiller_naumann_drag_coefficient_u (line 314) ... ok
+test src/drag_basic.rs - drag_basic::stokes_drag_coefficient (line 56) ... ok
+test src/drag_basic.rs - drag_basic::schiller_naumann_drag_coefficient_propagate (line 338) ... ok
+test src/drag_curve.rs - drag_curve::almedeij_drag_coefficient (line 229) ... ok
+test src/drag_basic.rs - drag_basic::stokes_drag_coefficient_propagate (line 204) ... ok
+test src/drag_curve.rs - drag_curve::almedeij_drag_coefficient_propagate (line 574) ... ok
+test src/drag_basic.rs - drag_basic::stokes_drag_coefficient_u (line 180) ... ok
+test src/drag_curve.rs - drag_curve::almedeij_drag_coefficient_u (line 550) ... ok
+test src/drag_curve.rs - drag_curve::ceylan_drag_coefficient (line 287) ... ok
+test src/drag_curve.rs - drag_curve::ceylan_drag_coefficient_u (line 618) ... ok
+test src/drag_curve.rs - drag_curve::ceylan_drag_coefficient_propagate (line 642) ... ok
+test src/drag_curve.rs - drag_curve::clift_gauvin_drag_coefficient_propagate (line 364) ... ok
+test src/drag_curve.rs - drag_curve::clift_gauvin_drag_coefficient (line 81) ... ok
+test src/drag_curve.rs - drag_curve::clift_gauvin_drag_coefficient_u (line 340) ... ok
+test src/drag_curve.rs - drag_curve::haider_levenspiel_drag_coefficient_propagate (line 438) ... ok
+test src/drag_curve.rs - drag_curve::haider_levenspiel_drag_coefficient (line 130) ... ok
+test src/drag_curve.rs - drag_curve::haider_levenspiel_drag_coefficient_u (line 408) ... ok
+test src/drag_curve.rs - drag_curve::morrison_drag_coefficient (line 180) ... ok
+test src/drag_curve.rs - drag_curve::morrison_drag_coefficient_propagate (line 506) ... ok
+test src/drag_curve.rs - drag_curve::morrison_drag_coefficient_u (line 482) ... ok
+test src/drag_shape.rs - drag_shape::ganser_drag_coefficient (line 292) ... ok
+test src/drag_shape.rs - drag_shape::ganser_drag_coefficient_u (line 751) ... ok
+test src/drag_shape.rs - drag_shape::ganser_drag_coefficient_propagate (line 785) ... ok
+test src/drag_shape.rs - drag_shape::hadamard_rybczynski_drag_coefficient (line 100) ... ok
+test src/drag_shape.rs - drag_shape::hadamard_rybczynski_drag_coefficient_propagate (line 567) ... ok
+test src/drag_shape.rs - drag_shape::hadamard_rybczynski_factor (line 71) ... ok
+test src/drag_shape.rs - drag_shape::hadamard_rybczynski_factor_propagate (line 498) ... ok
+test src/drag_shape.rs - drag_shape::hadamard_rybczynski_factor_u (line 465) ... ok
+test src/drag_shape.rs - drag_shape::hadamard_rybczynski_terminal_velocity (line 136) ... ok
+test src/drag_shape.rs - drag_shape::hadamard_rybczynski_drag_coefficient_u (line 533) ... ok
+test src/drag_shape.rs - drag_shape::hadamard_rybczynski_terminal_velocity_propagate (line 647) ... ok
+test src/drag_shape.rs - drag_shape::haider_levenspiel_shape_drag_coefficient_u (line 682) ... ok
+test src/drag_shape.rs - drag_shape::haider_levenspiel_shape_drag_coefficient (line 231) ... ok
+test src/drag_shape.rs - drag_shape::hadamard_rybczynski_terminal_velocity_u (line 602) ... ok
+test src/drag_shape.rs - drag_shape::holzer_sommerfeld_drag_coefficient (line 362) ... ok
+test src/drag_shape.rs - drag_shape::haider_levenspiel_shape_drag_coefficient_propagate (line 716) ... ok
+test src/drag_shape.rs - drag_shape::holzer_sommerfeld_drag_coefficient_propagate (line 855) ... ok
+test src/drag_shape.rs - drag_shape::holzer_sommerfeld_drag_coefficient_u (line 820) ... ok
+test src/drag_shape.rs - drag_shape::tran_cong_drag_coefficient (line 413) ... ok
+test src/drag_shape.rs - drag_shape::tran_cong_drag_coefficient_propagate (line 925) ... ok
+test src/drag_simple.rs - drag_simple::cheng_drag_coefficient_propagate (line 395) ... ok
+test src/drag_simple.rs - drag_simple::cheng_drag_coefficient_u (line 373) ... ok
+test src/drag_shape.rs - drag_shape::tran_cong_drag_coefficient_u (line 890) ... ok
+test src/drag_simple.rs - drag_simple::cheng_drag_coefficient (line 82) ... ok
+test src/drag_simple.rs - drag_simple::engelund_hansen_drag_coefficient (line 272) ... ok
+test src/drag_simple.rs - drag_simple::engelund_hansen_drag_coefficient_propagate (line 665) ... ok
+test src/drag_simple.rs - drag_simple::graf_drag_coefficient (line 305) ... ok
+test src/drag_simple.rs - drag_simple::engelund_hansen_drag_coefficient_u (line 641) ... ok
+test src/drag_simple.rs - drag_simple::graf_drag_coefficient_propagate (line 731) ... ok
+test src/drag_simple.rs - drag_simple::khan_richardson_drag_coefficient_propagate (line 463) ... ok
+test src/drag_simple.rs - drag_simple::khan_richardson_drag_coefficient_u (line 439) ... ok
+test src/drag_simple.rs - drag_simple::mikhailov_freire_drag_coefficient (line 340) ... ok
+test src/drag_simple.rs - drag_simple::graf_drag_coefficient_u (line 709) ... ok
+test src/drag_simple.rs - drag_simple::khan_richardson_drag_coefficient (line 129) ... ok
+test src/drag_simple.rs - drag_simple::mikhailov_freire_drag_coefficient_propagate (line 799) ... ok
+test src/drag_simple.rs - drag_simple::rouse_drag_coefficient (line 224) ... ok
+test src/drag_simple.rs - drag_simple::rouse_drag_coefficient_u (line 575) ... ok
+test src/drag_simple.rs - drag_simple::swamee_ojha_drag_coefficient (line 177) ... ok
+test src/drag_simple.rs - drag_simple::swamee_ojha_drag_coefficient_propagate (line 531) ... ok
+test src/drag_simple.rs - drag_simple::swamee_ojha_drag_coefficient_u (line 507) ... ok
+test src/fluid_particle.rs - fluid_particle::bubble_drag_coefficient_tomiyama_clean_propagate (line 945) ... ok
+test src/drag_simple.rs - drag_simple::mikhailov_freire_drag_coefficient_u (line 775) ... ok
+test src/fluid_particle.rs - fluid_particle::bubble_drag_coefficient_tomiyama_clean (line 188) ... ok
+test src/fluid_particle.rs - fluid_particle::bubble_drag_coefficient_tomiyama_clean_u (line 916) ... ok
+test src/drag_simple.rs - drag_simple::rouse_drag_coefficient_propagate (line 597) ... ok
+test src/fluid_particle.rs - fluid_particle::bubble_drag_coefficient_tomiyama_contaminated (line 215) ... ok
+test src/fluid_particle.rs - fluid_particle::bubble_drag_coefficient_tomiyama_contaminated_u (line 997) ... ok
+test src/fluid_particle.rs - fluid_particle::davies_taylor_bubble_velocity (line 148) ... ok
+test src/fluid_particle.rs - fluid_particle::distorted_drag_coefficient_ishii_zuber_propagate (line 1106) ... ok
+test src/fluid_particle.rs - fluid_particle::davies_taylor_bubble_velocity_u (line 835) ... ok
+test src/fluid_particle.rs - fluid_particle::davies_taylor_bubble_velocity_propagate (line 864) ... ok
+test src/fluid_particle.rs - fluid_particle::bubble_drag_coefficient_tomiyama_contaminated_propagate (line 1026) ... ok
+test src/fluid_particle.rs - fluid_particle::distorted_drag_coefficient_ishii_zuber_u (line 1078) ... ok
+test src/fluid_particle.rs - fluid_particle::eotvos_number_propagate (line 383) ... ok
+test src/fluid_particle.rs - fluid_particle::distorted_drag_coefficient_ishii_zuber (line 245) ... ok
+test src/fluid_particle.rs - fluid_particle::eotvos_number (line 34) ... ok
+test src/fluid_particle.rs - fluid_particle::grace_terminal_velocity (line 279) ... ok
+test src/fluid_particle.rs - fluid_particle::grace_terminal_velocity_propagate (line 1191) ... ok
+test src/fluid_particle.rs - fluid_particle::mendelson_bubble_velocity (line 112) ... ok
+test src/fluid_particle.rs - fluid_particle::eotvos_number_u (line 350) ... ok
+test src/fluid_particle.rs - fluid_particle::mendelson_bubble_velocity_propagate (line 778) ... ok
+test src/fluid_particle.rs - fluid_particle::mendelson_bubble_velocity_u (line 747) ... ok
+test src/fluid_particle.rs - fluid_particle::morton_number (line 71) ... ok
+test src/fluid_particle.rs - fluid_particle::morton_number_propagate (line 689) ... ok
+test src/fluid_particle.rs - fluid_particle::morton_number_u (line 657) ... ok
+test src/fluid_particle.rs - fluid_particle::grace_terminal_velocity_u (line 1158) ... ok
+test src/fluidization.rs - fluidization::babu_minimum_fluidization_reynolds (line 455) ... ok
+test src/fluidization.rs - fluidization::babu_minimum_fluidization_reynolds_u (line 1397) ... ok
+test src/fluidization.rs - fluidization::babu_minimum_fluidization_reynolds_propagate (line 1425) ... ok
+test src/fluidization.rs - fluidization::bed_height_at_voidage (line 166) ... ok
+test src/fluidization.rs - fluidization::bed_height_at_voidage_propagate (line 863) ... ok
+test src/fluidization.rs - fluidization::chitester_minimum_fluidization_reynolds (line 313) ... ok
+test src/fluidization.rs - fluidization::chitester_minimum_fluidization_reynolds_u (line 1077) ... ok
+test src/fluidization.rs - fluidization::chitester_minimum_fluidization_reynolds_propagate (line 1105) ... ok
+test src/fluidization.rs - fluidization::ergun_minimum_fluidization_reynolds (line 215) ... ok
+test src/fluidization.rs - fluidization::bed_height_at_voidage_u (line 833) ... ok
+test src/fluidization.rs - fluidization::ergun_minimum_fluidization_reynolds_propagate (line 945) ... ok
+test src/fluidization.rs - fluidization::ergun_minimum_fluidization_reynolds_u (line 915) ... ok
+test src/fluidization.rs - fluidization::fluidized_bed_pressure_drop (line 130) ... ok
+test src/fluidization.rs - fluidization::fluidized_bed_pressure_drop_propagate (line 775) ... ok
+test src/fluidization.rs - fluidization::fluidized_bed_pressure_drop_u (line 743) ... ok
+test src/fluidization.rs - fluidization::grace_minimum_fluidization_reynolds (line 355) ... ok
+test src/fluidization.rs - fluidization::grace_minimum_fluidization_reynolds_u (line 1157) ... ok
+test src/fluidization.rs - fluidization::richardson_minimum_fluidization_reynolds (line 399) ... ok
+test src/fluidization.rs - fluidization::grace_minimum_fluidization_reynolds_propagate (line 1185) ... ok
+test src/fluidization.rs - fluidization::richardson_minimum_fluidization_reynolds_u (line 1237) ... ok
+test src/fluidization.rs - fluidization::saxena_vogel_minimum_fluidization_reynolds (line 427) ... ok
+test src/fluidization.rs - fluidization::saxena_vogel_minimum_fluidization_reynolds_propagate (line 1345) ... ok
+test src/fluidization.rs - fluidization::saxena_vogel_minimum_fluidization_reynolds_u (line 1317) ... ok
+test src/fluidization.rs - fluidization::thonglimp_minimum_fluidization_reynolds (line 483) ... ok
+test src/fluidization.rs - fluidization::thonglimp_minimum_fluidization_reynolds_propagate (line 1505) ... ok
+test src/fluidization.rs - fluidization::richardson_minimum_fluidization_reynolds_propagate (line 1265) ... ok
+test src/fluidization.rs - fluidization::thonglimp_minimum_fluidization_reynolds_u (line 1477) ... ok
+test src/fluidization.rs - fluidization::wen_yu_minimum_fluidization_reynolds (line 271) ... ok
+test src/fluidization.rs - fluidization::wen_yu_minimum_fluidization_reynolds_propagate (line 1025) ... ok
+test src/fluidization.rs - fluidization::wen_yu_voidage_inertial (line 64) ... ok
+test src/fluidization.rs - fluidization::wen_yu_minimum_fluidization_reynolds_u (line 997) ... ok
+test src/fluidization.rs - fluidization::wen_yu_voidage_inertial_propagate (line 621) ... ok
+test src/fluidization.rs - fluidization::wen_yu_voidage_inertial_u (line 593) ... ok
+test src/fluidization.rs - fluidization::wen_yu_voidage_viscous (line 96) ... ok
+test src/fluidization.rs - fluidization::wen_yu_voidage_viscous_u (line 673) ... ok
+test src/fluidization.rs - fluidization::wen_yu_voidage_viscous_propagate (line 701) ... ok
+test src/hindered.rs - hindered::di_felice_wall_factor (line 409) ... ok
+test src/hindered.rs - hindered::di_felice_wall_factor_propagate (line 1204) ... ok
+test src/hindered.rs - hindered::di_felice_wall_factor_u (line 1175) ... ok
+test src/hindered.rs - hindered::expanded_bed_voidage_propagate (line 865) ... ok
+test src/hindered.rs - hindered::expanded_bed_voidage_u (line 835) ... ok
+test src/hindered.rs - hindered::expanded_bed_voidage (line 258) ... ok
+test src/hindered.rs - hindered::francis_wall_factor_u (line 927) ... ok
+test src/hindered.rs - hindered::francis_wall_factor_propagate (line 955) ... ok
+test src/hindered.rs - hindered::garside_al_dibouni_exponent (line 131) ... ok
+test src/hindered.rs - hindered::francis_wall_factor (line 311) ... ok
+test src/hindered.rs - hindered::garside_al_dibouni_exponent_propagate (line 580) ... ok
+test src/hindered.rs - hindered::garside_al_dibouni_exponent_u (line 552) ... ok
+test src/hindered.rs - hindered::haberman_sayre_wall_factor (line 344) ... ok
+test src/hindered.rs - hindered::haberman_sayre_wall_factor_propagate (line 1036) ... ok
+test src/hindered.rs - hindered::haberman_sayre_wall_factor_u (line 1008) ... ok
+test src/hindered.rs - hindered::hindered_settling_velocity (line 210) ... ok
+test src/hindered.rs - hindered::hindered_settling_velocity_u (line 735) ... ok
+test src/hindered.rs - hindered::hindered_settling_velocity_propagate (line 765) ... ok
+test src/hindered.rs - hindered::munroe_wall_factor (line 377) ... ok
+test src/hindered.rs - hindered::munroe_wall_factor_u (line 1096) ... ok
+test src/hindered.rs - hindered::munroe_wall_factor_propagate (line 1124) ... ok
+test src/hindered.rs - hindered::richardson_zaki_exponent_propagate (line 470) ... ok
+test src/hindered.rs - hindered::richardson_zaki_exponent (line 75) ... ok
+test src/hindered.rs - hindered::richardson_zaki_exponent_u (line 441) ... ok
+test src/hindered.rs - hindered::rowe_exponent (line 170) ... ok
+test src/hindered.rs - hindered::rowe_exponent_propagate (line 673) ... ok
+test src/hindered.rs - hindered::rowe_exponent_u (line 647) ... ok
+test src/law.rs - law::DragLaw (line 19) ... ok
+test src/law.rs - law::DragLaw<T>::re_max (line 93) ... ok
+test src/law.rs - law::settling_velocity (line 224) ... ok
+test src/law.rs - law::drag_coefficient (line 150) ... ok
+test src/lib.rs - (line 41) ... ok
+test src/non_newtonian.rs - non_newtonian::gravity_yield_number (line 283) ... ok
+test src/non_newtonian.rs - non_newtonian::gravity_yield_number_propagate (line 946) ... ok
+test src/non_newtonian.rs - non_newtonian::gravity_yield_number_u (line 914) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_drag_coefficient_amu (line 136) ... ok
+test src/lib.rs - (line 74) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_drag_coefficient_amu_propagate (line 486) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_drag_coefficient_kmy_propagate (line 581) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_drag_coefficient_kmy (line 162) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_drag_coefficient_amu_u (line 457) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_particle_reynolds_number_propagate (line 374) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_particle_reynolds_number (line 97) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_particle_reynolds_number_u (line 342) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_terminal_velocity_amu (line 191) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_terminal_velocity_kmy (line 237) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_terminal_velocity_amu_propagate (line 687) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_terminal_velocity_amu_u (line 647) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_terminal_velocity_kmy_u (line 785) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_terminal_velocity_kmy_propagate (line 825) ... ok
+test src/numbers.rs - numbers::archimedes_number (line 152) ... ok
+test src/non_newtonian.rs - non_newtonian::power_law_drag_coefficient_kmy_u (line 552) ... ok
+test src/numbers.rs - numbers::archimedes_number_u (line 584) ... ok
+test src/numbers.rs - numbers::dimensionless_diameter_u (line 688) ... ok
+test src/numbers.rs - numbers::archimedes_number_propagate (line 616) ... ok
+test src/numbers.rs - numbers::dimensionless_diameter_propagate (line 720) ... ok
+test src/numbers.rs - numbers::dimensionless_velocity (line 238) ... ok
+test src/numbers.rs - numbers::dimensionless_velocity_propagate (line 824) ... ok
+test src/numbers.rs - numbers::dimensionless_diameter (line 205) ... ok
+test src/numbers.rs - numbers::ferguson_church_dimensionless_velocity (line 308) ... ok
+test src/numbers.rs - numbers::dimensionless_velocity_u (line 792) ... ok
+test src/numbers.rs - numbers::ferguson_church_dimensionless_velocity_u (line 1000) ... ok
+test src/numbers.rs - numbers::packed_bed_reynolds_number (line 100) ... ok
+test src/numbers.rs - numbers::packed_bed_reynolds_number_propagate (line 512) ... ok
+test src/numbers.rs - numbers::ferguson_church_dimensionless_velocity_propagate (line 1030) ... ok
+test src/numbers.rs - numbers::particle_reynolds_number (line 49) ... ok
+test src/numbers.rs - numbers::particle_reynolds_number_propagate (line 409) ... ok
+test src/numbers.rs - numbers::packed_bed_reynolds_number_u (line 480) ... ok
+test src/numbers.rs - numbers::particle_reynolds_number_u (line 378) ... ok
+test src/numbers.rs - numbers::stokes_number_u (line 897) ... ok
+test src/numbers.rs - numbers::stokes_number_propagate (line 929) ... ok
+test src/packed_bed.rs - packed_bed::ergun_pressure_gradient (line 133) ... ok
+test src/numbers.rs - numbers::stokes_number (line 275) ... ok
+test src/packed_bed.rs - packed_bed::ergun_superficial_velocity (line 315) ... ok
+test src/packed_bed.rs - packed_bed::ergun_pressure_gradient_u (line 365) ... ok
+test src/packed_bed.rs - packed_bed::ergun_superficial_velocity_u (line 679) ... ok
+test src/packed_bed.rs - packed_bed::ergun_superficial_velocity_propagate (line 711) ... ok
+test src/packed_bed.rs - packed_bed::ergun_pressure_gradient_propagate (line 397) ... ok
+test src/packed_bed.rs - packed_bed::kozeny_carman_pressure_gradient (line 255) ... ok
+test src/packed_bed.rs - packed_bed::kta_pressure_gradient (line 196) ... ok
+test src/packed_bed.rs - packed_bed::kozeny_carman_pressure_gradient_u (line 571) ... ok
+test src/packed_bed.rs - packed_bed::kozeny_carman_pressure_gradient_propagate (line 603) ... ok
+test src/packed_bed.rs - packed_bed::kta_pressure_gradient_u (line 463) ... ok
+test src/packed_bed.rs - packed_bed::kta_pressure_gradient_propagate (line 495) ... ok
+test src/particle_motion.rs - particle_motion::particle_trajectory_step (line 136) ... ok
+test src/random_bed.rs - random_bed::random_bed_voidage_dixon (line 60) ... ok
+test src/particle_motion.rs - particle_motion::basset_history_force (line 31) ... ok
+test src/random_bed.rs - random_bed::random_bed_voidage_dixon_propagate (line 193) ... ok
+test src/random_bed.rs - random_bed::random_bed_voidage_dixon_u (line 165) ... ok
+test src/random_bed.rs - random_bed::random_bed_voidage_jeschar_propagate (line 117) ... ok
+test src/random_bed.rs - random_bed::random_bed_voidage_jeschar (line 33) ... ok
+test src/terminal.rs - terminal::stokes_terminal_velocity_propagate (line 312) ... ok
+test src/terminal.rs - terminal::stokes_terminal_velocity (line 220) ... ok
+test src/random_bed.rs - random_bed::random_bed_voidage_jeschar_u (line 89) ... ok
+test src/terminal.rs - terminal::terminal_velocity (line 162) ... ok
+test src/transient.rs - transient::stokes_relaxation_time (line 35) ... ok
+test src/terminal.rs - terminal::stokes_terminal_velocity_u (line 280) ... ok
+test src/transient.rs - transient::stokes_relaxation_time_propagate (line 253) ... ok
+test src/terminal.rs - terminal::terminal_reynolds_number (line 51) ... ok
+test src/transient.rs - transient::stokes_relaxation_time_u (line 218) ... ok
+test src/transient.rs - transient::stokes_transient_distance_u (line 359) ... ok
+test src/transient.rs - transient::stokes_transient_distance_propagate (line 395) ... ok
+test src/transient.rs - transient::stokes_transient_distance (line 150) ... ok
+test src/transient.rs - transient::stokes_transient_velocity_propagate (line 324) ... ok
+test src/transient.rs - transient::stokes_transient_velocity (line 89) ... ok
+test src/transient.rs - transient::stokes_transient_velocity_u (line 288) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 37) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 21) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 53) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 66) ... ok
+
+test result: ok. 240 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 1.78s; merged doctests compilation took 1.71s
+   Doc-tests ricemath_fluid_particles_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_fluid_particles_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== batch benchmark documentation
+   Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running benches/batch.rs (target/debug/build/ricemath-fluid-particles/a14c41a85977f830/out/batch-a14c41a85977f830)
+
+running 3 tests
+test measurements ... ignored, timing program: run explicitly in release mode with --ignored --nocapture
+test readme_explains_simd_and_unchanged_bits ... ok
+test benchmark_document_has_all_measurements_and_commands ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report equals docs/validation-report.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+values.tsv particle_reynolds_number: Report { rows: 52, error_rows: 15, x_rows: 37, mono_steps: 0, worst: 0.9600000000000002 }
+values_f32.tsv particle_reynolds_number: Report { rows: 52, error_rows: 16, x_rows: 36, mono_steps: 0, worst: 0.6125000136904422 }
+values.tsv packed_bed_reynolds_number: Report { rows: 56, error_rows: 19, x_rows: 37, mono_steps: 0, worst: 0.732421875 }
+values_f32.tsv packed_bed_reynolds_number: Report { rows: 56, error_rows: 20, x_rows: 36, mono_steps: 0, worst: 1.1758333471396734 }
+values.tsv archimedes_number: Report { rows: 39, error_rows: 20, x_rows: 19, mono_steps: 11, worst: 0.9630947332411466 }
+values_f32.tsv archimedes_number: Report { rows: 39, error_rows: 20, x_rows: 19, mono_steps: 11, worst: 1.0842281058320764 }
+values.tsv stokes_drag_coefficient: Report { rows: 16, error_rows: 6, x_rows: 10, mono_steps: 9, worst: 0.0 }
+values_f32.tsv stokes_drag_coefficient: Report { rows: 16, error_rows: 7, x_rows: 9, mono_steps: 8, worst: 0.2842291992403149 }
+values.tsv oseen_drag_coefficient: Report { rows: 18, error_rows: 6, x_rows: 12, mono_steps: 11, worst: 0.0 }
+values_f32.tsv oseen_drag_coefficient: Report { rows: 18, error_rows: 7, x_rows: 11, mono_steps: 10, worst: 0.28417591625348654 }
+values.tsv schiller_naumann_drag_coefficient: Report { rows: 25, error_rows: 6, x_rows: 19, mono_steps: 18, worst: 1.1408020303200253 }
+values_f32.tsv schiller_naumann_drag_coefficient: Report { rows: 25, error_rows: 7, x_rows: 18, mono_steps: 17, worst: 0.26972198440653017 }
+values.tsv clift_gauvin_drag_coefficient: Report { rows: 35, error_rows: 6, x_rows: 29, mono_steps: 0, worst: 1.077894246238551 }
+values_f32.tsv clift_gauvin_drag_coefficient: Report { rows: 35, error_rows: 7, x_rows: 28, mono_steps: 0, worst: 1.900203194595472 }
+values.tsv haider_levenspiel_drag_coefficient: Report { rows: 34, error_rows: 6, x_rows: 28, mono_steps: 0, worst: 1.653961792991307 }
+values_f32.tsv haider_levenspiel_drag_coefficient: Report { rows: 34, error_rows: 7, x_rows: 27, mono_steps: 0, worst: 1.7326235147665408 }
+values.tsv morrison_drag_coefficient: Report { rows: 37, error_rows: 6, x_rows: 30, mono_steps: 0, worst: 2.8513789854001166 }
+values_f32.tsv morrison_drag_coefficient: Report { rows: 37, error_rows: 7, x_rows: 30, mono_steps: 0, worst: 1.6928304643533154 }
+values.tsv cheng_drag_coefficient: Report { rows: 33, error_rows: 6, x_rows: 27, mono_steps: 0, worst: 0.8523433668325922 }
+values_f32.tsv cheng_drag_coefficient: Report { rows: 33, error_rows: 7, x_rows: 26, mono_steps: 0, worst: 0.7417090703135254 }
+values.tsv khan_richardson_drag_coefficient: Report { rows: 31, error_rows: 6, x_rows: 25, mono_steps: 0, worst: 39.34357677009853 }
+values_f32.tsv khan_richardson_drag_coefficient: Report { rows: 31, error_rows: 7, x_rows: 24, mono_steps: 0, worst: 31.135274880516377 }
+values.tsv swamee_ojha_drag_coefficient: Report { rows: 32, error_rows: 6, x_rows: 26, mono_steps: 0, worst: 1.76678187234876 }
+values_f32.tsv swamee_ojha_drag_coefficient: Report { rows: 32, error_rows: 7, x_rows: 25, mono_steps: 0, worst: 1.3368760905725623 }
+values.tsv rouse_drag_coefficient: Report { rows: 33, error_rows: 6, x_rows: 27, mono_steps: 26, worst: 0.9046415557348699 }
+values_f32.tsv rouse_drag_coefficient: Report { rows: 33, error_rows: 7, x_rows: 26, mono_steps: 25, worst: 0.4453084695569514 }
+values.tsv haider_levenspiel_shape_drag_coefficient: Report { rows: 79, error_rows: 9, x_rows: 70, mono_steps: 0, worst: 5.919782729967506 }
+values_f32.tsv haider_levenspiel_shape_drag_coefficient: Report { rows: 79, error_rows: 9, x_rows: 70, mono_steps: 0, worst: 5.9234233438243935 }
+values.tsv ganser_drag_coefficient: Report { rows: 72, error_rows: 18, x_rows: 54, mono_steps: 0, worst: 2.314883923842123 }
+values_f32.tsv ganser_drag_coefficient: Report { rows: 72, error_rows: 18, x_rows: 54, mono_steps: 0, worst: 2.728288995850437 }
+values.tsv terminal_reynolds_number: Report { rows: 51, error_rows: 16, x_rows: 35, mono_steps: 32, worst: 1.0582396855303369 }
+values.tsv terminal_velocity: Report { rows: 71, error_rows: 34, x_rows: 37, mono_steps: 18, worst: 2.243279317212235 }
+values.tsv stokes_terminal_velocity: Report { rows: 37, error_rows: 27, x_rows: 10, mono_steps: 3, worst: 0.8962349528126323 }
+values_f32.tsv terminal_reynolds_number: Report { rows: 51, error_rows: 16, x_rows: 35, mono_steps: 32, worst: 0.7451035671830663 }
+values_f32.tsv terminal_velocity: Report { rows: 71, error_rows: 34, x_rows: 37, mono_steps: 18, worst: 1.666470340787473 }
+values_f32.tsv stokes_terminal_velocity: Report { rows: 37, error_rows: 27, x_rows: 10, mono_steps: 3, worst: 1.1490123108385546 }
+values.tsv stokes_relaxation_time: Report { rows: 24, error_rows: 12, x_rows: 12, mono_steps: 8, worst: 0.9328014445754718 }
+values_f32.tsv stokes_relaxation_time: Report { rows: 24, error_rows: 12, x_rows: 12, mono_steps: 8, worst: 0.7595806437880518 }
+values.tsv stokes_transient_velocity: Report { rows: 117, error_rows: 13, x_rows: 102, mono_steps: 96, worst: 0.625 }
+values_f32.tsv stokes_transient_velocity: Report { rows: 115, error_rows: 13, x_rows: 100, mono_steps: 94, worst: 0.5019831192152314 }
+values.tsv stokes_transient_distance: Report { rows: 117, error_rows: 13, x_rows: 94, mono_steps: 72, worst: 0.66441119401591 }
+values_f32.tsv stokes_transient_distance: Report { rows: 117, error_rows: 13, x_rows: 94, mono_steps: 72, worst: 0.4222862254234242 }
+values.tsv richardson_zaki_exponent: Report { rows: 57, error_rows: 6, x_rows: 51, mono_steps: 0, worst: 0.8839779005524862 }
+values_f32.tsv richardson_zaki_exponent: Report { rows: 57, error_rows: 6, x_rows: 51, mono_steps: 0, worst: 1.349412227240918 }
+values.tsv garside_al_dibouni_exponent: Report { rows: 13, error_rows: 3, x_rows: 10, mono_steps: 9, worst: 1.5778590291347752 }
+values_f32.tsv garside_al_dibouni_exponent: Report { rows: 13, error_rows: 3, x_rows: 10, mono_steps: 9, worst: 0.7750464039233975 }
+values.tsv rowe_exponent: Report { rows: 13, error_rows: 3, x_rows: 10, mono_steps: 9, worst: 0.853658381387381 }
+values_f32.tsv rowe_exponent: Report { rows: 13, error_rows: 3, x_rows: 10, mono_steps: 9, worst: 0.96272735935317 }
+values.tsv hindered_settling_velocity: Report { rows: 49, error_rows: 9, x_rows: 40, mono_steps: 0, worst: 0.6887635161020833 }
+values_f32.tsv hindered_settling_velocity: Report { rows: 49, error_rows: 9, x_rows: 40, mono_steps: 0, worst: 0.6343661899101922 }
+values.tsv expanded_bed_voidage: Report { rows: 39, error_rows: 15, x_rows: 24, mono_steps: 20, worst: 0.9765625 }
+values_f32.tsv expanded_bed_voidage: Report { rows: 39, error_rows: 15, x_rows: 24, mono_steps: 20, worst: 1.9604265848965035 }
+values.tsv ergun_pressure_gradient: Report { rows: 169, error_rows: 19, x_rows: 120, mono_steps: 80, worst: 1.8224787377480607 }
+values_f32.tsv ergun_pressure_gradient: Report { rows: 169, error_rows: 19, x_rows: 120, mono_steps: 80, worst: 1.7047957905520197 }
+values.tsv kta_pressure_gradient: Report { rows: 169, error_rows: 124, x_rows: 45, mono_steps: 24, worst: 1.9629339560816403 }
+values_f32.tsv kta_pressure_gradient: Report { rows: 169, error_rows: 124, x_rows: 45, mono_steps: 24, worst: 2.64342792408096 }
+values.tsv kozeny_carman_pressure_gradient: Report { rows: 168, error_rows: 79, x_rows: 89, mono_steps: 30, worst: 2.1242072929052713 }
+values_f32.tsv kozeny_carman_pressure_gradient: Report { rows: 168, error_rows: 79, x_rows: 89, mono_steps: 30, worst: 2.2271975403878663 }
+values.tsv ergun_superficial_velocity: Report { rows: 169, error_rows: 19, x_rows: 150, mono_steps: 0, worst: 2.9296875 }
+values_f32.tsv ergun_superficial_velocity: Report { rows: 169, error_rows: 19, x_rows: 150, mono_steps: 0, worst: 1.9143785393988704 }
+values.tsv ergun_minimum_fluidization_reynolds: Report { rows: 118, error_rows: 10, x_rows: 103, mono_steps: 99, worst: 1.881277790897188 }
+values_f32.tsv ergun_minimum_fluidization_reynolds: Report { rows: 118, error_rows: 10, x_rows: 103, mono_steps: 99, worst: 1.4375249845694285 }
+values.tsv wen_yu_minimum_fluidization_reynolds: Report { rows: 15, error_rows: 3, x_rows: 11, mono_steps: 11, worst: 0.8333333333333334 }
+values_f32.tsv wen_yu_minimum_fluidization_reynolds: Report { rows: 15, error_rows: 3, x_rows: 11, mono_steps: 11, worst: 0.3378210617858854 }
+values.tsv chitester_minimum_fluidization_reynolds: Report { rows: 15, error_rows: 3, x_rows: 12, mono_steps: 11, worst: 0.9334138785441937 }
+values_f32.tsv chitester_minimum_fluidization_reynolds: Report { rows: 15, error_rows: 3, x_rows: 12, mono_steps: 11, worst: 0.3217435440742936 }
+values.tsv grace_minimum_fluidization_reynolds: Report { rows: 15, error_rows: 3, x_rows: 11, mono_steps: 11, worst: 1.0418102590050105 }
+values_f32.tsv grace_minimum_fluidization_reynolds: Report { rows: 15, error_rows: 3, x_rows: 11, mono_steps: 11, worst: 0.39723331312369636 }
+values.tsv drag_coefficient: Report { rows: 76, error_rows: 14, x_rows: 62, mono_steps: 8, worst: 5.919782729967506 }
+values.tsv settling_velocity: Report { rows: 68, error_rows: 26, x_rows: 42, mono_steps: 18, worst: 3.87300156217649 }
+values_f32.tsv drag_coefficient: Report { rows: 76, error_rows: 14, x_rows: 62, mono_steps: 8, worst: 2.9337772808196445 }
+values_f32.tsv settling_velocity: Report { rows: 68, error_rows: 26, x_rows: 42, mono_steps: 18, worst: 2.664705385811567 }
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
