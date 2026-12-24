@@ -40,7 +40,12 @@ else:
         OutOfRangeError,
         UnavailableError,
     )
-    from ._functions import FUNCTIONS, MISSING_FUNCTIONS, SETTLING_FUNCTIONS, X34_FUNCTIONS
+    from ._functions import (
+        FUNCTIONS,
+        MISSING_FUNCTIONS,
+        SETTLING_FUNCTIONS,
+        X34_FUNCTIONS,
+    )
     from ._laws import LAW_FUNCTIONS, DragLaw, drag_law, drag_law_f32
     from ._native import LIB, LibraryNotFoundError
 
