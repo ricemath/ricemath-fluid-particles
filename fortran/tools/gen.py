@@ -1653,6 +1653,26 @@ end program example
 """
 
 
+def measured_example_program() -> str:
+    """Return the example of the optional measured calls."""
+    return """program measured
+  use, intrinsic :: iso_c_binding, only: c_double
+  use ricemath_fluidparticles
+  implicit none
+  type(rm_result) :: plain
+  type(rm_measured_result) :: r
+  plain = stokes_drag_coefficient(0.5_c_double)
+  write(*, "(a, f0.1)") "plain Stokes Cd: ", plain%value
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, 0.005_c_double))
+  write(*, "(a, f0.1, a, f0.2)") "measured Stokes Cd: ", r%value, " +/- ", r%std_dev
+  write(*, "(a, i0)") "note: ", r%note
+  r = stokes_drag_coefficient(rm_measured(0.99_c_double, 0.01_c_double))
+  write(*, "(a, f0.2, a, f0.2)") "near the limit: ", r%value, " +/- ", r%std_dev
+  write(*, "(a)") trim(note_text(r%note))
+end program measured
+"""
+
+
 def page_program() -> str:
     """Return the program that checks the README example block."""
     return r"""program page
@@ -1910,6 +1930,38 @@ Stokes Cd: 48.0
 
 The second call runs after the rejected call. The process does not stop.
 
+## Optional uncertainty
+
+Everything above is unchanged: a plain call such as `stokes_drag_coefficient(0.5_c_double)` takes \
+real numbers and returns an `rm_result`. This section is for inputs that come from a measurement.
+
+Each double precision function in the list of this page has a second form with the same name. \
+Give each input as `rm_measured(value, std_dev)`, with the standard deviation in the unit of the \
+input (for a temperature, a difference). An input with no `std_dev` is exact. The result is an \
+`rm_measured_result` with `value`, `std_dev`, `gradient`, `note`, and the same `status`, `kind`, \
+`field` and `reason` as a plain result. An optional last argument `correlation` is an n by n \
+matrix; leave it out and the inputs are independent. A negative, infinite or NaN `std_dev` is \
+rejected with `std_dev` in the reason. Read `note`: 0 means nothing to report, and \
+`note_text(note)` gives the text.
+
+```fortran
+@@MEASURED@@```
+
+Output:
+
+```text
+@@OUTPUT@@```
+
+| Call | Result |
+|---|---|
+| `stokes_drag_coefficient(0.5_c_double)` | `rm_result`, as before |
+| `stokes_drag_coefficient(rm_measured(0.5_c_double, 0.005_c_double))` | `rm_measured_result` |
+
+The value of the measured call is bit for bit the value of the plain call. The plain calls do not \
+change: their signatures, errors, results and speed are the same, and they need no new argument. \
+Measured forms exist for the first 44 functions of the in-scope list in \
+`docs/uncertainty-scope.md`; the single precision forms and the rest follow.
+
 ## Functions
 
 Each function below has a double precision form and a form whose name ends in `_f32`. Inputs and \
@@ -1974,6 +2026,7 @@ def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dic
         "test/errors.f90": errors_program(),
         "test/page.f90": page_program(),
         "example/example.f90": example_program(),
+        "example/measured.f90": measured_example_program(),
         ".gitignore": "build/\n",
     }
 
