@@ -23,8 +23,14 @@ fn sources_declare_the_types_and_kinds() {
 #[test]
 fn java_measured_checks_pass() {
     let out = std::env::temp_dir().join("fp_java_measured_classes");
+    // The foreign-memory API is final from JDK 22. On JDK 21 it is a preview API.
+    let major = jdk_major();
+    let preview = matches!(major, Some(m) if m < 22);
     let mut javac = Command::new("javac");
     javac.arg("-d").arg(&out);
+    if let (true, Some(m)) = (preview, major) {
+        javac.args(["--enable-preview", "--release", &m.to_string()]);
+    }
     for f in [
         "Measured",
         "MeasuredResult",
@@ -45,7 +51,11 @@ fn java_measured_checks_pass() {
         Err(_) => return, // no JDK on this machine
     }
     assert!(Path::new(&out).exists());
-    let run = Command::new("java")
+    let mut java = Command::new("java");
+    if preview {
+        java.arg("--enable-preview");
+    }
+    let run = java
         .args(["-cp"])
         .arg(&out)
         .arg("com.ricemath.fluidparticles.MeasuredTest")
@@ -53,4 +63,14 @@ fn java_measured_checks_pass() {
         .expect("java");
     assert!(run.status.success());
     assert!(String::from_utf8_lossy(&run.stdout).contains("measured: ok"));
+}
+
+fn jdk_major() -> Option<u32> {
+    let o = Command::new("javac").arg("-version").output().ok()?;
+    let t = format!(
+        "{}{}",
+        String::from_utf8_lossy(&o.stdout),
+        String::from_utf8_lossy(&o.stderr)
+    );
+    t.split_whitespace().nth(1)?.split('.').next()?.parse().ok()
 }
