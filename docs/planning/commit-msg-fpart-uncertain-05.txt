@@ -1,0 +1,5 @@
+FPART-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2: restore deleted worker notes; fmt is clean
+
+cargo fmt --check is clean, tests/perl_uncertainty.rs passes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
