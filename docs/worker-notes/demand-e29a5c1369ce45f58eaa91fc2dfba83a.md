@@ -3,3 +3,4 @@ Branch has only the packet commit; no prior code work.
 - 2026-12-24T21:36:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e29a5c1369ce45f58eaa91fc2dfba83a.md.
 - final: wasm README/docs/CHANGELOG added; readme+missing tests pass; python, excel, xll done in earlier commits.
 - 2026-12-24T21:38:54Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: CHANGELOG.md, docs/wasm.md, docs/worker-notes/commit-msg.txt, docs/worker-notes/demand-e29a5c1369ce45f58eaa91fc2dfba83a.md, wasm/js/README.md.
+- 2026-12-24T21:39:55Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: CHANGELOG.md, docs/wasm.md, docs/worker-notes/commit-msg.txt, docs/worker-notes/demand-e29a5c1369ce45f58eaa91fc2dfba83a.md, wasm/js/README.md.
