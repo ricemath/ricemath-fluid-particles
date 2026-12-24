@@ -5,6 +5,7 @@ with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 package body Uncertain_Tests is
    package Drag is new Drag_Basic (Long_Float, Double);
    package U renames Drag.U;
+   use type U.Note_Kind;
 
    procedure Measured_Drag (T : in out Test) is
       pragma Unreferenced (T);
