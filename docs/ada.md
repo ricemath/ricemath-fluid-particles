@@ -1702,6 +1702,25 @@ Error case: invalid input velocity: must be finite
 
 The last line is the error case. The velocity is not a number, so the call returns `Invalid_Input`.
 
+## Numbers with a standard deviation
+
+This section is optional. A plain call, as shown above, does not change. It keeps its signature, its errors, its result and its speed.
+
+A measured call takes a `Measured` value: a number and its standard deviation, in the unit of the input. A standard deviation of 0 marks an exact input. The measured call has the same name as the plain call. In this release the three basic drag laws (`Stokes_Drag_Coefficient`, `Oseen_Drag_Coefficient`, `Schiller_Naumann_Drag_Coefficient`) have it. Make the instance `package U is new Uncertain (Long_Float, N);`, or use `Basic.U`.
+
+| | Plain call | Measured call |
+| --- | --- | --- |
+| Input | `Re : Real` | `Re : U.Measured` |
+| Result | `N.Result` | `U.Measured_Result` |
+| Answer | `R.Value` | `R.Output`, read with `U.Value` and `U.Std_Dev` |
+
+```ada
+R : constant U.Measured_Result :=
+  Basic.Stokes_Drag_Coefficient ((Value => 0.5, Std_Dev => 0.01));
+```
+
+Read the notes. `U.Note_Text (R.Output)` is empty when there is nothing to say. It reads `near_limit: re` when the two standard deviation interval of `re` leaves the range of the law. The result is still full. `U.Image (R.Output)` writes the value, the deviation and the note on one line. Reading the value of an unavailable output raises `U.Unavailable_Value`. A negative, infinite or NaN standard deviation returns `Invalid_Input` with the name `std_dev`. Plain calls do not change.
+
 ## Release notes
 
 ### 0.1.1
