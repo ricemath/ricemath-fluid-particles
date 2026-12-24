@@ -14,9 +14,7 @@ function spread(cell: number | null | undefined | string): number {
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function stokes_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.stokesDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.stokesDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere with Oseen's first correction. Result row: value, std_dev, note.
@@ -26,9 +24,7 @@ export function stokes_drag_coefficient_u(re: number, re_std_dev: number): Row {
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function oseen_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.oseenDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.oseenDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the Schiller-Naumann correlation. Result row: value, std_dev, note.
@@ -38,9 +34,7 @@ export function oseen_drag_coefficient_u(re: number, re_std_dev: number): Row {
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function schiller_naumann_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.schillerNaumannDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.schillerNaumannDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere below the drag crisis using the Clift-Gauvin fit. Result row: value, std_dev, note.
@@ -50,9 +44,7 @@ export function schiller_naumann_drag_coefficient_u(re: number, re_std_dev: numb
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function clift_gauvin_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.cliftGauvinDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.cliftGauvinDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the haider-levenspiel correlation. Result row: value, std_dev, note.
@@ -62,9 +54,7 @@ export function clift_gauvin_drag_coefficient_u(re: number, re_std_dev: number):
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function haider_levenspiel_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.haiderLevenspielDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.haiderLevenspielDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the morrison correlation. Result row: value, std_dev, note.
@@ -74,9 +64,7 @@ export function haider_levenspiel_drag_coefficient_u(re: number, re_std_dev: num
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function morrison_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.morrisonDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.morrisonDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the almedeij correlation. Result row: value, std_dev, note.
@@ -86,9 +74,7 @@ export function morrison_drag_coefficient_u(re: number, re_std_dev: number): Row
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function almedeij_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.almedeijDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.almedeijDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the ceylan correlation. Result row: value, std_dev, note.
@@ -98,9 +84,7 @@ export function almedeij_drag_coefficient_u(re: number, re_std_dev: number): Row
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function ceylan_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.ceylanDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.ceylanDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the cheng correlation. Result row: value, std_dev, note.
@@ -110,9 +94,7 @@ export function ceylan_drag_coefficient_u(re: number, re_std_dev: number): Row {
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function cheng_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.chengDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.chengDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the khan-richardson correlation. Result row: value, std_dev, note.
@@ -122,9 +104,7 @@ export function cheng_drag_coefficient_u(re: number, re_std_dev: number): Row {
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function khan_richardson_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.khanRichardsonDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.khanRichardsonDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the swamee-ojha correlation. Result row: value, std_dev, note.
@@ -134,9 +114,7 @@ export function khan_richardson_drag_coefficient_u(re: number, re_std_dev: numbe
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function swamee_ojha_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.swameeOjhaDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.swameeOjhaDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the rouse correlation. Result row: value, std_dev, note.
@@ -146,9 +124,7 @@ export function swamee_ojha_drag_coefficient_u(re: number, re_std_dev: number): 
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function rouse_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.rouseDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.rouseDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the engelund-hansen correlation. Result row: value, std_dev, note.
@@ -158,9 +134,7 @@ export function rouse_drag_coefficient_u(re: number, re_std_dev: number): Row {
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function engelund_hansen_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.engelundHansenDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.engelundHansenDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the graf correlation. Result row: value, std_dev, note.
@@ -170,9 +144,7 @@ export function engelund_hansen_drag_coefficient_u(re: number, re_std_dev: numbe
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function graf_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.grafDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.grafDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Drag coefficient of a sphere using the mikhailov-freire correlation. Result row: value, std_dev, note.
@@ -182,9 +154,7 @@ export function graf_drag_coefficient_u(re: number, re_std_dev: number): Row {
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function mikhailov_freire_drag_coefficient_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.mikhailovFreireDragCoefficient(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.mikhailovFreireDragCoefficient({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Wen-Yu inertial-limit minimum-fluidization voidage. Result row: value, std_dev, note.
@@ -194,9 +164,7 @@ export function mikhailov_freire_drag_coefficient_u(re: number, re_std_dev: numb
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function wen_yu_voidage_inertial_u(sphericity: number, sphericity_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.wenYuVoidageInertial(
-      { value: sphericity, stdDev: spread(sphericity_std_dev) },
-    ),
+    engine().f64.wenYuVoidageInertial({ value: sphericity, stdDev: spread(sphericity_std_dev) }),
   );
 }
 /** Wen-Yu viscous-limit minimum-fluidization voidage. Result row: value, std_dev, note.
@@ -206,9 +174,7 @@ export function wen_yu_voidage_inertial_u(sphericity: number, sphericity_std_dev
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function wen_yu_voidage_viscous_u(sphericity: number, sphericity_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.wenYuVoidageViscous(
-      { value: sphericity, stdDev: spread(sphericity_std_dev) },
-    ),
+    engine().f64.wenYuVoidageViscous({ value: sphericity, stdDev: spread(sphericity_std_dev) }),
   );
 }
 /** Pressure drop across a fluidized bed. Result row: value, std_dev, note.
@@ -303,9 +269,7 @@ export function ergun_minimum_fluidization_reynolds_u(
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function wen_yu_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.wenYuMinimumFluidizationReynolds(
-      { value: ar, stdDev: spread(ar_std_dev) },
-    ),
+    engine().f64.wenYuMinimumFluidizationReynolds({ value: ar, stdDev: spread(ar_std_dev) }),
   );
 }
 /** Minimum-fluidization Reynolds number using the chitester fit. Result row: value, std_dev, note.
@@ -315,9 +279,7 @@ export function wen_yu_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: n
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function chitester_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.chitesterMinimumFluidizationReynolds(
-      { value: ar, stdDev: spread(ar_std_dev) },
-    ),
+    engine().f64.chitesterMinimumFluidizationReynolds({ value: ar, stdDev: spread(ar_std_dev) }),
   );
 }
 /** Minimum-fluidization Reynolds number using the grace fit. Result row: value, std_dev, note.
@@ -327,9 +289,7 @@ export function chitester_minimum_fluidization_reynolds_u(ar: number, ar_std_dev
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function grace_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.graceMinimumFluidizationReynolds(
-      { value: ar, stdDev: spread(ar_std_dev) },
-    ),
+    engine().f64.graceMinimumFluidizationReynolds({ value: ar, stdDev: spread(ar_std_dev) }),
   );
 }
 /** Minimum-fluidization Reynolds number using the richardson fit. Result row: value, std_dev, note.
@@ -339,9 +299,7 @@ export function grace_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: nu
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function richardson_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.richardsonMinimumFluidizationReynolds(
-      { value: ar, stdDev: spread(ar_std_dev) },
-    ),
+    engine().f64.richardsonMinimumFluidizationReynolds({ value: ar, stdDev: spread(ar_std_dev) }),
   );
 }
 /** Minimum-fluidization Reynolds number using the saxena-vogel fit. Result row: value, std_dev, note.
@@ -351,9 +309,7 @@ export function richardson_minimum_fluidization_reynolds_u(ar: number, ar_std_de
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function saxena_vogel_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.saxenaVogelMinimumFluidizationReynolds(
-      { value: ar, stdDev: spread(ar_std_dev) },
-    ),
+    engine().f64.saxenaVogelMinimumFluidizationReynolds({ value: ar, stdDev: spread(ar_std_dev) }),
   );
 }
 /** Minimum-fluidization Reynolds number using the babu fit. Result row: value, std_dev, note.
@@ -363,9 +319,7 @@ export function saxena_vogel_minimum_fluidization_reynolds_u(ar: number, ar_std_
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function babu_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.babuMinimumFluidizationReynolds(
-      { value: ar, stdDev: spread(ar_std_dev) },
-    ),
+    engine().f64.babuMinimumFluidizationReynolds({ value: ar, stdDev: spread(ar_std_dev) }),
   );
 }
 /** Minimum-fluidization Reynolds number using the thonglimp fit. Result row: value, std_dev, note.
@@ -375,9 +329,7 @@ export function babu_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: num
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function thonglimp_minimum_fluidization_reynolds_u(ar: number, ar_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.thonglimpMinimumFluidizationReynolds(
-      { value: ar, stdDev: spread(ar_std_dev) },
-    ),
+    engine().f64.thonglimpMinimumFluidizationReynolds({ value: ar, stdDev: spread(ar_std_dev) }),
   );
 }
 /** Richardson-Zaki hindered-settling exponent. Result row: value, std_dev, note.
@@ -407,9 +359,7 @@ export function richardson_zaki_exponent_u(
  * @returns Row: value, std_dev, note (empty, or the near_limit warning). */
 export function garside_al_dibouni_exponent_u(re: number, re_std_dev: number): Row {
   return uncertain(() =>
-    engine().f64.garsideAlDibouniExponent(
-      { value: re, stdDev: spread(re_std_dev) },
-    ),
+    engine().f64.garsideAlDibouniExponent({ value: re, stdDev: spread(re_std_dev) }),
   );
 }
 /** Rowe hindered-settling exponent. Result row: value, std_dev, note.
@@ -1230,9 +1180,10 @@ export function distorted_drag_coefficient_ishii_zuber_u(
   eotvos_std_dev: number,
 ): Row {
   return uncertain(() =>
-    engine().f64.distortedDragCoefficientIshiiZuber(
-      { value: eotvos, stdDev: spread(eotvos_std_dev) },
-    ),
+    engine().f64.distortedDragCoefficientIshiiZuber({
+      value: eotvos,
+      stdDev: spread(eotvos_std_dev),
+    }),
   );
 }
 /** Terminal velocity of a bubble or drop by the Grace correlation. Result row: value, std_dev, note.
@@ -1285,9 +1236,10 @@ export function random_bed_voidage_jeschar_u(
   diameter_ratio_std_dev: number,
 ): Row {
   return uncertain(() =>
-    engine().f64.randomBedVoidageJeschar(
-      { value: diameter_ratio, stdDev: spread(diameter_ratio_std_dev) },
-    ),
+    engine().f64.randomBedVoidageJeschar({
+      value: diameter_ratio,
+      stdDev: spread(diameter_ratio_std_dev),
+    }),
   );
 }
 /** Voidage of a random bed of spheres by the Dixon relation. Result row: value, std_dev, note.
@@ -1300,9 +1252,10 @@ export function random_bed_voidage_dixon_u(
   diameter_ratio_std_dev: number,
 ): Row {
   return uncertain(() =>
-    engine().f64.randomBedVoidageDixon(
-      { value: diameter_ratio, stdDev: spread(diameter_ratio_std_dev) },
-    ),
+    engine().f64.randomBedVoidageDixon({
+      value: diameter_ratio,
+      stdDev: spread(diameter_ratio_std_dev),
+    }),
   );
 }
 
