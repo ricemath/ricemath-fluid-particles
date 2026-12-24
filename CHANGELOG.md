@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gate: the NuGet check writes the `unzip -l` listing once to `target/nuget/list.txt` and tests both entries against it, so `grep -q` no longer closes a pipe early and the gate no longer ends with exit 141. The checks are unchanged.
 - R: the existing functions accept S3 `uncertain` objects in scalar positions through the C propagation forms; plain calls are unchanged and no Imports entry is added.
 - Add optional measured inputs, analytic uncertainty and full-gradient forms for fifteen Rust sphere drag laws and the Eötvös number. Plain calls retain their signatures and result bits.
 - Add `_u` and `_propagate` forms for fifteen more Rust functions: Reynolds, Archimedes and Stokes numbers, the dimensionless diameter and velocity, the packed-bed pressure gradients, the random-bed voidages, the Stokes terminal velocity, the Kawase and Moo-Young terminal velocity and the gravity yield number. Plain calls are unchanged.
