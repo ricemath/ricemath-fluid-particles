@@ -27,8 +27,15 @@ fn java_propagation_checks_pass() {
         .arg("-d")
         .arg(&out)
         .args(
-            ["Measured", "MeasuredResult", "FluidParticlesException", "FluidParticles", "Native", "Propagation"]
-                .map(|f| format!("{DIR}/{f}.java")),
+            [
+                "Measured",
+                "MeasuredResult",
+                "FluidParticlesException",
+                "FluidParticles",
+                "Native",
+                "Propagation",
+            ]
+            .map(|f| format!("{DIR}/{f}.java")),
         )
         .args(["BindingTest", "MeasuredTest", "PropagationTest"].map(|f| format!("{t}/{f}.java")))
         .status();
@@ -44,5 +51,9 @@ fn java_propagation_checks_pass() {
         .arg("com.ricemath.fluidparticles.PropagationTest")
         .output()
         .expect("java");
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
 }

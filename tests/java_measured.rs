@@ -31,13 +31,15 @@ fn java_measured_checks_pass() {
         "FluidParticlesException",
         "FluidParticles",
         "Native",
+        "Propagation",
     ] {
         javac.arg(format!("{DIR}/{f}.java"));
     }
     let t = "java/src/test/java/com/ricemath/fluidparticles";
     javac
         .arg(format!("{t}/BindingTest.java"))
-        .arg(format!("{t}/MeasuredTest.java"));
+        .arg(format!("{t}/MeasuredTest.java"))
+        .arg(format!("{t}/PropagationTest.java"));
     match javac.status() {
         Ok(s) => assert!(s.success(), "javac failed"),
         Err(_) => return, // no JDK on this machine
