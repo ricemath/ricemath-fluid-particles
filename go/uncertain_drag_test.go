@@ -36,7 +36,7 @@ var dragCases = []dragCase{
 
 func referenceRows(t *testing.T) [][]string {
 	t.Helper()
-	data, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
