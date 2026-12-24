@@ -79,9 +79,9 @@ macro_rules! expected {
 macro_rules! dispatch {
     ($($mode:ident $name:ident, $core:path, $c64:ident, $c32:ident, ($($arg:ident),+);)+) => {
         /// Function names in numbered call order, as static NUL-terminated strings.
-        pub const FUNCTION_NAMES: [&CStr; 65] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
+        pub const FUNCTION_NAMES: [&CStr; 78] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
         /// Argument names of the numbered functions in plain order (after any law and shape), comma separated.
-        pub const ARGUMENT_NAMES: [&CStr; 65] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($($arg),+), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
+        pub const ARGUMENT_NAMES: [&CStr; 78] = [$(match CStr::from_bytes_with_nul(concat!(stringify!($($arg),+), "\0").as_bytes()) { Ok(name) => name, Err(_) => c"" }),+];
         dispatch!(@one dispatch64, f64, drag64; $($mode $name, $c64, ($($arg),+);)+);
         dispatch!(@one dispatch32, f32, drag32; $($mode $name, $c32, ($($arg),+);)+);
         #[cfg(test)]
@@ -169,6 +169,19 @@ dispatch! {
     scalar grace_terminal_velocity, core_api::fluid_particle::grace_terminal_velocity, rm_fluidparticles_grace_terminal_velocity, rm_fluidparticles_grace_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, surface_tension, g);
     scalar random_bed_voidage_jeschar, core_api::random_bed::random_bed_voidage_jeschar, rm_fluidparticles_random_bed_voidage_jeschar, rm_fluidparticles_random_bed_voidage_jeschar_f32, (diameter_ratio);
     scalar random_bed_voidage_dixon, core_api::random_bed::random_bed_voidage_dixon, rm_fluidparticles_random_bed_voidage_dixon, rm_fluidparticles_random_bed_voidage_dixon_f32, (diameter_ratio);
+    scalar di_felice_wall_factor, core_api::hindered::di_felice_wall_factor, rm_fluidparticles_di_felice_wall_factor, rm_fluidparticles_di_felice_wall_factor_f32, (re, wall_ratio);
+    scalar dimensionless_diameter, core_api::numbers::dimensionless_diameter, rm_fluidparticles_dimensionless_diameter, rm_fluidparticles_dimensionless_diameter_f32, (diameter, rho_particle, rho_fluid, mu, g);
+    scalar dimensionless_velocity, core_api::numbers::dimensionless_velocity, rm_fluidparticles_dimensionless_velocity, rm_fluidparticles_dimensionless_velocity_f32, (velocity, rho_particle, rho_fluid, mu, g);
+    scalar ferguson_church_dimensionless_velocity, core_api::numbers::ferguson_church_dimensionless_velocity, rm_fluidparticles_ferguson_church_dimensionless_velocity, rm_fluidparticles_ferguson_church_dimensionless_velocity_f32, (d_star, c1, c2);
+    scalar francis_wall_factor, core_api::hindered::francis_wall_factor, rm_fluidparticles_francis_wall_factor, rm_fluidparticles_francis_wall_factor_f32, (wall_ratio);
+    scalar haberman_sayre_wall_factor, core_api::hindered::haberman_sayre_wall_factor, rm_fluidparticles_haberman_sayre_wall_factor, rm_fluidparticles_haberman_sayre_wall_factor_f32, (wall_ratio);
+    scalar hadamard_rybczynski_drag_coefficient, core_api::drag_shape::hadamard_rybczynski_drag_coefficient, rm_fluidparticles_hadamard_rybczynski_drag_coefficient, rm_fluidparticles_hadamard_rybczynski_drag_coefficient_f32, (re, viscosity_ratio);
+    scalar hadamard_rybczynski_factor, core_api::drag_shape::hadamard_rybczynski_factor, rm_fluidparticles_hadamard_rybczynski_factor, rm_fluidparticles_hadamard_rybczynski_factor_f32, (viscosity_ratio);
+    scalar hadamard_rybczynski_terminal_velocity, core_api::drag_shape::hadamard_rybczynski_terminal_velocity, rm_fluidparticles_hadamard_rybczynski_terminal_velocity, rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32, (diameter, rho_particle, rho_fluid, mu, mu_particle, g);
+    scalar holzer_sommerfeld_drag_coefficient, core_api::drag_shape::holzer_sommerfeld_drag_coefficient, rm_fluidparticles_holzer_sommerfeld_drag_coefficient, rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32, (re, sphericity, crosswise_sphericity);
+    scalar munroe_wall_factor, core_api::hindered::munroe_wall_factor, rm_fluidparticles_munroe_wall_factor, rm_fluidparticles_munroe_wall_factor_f32, (wall_ratio);
+    scalar stokes_number, core_api::numbers::stokes_number, rm_fluidparticles_stokes_number, rm_fluidparticles_stokes_number_f32, (velocity, diameter, rho_particle, mu, length);
+    scalar tran_cong_drag_coefficient, core_api::drag_shape::tran_cong_drag_coefficient, rm_fluidparticles_tran_cong_drag_coefficient, rm_fluidparticles_tran_cong_drag_coefficient_f32, (re, diameter_ratio, circularity);
 }
 /// One propagation function for each precision: inputs are `values`, `std_devs`, then an optional
 /// row-major correlation matrix; the result is `value`, `std_dev`, `note`, then the gradient.
