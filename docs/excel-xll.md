@@ -97,6 +97,20 @@ internally; these are not worksheet inputs. Callback-based C functions and the
 | `FLUIDPARTICLES.GRACE_TERMINAL_VELOCITY` | diameter (m), rho_particle (kg/m^3), rho_fluid (kg/m^3), mu (Pa s), surface_tension (N/m), g (m/s^2). Result: m/s. | `rm_fluidparticles_grace_terminal_velocity` |
 | `FLUIDPARTICLES.RANDOM_BED_VOIDAGE_JESCHAR` | diameter_ratio (1). Result: 1. | `rm_fluidparticles_random_bed_voidage_jeschar` |
 | `FLUIDPARTICLES.RANDOM_BED_VOIDAGE_DIXON` | diameter_ratio (1). Result: 1. | `rm_fluidparticles_random_bed_voidage_dixon` |
+| `FLUIDPARTICLES.ALMEDEIJ_DRAG_COEFFICIENT` | re (1). Result: 1. | `rm_fluidparticles_almedeij_drag_coefficient` |
+| `FLUIDPARTICLES.CEYLAN_DRAG_COEFFICIENT` | re (1). Result: 1. | `rm_fluidparticles_ceylan_drag_coefficient` |
+| `FLUIDPARTICLES.ENGELUND_HANSEN_DRAG_COEFFICIENT` | re (1). Result: 1. | `rm_fluidparticles_engelund_hansen_drag_coefficient` |
+| `FLUIDPARTICLES.GRAF_DRAG_COEFFICIENT` | re (1). Result: 1. | `rm_fluidparticles_graf_drag_coefficient` |
+| `FLUIDPARTICLES.MIKHAILOV_FREIRE_DRAG_COEFFICIENT` | re (1). Result: 1. | `rm_fluidparticles_mikhailov_freire_drag_coefficient` |
+| `FLUIDPARTICLES.WEN_YU_VOIDAGE_INERTIAL` | sphericity (1). Result: 1. | `rm_fluidparticles_wen_yu_voidage_inertial` |
+| `FLUIDPARTICLES.WEN_YU_VOIDAGE_VISCOUS` | sphericity (1). Result: 1. | `rm_fluidparticles_wen_yu_voidage_viscous` |
+| `FLUIDPARTICLES.FLUIDIZED_BED_PRESSURE_DROP` | height (m), voidage (1), rho_particle (kg/m^3), rho_fluid (kg/m^3), g (m/s^2). Result: Pa. | `rm_fluidparticles_fluidized_bed_pressure_drop` |
+| `FLUIDPARTICLES.BED_HEIGHT_AT_VOIDAGE` | height0 (m), voidage0 (1), voidage (1). Result: m. | `rm_fluidparticles_bed_height_at_voidage` |
+| `FLUIDPARTICLES.RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS` | ar (1). Result: 1. | `rm_fluidparticles_richardson_minimum_fluidization_reynolds` |
+| `FLUIDPARTICLES.SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS` | ar (1). Result: 1. | `rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds` |
+| `FLUIDPARTICLES.BABU_MINIMUM_FLUIDIZATION_REYNOLDS` | ar (1). Result: 1. | `rm_fluidparticles_babu_minimum_fluidization_reynolds` |
+| `FLUIDPARTICLES.THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS` | ar (1). Result: 1. | `rm_fluidparticles_thonglimp_minimum_fluidization_reynolds` |
+| `FLUIDPARTICLES.TERMINAL_REYNOLDS_NUMBER` | law (1), sphericity (1), ar (1), re_max (1). Result: 1. | `rm_fluidparticles_terminal_reynolds_number` |
 
 `law` is an integer code, with these values:
 
@@ -117,8 +131,11 @@ internally; these are not worksheet inputs. Callback-based C functions and the
 
 Codes 10 and 11 use `sphericity` within the selected correlation's range; codes
 0 to 9 ignore it (use 1 in a worksheet). Fractional, non-finite or other law
-codes give `#NUM!`. These codes apply to `DRAG_COEFFICIENT` and
-`SETTLING_VELOCITY`; individual correlation functions take no law code.
+codes give `#NUM!`. These codes apply to `DRAG_COEFFICIENT`,
+`SETTLING_VELOCITY` and `TERMINAL_REYNOLDS_NUMBER` (arguments law, sphericity, ar, re_max;
+the drag value comes from the chosen law, and a failure inside it gives the error of the call);
+individual correlation functions take no law code. `TERMINAL_REYNOLDS_NUMBER` has no `_U` form,
+because the law code is not a measured number.
 
 ## Errors
 
