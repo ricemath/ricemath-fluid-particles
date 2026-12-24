@@ -26,11 +26,15 @@ if _pyo3 is not None:
     _TABLE_FUNCTIONS = {name: getattr(_pyo3, name) for name in vars(_pyo3)["_FUNCTION_NAMES"]}
 else:
     from ._errors import (
+        BadCorrelationError,
+        BadStdDevError,
         FluidParticlesError,
         InvalidInputError,
         NoConvergenceError,
+        NearLimitWarning,
         NoValueError,
         OutOfRangeError,
+        UnavailableError,
     )
     from ._functions import FUNCTIONS, SETTLING_FUNCTIONS, X34_FUNCTIONS
     from ._laws import LAW_FUNCTIONS, DragLaw, drag_law, drag_law_f32
@@ -51,6 +55,8 @@ __all__ = [
     "drag_law",
     "drag_law_f32",
 ]
+if _pyo3 is None:
+    __all__ += ["BadCorrelationError", "BadStdDevError", "NearLimitWarning", "UnavailableError"]
 globals().update(_TABLE_FUNCTIONS)
 # The table names exist only at import time; __init__.pyi is the static surface.
 globals()["__all__"] = [*__all__, *_TABLE_FUNCTIONS]

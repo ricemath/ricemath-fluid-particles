@@ -12,8 +12,8 @@ import warnings
 from collections.abc import Callable
 from typing import Any
 
+from ._native import ERROR_DETAIL
 from ._errors import (
-    ERROR_DETAIL,
     BadCorrelationError,
     BadStdDevError,
     NearLimitWarning,
@@ -98,6 +98,13 @@ def _raise(code: int, detail: Any, name: str, output: bool) -> None:
     elif kind == _BAD_STD_DEV:
         error.args = (f"{error.status_name}: std_dev: {error.reason}",)
     raise error
+
+
+def dispatch(name: str, plain: Callable[..., float], f32: bool, bound: dict[str, Any]) -> Any:
+    """Re-raise the caller's error unless a measured object is present, else propagate."""
+    if not any(is_measured(x) for x in bound.values()):
+        raise
+    return call(name, list(bound), plain, f32, bound)
 
 
 def call(
