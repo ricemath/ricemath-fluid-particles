@@ -3070,3 +3070,32 @@ ok: page
 all C# checks passed
 
 == C#: pack the NuGet package for this platform, replay the tests against it
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.41
+ok: header coverage
+ok: replay of the reference rows
+ok: replay on four threads
+ok: rejected input
+ok: callbacks
+ok: loader message
+ok: page
+all C# checks passed
+
+== C library: C99 smoke test
+214 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
+   Compiling ricemath-fluid-particles-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi)
+    Finished `release` profile [optimized] target(s) in 15.73s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
