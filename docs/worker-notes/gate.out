@@ -5552,3 +5552,6 @@ wheel: pyrmathfluidparticles-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/fluid-particles	11.411s
+ok  	ricemath.com/fluid-particles/cgo	1.321s
+?   	ricemath.com/fluid-particles/internal/fixture	[no test files]
