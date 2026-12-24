@@ -14,7 +14,7 @@ DTS = ROOT / "wasm/js/fluid-particles.d.ts"
 TABLE = ROOT / "wasm/src/propagate_table.rs"
 PLAIN = re.compile(r"^  (\w+)\((.*)\): number;$")
 OVERLOAD = re.compile(r"^  \w+\(.*\): Uncertain;$")
-TYPES = """/** A measured input: a nominal value and its standard deviation (finite, not negative). */
+TYPES = """/** A measured input: a nominal value and its standard deviation. */
 export interface Measured {
   value: number;
   stdDev: number;
@@ -32,7 +32,7 @@ export interface Uncertain {
   stdDev: number;
   gradient: number[];
   warnings: UncertainWarning[];
-  /** Outputs without a finite uncertainty; each is null with a reason. A single-output call throws instead. */
+  /** Outputs without a finite uncertainty, with a reason; a single-output call throws. */
   unavailable: Array<{ output: string; reason: string }>;
 }
 

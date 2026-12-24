@@ -23,7 +23,7 @@ export declare const WASM_FILE: 'fluid-particles.wasm';
 /** With no argument, loads the packaged fluid-particles.wasm (Node: file read; browser: fetch). */
 export declare function load(source?: BufferSource | WebAssembly.Module): Promise<FluidParticles>;
 
-/** A measured input: a nominal value and its standard deviation (finite, not negative). */
+/** A measured input: a nominal value and its standard deviation. */
 export interface Measured {
   value: number;
   stdDev: number;
@@ -41,7 +41,7 @@ export interface Uncertain {
   stdDev: number;
   gradient: number[];
   warnings: UncertainWarning[];
-  /** Outputs without a finite uncertainty; each is null with a reason. A single-output call throws instead. */
+  /** Outputs without a finite uncertainty, with a reason; a single-output call throws. */
   unavailable: Array<{ output: string; reason: string }>;
 }
 
