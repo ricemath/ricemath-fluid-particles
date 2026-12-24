@@ -1049,6 +1049,43 @@ The `STATUS` object has these kinds: OK 0, INVALID_INPUT 1, OUT_OF_RANGE 2, NO_V
 
 A WebAssembly trap is not converted: it stays a trap.
 
+## Uncertainty
+
+Plain calls do not change: a call with only numbers runs the same code path, returns a number, and gives the same bits and the same errors as before. This section is for a measured input, a number with a standard deviation (the usual size of its error).
+
+Pass `{ value, stdDev }` instead of a number, for any input of the functions that take plain real numbers. You can mix numbers and records in one call. A plain number is exact: its standard deviation is zero. The result is an object with `value` (the same bits as the plain call), `stdDev`, `gradient` (the derivative with respect to each input, in the order of the plain arguments), `warnings` and `unavailable`.
+
+```js
+const r = f64.stokesDragCoefficient({ value: 0.25, stdDev: 0.00025 });
+console.log(r.value, r.stdDev, r.gradient[0]); // 96 0.096 -384
+```
+
+Mixed numbers and records work the same way. Here `wallRatio` is a plain number, so it is exact:
+
+```js
+const m = f64.richardsonZakiExponent({ value: 0.5, stdDev: 0.0005 }, 0.1);
+console.log(m.value.toFixed(4), m.stdDev.toExponential(2)); // 6.2282 1.87e-4
+```
+
+**The inputs of a record call are independent.** The module treats the errors of different inputs as not related, so their variances add. If two inputs share an error (for example two values read from one instrument), use `f64.propagate(name, values, stdDevs, correlation)` with a correlation matrix, or use the gradient yourself. The variance of the result is the sum over all pairs of `gradient[i] * gradient[j] * stdDev[i] * stdDev[j] * correlation[i][j]`:
+
+```js
+const g = f64.richardsonZakiExponent({ value: 0.5, stdDev: 0.0005 }, { value: 0.1, stdDev: 0.0001 }).gradient;
+const u = [0.0005, 0.0001];
+const r = 0.5;
+const variance = (g[0] * u[0]) ** 2 + (g[1] * u[1]) ** 2 + 2 * r * g[0] * g[1] * u[0] * u[1];
+console.log(Math.sqrt(variance).toExponential(3)); // 1.701e-3
+```
+
+Near a limit: when the value plus or minus two standard deviations leaves the range of a method, the result has a `near_limit` entry in `warnings` that names the input, and the module also calls `console.warn`. Where a formula changes (a seam), a corner gets the larger standard deviation `u + s`. A jump has no single standard deviation: the call throws an error with code `unavailable`.
+
+```js
+const w = f64.stokesDragCoefficient({ value: 0.99, stdDev: 0.01 });
+console.log(w.warnings[0].input, w.warnings[0].kind); // re near_limit
+```
+
+A standard deviation that is negative, infinite or not a number throws an error with code `bad_std_dev` and field `std_dev`. An object from another RiceMath package (an Uncertain object) is not accepted: pass a number or `{ value, stdDev }`.
+
 ## Number types
 
 - Every function takes and returns JavaScript numbers (64-bit floats).

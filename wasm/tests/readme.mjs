@@ -15,7 +15,7 @@ const jsDir = join(root, 'wasm', 'js');
 const readme = await readFile(join(jsDir, 'README.md'), 'utf8');
 const OLD_NAME = 'ricemath-fluid-particles-rust';
 const SECTIONS = ['# @ricemath/fluid-particles, for JavaScript and TypeScript', '## Install', '## Quick start',
-  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Functions', '## Errors', '## Uncertainty', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const PRELUDE = "import { load, LAW } from '@ricemath/fluid-particles';\nconst { f64, f32 } = await load();\n";
 
 /** @param {string} text @returns {string[]} the heading lines outside code blocks */
