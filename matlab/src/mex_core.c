@@ -11,6 +11,7 @@
 
 #include "mex.h"
 #include "ricemath_fluidparticles.h"
+#include "ricemath_fluid_particles_uncertain.h"
 
 #define RM_MAX_ARGS 12U
 
@@ -82,7 +83,27 @@ static float rm_drag_f32(float re, void *ctx)
   return (float)rm_eval_drag((double)re, ctx);
 }
 
+/* A measured call: values and std_devs in, one row res = [value, std_dev, note, gradient...]. */
+typedef int32_t (*rm_pcall_fn)(const double *v, const double *s, int single, double *res,
+                               rm_fluidparticles_error_detail *d);
+typedef struct {
+  const char *name;
+  size_t nargs;
+  const char *inputs;
+  rm_pcall_fn call;
+} rm_pentry;
+
 #include "ricemath_fluidparticles_mex_table.h"
+
+static const rm_pentry *find_pentry(const char *name)
+{
+  for (size_t i = 0U; i < sizeof rm_ptable / sizeof rm_ptable[0]; i++) {
+    if (strcmp(rm_ptable[i].name, name) == 0) {
+      return &rm_ptable[i];
+    }
+  }
+  return NULL;
+}
 
 static const rm_entry *find_entry(const char *name)
 {
@@ -186,6 +207,65 @@ static mxArray *run(const rm_entry *e, const mxArray **args, int single, rm_call
   return res;
 }
 
+/* Measured call: 2n real double scalars (values, then standard deviations). */
+static void run_propagate(const rm_pentry *e, int nlhs, mxArray *plhs[], const mxArray **args,
+                          int single)
+{
+  double v[RM_MAX_ARGS];
+  double s[RM_MAX_ARGS];
+  double res[RM_MAX_ARGS + 3U] = {0.0};
+  rm_fluidparticles_error_detail d;
+  for (size_t k = 0U; k < e->nargs; k++) {
+    const mxArray *x = args[k];
+    const mxArray *y = args[e->nargs + k];
+    if (!mxIsDouble(x) || mxIsComplex(x) || mxIsSparse(x) || mxGetNumberOfElements(x) != 1U
+        || !mxIsDouble(y) || mxIsComplex(y) || mxIsSparse(y) || mxGetNumberOfElements(y) != 1U) {
+      mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument",
+                        "a measured input must be a real scalar");
+    }
+    v[k] = mxGetScalar(x);
+    s[k] = mxGetScalar(y);
+  }
+  (void)memset(&d, 0, sizeof d);
+  const int32_t status = e->call(v, s, single, res, &d);
+  mxArray *err = mxCreateDoubleMatrix(0, 0, mxREAL);
+  mxArray *row;
+  if (status != 0) {
+    mxDestroyArray(err);
+    err = error_detail(status, &d);
+    row = mxCreateDoubleMatrix(0, 0, mxREAL);
+  } else {
+    row = mxCreateDoubleMatrix(1, (mwSize)(e->nargs + 3U), mxREAL);
+    (void)memcpy(mxGetPr(row), res, (e->nargs + 3U) * sizeof(double));
+  }
+  plhs[0] = row;
+  if (nlhs > 1) {
+    plhs[1] = err;
+  } else {
+    mxDestroyArray(err);
+  }
+}
+
+/* The input names of a measured function, in argument order, as a cell row. */
+static mxArray *input_names(const rm_pentry *e)
+{
+  mxArray *cells = mxCreateCellMatrix((mwSize)1, (mwSize)e->nargs);
+  const char *p = e->inputs;
+  for (size_t i = 0U; i < e->nargs; i++) {
+    char buf[64];
+    size_t n = 0U;
+    while (*p != '\0' && *p != ',' && n + 1U < sizeof buf) {
+      buf[n++] = *p++;
+    }
+    buf[n] = '\0';
+    if (*p == ',') {
+      p++;
+    }
+    mxSetCell(cells, (mwIndex)i, mxCreateString(buf));
+  }
+  return cells;
+}
+
 static mxArray *function_names(void)
 {
   const size_t count = sizeof rm_table / sizeof rm_table[0];
@@ -215,6 +295,27 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   }
   const rm_entry *e = find_entry(name);
   if (e == NULL) {
+    const rm_pentry *pe = find_pentry(name);
+    if (pe != NULL) {
+      if (nrhs < 2 || (size_t)nrhs != (2U * pe->nargs) + 2U) {
+        mexErrMsgIdAndTxt("ricemath:fluidparticles:invalid_argument", "%s takes %u arguments",
+                          name, (unsigned)(2U * pe->nargs));
+      }
+      run_propagate(pe, nlhs, plhs, prhs + 2, (mxGetScalar(prhs[1]) != 0.0) ? 1 : 0);
+      return;
+    }
+    if (nrhs == 2 && mxIsChar(prhs[1]) && strcmp(name, "inputs") == 0) {
+      char target[96];
+      if (mxGetString(prhs[1], target, (mwSize)sizeof target) == 0) {
+        const rm_pentry *named = find_pentry(target);
+        if (named != NULL) {
+          plhs[0] = input_names(named);
+          return;
+        }
+      }
+      mexErrMsgIdAndTxt("ricemath:fluidparticles:unknown_function", "no measured call: %s", name);
+      return;
+    }
     mexErrMsgIdAndTxt("ricemath:fluidparticles:unknown_function", "unknown function: %s", name);
     return;
   }

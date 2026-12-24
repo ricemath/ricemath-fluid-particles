@@ -15,6 +15,8 @@ Bound = dict[str, tuple[list[Param], str]]
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_fluidparticles.h"
+UHEADER = ROOT / "capi/include/ricemath_fluid_particles_uncertain.h"
+PROP = re.compile(r"^int32_t rm_fluidparticles_(\w+)_propagate\(", re.M)
 LICENSE = ROOT / "LICENSE-MIT"
 OUT = ROOT / "matlab/generated"
 WRAP = "+ricemath/+fluidparticles"
@@ -124,7 +126,57 @@ def c_call(name: str, params: list[Param]) -> str:
     )
 
 
-def table(bound: Bound) -> str:
+def propagated(bound: Bound, utext: str) -> Bound:
+    """Return the bound functions without a callback that have a C propagate twin."""
+    twins = set(PROP.findall(utext))
+    return {n: v for n, v in bound.items() if n in twins and v[0][0][1] != "drag"}
+
+
+def p_call(name: str, params: list[Param]) -> str:
+    """Return the C function that propagates one function through the f64 or f32 export."""
+    count = len(params)
+    base = f"rm_fluidparticles_{name}_propagate"
+    return (
+        f"static int32_t rm_pcall_{name}(const double *v, const double *s, int single, double *res,\n"
+        "                            rm_fluidparticles_error_detail *d)\n"
+        "{\n"
+        "  if (single != 0) {\n"
+        f"    float fv[{count}] = {{0.0F}};\n"
+        f"    float fs[{count}] = {{0.0F}};\n"
+        f"    float fg[{count}] = {{0.0F}};\n"
+        "    rm_measured_out_f32 o = {0.0F, 0.0F, 0};\n"
+        f"    for (size_t i = 0U; i < {count}U; i++) {{\n"
+        "      fv[i] = (float)v[i];\n"
+        "      fs[i] = (float)s[i];\n"
+        "    }\n"
+        f"    const int32_t st = {base}_f32(fv, fs, NULL, &o, fg, d);\n"
+        "    if (st == 0) {\n"
+        "      res[0] = (double)o.value;\n"
+        "      res[1] = (double)o.std_dev;\n"
+        "      res[2] = (double)o.note;\n"
+        f"      for (size_t i = 0U; i < {count}U; i++) {{\n"
+        "        res[3U + i] = (double)fg[i];\n"
+        "      }\n"
+        "    }\n"
+        "    return st;\n"
+        "  }\n"
+        f"  double g[{count}] = {{0.0}};\n"
+        "  rm_measured_out o = {0.0, 0.0, 0};\n"
+        f"  const int32_t st = {base}(v, s, NULL, &o, g, d);\n"
+        "  if (st == 0) {\n"
+        "    res[0] = o.value;\n"
+        "    res[1] = o.std_dev;\n"
+        "    res[2] = (double)o.note;\n"
+        f"    for (size_t i = 0U; i < {count}U; i++) {{\n"
+        "      res[3U + i] = g[i];\n"
+        "    }\n"
+        "  }\n"
+        "  return st;\n"
+        "}\n"
+    )
+
+
+def table(bound: Bound, props: Bound) -> str:
     """Return the gateway table header."""
     parts = [f"/* {BANNER} */\n"]
     parts += [c_call(n, p) for n, (p, _) in bound.items()]
@@ -132,6 +184,11 @@ def table(bound: Bound) -> str:
         f'  {{"{n}", {len(p) - int(p[0][1] == "drag")}U, '
         f'{int(p[0][1] == "drag")}, rm_call_{n}}},\n' for n, (p, _) in bound.items())
     parts.append(f"static const rm_entry rm_table[] = {{\n{rows}}};\n")
+    parts += [p_call(n, p) for n, (p, _) in props.items()]
+    prows = "".join(
+        f'  {{"{n}_propagate", {len(p)}U, "{",".join(x for _, x in p)}", rm_pcall_{n}}},\n'
+        for n, (p, _) in props.items())
+    parts.append(f"static const rm_pentry rm_ptable[] = {{\n{prows}}};\n")
     return "\n".join(parts)
 
 
@@ -193,7 +250,8 @@ def generate() -> tuple[dict[Path, str], Bound, dict[str, str]]:
     """Return every generated file with its text, the bound and the skipped functions."""
     bound, skipped = bound_and_skipped(HEADER.read_text())
     notice = copyright_line()
-    files = {OUT / "ricemath_fluidparticles_mex_table.h": table(bound),
+    props = propagated(bound, UHEADER.read_text())
+    files = {OUT / "ricemath_fluidparticles_mex_table.h": table(bound, props),
              OUT / "miss_hit.cfg": "enable: false\n",
              OUT / WRAP / "version.m": version_wrapper(notice)}
     for name, (params, doc) in bound.items():
