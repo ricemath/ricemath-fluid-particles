@@ -3471,6 +3471,48 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 The batch functions and `batch_kernel` are in the Rust library only.
 Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, batch_kernel
 
+## Numbers with an uncertainty
+
+The optional header `ricemath_fluid_particles_uncertain.h` includes `ricemath_fluidparticles.h` and adds measured calls. A program that uses only the plain calls needs neither the optional header nor any new type. Both headers are in the `include/` folder of the release archive, and the library needs no new dependency.
+
+Each real input of a plain function becomes an `rm_measured` (a `value` and a `std_dev`, in the plain argument order). The `std_dev` is one standard deviation, in the same unit as the value (for example metres, or the plain unit of that input). A `std_dev` of 0 marks an exact input. The output is an `rm_measured_out`: `value`, `std_dev` and `note`. The `_f32` and `_f32_u` names use single precision. The value bits equal those of the plain call.
+
+Plain and measured calls side by side:
+
+```c
+double cd = 0.0;
+rm_measured re = { 0.5, 0.0005 };
+rm_measured_out out;
+rm_fluidparticles_stokes_drag_coefficient(0.5, &cd, NULL);      /* plain */
+rm_fluidparticles_stokes_drag_coefficient_u(re, &out, NULL);    /* measured */
+```
+
+A bad `std_dev` (negative, infinite or NaN) is status 8 and names the field `std_dev`. A nominal value outside the range is the same error as in the plain call. When the single output cannot be given an uncertainty, the status is 10. After a failure the output memory is unchanged.
+
+### Read note even when the status is 0
+
+A status of 0 can still carry a note. A note of 0 means nothing to report. Otherwise `note = kind + 256 * (input position + 1)`. Kind 1 is `near_limit`: an input within two standard deviations reaches a limit or a corner of the range, and the value is still valid. Kind 2 is `unavailable`: for that output the value and `std_dev` are NaN, while the other outputs stay valid. `rm_fluidparticles_note_text(note)` gives the text.
+
+[`capi/examples/uncertain_example.c`](https://github.com/ricemath/ricemath-fluid-particles/blob/main/capi/examples/uncertain_example.c) reads note for an ordinary input and for an input near the limit of the Stokes correlation:
+
+<!-- expected output of capi/examples/uncertain_example.c -->
+```text
+ordinary: plain=48 value=48 std_dev=0.048 note=0 (none)
+near limit: plain=24.2424 value=24.2424 std_dev=0.244873 note=257 (near_limit: an input interval reaches a limit or a corner)
+propagate: value=48 std_dev=0.048 gradient=-96
+```
+
+### Correlated propagation
+
+The lower-level `_propagate` form takes the inputs as arrays: `values`, `std_devs`, a `correlation` matrix (row-major, n by n, or NULL for independent inputs) and an optional `gradient` array of n entries. A bad matrix is status 9.
+
+```c
+const double values[1] = { 0.5 };
+const double std_devs[1] = { 0.0005 };
+double gradient[1];
+rm_fluidparticles_stokes_drag_coefficient_propagate(values, std_devs, NULL, &out, gradient, NULL);
+```
+
 ## Technical notes
 
 These notes are for people who build and maintain the C library.
