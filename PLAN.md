@@ -155,5 +155,5 @@ eight rows without a dependency run in parallel without conflicts.
 - Route S of the transient velocity is skipped above `t = 50 tau` (cancellation of the ODE integral);
   route O alone covers those rows.
 - The MSRV (1.85) is declared and kept by clippy's `incompatible_msrv` lint; no 1.85 toolchain build.
-- No CI workflow file: adding one is an owner step. The WebAssembly module `wasm/` and its JavaScript wrapper and the Python package `python/ricemath_fluid_particles` exist; they and the C library `capi/` are not published.
+- No CI workflow file: adding one is an owner step. The WebAssembly module `wasm/` and its JavaScript wrapper and the Python package `python/ricemath_fluid_particles` exist; they and the C library `capi/` are not published. The Fortran package `fortran/` calls that C library through `iso_c_binding`.
 - Speed is not measured.
