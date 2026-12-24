@@ -1894,6 +1894,91 @@ Some coefficients come from commonly quoted forms and are not yet checked agains
 
 The add-in calls the same code as the Rust core. A test replays every reference case through the add-in code and checks that each f64 result has the same bits as the Rust result.
 
+## Uncertainty
+
+This section is for readers who have measured inputs with a known standard deviation. The formulas above do not change: an existing formula gives the same value, the same errors and the same result type as before.
+
+A cell holds one number, so the name of a formula cannot also return an uncertainty. Each function that has an uncertain form has a second formula with `_U` at the end. Its arguments are the inputs in the same order as the plain formula, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0 (an exact input). The result is a row of three cells: value, standard deviation, note.
+
+| Plain formula | Uncertain formula |
+|---|---|
+| `=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT(0.5)` | `=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT_U(0.5,0.0005)` |
+| the cell shows `48` | the row shows `48`, `0.048` and an empty note |
+
+The value of the uncertain row has the same bits as the plain result. The standard deviation has the unit of its input; for a temperature it is a difference. A standard deviation of 0 is an exact input, and all inputs exact give a standard deviation of 0. In Excel 365 the row spills into three cells; in older Excel, select three cells and confirm with Ctrl+Shift+Enter.
+
+The note cell is empty. When an input plus or minus two standard deviations leaves its range, the formula still gives the full result and the note cell holds a `near_limit` warning that names the input. A nominal value outside the range is an error, as in the plain formula. A standard deviation that is negative, infinite or not a number shows `#NUM!` and the hover text names `std_dev`. When the result is not available (a jump in the formula inside two standard deviations), the cell shows `#N/A` and the hover text gives the reason.
+
+Every function that has one output returns one row. The functions that take a drag-law code (`DRAG_COEFFICIENT`, `SETTLING_VELOCITY`, `TERMINAL_REYNOLDS_NUMBER`, `TERMINAL_VELOCITY`) have no `_U` form.
+
+Functions with an uncertain form:
+
+| Formula | Call |
+|---|---|
+| `ALMEDEIJ_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.ALMEDEIJ_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `ARCHIMEDES_NUMBER_U` | `=FLUIDPARTICLES.ARCHIMEDES_NUMBER_U(diameter,rho_particle,rho_fluid,mu,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,g_std_dev)` |
+| `BABU_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.BABU_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
+| `BED_HEIGHT_AT_VOIDAGE_U` | `=FLUIDPARTICLES.BED_HEIGHT_AT_VOIDAGE_U(height0,voidage0,voidage,height0_std_dev,voidage0_std_dev,voidage_std_dev)` |
+| `BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN_U` | `=FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CLEAN_U(re,eotvos,re_std_dev,eotvos_std_dev)` |
+| `BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED_U` | `=FLUIDPARTICLES.BUBBLE_DRAG_COEFFICIENT_TOMIYAMA_CONTAMINATED_U(re,eotvos,re_std_dev,eotvos_std_dev)` |
+| `CEYLAN_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.CEYLAN_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `CHENG_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.CHENG_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
+| `CLIFT_GAUVIN_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.CLIFT_GAUVIN_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `DAVIES_TAYLOR_BUBBLE_VELOCITY_U` | `=FLUIDPARTICLES.DAVIES_TAYLOR_BUBBLE_VELOCITY_U(curvature_radius,g,curvature_radius_std_dev,g_std_dev)` |
+| `DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER_U` | `=FLUIDPARTICLES.DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER_U(eotvos,eotvos_std_dev)` |
+| `ENGELUND_HANSEN_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.ENGELUND_HANSEN_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `EOTVOS_NUMBER_U` | `=FLUIDPARTICLES.EOTVOS_NUMBER_U(diameter,rho_particle,rho_fluid,surface_tension,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,surface_tension_std_dev,g_std_dev)` |
+| `ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,voidage,sphericity,ar_std_dev,voidage_std_dev,sphericity_std_dev)` |
+| `ERGUN_PRESSURE_GRADIENT_U` | `=FLUIDPARTICLES.ERGUN_PRESSURE_GRADIENT_U(diameter,voidage,velocity,rho_fluid,mu,diameter_std_dev,voidage_std_dev,velocity_std_dev,rho_fluid_std_dev,mu_std_dev)` |
+| `ERGUN_SUPERFICIAL_VELOCITY_U` | `=FLUIDPARTICLES.ERGUN_SUPERFICIAL_VELOCITY_U(diameter,voidage,gradient,rho_fluid,mu,diameter_std_dev,voidage_std_dev,gradient_std_dev,rho_fluid_std_dev,mu_std_dev)` |
+| `EXPANDED_BED_VOIDAGE_U` | `=FLUIDPARTICLES.EXPANDED_BED_VOIDAGE_U(velocity,v_terminal,n,velocity_std_dev,v_terminal_std_dev,n_std_dev)` |
+| `FLUIDIZED_BED_PRESSURE_DROP_U` | `=FLUIDPARTICLES.FLUIDIZED_BED_PRESSURE_DROP_U(height,voidage,rho_particle,rho_fluid,g,height_std_dev,voidage_std_dev,rho_particle_std_dev,rho_fluid_std_dev,g_std_dev)` |
+| `GANSER_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.GANSER_DRAG_COEFFICIENT_U(re,sphericity,re_std_dev,sphericity_std_dev)` |
+| `GARSIDE_AL_DIBOUNI_EXPONENT_U` | `=FLUIDPARTICLES.GARSIDE_AL_DIBOUNI_EXPONENT_U(re,re_std_dev)` |
+| `GRACE_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.GRACE_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
+| `GRACE_TERMINAL_VELOCITY_U` | `=FLUIDPARTICLES.GRACE_TERMINAL_VELOCITY_U(diameter,rho_particle,rho_fluid,mu,surface_tension,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,surface_tension_std_dev,g_std_dev)` |
+| `GRAF_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.GRAF_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `GRAVITY_YIELD_NUMBER_U` | `=FLUIDPARTICLES.GRAVITY_YIELD_NUMBER_U(yield_stress,diameter,rho_particle,rho_fluid,g,yield_stress_std_dev,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,g_std_dev)` |
+| `HAIDER_LEVENSPIEL_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.HAIDER_LEVENSPIEL_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT_U(re,sphericity,re_std_dev,sphericity_std_dev)` |
+| `HINDERED_SETTLING_VELOCITY_U` | `=FLUIDPARTICLES.HINDERED_SETTLING_VELOCITY_U(v_terminal,voidage,n,v_terminal_std_dev,voidage_std_dev,n_std_dev)` |
+| `KHAN_RICHARDSON_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.KHAN_RICHARDSON_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `KOZENY_CARMAN_PRESSURE_GRADIENT_U` | `=FLUIDPARTICLES.KOZENY_CARMAN_PRESSURE_GRADIENT_U(diameter,voidage,velocity,rho_fluid,mu,diameter_std_dev,voidage_std_dev,velocity_std_dev,rho_fluid_std_dev,mu_std_dev)` |
+| `KTA_PRESSURE_GRADIENT_U` | `=FLUIDPARTICLES.KTA_PRESSURE_GRADIENT_U(diameter,voidage,velocity,rho_fluid,mu,diameter_std_dev,voidage_std_dev,velocity_std_dev,rho_fluid_std_dev,mu_std_dev)` |
+| `MENDELSON_BUBBLE_VELOCITY_U` | `=FLUIDPARTICLES.MENDELSON_BUBBLE_VELOCITY_U(diameter,rho_fluid,surface_tension,g,diameter_std_dev,rho_fluid_std_dev,surface_tension_std_dev,g_std_dev)` |
+| `MIKHAILOV_FREIRE_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.MIKHAILOV_FREIRE_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `MORRISON_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.MORRISON_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `MORTON_NUMBER_U` | `=FLUIDPARTICLES.MORTON_NUMBER_U(rho_particle,rho_fluid,mu,surface_tension,g,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,surface_tension_std_dev,g_std_dev)` |
+| `OSEEN_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.OSEEN_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `PACKED_BED_REYNOLDS_NUMBER_U` | `=FLUIDPARTICLES.PACKED_BED_REYNOLDS_NUMBER_U(velocity,diameter,rho_fluid,mu,voidage,velocity_std_dev,diameter_std_dev,rho_fluid_std_dev,mu_std_dev,voidage_std_dev)` |
+| `PARTICLE_REYNOLDS_NUMBER_U` | `=FLUIDPARTICLES.PARTICLE_REYNOLDS_NUMBER_U(velocity,diameter,rho_fluid,mu,velocity_std_dev,diameter_std_dev,rho_fluid_std_dev,mu_std_dev)` |
+| `POWER_LAW_DRAG_COEFFICIENT_AMU_U` | `=FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_AMU_U(re,flow_index,re_std_dev,flow_index_std_dev)` |
+| `POWER_LAW_DRAG_COEFFICIENT_KMY_U` | `=FLUIDPARTICLES.POWER_LAW_DRAG_COEFFICIENT_KMY_U(re,flow_index,re_std_dev,flow_index_std_dev)` |
+| `POWER_LAW_PARTICLE_REYNOLDS_NUMBER_U` | `=FLUIDPARTICLES.POWER_LAW_PARTICLE_REYNOLDS_NUMBER_U(velocity,diameter,rho_fluid,consistency,flow_index,velocity_std_dev,diameter_std_dev,rho_fluid_std_dev,consistency_std_dev,flow_index_std_dev)` |
+| `POWER_LAW_TERMINAL_VELOCITY_AMU_U` | `=FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_AMU_U(diameter,rho_particle,rho_fluid,consistency,flow_index,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,consistency_std_dev,flow_index_std_dev,g_std_dev)` |
+| `POWER_LAW_TERMINAL_VELOCITY_KMY_U` | `=FLUIDPARTICLES.POWER_LAW_TERMINAL_VELOCITY_KMY_U(diameter,rho_particle,rho_fluid,consistency,flow_index,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,consistency_std_dev,flow_index_std_dev,g_std_dev)` |
+| `RANDOM_BED_VOIDAGE_DIXON_U` | `=FLUIDPARTICLES.RANDOM_BED_VOIDAGE_DIXON_U(diameter_ratio,diameter_ratio_std_dev)` |
+| `RANDOM_BED_VOIDAGE_JESCHAR_U` | `=FLUIDPARTICLES.RANDOM_BED_VOIDAGE_JESCHAR_U(diameter_ratio,diameter_ratio_std_dev)` |
+| `RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.RICHARDSON_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
+| `RICHARDSON_ZAKI_EXPONENT_U` | `=FLUIDPARTICLES.RICHARDSON_ZAKI_EXPONENT_U(re,wall_ratio,re_std_dev,wall_ratio_std_dev)` |
+| `ROUSE_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.ROUSE_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `ROWE_EXPONENT_U` | `=FLUIDPARTICLES.ROWE_EXPONENT_U(re,re_std_dev)` |
+| `SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
+| `SCHILLER_NAUMANN_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.SCHILLER_NAUMANN_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `STOKES_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `STOKES_RELAXATION_TIME_U` | `=FLUIDPARTICLES.STOKES_RELAXATION_TIME_U(diameter,rho_particle,mu,diameter_std_dev,rho_particle_std_dev,mu_std_dev)` |
+| `STOKES_TERMINAL_VELOCITY_U` | `=FLUIDPARTICLES.STOKES_TERMINAL_VELOCITY_U(diameter,rho_particle,rho_fluid,mu,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,g_std_dev)` |
+| `STOKES_TRANSIENT_DISTANCE_U` | `=FLUIDPARTICLES.STOKES_TRANSIENT_DISTANCE_U(time,tau,v0,v_terminal,time_std_dev,tau_std_dev,v0_std_dev,v_terminal_std_dev)` |
+| `STOKES_TRANSIENT_VELOCITY_U` | `=FLUIDPARTICLES.STOKES_TRANSIENT_VELOCITY_U(time,tau,v0,v_terminal,time_std_dev,tau_std_dev,v0_std_dev,v_terminal_std_dev)` |
+| `SWAMEE_OJHA_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.SWAMEE_OJHA_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
+| `WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
+| `WEN_YU_VOIDAGE_INERTIAL_U` | `=FLUIDPARTICLES.WEN_YU_VOIDAGE_INERTIAL_U(sphericity,sphericity_std_dev)` |
+| `WEN_YU_VOIDAGE_VISCOUS_U` | `=FLUIDPARTICLES.WEN_YU_VOIDAGE_VISCOUS_U(sphericity,sphericity_std_dev)` |
+
+Functions of the library that are in the uncertainty scope but are not in Excel today, so they have no `_U` form here: `di_felice_wall_factor`, `dimensionless_diameter`, `dimensionless_velocity`, `ferguson_church_dimensionless_velocity`, `francis_wall_factor`, `haberman_sayre_wall_factor`, `hadamard_rybczynski_drag_coefficient`, `hadamard_rybczynski_factor`, `hadamard_rybczynski_terminal_velocity`, `holzer_sommerfeld_drag_coefficient`, `munroe_wall_factor`, `stokes_number`, `tran_cong_drag_coefficient`.
+
 ## Release notes
 
 Only what a user of Excel can see:
