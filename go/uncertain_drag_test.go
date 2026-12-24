@@ -63,7 +63,7 @@ func refNumbers(t *testing.T, cell string) []float64 {
 	return out
 }
 
-func closeTo(t *testing.T, what string, got, want float64) {
+func refClose(t *testing.T, what string, got, want float64) {
 	t.Helper()
 	if math.Abs(got-want) > 1e-9*math.Max(math.Abs(want), 1e-300) {
 		t.Fatalf("%s: got %v want %v", what, got, want)
@@ -85,8 +85,8 @@ func TestDragReferenceReplay(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%s: %v", r[0], err)
 			}
-			closeTo(t, r[0]+" gradient", p.Gradient[0], refNumbers(t, r[4])[0])
-			closeTo(t, r[0]+" std_dev", p.Output.StdDev, refNumbers(t, r[5])[0])
+			refClose(t, r[0]+" gradient", p.Gradient[0], refNumbers(t, r[4])[0])
+			refClose(t, r[0]+" std_dev", p.Output.StdDev, refNumbers(t, r[5])[0])
 			plain, _ := c.plain(re)
 			if math.Float64bits(p.Output.Value) != math.Float64bits(plain) {
 				t.Fatalf("%s: nominal bits differ", r[0])
