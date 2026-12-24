@@ -37,11 +37,19 @@ fn binding_is_generated_without_drift() {
 #[test]
 fn foundation_has_no_uncertainty_terms() {
     let readme = read("fortran/README.md");
-    let split = readme.find("## Optional uncertainty").expect("uncertainty section");
+    let split = readme
+        .find("## Optional uncertainty")
+        .expect("uncertainty section");
     let later = &readme[split..];
     for (f, text) in [
-        ("fortran/README.md (plain part)", readme[..split].to_lowercase()),
-        ("fortran/example/example.f90", read("fortran/example/example.f90").to_lowercase()),
+        (
+            "fortran/README.md (plain part)",
+            readme[..split].to_lowercase(),
+        ),
+        (
+            "fortran/example/example.f90",
+            read("fortran/example/example.f90").to_lowercase(),
+        ),
     ] {
         for word in ["uncertain", "measured", "std_dev", "propagat"] {
             assert!(!text.contains(word), "{f} has {word}");
@@ -60,7 +68,11 @@ fn measured_test_covers_the_reference_rows() {
     let tsv = read("tests/data/uncertain_reference.tsv");
     let mut checked = 0;
     for line in tsv.lines().filter(|l| l.contains("_propagate\t")) {
-        let name = line.split('\t').next().unwrap().trim_end_matches("_propagate");
+        let name = line
+            .split('\t')
+            .next()
+            .unwrap()
+            .trim_end_matches("_propagate");
         if test.contains(&format!("\"{name}\"")) {
             checked += 1;
         }
@@ -77,7 +89,14 @@ fn fortran_measured_calls_match_references() {
         return;
     }
     let build = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-fluid-particles-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "-p",
+            "ricemath-fluid-particles-capi",
+        ])
         .status()
         .expect("cargo");
     assert!(build.success());
@@ -86,12 +105,27 @@ fn fortran_measured_calls_match_references() {
     let dir = root.join("target/fortran-measured");
     std::fs::create_dir_all(&dir).expect("dir");
     let gf = |args: &[&str]| {
-        let out = Command::new("gfortran").args(args).output().expect("gfortran");
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        let out = Command::new("gfortran")
+            .args(args)
+            .output()
+            .expect("gfortran");
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     };
     let d = dir.to_str().unwrap();
     let module = dir.join("module.o");
-    gf(&["-std=f2018", "-c", "fortran/src/ricemath_fluidparticles.f90", "-J", d, "-o", module.to_str().unwrap()]);
+    gf(&[
+        "-std=f2018",
+        "-c",
+        "fortran/src/ricemath_fluidparticles.f90",
+        "-J",
+        d,
+        "-o",
+        module.to_str().unwrap(),
+    ]);
     let exe = dir.join("uncertain");
     gf(&[
         "-std=f2018",
@@ -108,7 +142,11 @@ fn fortran_measured_calls_match_references() {
         exe.to_str().unwrap(),
     ]);
     let run = Command::new(&exe).output().expect("run");
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
     assert!(String::from_utf8_lossy(&run.stdout).contains("uncertain ok"));
 }
 
