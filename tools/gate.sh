@@ -141,7 +141,7 @@ check_workflow_runners() {
   fi
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
   qemu-aarch64 aarch64-linux-gnu-gcc; do
@@ -759,7 +759,6 @@ bash r/tools/test.sh
 step "Fortran: generated sources match the C header (fortran/)"
 python3 -I fortran/tools/gen.py --check
 step "Fortran: fpm build and fixture replay (fortran/)"
-require_tool gfortran
 require_tool fpm
 cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
 export LIBRARY_PATH="$PWD/target/release${LIBRARY_PATH:+:$LIBRARY_PATH}"

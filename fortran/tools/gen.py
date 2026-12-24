@@ -71,7 +71,6 @@ GATE_BLOCK = r"""
 step "Fortran: generated sources match the C header (fortran/)"
 python3 -I fortran/tools/gen.py --check
 step "Fortran: fpm build and fixture replay (fortran/)"
-require_tool gfortran
 require_tool fpm
 cargo build --offline --locked $J --release -p ricemath-fluid-particles-capi
 export LIBRARY_PATH="$PWD/target/release${LIBRARY_PATH:+:$LIBRARY_PATH}"
