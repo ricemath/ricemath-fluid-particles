@@ -514,6 +514,17 @@ result <- tryCatch(stokes_drag_coefficient(10),
 
 If your own drag function raises an error, you get that error back.
 
+## Uncertain inputs
+
+A function that has a propagation form in the C library also accepts S3 objects of the class
+`uncertain` (or `errors`) in any scalar position. Plain numbers stay exact. The package imports
+no uncertainty package: you supply the accessors `nominal(x)` and `std_dev(x)` (or `drop_errors`
+and `errors`), and optionally `covariance(x, y)`, and the operators `+`, `-` and `*` of your
+class. The result is the plain value plus the gradient times the centered inputs. A bad standard
+deviation raises an error that names `std_dev`. An interval that reaches a limit gives a warning
+of class `near_limit`. An output with no single-valued uncertainty raises an error of class
+`ricemath_unavailable`. A batch of measured values is a type error.
+
 ## Functions
 
 Each function takes single numbers and gives one number. Each function also has a form that
