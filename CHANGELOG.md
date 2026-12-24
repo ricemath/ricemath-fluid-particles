@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fortran: the first 44 in-scope double precision functions have a measured form behind the same generic name (`rm_measured(value, std_dev)` inputs, optional `correlation`, `rm_measured_result` with gradient and `note_text`). Plain calls and their result bits are unchanged; the other 30 functions and the single precision forms follow in a continuation task (owner limit of 50 new functions).
 - Excel (add-in and XLL): 61 functions have a `_U` form that takes one standard deviation for each input and returns a row of value, std_dev and note (`near_limit` warning as text); a bad std_dev shows `#NUM!`, an unavailable result `#N/A`. Existing formulas do not change. `excel/tools/gen_uncertain.mjs` generates `excel/src/functions_u.ts`; the add-in and XLL tests compare with `tests/data/uncertain_reference.tsv`.
 - Gate: the NuGet check writes the `unzip -l` listing once to `target/nuget/list.txt` and tests both entries against it, so `grep -q` no longer closes a pipe early and the gate no longer ends with exit 141. The checks are unchanged.
 - R: the existing functions accept S3 `uncertain` objects in scalar positions through the C propagation forms; plain calls are unchanged and no Imports entry is added.

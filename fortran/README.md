@@ -121,6 +121,47 @@ Stokes Cd: 48.0
 
 The second call runs after the rejected call. The process does not stop.
 
+## Optional uncertainty
+
+Everything above is unchanged: a plain call such as `stokes_drag_coefficient(0.5_c_double)` takes real numbers and returns an `rm_result`. This section is for inputs that come from a measurement.
+
+Each double precision function in the list of this page has a second form with the same name. Give each input as `rm_measured(value, std_dev)`, with the standard deviation in the unit of the input (for a temperature, a difference). An input with no `std_dev` is exact. The result is an `rm_measured_result` with `value`, `std_dev`, `gradient`, `note`, `note_input`, and the same `status`, `kind`, `field` and `reason` as a plain result. An optional last argument `correlation` is an n by n matrix; leave it out and the inputs are independent. A negative, infinite or NaN `std_dev` is rejected with `std_dev` in the reason. Read `note`: 0 means nothing to report, and `note_text(note)` gives the text.
+
+```fortran
+program measured
+  use, intrinsic :: iso_c_binding, only: c_double
+  use ricemath_fluidparticles
+  implicit none
+  type(rm_result) :: plain
+  type(rm_measured_result) :: r
+  plain = stokes_drag_coefficient(0.5_c_double)
+  write(*, "(a, f0.1)") "plain Stokes Cd: ", plain%value
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, 0.005_c_double))
+  write(*, "(a, f0.1, a, f0.2)") "measured Stokes Cd: ", r%value, " +/- ", r%std_dev
+  write(*, "(a, i0)") "note: ", r%note
+  r = stokes_drag_coefficient(rm_measured(0.99_c_double, 0.01_c_double))
+  write(*, "(a, f0.2, a, f0.2)") "near the limit: ", r%value, " +/- ", r%std_dev
+  write(*, "(a)") trim(note_text(r%note))//": "//trim(r%note_input)
+end program measured
+```
+
+Output:
+
+```text
+plain Stokes Cd: 48.0
+measured Stokes Cd: 48.0 +/- .48
+note: 0
+near the limit: 24.24 +/- .24
+near_limit: an input interval reaches a limit or a corner: re
+```
+
+| Call | Result |
+|---|---|
+| `stokes_drag_coefficient(0.5_c_double)` | `rm_result`, as before |
+| `stokes_drag_coefficient(rm_measured(0.5_c_double, 0.005_c_double))` | `rm_measured_result` |
+
+The value of the measured call is bit for bit the value of the plain call. The plain calls do not change: their signatures, errors, results and speed are the same, and they need no new argument. Measured forms exist for the first 44 functions of the in-scope list in `docs/uncertainty-scope.md`; the single precision forms and the rest follow.
+
 ## Functions
 
 Each function below has a double precision form and a form whose name ends in `_f32`. Inputs and results use SI units: metre, kilogram, second and pascal. A velocity is in m/s. A density is in kg/m^3. A viscosity is in Pa s. Gravity is in m/s^2. A pressure gradient is in Pa/m. A time is in s. A number with no unit is a pure number.

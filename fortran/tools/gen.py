@@ -18,7 +18,20 @@ from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_fluidparticles.h"
+UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_fluid_particles_uncertain.h"
 FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
+
+# The owner limit is 50 new functions per task. The measured layer covers the first
+# MEASURED_LIMIT in-scope functions in header order (plus three shared helpers); the rest follow
+# in a continuation task.
+MEASURED_LIMIT = 44
+MEASURED_OUTPUT = (
+    "plain Stokes Cd: 48.0\n"
+    "measured Stokes Cd: 48.0 +/- .48\n"
+    "note: 0\n"
+    "near the limit: 24.24 +/- .24\n"
+    "near_limit: an input interval reaches a limit or a corner: re\n"
+)
 
 X34 = {
     "re_pl": "power_law_particle_reynolds_number",
@@ -291,6 +304,208 @@ def wrapper(fn: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+
+def measured_functions() -> list[dict[str, Any]]:
+    """Return the in-scope double-precision functions with a C _propagate entry."""
+    text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
+    found = []
+    for line in text.splitlines():
+        match = re.match(r"^int32_t rm_fluidparticles_([a-z0-9_]+)_u\((.*), rm_measured_out \*out, ", line)
+        if not match or match.group(1).endswith("_f32"):
+            continue
+        names = [piece.split()[-1] for piece in match.group(2).split(",")]
+        found.append({"name": match.group(1), "args": names})
+    return found[:MEASURED_LIMIT]
+
+
+def measured_interface(fn: dict[str, Any]) -> str:
+    """Return the Fortran interface body of one C _propagate function."""
+    name = fn["name"]
+    return "\n".join(
+        (
+            f"function c_{name}_propagate(values, std_devs, correlation, out, gradient, detail) &",
+            f'    bind(C, name="rm_fluidparticles_{name}_propagate") result(status)',
+            "  import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out",
+            "  implicit none",
+            "  real(c_double), intent(in) :: values(*), std_devs(*)",
+            "  type(c_ptr), value :: correlation",
+            "  type(rm_c_measured_out), intent(out) :: out",
+            "  real(c_double), intent(out) :: gradient(*)",
+            "  type(rm_c_detail), intent(out) :: detail",
+            "  integer(c_int32_t) :: status",
+            "end function",
+        )
+    )
+
+
+def measured_wrapper(fn: dict[str, Any]) -> str:
+    """Return the measured Fortran procedure of one function."""
+    name, args = fn["name"], fn["args"]
+    n = len(args)
+    lines = [f"function {name}_measured({', '.join(args)}, correlation) result(res)"]
+    lines.append(f"  type(rm_measured), intent(in) :: {', '.join(args)}")
+    lines.extend(
+        (
+            "  real(c_double), intent(in), optional :: correlation(:,:)",
+            "  type(rm_measured_result) :: res",
+            f"  real(c_double) :: values({n}), std_devs({n}), grad({n})",
+            wrap_call(
+                "character(len=16), parameter :: names(" + str(n) + ") = [character(len=16) :: ",
+                [f'"{a}"' for a in args],
+                "]",
+                indent=2,
+            ),
+            f"  real(c_double), target :: corr({n * n})",
+            "  type(c_ptr) :: corr_ptr",
+            "  type(rm_c_measured_out) :: out",
+            "  type(rm_c_detail) :: detail",
+            "  integer(c_int32_t) :: status",
+            "  logical :: ok",
+            "  call clear_detail(detail)",
+            "  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)",
+            "  grad = 0.0_c_double",
+            wrap_call("values = [", [f"{a}%value" for a in args], "]", indent=2),
+            wrap_call("std_devs = [", [f"{a}%std_dev" for a in args], "]", indent=2),
+            f"  call load_correlation({n}, correlation, corr, corr_ptr, detail, ok)",
+            "  if (ok) then",
+            f"    status = c_{name}_propagate(values, std_devs, corr_ptr, out, grad, detail)",
+            "  else",
+            "    status = RM_FLUIDPARTICLES_BAD_CORRELATION",
+            "  end if",
+            f"  res = pack_measured(status, out, grad, detail, {n})",
+            "  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)",
+            "end function",
+        )
+    )
+    return "\n".join(lines)
+
+
+def measured_generics(functions: list[dict[str, Any]]) -> str:
+    """Return the generic interfaces that keep each plain procedure."""
+    blocks = []
+    for fn in functions:
+        name = fn["name"]
+        blocks.append(
+            f"interface {name}\n  module procedure {name}\n  module procedure {name}_measured\n"
+            f"end interface {name}"
+        )
+    return "\n".join(blocks)
+
+
+MEASURED_TYPES = """
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_BAD_STD_DEV = 8
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_BAD_CORRELATION = 9
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_UNAVAILABLE = 10
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT = 1
+  integer(c_int32_t), parameter :: RM_FLUIDPARTICLES_NOTE_UNAVAILABLE = 2
+
+  type, bind(C) :: rm_c_measured_out
+    real(c_double) :: value
+    real(c_double) :: std_dev
+    integer(c_int32_t) :: note
+  end type rm_c_measured_out
+
+  ! A measured input: a value and its standard deviation (zero for an exact input).
+  type :: rm_measured
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+  end type rm_measured
+
+  ! The result of a measured call: status, value, standard deviation, the note and the gradient.
+  type :: rm_measured_result
+    integer(c_int32_t) :: status = 0
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+    integer(c_int32_t) :: note = 0
+    integer(c_int32_t) :: note_kind = 0
+    integer(c_int32_t) :: note_position = -1
+    character(len=32) :: note_input = ""
+    integer(c_int32_t) :: kind = 0
+    integer(c_int32_t) :: position = -1
+    character(len=32) :: field = ""
+    character(len=128) :: reason = ""
+    real(c_double), allocatable :: gradient(:)
+  end type rm_measured_result
+"""
+
+MEASURED_HELPERS = """
+  function c_note_text_ptr(note) bind(C, name="rm_fluidparticles_note_text") result(ptr)
+    import c_int32_t, c_ptr
+    implicit none
+    integer(c_int32_t), value :: note
+    type(c_ptr) :: ptr
+  end function c_note_text_ptr
+"""
+
+MEASURED_BODY = """
+  function note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=160) :: text
+    text = text_from_ptr(c_note_text_ptr(note), 160)
+  end function note_text
+
+  subroutine load_correlation(n, correlation, corr, corr_ptr, detail, ok)
+    integer, intent(in) :: n
+    real(c_double), intent(in), optional :: correlation(:,:)
+    real(c_double), intent(inout), target :: corr(*)
+    type(c_ptr), intent(out) :: corr_ptr
+    type(rm_c_detail), intent(inout) :: detail
+    logical, intent(out) :: ok
+    character(len=*), parameter :: field = "correlation"
+    character(len=*), parameter :: reason = "correlation must be n by n"
+    integer :: i, j
+    ok = .true.
+    corr_ptr = c_null_ptr
+    if (.not. present(correlation)) return
+    if (size(correlation, 1) /= n .or. size(correlation, 2) /= n) then
+      ok = .false.
+      detail%field = c_null_char
+      detail%reason = c_null_char
+      do i = 1, len(field)
+        detail%field(i) = field(i:i)
+      end do
+      do i = 1, len(reason)
+        detail%reason(i) = reason(i:i)
+      end do
+      return
+    end if
+    do i = 1, n
+      do j = 1, n
+        corr((i - 1) * n + j) = correlation(i, j)
+      end do
+    end do
+    corr_ptr = c_loc(corr(1))
+  end subroutine load_correlation
+
+  function pack_measured(status, out, grad, detail, n) result(res)
+    integer(c_int32_t), intent(in) :: status
+    type(rm_c_measured_out), intent(in) :: out
+    real(c_double), intent(in) :: grad(*)
+    type(rm_c_detail), intent(in) :: detail
+    integer, intent(in) :: n
+    type(rm_measured_result) :: res
+    res%status = status
+    res%kind = iand(status, 255_c_int32_t)
+    allocate(res%gradient(n))
+    res%gradient = 0.0_c_double
+    if (status == 0_c_int32_t) then
+      res%value = out%value
+      res%std_dev = out%std_dev
+      res%note = out%note
+      if (out%note /= 0_c_int32_t) then
+        res%note_kind = iand(out%note, 255_c_int32_t)
+        res%note_position = out%note / 256 - 1
+      end if
+      res%gradient = grad(1:n)
+    else
+      res%position = status / 256 - 1
+      res%field = chars_to_text(detail%field, 32)
+      res%reason = chars_to_text(detail%reason, 128)
+    end if
+  end function pack_measured
+"""
+
+
 def module_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> str:
     """Return the library module source."""
     numeric = [fn for fn in functions if role(fn) != "special"]
@@ -302,14 +517,21 @@ def module_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) ->
     publics = ", &\n    ".join(names)
     interfaces = "\n\n".join(c_interface(fn) for fn in numeric)
     wrappers = "\n\n".join(wrapper(fn) for fn in numeric)
+    measured = measured_functions()
+    m_interfaces = "\n\n".join(measured_interface(fn) for fn in measured)
+    m_wrappers = "\n\n".join(measured_wrapper(fn) for fn in measured)
+    m_generics = measured_generics(measured)
     return f"""! Generated by fortran/tools/gen.py from capi/include/ricemath_fluidparticles.h.
 ! Do not edit by hand. The module calls the C library. It holds no error state.
 module ricemath_fluidparticles
   use, intrinsic :: iso_c_binding, only: c_int32_t, c_int64_t, c_double, c_float, &
-    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer
+    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer, c_loc
   implicit none
   private
-  public :: rm_result, rm_result32
+  public :: rm_result, rm_result32, rm_measured, rm_measured_result, note_text
+  public :: RM_FLUIDPARTICLES_BAD_STD_DEV, RM_FLUIDPARTICLES_BAD_CORRELATION
+  public :: RM_FLUIDPARTICLES_UNAVAILABLE, RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT
+  public :: RM_FLUIDPARTICLES_NOTE_UNAVAILABLE
   public :: rm_drag_fn, rm_drag_fn_f32
   public :: error_kind, error_kind_name, version
   public :: RM_FLUIDPARTICLES_OK, RM_FLUIDPARTICLES_INVALID_INPUT
@@ -341,6 +563,7 @@ module ricemath_fluidparticles
     character(kind=c_char, len=1) :: reason(128)
   end type rm_c_detail
 
+{MEASURED_TYPES}
   type :: rm_result
     integer(c_int32_t) :: status = 0
     real(c_double) :: value = 0.0_c_double
@@ -394,7 +617,11 @@ module ricemath_fluidparticles
       type(c_ptr) :: ptr
     end function c_version
 {indent_block(interfaces, 4)}
+{indent_block(MEASURED_HELPERS.strip("\n"), 4)}
+{indent_block(m_interfaces, 4)}
   end interface
+
+{indent_block(m_generics, 2)}
 
 contains
 
@@ -495,6 +722,8 @@ contains
 
 {wrappers}
 
+{m_wrappers}
+{MEASURED_BODY}
 end module ricemath_fluidparticles
 """
 
@@ -1439,6 +1668,26 @@ end program example
 """
 
 
+def measured_example_program() -> str:
+    """Return the example of the optional measured calls."""
+    return """program measured
+  use, intrinsic :: iso_c_binding, only: c_double
+  use ricemath_fluidparticles
+  implicit none
+  type(rm_result) :: plain
+  type(rm_measured_result) :: r
+  plain = stokes_drag_coefficient(0.5_c_double)
+  write(*, "(a, f0.1)") "plain Stokes Cd: ", plain%value
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, 0.005_c_double))
+  write(*, "(a, f0.1, a, f0.2)") "measured Stokes Cd: ", r%value, " +/- ", r%std_dev
+  write(*, "(a, i0)") "note: ", r%note
+  r = stokes_drag_coefficient(rm_measured(0.99_c_double, 0.01_c_double))
+  write(*, "(a, f0.2, a, f0.2)") "near the limit: ", r%value, " +/- ", r%std_dev
+  write(*, "(a)") trim(note_text(r%note))//": "//trim(r%note_input)
+end program measured
+"""
+
+
 def page_program() -> str:
     """Return the program that checks the README example block."""
     return r"""program page
@@ -1696,6 +1945,38 @@ Stokes Cd: 48.0
 
 The second call runs after the rejected call. The process does not stop.
 
+## Optional uncertainty
+
+Everything above is unchanged: a plain call such as `stokes_drag_coefficient(0.5_c_double)` takes \
+real numbers and returns an `rm_result`. This section is for inputs that come from a measurement.
+
+Each double precision function in the list of this page has a second form with the same name. \
+Give each input as `rm_measured(value, std_dev)`, with the standard deviation in the unit of the \
+input (for a temperature, a difference). An input with no `std_dev` is exact. The result is an \
+`rm_measured_result` with `value`, `std_dev`, `gradient`, `note`, `note_input`, and the same `status`, `kind`, \
+`field` and `reason` as a plain result. An optional last argument `correlation` is an n by n \
+matrix; leave it out and the inputs are independent. A negative, infinite or NaN `std_dev` is \
+rejected with `std_dev` in the reason. Read `note`: 0 means nothing to report, and \
+`note_text(note)` gives the text.
+
+```fortran
+{measured_example_program()}```
+
+Output:
+
+```text
+{MEASURED_OUTPUT}```
+
+| Call | Result |
+|---|---|
+| `stokes_drag_coefficient(0.5_c_double)` | `rm_result`, as before |
+| `stokes_drag_coefficient(rm_measured(0.5_c_double, 0.005_c_double))` | `rm_measured_result` |
+
+The value of the measured call is bit for bit the value of the plain call. The plain calls do not \
+change: their signatures, errors, results and speed are the same, and they need no new argument. \
+Measured forms exist for the first 44 functions of the in-scope list in \
+`docs/uncertainty-scope.md`; the single precision forms and the rest follow.
+
 ## Functions
 
 Each function below has a double precision form and a form whose name ends in `_f32`. Inputs and \
@@ -1750,6 +2031,114 @@ def attach_comments(header: str, functions: list[dict[str, Any]]) -> None:
             pending = ""
 
 
+def reference_rows() -> dict[str, tuple[list[str], list[str], str, list[str], str]]:
+    """Return the _propagate rows of tests/data/uncertain_reference.tsv by function name."""
+    rows = {}
+    path = ROOT / "tests" / "data" / "uncertain_reference.tsv"
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        cells = line.split("\t")
+        if len(cells) != 6 or not cells[0].endswith("_propagate"):
+            continue
+        rows.setdefault(cells[0][: -len("_propagate")], (cells[1].split(","), cells[2].split(","),
+                                                        cells[3], cells[4].split(","), cells[5]))
+    return rows
+
+
+def fnum(text: str) -> str:
+    """Return a double literal from a reference cell (read from the file, never typed)."""
+    return f"{float(text)!r}_c_double"
+
+
+def uncertain_program(functions: list[dict[str, Any]]) -> str:
+    """Return the program that checks every measured generic against the reference file."""
+    rows = reference_rows()
+    body = []
+    for fn in functions:
+        name = fn["name"]
+        if name not in rows:
+            raise SystemExit(f"no reference row for {name}")
+        values, devs, value, grad, sd = rows[name]
+        n = len(values)
+        measured = [f"rm_measured({fnum(v)}, {fnum(s)})" for v, s in zip(values, devs)]
+        plain = [fnum(v) for v in values]
+        body.extend((
+            wrap_call(f"p = {name}(", plain, ")", indent=2),
+            wrap_call(f"r = {name}(", measured, ")", indent=2),
+            wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
+                      f"], {fnum(sd)})", indent=2),
+            wrap_call(f"r = {name}(", measured + [f"correlation=eye({n})"], ")", indent=2),
+            wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
+                      f"], {fnum(sd)})", indent=2),
+            wrap_call(f"r = {name}(", [m.replace(f", {fnum(s)})", ", 0.0_c_double)")
+                                       for m, s in zip(measured, devs)], ")", indent=2),
+            f'  if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) call die("{name} exact")',
+        ))
+    calls = "\n".join(body)
+    return f"""! Given the reference file of the C layer, when each measured generic runs with the correlation
+! omitted and supplied, then value, deviation and gradient agree and the nominal value is the plain
+! result bit for bit. Exact inputs give zero deviation; a bad deviation names std_dev.
+program uncertain
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t, c_int64_t
+  use, intrinsic :: iso_fortran_env, only: error_unit
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_positive_inf, ieee_quiet_nan
+  use ricemath_fluidparticles
+  implicit none
+  type(rm_result) :: p
+  type(rm_measured_result) :: r
+{calls}
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, -1.0_c_double))
+  if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("negative std_dev")
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, ieee_value(1.0_c_double, ieee_positive_inf)))
+  if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("infinite std_dev")
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, ieee_value(1.0_c_double, ieee_quiet_nan)))
+  if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("nan std_dev")
+  r = stokes_drag_coefficient(rm_measured(10.0_c_double, 0.0_c_double))
+  if (r%status == 0_c_int32_t .or. r%kind /= RM_FLUIDPARTICLES_OUT_OF_RANGE) call die("nominal error")
+  r = stokes_drag_coefficient(rm_measured(0.99_c_double, 0.01_c_double))
+  if (r%status /= 0_c_int32_t .or. r%note_kind /= RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT) call die("near_limit")
+  if (index(note_text(r%note), "near_limit") == 0 .or. trim(r%note_input) /= "re") call die("note text")
+  write(*, "(a)") "uncertain ok"
+contains
+  function eye(n) result(m)
+    integer, intent(in) :: n
+    real(c_double) :: m(n, n)
+    integer :: i
+    m = 0.0_c_double
+    do i = 1, n
+      m(i, i) = 1.0_c_double
+    end do
+  end function eye
+
+  subroutine expect(r, p, label, value, gradient, sd)
+    type(rm_measured_result), intent(in) :: r
+    type(rm_result), intent(in) :: p
+    character(len=*), intent(in) :: label
+    real(c_double), intent(in) :: value, gradient(:), sd
+    integer :: i
+    if (r%status /= 0_c_int32_t) call die(label // " status")
+    if (transfer(r%value, 0_c_int64_t) /= transfer(p%value, 0_c_int64_t)) call die(label // " nominal bits")
+    if (.not. close(r%value, value)) call die(label // " value")
+    if (.not. close(r%std_dev, sd)) call die(label // " std_dev")
+    if (size(r%gradient) /= size(gradient)) call die(label // " gradient size")
+    if (any(.not. [(close(r%gradient(i), gradient(i)), i = 1, size(gradient))])) call die(label // " gradient")
+  end subroutine expect
+
+  logical function close(a, b)
+    real(c_double), intent(in) :: a, b
+    close = abs(a - b) <= 1.0e-9_c_double * max(abs(b), 1.0e-300_c_double) + 1.0e-300_c_double
+  end function close
+
+  subroutine die(msg)
+    character(len=*), intent(in) :: msg
+    write(error_unit, "(a)") msg
+    error stop 1
+  end subroutine die
+end program uncertain
+"""
+
+
 def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dict[str, str]:
     """Return the generated Fortran files, relative to fortran/."""
     return {
@@ -1759,7 +2148,9 @@ def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dic
         "test/replay.f90": replay_program(),
         "test/errors.f90": errors_program(),
         "test/page.f90": page_program(),
+        "test/uncertain.f90": uncertain_program(measured_functions()),
         "example/example.f90": example_program(),
+        "example/measured.f90": measured_example_program(),
         ".gitignore": "build/\n",
     }
 
