@@ -679,3 +679,5 @@ All checks passed!
 == cargo test
    Compiling libm v0.2.16
    Compiling ricemath-fluid-particles v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work)
+   Compiling ricemath-fluid-particles-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/capi)
+   Compiling ricemath-fluid-particles-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157096-64c292af4b7542dcb33ebcbc7dcfb64a/demand-8847a5a20b074898a588953d121b5732-20261224-023039/work/wasm)
