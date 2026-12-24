@@ -149,5 +149,5 @@ def test_plain_path_unchanged() -> None:
 def test_stub_overload_order() -> None:
     """Given the stub, then the plain signature comes first and the overload follows."""
     text = (Path(fp.__file__).parent / "__init__.pyi").read_text()
-    plain = "@overload\ndef stokes_drag_coefficient(re: float) -> float: ...\n@overload\n"
-    assert plain + "def stokes_drag_coefficient(re: float | Measured) -> Any: ...\n" in text
+    plain = "@typing.overload\ndef stokes_drag_coefficient(re: float) -> float: ...\n@typing.overload\n"
+    assert plain + "def stokes_drag_coefficient(re: float | Measured) -> typing.Any: ...\n" in text
