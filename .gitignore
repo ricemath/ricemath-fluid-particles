@@ -8,6 +8,16 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+# Scratch and build output: never tracked (tools/gate.sh checks git ls-files for these)
+*.orig
+*.tmp
+.grok-write-*
+.scratch*/
+perl/blib/
+perl/pm_to_blib
+perl/MYMETA.*
+python/build/
+obj/
 # Copied by wasm/build-npm.sh; never commit a built .wasm.
 /wasm/js/fluid-particles.wasm
 /wasm/js/LICENSE-MIT

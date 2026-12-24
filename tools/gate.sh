@@ -100,6 +100,20 @@ assert.deepEqual(actual, expected);
 console.log("Ada gate regression checks passed");
 ADA_GATE_TESTS
 }
+scratch_build_checks() {
+  # Scratch, build and object files must never be tracked. Without git, check the copy's own files.
+  local pattern='(^|/)[^/]*[.](orig|tmp)$|(^|/)[.]grok-write-|(^|/)[.]scratch[^/]*/|^perl/blib/|^perl/pm_to_blib|^perl/MYMETA[.]|^python/build/|(^|/)obj/|[.](o|so|a|dll|exe|class|pyc)$'
+  local files bad
+  if git rev-parse --git-dir >/dev/null 2>&1; then
+    files=$(git ls-files)
+  else
+    files=$(cd . && shopt -s globstar nullglob dotglob && for f in **/*; do
+      if [ -f "$f" ]; then printf '%s\n' "$f"; fi
+    done | grep -v '^target/' || true)
+  fi
+  bad=$(printf '%s\n' "$files" | grep -E "$pattern" || true)
+  [ -z "$bad" ] || fail "tracked scratch or build files: $bad"
+}
 require_target() {
   local installed line found=0
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -161,6 +175,9 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+
+step "no scratch or build file is tracked"
+scratch_build_checks
 
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
