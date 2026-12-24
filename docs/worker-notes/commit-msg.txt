@@ -1,0 +1,3 @@
+FPART-LANGUAGES-MISSING-FUNCTIONS: JavaScript page and docs/wasm.md name the 13 added functions, CHANGELOG line
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
