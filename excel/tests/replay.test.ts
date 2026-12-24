@@ -5,6 +5,7 @@ import { load } from "../../wasm/js/fluid-particles.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, number, results } from "./lib/fixtures.ts";
+import { ARITY } from "./lib/missing.ts";
 // Given native results, when bound Excel functions run, then bits and mapped errors agree.
 await test("every bound fixture row preserves bits or Excel error", async (): Promise<void> => {
   const rows = await results();
@@ -55,7 +56,14 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
       );
     }
   }
-  assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
+  // The 13 added functions are replayed from tests/data/ in place by missing.test.ts.
+  const inPlace = new Set(Object.keys(ARITY));
+  assert.deepEqual(
+    [...seen].sort(),
+    Object.keys(functions)
+      .filter((name) => !inPlace.has(name))
+      .sort(),
+  );
   assert.equal(rows.length, 2412, "every native f64 row is present");
   assert.equal(replayed, 2412, "every bound f64 row is replayed");
   console.log(
