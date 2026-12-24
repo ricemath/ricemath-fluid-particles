@@ -20,14 +20,14 @@ export class FluidParticlesError extends Error {
   /** @override */
   name = 'FluidParticlesError';
 
-  /** @param {number} status @param {string} code @param {string} [field] @param {string} [reason] */
-  constructor(status, code, field = '', reason = '') {
+  /** @param {number} status @param {string} code @param {string} [field] @param {string} [reason] @param {number} [position] */
+  constructor(status, code, field = '', reason = '', position = undefined) {
     const detail = [field, reason].filter(Boolean).join(': ');
     super(`${code} (status ${status})${detail ? `: ${detail}` : ''}`);
     this.status = status;
     this.kind = status & 255;
     this.code = code;
-    this.position = status === STATUS.BAD_CALL ? -1 : (status >> 8) - 1;
+    this.position = position ?? (status === STATUS.BAD_CALL ? -1 : (status >> 8) - 1);
     this.field = field;
     this.reason = reason;
   }
@@ -104,39 +104,146 @@ export async function load(source) {
   const members = functionNames.map(name => [
     name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()), name,
   ]);
-  /** @param {(id: number) => number} invoke @returns {import('./fluid-particles.d.ts').Functions} */
-  function functions(invoke) {
+  /** @param {string} name @returns {number} */
+  function identify(name) {
+    const id = functionNames.indexOf(name);
+    if (id < 0) {
+      throw new FluidParticlesError(STATUS.BAD_CALL,
+        text(exports.rm_fluidparticles_wasm_status_name(STATUS.BAD_CALL)), '', 'unknown function name');
+    }
+    return id;
+  }
+  /** @param {number} status @returns {never} */
+  function fail(status) {
+    const detail = exports.rm_fluidparticles_wasm_detail_ptr();
+    const detailStatus = new DataView(exports.memory.buffer, detail, 208).getInt32(0, true);
+    const field = text(detail + 48, 32);
+    const reason = text(detail + 80, 128);
+    const code = /** @type {Record<number, string>} */ (UNCERTAIN_CODES)[detailStatus & 255]
+      ?? text(exports.rm_fluidparticles_wasm_status_name(detailStatus));
+    throw new FluidParticlesError(status, code, field, reason);
+  }
+  /** @param {string} name @returns {string[]} the input names in plain order */
+  function inputNames(name) {
+    return text(exports.rm_fluidparticles_wasm_argument_names(identify(name))).split(',').map(s => s.trim());
+  }
+  /** @param {string} reason @param {number} [position] @param {string} [field] @returns {FluidParticlesError} */
+  function inputError(reason, position = -1, field = '') {
+    return new FluidParticlesError(STATUS.BAD_CALL, 'bad_call', field, reason, position);
+  }
+  /**
+   * Split plain numbers and { value, stdDev } records into values and standard deviations.
+   * @param {string} name @param {unknown[]} args
+   * @returns {{ values: number[], stdDevs: number[] }}
+   */
+  function measuredInputs(name, args) {
+    const names = inputNames(name);
+    if (args.length !== names.length) throw inputError('wrong argument count');
+    const values = [];
+    const stdDevs = [];
+    args.forEach((arg, position) => {
+      let value = arg;
+      let stdDev = 0;
+      if (typeof arg === 'object' && arg !== null) {
+        const keys = Object.keys(arg).sort().join();
+        if (keys !== 'stdDev,value') {
+          const uncertain = keys.includes('std_dev') || keys.includes('gradient')
+            || /uncertain/i.test(arg.constructor?.name ?? '');
+          throw inputError(uncertain
+            ? 'a RiceMath Uncertain object is not accepted; pass a number or { value, stdDev }'
+            : 'a measured input is { value, stdDev } with no other key', position, names[position]);
+        }
+        ({ value, stdDev } = /** @type {{ value: unknown, stdDev: unknown }} */ (arg));
+        if (typeof stdDev !== 'number' || !(stdDev >= 0) || stdDev === Infinity) {
+          throw new FluidParticlesError(STATUS.BAD_STD_DEV + 256 * (position + 1), UNCERTAIN_CODES[8],
+            'std_dev', 'must be finite and not negative', position);
+        }
+      }
+      if (typeof value !== 'number') throw inputError('a value must be a number', position, names[position]);
+      values.push(value);
+      stdDevs.push(stdDev);
+    });
+    return { values, stdDevs };
+  }
+  /**
+   * @param {(id: number) => number} invoke @param {string} name
+   * @param {number[]} values @param {number[]} stdDevs
+   * @param {number[][] | null | undefined} correlation
+   * @returns {import('./fluid-particles.d.ts').Uncertain}
+   */
+  function propagateWith(invoke, name, values, stdDevs, correlation) {
+    const id = identify(name);
+    const names = inputNames(name);
+    const count = values.length;
+    if (count !== names.length || stdDevs.length !== count) throw inputError('wrong argument count');
+    const matrix = correlation ?? [];
+    if (correlation && (correlation.length !== count || correlation.some(row => row.length !== count))) {
+      throw new FluidParticlesError(STATUS.BAD_CORRELATION, UNCERTAIN_CODES[9], 'correlation',
+        'must be a square matrix with one row per input');
+    }
+    const args = [...values, ...stdDevs, ...matrix.flat()];
+    const address = exports.rm_fluidparticles_wasm_args(args.length);
+    new Float64Array(exports.memory.buffer, address, args.length).set(args);
+    const status = invoke(id);
+    if (status !== STATUS.OK) fail(status);
+    const length = exports.rm_fluidparticles_wasm_result_len();
+    const result = Array.from(new Float64Array(
+      exports.memory.buffer, exports.rm_fluidparticles_wasm_result_ptr(), length));
+    const note = result[2];
+    /** @type {import('./fluid-particles.d.ts').UncertainWarning[]} */
+    const warnings = [];
+    if ((note & 255) === 1) {
+      const position = (note >> 8) - 1;
+      const input = names[position] ?? '';
+      warnings.push({ kind: 'near_limit', input, position,
+        message: `near_limit: ${input} is within two standard deviations of a limit or a corner` });
+    }
+    for (const warning of warnings) console.warn(`${name}: ${warning.message}`);
+    return { value: result[0], stdDev: result[1], gradient: result.slice(3), warnings, unavailable: [] };
+  }
+  /**
+   * @param {(id: number) => number} invoke
+   * @param {(id: number) => number} invokeUncertain
+   * @returns {import('./fluid-particles.d.ts').Functions}
+   */
+  function functions(invoke, invokeUncertain) {
     /** @param {string} name @param {number[]} args @returns {number} */
     function call(name, args) {
-      const id = functionNames.indexOf(name);
-      if (id < 0) {
-        throw new FluidParticlesError(STATUS.BAD_CALL,
-          text(exports.rm_fluidparticles_wasm_status_name(STATUS.BAD_CALL)), '', 'unknown function name');
-      }
+      const id = identify(name);
       const address = exports.rm_fluidparticles_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address, args.length).set(args);
       const status = invoke(id);
-      if (status !== STATUS.OK) {
-        const detail = exports.rm_fluidparticles_wasm_detail_ptr();
-        const detailStatus = new DataView(exports.memory.buffer, detail, 208).getInt32(0, true);
-        const field = text(detail + 48, 32);
-        const reason = text(detail + 80, 128);
-        const code = text(exports.rm_fluidparticles_wasm_status_name(detailStatus));
-        throw new FluidParticlesError(status, code, field, reason);
-      }
+      if (status !== STATUS.OK) fail(status);
       const result = exports.rm_fluidparticles_wasm_result_ptr();
       return new Float64Array(exports.memory.buffer, result, 1)[0];
     }
-    /** @type {Record<string, (...args: number[]) => number>} */
+    /**
+     * Propagate independent or correlated input uncertainty through one function.
+     * @param {string} name @param {number[]} values @param {number[]} stdDevs
+     * @param {number[][] | null} [correlation]
+     */
+    function propagate(name, values, stdDevs, correlation) {
+      return propagateWith(invokeUncertain, name, values, stdDevs, correlation);
+    }
+    /** @type {Record<string, (...args: unknown[]) => unknown>} */
     const named = {};
     for (const [member, name] of members) {
-      named[member] = (...args) => call(name, args);
+      named[member] = (...args) => {
+        for (let i = 0; i < args.length; i++) {
+          const arg = args[i];
+          if (typeof arg === 'object' && arg !== null) {
+            const { values, stdDevs } = measuredInputs(name, args);
+            return propagateWith(invokeUncertain, name, values, stdDevs, null);
+          }
+        }
+        return call(name, /** @type {number[]} */ (args));
+      };
     }
     return /** @type {import('./fluid-particles.d.ts').Functions} */ (
-      /** @type {unknown} */ ({ call, ...named })
+      /** @type {unknown} */ ({ call, propagate, ...named })
     );
   }
   return { version, exports, functionNames,
-    f64: functions(exports.rm_fluidparticles_wasm_call),
-    f32: functions(exports.rm_fluidparticles_wasm_call_f32) };
+    f64: functions(exports.rm_fluidparticles_wasm_call, exports.rm_fluidparticles_wasm_propagate),
+    f32: functions(exports.rm_fluidparticles_wasm_call_f32, exports.rm_fluidparticles_wasm_propagate_f32) };
 }
