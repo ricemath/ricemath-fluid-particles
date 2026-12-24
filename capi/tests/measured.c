@@ -116,14 +116,14 @@ static void errors(void) {
 #define LOOPS 3000
 static int worker_failed[WORKERS];
 static void *worker(void *arg) {
-    const int *idp = (const int *)arg;
-    int id = *idp;
+    int *slot = arg;
+    int id = (int)(slot - worker_failed);
     int k;
     for (k = 0; k < LOOPS; ++k) {
         double re = 0.1 + (0.1 * id);
         double plain = 0.0;
         double v[1];
-        double s[1] = {0.0};
+        const double s[1] = {0.0};
         double g[1];
         rm_measured_out o;
         rm_measured_out p;
@@ -148,10 +148,9 @@ static void *worker(void *arg) {
 
 static void threads(void) {
     pthread_t t[WORKERS];
-    static int ids[WORKERS] = {0, 1, 2, 3};
     int i;
     for (i = 0; i < WORKERS; ++i) {
-        check("create", pthread_create(&t[i], NULL, worker, &ids[i]) == 0);
+        check("create", pthread_create(&t[i], NULL, worker, &worker_failed[i]) == 0);
     }
     for (i = 0; i < WORKERS; ++i) {
         (void)pthread_join(t[i], NULL);
