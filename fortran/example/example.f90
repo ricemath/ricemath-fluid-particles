@@ -1,5 +1,5 @@
 program example
-  use, intrinsic :: iso_c_binding, only: c_double
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
   use ricemath_fluidparticles
   implicit none
   type(rm_result) :: speed, re, bad, good
