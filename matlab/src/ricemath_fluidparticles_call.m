@@ -131,7 +131,8 @@ function [value, spread, single_input] = measured_input(x, input)
     if isstruct(x)
         if ~isscalar(x) || ~all(isfield(x, {'value', 'std_dev'}))
             error('ricemath:fluidparticles:invalid_argument', ...
-                  '%s: an uncertain input is one struct with value and std_dev, not an array', input);
+                  '%s: an uncertain input is one struct with value and std_dev, not an array', ...
+                  input);
         end
         value = x.value;
         spread = x.std_dev;

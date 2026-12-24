@@ -47,13 +47,16 @@ end
 %! r = ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 0.25, 'std_dev', 0));
 %! assert(r.std_dev, 0);
 %! assert(r.value, ricemath.fluidparticles.stokes_drag_coefficient(0.25));
-%! r = ricemath.fluidparticles.particle_reynolds_number(1, struct('value', 0.01, 'std_dev', 0), 1000, 0.001);
+%! d = struct('value', 0.01, 'std_dev', 0);
+%! r = ricemath.fluidparticles.particle_reynolds_number(1, d, 1000, 0.001);
 %! assert(r.std_dev, 0);
 
 %!test
 %! % Given a number, when it is mixed with a struct, then the number is exact.
-%! a = ricemath.fluidparticles.particle_reynolds_number(1, struct('value', 0.01, 'std_dev', 1e-4), 1000, 0.001);
-%! b = ricemath.fluidparticles.particle_reynolds_number(struct('value', 1, 'std_dev', 0), struct('value', 0.01, 'std_dev', 1e-4), 1000, 0.001);
+%! d = struct('value', 0.01, 'std_dev', 1e-4);
+%! one = struct('value', 1, 'std_dev', 0);
+%! a = ricemath.fluidparticles.particle_reynolds_number(1, d, 1000, 0.001);
+%! b = ricemath.fluidparticles.particle_reynolds_number(one, d, 1000, 0.001);
 %! assert(a.std_dev, b.std_dev);
 %! assert(a.gradient, b.gradient);
 
@@ -64,11 +67,11 @@ end
 %! r = ricemath.fluidparticles.stokes_drag_coefficient(struct('value', single(0.25), 'std_dev', 0));
 %! assert(class(r.value), 'single');
 
-%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 0.25, 'std_dev', -1))
-%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 0.25, 'std_dev', NaN))
-%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 0.25, 'std_dev', Inf))
-%!error <array> ricemath.fluidparticles.stokes_drag_coefficient([struct('value', 0.25, 'std_dev', 0), struct('value', 0.5, 'std_dev', 0)])
-%!error <invalid input re> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', -1, 'std_dev', 0.1))
+%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 1, 'std_dev', -1))
+%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 1, 'std_dev', NaN))
+%!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 1, 'std_dev', Inf))
+%!error <array> ricemath.fluidparticles.stokes_drag_coefficient(repmat(struct('value', 1, 'std_dev', 0), 1, 2))
+%!error <invalid input re> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', -1, 'std_dev', 0))
 %!error <std_dev> ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 0.25))
 
 %!test
@@ -86,14 +89,16 @@ end
 %! % Given a jump with no output left, when a call runs, then the call fails as unavailable.
 %! caught = '';
 %! try
-%!     ricemath.fluidparticles.stokes_drag_coefficient(struct('value', 1e-200, 'std_dev', 1e-202));
+%!     tiny = struct('value', 1e-200, 'std_dev', 1e-202);
+%!     ricemath.fluidparticles.stokes_drag_coefficient(tiny);
 %! catch err
 %!     caught = err.identifier;
 %! end
 %! assert(caught, 'ricemath:fluidparticles:unavailable');
 %! caught = '';
 %! try
-%!     ricemath.fluidparticles.morton_number(struct('value', 1000, 'std_dev', 1e-3), 1000, 1e-3, 0.07, 9.81);
+%!     m = struct('value', 1000, 'std_dev', 1e-3);
+%!     ricemath.fluidparticles.morton_number(m, 1000, 1e-3, 0.07, 9.81);
 %! catch err
 %!     caught = err.identifier;
 %! end
