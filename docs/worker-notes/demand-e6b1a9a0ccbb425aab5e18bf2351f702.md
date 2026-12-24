@@ -1,0 +1,3 @@
+# Worker notes: demand-e6b1a9a0ccbb425aab5e18bf2351f702
+
+- 2026-12-24T12:21:46Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/python.md, python/README.md, r/README.md, r/tools/gen.py, tests/python_r_docs_uncertainty.rs, tests/uncertain_pages.rs.
