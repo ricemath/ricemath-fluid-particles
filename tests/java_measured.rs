@@ -11,7 +11,8 @@ fn sources_declare_the_types_and_kinds() {
     let m = std::fs::read_to_string(format!("{DIR}/Measured.java")).expect("Measured");
     assert!(m.contains("record Measured(double value, double stdDev)"));
     assert!(m.contains("static Measured exact"));
-    let e = std::fs::read_to_string(format!("{DIR}/FluidParticlesException.java")).expect("exception");
+    let e =
+        std::fs::read_to_string(format!("{DIR}/FluidParticlesException.java")).expect("exception");
     for k in ["BAD_STD_DEV", "BAD_CORRELATION", "UNAVAILABLE"] {
         assert!(e.contains(k), "{k}");
     }
@@ -24,19 +25,30 @@ fn java_measured_checks_pass() {
     let out = std::env::temp_dir().join("fp_java_measured_classes");
     let mut javac = Command::new("javac");
     javac.arg("-d").arg(&out);
-    for f in ["Measured", "MeasuredResult", "FluidParticlesException", "FluidParticles", "Native"] {
+    for f in [
+        "Measured",
+        "MeasuredResult",
+        "FluidParticlesException",
+        "FluidParticles",
+        "Native",
+    ] {
         javac.arg(format!("{DIR}/{f}.java"));
     }
     let t = "java/src/test/java/com/ricemath/fluidparticles";
-    javac.arg(format!("{t}/BindingTest.java")).arg(format!("{t}/MeasuredTest.java"));
+    javac
+        .arg(format!("{t}/BindingTest.java"))
+        .arg(format!("{t}/MeasuredTest.java"));
     match javac.status() {
         Ok(s) => assert!(s.success(), "javac failed"),
         Err(_) => return, // no JDK on this machine
     }
     assert!(Path::new(&out).exists());
     let run = Command::new("java")
-        .args(["-cp"]).arg(&out).arg("com.ricemath.fluidparticles.MeasuredTest")
-        .output().expect("java");
+        .args(["-cp"])
+        .arg(&out)
+        .arg("com.ricemath.fluidparticles.MeasuredTest")
+        .output()
+        .expect("java");
     assert!(run.status.success());
     assert!(String::from_utf8_lossy(&run.stdout).contains("measured: ok"));
 }
