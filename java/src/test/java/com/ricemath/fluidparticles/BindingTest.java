@@ -64,5 +64,6 @@ public final class BindingTest {
     public static void main(String[] args) throws Exception {
         coverage();
         MeasuredTest.main(args);
+        PropagationTest.main(args);
     }
 }

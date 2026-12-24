@@ -140,6 +140,53 @@ final class Native {
         return out.get(JAVA_DOUBLE, 0);
     }
 
+    private static final System.Logger LOG = System.getLogger("com.ricemath.fluidparticles");
+
+    /** Call one C `_propagate` function; one WARNING is logged when the result has a near_limit note. */
+    static MeasuredResult propagate(String name, String[] inputs, double[] values, double[] stdDevs,
+                                    double[][] correlation) {
+        int n = inputs.length;
+        if (values == null || stdDevs == null || values.length != n || stdDevs.length != n) {
+            throw new FluidParticlesException(FluidParticlesException.Kind.INVALID_INPUT,
+                values == null || values.length != n ? "values" : "std_devs", "expected " + n + " entries");
+        }
+        if (correlation != null) {
+            boolean square = correlation.length == n;
+            for (int i = 0; square && i < n; i++) square = correlation[i] != null && correlation[i].length == n;
+            if (!square) {
+                throw new FluidParticlesException(FluidParticlesException.Kind.BAD_CORRELATION, "correlation",
+                    "expected a " + n + " by " + n + " matrix");
+            }
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment v = arena.allocateFrom(JAVA_DOUBLE, values);
+            MemorySegment s = arena.allocateFrom(JAVA_DOUBLE, stdDevs);
+            MemorySegment c = MemorySegment.NULL;
+            if (correlation != null) {
+                c = arena.allocate(JAVA_DOUBLE, (long) n * n);
+                for (int i = 0; i < n; i++) {
+                    for (int j = 0; j < n; j++) c.setAtIndex(JAVA_DOUBLE, (long) i * n + j, correlation[i][j]);
+                }
+            }
+            MemorySegment out = arena.allocate(24, 8);
+            MemorySegment gradient = arena.allocate(JAVA_DOUBLE, n);
+            MemorySegment detail = arena.allocate(208, 8);
+            int status = (Integer) invoke(handle(name + "_propagate", JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS,
+                ADDRESS, ADDRESS), List.of(v, s, c, out, gradient, detail));
+            if (status != 0) throw new FluidParticlesException(detail);
+            int note = out.get(JAVA_INT, 16);
+            var warnings = new ArrayList<MeasuredResult.Warning>();
+            if ((note & 255) == 1) {
+                int at = (note >>> 8) - 1;
+                warnings.add(new MeasuredResult.Warning("near_limit", at >= 0 && at < n ? inputs[at] : name));
+            }
+            MeasuredResult result = MeasuredResult.of(name, out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8),
+                gradient.toArray(JAVA_DOUBLE), warnings);
+            if (!warnings.isEmpty()) LOG.log(System.Logger.Level.WARNING, "{0}: {1}", name, warnings.get(0));
+            return result;
+        }
+    }
+
     // C returns static NUL-terminated strings; reinterpret is needed to read them.
     @SuppressWarnings("restricted")
     static String text(String name, Object... args) {
