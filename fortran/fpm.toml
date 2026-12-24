@@ -1,0 +1,15 @@
+name = "ricemath_fluidparticles"
+version = "0.1.1"
+license = "MIT"
+author = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Particles in a fluid: drag, settling, packed beds and fluidization."
+
+[library]
+source-dir = "src"
+
+[build]
+auto-executables = true
+auto-tests = true
+auto-examples = true
+link = ["ricemath_fluid_particles_capi"]
