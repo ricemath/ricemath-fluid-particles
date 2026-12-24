@@ -160,10 +160,11 @@ sub call_uncertain {
         ] => 'sint32'
     );
     my $detail = Math::RiceMath::FluidParticles::Detail->new;
-    my $out
-        = ( $type eq 'float'
+    my $out    = (
+        $type eq 'float'
         ? 'Math::RiceMath::FluidParticles::MeasuredF32'
-        : 'Math::RiceMath::FluidParticles::Measured' )->new;
+        : 'Math::RiceMath::FluidParticles::Measured'
+    )->new;
     my @gradient = (0) x $count;
     my $status   = $fn->call( \@value, \@std, undef, $out, \@gradient, $detail );
     Math::RiceMath::FluidParticles::Error->throw_status( $status, $detail ) if $status;
