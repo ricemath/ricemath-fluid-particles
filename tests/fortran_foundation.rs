@@ -8,14 +8,21 @@ fn read(path: &str) -> String {
 }
 
 fn python(args: &[&str]) -> std::process::Output {
-    Command::new("python3").args(args).output().expect("python3")
+    Command::new("python3")
+        .args(args)
+        .output()
+        .expect("python3")
 }
 
 // Fortran binding is generated: module, manifest and one specific procedure per C function.
 #[test]
 fn binding_is_generated_without_drift() {
     let out = python(&["-I", "fortran/tools/gen.py", "--check"]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(std::path::Path::new("fortran/fpm.toml").is_file());
     let module = read("fortran/src/ricemath_fluidparticles.f90");
     let header = read("capi/include/ricemath_fluidparticles.h");
@@ -59,7 +66,11 @@ fn gate_requires_gfortran_without_guard() {
 #[test]
 fn fortran_page_is_checked_and_not_under_construction() {
     let out = python(&["tools/check_pages.py"]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let uc = read("docs/pages/under-construction.md");
     assert!(!uc.contains("## Fortran"));
     assert!(!uc.contains("#fortran"));
@@ -74,14 +85,29 @@ fn fortran_calls_replay_c_fixtures() {
         return;
     }
     let build = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-fluid-particles-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "-p",
+            "ricemath-fluid-particles-capi",
+        ])
         .status()
         .expect("cargo");
     assert!(build.success());
     let root = std::env::current_dir().expect("cwd");
     let lib = root.join("target/release");
     let out = Command::new("fpm")
-        .args(["test", "--compiler", "gfortran", "--flag", "-std=f2018 -Wall -Wextra", "--directory", "fortran"])
+        .args([
+            "test",
+            "--compiler",
+            "gfortran",
+            "--flag",
+            "-std=f2018 -Wall -Wextra",
+            "--directory",
+            "fortran",
+        ])
         .arg("--build-dir")
         .arg(root.join("target/fortran"))
         .arg("--link-flag")
@@ -91,5 +117,9 @@ fn fortran_calls_replay_c_fixtures() {
         .env("RICEMATH_FLUIDPARTICLES_ROOT", &root)
         .output()
         .expect("fpm");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
