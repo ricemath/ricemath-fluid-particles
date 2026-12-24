@@ -235,6 +235,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     })?);
     Ok(())
 }
+/// A numbered call: function, arguments, results.
+type Caller = fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>;
 #[rustfmt::skip]
 struct State { args: Vec<f64>, out: Vec<f64>, detail: Detail }
 std::thread_local! {
@@ -248,7 +250,7 @@ fn args_ptr(count: u32) -> *mut f64 {
 #[rustfmt::skip]
 fn run<T: Float>(function: u32) -> i32 { run_with(function, call::<T>) }
 #[rustfmt::skip]
-fn run_with(function: u32, call: fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>) -> i32 {
+fn run_with(function: u32, call: Caller) -> i32 {
     STATE.with(|state| {
         let mut s = state.borrow_mut(); let State { args, out, detail: d } = &mut *s;
         *d = match call(function, args, out) {
@@ -277,7 +279,7 @@ exports! {
     "Resets arguments to count zeros and returns their address.", rm_fluidparticles_wasm_args(count: u32) -> u32, address(args_ptr(count));
     "Runs the numbered function in f64 precision.", rm_fluidparticles_wasm_call(function: u32) -> i32, run::<f64>(function);
     "Runs the numbered function in f32 precision with f64 input and result storage.", rm_fluidparticles_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
-    "Propagates uncertainty in f64 precision: args are values, std_devs, then an optional correlation matrix; the result is value, std_dev, note and the gradient.", rm_fluidparticles_wasm_propagate(function: u32) -> i32, run_with(function, call_propagate::<f64>);
+    "Propagates uncertainty in f64 precision: args are values, standard deviations, then an optional correlation matrix; the result is value, deviation, note and the gradient.", rm_fluidparticles_wasm_propagate(function: u32) -> i32, run_with(function, call_propagate::<f64>);
     "Propagates uncertainty in f32 precision with f64 input and result storage.", rm_fluidparticles_wasm_propagate_f32(function: u32) -> i32, run_with(function, call_propagate::<f32>);
     "Returns the static comma separated argument names of a numbered function, or zero.", rm_fluidparticles_wasm_argument_names(function: u32) -> u32, usize::try_from(function) .ok() .and_then(|i| ARGUMENT_NAMES.get(i)) .map_or(0, |n| address(n.as_ptr()));
     "Returns the result address, valid until the next call.", rm_fluidparticles_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().out.as_ptr()));
