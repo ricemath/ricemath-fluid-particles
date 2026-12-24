@@ -748,3 +748,36 @@ The source files are in the folder [cobol](https://github.com/ricemath/ricemath-
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Optional uncertainty
+
+Everything above is unchanged: a plain call takes numbers `BY VALUE` and returns the same status and result as before. This section is for inputs that come from a measurement.
+
+The copybook `RMUNCERTAIN` has an entry that ends in `-U` for each of the first 44 double precision functions of this page (for example `RM-STOKES-DRAG-COEFFICIENT-U`), and the count of inputs as `...-U-N`. Copy it next to your program with the other copybooks. Compare the two calls:
+
+| Call | Inputs | Result |
+| --- | --- | --- |
+| plain, `CALL "rm_fluidparticles_stokes_drag_coefficient"` | each number `BY VALUE` | the value in a `COMP-2` field |
+| `CALL RM-STOKES-DRAG-COEFFICIENT-U` | one table of values, one table of standard deviations (`std_dev`, in the unit of the input; for a temperature, a difference) and a correlation table or `NULL`, each `BY REFERENCE`, in the plain order | `RM-MEASURED-OUT` (`RM-OUT-VALUE`, `RM-OUT-STD-DEV`, `RM-OUT-NOTE`), a gradient table and `RM-ERROR-DETAIL` |
+
+A `std_dev` of 0 means the input is exact. With `NULL` for the correlation the inputs are independent. A negative, infinite or NaN `std_dev` gives the status 8 (kind 8) with `std_dev` in `RM-DETAIL-FIELD`. A nominal error keeps its status and reason.
+
+Read `RM-OUT-NOTE` after each call that returns `RM-STATUS-OK`. The note 0 means nothing to report. Otherwise the note modulo 256 is the kind (`RM-NOTE-NEAR-LIMIT` or `RM-NOTE-UNAVAILABLE`), the note divided by 256 is the place of the input (first is 1), and `CALL RM-NOTE-TEXT-FN USING BY VALUE RM-OUT-NOTE RETURNING pointer` gives the text. The call returns the status 10 when no output is available. The file `cobol/examples/measured.cob` shows it:
+
+```cobol
+CALL RM-STOKES-DRAG-COEFFICIENT-U
+    USING BY REFERENCE WS-VALS BY REFERENCE WS-DEVS BY VALUE WS-NULL
+          BY REFERENCE RM-MEASURED-OUT BY REFERENCE WS-GRADS
+          BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
+```
+
+The output of the whole program is:
+
+```text
+Cd = 48.00 +/- 0.47
+no note
+Cd = 24.24 +/- 0.24
+note kind +0000000001 input +0000000001: near_limit: an input interval reaches a limit or a corner
+```
+
+The plain calls do not change. The other 30 functions follow in a continuation task.
