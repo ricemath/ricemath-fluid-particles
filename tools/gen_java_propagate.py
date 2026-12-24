@@ -64,7 +64,7 @@ def render() -> str:
     return "\n".join(out) + "\n"
 
 
-def sync(check: bool) -> int:
+def sync(*, check: bool) -> int:
     """Write the Java binding file, or report whether it is current."""
     text = render()
     current = TARGET.exists() and TARGET.read_text(encoding="utf-8") == text
@@ -77,4 +77,4 @@ def sync(check: bool) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(sync("--check" in sys.argv[1:]))
+    sys.exit(sync(check="--check" in sys.argv[1:]))
