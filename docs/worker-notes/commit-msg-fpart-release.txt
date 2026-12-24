@@ -1,7 +1,0 @@
-FPART-RELEASE-WORKFLOW-AND-REGISTRY-TEXT: trusted publishing and published-package text
-
-- release.yml: light check on v* tags and manual start, trusted publishing (no stored token).
-- gate-prerequisites.mjs: release workflow tests and mutation tests follow the new contract.
-- Docs: Go and Perl install lines name the published versions; the release checklist names the light check.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
