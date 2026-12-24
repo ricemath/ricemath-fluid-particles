@@ -33,6 +33,19 @@ public final class PageTest {
         var expected = Pattern.compile("Output:\\s*```text\\n(.*?)```", Pattern.DOTALL).matcher(page);
         BindingTest.check(expected.find(), "example output missing");
         BindingTest.check(output.toString(java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n").equals(expected.group(1)), "page output differs");
+        int measuredAt = page.indexOf("## Measured inputs");
+        BindingTest.check(measuredAt > page.indexOf("```java")
+            && !page.substring(0, measuredAt).toLowerCase().contains("uncertain"),
+            "plain example must come first without uncertainty terms");
+        var snippet = Pattern.compile("```java\\n(.*?)```", Pattern.DOTALL).matcher(page.substring(measuredAt));
+        BindingTest.check(snippet.find() && page.contains("Measured.exact(")
+            && page.contains("The plain call is not changed"), "measured section incomplete");
+        Path side = Path.of("target/java/SideBySide.java");
+        Files.writeString(side, "import com.ricemath.fluidparticles.*;\nclass SideBySide {\n    static void run() {\n"
+            + snippet.group(1) + "    }\n}\n");
+        BindingTest.check(ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "22",
+            "-cp", System.getProperty("java.class.path"), "-d", "target/java/classes", side.toString()) == 0,
+            "side-by-side example does not compile");
         String header = Files.readString(Path.of("capi/include/ricemath_fluidparticles.h"));
         var functions = Pattern.compile("(?m)^(?:int32_t\\s+|const char \\*)rm_fluidparticles_(\\w+)\\(").matcher(header);
         while (functions.find()) {

@@ -16,6 +16,16 @@ fn every_scoped_function_has_a_propagate_method() {
 }
 
 #[test]
+fn every_propagate_method_has_a_measured_overload() {
+    let java = std::fs::read_to_string(format!("{DIR}/Propagation.java")).expect("Propagation");
+    let plain = std::fs::read_to_string(format!("{DIR}/FluidParticles.java")).expect("FluidParticles");
+    let propagate = java.matches("Propagate(\n").count();
+    let overloads = plain.matches("        return Propagation.").count();
+    assert!(propagate > 0);
+    assert_eq!(overloads, propagate);
+}
+
+#[test]
 fn java_propagation_checks_pass() {
     let lib = std::path::Path::new("target/release/libricemath_fluid_particles_capi.so");
     if !lib.exists() {
@@ -37,7 +47,7 @@ fn java_propagation_checks_pass() {
             ]
             .map(|f| format!("{DIR}/{f}.java")),
         )
-        .args(["BindingTest", "MeasuredTest", "PropagationTest"].map(|f| format!("{t}/{f}.java")))
+        .args(["BindingTest", "MeasuredTest", "PropagationTest", "OverloadTest"].map(|f| format!("{t}/{f}.java")))
         .status();
     match javac {
         Ok(s) => assert!(s.success(), "javac failed"),

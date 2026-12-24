@@ -486,6 +486,10 @@ for test in BindingTest ReplayTest LoaderTest PageTest; do
     -cp target/java/classes "com.ricemath.fluidparticles.$test" "$java_input"
 done
 
+timeout 50s java --enable-native-access=ALL-UNNAMED -XX:-UsePerfData \
+  -Dricemath.fluid-particles.lib="$PWD/target/release/libricemath_fluid_particles_capi.so" \
+  -cp target/java/classes com.ricemath.fluidparticles.OverloadTest tests/data/uncertain_reference.tsv
+
 step "Java: bundled jar replay without native overrides or library paths"
 java_platform=$(java --enable-native-access=ALL-UNNAMED -XX:-UsePerfData \
   -Dricemath.fluid-particles.lib="$PWD/target/release/libricemath_fluid_particles_capi.so" \
