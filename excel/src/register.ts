@@ -1,10 +1,11 @@
 import { load } from "../../wasm/js/fluid-particles.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import { registrations_u } from "./functions_u.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: number[]) => number | number[][]): void;
+  associate(id: string, fn: (...args: number[]) => number | (number | string)[][]): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
@@ -76,6 +77,7 @@ export const registrations = {
   GRACE_TERMINAL_VELOCITY: functions.grace_terminal_velocity,
   RANDOM_BED_VOIDAGE_JESCHAR: functions.random_bed_voidage_jeschar,
   RANDOM_BED_VOIDAGE_DIXON: functions.random_bed_voidage_dixon,
+  ...registrations_u,
 };
 
 Office.onReady(async (): Promise<void> => {

@@ -36,6 +36,7 @@ function metadata() {
       const description = text.split("@")[0].trim().replace(/\s+/g, " ");
       if (!description) fail(`${name}: missing description`);
       const type = (value) => {
+        if (value.trim() === "Row") return { type: "any", dimensionality: "matrix" };
         const base = value.trim().replace(/\[\]/g, "");
         if (!["number", "string", "boolean"].includes(base))
           fail(`${name}: unsupported type ${value}`);

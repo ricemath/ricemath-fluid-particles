@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -13,6 +14,7 @@
 #include "xll_abi.h"
 
 #include "replay.h"
+#include "udf_u.h"
 
 static unsigned failures;
 static unsigned registrations;
@@ -25,6 +27,14 @@ static row rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
+typedef struct { const char *procedure; const char *name; const char *type; const char *arguments; const char *help; unsigned seen; } row_u;
+#define UREG(name, id, type, names, help) {"xll_" #name "_u", "FLUIDPARTICLES." #id "_U", type, names, help, 0},
+#define UDF(name, id, shape, help) UREG_##shape(name, id, help)
+static row_u rows_u[] = {
+#include "udf_list.h"
+};
+#undef UDF
+#undef UREG
 static void check(int condition) {
   if (!condition) { ++failures; (void)fprintf(stderr, "Check failed\n"); }
 }
@@ -36,6 +46,18 @@ static int text_equal(const XLOPER12 *value, const char *text) {
     if (value->val.str[index + 1] != (XCHAR)(unsigned char)text[index]) { return 0; }
   }
   return 1;
+}
+/* Given a registration call, count the _U row it matches and check its type, name, arguments and help. */
+static unsigned match_u(XLOPER12 **args) {
+  unsigned matched = 0;
+  for (uint64_t index = 0; index < sizeof rows_u / sizeof rows_u[0]; ++index) {
+    if (!text_equal(args[1], rows_u[index].procedure)) { continue; }
+    ++matched;
+    ++rows_u[index].seen;
+    check(text_equal(args[2], rows_u[index].type) && text_equal(args[3], rows_u[index].name));
+    check(text_equal(args[9], rows_u[index].help) && text_equal(args[4], rows_u[index].arguments));
+  }
+  return matched;
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
@@ -66,6 +88,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
       check(text_equal(args[3], rows[index].name) && text_equal(args[9], rows[index].help));
     }
   }
+  matched += match_u(args);
   check(matched == 1);
   result->xltype = xltypeNum;
   result->val.num = (double)registrations;
@@ -141,6 +164,79 @@ static void check_udf(HMODULE module, const row *entry) {
   if (failures != before) { (void)fprintf(stderr, "%s: smoke check failed\n", dispatch->name); }
 }
 
+/* Given the reference table, when each _U UDF runs, then value and std_dev agree and the note cell is a text. */
+static int close_to(double actual, double expected) {
+  return fabs(actual - expected) <= 1e-9 * fabs(expected) + 1e-300;
+}
+static unsigned split_list(char *text, double *list) {
+  unsigned count = 0;
+  for (const char *part = strtok(text, ","); part != NULL && count < 6; part = strtok(NULL, ",")) { list[count++] = strtod(part, NULL); }
+  return count;
+}
+typedef XLOPER12 *(WINAPI *call_row12)(double, double, double, double, double, double, double, double, double, double, double, double);
+/* One reference row: call the UDF with the values then the std_devs and compare both numbers. */
+static int check_reference_row(HMODULE module, char **fields) {
+  char procedure[200];
+  (void)snprintf(procedure, sizeof procedure, "xll_%s", fields[0]);
+  int known = 0;
+  for (uint64_t index = 0; index < sizeof rows_u / sizeof rows_u[0]; ++index) {
+    known |= strcmp(rows_u[index].procedure, procedure) == 0;
+  }
+  FARPROC address = known ? symbol(module, procedure) : NULL;
+  if (address == NULL) { return 0; }
+  double args[12] = {0};
+  double deviations[6] = {0};
+  const unsigned count = split_list(fields[1], args);
+  check(split_list(fields[2], deviations) == count);
+  for (unsigned k = 0; k < count; ++k) { args[count + k] = deviations[k]; }
+  call_row12 call = NULL;
+  memcpy((void *)&call, (const void *)&address, sizeof call);
+  const XLOPER12 *cell_row = call(args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11]);
+  const int shape = cell_row->xltype == xltypeMulti && cell_row->val.array.rows == 1 && cell_row->val.array.columns == 3;
+  check(shape);
+  if (!shape) { return 0; }
+  const XLOPER12 *cells = cell_row->val.array.lparray;
+  check(cells[0].xltype == xltypeNum && cells[1].xltype == xltypeNum && cells[2].xltype == xltypeStr);
+  check(close_to(cells[0].val.num, strtod(fields[3], NULL)));
+  check(close_to(cells[1].val.num, strtod(fields[5], NULL)));
+  return 1;
+}
+/* A bad std_dev is #NUM!; a 0 std_dev gives std_dev 0 and an empty note; near a limit the note is text. */
+static void check_uncertain_edges(HMODULE module) {
+  FARPROC address = symbol(module, "xll_stokes_drag_coefficient_u");
+  XLOPER12 *(WINAPI *call)(double, double) = NULL;
+  memcpy((void *)&call, (const void *)&address, sizeof call);
+  check_error(call(0.5, -1), xlerrNum);
+  check_error(call(0.5, NAN), xlerrNum);
+  check_error(call(0.5, INFINITY), xlerrNum);
+  check_error(call(0, 0.1), xlerrNum);
+  const XLOPER12 *exact = call(0.5, 0);
+  check(exact->xltype == xltypeMulti && exact->val.array.lparray[1].val.num == 0 && text_equal(&exact->val.array.lparray[2], ""));
+  const XLOPER12 *near_limit = call(0.99, 0.01);
+  check(near_limit->xltype == xltypeMulti && near_limit->val.array.lparray[2].val.str[0] != 0);
+}
+static void check_uncertain(HMODULE module) {
+  FILE *table = fopen("tests/data/uncertain_reference.tsv", "r");
+  check(table != NULL);
+  if (table == NULL) { return; }
+  char line[4096];
+  unsigned compared = 0;
+  while (fgets(line, sizeof line, table) != NULL) {
+    char *fields[6] = {0};
+    char *cursor = line;
+    for (unsigned k = 0; k < 6 && cursor != NULL; ++k) {
+      fields[k] = cursor;
+      cursor = strchr(cursor, '\t');
+      if (cursor != NULL) { *cursor++ = 0; }
+    }
+    const size_t length = line[0] == '#' ? 0 : strlen(fields[0]);
+    if (length > 2 && fields[5] != NULL && strcmp(fields[0] + length - 2, "_u") == 0) { compared += (unsigned)check_reference_row(module, fields); }
+  }
+  (void)fclose(table);
+  check(compared >= 60);
+  check_uncertain_edges(module);
+}
+
 #include "docs.h"
 
 int main(int argc, char **argv) {
@@ -160,8 +256,9 @@ int main(int argc, char **argv) {
   memcpy((void *)&info, (const void *)&address, sizeof info);
   if (open_addin != NULL) {
     check(open_addin() == 1);
-    check(registrations == sizeof rows / sizeof rows[0] && frees == 1);
+    check(registrations == sizeof rows / sizeof rows[0] + sizeof rows_u / sizeof rows_u[0] && frees == 1);
     for (uint64_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check(rows[index].seen == 1); }
+    for (uint64_t index = 0; index < sizeof rows_u / sizeof rows_u[0]; ++index) { check(rows_u[index].seen == 1); }
     reject_registration = 1;
     check(open_addin() == 0 && frees == 2);
   }
@@ -174,6 +271,7 @@ int main(int argc, char **argv) {
     check(info(NULL)->xltype == xltypeErr);
   }
   for (uint64_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check_udf(module, &rows[index]); }
+  check_uncertain(module);
   failures += replay(module, argc > 2 ? argv[2] : NULL);
   failures += docs(module);
   if (close_addin != NULL) { check(close_addin() == 1); }
