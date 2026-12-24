@@ -61,7 +61,7 @@ def rows(suffix: str) -> list[tuple[str, list[float], str, float, float]]:
         args = [float(a) for a in cells[1 : 1 + n]]
         if name == "hadamard_rybczynski_terminal_velocity":
             out.append((name, args, "-", float(cells[7]), float(cells[8])))
-        else:
+        elif cells[3] != "X":  # X rows are the force evaluation, outside the range of the function
             out.append((name, args, cells[4], *_ok(cells, 4)))
     return out
 
