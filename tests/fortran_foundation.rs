@@ -32,19 +32,84 @@ fn binding_is_generated_without_drift() {
     assert!(module.contains("module ricemath_fluidparticles"));
 }
 
-// Plain usage only: no measured types or uncertainty terms in this foundation row.
+// Plain usage comes first: the page before "## Optional uncertainty" and the plain example have no
+// uncertainty terms; the later section compares calls, shows note text and says plain calls do not change.
 #[test]
 fn foundation_has_no_uncertainty_terms() {
-    for f in [
-        "fortran/src/ricemath_fluidparticles.f90",
-        "fortran/README.md",
-        "fortran/example/example.f90",
+    let readme = read("fortran/README.md");
+    let split = readme.find("## Optional uncertainty").expect("uncertainty section");
+    let later = &readme[split..];
+    for (f, text) in [
+        ("fortran/README.md (plain part)", readme[..split].to_lowercase()),
+        ("fortran/example/example.f90", read("fortran/example/example.f90").to_lowercase()),
     ] {
-        let text = read(f).to_lowercase();
         for word in ["uncertain", "measured", "std_dev", "propagat"] {
             assert!(!text.contains(word), "{f} has {word}");
         }
     }
+    assert!(later.contains("note_text"));
+    assert!(later.contains("near_limit"));
+    assert!(later.contains("The plain calls do not change"));
+    assert!(later.contains("| Call | Result |"));
+}
+
+// The measured test is generated from tests/data/uncertain_reference.tsv, not typed by hand.
+#[test]
+fn measured_test_covers_the_reference_rows() {
+    let test = read("fortran/test/uncertain.f90");
+    let tsv = read("tests/data/uncertain_reference.tsv");
+    let mut checked = 0;
+    for line in tsv.lines().filter(|l| l.contains("_propagate\t")) {
+        let name = line.split('\t').next().unwrap().trim_end_matches("_propagate");
+        if test.contains(&format!("\"{name}\"")) {
+            checked += 1;
+        }
+    }
+    assert!(checked >= 44, "{checked} functions");
+    assert!(test.contains("std_dev"));
+    assert!(test.contains("correlation=eye("));
+}
+
+// Measured calls match the C reference rows (builds with gfortran alone; skipped without it).
+#[test]
+fn fortran_measured_calls_match_references() {
+    if Command::new("gfortran").arg("--version").output().is_err() {
+        return;
+    }
+    let build = Command::new("cargo")
+        .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-fluid-particles-capi"])
+        .status()
+        .expect("cargo");
+    assert!(build.success());
+    let root = std::env::current_dir().expect("cwd");
+    let lib = root.join("target/release");
+    let dir = root.join("target/fortran-measured");
+    std::fs::create_dir_all(&dir).expect("dir");
+    let gf = |args: &[&str]| {
+        let out = Command::new("gfortran").args(args).output().expect("gfortran");
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    };
+    let d = dir.to_str().unwrap();
+    let module = dir.join("module.o");
+    gf(&["-std=f2018", "-c", "fortran/src/ricemath_fluidparticles.f90", "-J", d, "-o", module.to_str().unwrap()]);
+    let exe = dir.join("uncertain");
+    gf(&[
+        "-std=f2018",
+        "fortran/test/uncertain.f90",
+        module.to_str().unwrap(),
+        "-I",
+        d,
+        "-J",
+        d,
+        &format!("-L{}", lib.display()),
+        "-lricemath_fluid_particles_capi",
+        &format!("-Wl,-rpath,{}", lib.display()),
+        "-o",
+        exe.to_str().unwrap(),
+    ]);
+    let run = Command::new(&exe).output().expect("run");
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    assert!(String::from_utf8_lossy(&run.stdout).contains("uncertain ok"));
 }
 
 // Gate requires and builds Fortran.
