@@ -2121,7 +2121,7 @@ The last line is the error case. The velocity is not a number, so the call retur
 
 This section is optional. A plain call, as shown above, does not change. It keeps its signature, its errors, its result and its speed.
 
-A measured call takes a `Measured` value: a number and its standard deviation, in the unit of the input. A standard deviation of 0 marks an exact input. The measured call has the same name as the plain call. In this release the three basic drag laws (`Stokes_Drag_Coefficient`, `Oseen_Drag_Coefficient`, `Schiller_Naumann_Drag_Coefficient`) have it. Make the instance `package U is new Uncertain (Long_Float, N);`, or use `Basic.U`.
+A measured call takes a `Measured` value: a number and its standard deviation, in the unit of the input. A standard deviation of 0 marks an exact input. The measured call has the same name as the plain call. Every function that has an uncertainty form in the C library has it. The table at the end of this section lists them. Make the instance `package U is new Uncertain (Long_Float, N);`, or use `Basic.U`.
 
 | | Plain call | Measured call |
 | --- | --- | --- |
