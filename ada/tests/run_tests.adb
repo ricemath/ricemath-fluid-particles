@@ -75,6 +75,10 @@ procedure Run_Tests is
         (Uncertain_Caller.Create
            ("Measured drag overloads", Uncertain_Tests.Measured_Drag'Access));
       S.Add_Test
+        (Uncertain_Caller.Create
+           ("Numeric gradient overloads",
+            Uncertain_Tests.Numeric_Gradient'Access));
+      S.Add_Test
         (Missing_Caller.Create
            ("Numbers, Ergun inverse, Hadamard factor",
             Missing_Tests.Replay_And_Errors'Access));
