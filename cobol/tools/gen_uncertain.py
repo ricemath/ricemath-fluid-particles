@@ -48,7 +48,7 @@ def functions() -> list[dict]:
             continue
         name = m.group(1)
         n = len(m.group(2).split(","))
-        sig = re.search(rf"^int32_t rm_fluidparticles_{name}\((.*)\);$", plain, re.M)
+        sig = re.search(rf"^int32_t rm_fluidparticles_{name}\((.*)\);$", plain, re.MULTILINE)
         if not sig or sig.group(1).count("double ") != n + 1 or "int32_t " in sig.group(1):
             continue
         found.append({"name": name, "n": n})
