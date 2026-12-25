@@ -433,7 +433,7 @@ internal static class Checks
         int output = part.IndexOf("Output:", StringComparison.Ordinal);
         int open = part.IndexOf("```text\n", output, StringComparison.Ordinal) + 8;
         int close = part.IndexOf("\n```", open, StringComparison.Ordinal);
-        Check(part[open..close] == string.Join("\n", UncertainExample()), "output differs: " + part[open..close]);
+        Check(part[open..close] == string.Join("\n", UncertainExample()), "output differs: " + part[open..close] + " <> " + string.Join("|", UncertainExample()));
         Check(part.Contains("Plain calls do not change.", StringComparison.Ordinal), "sentence missing");
     }
 }

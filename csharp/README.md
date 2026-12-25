@@ -976,7 +976,9 @@ Console.WriteLine(near);
 Output:
 
 ```text
-TBD
+48
+stokes_drag_coefficient = 48 +/- 0.48
+stokes_drag_coefficient = 24.242424242424242 +/- 0.24487297214569942 [near_limit at re]
 ```
 
 The last result shows a warning. The nominal value 0.99 plus 2 standard deviations leaves the range of
