@@ -190,9 +190,8 @@ struct PlainRow {
 }
 
 fn num(s: &str) -> std::io::Result<f64> {
-    s.parse().map_err(|e| {
-        IoError::new(ErrorKind::InvalidData, format!("bad number {s:?}: {e}"))
-    })
+    s.parse()
+        .map_err(|e| IoError::new(ErrorKind::InvalidData, format!("bad number {s:?}: {e}")))
 }
 
 /// The rows of `function` in `tests/data/<file>`; `None` for a row that does not call the library
@@ -203,7 +202,10 @@ fn plain_rows(function: &str, file: &str) -> std::io::Result<Vec<PlainRow>> {
         .join(file);
     let text = std::fs::read_to_string(path)?;
     let mut rows = Vec::new();
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let f: Vec<&str> = line.split('\t').collect();
         if f.first() != Some(&function) {
             continue;
@@ -216,7 +218,10 @@ fn plain_rows(function: &str, file: &str) -> std::io::Result<Vec<PlainRow>> {
             let value = error == "-";
             let o = if value { num(o)? } else { 0.0 };
             PlainRow {
-                args: [a, b, c, d, e].iter().map(|s| num(s)).collect::<Result<_, _>>()?,
+                args: [a, b, c, d, e]
+                    .iter()
+                    .map(|s| num(s))
+                    .collect::<Result<_, _>>()?,
                 error: match error {
                     "-" | "NoValue" => error.to_string(),
                     name => format!("InvalidInput:{name}"),
@@ -232,7 +237,10 @@ fn plain_rows(function: &str, file: &str) -> std::io::Result<Vec<PlainRow>> {
             };
             let (o, rp_v, rf_v) = (num(o)?, num(rp)?, num(rf)?);
             PlainRow {
-                args: [d, rp, rf, mu, mup, g].iter().map(|s| num(s)).collect::<Result<_, _>>()?,
+                args: [d, rp, rf, mu, mup, g]
+                    .iter()
+                    .map(|s| num(s))
+                    .collect::<Result<_, _>>()?,
                 error: "-".into(),
                 o,
                 k: num(k)?,
@@ -266,7 +274,11 @@ fn plain_rows(function: &str, file: &str) -> std::io::Result<Vec<PlainRow>> {
 /// (`|y - o| <= k eps scale`, the named error rows, route X within 1e-5 of route O), and the worst
 /// error in units of `eps * scale`.
 fn plain_line<T: Float>(function: &str, file: &str) -> std::io::Result<String> {
-    let kind = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
+    let kind = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
     let call = |v: &[T]| -> Result<T, Error> {
         match function {
             "hadamard_rybczynski_drag_coefficient" => {
@@ -313,13 +325,21 @@ fn plain_line<T: Float>(function: &str, file: &str) -> std::io::Result<String> {
             continue;
         }
         report.x_rows += 1;
-        let x_limit = if file.starts_with("settling_numbers") { 1e-6 } else { 1e-5 };
+        let x_limit = if file.starts_with("settling_numbers") {
+            1e-6
+        } else {
+            1e-5
+        };
         if (row.x - row.o).abs() > x_limit * row.o.abs() {
             failures.push(format!("{at}: route X {:e}", row.x));
         }
     }
     assert!(report.rows > 0, "{file}: no rows of {function}");
-    assert!(failures.is_empty(), "{file}: failed rows:\n{}", failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{file}: failed rows:\n{}",
+        failures.join("\n")
+    );
     Ok(format!(
         "{{\"function\": \"{function}\", \"type\": \"{kind}\", \"rows\": {}, \"error_rows\": {}, \"x_rows\": {}, \"worst\": {:.3e}}}",
         report.rows, report.error_rows, report.x_rows, report.worst
