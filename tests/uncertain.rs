@@ -519,12 +519,8 @@ fn near_zero_or_close(actual: f64, expected: f64) {
     );
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the test rounds an f64 reference input to the nearest f32"
-)]
 fn narrow(v: f64) -> f32 {
-    v as f32
+    <f32 as ricemath_fluid_particles::Float>::from_f64(v)
 }
 
 macro_rules! replay {
