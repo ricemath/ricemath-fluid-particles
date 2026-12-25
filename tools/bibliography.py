@@ -426,14 +426,10 @@ class Register:
             f"{gaps} are listed as gaps. See the [bibliography](docs/pages/bibliography.md)."
         )
         block = f"{BEGIN}\n{line}\n{END}\n\n"
-        if BEGIN in text:
-            return re.sub(
-                re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n\n",
-                lambda _: block,
-                text,
-                flags=re.DOTALL,
-            )
-        return text.replace("## Functions\n", block + "## Functions\n", 1)
+        text = re.sub(
+            re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n\n", "", text, flags=re.DOTALL
+        )
+        return text.replace("## Install\n", block + "## Install\n", 1)
 
     def outputs(self) -> dict[pathlib.Path, str]:
         """Return every generated file with its text."""

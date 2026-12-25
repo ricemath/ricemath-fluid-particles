@@ -11,6 +11,10 @@ This library calculates how small particles move through a fluid. A fluid is a g
 - Same bits on every platform: all transcendental math goes through `libm`. (A transcendental function is, for example, `exp` or `ln`.)
 - No extrapolation: a correlation outside its stated range returns an error. (A correlation is a formula that was fitted to measured data.)
 
+<!-- bibliography:begin -->
+Sources: 13 of 237 public functions have a complete source record and 224 are listed as gaps. See the [bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 ## Install
 
 For Perl, install the binding with [`cpanm Math::RiceMath::FluidParticles`](https://metacpan.org/pod/Math::RiceMath::FluidParticles). Read [the Perl install guide](docs/perl.md) to install its C library.
@@ -100,10 +104,6 @@ Err(OutOfRange { name: "re", reason: "above the upper end of the stated range of
 - [Hindered settling and bed expansion (Richardson-Zaki, Garside-Al-Dibouni, Rowe)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/hindered-settling-and-bed-expansion.md)
 - [Pressure drop of a packed bed (Ergun, KTA, Kozeny-Carman)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/packed-bed-pressure-drop.md)
 - [Minimum fluidization Reynolds number](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/minimum-fluidization-reynolds-number.md)
-
-<!-- bibliography:begin -->
-Sources: 13 of 237 public functions have a complete source record and 224 are listed as gaps. See the [bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
 
 ## Functions
 
