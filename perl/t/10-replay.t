@@ -45,11 +45,11 @@ note 'stream ' . scalar( @{$rows} ) . ', differences ' . scalar @difference;
 is( scalar @difference, 0, 'every bound R line has the same status, bits and detail field' );
 
 # Given the file, when counted, then the R count equals END and every function has a line.
-is( scalar @{$rows},      $end, 'the R count equals END' );
-is( $end,                 4822, 'expanded stream has 4822 rows' );
+is( scalar @{$rows},      $end,                         'the R count equals END' );
+is( $end,                 4822,                         'expanded stream has 4822 rows' );
 is( \%count,              { f64 => 2412, f32 => 2410 }, 'expanded precision counts' );
-is( scalar keys %seen,    65, 'expanded stream has 65 functions' );
-is( scalar keys %unbound, 0, 'no unbound function' );
+is( scalar keys %seen,    65,                           'expanded stream has 65 functions' );
+is( scalar keys %unbound, 0,                            'no unbound function' );
 my @function = function_names();
 is( scalar @function,                    65, 'all 65 functions are bound' );
 is( [ grep { $unbound{$_} } @function ], [], 'bound functions cannot be skipped' );
