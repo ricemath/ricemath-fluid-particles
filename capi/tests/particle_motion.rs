@@ -2,6 +2,7 @@
 #![cfg(test)]
 
 use core::ffi::c_void;
+use ricemath_fluid_particles::Float;
 use ricemath_fluid_particles_capi::{self as c, RmFluidparticlesErrorDetail as Detail};
 
 const DATA: &str = include_str!("../../tests/data/x34.tsv");
@@ -71,7 +72,7 @@ macro_rules! suite {
                     let name = fields.next().unwrap();
                     let raw: Vec<f64> = fields.next().unwrap().split(',').map(|s| s.parse().unwrap()).collect();
                     let want: Vec<f64> = fields.map(|s| s.parse().unwrap()).collect();
-                    let a: Vec<$ty> = raw.iter().map(|v| *v as $ty).collect();
+                    let a: Vec<$ty> = raw.iter().map(|v| <$ty as Float>::from_f64(*v)).collect();
                     if name == "basset" {
                         let mut out: $ty = -17.0;
                         // SAFETY: valid samples, output and null detail.
@@ -79,19 +80,19 @@ macro_rules! suite {
                             c::$basset(a[4..].as_ptr(), a.len() - 4, a[0], a[1], a[2], a[3], &mut out, core::ptr::null_mut())
                         };
                         assert_eq!(status, 0, "{line}");
-                        close(f64::from(out), want[0], $tol, line);
+                        close(Float::to_f64(out), want[0], $tol, line);
                         count += 1;
                     } else if name == "path" {
                         let steps = 2000_u32;
-                        let dt = a[7] / (steps as $ty);
-                        let mut state = [0.0 as $ty; 4];
+                        let dt = a[7] / <$ty as Float>::from_f64(f64::from(steps));
+                        let mut state = [<$ty>::default(); 4];
                         for _ in 0..steps {
-                            let mut next = [0.0 as $ty; 4];
+                            let mut next = [<$ty>::default(); 4];
                             assert_eq!(step(&state, &a, dt, &mut next), 0, "{line}");
                             state = next;
                         }
                         for (got, want) in state.iter().zip(&want) {
-                            close(f64::from(*got), *want, $path_tol, line);
+                            close(Float::to_f64(*got), *want, $path_tol, line);
                         }
                         count += 1;
                     }
@@ -117,9 +118,9 @@ macro_rules! suite {
 
             #[test]
             fn step_errors_do_not_cross_the_call() {
-                let state = [0.0 as $ty; 4];
+                let state = [<$ty>::default(); 4];
                 let v: [$ty; 7] = [1e-4, 2650.0, 1000.0, 1e-3, 9.81, 0.0, 0.0];
-                let mut out = [-17.0 as $ty; 4];
+                let mut out = [-17.0; 4];
                 assert_eq!(step(&state, &v, 0.0, &mut out), 10 * 256 + 1);
                 assert_eq!(out, [-17.0; 4]);
                 // A drag callback that gives NaN is an error status, never a panic.
