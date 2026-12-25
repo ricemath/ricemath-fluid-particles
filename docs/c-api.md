@@ -3392,8 +3392,25 @@ f32: status=0 result=0.42648
 
 Prebuilt archives are on the releases page: https://github.com/ricemath/ricemath-fluid-particles/releases
 
-- **Name:** `ricemath-fluid-particles-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
-- **Targets:** `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`.
+- **Name:** `ricemath-fluid-particles-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`. An archive for a fixed processor level has the level at the end: `ricemath-fluid-particles-capi-<version>-<target>-<level>`.
+- **Archives:** the normal archive of each target comes first in the table. It runs on every processor of its target, and it is the one to use.
+
+| Archive | Target | Level | Use |
+|---|---|---|---|
+| `...-x86_64-unknown-linux-gnu` | Linux x86-64 | baseline | Normal and recommended. |
+| `...-aarch64-unknown-linux-gnu` | Linux ARM64 | baseline | Normal and recommended. |
+| `...-x86_64-apple-darwin` | macOS Intel | baseline | Normal and recommended. |
+| `...-aarch64-apple-darwin` | macOS Apple silicon | baseline | Normal and recommended. |
+| `...-x86_64-pc-windows-msvc` | Windows x86-64 | baseline | Normal and recommended. |
+| `...-aarch64-pc-windows-msvc` | Windows on ARM64 | baseline | Normal and recommended. |
+| `...-x86_64-unknown-linux-gnu-x86-64-v3` | Linux x86-64 | x86-64-v3 | Only for a processor with AVX2. |
+| `...-x86_64-unknown-linux-gnu-x86-64-v4` | Linux x86-64 | x86-64-v4 | Only for a processor with AVX-512. |
+| `...-x86_64-pc-windows-msvc-x86-64-v3` | Windows x86-64 | x86-64-v3 | Only for a processor with AVX2. |
+| `...-x86_64-pc-windows-msvc-x86-64-v4` | Windows x86-64 | x86-64-v4 | Only for a processor with AVX-512. |
+
+- **Result bits:** the level archives are built with fused multiply-add switched off. Each level archive gives the same result bits as the normal archive; the release workflow replays the reference results to check this. If the build machine has no AVX-512, the v4 archive is built and not run: the release text says `<target> x86-64-v4: built and not run`.
+- **See the level of a processor** on Linux with `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end names the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
+- **A program stops** on a processor below the level of its archive (illegal instruction). Use the normal archive when you do not know the processor.
 - **Content:** the header `include/ricemath_fluidparticles.h`, the shared and static libraries in `lib/`, and the files `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
 - **Verify** the download with the file `SHA256SUMS.txt` of the same release:
 
