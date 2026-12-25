@@ -13,6 +13,7 @@ with Transient_Tests;
 with Docs_Tests;
 with X34_Tests;
 with Uncertain_Tests;
+with Missing_Tests;
 
 procedure Run_Tests is
    use AUnit.Test_Suites;
@@ -26,6 +27,7 @@ procedure Run_Tests is
    package Docs_Caller is new AUnit.Test_Caller (Docs_Tests.Test);
    package X34_Caller is new AUnit.Test_Caller (X34_Tests.Test);
    package Uncertain_Caller is new AUnit.Test_Caller (Uncertain_Tests.Test);
+   package Missing_Caller is new AUnit.Test_Caller (Missing_Tests.Test);
    function Suite return Access_Test_Suite;
    function Suite return Access_Test_Suite is
       S : constant Access_Test_Suite := new Test_Suite;
@@ -70,6 +72,10 @@ procedure Run_Tests is
       S.Add_Test
         (Uncertain_Caller.Create
            ("Measured drag overloads", Uncertain_Tests.Measured_Drag'Access));
+      S.Add_Test
+        (Missing_Caller.Create
+           ("Numbers, Ergun inverse, Hadamard factor",
+            Missing_Tests.Replay_And_Errors'Access));
       return S;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

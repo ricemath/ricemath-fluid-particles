@@ -1,4 +1,5 @@
 package body Drag_Simple is
+   use Ricemath_Fluid_Particles;
    function Cheng_Drag_Coefficient (Re : Real) return Result is
       Check : constant Result := Check_Reynolds (Re, F64 (2.0e5));
    begin
@@ -95,4 +96,95 @@ package body Drag_Simple is
          return Value (F64 (3808.0 / 681.0) * A / B / Re);
       end;
    end Mikhailov_Freire_Drag_Coefficient;
+   function Hadamard_Rybczynski_Factor (Viscosity_Ratio : Real) return Result
+   is (if not Is_Finite (Viscosity_Ratio)
+       then Failure (Invalid_Input, "viscosity_ratio", "must be finite")
+       elsif Viscosity_Ratio < Zero
+       then Failure (Invalid_Input, "viscosity_ratio", "must be at least 0")
+       else
+         Value
+           ((Two / F64 (3.0) + Viscosity_Ratio) / (One + Viscosity_Ratio)));
+   function Hadamard_Rybczynski_Drag_Coefficient
+     (Re, Viscosity_Ratio : Real) return Result
+   is
+      Check  : constant Result := Check_Reynolds (Re, Stokes_Re_Max);
+      Factor : constant Result := Hadamard_Rybczynski_Factor (Viscosity_Ratio);
+   begin
+      if not Check.Success then
+         return Check;
+      elsif not Factor.Success then
+         return Factor;
+      end if;
+      return Value (Factor.Value * (F64 (24.0) / Re));
+   end Hadamard_Rybczynski_Drag_Coefficient;
+   function Hadamard_Rybczynski_Terminal_Velocity
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, Mu_Particle, G : Real)
+      return Result
+   is
+      function Bad (Name : String; V : Real; Zero_Ok : Boolean) return Result
+      is (if not Is_Finite (V)
+          then Failure (Invalid_Input, Name, "must be finite")
+          elsif V < Zero
+          then Failure (Invalid_Input, Name, "must be at least 0")
+          elsif V = Zero and then not Zero_Ok
+          then Failure (Invalid_Input, Name, "must be greater than 0")
+          else (True, 0, 0, Invalid_Input, 0.0));
+      function First (A, B : Result) return Result
+      is (if A.Success then B else A);
+      Check : constant Result :=
+        First
+          (Bad ("diameter", Diameter, False),
+           First
+             (Bad ("rho_particle", Rho_Particle, False),
+              First
+                (Bad ("rho_fluid", Rho_Fluid, False),
+                 First
+                   (Bad ("mu", Mu, False),
+                    First
+                      (Bad ("mu_particle", Mu_Particle, True),
+                       Bad ("g", G, False))))));
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      declare
+         Ratio  : constant Real := Mu_Particle / Mu;
+         Factor : constant Result :=
+           (if Is_Finite (Ratio)
+            then Hadamard_Rybczynski_Factor (Ratio)
+            else Value (One));
+         F      : constant Real :=
+           (if Factor.Success then Factor.Value else One);
+         V0     : constant Real :=
+           G
+           * Diameter
+           * (Diameter / Mu)
+           * abs (Rho_Particle - Rho_Fluid)
+           / F64 (18.0);
+         V      : Real;
+      begin
+         if not Factor.Success then
+            return Factor;
+         end if;
+         V := V0;
+         if Rho_Fluid * V * Diameter / Mu > Stokes_Re_Max then
+            return
+              Failure
+                (Out_Of_Range,
+                 "diameter",
+                 "the particle Reynolds number is above the range of "
+                 & "Stokes' law");
+         end if;
+         V := V / F;
+         if Rho_Fluid * V * Diameter / Mu > Stokes_Re_Max then
+            return
+              Failure
+                (Out_Of_Range,
+                 "re",
+                 "the particle Reynolds number is above the range of "
+                 & "Stokes' law");
+         end if;
+         return Value (V);
+      end;
+   end Hadamard_Rybczynski_Terminal_Velocity;
 end Drag_Simple;

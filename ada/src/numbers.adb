@@ -1,5 +1,6 @@
 package body Numbers is
    use Ricemath_Fluid_Particles;
+   package Wide_Math renames Ricemath_Fluid_Particles.Double.Math;
    Pass : constant Result := (True, 0, 0, Invalid_Input, 0.0);
    type Factors is array (Positive range <>) of Real;
    --  Check names and domains in argument order without allocating storage.
@@ -90,4 +91,139 @@ package body Numbers is
          return Value (G * Diameter * Rho_Fluid * Drho * Q * Q);
       end;
    end Archimedes_Number;
+   type Wide is array (Positive range <>) of Long_Float;
+   --  Binary exponents keep products and roots representable (as in Rust).
+   function Scaled (Num, Den : Wide; Degree : Positive) return Real;
+   function Scaled (Num, Den : Wide; Degree : Positive) return Real is
+      Mantissa : Long_Float := 1.0;
+      Exponent : Integer := 0;
+      Whole    : Integer;
+   begin
+      for F of Num loop
+         if F = 0.0 then
+            return Zero;
+         end if;
+         Mantissa := Mantissa * Long_Float'Fraction (F);
+         Exponent := Exponent + Long_Float'Exponent (F);
+      end loop;
+      for F of Den loop
+         if F = 0.0 then
+            return Zero;
+         end if;
+         Mantissa := Mantissa / Long_Float'Fraction (F);
+         Exponent := Exponent - Long_Float'Exponent (F);
+      end loop;
+      Mantissa := Long_Float'Scaling (Mantissa, Exponent mod Degree);
+      Whole := (Exponent - Exponent mod Degree) / Degree;
+      return
+        F64
+          (Long_Float'Scaling
+             (Wide_Math."**" (Mantissa, 1.0 / Long_Float (Degree)), Whole));
+   end Scaled;
+   function Dimensionless_Diameter
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
+   is
+      Check : constant Result :=
+        Checked
+          ("diameter rho_particle rho_fluid mu g",
+           [Diameter, Rho_Particle, Rho_Fluid, Mu, G]);
+      D     : constant Long_Float := To_F64 (Diameter);
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      return
+        Value
+          (Scaled
+             ([D,
+               D,
+               D,
+               To_F64 (G),
+               To_F64 (Rho_Fluid),
+               To_F64 (abs (Rho_Particle - Rho_Fluid))],
+              [To_F64 (Mu), To_F64 (Mu)],
+              3));
+   end Dimensionless_Diameter;
+   function Dimensionless_Velocity
+     (Velocity, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result
+   is
+      Check : constant Result :=
+        Checked
+          ("velocity rho_particle rho_fluid mu g",
+           [Velocity, Rho_Particle, Rho_Fluid, Mu, G],
+           Signed_First => True);
+      Drho  : constant Real := abs (Rho_Particle - Rho_Fluid);
+      V     : constant Long_Float := abs To_F64 (Velocity);
+      Rf    : constant Long_Float := To_F64 (Rho_Fluid);
+   begin
+      if not Check.Success then
+         return Check;
+      elsif Drho = Zero then
+         return
+           Failure
+             (No_Value,
+              "",
+              "equal densities do not define dimensionless velocity");
+      end if;
+      return
+        Value
+          (Scaled
+             ([V, V, V, Rf, Rf], [To_F64 (G), To_F64 (Mu), To_F64 (Drho)], 3));
+   end Dimensionless_Velocity;
+   function Ferguson_Church_Dimensionless_Velocity
+     (D_Star, C1, C2 : Real) return Result
+   is
+      Check : constant Result := Checked ("c1 c2", [C1, C2]);
+   begin
+      if not Is_Finite (D_Star) then
+         return Failure (Invalid_Input, "d_star", "must be finite");
+      elsif D_Star < Zero then
+         return Failure (Invalid_Input, "d_star", "must be at least 0");
+      elsif not Check.Success then
+         return Check;
+      elsif D_Star = Zero then
+         return Value (Zero);
+      end if;
+      declare
+         D       : constant Long_Float := To_F64 (D_Star);
+         A       : constant Long_Float := To_F64 (C1);
+         Quarter : constant Long_Float := 0.75;
+         Visc    : constant Real := Scaled ([D, D], [A], 1);
+         Inert   : constant Real := Scaled ([D], [Quarter, To_F64 (C2)], 2);
+      begin
+         if not Is_Finite (Visc) or else not Is_Finite (Inert) then
+            return
+              Value
+                (One
+                 / (Scaled ([A], [D, D], 1)
+                    + Scaled ([Quarter, To_F64 (C2)], [D], 2)));
+         end if;
+         declare
+            Small : constant Real := (if Visc < Inert then Visc else Inert);
+            Large : constant Real := (if Visc < Inert then Inert else Visc);
+         begin
+            return Value (Small / (One + Small / Large));
+         end;
+      end;
+   end Ferguson_Church_Dimensionless_Velocity;
+   function Stokes_Number
+     (Velocity, Diameter, Rho_Particle, Mu, Length : Real) return Result
+   is
+      Check : constant Result :=
+        Checked
+          ("velocity diameter rho_particle mu length",
+           [Velocity, Diameter, Rho_Particle, Mu, Length],
+           Signed_First => True);
+      D     : constant Long_Float := To_F64 (Diameter);
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      return
+        Value
+          (Scaled
+             ([To_F64 (Rho_Particle), D, D, abs To_F64 (Velocity)],
+              [18.0, To_F64 (Mu), To_F64 (Length)],
+              1));
+   end Stokes_Number;
 end Numbers;
