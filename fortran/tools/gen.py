@@ -25,6 +25,19 @@ FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
 # MEASURED_LIMIT in-scope functions in header order (plus three shared helpers); the rest follow
 # in a continuation task.
 MEASURED_LIMIT = 44
+# Functions after the first MEASURED_LIMIT that also have a measured form.
+MEASURED_MORE = frozenset((
+    "bubble_drag_coefficient_tomiyama_clean", "bubble_drag_coefficient_tomiyama_contaminated",
+    "davies_taylor_bubble_velocity", "di_felice_wall_factor", "dimensionless_diameter",
+    "dimensionless_velocity", "distorted_drag_coefficient_ishii_zuber", "eotvos_number",
+    "ferguson_church_dimensionless_velocity", "francis_wall_factor", "grace_terminal_velocity",
+    "gravity_yield_number", "haberman_sayre_wall_factor", "hadamard_rybczynski_drag_coefficient",
+    "hadamard_rybczynski_factor", "hadamard_rybczynski_terminal_velocity",
+    "holzer_sommerfeld_drag_coefficient", "mendelson_bubble_velocity", "morton_number",
+    "munroe_wall_factor", "power_law_drag_coefficient_kmy", "power_law_particle_reynolds_number",
+    "power_law_terminal_velocity_kmy", "random_bed_voidage_dixon", "random_bed_voidage_jeschar",
+    "stokes_number", "thonglimp_minimum_fluidization_reynolds", "tran_cong_drag_coefficient",
+))
 MEASURED_OUTPUT = (
     "plain Stokes Cd: 48.0\n"
     "measured Stokes Cd: 48.0 +/- .48\n"
@@ -317,7 +330,8 @@ def measured_functions() -> list[dict[str, Any]]:
             continue
         names = [piece.split()[-1] for piece in match.group(2).split(",")]
         found.append({"name": match.group(1), "args": names})
-    return found[:MEASURED_LIMIT]
+    more = [fn for fn in found[MEASURED_LIMIT:] if fn["name"] in MEASURED_MORE]
+    return [*found[:MEASURED_LIMIT], *more]
 
 
 def measured_interface(fn: dict[str, Any]) -> str:
