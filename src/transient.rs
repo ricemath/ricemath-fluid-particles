@@ -56,6 +56,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 /// - [`stokes_transient_velocity`]: velocity at a time using this relaxation time.
 /// - [`stokes_transient_distance`]: signed distance traveled using this relaxation time.
 /// - [`crate::stokes_terminal_velocity`]: steady settling speed from particle and fluid properties.
+///
+/// # References
+///
+/// Method: `docs/methods/transient.md`, section `stokes_relaxation_time`.
 pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> Result<T, Error> {
     check_positive("diameter", diameter)?;
     check_positive("rho_particle", rho_particle)?;
@@ -109,6 +113,10 @@ pub fn stokes_relaxation_time<T: Float>(diameter: T, rho_particle: T, mu: T) -> 
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.
 /// - [`stokes_transient_distance`]: integrates the velocity over the elapsed time.
 /// - [`crate::stokes_terminal_velocity`]: computes the steady speed, not the transient velocity.
+///
+/// # References
+///
+/// Method: `docs/methods/transient.md`, section `stokes_transient_velocity`.
 pub fn stokes_transient_velocity<T: Float>(
     time: T,
     tau: T,
@@ -170,6 +178,10 @@ pub fn stokes_transient_velocity<T: Float>(
 /// - [`stokes_relaxation_time`]: computes `tau` from particle properties and viscosity.
 /// - [`stokes_transient_velocity`]: velocity rather than its time integral.
 /// - [`crate::stokes_terminal_velocity`]: the steady speed used as `v_terminal` with a chosen sign.
+///
+/// # References
+///
+/// Method: `docs/methods/transient.md`, section `stokes_transient_distance`.
 pub fn stokes_transient_distance<T: Float>(
     time: T,
     tau: T,

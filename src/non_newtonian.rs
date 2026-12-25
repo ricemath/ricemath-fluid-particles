@@ -105,6 +105,10 @@ fn terminal<T: Float>(args: [T; 6], method: Factor) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`power_law_drag_coefficient_amu`]: takes this number.
+///
+/// # References
+///
+/// Method: `docs/methods/non_newtonian.md`, section `power_law_particle_reynolds_number`.
 pub fn power_law_particle_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -143,6 +147,11 @@ pub fn power_law_particle_reynolds_number<T: Float>(
 /// # See also
 ///
 /// - [`power_law_drag_coefficient_kmy`]: the other factor.
+///
+/// # References
+///
+/// Method: `docs/methods/non_newtonian.md`, section `power_law_drag_coefficient_amu`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn power_law_drag_coefficient_amu<T: Float>(re: T, flow_index: T) -> Result<T, Error> {
     drag(re, flow_index, Factor::Amu)
 }
@@ -169,6 +178,11 @@ pub fn power_law_drag_coefficient_amu<T: Float>(re: T, flow_index: T) -> Result<
 /// # See also
 ///
 /// - [`power_law_drag_coefficient_amu`]: the other factor.
+///
+/// # References
+///
+/// Method: `docs/methods/non_newtonian.md`, section `power_law_drag_coefficient_kmy`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn power_law_drag_coefficient_kmy<T: Float>(re: T, flow_index: T) -> Result<T, Error> {
     drag(re, flow_index, Factor::Kmy)
 }
@@ -199,6 +213,11 @@ pub fn power_law_drag_coefficient_kmy<T: Float>(re: T, flow_index: T) -> Result<
 /// # See also
 ///
 /// - [`power_law_terminal_velocity_kmy`]: the other factor.
+///
+/// # References
+///
+/// Method: `docs/methods/non_newtonian.md`, section `power_law_terminal_velocity_amu`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn power_law_terminal_velocity_amu<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -245,6 +264,11 @@ pub fn power_law_terminal_velocity_amu<T: Float>(
 /// # See also
 ///
 /// - [`power_law_terminal_velocity_amu`]: the other factor.
+///
+/// # References
+///
+/// Method: `docs/methods/non_newtonian.md`, section `power_law_terminal_velocity_kmy`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn power_law_terminal_velocity_kmy<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -290,6 +314,10 @@ pub fn power_law_terminal_velocity_kmy<T: Float>(
 /// # See also
 ///
 /// - [`power_law_particle_reynolds_number`]: for fluids without a yield stress.
+///
+/// # References
+///
+/// Method: `docs/methods/non_newtonian.md`, section `gravity_yield_number`.
 pub fn gravity_yield_number<T: Float>(
     yield_stress: T,
     diameter: T,

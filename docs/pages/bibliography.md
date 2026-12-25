@@ -1,8 +1,8 @@
 # Bibliography
 
 Each work that a public function cites, its functions and whether it was read.
-13 of 237 public functions have a complete source record;
-224 are in the gap list (docs/missing-citations.txt).
+36 of 237 public functions have a complete source record;
+201 are in the gap list (docs/missing-citations.txt).
 
 ## cheng2009
 
@@ -20,13 +20,19 @@ Used by: `chitester_minimum_fluidization_reynolds`
 
 Ergun, S. (1952), Fluid flow through packed columns.
 Publication data checked: no. Read state: not read; the text was not available.
-Used by: `ergun_minimum_fluidization_reynolds`
+Used by: `ergun_minimum_fluidization_reynolds`, `ergun_pressure_gradient`, `ergun_superficial_velocity`
 
 ## ganser1993
 
 Ganser, G. H. (1993), A rational approach to drag prediction of spherical and nonspherical particles. Powder Technology 77(2), 143-152.
 DOI: 10.1016/0032-5910(93)80051-b. Publication data checked: Crossref register, 2026-12-25. Read state: not read; the text was not available.
 Used by: `ganser_drag_coefficient`
+
+## garside1977
+
+Garside, J.; Al-Dibouni, M. R. (1977), Velocity-Voidage Relationships for Fluidization and Sedimentation in Solid-Liquid Systems. Industrial & Engineering Chemistry Process Design and Development 16(2), 206-214.
+DOI: 10.1021/i260062a008. Publication data checked: Crossref register, 2026-12-25. Read state: not read; the text was not available.
+Used by: `garside_al_dibouni_exponent`
 
 ## grace1982
 
@@ -64,11 +70,23 @@ Morrison, F. A. (2013), An Introduction to Fluid Mechanics. Cambridge University
 DOI: 10.1017/cbo9781139047463. Publication data checked: Crossref register, 2026-12-25. Read state: not read; the text was not available.
 Used by: `morrison_drag_coefficient`
 
+## richardson1954
+
+Richardson, J. F.; Zaki, W. N. (1954), The sedimentation of a suspension of uniform spheres under conditions of viscous flow. Chemical Engineering Science 3(2), 65-73.
+DOI: 10.1016/0009-2509(54)85015-9. Publication data checked: Crossref register, 2026-12-25. Read state: not read; the text was not available.
+Used by: `expanded_bed_voidage`, `hindered_settling_velocity`, `richardson_zaki_exponent`
+
 ## rouse1938
 
 Rouse, H. (1938), Fluid Mechanics for Hydraulic Engineers.
 Publication data checked: no. Read state: not read; the text was not available.
 Used by: `rouse_drag_coefficient`
+
+## rowe1987
+
+Rowe, P. N. (1987), A convenient empirical equation for estimation of the Richardson-Zaki exponent. Chemical Engineering Science 42(11), 2795-2796.
+DOI: 10.1016/0009-2509(87)87035-5. Publication data checked: Crossref register, 2026-12-25. Read state: not read; the text was not available.
+Used by: `rowe_exponent`
 
 ## rybczynski1911
 

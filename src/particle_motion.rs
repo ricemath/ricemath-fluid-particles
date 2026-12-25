@@ -39,6 +39,11 @@ use crate::float::Float;
 /// # See also
 ///
 /// - [`particle_trajectory_step`], which does not include this force.
+///
+/// # References
+///
+/// Method: `docs/methods/particle_motion.md`, section `basset_history_force`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn basset_history_force<T: Float>(
     relative_velocity: &[T],
     dt: T,
@@ -154,6 +159,11 @@ fn add_scaled<T: Float>(a: [T; 4], b: [T; 4], h: T) -> [T; 4] {
 ///
 /// - [`crate::stokes_transient_velocity`]: closed form for Stokes drag without added mass.
 /// - [`basset_history_force`]: not included in this step.
+///
+/// # References
+///
+/// Method: `docs/methods/particle_motion.md`, section `particle_trajectory_step`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn particle_trajectory_step<T: Float>(
     state: [T; 4],
     sphere: SphereInFluid<T>,

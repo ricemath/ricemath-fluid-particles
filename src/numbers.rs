@@ -63,6 +63,10 @@ use crate::float::Float;
 /// [`packed_bed_reynolds_number`] includes bed voidage; [`archimedes_number`] uses buoyancy;
 /// [`crate::drag_coefficient`] accepts the particle Reynolds number.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `particle_reynolds_number`.
 pub fn particle_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -113,6 +117,10 @@ pub fn particle_reynolds_number<T: Float>(
 /// [`particle_reynolds_number`] omits voidage; [`crate::kta_pressure_gradient`] and
 /// [`crate::kozeny_carman_pressure_gradient`] enforce limits on the bed Reynolds number.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `packed_bed_reynolds_number`.
 pub fn packed_bed_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -166,6 +174,10 @@ pub fn packed_bed_reynolds_number<T: Float>(
 /// [`particle_reynolds_number`] uses velocity; [`crate::terminal_reynolds_number`] solves from Ar;
 /// [`crate::wen_yu_minimum_fluidization_reynolds`] estimates fluidization Re from Ar.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `archimedes_number`.
 pub fn archimedes_number<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -210,6 +222,10 @@ pub const FERGUSON_CHURCH_C2_ANGULAR: f64 = 1.2;
 /// # See also
 /// [`archimedes_number`], [`dimensionless_velocity`].
 /// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `dimensionless_diameter`.
 pub fn dimensionless_diameter<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -243,6 +259,10 @@ pub fn dimensionless_diameter<T: Float>(
 /// # See also
 /// [`dimensionless_diameter`], [`ferguson_church_dimensionless_velocity`].
 /// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `dimensionless_velocity`.
 pub fn dimensionless_velocity<T: Float>(
     velocity: T,
     rho_particle: T,
@@ -280,6 +300,10 @@ pub fn dimensionless_velocity<T: Float>(
 /// # See also
 /// [`particle_reynolds_number`], [`dimensionless_velocity`].
 /// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `stokes_number`.
 pub fn stokes_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -314,6 +338,11 @@ pub fn stokes_number<T: Float>(
 /// [`dimensionless_diameter`], [`dimensionless_velocity`], [`FERGUSON_CHURCH_C1`].
 /// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
 /// Ferguson-Church combines the scaled terms in `T`.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `ferguson_church_dimensionless_velocity`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn ferguson_church_dimensionless_velocity<T: Float>(
     d_star: T,
     c1: T,

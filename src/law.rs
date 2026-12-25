@@ -101,6 +101,10 @@ impl<T: Float> DragLaw<T> {
     /// [`crate::terminal_reynolds_number`] accepts it for a custom solve.
     /// # Precision
     /// Converts the selected dimensionless `f64` bound to `T`; no formula is evaluated.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/law.md`, section `draglawre_max`.
     #[must_use]
     pub fn re_max(self) -> T {
         T::from_f64(match self {
@@ -164,6 +168,10 @@ impl<T: Float> DragLaw<T> {
 /// [`crate::stokes_drag_coefficient`] evaluates one law directly.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// Delegated laws or caller closures retain their own precision policy.
+///
+/// # References
+///
+/// Method: `docs/methods/law.md`, section `drag_coefficient`.
 pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error> {
     match law {
         DragLaw::EngelundHansen => drag_simple::engelund_hansen_drag_coefficient(re),
@@ -240,6 +248,10 @@ pub fn drag_coefficient<T: Float>(law: DragLaw<T>, re: T) -> Result<T, Error> {
 /// [`crate::stokes_terminal_velocity`] uses a closed form with a Reynolds limit of 1.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// Delegated laws or caller closures retain their own precision policy.
+///
+/// # References
+///
+/// Method: `docs/methods/law.md`, section `settling_velocity`.
 pub fn settling_velocity<T: Float>(
     law: DragLaw<T>,
     diameter: T,

@@ -115,15 +115,14 @@ babu_minimum_fluidization_reynolds_u	same as `babu_minimum_fluidization_reynolds
 babu_minimum_fluidization_reynolds_propagate	same as `babu_minimum_fluidization_reynolds`; source not yet in the register; no source text was read
 thonglimp_minimum_fluidization_reynolds_u	same as `thonglimp_minimum_fluidization_reynolds`; source not yet in the register; no source text was read
 thonglimp_minimum_fluidization_reynolds_propagate	same as `thonglimp_minimum_fluidization_reynolds`; source not yet in the register; no source text was read
-richardson_zaki_exponent	next part
-garside_al_dibouni_exponent	next part
-rowe_exponent	next part
-hindered_settling_velocity	next part
-expanded_bed_voidage	next part
-francis_wall_factor	next part
-haberman_sayre_wall_factor	next part
-munroe_wall_factor	next part
-di_felice_wall_factor	next part
+richardson_zaki_exponent	the cited work was not read (read: none, locator missing)
+garside_al_dibouni_exponent	the cited work was not read (read: none, locator missing)
+rowe_exponent	the cited work was not read (read: none, locator missing)
+hindered_settling_velocity	the cited work was not read (read: none, locator missing)
+francis_wall_factor	source not yet in the register; no source text was read
+haberman_sayre_wall_factor	source not yet in the register; no source text was read
+munroe_wall_factor	source not yet in the register; no source text was read
+di_felice_wall_factor	source not yet in the register; no source text was read
 richardson_zaki_exponent_u	next part
 richardson_zaki_exponent_propagate	next part
 garside_al_dibouni_exponent_u	next part
@@ -142,15 +141,10 @@ munroe_wall_factor_u	next part
 munroe_wall_factor_propagate	next part
 di_felice_wall_factor_u	next part
 di_felice_wall_factor_propagate	next part
-DragLaw::re_max	next part
-drag_coefficient	next part
-settling_velocity	next part
-power_law_particle_reynolds_number	next part
-power_law_drag_coefficient_amu	next part
-power_law_drag_coefficient_kmy	next part
-power_law_terminal_velocity_amu	next part
-power_law_terminal_velocity_kmy	next part
-gravity_yield_number	next part
+power_law_drag_coefficient_amu	source not yet in the register; no source text was read
+power_law_drag_coefficient_kmy	source not yet in the register; no source text was read
+power_law_terminal_velocity_amu	source not yet in the register; no source text was read
+power_law_terminal_velocity_kmy	source not yet in the register; no source text was read
 power_law_particle_reynolds_number_u	next part
 power_law_particle_reynolds_number_propagate	next part
 power_law_drag_coefficient_amu_u	next part
@@ -163,13 +157,7 @@ power_law_terminal_velocity_kmy_u	next part
 power_law_terminal_velocity_kmy_propagate	next part
 gravity_yield_number_u	next part
 gravity_yield_number_propagate	next part
-particle_reynolds_number	next part
-packed_bed_reynolds_number	next part
-archimedes_number	next part
-dimensionless_diameter	next part
-dimensionless_velocity	next part
-stokes_number	next part
-ferguson_church_dimensionless_velocity	next part
+ferguson_church_dimensionless_velocity	source not yet in the register; no source text was read
 particle_reynolds_number_u	next part
 particle_reynolds_number_propagate	next part
 packed_bed_reynolds_number_u	next part
@@ -184,10 +172,9 @@ stokes_number_u	next part
 stokes_number_propagate	next part
 ferguson_church_dimensionless_velocity_u	next part
 ferguson_church_dimensionless_velocity_propagate	next part
-ergun_pressure_gradient	next part
-kta_pressure_gradient	next part
-kozeny_carman_pressure_gradient	next part
-ergun_superficial_velocity	next part
+ergun_pressure_gradient	the cited work was not read (read: none, locator missing)
+kta_pressure_gradient	source not yet in the register; no source text was read
+kozeny_carman_pressure_gradient	source not yet in the register; no source text was read
 ergun_pressure_gradient_u	next part
 ergun_pressure_gradient_propagate	next part
 kta_pressure_gradient_u	next part
@@ -196,29 +183,19 @@ kozeny_carman_pressure_gradient_u	next part
 kozeny_carman_pressure_gradient_propagate	next part
 ergun_superficial_velocity_u	next part
 ergun_superficial_velocity_propagate	next part
-basset_history_force	next part
-particle_trajectory_step	next part
-random_bed_voidage_jeschar	next part
-random_bed_voidage_dixon	next part
+basset_history_force	source not yet in the register; no source text was read
+particle_trajectory_step	source not yet in the register; no source text was read
+random_bed_voidage_jeschar	source not yet in the register; no source text was read
+random_bed_voidage_dixon	source not yet in the register; no source text was read
 random_bed_voidage_jeschar_u	next part
 random_bed_voidage_jeschar_propagate	next part
 random_bed_voidage_dixon_u	next part
 random_bed_voidage_dixon_propagate	next part
-terminal_reynolds_number	next part
-terminal_velocity	next part
-stokes_terminal_velocity	next part
 stokes_terminal_velocity_u	next part
 stokes_terminal_velocity_propagate	next part
-stokes_relaxation_time	next part
-stokes_transient_velocity	next part
-stokes_transient_distance	next part
 stokes_relaxation_time_u	next part
 stokes_relaxation_time_propagate	next part
 stokes_transient_velocity_u	next part
 stokes_transient_velocity_propagate	next part
 stokes_transient_distance_u	next part
 stokes_transient_distance_propagate	next part
-Measured::new	next part
-Measured::exact	next part
-Measured::value	next part
-Measured::std_dev	next part

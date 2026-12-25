@@ -155,6 +155,12 @@ fn check_kozeny_range<T: Float>(
 /// [`ergun_superficial_velocity`] inverts this relation; [`kta_pressure_gradient`] is a
 /// pebble-bed alternative; [`kozeny_carman_pressure_gradient`] keeps only viscous resistance.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/packed_bed.md`, section `ergun_pressure_gradient`.
+/// - Ergun, S. (1952), Fluid flow through packed columns. Role: formula. Locator: missing. Read: not read; the text was not available.
+/// - Gap: the cited work was not read (read: none, locator missing).
 pub fn ergun_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -214,6 +220,11 @@ pub fn ergun_pressure_gradient<T: Float>(
 /// [`kozeny_carman_pressure_gradient`] applies to viscous flow;
 /// [`packed_bed_reynolds_number`] checks the Reynolds-number convention.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/packed_bed.md`, section `kta_pressure_gradient`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn kta_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -277,6 +288,11 @@ pub fn kta_pressure_gradient<T: Float>(
 /// [`ergun_pressure_gradient`] also includes inertia; [`kta_pressure_gradient`] is a
 /// pebble-bed alternative; [`packed_bed_reynolds_number`] computes the range parameter.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/packed_bed.md`, section `kozeny_carman_pressure_gradient`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn kozeny_carman_pressure_gradient<T: Float>(
     diameter: T,
     voidage: T,
@@ -331,6 +347,11 @@ pub fn kozeny_carman_pressure_gradient<T: Float>(
 /// [`ergun_pressure_gradient`] is the forward relation;
 /// [`crate::expanded_bed_voidage`] instead infers the voidage of an expanded bed.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/packed_bed.md`, section `ergun_superficial_velocity`.
+/// - Ergun, S. (1952), Fluid flow through packed columns. Role: see-also. Locator: missing. Read: not read; the text was not available.
 pub fn ergun_superficial_velocity<T: Float>(
     diameter: T,
     voidage: T,
