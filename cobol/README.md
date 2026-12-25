@@ -753,7 +753,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 Everything above is unchanged: a plain call takes numbers `BY VALUE` and returns the same status and result as before. This section is for inputs that come from a measurement.
 
-The copybook `RMUNCERTAIN` has an entry that ends in `-U` for each of the first 44 double precision functions of this page and for the 10 functions of the list below (for example `RM-STOKES-DRAG-COEFFICIENT-U`), and the count of inputs as `...-U-N`. Copy it next to your program with the other copybooks. Compare the two calls:
+The copybook `RMUNCERTAIN` has an entry that ends in `-U` for each double precision function of this page that has an uncertainty form in C, from the lists below (for example `RM-STOKES-DRAG-COEFFICIENT-U`), and the count of inputs as `...-U-N`. Copy it next to your program with the other copybooks. Compare the two calls:
 
 | Call | Inputs | Result |
 | --- | --- | --- |
@@ -798,7 +798,7 @@ CALL RM-EOTVOS-NUMBER-U
           BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
 ```
 
-With the standard deviations 0.00001, 1, 0.001, 0.000072 and 0.00981 the value is 13.611375 and `RM-OUT-STD-DEV` is about 0.036. The other 20 functions follow in continuation tasks.
+With the standard deviations 0.00001, 1, 0.001, 0.000072 and 0.00981 the value is 13.611375 and `RM-OUT-STD-DEV` is about 0.036. The other 20 functions are in the lists below.
 
 ### More functions with an uncertainty entry (part 2)
 
@@ -816,4 +816,22 @@ CALL RM-MORTON-NUMBER-U
           BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
 ```
 
-With the standard deviations 0.003, 0.001, 0.001, 0.001 and 0.009 the value is 18 and `RM-OUT-STD-DEV` is about 0.106. The other 10 functions follow in a continuation task.
+With the standard deviations 0.003, 0.001, 0.001, 0.001 and 0.009 the value is 18 and `RM-OUT-STD-DEV` is about 0.106. The last 10 functions are in the list below.
+
+### More functions with an uncertainty entry (part 3)
+
+These 10 functions complete the set, in ASCII order of their names: `RM-POWER-LAW-DRAG-COEFFICIENT-AMU-U`, `RM-POWER-LAW-DRAG-COEFFICIENT-KMY-U`, `RM-POWER-LAW-PARTICLE-REYNOLDS-NUMBER-U`, `RM-POWER-LAW-TERMINAL-VELOCITY-AMU-U`, `RM-POWER-LAW-TERMINAL-VELOCITY-KMY-U`, `RM-RANDOM-BED-VOIDAGE-DIXON-U`, `RM-RANDOM-BED-VOIDAGE-JESCHAR-U`, `RM-STOKES-NUMBER-U`, `RM-THONGLIMP-MINIMUM-FLUIDIZATION-REYNOLDS-U` and `RM-TRAN-CONG-DRAG-COEFFICIENT-U`. Now each in-scope double precision function of the C header has an entry. The test `tests/cobol_uncertain_coverage.rs` reads the C header and fails when one has none. Example with the Stokes number (velocity 0.1, diameter 0.001, particle density 2650, viscosity 0.001, length 0.01):
+
+```cobol
+*> plain call: the value only
+CALL "rm_fluidparticles_stokes_number"
+    USING BY VALUE WS-V(1) BY VALUE WS-V(2) BY VALUE WS-V(3) BY VALUE WS-V(4) BY VALUE WS-V(5)
+          BY REFERENCE WS-PLAIN BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
+*> with an uncertainty: the same value (same bits) and its standard deviation
+CALL RM-STOKES-NUMBER-U
+    USING BY REFERENCE WS-VALS BY REFERENCE WS-DEVS BY VALUE WS-NULL
+          BY REFERENCE RM-MEASURED-OUT BY REFERENCE WS-GRADS
+          BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
+```
+
+With the standard deviations 0.0001, 0.000001, 2.65, 0.000001 and 0.00001 the value is about 1.4722 and `RM-OUT-STD-DEV` is about 0.004164.
