@@ -52,15 +52,22 @@ package Numbers with SPARK_Mode => Off is
    function Particle_Reynolds_Number
      (Velocity, Diameter, Rho_Fluid, Mu : U.Measured) return U.Measured_Result;
    function Packed_Bed_Reynolds_Number
-     (Velocity, Diameter, Rho_Fluid, Mu, Voidage : U.Measured) return U.Measured_Result;
+     (Velocity, Diameter, Rho_Fluid, Mu, Voidage : U.Measured)
+      return U.Measured_Result;
    function Archimedes_Number
-     (Diameter, Rho_Particle, Rho_Fluid, Mu, G : U.Measured) return U.Measured_Result;
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, G : U.Measured)
+      return U.Measured_Result;
    function Dimensionless_Diameter
-     (Diameter, Rho_Particle, Rho_Fluid, Mu, G : U.Measured) return U.Measured_Result;
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, G : U.Measured)
+      return U.Measured_Result;
    function Dimensionless_Velocity
-     (Velocity, Rho_Particle, Rho_Fluid, Mu, G : U.Measured) return U.Measured_Result;
+     (Velocity, Rho_Particle, Rho_Fluid, Mu, G : U.Measured)
+      return U.Measured_Result;
    function Ferguson_Church_Dimensionless_Velocity
      (D_Star, C1, C2 : U.Measured) return U.Measured_Result;
    function Stokes_Number
-     (Velocity, Diameter, Rho_Particle, Mu, Length : U.Measured) return U.Measured_Result;
+     (Velocity, Diameter, Rho_Particle, Mu, Length : U.Measured)
+      return U.Measured_Result;
+   --  Measured overloads: each input carries a standard deviation. The
+   --  gradient is numeric. The plain functions do not change.
 end Numbers;

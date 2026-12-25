@@ -160,4 +160,109 @@ package body Hindered is
          return Value (Powf (Base, Exponent));
       end;
    end Di_Felice_Wall_Factor;
+
+   function Richardson_Zaki_Exponent
+     (Re, Wall_Ratio : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Richardson_Zaki_Exponent (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Wall_Ratio.Value],
+           [Re.Std_Dev, Wall_Ratio.Std_Dev],
+           "re,wall_ratio");
+   end Richardson_Zaki_Exponent;
+
+   function Garside_Al_Dibouni_Exponent
+     (Re : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Garside_Al_Dibouni_Exponent (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Re.Value], [Re.Std_Dev], "re");
+   end Garside_Al_Dibouni_Exponent;
+
+   function Rowe_Exponent (Re : U.Measured) return U.Measured_Result is
+      function Plain (X : U.Real_Array) return Result
+      is (Rowe_Exponent (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Re.Value], [Re.Std_Dev], "re");
+   end Rowe_Exponent;
+
+   function Hindered_Settling_Velocity
+     (V_Terminal, Voidage, Exponent : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Hindered_Settling_Velocity (X (1), X (2), X (3)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([V_Terminal.Value, Voidage.Value, Exponent.Value],
+           [V_Terminal.Std_Dev, Voidage.Std_Dev, Exponent.Std_Dev],
+           "v_terminal,voidage,exponent");
+   end Hindered_Settling_Velocity;
+
+   function Expanded_Bed_Voidage
+     (Velocity, V_Terminal, Exponent : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Expanded_Bed_Voidage (X (1), X (2), X (3)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Velocity.Value, V_Terminal.Value, Exponent.Value],
+           [Velocity.Std_Dev, V_Terminal.Std_Dev, Exponent.Std_Dev],
+           "velocity,v_terminal,exponent");
+   end Expanded_Bed_Voidage;
+
+   function Francis_Wall_Factor
+     (Wall_Ratio : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Francis_Wall_Factor (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Wall_Ratio.Value], [Wall_Ratio.Std_Dev], "wall_ratio");
+   end Francis_Wall_Factor;
+
+   function Haberman_Sayre_Wall_Factor
+     (Wall_Ratio : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Haberman_Sayre_Wall_Factor (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Wall_Ratio.Value], [Wall_Ratio.Std_Dev], "wall_ratio");
+   end Haberman_Sayre_Wall_Factor;
+
+   function Munroe_Wall_Factor
+     (Wall_Ratio : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Munroe_Wall_Factor (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Wall_Ratio.Value], [Wall_Ratio.Std_Dev], "wall_ratio");
+   end Munroe_Wall_Factor;
+
+   function Di_Felice_Wall_Factor
+     (Re, Wall_Ratio : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Di_Felice_Wall_Factor (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Wall_Ratio.Value],
+           [Re.Std_Dev, Wall_Ratio.Std_Dev],
+           "re,wall_ratio");
+   end Di_Felice_Wall_Factor;
+
 end Hindered;

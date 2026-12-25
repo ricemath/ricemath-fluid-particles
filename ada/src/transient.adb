@@ -94,4 +94,47 @@ package body Transient is
          return Value (Tau * V0 * P + V_Terminal * (Time - Tau * P));
       end;
    end Stokes_Transient_Distance;
+
+   function Stokes_Relaxation_Time
+     (Diameter, Rho_Particle, Mu : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Stokes_Relaxation_Time (X (1), X (2), X (3)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value, Rho_Particle.Value, Mu.Value],
+           [Diameter.Std_Dev, Rho_Particle.Std_Dev, Mu.Std_Dev],
+           "diameter,rho_particle,mu");
+   end Stokes_Relaxation_Time;
+
+   function Stokes_Transient_Velocity
+     (Time, Tau, V0, V_Terminal : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Stokes_Transient_Velocity (X (1), X (2), X (3), X (4)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Time.Value, Tau.Value, V0.Value, V_Terminal.Value],
+           [Time.Std_Dev, Tau.Std_Dev, V0.Std_Dev, V_Terminal.Std_Dev],
+           "time,tau,v0,v_terminal");
+   end Stokes_Transient_Velocity;
+
+   function Stokes_Transient_Distance
+     (Time, Tau, V0, V_Terminal : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Stokes_Transient_Distance (X (1), X (2), X (3), X (4)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Time.Value, Tau.Value, V0.Value, V_Terminal.Value],
+           [Time.Std_Dev, Tau.Std_Dev, V0.Std_Dev, V_Terminal.Std_Dev],
+           "time,tau,v0,v_terminal");
+   end Stokes_Transient_Distance;
+
 end Transient;
