@@ -177,6 +177,18 @@ for my $row (@CALLBACK) {
     }
 }
 
+# basset_history_force(\@relative_velocity, dt, diameter, rho_fluid, mu)
+# particle_trajectory_step(\@state, diameter, rho_particle, rho_fluid, mu, g, \@fluid_velocity, dt, drag)
+# The argument checks are in FFI.pm, so that they croak with the name of the function.
+for my $suffix ( q{}, '_f32' ) {
+    my $type = $suffix ? 'float' : 'double';
+    for my $name (qw(basset_history_force particle_trajectory_step)) {
+        my $call  = Math::RiceMath::FluidParticles::FFI->can("call_$name");
+        my $cname = "rm_fluidparticles_$name$suffix";
+        define( "$name$suffix", sub { return $call->( "$name$suffix", $cname, $type, @_ ) } );
+    }
+}
+
 for my $row (@TABLE) {
     my ( $name, @arg ) = @{$row};
     for my $suffix ( q{}, '_f32' ) {
@@ -2112,6 +2124,70 @@ Example:
     use Math::RiceMath::FluidParticles qw(random_bed_voidage_dixon random_bed_voidage_dixon_f32);
     printf "%.6g\n", random_bed_voidage_dixon(0.1);
     printf "%.6g\n", random_bed_voidage_dixon_f32(0.1);
+
+=head2 basset_history_force, basset_history_force_f32
+
+Gives the Basset history force on a sphere from a list of past relative velocities.
+
+Call form: C<basset_history_force(\@relative_velocity, dt, diameter, rho_fluid, mu)>. The single precision call is C<basset_history_force_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<relative_velocity>: array reference with the relative velocity at each time step (number, unit: m/s). Limits: It must have at least one value, and each value must be finite.
+
+Input C<dt>: time step (number, unit: s). Limits: It must be more than 0.
+
+Input C<diameter>: particle diameter (number, unit: m). Limits: It must be more than 0.
+
+Input C<rho_fluid>: fluid density (number, unit: kg/m^3). Limits: It must be more than 0.
+
+Input C<mu>: fluid viscosity (number, unit: Pa s). Limits: It must be more than 0.
+
+Returns: a Perl number. The history force (unit: N). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(basset_history_force basset_history_force_f32);
+    printf "%.6g\n", basset_history_force( [ 0.0, 0.01, 0.02 ], 0.01, 0.0001, 1000, 0.001 );
+    printf "%.6g\n", basset_history_force_f32( [ 0.0, 0.01, 0.02 ], 0.01, 0.0001, 1000, 0.001 );
+
+=head2 particle_trajectory_step, particle_trajectory_step_f32
+
+Moves a sphere one time step in a plane. The state is C<[x, y, vx, vy]>.
+
+Call form: C<particle_trajectory_step(\@state, diameter, rho_particle, rho_fluid, mu, g, \@fluid_velocity, dt, drag)>. The single precision call is C<particle_trajectory_step_f32(...)>. Both return an array reference with 4 numbers.
+
+Inputs:
+
+Input C<state>: array reference C<[x, y, vx, vy]> (unit: m and m/s). Limits: 4 finite values.
+
+Input C<diameter>, C<rho_particle>, C<rho_fluid>, C<mu>, C<g>: sphere and fluid values in SI units. Limits: each must be more than 0.
+
+Input C<fluid_velocity>: array reference with 2 numbers (unit: m/s).
+
+Input C<dt>: time step (number, unit: s). Limits: It must be more than 0.
+
+Input C<drag>: code reference. It takes the Reynolds number and returns the drag coefficient. An exception in it does not cross the C call; it is thrown again when the call returns.
+
+Returns: an array reference C<[x, y, vx, vy]> after the step. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(particle_trajectory_step);
+    my $next = particle_trajectory_step( [ 0, 0, 0, 0 ], 0.0001, 2650, 1000, 0.001, 9.80665,
+        [ 0, 0 ], 0.001, sub { 24 / $_[0] } );
 
 =head2 almedeij_drag_coefficient, almedeij_drag_coefficient_f32
 

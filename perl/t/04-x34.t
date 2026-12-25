@@ -62,10 +62,23 @@ for my $case ( [ 'power_law_drag_coefficient_amu', 1.5, 0.5 ], [ 'random_bed_voi
         "$function error class" );
 }
 
-# Given the 19 functions of the part, when the C ABI list is checked, then exactly these two have
-# no C ABI entry and no Perl binding. The test fails if this list changes.
-my @no_c_abi = qw(basset_history_force particle_trajectory_step);
-is( [ grep { !Math::RiceMath::FluidParticles->can($_) } @no_c_abi ],
-    [@no_c_abi], 'basset_history_force and particle_trajectory_step are not bound' );
+# Given the C header, when the two particle motion functions are looked up, then Perl binds them
+# and their f32 twins.
+my @motion = qw(basset_history_force particle_trajectory_step);
+is( [ grep { !Math::RiceMath::FluidParticles->can($_) } map { ( $_, $_ . '_f32' ) } @motion ],
+    [], 'basset_history_force and particle_trajectory_step are bound' );
+
+# Given a wrong argument count or a drag that is not a code ref, when the function runs, then it dies.
+ok( dies { Math::RiceMath::FluidParticles::basset_history_force( [1], 0.1 ) },
+    'basset_history_force rejects a wrong argument count' );
+ok( dies {
+        Math::RiceMath::FluidParticles::particle_trajectory_step(
+            [ 0, 0, 0, 0 ],
+            1,   2, 3, 4, 5, [ 0, 0 ],
+            0.1, 7
+        )
+    },
+    'particle_trajectory_step rejects a drag that is not a code ref'
+);
 is( scalar( keys %name ), 16, 'Perl binds the 16 functions of the C ABI' );
 done_testing;

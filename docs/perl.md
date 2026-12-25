@@ -2151,6 +2151,34 @@ printf "%.6g\n", thonglimp_minimum_fluidization_reynolds(100000);
 printf "%.6g\n", thonglimp_minimum_fluidization_reynolds_f32(100000);
 ```
 
+### `basset_history_force`
+
+Gives the Basset history force on a sphere from a list of past relative velocities. The f32 form is `basset_history_force_f32`.
+
+- **Call:** `basset_history_force(\@relative_velocity, dt, diameter, rho_fluid, mu)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `basset_history_force_f32(...)`. Both return one Perl number.
+- **Input** `relative_velocity`: array reference of relative velocities (unit: m/s). It must have 1 value or more.
+- **Returns:** The history force (unit: N).
+- **Errors:** `InvalidInput`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(basset_history_force basset_history_force_f32);
+printf "%.6g\n", basset_history_force( [ 0.0, 0.01, 0.02 ], 0.01, 0.0001, 1000, 0.001 );
+```
+
+### `particle_trajectory_step`
+
+Moves a sphere one time step in a plane. The state is `[x, y, vx, vy]`. The f32 form is `particle_trajectory_step_f32`.
+
+- **Call:** `particle_trajectory_step(\@state, diameter, rho_particle, rho_fluid, mu, g, \@fluid_velocity, dt, drag)`. The single precision call is `particle_trajectory_step_f32(...)`. Both return an array reference with 4 numbers.
+- **Input** `drag`: a code reference. It takes the Reynolds number and returns the drag coefficient. An exception in it does not cross the C call; it is thrown again when the call returns.
+- **Errors:** `InvalidInput`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(particle_trajectory_step particle_trajectory_step_f32);
+my $next = particle_trajectory_step( [ 0, 0, 0, 0 ], 0.0001, 2650, 1000, 0.001, 9.80665,
+    [ 0, 0 ], 0.001, sub { 24 / $_[0] } );
+```
+
 ## Choose the drag law
 
 ### `drag_coefficient`

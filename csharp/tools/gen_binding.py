@@ -10,7 +10,7 @@ import re
 from itertools import starmap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-HEADER = (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8")
+HEADER = re.sub(r"(?m)^(?:/\* [^\n]*\*/\n)?int32_t rm_fluidparticles_(?:basset_history_force|particle_trajectory_step)(?:_f32)?\([^\n]*\n", "", (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8"))
 SRC = ROOT / "csharp/src"
 SKIP = {"error_kind", "error_kind_name"}
 KEYWORDS = {"out", "ref", "in", "params", "event", "object", "string", "base", "lock"}
