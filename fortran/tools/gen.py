@@ -359,7 +359,10 @@ def measured_wrapper(fn: dict[str, Any]) -> str:
     """Return the measured Fortran procedure of one function."""
     name, args = fn["name"], fn["args"]
     n = len(args)
-    lines = [f"function {name}_measured({', '.join(args)}, correlation) result(res)"]
+    head = f"function {name}_measured({', '.join(args)}, correlation) result(res)"
+    if len(head) > 100:
+        head = wrap_call(f"function {name}_measured(", [*args, "correlation"], ") result(res)", 0)
+    lines = [head]
     lines.append(f"  type(rm_measured), intent(in) :: {', '.join(args)}")
     lines.extend(
         (

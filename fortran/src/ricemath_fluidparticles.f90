@@ -5639,7 +5639,8 @@ function particle_reynolds_number_measured(velocity, diameter, rho_fluid, mu, co
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function packed_bed_reynolds_number_measured(velocity, diameter, rho_fluid, mu, voidage, correlation) result(res)
+function packed_bed_reynolds_number_measured(velocity, diameter, rho_fluid, mu, voidage, &
+  correlation) result(res)
   type(rm_measured), intent(in) :: velocity, diameter, rho_fluid, mu, voidage
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -6451,7 +6452,8 @@ function expanded_bed_voidage_measured(velocity, v_terminal, n, correlation) res
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function ergun_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, correlation) result(res)
+function ergun_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, &
+  correlation) result(res)
   type(rm_measured), intent(in) :: diameter, voidage, velocity, rho_fluid, mu
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -6507,7 +6509,8 @@ function kta_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, 
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function kozeny_carman_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, correlation) result(res)
+function kozeny_carman_pressure_gradient_measured(diameter, voidage, velocity, rho_fluid, mu, &
+  correlation) result(res)
   type(rm_measured), intent(in) :: diameter, voidage, velocity, rho_fluid, mu
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -6535,7 +6538,8 @@ function kozeny_carman_pressure_gradient_measured(diameter, voidage, velocity, r
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function ergun_superficial_velocity_measured(diameter, voidage, gradient, rho_fluid, mu, correlation) result(res)
+function ergun_superficial_velocity_measured(diameter, voidage, gradient, rho_fluid, mu, &
+  correlation) result(res)
   type(rm_measured), intent(in) :: diameter, voidage, gradient, rho_fluid, mu
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -6674,7 +6678,8 @@ function stokes_terminal_velocity_measured(diameter, rho_particle, rho_fluid, mu
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function fluidized_bed_pressure_drop_measured(height, voidage, rho_particle, rho_fluid, g, correlation) result(res)
+function fluidized_bed_pressure_drop_measured(height, voidage, rho_particle, rho_fluid, g, &
+  correlation) result(res)
   type(rm_measured), intent(in) :: height, voidage, rho_particle, rho_fluid, g
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -7110,7 +7115,8 @@ function hadamard_rybczynski_drag_coefficient_measured(re, viscosity_ratio, corr
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function hadamard_rybczynski_terminal_velocity_measured(diameter, rho_particle, rho_fluid, mu, mu_particle, g, correlation) result(res)
+function hadamard_rybczynski_terminal_velocity_measured(diameter, rho_particle, rho_fluid, mu, &
+  mu_particle, g, correlation) result(res)
   type(rm_measured), intent(in) :: diameter, rho_particle, rho_fluid, mu, mu_particle, g
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -7140,7 +7146,8 @@ function hadamard_rybczynski_terminal_velocity_measured(diameter, rho_particle, 
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function holzer_sommerfeld_drag_coefficient_measured(re, sphericity, crosswise_sphericity, correlation) result(res)
+function holzer_sommerfeld_drag_coefficient_measured(re, sphericity, crosswise_sphericity, &
+  correlation) result(res)
   type(rm_measured), intent(in) :: re, sphericity, crosswise_sphericity
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -7196,7 +7203,8 @@ function tran_cong_drag_coefficient_measured(re, diameter_ratio, circularity, co
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function power_law_particle_reynolds_number_measured(velocity, diameter, rho_fluid, consistency, flow_index, correlation) result(res)
+function power_law_particle_reynolds_number_measured(velocity, diameter, rho_fluid, &
+  consistency, flow_index, correlation) result(res)
   type(rm_measured), intent(in) :: velocity, diameter, rho_fluid, consistency, flow_index
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -7279,7 +7287,8 @@ function power_law_drag_coefficient_kmy_measured(re, flow_index, correlation) re
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function power_law_terminal_velocity_amu_measured(diameter, rho_particle, rho_fluid, consistency, flow_index, g, correlation) result(res)
+function power_law_terminal_velocity_amu_measured(diameter, rho_particle, rho_fluid, &
+  consistency, flow_index, g, correlation) result(res)
   type(rm_measured), intent(in) :: diameter, rho_particle, rho_fluid, consistency, flow_index, g
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -7309,7 +7318,8 @@ function power_law_terminal_velocity_amu_measured(diameter, rho_particle, rho_fl
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function power_law_terminal_velocity_kmy_measured(diameter, rho_particle, rho_fluid, consistency, flow_index, g, correlation) result(res)
+function power_law_terminal_velocity_kmy_measured(diameter, rho_particle, rho_fluid, &
+  consistency, flow_index, g, correlation) result(res)
   type(rm_measured), intent(in) :: diameter, rho_particle, rho_fluid, consistency, flow_index, g
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -7339,7 +7349,8 @@ function power_law_terminal_velocity_kmy_measured(diameter, rho_particle, rho_fl
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function gravity_yield_number_measured(yield_stress, diameter, rho_particle, rho_fluid, g, correlation) result(res)
+function gravity_yield_number_measured(yield_stress, diameter, rho_particle, rho_fluid, g, &
+  correlation) result(res)
   type(rm_measured), intent(in) :: yield_stress, diameter, rho_particle, rho_fluid, g
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -7368,7 +7379,8 @@ function gravity_yield_number_measured(yield_stress, diameter, rho_particle, rho
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function eotvos_number_measured(diameter, rho_particle, rho_fluid, surface_tension, g, correlation) result(res)
+function eotvos_number_measured(diameter, rho_particle, rho_fluid, surface_tension, g, &
+  correlation) result(res)
   type(rm_measured), intent(in) :: diameter, rho_particle, rho_fluid, surface_tension, g
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
@@ -7562,7 +7574,8 @@ function distorted_drag_coefficient_ishii_zuber_measured(eotvos, correlation) re
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
-function grace_terminal_velocity_measured(diameter, rho_particle, rho_fluid, mu, surface_tension, g, correlation) result(res)
+function grace_terminal_velocity_measured(diameter, rho_particle, rho_fluid, mu, &
+  surface_tension, g, correlation) result(res)
   type(rm_measured), intent(in) :: diameter, rho_particle, rho_fluid, mu, surface_tension, g
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
