@@ -9,7 +9,7 @@ A sphere in a power-law fluid in creeping flow. The fluid law is shear stress = 
 Re = rho_fluid |v|^(2 - n) d^n / K
 ```
 **Steps in the code.**
-1. Check `velocity` is not NaN-negative (its absolute value is used), then `diameter`, `rho_fluid`, `consistency`, `flow_index` > 0 (`InvalidInput`).
+1. Check that `|velocity|` is a number that is not negative (so a NaN fails; the sign is dropped), then `diameter`, `rho_fluid`, `consistency`, `flow_index` > 0 (`InvalidInput`).
 2. Compute |v|^(2 - n) with `powf`, and d^n.
 3. Return (rho_fluid / K) * |v|^(2 - n) * d^n through `value`.
 **Valid range and errors.** `flow_index` is any positive number here (the 0.1 to 1 limit applies to the drag and velocity functions). The sign of `velocity` is dropped.
