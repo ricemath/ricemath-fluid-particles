@@ -1665,7 +1665,7 @@ With a diameter of 0.003 m, a voidage of 0.4, a velocity of 0.05 m/s, a density 
 
 ### Kta_Pressure_Gradient
 
-**In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for pebble beds with a voidage in a narrow band.
+**In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for beds with a voidage in a narrow band.
 
 **Inputs:**
 - `diameter`: particle diameter, in m. It must be more than 0.
