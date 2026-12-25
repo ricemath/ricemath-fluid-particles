@@ -3481,7 +3481,8 @@ status = rm_fluidparticles_particle_trajectory_step_f32(drag_cd_f32, NULL, state
 (void)printf("f32: status=%d vy=%.7g\n", (int)status, (double)out32[3]);
 ```
 ```text
-PLACEHOLDER
+f64: status=0 vy=0.000499247588528645
+f32: status=0 vy=0.0004992476
 ```
 
 - **Method:** It uses the fourth-order Runge-Kutta method on the force balance with drag, gravity with buoyancy, and added mass.
