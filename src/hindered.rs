@@ -618,19 +618,10 @@ fn garside_al_dibouni_exponent_propagation<T: Float>(
     )
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn garside_al_dibouni_exponent_dual(
-    x: [f64; 1],
-    _s: [f64; 1],
-    _l: [[f64; 1]; 1],
-    _f: bool,
-) -> Core<1> {
+fn garside_al_dibouni_exponent_dual(x: [f64; 1]) -> Pair<1> {
     let [re] = Dual::vars(x);
     let a = re.powf(0.9).k(0.1);
-    Ok(((a.k(2.7).plus(5.1)) / a.plus(1.0), None))
+    ((a.k(2.7).plus(5.1)) / a.plus(1.0), None)
 }
 
 /// The rowe exponent with measured inputs, in the order of [`rowe_exponent`].
@@ -711,14 +702,10 @@ fn rowe_exponent_propagation<T: Float>(
     )
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn rowe_exponent_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn rowe_exponent_dual(x: [f64; 1]) -> Pair<1> {
     let [re] = Dual::vars(x);
     let b = re.powf(0.75);
-    Ok(((b.k(0.41).plus(4.7)) / (b.k(0.175).plus(1.0)), None))
+    ((b.k(0.41).plus(4.7)) / (b.k(0.175).plus(1.0)), None)
 }
 
 /// The hindered settling velocity with measured inputs, in the order of [`hindered_settling_velocity`].
