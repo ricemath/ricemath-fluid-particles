@@ -351,7 +351,7 @@ class Register:
                     f"Locator: {ref.get('locator', 'missing')}. Read: {read}."
                 )
         if name in self.gaps:
-            lines.append(f"Gap: {self.gaps[name]}.")
+            lines.append(f"- Gap: {self.gaps[name]}.")
         return [f"{indent}/// {x}".rstrip() for x in lines]
 
     def rust_files(self) -> dict[pathlib.Path, str]:

@@ -131,7 +131,7 @@ pub fn morton_number<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fluid_particle.md`, section `mendelson_bubble_velocity`.
-/// Gap: source not yet in the register; no source text was read.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn mendelson_bubble_velocity<T: Float>(
     diameter: T,
     rho_fluid: T,
@@ -172,7 +172,7 @@ pub fn mendelson_bubble_velocity<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fluid_particle.md`, section `davies_taylor_bubble_velocity`.
-/// Gap: source not yet in the register; no source text was read.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn davies_taylor_bubble_velocity<T: Float>(curvature_radius: T, g: T) -> Result<T, Error> {
     check_positive("curvature_radius", curvature_radius)?;
     check_positive("g", g)?;
@@ -217,7 +217,7 @@ fn tomiyama<T: Float>(re: T, eotvos: T, lead: f64, cap: Option<f64>) -> Result<T
 /// # References
 ///
 /// Method: `docs/methods/fluid_particle.md`, section `bubble_drag_coefficient_tomiyama_clean`.
-/// Gap: source not yet in the register; no source text was read.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn bubble_drag_coefficient_tomiyama_clean<T: Float>(re: T, eotvos: T) -> Result<T, Error> {
     tomiyama(re, eotvos, 16.0, Some(48.0))
 }
@@ -250,7 +250,7 @@ pub fn bubble_drag_coefficient_tomiyama_clean<T: Float>(re: T, eotvos: T) -> Res
 /// # References
 ///
 /// Method: `docs/methods/fluid_particle.md`, section `bubble_drag_coefficient_tomiyama_contaminated`.
-/// Gap: source not yet in the register; no source text was read.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn bubble_drag_coefficient_tomiyama_contaminated<T: Float>(
     re: T,
     eotvos: T,
@@ -284,7 +284,7 @@ pub fn bubble_drag_coefficient_tomiyama_contaminated<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fluid_particle.md`, section `distorted_drag_coefficient_ishii_zuber`.
-/// Gap: source not yet in the register; no source text was read.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn distorted_drag_coefficient_ishii_zuber<T: Float>(eotvos: T) -> Result<T, Error> {
     check_positive("eotvos", eotvos)?;
     value(T::TWO * eotvos.sqrt() / T::from_f64(3.0))
@@ -325,7 +325,7 @@ pub fn distorted_drag_coefficient_ishii_zuber<T: Float>(eotvos: T) -> Result<T, 
 /// # References
 ///
 /// Method: `docs/methods/fluid_particle.md`, section `grace_terminal_velocity`.
-/// Gap: source not yet in the register; no source text was read.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn grace_terminal_velocity<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -792,7 +792,7 @@ fn morton_number_propagation<T: Float>(
 /// # References
 ///
 /// Same method as `mendelson_bubble_velocity`; its sources are listed there.
-/// Gap: same as `mendelson_bubble_velocity`; source not yet in the register; no source text was read.
+/// - Gap: same as `mendelson_bubble_velocity`; source not yet in the register; no source text was read.
 pub fn mendelson_bubble_velocity_u<T: Float>(
     diameter: Measured<T>,
     rho_fluid: Measured<T>,
@@ -827,7 +827,7 @@ pub fn mendelson_bubble_velocity_u<T: Float>(
 /// # References
 ///
 /// Same method as `mendelson_bubble_velocity`; its sources are listed there.
-/// Gap: same as `mendelson_bubble_velocity`; source not yet in the register; no source text was read.
+/// - Gap: same as `mendelson_bubble_velocity`; source not yet in the register; no source text was read.
 pub fn mendelson_bubble_velocity_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -890,7 +890,7 @@ fn mendelson_bubble_velocity_propagation<T: Float>(
 /// # References
 ///
 /// Same method as `davies_taylor_bubble_velocity`; its sources are listed there.
-/// Gap: same as `davies_taylor_bubble_velocity`; source not yet in the register; no source text was read.
+/// - Gap: same as `davies_taylor_bubble_velocity`; source not yet in the register; no source text was read.
 pub fn davies_taylor_bubble_velocity_u<T: Float>(
     curvature_radius: Measured<T>,
     g: Measured<T>,
@@ -923,7 +923,7 @@ pub fn davies_taylor_bubble_velocity_u<T: Float>(
 /// # References
 ///
 /// Same method as `davies_taylor_bubble_velocity`; its sources are listed there.
-/// Gap: same as `davies_taylor_bubble_velocity`; source not yet in the register; no source text was read.
+/// - Gap: same as `davies_taylor_bubble_velocity`; source not yet in the register; no source text was read.
 pub fn davies_taylor_bubble_velocity_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -981,7 +981,7 @@ fn davies_taylor_bubble_velocity_propagation<T: Float>(
 /// # References
 ///
 /// Same method as `bubble_drag_coefficient_tomiyama_clean`; its sources are listed there.
-/// Gap: same as `bubble_drag_coefficient_tomiyama_clean`; source not yet in the register; no source text was read.
+/// - Gap: same as `bubble_drag_coefficient_tomiyama_clean`; source not yet in the register; no source text was read.
 pub fn bubble_drag_coefficient_tomiyama_clean_u<T: Float>(
     re: Measured<T>,
     eotvos: Measured<T>,
@@ -1014,7 +1014,7 @@ pub fn bubble_drag_coefficient_tomiyama_clean_u<T: Float>(
 /// # References
 ///
 /// Same method as `bubble_drag_coefficient_tomiyama_clean`; its sources are listed there.
-/// Gap: same as `bubble_drag_coefficient_tomiyama_clean`; source not yet in the register; no source text was read.
+/// - Gap: same as `bubble_drag_coefficient_tomiyama_clean`; source not yet in the register; no source text was read.
 pub fn bubble_drag_coefficient_tomiyama_clean_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -1072,7 +1072,7 @@ fn bubble_drag_coefficient_tomiyama_clean_propagation<T: Float>(
 /// # References
 ///
 /// Same method as `bubble_drag_coefficient_tomiyama_contaminated`; its sources are listed there.
-/// Gap: same as `bubble_drag_coefficient_tomiyama_contaminated`; source not yet in the register; no source text was read.
+/// - Gap: same as `bubble_drag_coefficient_tomiyama_contaminated`; source not yet in the register; no source text was read.
 pub fn bubble_drag_coefficient_tomiyama_contaminated_u<T: Float>(
     re: Measured<T>,
     eotvos: Measured<T>,
@@ -1105,7 +1105,7 @@ pub fn bubble_drag_coefficient_tomiyama_contaminated_u<T: Float>(
 /// # References
 ///
 /// Same method as `bubble_drag_coefficient_tomiyama_contaminated`; its sources are listed there.
-/// Gap: same as `bubble_drag_coefficient_tomiyama_contaminated`; source not yet in the register; no source text was read.
+/// - Gap: same as `bubble_drag_coefficient_tomiyama_contaminated`; source not yet in the register; no source text was read.
 pub fn bubble_drag_coefficient_tomiyama_contaminated_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -1163,7 +1163,7 @@ fn bubble_drag_coefficient_tomiyama_contaminated_propagation<T: Float>(
 /// # References
 ///
 /// Same method as `distorted_drag_coefficient_ishii_zuber`; its sources are listed there.
-/// Gap: same as `distorted_drag_coefficient_ishii_zuber`; source not yet in the register; no source text was read.
+/// - Gap: same as `distorted_drag_coefficient_ishii_zuber`; source not yet in the register; no source text was read.
 pub fn distorted_drag_coefficient_ishii_zuber_u<T: Float>(
     eotvos: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1195,7 +1195,7 @@ pub fn distorted_drag_coefficient_ishii_zuber_u<T: Float>(
 /// # References
 ///
 /// Same method as `distorted_drag_coefficient_ishii_zuber`; its sources are listed there.
-/// Gap: same as `distorted_drag_coefficient_ishii_zuber`; source not yet in the register; no source text was read.
+/// - Gap: same as `distorted_drag_coefficient_ishii_zuber`; source not yet in the register; no source text was read.
 pub fn distorted_drag_coefficient_ishii_zuber_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1253,7 +1253,7 @@ fn distorted_drag_coefficient_ishii_zuber_propagation<T: Float>(
 /// # References
 ///
 /// Same method as `grace_terminal_velocity`; its sources are listed there.
-/// Gap: same as `grace_terminal_velocity`; source not yet in the register; no source text was read.
+/// - Gap: same as `grace_terminal_velocity`; source not yet in the register; no source text was read.
 pub fn grace_terminal_velocity_u<T: Float>(
     diameter: Measured<T>,
     rho_particle: Measured<T>,
@@ -1290,7 +1290,7 @@ pub fn grace_terminal_velocity_u<T: Float>(
 /// # References
 ///
 /// Same method as `grace_terminal_velocity`; its sources are listed there.
-/// Gap: same as `grace_terminal_velocity`; source not yet in the register; no source text was read.
+/// - Gap: same as `grace_terminal_velocity`; source not yet in the register; no source text was read.
 pub fn grace_terminal_velocity_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],

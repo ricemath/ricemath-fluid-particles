@@ -27,17 +27,13 @@ note = "No work of the register is named for this function yet."
 ["haider_levenspiel_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_curve.md#haider_levenspiel_drag_coefficient"
-refs = [
-  { work = "haider1989", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "haider1989", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["morrison_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_curve.md#morrison_drag_coefficient"
-refs = [
-  { work = "morrison2013", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "morrison2013", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["almedeij_drag_coefficient"]
@@ -80,65 +76,49 @@ note = "Not read: the formula is the commonly quoted form; the work gives its pu
 ["haider_levenspiel_shape_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_shape.md#haider_levenspiel_shape_drag_coefficient"
-refs = [
-  { work = "haider1989", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "haider1989", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["ganser_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_shape.md#ganser_drag_coefficient"
-refs = [
-  { work = "ganser1993", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "ganser1993", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["holzer_sommerfeld_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_shape.md#holzer_sommerfeld_drag_coefficient"
-refs = [
-  { work = "holzer2008", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "holzer2008", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["tran_cong_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_shape.md#tran_cong_drag_coefficient"
-refs = [
-  { work = "trancong2004", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "trancong2004", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["cheng_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_simple.md#cheng_drag_coefficient"
-refs = [
-  { work = "cheng2009", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "cheng2009", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["khan_richardson_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_simple.md#khan_richardson_drag_coefficient"
-refs = [
-  { work = "khan1987", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "khan1987", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["swamee_ojha_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_simple.md#swamee_ojha_drag_coefficient"
-refs = [
-  { work = "swamee1991", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "swamee1991", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["rouse_drag_coefficient"]
 kind = "published"
 method = "docs/methods/drag_simple.md#rouse_drag_coefficient"
-refs = [
-  { work = "rouse1938", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "rouse1938", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["engelund_hansen_drag_coefficient"]
@@ -197,17 +177,13 @@ note = "No work of the register is named for this function yet."
 ["wen_yu_voidage_inertial"]
 kind = "published"
 method = "docs/methods/fluidization.md#wen_yu_voidage_inertial"
-refs = [
-  { work = "wen1966", locator = "missing", read = "none", role = "constants" },
-]
+refs = [{ work = "wen1966", locator = "missing", read = "none", role = "constants" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["wen_yu_voidage_viscous"]
 kind = "published"
 method = "docs/methods/fluidization.md#wen_yu_voidage_viscous"
-refs = [
-  { work = "wen1966", locator = "missing", read = "none", role = "constants" },
-]
+refs = [{ work = "wen1966", locator = "missing", read = "none", role = "constants" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["fluidized_bed_pressure_drop"]
@@ -221,33 +197,25 @@ method = "docs/methods/fluidization.md#bed_height_at_voidage"
 ["ergun_minimum_fluidization_reynolds"]
 kind = "published"
 method = "docs/methods/fluidization.md#ergun_minimum_fluidization_reynolds"
-refs = [
-  { work = "ergun1952", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "ergun1952", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["wen_yu_minimum_fluidization_reynolds"]
 kind = "published"
 method = "docs/methods/fluidization.md#wen_yu_minimum_fluidization_reynolds"
-refs = [
-  { work = "wen1966", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "wen1966", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["chitester_minimum_fluidization_reynolds"]
 kind = "published"
 method = "docs/methods/fluidization.md#chitester_minimum_fluidization_reynolds"
-refs = [
-  { work = "chitester1984", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "chitester1984", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["grace_minimum_fluidization_reynolds"]
 kind = "published"
 method = "docs/methods/fluidization.md#grace_minimum_fluidization_reynolds"
-refs = [
-  { work = "grace1982", locator = "missing", read = "none", role = "formula" },
-]
+refs = [{ work = "grace1982", locator = "missing", read = "none", role = "formula" }]
 note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
 
 ["richardson_minimum_fluidization_reynolds"]
