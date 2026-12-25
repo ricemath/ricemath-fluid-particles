@@ -53,10 +53,12 @@ MOTION_SIGNATURES = {
         "detail: *mut RmFluidparticlesErrorDetail) -> i32 {"
     ),
 }
-MOTION_CALL = ("particle_motion!(rm_fluidparticles_particle_trajectory_step, "
-               "rm_fluidparticles_particle_trajectory_step_f32, "
-               "rm_fluidparticles_basset_history_force, "
-               "rm_fluidparticles_basset_history_force_f32);")
+MOTION_CALL = """particle_motion!(
+    rm_fluidparticles_particle_trajectory_step,
+    rm_fluidparticles_particle_trajectory_step_f32,
+    rm_fluidparticles_basset_history_force,
+    rm_fluidparticles_basset_history_force_f32
+);"""
 
 
 def motion_declarations() -> list[str]:
@@ -99,7 +101,8 @@ def declarations(source: str) -> list[str]:
                     and line.strip() not in MOTION_SIGNATURES):
                 fail(number)
             result.extend([FIXED[line]] if line in FIXED else [])
-        if line == MOTION_CALL:
+        if line == "particle_motion!(" and "\n".join(
+                source_lines[number - 1:number + 5]) == MOTION_CALL:
             result.extend(motion_declarations())
             continue
         if not re.match(r"^(scalar|law|drag_callback)!", line):
