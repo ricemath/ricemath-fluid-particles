@@ -751,6 +751,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Optional uncertainty
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Everything above is unchanged: a plain call takes numbers `BY VALUE` and returns the same status and result as before. This section is for inputs that come from a measurement.
 
 The copybook `RMUNCERTAIN` has an entry that ends in `-U` for each double precision function of this page that has an uncertainty form in C, from the lists below (for example `RM-STOKES-DRAG-COEFFICIENT-U`), and the count of inputs as `...-U-N`. Copy it next to your program with the other copybooks. Compare the two calls:

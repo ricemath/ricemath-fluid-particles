@@ -3254,6 +3254,8 @@ The members `HAIDER_LEVENSPIEL_SHAPE` and `GANSER` use the sphericity of the par
 
 ## Measured inputs
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The plain call above does not change. The same function also takes measured numbers. A measured
 number is an object with the attributes `nominal` and `std_dev`; the package imports no library
 for it. The second call below has the same function name and the same argument order as the first.

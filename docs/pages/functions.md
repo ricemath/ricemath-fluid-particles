@@ -1084,7 +1084,7 @@ These two functions let you pick the drag law with one value of the type `DragLa
 
 ## Optional uncertainty in Rust
 
-Use the plain calls above for a value. To supply measurement uncertainty, use a
+Use the plain calls above for a value. The [guide on numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) explains the method. To supply measurement uncertainty, use a
 `Measured::new(value, std_dev)` argument for each real input, in the same order.
 `Measured::exact(value)` supplies zero standard deviation. The result contains
 `value`, `std_dev`, and an optional `warning`; its display includes any warning.
@@ -1147,9 +1147,43 @@ Standard deviations must be finite and nonnegative, in the same unit as their in
 | `stokes_relaxation_time` | `stokes_relaxation_time_u` (`stokes_relaxation_time_propagate`) | all inputs positive; near_limit when an interval reaches 0; no corners or jumps. |
 | `stokes_transient_velocity` | `stokes_transient_velocity_u` (`stokes_transient_velocity_propagate`) | time ≥ 0, tau > 0; near_limit for time or tau at 0; no corners or jumps. |
 | `stokes_transient_distance` | `stokes_transient_distance_u` (`stokes_transient_distance_propagate`) | time ≥ 0, tau > 0; the change of series at time/tau = 0.5 is one smooth formula, no seam. |
+| `morton_number` | `morton_number_u` (`morton_number_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `mendelson_bubble_velocity` | `mendelson_bubble_velocity_u` (`mendelson_bubble_velocity_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `davies_taylor_bubble_velocity` | `davies_taylor_bubble_velocity_u` (`davies_taylor_bubble_velocity_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `bubble_drag_coefficient_tomiyama_clean` | `bubble_drag_coefficient_tomiyama_clean_u` (`bubble_drag_coefficient_tomiyama_clean_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; a corner gives the result with a near_limit warning and the larger +/-; no jumps. |
+| `bubble_drag_coefficient_tomiyama_contaminated` | `bubble_drag_coefficient_tomiyama_contaminated_u` (`bubble_drag_coefficient_tomiyama_contaminated_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; a corner gives the result with a near_limit warning and the larger +/-; no jumps. |
+| `distorted_drag_coefficient_ishii_zuber` | `distorted_drag_coefficient_ishii_zuber_u` (`distorted_drag_coefficient_ishii_zuber_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `grace_terminal_velocity` | `grace_terminal_velocity_u` (`grace_terminal_velocity_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; a jump makes the output unavailable, with the reason; with one output the call is an error. |
+| `wen_yu_voidage_inertial` | `wen_yu_voidage_inertial_u` (`wen_yu_voidage_inertial_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `wen_yu_voidage_viscous` | `wen_yu_voidage_viscous_u` (`wen_yu_voidage_viscous_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `fluidized_bed_pressure_drop` | `fluidized_bed_pressure_drop_u` (`fluidized_bed_pressure_drop_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `bed_height_at_voidage` | `bed_height_at_voidage_u` (`bed_height_at_voidage_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `ergun_minimum_fluidization_reynolds` | `ergun_minimum_fluidization_reynolds_u` (`ergun_minimum_fluidization_reynolds_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `wen_yu_minimum_fluidization_reynolds` | `wen_yu_minimum_fluidization_reynolds_u` (`wen_yu_minimum_fluidization_reynolds_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `chitester_minimum_fluidization_reynolds` | `chitester_minimum_fluidization_reynolds_u` (`chitester_minimum_fluidization_reynolds_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `grace_minimum_fluidization_reynolds` | `grace_minimum_fluidization_reynolds_u` (`grace_minimum_fluidization_reynolds_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `richardson_minimum_fluidization_reynolds` | `richardson_minimum_fluidization_reynolds_u` (`richardson_minimum_fluidization_reynolds_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `saxena_vogel_minimum_fluidization_reynolds` | `saxena_vogel_minimum_fluidization_reynolds_u` (`saxena_vogel_minimum_fluidization_reynolds_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `babu_minimum_fluidization_reynolds` | `babu_minimum_fluidization_reynolds_u` (`babu_minimum_fluidization_reynolds_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `thonglimp_minimum_fluidization_reynolds` | `thonglimp_minimum_fluidization_reynolds_u` (`thonglimp_minimum_fluidization_reynolds_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `richardson_zaki_exponent` | `richardson_zaki_exponent_u` (`richardson_zaki_exponent_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; a corner gives the result with a near_limit warning and the larger +/-; a jump makes the output unavailable, with the reason. |
+| `garside_al_dibouni_exponent` | `garside_al_dibouni_exponent_u` (`garside_al_dibouni_exponent_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `rowe_exponent` | `rowe_exponent_u` (`rowe_exponent_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `hindered_settling_velocity` | `hindered_settling_velocity_u` (`hindered_settling_velocity_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `expanded_bed_voidage` | `expanded_bed_voidage_u` (`expanded_bed_voidage_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `francis_wall_factor` | `francis_wall_factor_u` (`francis_wall_factor_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `haberman_sayre_wall_factor` | `haberman_sayre_wall_factor_u` (`haberman_sayre_wall_factor_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `munroe_wall_factor` | `munroe_wall_factor_u` (`munroe_wall_factor_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `di_felice_wall_factor` | `di_felice_wall_factor_u` (`di_felice_wall_factor_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `power_law_particle_reynolds_number` | `power_law_particle_reynolds_number_u` (`power_law_particle_reynolds_number_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `power_law_drag_coefficient_amu` | `power_law_drag_coefficient_amu_u` (`power_law_drag_coefficient_amu_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `power_law_drag_coefficient_kmy` | `power_law_drag_coefficient_kmy_u` (`power_law_drag_coefficient_kmy_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
+| `power_law_terminal_velocity_amu` | `power_law_terminal_velocity_amu_u` (`power_law_terminal_velocity_amu_propagate`) | The plain limits apply; near_limit names the input whose interval of two standard deviations leaves its range; no corners or jumps. |
 
 The functions `drag_coefficient` and `settling_velocity` of the `law` module have no uncertain form
 (they take a drag-law choice; the law functions above carry the limits).
+
+These functions take plain numbers only: `batch_kernel`, `stokes_drag_coefficient_batch`, `oseen_drag_coefficient_batch`, `rouse_drag_coefficient_batch`, `drag_coefficient`, `settling_velocity`, `basset_history_force`, `particle_trajectory_step`, `terminal_reynolds_number`, `terminal_velocity`. They take an array, a callback, a choice of law or a slice, so they have no uncertain form.
 
 A nominal input outside its range still returns the plain error. Nonfinite uncertainty
 or gradients are unavailable. All exact inputs give zero uncertainty in `_u`.

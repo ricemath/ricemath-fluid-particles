@@ -531,6 +531,8 @@ output with no single-valued uncertainty raises `ricemath_unavailable`.
 
 ## Uncertain inputs (details)
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 A function that has a propagation form in the C library also accepts S3 objects of the class
 `uncertain` (or `errors`) in any scalar position. Plain numbers stay exact. The package imports
 no uncertainty package: you supply the accessors `nominal(x)` and `std_dev(x)` (or `drop_errors`

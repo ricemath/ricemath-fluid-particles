@@ -2259,6 +2259,8 @@ The add-in calls the same code as the Rust core. A test replays every reference 
 
 ## Uncertainty
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is for readers who have measured inputs with a known standard deviation. The formulas above do not change: an existing formula gives the same value, the same errors and the same result type as before.
 
 A cell holds one number, so the name of a formula cannot also return an uncertainty. Each function that has an uncertain form has a second formula with `_U` at the end. Its arguments are the inputs in the same order as the plain formula, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0 (an exact input). The result is a row of three cells: value, standard deviation, note.

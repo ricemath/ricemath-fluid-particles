@@ -206,6 +206,8 @@ console.log(m.f64.settlingVelocity(LAW.SCHILLER_NAUMANN, 1,
 
 ## Uncertainty
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change: a call with only numbers keeps its signature, return type, errors and
 result bits. Every function that takes plain real numbers also accepts `{ value, stdDev }` records
 under the same name, mixed with numbers. A number is exact (standard deviation zero). The result
