@@ -425,7 +425,8 @@ pub fn di_felice_wall_factor<T: Float>(re: T, wall_ratio: T) -> Result<T, Error>
 
 use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError, Warning};
 
-type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
+type Core<const N: usize> = Result<Pair<N>, UncertainError>;
+type Pair<const N: usize> = (Dual<N>, Option<Warning>);
 
 /// The richardson zaki exponent with measured inputs, in the order of [`richardson_zaki_exponent`].
 ///
@@ -604,7 +605,7 @@ fn garside_al_dibouni_exponent_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = garside_al_dibouni_exponent_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = garside_al_dibouni_exponent_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -688,7 +689,7 @@ fn rowe_exponent_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = rowe_exponent_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = rowe_exponent_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -776,7 +777,7 @@ fn hindered_settling_velocity_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = hindered_settling_velocity_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = hindered_settling_velocity_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -794,18 +795,9 @@ fn hindered_settling_velocity_propagation<T: Float>(
     )
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn hindered_settling_velocity_dual(
-    x: [f64; 3],
-    _s: [f64; 3],
-    _l: [[f64; 3]; 3],
-    _f: bool,
-) -> Core<3> {
+fn hindered_settling_velocity_dual(x: [f64; 3]) -> Pair<3> {
     let [v, e, n] = Dual::vars(x);
-    Ok((v * e.pw(n), None))
+    (v * e.pw(n), None)
 }
 
 /// The expanded bed voidage with measured inputs, in the order of [`expanded_bed_voidage`].
@@ -877,7 +869,7 @@ fn expanded_bed_voidage_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let [p0, p1, _] = x;
-    let (dual, extra) = expanded_bed_voidage_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = expanded_bed_voidage_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -891,13 +883,9 @@ fn expanded_bed_voidage_propagation<T: Float>(
     )
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn expanded_bed_voidage_dual(x: [f64; 3], _s: [f64; 3], _l: [[f64; 3]; 3], _f: bool) -> Core<3> {
+fn expanded_bed_voidage_dual(x: [f64; 3]) -> Pair<3> {
     let [v, vt, n] = Dual::vars(x);
-    Ok(((v / vt).pw(Dual::cst(1.0) / n), None))
+    ((v / vt).pw(Dual::cst(1.0) / n), None)
 }
 
 /// The francis wall factor with measured inputs, in the order of [`francis_wall_factor`].
@@ -966,19 +954,15 @@ fn francis_wall_factor_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = francis_wall_factor_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = francis_wall_factor_dual(x);
     uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn francis_wall_factor_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn francis_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
     let [w] = Dual::vars(x);
     let base = (w.k(-1.0).plus(1.0)) / (w.k(-0.475).plus(1.0));
     let square = base * base;
-    Ok((square * square, None))
+    (square * square, None)
 }
 
 /// The haberman sayre wall factor with measured inputs, in the order of [`haberman_sayre_wall_factor`].
@@ -1047,26 +1031,17 @@ fn haberman_sayre_wall_factor_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = haberman_sayre_wall_factor_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = haberman_sayre_wall_factor_dual(x);
     uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn haberman_sayre_wall_factor_dual(
-    x: [f64; 1],
-    _s: [f64; 1],
-    _l: [[f64; 1]; 1],
-    _f: bool,
-) -> Core<1> {
+fn haberman_sayre_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
     let [w] = Dual::vars(x);
     let high = w.k(0.72603).plus(-1.7068) * w * w;
     let middle = high.plus(2.0865) * w * w;
     let numerator = middle.plus(-2.105) * w;
     let w5 = w * w * w * w * w;
-    Ok((numerator.plus(1.0) / w5.k(-0.75857).plus(1.0), None))
+    (numerator.plus(1.0) / w5.k(-0.75857).plus(1.0), None)
 }
 
 /// The munroe wall factor with measured inputs, in the order of [`munroe_wall_factor`].
@@ -1135,17 +1110,13 @@ fn munroe_wall_factor_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = munroe_wall_factor_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = munroe_wall_factor_dual(x);
     uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn munroe_wall_factor_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn munroe_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
     let [w] = Dual::vars(x);
-    Ok((w.powf(1.5).k(-1.0).plus(1.0), None))
+    (w.powf(1.5).k(-1.0).plus(1.0), None)
 }
 
 /// The di felice wall factor with measured inputs, in the order of [`di_felice_wall_factor`].
@@ -1215,7 +1186,7 @@ fn di_felice_wall_factor_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = di_felice_wall_factor_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = di_felice_wall_factor_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1229,13 +1200,9 @@ fn di_felice_wall_factor_propagation<T: Float>(
     )
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn di_felice_wall_factor_dual(x: [f64; 2], _s: [f64; 2], _l: [[f64; 2]; 2], _f: bool) -> Core<2> {
+fn di_felice_wall_factor_dual(x: [f64; 2]) -> Pair<2> {
     let [re, w] = Dual::vars(x);
     let exponent = re.k(0.085).plus(3.3) / re.k(0.1).plus(1.0);
     let base = w.k(-1.0).plus(1.0) / w.k(-0.33).plus(1.0);
-    Ok((base.pw(exponent), None))
+    (base.pw(exponent), None)
 }
