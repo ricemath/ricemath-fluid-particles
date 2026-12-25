@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions. Nothing reads them; the `used` attribute keeps them.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 453] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 456] = [
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_almedeij_drag_coefficient as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_almedeij_drag_coefficient_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_archimedes_number as *mut ()),
@@ -51,6 +51,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 453] = [
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_ergun_superficial_velocity as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_ergun_superficial_velocity_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_error_kind as *mut ()),
+    AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_error_kind_name as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_expanded_bed_voidage as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_expanded_bed_voidage_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_ferguson_church_dimensionless_velocity as *mut ()),
@@ -159,6 +160,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 453] = [
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_tran_cong_drag_coefficient as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_tran_cong_drag_coefficient_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_version as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_wen_yu_minimum_fluidization_reynolds as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_wen_yu_voidage_inertial as *mut ()),
@@ -349,6 +351,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 453] = [
     AtomicPtr::new(ricemath_fluid_particles_capi::uncertain::rm_fluidparticles_munroe_wall_factor_propagate as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::uncertain::rm_fluidparticles_munroe_wall_factor_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::uncertain::rm_fluidparticles_munroe_wall_factor_u as *mut ()),
+    AtomicPtr::new(ricemath_fluid_particles_capi::uncertain::rm_fluidparticles_note_text as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::uncertain::rm_fluidparticles_oseen_drag_coefficient_f32_u as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::uncertain::rm_fluidparticles_oseen_drag_coefficient_propagate as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::uncertain::rm_fluidparticles_oseen_drag_coefficient_propagate_f32 as *mut ()),

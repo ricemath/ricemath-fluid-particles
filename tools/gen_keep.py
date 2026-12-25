@@ -17,7 +17,7 @@ HEADERS = (
     ("capi/include/ricemath_fluidparticles.h", CRATE),
     ("capi/include/ricemath_fluid_particles_uncertain.h", CRATE + "::uncertain"),
 )
-DECL = re.compile(r"(?<![\w*])(rm_fluidparticles_\w+)\(")
+DECL = re.compile(r"(?<![\w])(?<!\(\*)(rm_fluidparticles_\w+)\(")
 
 
 def render() -> str:
