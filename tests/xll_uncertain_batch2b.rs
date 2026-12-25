@@ -30,7 +30,9 @@ fn capi_names() -> BTreeSet<String> {
 fn xll_names() -> (BTreeSet<String>, BTreeSet<String>) {
     let (mut with_u, mut law) = (BTreeSet::new(), BTreeSet::new());
     for line in read("excel-xll/src/udf_list.h").lines() {
-        let Some(rest) = line.strip_prefix("UDF(") else { continue };
+        let Some(rest) = line.strip_prefix("UDF(") else {
+            continue;
+        };
         let fields: Vec<&str> = rest.split(',').map(str::trim).collect();
         if fields[2].starts_with("LAW") {
             law.insert(fields[0].to_string());
@@ -48,14 +50,22 @@ fn scope_rows() -> Vec<(String, String, String)> {
         .filter_map(|l| {
             let cells: Vec<&str> = l.split('|').map(str::trim).collect();
             (cells.len() >= 6 && cells[1].starts_with('`')).then(|| {
-                (cells[1].trim_matches('`').to_string(), cells[3].to_string(), cells[4].to_string())
+                (
+                    cells[1].trim_matches('`').to_string(),
+                    cells[3].to_string(),
+                    cells[4].to_string(),
+                )
             })
         })
         .collect()
 }
 
 fn excluded() -> BTreeSet<String> {
-    scope_rows().into_iter().filter(|r| r.1 == "not in scope").map(|r| r.0).collect()
+    scope_rows()
+        .into_iter()
+        .filter(|r| r.1 == "not in scope")
+        .map(|r| r.0)
+        .collect()
 }
 
 /// Group 2: the first ceil(M/2) names of the sorted list of functions still missing.
@@ -77,7 +87,10 @@ fn group2_forms_are_registered_with_a_harness_case() {
     assert!(harness.contains("rows_u") && harness.contains("udf_list.h"));
     let (with_u, _) = xll_names();
     for name in group2() {
-        assert!(with_u.contains(&name), "group 2 function without a _U form: {name}");
+        assert!(
+            with_u.contains(&name),
+            "group 2 function without a _U form: {name}"
+        );
     }
     // Every function of the C header with an uncertain form is registered or excluded with a reason.
     let (with_u, law) = xll_names();
@@ -95,7 +108,10 @@ fn every_registered_function_has_a_c_uncertain_form() {
     let capi = capi_names();
     let (with_u, _) = xll_names();
     for name in with_u {
-        assert!(capi.contains(&name), "_U without a propagate form in capi: {name}");
+        assert!(
+            capi.contains(&name),
+            "_U without a propagate form in capi: {name}"
+        );
     }
 }
 
@@ -106,8 +122,14 @@ fn exclusions_have_reasons() {
     for name in &law {
         let row = rows.iter().find(|r| &r.0 == name);
         let reason = row.map(|r| r.2.to_lowercase()).unwrap_or_default();
-        assert!(row.is_some_and(|r| r.1 == "not in scope"), "{name}: no exclusion row");
-        assert!(reason.len() > 10 && !reason.contains("not written yet"), "{name}: weak reason");
+        assert!(
+            row.is_some_and(|r| r.1 == "not in scope"),
+            "{name}: no exclusion row"
+        );
+        assert!(
+            reason.len() > 10 && !reason.contains("not written yet"),
+            "{name}: weak reason"
+        );
     }
 }
 
