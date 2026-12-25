@@ -11,3 +11,4 @@ Plan: fix gnatformat failures in ada/src/drag_curve.adb/.ads, ada/tests/curve_te
 gnatformat applied to 3 files; gate running
 - 2026-12-25T06:27:55Z launcher: no commit for 60 s; 695 s elapsed. Files changed so far: ada/src/drag_curve.adb, ada/src/drag_curve.ads, ada/tests/curve_tests.adb, docs/worker-notes/demand-a1c00a0c25f44ac6bcad52f8a54fe1c0.md.
 - 2026-12-25T06:28:55Z launcher: no commit for 60 s; 755 s elapsed. Files changed so far: ada/src/drag_curve.adb, ada/src/drag_curve.ads, ada/tests/curve_tests.adb, docs/worker-notes/demand-a1c00a0c25f44ac6bcad52f8a54fe1c0.md.
+- 2026-12-25T06:29:56Z launcher: no commit for 60 s; 816 s elapsed. Files changed so far: ada/src/drag_curve.adb, ada/src/drag_curve.ads, ada/tests/curve_tests.adb, docs/worker-notes/demand-a1c00a0c25f44ac6bcad52f8a54fe1c0.md.
