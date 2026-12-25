@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go: U and Propagate forms (native Go, no cgo) for the first 23 of the 45 in-scope functions that go/ lacked, sorted by C name (`babu_minimum_fluidization_reynolds` to `kta_pressure_gradient`), in `go/uncertain_bed.go` and `go/uncertain_bed_api.go`. Plain calls do not change. The other 22 (`mendelson_bubble_velocity` to `wen_yu_voidage_viscous`) follow in a continuation task.
 - Python: `wheels.yml` builds a source package (`extra-sdist`, no built C library, not on PyPI yet) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); the pyo3 module keeps the C functions and the ctypes layer loads them from it as a last step.
 - COBOL: copybook `RMUNCERTAIN` has `-U` entries for the first 44 in-scope double precision functions; they call the C `_propagate` functions with tables by reference and return a gradient and a note (`near_limit` as success). Plain calls do not change. `cobol/tools/gen_uncertain.py` generates the copybook and the check program from `tests/data/uncertain_reference.tsv`; the other 30 functions follow in a continuation task.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built without fused multiply-add and replayed against the baseline results); the normal archives stay baseline.
@@ -15,6 +16,7 @@
 
 ## Unreleased
 
+- Go: U and Propagate forms (native Go, no cgo) for the first 23 of the 45 in-scope functions that go/ lacked, sorted by C name (`babu_minimum_fluidization_reynolds` to `kta_pressure_gradient`), in `go/uncertain_bed.go` and `go/uncertain_bed_api.go`. Plain calls do not change. The other 22 (`mendelson_bubble_velocity` to `wen_yu_voidage_viscous`) follow in a continuation task.
 - Tests and docs only: `tests/plain_api_unchanged.rs` pins the plain signatures, the C header and the result bits; `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers; `benches/plain_calls.rs` times plain calls. No library change.
 
 ## 0.1.2 (2026-12-14)

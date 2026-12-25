@@ -238,8 +238,8 @@ func TestBedNearLimitAndUnavailable(t *testing.T) {
 }
 
 func TestBedSeams(t *testing.T) {
-	// Tomiyama clean: the cap 48/Re meets 16(1+0.15Re^0.687)/Re near Re 4.3; a kink is a corner.
-	u, err := BubbleDragCoefficientTomiyamaCleanU(Measured[float64]{4.5, 0.5}, Exact(0.5))
+	// Tomiyama clean: the cap 48/Re meets 16(1+0.15Re^0.687)/Re near Re 43; a kink is a corner.
+	u, err := BubbleDragCoefficientTomiyamaCleanU(Measured[float64]{43, 5}, Exact(0.5))
 	if err != nil || u.Warning == nil || u.Warning.Kind != WarningNearLimit {
 		t.Fatalf("%v %v", u, err)
 	}
