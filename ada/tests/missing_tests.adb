@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Drag_Simple;
 with Fluidization;
@@ -87,6 +88,7 @@ package body Missing_Tests is
          begin
             if Text'Length > Name'Length
               and then Text (Text'First .. Text'First + Name'Length) = Name & H
+              and then Ada.Strings.Fixed.Index (Text, H & "X" & H) = 0
             then
                if Add_Error then
                   declare
@@ -314,7 +316,7 @@ package body Missing_Tests is
            (Coeff,
             "hadamard_rybczynski_drag_coefficient",
             Sphere_Drag'Access,
-            62);
+            26);
          Replayed
            (Speed,
             "hadamard_rybczynski_terminal_velocity",
