@@ -36,7 +36,7 @@ def _dedent(text: str) -> str:
 
 
 def _public_functions() -> list[str]:
-    """Return the names of the public functions in the type stubs (overloads once), without the f32 forms."""
+    """Return the public function names in the type stubs, overloads once, without f32 forms."""
     tree = ast.parse(
         (PYTHON / "pyrmathfluidparticles" / "__init__.pyi").read_text(encoding="utf-8")
     )

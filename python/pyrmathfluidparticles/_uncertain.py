@@ -10,7 +10,7 @@ import ctypes as ct
 import math
 import warnings
 from collections.abc import Callable
-from typing import Any
+from typing import Any, TypeAlias
 
 from ._errors import (
     BadCorrelationError,
@@ -19,8 +19,9 @@ from ._errors import (
     UnavailableError,
     check,
 )
-from ._native import ERROR_DETAIL
+from ._native import ERROR_DETAIL, LIB
 
+Value: TypeAlias = Any  # a caller's measured object or number; no library is imported
 _BAD_STD_DEV, _BAD_CORRELATION, _UNAVAILABLE = 8, 9, 10
 _PROTOTYPED: set[str] = set()
 
@@ -33,14 +34,12 @@ class _OutF32(ct.Structure):
     _fields_ = [("value", ct.c_float), ("std_dev", ct.c_float), ("note", ct.c_int32)]
 
 
-def is_measured(x: Any) -> bool:
+def is_measured(x: object) -> bool:
     """Return whether x looks like a measured object (checked after the plain path failed)."""
     return not isinstance(x, (int, float)) and hasattr(x, "nominal") and hasattr(x, "std_dev")
 
 
-def _native(name: str, f32: bool) -> Any:
-    from ._native import LIB
-
+def _native(name: str, *, f32: bool) -> Callable[..., int]:
     function = getattr(LIB, f"rm_fluidparticles_{name}_propagate" + ("_f32" if f32 else ""))
     key = function.__name__
     if key not in _PROTOTYPED:
@@ -59,7 +58,7 @@ def _native(name: str, f32: bool) -> Any:
     return function
 
 
-def _correlation(measured: list[Any]) -> list[float] | None:
+def _correlation(measured: list[Value]) -> list[float] | None:
     """Build a row-major correlation matrix from covariance, or None for independent inputs."""
     n = len(measured)
     matrix = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
@@ -82,7 +81,7 @@ def _correlation(measured: list[Any]) -> list[float] | None:
     return [v for row in matrix for v in row] if used else None
 
 
-def _raise(code: int, detail: Any, name: str, output: bool) -> None:
+def _raise(code: int, detail: Value, name: str, *, output: bool) -> None:
     kind = code & 255
     classes = {
         _BAD_STD_DEV: BadStdDevError,
@@ -104,19 +103,25 @@ def _raise(code: int, detail: Any, name: str, output: bool) -> None:
 def dispatch(
     name: str,
     plain: Callable[..., float],
+    *,
     f32: bool,
-    bound: dict[str, Any],
+    bound: dict[str, Value],
     rejected: BaseException,
-) -> Any:
+) -> Value:
     """Re-raise the plain path's error unless a measured object is present, else propagate."""
     if not any(is_measured(x) for x in bound.values()):
         raise rejected
-    return call(name, list(bound), plain, f32, bound)
+    return call(name, list(bound), plain, f32=f32, bound=bound)
 
 
 def call(
-    name: str, params: list[str], plain: Callable[..., float], f32: bool, bound: dict[str, Any]
-) -> Any:
+    name: str,
+    params: list[str],
+    plain: Callable[..., float],
+    *,
+    f32: bool,
+    bound: dict[str, Value],
+) -> Value:
     """Evaluate the plain function at the nominals and attach the first-order uncertainty."""
     xs = [bound[p] for p in params]
     flags = [is_measured(x) for x in xs]
@@ -126,14 +131,14 @@ def call(
     n = len(xs)
     sds = [float(x.std_dev) if f else 0.0 for x, f in zip(xs, flags, strict=True)]
     correlation = _correlation([x if f else None for x, f in zip(xs, flags, strict=True)])
-    function = _native(name, f32)
+    function = _native(name, f32=f32)
     values = (scalar * n)(*nominals)
     std_devs = (scalar * n)(*sds)
     matrix = (scalar * (n * n))(*correlation) if correlation else None
     out, gradient, detail = (_OutF32 if f32 else _Out)(), (scalar * n)(), ERROR_DETAIL()
     code = function(values, std_devs, matrix, ct.byref(out), gradient, ct.byref(detail))
     if code:
-        _raise(code, detail, name, True)
+        _raise(code, detail, name, output=True)
     note = out.note
     if (note & 255) == 2 or math.isnan(out.std_dev):
         reason = f"output of {name} has no finite single-valued uncertainty"
