@@ -159,8 +159,8 @@ def check_guide(text: str) -> list[str]:
     heads = [line for line in text.splitlines() if line.startswith("## ")]
     if not heads or heads[0] != FIRST:
         faults.append(f"the first section must be '{FIRST}'")
-    plain, measured = text.find("```rust"), text.find("_u(")
-    if plain < 0 or measured < 0 or text.find("stokes_drag_coefficient(") > measured:
+    plain, measured = text.find("stokes_drag_coefficient("), text.find("_u(")
+    if plain < 0 or measured < 0 or plain > measured:
         faults.append("the plain call must come before the measured call")
     return faults
 
