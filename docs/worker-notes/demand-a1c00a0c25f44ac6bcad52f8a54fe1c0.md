@@ -15,3 +15,4 @@ gnatformat applied to 3 files; gate running
 - 2026-12-25T06:30:57Z launcher: no commit for 60 s; 877 s elapsed. Files changed so far: ada/src/drag_curve.adb, ada/src/drag_curve.ads, ada/tests/curve_tests.adb, docs/worker-notes/demand-a1c00a0c25f44ac6bcad52f8a54fe1c0.md.
 - 2026-12-25T06:31:57Z launcher: no commit for 60 s; 937 s elapsed. Files changed so far: ada/src/drag_curve.adb, ada/src/drag_curve.ads, ada/tests/curve_tests.adb, docs/worker-notes/demand-a1c00a0c25f44ac6bcad52f8a54fe1c0.md.
 - 2026-12-25T06:32:58Z launcher: no commit for 60 s; 998 s elapsed. Files changed so far: ada/src/drag_curve.adb, ada/src/drag_curve.ads, ada/tests/curve_tests.adb, docs/worker-notes/demand-a1c00a0c25f44ac6bcad52f8a54fe1c0.md.
+- 2026-12-25T06:33:59Z launcher: no commit for 60 s; 1059 s elapsed. Files changed so far: ada/src/drag_curve.adb, ada/src/drag_curve.ads, ada/tests/curve_tests.adb, docs/worker-notes/demand-a1c00a0c25f44ac6bcad52f8a54fe1c0.md.
