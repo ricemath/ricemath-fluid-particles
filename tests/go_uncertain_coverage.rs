@@ -118,7 +118,7 @@ fn removing_one_go_form_fails_and_names_the_function() {
 #[test]
 fn the_reasoned_list_has_real_reasons() {
     for (name, reason) in NO_GO_FORM {
-        assert!(!name.is_empty());
+        assert_ne!(*name, "");
         assert!(!reason.trim().is_empty(), "{name}: empty reason");
         assert!(
             !reason.to_lowercase().contains("not written yet"),
