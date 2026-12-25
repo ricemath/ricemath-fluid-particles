@@ -4,16 +4,18 @@ import inspect
 import math
 import sys
 import warnings
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeAlias
 
 import pyrmathfluidparticles as fp
 import pytest
 
+Value: TypeAlias = Any  # a measured test double or number
 REFERENCE = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
 
 
-def _u(func: Any, *args: Any) -> Any:
+def _u(func: Callable[..., Value], *args: Value) -> Value:
     """Call a function with measured arguments; the result is a measured object."""
     return func(*args)
 
@@ -21,39 +23,46 @@ def _u(func: Any, *args: Any) -> Any:
 class Lin:
     """A linear measured double: nominal plus coefficients over independent base variables."""
 
-    def __init__(self, nominal, terms):
-        self.nominal, self.terms = float(nominal), dict(terms)
+    def __init__(self, nominal: float, terms: dict[object, tuple[float, float]]) -> None:
+        """Store the nominal value and the coefficient and deviation of each base variable."""
+        self.nominal, self.terms = nominal, terms.copy()
 
     @classmethod
-    def base(cls, nominal, std_dev, key) -> Any:
-        return cls(nominal, {key: (1.0, float(std_dev))})
+    def base(cls, nominal: float, std_dev: float, key: object) -> "Lin":
+        """Return an independent base variable."""
+        return cls(nominal, {key: (1.0, std_dev)})
 
     @property
-    def std_dev(self):
+    def std_dev(self) -> float:
+        """Return the standard deviation from the base-variable terms."""
         return math.sqrt(sum((c * s) ** 2 for c, s in self.terms.values()))
 
-    def covariance(self, other):
+    def covariance(self, other: "Lin") -> float:
+        """Return the covariance with another linear double."""
         return sum(
             c * other.terms[k][0] * s * s for k, (c, s) in self.terms.items() if k in other.terms
         )
 
-    def _combine(self, other, sign):
-        terms = dict(self.terms)
+    def _combine(self, other: "Lin | float", sign: float) -> "Lin":
+        terms = self.terms.copy()
         if isinstance(other, Lin):
             for k, (c, s) in other.terms.items():
                 terms[k] = (terms.get(k, (0.0, s))[0] + sign * c, s)
             return Lin(self.nominal + sign * other.nominal, terms)
         return Lin(self.nominal + sign * other, terms)
 
-    def __add__(self, other):
+    def __add__(self, other: "Lin | float") -> "Lin":
+        """Return the sum."""
         return self._combine(other, 1.0)
 
     __radd__ = __add__
 
-    def __sub__(self, other):
+    def __sub__(self, other: "Lin | float") -> "Lin":
+        """Return the difference."""
         return self._combine(other, -1.0)
 
-    def __mul__(self, k):
+    def __mul__(self, k: float) -> "Lin":
+        """Return the product with a plain number."""
         return Lin(self.nominal * k, {key: (c * k, s) for key, (c, s) in self.terms.items()})
 
     __rmul__ = __mul__
@@ -62,11 +71,13 @@ class Lin:
 class Raw:
     """A measured double with an arbitrary, possibly invalid, deviation."""
 
-    def __init__(self, nominal, std_dev):
+    def __init__(self, nominal: float, std_dev: float) -> None:
+        """Store the nominal value and the deviation unchecked."""
         self.nominal, self.std_dev = nominal, std_dev
 
 
-def rows():
+def rows() -> Iterator[tuple[str, list[str], list[str], float]]:
+    """Yield the reference rows of the functions that exist in the package."""
     for line in REFERENCE.read_text().splitlines():
         if line.startswith("#") or not line.strip():
             continue
@@ -123,17 +134,17 @@ def test_correlated_inputs_use_covariance() -> None:
 def test_bad_std_dev(bad: float) -> None:
     """Given an invalid deviation, then the error names std_dev."""
     with pytest.raises(fp.BadStdDevError, match="std_dev"):
-        fp.stokes_drag_coefficient(Raw(0.5, bad))
+        _u(fp.stokes_drag_coefficient, Raw(0.5, bad))
 
 
 def test_out_of_range_and_nonnumber() -> None:
     """Given a bad nominal or a non-number, then the plain errors are kept."""
     with pytest.raises(fp.OutOfRangeError):
-        fp.stokes_drag_coefficient(Lin.base(5.0, 0.1, "x"))
-    nonnumbers: list[Any] = [[0.5], "a"]
+        _u(fp.stokes_drag_coefficient, Lin.base(5.0, 0.1, "x"))
+    nonnumbers: list[Value] = [[0.5], "a"]
     for bad in nonnumbers:
         with pytest.raises(Exception, match=r"."):
-            fp.stokes_drag_coefficient(bad)
+            _u(fp.stokes_drag_coefficient, bad)
 
 
 def test_near_limit_warning() -> None:
@@ -144,7 +155,7 @@ def test_near_limit_warning() -> None:
     assert math.isfinite(result.std_dev)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        fp.stokes_drag_coefficient(Lin.base(0.5, 0.001, "x"))
+        _u(fp.stokes_drag_coefficient, Lin.base(0.5, 0.001, "x"))
 
 
 def test_plain_path_unchanged() -> None:
@@ -157,5 +168,8 @@ def test_plain_path_unchanged() -> None:
 def test_stub_overload_order() -> None:
     """Given the stub, then the plain signature comes first and the overload follows."""
     text = (Path(fp.__file__).parent / "__init__.pyi").read_text()
-    plain = "@typing.overload\ndef stokes_drag_coefficient(re: float) -> float: ...\n@typing.overload\n"
+    plain = (
+        "@typing.overload\ndef stokes_drag_coefficient(re: float) -> float: ...\n"
+        "@typing.overload\n"
+    )
     assert plain + "def stokes_drag_coefficient(re: float | Measured) -> typing.Any: ...\n" in text

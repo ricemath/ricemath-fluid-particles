@@ -653,6 +653,9 @@ step "Python: free-threaded feature checks with the normal Python"
 (cd python/pyo3 && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" cargo check --offline --locked --no-default-features --features free-threaded)
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
+step "Go: uncertainty coverage test and generated user page"
+cargo test --offline --locked $J --test go_uncertain_coverage
+python3 tools/gen_go_uncertain_docs.py --check
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod

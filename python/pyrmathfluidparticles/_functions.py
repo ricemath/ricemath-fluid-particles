@@ -26,7 +26,9 @@ def _make(name: str, parameters: str, suffix: str) -> Callable[..., float]:
         try:
             check(native(*bound.arguments.values(), ct.byref(output), ct.byref(detail)), detail)
         except ct.ArgumentError as error:
-            return dispatch(name, call, bool(suffix), dict(bound.arguments), error)
+            return dispatch(
+                name, call, f32=bool(suffix), bound=dict(bound.arguments), rejected=error
+            )
         return output.value
 
     call.__name__ = call.__qualname__ = name + suffix

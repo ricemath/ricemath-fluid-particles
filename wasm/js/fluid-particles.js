@@ -139,10 +139,14 @@ export async function load(source) {
   function measuredInputs(name, args) {
     const names = inputNames(name);
     if (args.length !== names.length) throw inputError('wrong argument count');
+    /** @type {number[]} */
     const values = [];
+    /** @type {number[]} */
     const stdDevs = [];
     args.forEach((arg, position) => {
+      /** @type {unknown} */
       let value = arg;
+      /** @type {unknown} */
       let stdDev = 0;
       if (typeof arg === 'object' && arg !== null) {
         const keys = Object.keys(arg).sort().join();
