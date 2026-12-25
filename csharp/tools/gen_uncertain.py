@@ -7,16 +7,15 @@ capi/include/ricemath_fluid_particles_uncertain.h; the input names come from the
 
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 PLAIN = (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8")
 UNC = (ROOT / "capi/include/ricemath_fluid_particles_uncertain.h").read_text(encoding="utf-8")
 OUT = ROOT / "csharp/src/FluidParticles.Uncertain.g.cs"
 
-
-def pascal(name: str) -> str:
-    """Return the PascalCase form of a snake_case name."""
-    return "".join(part[:1].upper() + part[1:] for part in name.split("_"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from gen_binding import pascal  # noqa: E402  one PascalCase rule for both generators
 
 
 def camel(name: str) -> str:

@@ -162,4 +162,5 @@ def main() -> None:
     (SRC / "FluidParticles.g.cs").write_text(pub, encoding="utf-8")
 
 
-main()
+if __name__ == "__main__":
+    main()
