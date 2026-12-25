@@ -13,7 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_fluid_particles_uncertain.h"
 ADA_SRC = ROOT / "ada/src"
 
-# Functions that cannot have an Ada uncertainty form: name -> reason. "Not written yet" is no reason.
+# Functions that cannot have an Ada uncertainty form: name -> reason.
+# "Not written yet" is no reason.
 EXEMPT: dict[str, str] = {}
 
 FORM = re.compile(r"rm_fluidparticles_([a-z0-9_]+?)_(?:u|propagate)(?:_f32)?\(")
@@ -36,14 +37,17 @@ def ada_names(texts: list[str]) -> set[str]:
 
 
 def missing(c_names: set[str], ada: set[str], exempt: dict[str, str]) -> list[str]:
+    """Return sorted C names with no Ada overload and no exemption."""
     return sorted(n for n in c_names if n not in ada and n not in exempt)
 
 
 def exempt_problems(exempt: dict[str, str]) -> list[str]:
+    """Return exemption names whose reason is empty or "not written yet"."""
     return [n for n, r in exempt.items() if not r.strip() or "not written yet" in r.lower()]
 
 
 def self_test() -> None:
+    """Run the in-memory checks."""
     c = c_functions(
         "int rm_fluidparticles_foo_u(a);\nint rm_fluidparticles_foo_u_f32(a);\n"
         "int rm_fluidparticles_foo_propagate_f32(a);\nint rm_fluidparticles_bar_propagate(a);\n"
@@ -57,6 +61,7 @@ def self_test() -> None:
 
 
 def main() -> int:
+    """Run the coverage check and return the exit code."""
     self_test()
     if "--self-test" in sys.argv:
         print("ada coverage self-test: ok")
@@ -65,7 +70,10 @@ def main() -> int:
     ada = ada_names([p.read_text() for p in sorted(ADA_SRC.glob("*.ads"))])
     gone = missing(c, ada, EXEMPT)
     if gone:
-        print(f"ada coverage: {len(gone)} of {len(c)} functions have no Ada overload:", file=sys.stderr)
+        print(
+            f"ada coverage: {len(gone)} of {len(c)} functions have no Ada overload:",
+            file=sys.stderr,
+        )
         for name in gone:
             print(f"  {name}", file=sys.stderr)
         return 1
