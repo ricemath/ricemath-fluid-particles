@@ -30,9 +30,9 @@ def parse_params(text: str) -> list[tuple[list[str], str]]:
     return groups
 
 
-def functions() -> list[tuple[str, str, list[str], list[str]]]:
+def functions() -> list[tuple[str, str, tuple[str, ...], tuple[str, ...]]]:
     """Return (package, name, all arg names, measured arg names), sorted."""
-    rows = []
+    rows: list[tuple[str, str, tuple[str, ...], tuple[str, ...]]] = []
     for path in sorted((ROOT / "ada" / "src").glob("*.ads")):
         package = "_".join(w.capitalize() for w in path.stem.split("_"))
         text = re.sub(r"--[^\n]*", "", path.read_text(encoding="utf-8"))
@@ -42,8 +42,8 @@ def functions() -> list[tuple[str, str, list[str], list[str]]]:
                 continue
             args = [n for names, _ in groups for n in names]
             meas = [n for names, kind in groups if "U.Measured" in kind for n in names]
-            rows.append((package, found.group(1), args, meas))
-    return sorted({(p, n, tuple(a), tuple(m)) for p, n, a, m in rows})
+            rows.append((package, found.group(1), tuple(args), tuple(meas)))
+    return sorted(set(rows))
 
 
 def table() -> str:
@@ -59,21 +59,23 @@ def table() -> str:
     return "\n".join(out)
 
 
-def main() -> None:
-    """Write docs/ada.md, or compare with it when --check is given."""
-    path = ROOT / "docs" / "ada.md"
-    doc = path.read_text(encoding="utf-8")
+def render(doc: str) -> str:
+    """Return doc with the generated block inserted or replaced."""
     block = f"{START}\n\n{table()}\n\n{END}"
     if START in doc:
-        pattern = re.escape(START) + r".*?" + re.escape(END)
-        new = re.sub(pattern, lambda _m: block, doc, flags=re.DOTALL)
-    else:
-        new = doc.replace("\n## Release notes", f"{INTRO}{block}\n\n## Release notes", 1)
-    if "--check" in sys.argv:
-        if new != doc:
-            sys.exit("docs/ada.md differs from tools/gen_ada_uncertain_docs.py output")
-        return
-    path.write_text(new, encoding="utf-8")
+        return re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _m: block, doc, flags=re.DOTALL)
+    return doc.replace("\n## Release notes", f"{INTRO}{block}\n\n## Release notes", 1)
+
+
+def main() -> None:
+    """Write docs/ada.md, or fail on a difference when --check is given."""
+    target = ROOT / "docs" / "ada.md"
+    current = target.read_text(encoding="utf-8")
+    updated = render(current)
+    if "--check" not in sys.argv:
+        target.write_text(updated, encoding="utf-8")
+    elif updated != current:
+        sys.exit("docs/ada.md differs from tools/gen_ada_uncertain_docs.py output")
 
 
 main()
