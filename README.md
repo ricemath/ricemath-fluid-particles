@@ -1754,6 +1754,24 @@ Sources cited: Stokes (1851); Oseen (1910); Schiller and Naumann (1933); Rouse (
 No source text was read for these methods. The table in [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-particles/blob/main/PROVENANCE.md) shows, for each source, what it is used for and its "Read" column.
 Independent values come from `fluids` (MIT), numpy and scipy (BSD-3-Clause). The details are in PROVENANCE.md.
 
+## Numbers with an uncertainty
+
+If an input is a measurement, you can give it a standard deviation and get one for the result. The plain call stays as it is.
+
+```rust
+use ricemath_fluid_particles::{drag_basic::stokes_drag_coefficient_u, stokes_drag_coefficient, uncertain::Measured};
+
+let plain = stokes_drag_coefficient(0.5_f64).unwrap();
+let measured = stokes_drag_coefficient_u(Measured::new(0.5_f64, 0.01).unwrap()).unwrap();
+println!("{plain} | {measured}");
+```
+
+```text
+48 | 48 +/- 0.96
+```
+
+Read more in [the guide](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-particles/blob/main/CHANGELOG.md).
