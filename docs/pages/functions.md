@@ -1187,7 +1187,9 @@ These functions take plain numbers only: `batch_kernel`, `stokes_drag_coefficien
 
 The C library has `basset_history_force` and `particle_trajectory_step` (see `docs/c-api.md`; each has a `_f32` form).
 These two functions take a caller array, and `particle_trajectory_step` also takes a drag callback.
-The other languages do not offer them yet: C# , Java, Python, Perl, MATLAB, R, Fortran, COBOL and Excel stay open
+Go and Ada have both functions: `BassetHistoryForce` and `ParticleTrajectoryStep` in Go, and `Basset_History_Force` and `Particle_Trajectory_Step` in Ada (package `Particle_Motion`). Each is written in native code from the Rust function and replays `tests/data/x34.tsv`.
+WebAssembly (JavaScript) and Excel do not offer them. The WebAssembly module takes a fixed count of plain numbers and gives back one number. `basset_history_force` takes an array of any length. `particle_trajectory_step` gives four numbers and takes a drag callback. Excel goes over the WebAssembly module, so it has the same limit; a callback also cannot be an Excel function.
+The other languages do not offer them yet: C# , Java, Python, Perl, MATLAB, R, Fortran and COBOL stay open
 under the task FPART-PARTICLE-MOTION-C-BINDINGS, and the language pages do not list them.
 
 A nominal input outside its range still returns the plain error. Nonfinite uncertainty

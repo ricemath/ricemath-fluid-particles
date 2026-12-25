@@ -2060,6 +2060,10 @@ else
 end if;
 ```
 
+## Particle motion
+
+Package `Particle_Motion`. `Basset_History_Force (Relative_Velocity, Dt, Diameter, Rho_Fluid, Mu)` gives the history force in N from samples of relative velocity, oldest first. `Particle_Trajectory_Step` moves a sphere one step; the state is `[x, y, vx, vy]` and the caller gives the drag law. Bad input gives `Invalid_Input`. The tests replay `tests/data/x34.tsv`.
+
 ## Example
 
 The program below is in [ada/examples/doc_example.adb](../ada/examples/doc_example.adb). The program `ada/examples/example.adb` prints its output. A test keeps this page and the files equal. Build the example with `gprbuild` and the project file of the library.

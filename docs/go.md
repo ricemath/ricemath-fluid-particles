@@ -38,6 +38,8 @@ Use consistent units per call. SI inputs: diameter, height and length in m; velo
 | Rust function | Go function | Result unit (SI) |
 |---|---|---|
 | `particle_reynolds_number` | `ParticleReynoldsNumber` | 1 |
+| `basset_history_force` | `BassetHistoryForce` | N |
+| `particle_trajectory_step` | `ParticleTrajectoryStep` | state `[x, y, vx, vy]` (m, m, m/s, m/s) |
 | `packed_bed_reynolds_number` | `PackedBedReynoldsNumber` | 1 |
 | `archimedes_number` | `ArchimedesNumber` | 1 |
 | `dimensionless_diameter` | `DimensionlessDiameter` | 1 |

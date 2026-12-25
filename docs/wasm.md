@@ -235,6 +235,10 @@ gradient. `rm_fluidparticles_wasm_argument_names` gives the argument names. The 
 `wasm/src/propagate_table.rs` are made by `tools/gen_wasm_propagate.py`, and the overloads of
 `wasm/js/fluid-particles.d.ts` by `tools/gen_wasm_dts.py`; do not edit them by hand.
 
+### Particle motion (`basset_history_force`, `particle_trajectory_step`)
+
+WebAssembly does not offer these two functions. The module takes a fixed count of plain numbers and gives back one number. `basset_history_force` takes an array of any length. `particle_trajectory_step` gives four numbers and takes a drag callback.
+
 ## Rules
 
 - One instance is for one thread. Use a separate instance for each thread.
