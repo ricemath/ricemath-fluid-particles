@@ -6,7 +6,9 @@ import "math"
 
 // MortonNumberU returns the first-order uncertainty of MortonNumber; one Measured per input in plain argument order.
 func MortonNumberU[T Float](rhoParticle, rhoFluid, mu, surfaceTension, g Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return MortonNumber(rhoParticle.Value, rhoFluid.Value, mu.Value, surfaceTension.Value, g.Value) },
+	return measuredU(func() (T, error) {
+		return MortonNumber(rhoParticle.Value, rhoFluid.Value, mu.Value, surfaceTension.Value, g.Value)
+	},
 		[]Measured[T]{rhoParticle, rhoFluid, mu, surfaceTension, g}, mortonNumberNames, mortonNumberRanges, mortonCore)
 }
 
@@ -20,13 +22,15 @@ func MortonNumberPropagate[T Float](values, stdDev []T, correlation [][]T) (Prop
 }
 
 var (
-	mortonNumberNames = []string{"rho_particle", "rho_fluid", "mu", "surface_tension", "g"}
+	mortonNumberNames  = []string{"rho_particle", "rho_fluid", "mu", "surface_tension", "g"}
 	mortonNumberRanges = [][2]float64{{0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}}
 )
 
 // MendelsonBubbleVelocityU returns the first-order uncertainty of MendelsonBubbleVelocity; one Measured per input in plain argument order.
 func MendelsonBubbleVelocityU[T Float](diameter, rhoFluid, surfaceTension, g Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return MendelsonBubbleVelocity(diameter.Value, rhoFluid.Value, surfaceTension.Value, g.Value) },
+	return measuredU(func() (T, error) {
+		return MendelsonBubbleVelocity(diameter.Value, rhoFluid.Value, surfaceTension.Value, g.Value)
+	},
 		[]Measured[T]{diameter, rhoFluid, surfaceTension, g}, mendelsonBubbleVelocityNames, mendelsonBubbleVelocityRanges, mendelsonCore)
 }
 
@@ -40,7 +44,7 @@ func MendelsonBubbleVelocityPropagate[T Float](values, stdDev []T, correlation [
 }
 
 var (
-	mendelsonBubbleVelocityNames = []string{"diameter", "rho_fluid", "surface_tension", "g"}
+	mendelsonBubbleVelocityNames  = []string{"diameter", "rho_fluid", "surface_tension", "g"}
 	mendelsonBubbleVelocityRanges = [][2]float64{{0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}}
 )
 
@@ -60,13 +64,15 @@ func MunroeWallFactorPropagate[T Float](values, stdDev []T, correlation [][]T) (
 }
 
 var (
-	munroeWallFactorNames = []string{"wall_ratio"}
+	munroeWallFactorNames  = []string{"wall_ratio"}
 	munroeWallFactorRanges = [][2]float64{{0.0, 1.0}}
 )
 
 // PowerLawParticleReynoldsNumberU returns the first-order uncertainty of PowerLawParticleReynoldsNumber; one Measured per input in plain argument order.
 func PowerLawParticleReynoldsNumberU[T Float](velocity, diameter, rhoFluid, consistency, flowIndex Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return PowerLawParticleReynoldsNumber(velocity.Value, diameter.Value, rhoFluid.Value, consistency.Value, flowIndex.Value) },
+	return measuredU(func() (T, error) {
+		return PowerLawParticleReynoldsNumber(velocity.Value, diameter.Value, rhoFluid.Value, consistency.Value, flowIndex.Value)
+	},
 		[]Measured[T]{velocity, diameter, rhoFluid, consistency, flowIndex}, powerLawParticleReynoldsNumberNames, powerLawParticleReynoldsNumberRanges, powerLawReCore)
 }
 
@@ -75,12 +81,14 @@ func PowerLawParticleReynoldsNumberPropagate[T Float](values, stdDev []T, correl
 	if len(values) != 5 {
 		return Propagated[T]{}, &InvalidInputError{"propagate", "slices must have the same length"}
 	}
-	return runDual(func() (T, error) { return PowerLawParticleReynoldsNumber(values[0], values[1], values[2], values[3], values[4]) },
+	return runDual(func() (T, error) {
+		return PowerLawParticleReynoldsNumber(values[0], values[1], values[2], values[3], values[4])
+	},
 		values, stdDev, correlation, true, powerLawParticleReynoldsNumberNames, powerLawParticleReynoldsNumberRanges, powerLawReCore)
 }
 
 var (
-	powerLawParticleReynoldsNumberNames = []string{"velocity", "diameter", "rho_fluid", "consistency", "flow_index"}
+	powerLawParticleReynoldsNumberNames  = []string{"velocity", "diameter", "rho_fluid", "consistency", "flow_index"}
 	powerLawParticleReynoldsNumberRanges = [][2]float64{{math.Inf(-1), math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}}
 )
 
@@ -100,7 +108,7 @@ func PowerLawDragCoefficientAMUPropagate[T Float](values, stdDev []T, correlatio
 }
 
 var (
-	powerLawDragCoefficientAMUNames = []string{"re", "flow_index"}
+	powerLawDragCoefficientAMUNames  = []string{"re", "flow_index"}
 	powerLawDragCoefficientAMURanges = [][2]float64{{0.0, 1.0}, {0.1, 1.0}}
 )
 
@@ -120,14 +128,16 @@ func PowerLawDragCoefficientKMYPropagate[T Float](values, stdDev []T, correlatio
 }
 
 var (
-	powerLawDragCoefficientKMYNames = []string{"re", "flow_index"}
+	powerLawDragCoefficientKMYNames  = []string{"re", "flow_index"}
 	powerLawDragCoefficientKMYRanges = [][2]float64{{0.0, 1.0}, {0.1, 1.0}}
 )
 
 // PowerLawTerminalVelocityAMUU returns the first-order uncertainty of PowerLawTerminalVelocityAMU; one Measured per input in plain argument order.
 func PowerLawTerminalVelocityAMUU[T Float](diameter, rhoParticle, rhoFluid, consistency, flowIndex, g Measured[T]) (Uncertain[T], error) {
 	ranges := powerLawTerminalRanges([]float64{float64(rhoParticle.Value), float64(rhoFluid.Value)})
-	return measuredU(func() (T, error) { return PowerLawTerminalVelocityAMU(diameter.Value, rhoParticle.Value, rhoFluid.Value, consistency.Value, flowIndex.Value, g.Value) },
+	return measuredU(func() (T, error) {
+		return PowerLawTerminalVelocityAMU(diameter.Value, rhoParticle.Value, rhoFluid.Value, consistency.Value, flowIndex.Value, g.Value)
+	},
 		[]Measured[T]{diameter, rhoParticle, rhoFluid, consistency, flowIndex, g}, powerLawTerminalVelocityAMUNames, ranges, powerLawTerminalAMUCore)
 }
 
@@ -137,7 +147,9 @@ func PowerLawTerminalVelocityAMUPropagate[T Float](values, stdDev []T, correlati
 		return Propagated[T]{}, &InvalidInputError{"propagate", "slices must have the same length"}
 	}
 	ranges := powerLawTerminalRanges([]float64{float64(values[1]), float64(values[2])})
-	return runDual(func() (T, error) { return PowerLawTerminalVelocityAMU(values[0], values[1], values[2], values[3], values[4], values[5]) },
+	return runDual(func() (T, error) {
+		return PowerLawTerminalVelocityAMU(values[0], values[1], values[2], values[3], values[4], values[5])
+	},
 		values, stdDev, correlation, true, powerLawTerminalVelocityAMUNames, ranges, powerLawTerminalAMUCore)
 }
 
@@ -148,7 +160,9 @@ var (
 // PowerLawTerminalVelocityKMYU returns the first-order uncertainty of PowerLawTerminalVelocityKMY; one Measured per input in plain argument order.
 func PowerLawTerminalVelocityKMYU[T Float](diameter, rhoParticle, rhoFluid, consistency, flowIndex, g Measured[T]) (Uncertain[T], error) {
 	ranges := powerLawTerminalRanges([]float64{float64(rhoParticle.Value), float64(rhoFluid.Value)})
-	return measuredU(func() (T, error) { return PowerLawTerminalVelocityKMY(diameter.Value, rhoParticle.Value, rhoFluid.Value, consistency.Value, flowIndex.Value, g.Value) },
+	return measuredU(func() (T, error) {
+		return PowerLawTerminalVelocityKMY(diameter.Value, rhoParticle.Value, rhoFluid.Value, consistency.Value, flowIndex.Value, g.Value)
+	},
 		[]Measured[T]{diameter, rhoParticle, rhoFluid, consistency, flowIndex, g}, powerLawTerminalVelocityKMYNames, ranges, powerLawTerminalKMYCore)
 }
 
@@ -158,7 +172,9 @@ func PowerLawTerminalVelocityKMYPropagate[T Float](values, stdDev []T, correlati
 		return Propagated[T]{}, &InvalidInputError{"propagate", "slices must have the same length"}
 	}
 	ranges := powerLawTerminalRanges([]float64{float64(values[1]), float64(values[2])})
-	return runDual(func() (T, error) { return PowerLawTerminalVelocityKMY(values[0], values[1], values[2], values[3], values[4], values[5]) },
+	return runDual(func() (T, error) {
+		return PowerLawTerminalVelocityKMY(values[0], values[1], values[2], values[3], values[4], values[5])
+	},
 		values, stdDev, correlation, true, powerLawTerminalVelocityKMYNames, ranges, powerLawTerminalKMYCore)
 }
 
@@ -182,7 +198,7 @@ func RandomBedVoidageJescharPropagate[T Float](values, stdDev []T, correlation [
 }
 
 var (
-	randomBedVoidageJescharNames = []string{"diameter_ratio"}
+	randomBedVoidageJescharNames  = []string{"diameter_ratio"}
 	randomBedVoidageJescharRanges = [][2]float64{{0.0, 0.5}}
 )
 
@@ -202,7 +218,7 @@ func RandomBedVoidageDixonPropagate[T Float](values, stdDev []T, correlation [][
 }
 
 var (
-	randomBedVoidageDixonNames = []string{"diameter_ratio"}
+	randomBedVoidageDixonNames  = []string{"diameter_ratio"}
 	randomBedVoidageDixonRanges = [][2]float64{{0.0, 0.5}}
 )
 
@@ -222,7 +238,7 @@ func RichardsonMinimumFluidizationReynoldsPropagate[T Float](values, stdDev []T,
 }
 
 var (
-	richardsonMinimumFluidizationReynoldsNames = []string{"ar"}
+	richardsonMinimumFluidizationReynoldsNames  = []string{"ar"}
 	richardsonMinimumFluidizationReynoldsRanges = [][2]float64{{0.0, math.Inf(1)}}
 )
 
@@ -242,7 +258,7 @@ func SaxenaVogelMinimumFluidizationReynoldsPropagate[T Float](values, stdDev []T
 }
 
 var (
-	saxenaVogelMinimumFluidizationReynoldsNames = []string{"ar"}
+	saxenaVogelMinimumFluidizationReynoldsNames  = []string{"ar"}
 	saxenaVogelMinimumFluidizationReynoldsRanges = [][2]float64{{0.0, math.Inf(1)}}
 )
 
@@ -262,7 +278,7 @@ func ThonglimpMinimumFluidizationReynoldsPropagate[T Float](values, stdDev []T, 
 }
 
 var (
-	thonglimpMinimumFluidizationReynoldsNames = []string{"ar"}
+	thonglimpMinimumFluidizationReynoldsNames  = []string{"ar"}
 	thonglimpMinimumFluidizationReynoldsRanges = [][2]float64{{0.0, math.Inf(1)}}
 )
 
@@ -282,7 +298,7 @@ func WenYuMinimumFluidizationReynoldsPropagate[T Float](values, stdDev []T, corr
 }
 
 var (
-	wenYuMinimumFluidizationReynoldsNames = []string{"ar"}
+	wenYuMinimumFluidizationReynoldsNames  = []string{"ar"}
 	wenYuMinimumFluidizationReynoldsRanges = [][2]float64{{0.0, math.Inf(1)}}
 )
 
@@ -302,7 +318,7 @@ func WenYuVoidageInertialPropagate[T Float](values, stdDev []T, correlation [][]
 }
 
 var (
-	wenYuVoidageInertialNames = []string{"sphericity"}
+	wenYuVoidageInertialNames  = []string{"sphericity"}
 	wenYuVoidageInertialRanges = [][2]float64{{0.0714, 1.0}}
 )
 
@@ -322,7 +338,7 @@ func WenYuVoidageViscousPropagate[T Float](values, stdDev []T, correlation [][]T
 }
 
 var (
-	wenYuVoidageViscousNames = []string{"sphericity"}
+	wenYuVoidageViscousNames  = []string{"sphericity"}
 	wenYuVoidageViscousRanges = [][2]float64{{0.0, 1.0}}
 )
 
@@ -342,7 +358,7 @@ func RichardsonZakiExponentPropagate[T Float](values, stdDev []T, correlation []
 }
 
 var (
-	richardsonZakiExponentNames = []string{"re", "wall_ratio"}
+	richardsonZakiExponentNames  = []string{"re", "wall_ratio"}
 	richardsonZakiExponentRanges = [][2]float64{{0.0, math.Inf(1)}, {0.0, 1.0}}
 )
 
@@ -362,13 +378,15 @@ func RoweExponentPropagate[T Float](values, stdDev []T, correlation [][]T) (Prop
 }
 
 var (
-	roweExponentNames = []string{"re"}
+	roweExponentNames  = []string{"re"}
 	roweExponentRanges = [][2]float64{{0.0, math.Inf(1)}}
 )
 
 // StokesTerminalVelocityU returns the first-order uncertainty of StokesTerminalVelocity; one Measured per input in plain argument order.
 func StokesTerminalVelocityU[T Float](diameter, rhoParticle, rhoFluid, mu, g Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return StokesTerminalVelocity(diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value) },
+	return measuredU(func() (T, error) {
+		return StokesTerminalVelocity(diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value)
+	},
 		[]Measured[T]{diameter, rhoParticle, rhoFluid, mu, g}, stokesTerminalVelocityNames, stokesTerminalVelocityRanges, stokesTerminalCore)
 }
 
@@ -377,12 +395,14 @@ func StokesTerminalVelocityPropagate[T Float](values, stdDev []T, correlation []
 	if len(values) != 5 {
 		return Propagated[T]{}, &InvalidInputError{"propagate", "slices must have the same length"}
 	}
-	return runDual(func() (T, error) { return StokesTerminalVelocity(values[0], values[1], values[2], values[3], values[4]) },
+	return runDual(func() (T, error) {
+		return StokesTerminalVelocity(values[0], values[1], values[2], values[3], values[4])
+	},
 		values, stdDev, correlation, true, stokesTerminalVelocityNames, stokesTerminalVelocityRanges, stokesTerminalCore)
 }
 
 var (
-	stokesTerminalVelocityNames = []string{"diameter", "rho_particle", "rho_fluid", "mu", "g"}
+	stokesTerminalVelocityNames  = []string{"diameter", "rho_particle", "rho_fluid", "mu", "g"}
 	stokesTerminalVelocityRanges = [][2]float64{{0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}}
 )
 
@@ -402,7 +422,7 @@ func StokesRelaxationTimePropagate[T Float](values, stdDev []T, correlation [][]
 }
 
 var (
-	stokesRelaxationTimeNames = []string{"diameter", "rho_particle", "mu"}
+	stokesRelaxationTimeNames  = []string{"diameter", "rho_particle", "mu"}
 	stokesRelaxationTimeRanges = [][2]float64{{0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {0.0, math.Inf(1)}}
 )
 
@@ -422,7 +442,7 @@ func StokesTransientVelocityPropagate[T Float](values, stdDev []T, correlation [
 }
 
 var (
-	stokesTransientVelocityNames = []string{"time", "tau", "v0", "v_terminal"}
+	stokesTransientVelocityNames  = []string{"time", "tau", "v0", "v_terminal"}
 	stokesTransientVelocityRanges = [][2]float64{{0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {math.Inf(-1), math.Inf(1)}, {math.Inf(-1), math.Inf(1)}}
 )
 
@@ -442,6 +462,6 @@ func StokesTransientDistancePropagate[T Float](values, stdDev []T, correlation [
 }
 
 var (
-	stokesTransientDistanceNames = []string{"time", "tau", "v0", "v_terminal"}
+	stokesTransientDistanceNames  = []string{"time", "tau", "v0", "v_terminal"}
 	stokesTransientDistanceRanges = [][2]float64{{0.0, math.Inf(1)}, {0.0, math.Inf(1)}, {math.Inf(-1), math.Inf(1)}, {math.Inf(-1), math.Inf(1)}}
 )
