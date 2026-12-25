@@ -72,6 +72,10 @@ const MAX_BISECTION_STEPS: u16 = 200;
 /// [`crate::drag_coefficient`] supplies built-in laws.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// Delegated laws or caller closures retain their own precision policy.
+///
+/// # References
+///
+/// Method: `docs/methods/terminal.md`, section `terminal_reynolds_number`.
 pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
     ar: T,
     re_max: T,
@@ -181,6 +185,10 @@ pub fn terminal_reynolds_number<T: Float, F: Fn(T) -> Result<T, Error>>(
 /// a built-in law; [`stokes_terminal_velocity`] uses a closed form for Re <= 1.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
 /// Delegated laws or caller closures retain their own precision policy.
+///
+/// # References
+///
+/// Method: `docs/methods/terminal.md`, section `terminal_velocity`.
 pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
     diameter: T,
     rho_particle: T,
@@ -239,6 +247,10 @@ pub fn terminal_velocity<T: Float, F: Fn(T) -> Result<T, Error>>(
 /// [`terminal_velocity`] accepts a custom law; [`crate::settling_velocity`] selects a built-in
 /// law; [`crate::stokes_transient_velocity`] gives speed before terminal conditions.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/terminal.md`, section `stokes_terminal_velocity`.
 pub fn stokes_terminal_velocity<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -285,6 +297,10 @@ type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
 /// ```
 /// # See also
 /// [`stokes_terminal_velocity_propagate`]
+///
+/// # References
+///
+/// Same method as `stokes_terminal_velocity`; its sources are listed there.
 pub fn stokes_terminal_velocity_u<T: Float>(
     diameter: Measured<T>,
     rho_particle: Measured<T>,
@@ -317,6 +333,10 @@ pub fn stokes_terminal_velocity_u<T: Float>(
 /// ```
 /// # See also
 /// [`stokes_terminal_velocity_u`]
+///
+/// # References
+///
+/// Same method as `stokes_terminal_velocity`; its sources are listed there.
 pub fn stokes_terminal_velocity_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],

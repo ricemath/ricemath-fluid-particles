@@ -63,6 +63,10 @@ use crate::float::Float;
 /// [`packed_bed_reynolds_number`] includes bed voidage; [`archimedes_number`] uses buoyancy;
 /// [`crate::drag_coefficient`] accepts the particle Reynolds number.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `particle_reynolds_number`.
 pub fn particle_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -113,6 +117,10 @@ pub fn particle_reynolds_number<T: Float>(
 /// [`particle_reynolds_number`] omits voidage; [`crate::kta_pressure_gradient`] and
 /// [`crate::kozeny_carman_pressure_gradient`] enforce limits on the bed Reynolds number.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `packed_bed_reynolds_number`.
 pub fn packed_bed_reynolds_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -166,6 +174,10 @@ pub fn packed_bed_reynolds_number<T: Float>(
 /// [`particle_reynolds_number`] uses velocity; [`crate::terminal_reynolds_number`] solves from Ar;
 /// [`crate::wen_yu_minimum_fluidization_reynolds`] estimates fluidization Re from Ar.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `archimedes_number`.
 pub fn archimedes_number<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -210,6 +222,10 @@ pub const FERGUSON_CHURCH_C2_ANGULAR: f64 = 1.2;
 /// # See also
 /// [`archimedes_number`], [`dimensionless_velocity`].
 /// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `dimensionless_diameter`.
 pub fn dimensionless_diameter<T: Float>(
     diameter: T,
     rho_particle: T,
@@ -243,6 +259,10 @@ pub fn dimensionless_diameter<T: Float>(
 /// # See also
 /// [`dimensionless_diameter`], [`ferguson_church_dimensionless_velocity`].
 /// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `dimensionless_velocity`.
 pub fn dimensionless_velocity<T: Float>(
     velocity: T,
     rho_particle: T,
@@ -280,6 +300,10 @@ pub fn dimensionless_velocity<T: Float>(
 /// # See also
 /// [`particle_reynolds_number`], [`dimensionless_velocity`].
 /// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `stokes_number`.
 pub fn stokes_number<T: Float>(
     velocity: T,
     diameter: T,
@@ -314,6 +338,11 @@ pub fn stokes_number<T: Float>(
 /// [`dimensionless_diameter`], [`dimensionless_velocity`], [`FERGUSON_CHURCH_C1`].
 /// Precision: scaled products/roots use `f64`, then convert to `T`; checks and density differences use `T`; transcendentals use `libm`.
 /// Ferguson-Church combines the scaled terms in `T`.
+///
+/// # References
+///
+/// Method: `docs/methods/numbers.md`, section `ferguson_church_dimensionless_velocity`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn ferguson_church_dimensionless_velocity<T: Float>(
     d_star: T,
     c1: T,
@@ -383,6 +412,10 @@ const VEL: &str = "velocity: |velocity| has no single slope near zero";
 /// ```
 /// # See also
 /// [`particle_reynolds_number_propagate`]
+///
+/// # References
+///
+/// Same method as `particle_reynolds_number`; its sources are listed there.
 pub fn particle_reynolds_number_u<T: Float>(
     velocity: Measured<T>,
     diameter: Measured<T>,
@@ -414,6 +447,10 @@ pub fn particle_reynolds_number_u<T: Float>(
 /// ```
 /// # See also
 /// [`particle_reynolds_number_u`]
+///
+/// # References
+///
+/// Same method as `particle_reynolds_number`; its sources are listed there.
 pub fn particle_reynolds_number_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -485,6 +522,10 @@ fn particle_reynolds_number_dual(
 /// ```
 /// # See also
 /// [`packed_bed_reynolds_number_propagate`]
+///
+/// # References
+///
+/// Same method as `packed_bed_reynolds_number`; its sources are listed there.
 pub fn packed_bed_reynolds_number_u<T: Float>(
     velocity: Measured<T>,
     diameter: Measured<T>,
@@ -517,6 +558,10 @@ pub fn packed_bed_reynolds_number_u<T: Float>(
 /// ```
 /// # See also
 /// [`packed_bed_reynolds_number_u`]
+///
+/// # References
+///
+/// Same method as `packed_bed_reynolds_number`; its sources are listed there.
 pub fn packed_bed_reynolds_number_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -589,6 +634,10 @@ fn packed_bed_reynolds_number_dual(
 /// ```
 /// # See also
 /// [`archimedes_number_propagate`]
+///
+/// # References
+///
+/// Same method as `archimedes_number`; its sources are listed there.
 pub fn archimedes_number_u<T: Float>(
     diameter: Measured<T>,
     rho_particle: Measured<T>,
@@ -621,6 +670,10 @@ pub fn archimedes_number_u<T: Float>(
 /// ```
 /// # See also
 /// [`archimedes_number_u`]
+///
+/// # References
+///
+/// Same method as `archimedes_number`; its sources are listed there.
 pub fn archimedes_number_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -693,6 +746,10 @@ fn archimedes_number_dual(
 /// ```
 /// # See also
 /// [`dimensionless_diameter_propagate`]
+///
+/// # References
+///
+/// Same method as `dimensionless_diameter`; its sources are listed there.
 pub fn dimensionless_diameter_u<T: Float>(
     diameter: Measured<T>,
     rho_particle: Measured<T>,
@@ -725,6 +782,10 @@ pub fn dimensionless_diameter_u<T: Float>(
 /// ```
 /// # See also
 /// [`dimensionless_diameter_u`]
+///
+/// # References
+///
+/// Same method as `dimensionless_diameter`; its sources are listed there.
 pub fn dimensionless_diameter_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -797,6 +858,10 @@ fn dimensionless_diameter_dual(
 /// ```
 /// # See also
 /// [`dimensionless_velocity_propagate`]
+///
+/// # References
+///
+/// Same method as `dimensionless_velocity`; its sources are listed there.
 pub fn dimensionless_velocity_u<T: Float>(
     velocity: Measured<T>,
     rho_particle: Measured<T>,
@@ -829,6 +894,10 @@ pub fn dimensionless_velocity_u<T: Float>(
 /// ```
 /// # See also
 /// [`dimensionless_velocity_u`]
+///
+/// # References
+///
+/// Same method as `dimensionless_velocity`; its sources are listed there.
 pub fn dimensionless_velocity_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -902,6 +971,10 @@ fn dimensionless_velocity_dual(
 /// ```
 /// # See also
 /// [`stokes_number_propagate`]
+///
+/// # References
+///
+/// Same method as `stokes_number`; its sources are listed there.
 pub fn stokes_number_u<T: Float>(
     velocity: Measured<T>,
     diameter: Measured<T>,
@@ -934,6 +1007,10 @@ pub fn stokes_number_u<T: Float>(
 /// ```
 /// # See also
 /// [`stokes_number_u`]
+///
+/// # References
+///
+/// Same method as `stokes_number`; its sources are listed there.
 pub fn stokes_number_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -1005,6 +1082,11 @@ fn stokes_number_dual(
 /// ```
 /// # See also
 /// [`ferguson_church_dimensionless_velocity_propagate`]
+///
+/// # References
+///
+/// Same method as `ferguson_church_dimensionless_velocity`; its sources are listed there.
+/// - Gap: same as `ferguson_church_dimensionless_velocity`; source not yet in the register; no source text was read.
 pub fn ferguson_church_dimensionless_velocity_u<T: Float>(
     d_star: Measured<T>,
     c1: Measured<T>,
@@ -1035,6 +1117,11 @@ pub fn ferguson_church_dimensionless_velocity_u<T: Float>(
 /// ```
 /// # See also
 /// [`ferguson_church_dimensionless_velocity_u`]
+///
+/// # References
+///
+/// Same method as `ferguson_church_dimensionless_velocity`; its sources are listed there.
+/// - Gap: same as `ferguson_church_dimensionless_velocity`; source not yet in the register; no source text was read.
 pub fn ferguson_church_dimensionless_velocity_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],

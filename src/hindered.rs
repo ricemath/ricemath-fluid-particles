@@ -86,6 +86,12 @@ use crate::float::Float;
 /// [`rowe_exponent`] and [`garside_al_dibouni_exponent`] omit the wall ratio;
 /// [`hindered_settling_velocity`] applies the exponent to a suspension.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/hindered.md`, section `richardson_zaki_exponent`.
+/// - Richardson, J. F.; Zaki, W. N. (1954), The sedimentation of a suspension of uniform spheres under conditions of viscous flow. Chemical Engineering Science 3(2), 65-73. Role: formula. Locator: missing. Read: not read; the text was not available.
+/// - Gap: the cited work was not read (read: none, locator missing).
 pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     check_non_negative("wall_ratio", wall_ratio)?;
@@ -142,6 +148,12 @@ pub fn richardson_zaki_exponent<T: Float>(re: T, wall_ratio: T) -> Result<T, Err
 /// [`rowe_exponent`] uses another smooth fit; [`richardson_zaki_exponent`] includes walls;
 /// [`hindered_settling_velocity`] applies the exponent.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/hindered.md`, section `garside_al_dibouni_exponent`.
+/// - Garside, J.; Al-Dibouni, M. R. (1977), Velocity-Voidage Relationships for Fluidization and Sedimentation in Solid-Liquid Systems. Industrial & Engineering Chemistry Process Design and Development 16(2), 206-214. Role: formula. Locator: missing. Read: not read; the text was not available.
+/// - Gap: the cited work was not read (read: none, locator missing).
 pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     let a = T::from_f64(0.1) * re.powf(T::from_f64(0.9));
@@ -181,6 +193,12 @@ pub fn garside_al_dibouni_exponent<T: Float>(re: T) -> Result<T, Error> {
 /// [`garside_al_dibouni_exponent`] uses another smooth fit;
 /// [`richardson_zaki_exponent`] includes walls; [`hindered_settling_velocity`] applies the exponent.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/hindered.md`, section `rowe_exponent`.
+/// - Rowe, P. N. (1987), A convenient empirical equation for estimation of the Richardson-Zaki exponent. Chemical Engineering Science 42(11), 2795-2796. Role: formula. Locator: missing. Read: not read; the text was not available.
+/// - Gap: the cited work was not read (read: none, locator missing).
 pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     let b = re.powf(T::from_f64(0.75));
@@ -222,6 +240,12 @@ pub fn rowe_exponent<T: Float>(re: T) -> Result<T, Error> {
 /// [`expanded_bed_voidage`] inverts this relation; [`richardson_zaki_exponent`] and
 /// [`rowe_exponent`] estimate `n`; [`crate::settling_velocity`] supplies isolated-particle speed.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/hindered.md`, section `hindered_settling_velocity`.
+/// - Richardson, J. F.; Zaki, W. N. (1954), The sedimentation of a suspension of uniform spheres under conditions of viscous flow. Chemical Engineering Science 3(2), 65-73. Role: formula. Locator: missing. Read: not read; the text was not available.
+/// - Gap: the cited work was not read (read: none, locator missing).
 pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> Result<T, Error> {
     check_finite("v_terminal", v_terminal)?;
     check_positive("voidage", voidage)?;
@@ -270,6 +294,11 @@ pub fn hindered_settling_velocity<T: Float>(v_terminal: T, voidage: T, n: T) -> 
 /// [`hindered_settling_velocity`] is the forward relation;
 /// [`richardson_zaki_exponent`] and [`rowe_exponent`] estimate `n`.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/hindered.md`, section `expanded_bed_voidage`.
+/// - Richardson, J. F.; Zaki, W. N. (1954), The sedimentation of a suspension of uniform spheres under conditions of viscous flow. Chemical Engineering Science 3(2), 65-73. Role: see-also. Locator: missing. Read: not read; the text was not available.
 pub fn expanded_bed_voidage<T: Float>(velocity: T, v_terminal: T, n: T) -> Result<T, Error> {
     check_non_negative("velocity", velocity)?;
     check_positive("v_terminal", v_terminal)?;
@@ -317,6 +346,11 @@ fn check_wall_ratio<T: Float>(wall_ratio: T) -> Result<(), Error> {
 ///
 /// [`haberman_sayre_wall_factor`], [`munroe_wall_factor`], [`di_felice_wall_factor`].
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/hindered.md`, section `francis_wall_factor`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     let base = (T::ONE - wall_ratio) / (T::ONE - T::from_f64(0.475) * wall_ratio);
@@ -350,6 +384,11 @@ pub fn francis_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 ///
 /// [`francis_wall_factor`], [`munroe_wall_factor`], [`di_felice_wall_factor`].
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/hindered.md`, section `haberman_sayre_wall_factor`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     let w = wall_ratio;
@@ -383,6 +422,11 @@ pub fn haberman_sayre_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 ///
 /// [`francis_wall_factor`], [`haberman_sayre_wall_factor`], [`di_felice_wall_factor`].
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/hindered.md`, section `munroe_wall_factor`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn munroe_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
     check_wall_ratio(wall_ratio)?;
     value(T::ONE - wall_ratio.powf(T::from_f64(1.5)))
@@ -415,6 +459,11 @@ pub fn munroe_wall_factor<T: Float>(wall_ratio: T) -> Result<T, Error> {
 ///
 /// [`francis_wall_factor`], [`haberman_sayre_wall_factor`], [`munroe_wall_factor`].
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: `docs/methods/hindered.md`, section `di_felice_wall_factor`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn di_felice_wall_factor<T: Float>(re: T, wall_ratio: T) -> Result<T, Error> {
     check_non_negative("re", re)?;
     check_wall_ratio(wall_ratio)?;
@@ -447,6 +496,11 @@ type Pair<const N: usize> = (Dual<N>, Option<Warning>);
 /// ```
 /// # See also
 /// [`richardson_zaki_exponent_propagate`]
+///
+/// # References
+///
+/// Same method as `richardson_zaki_exponent`; its sources are listed there.
+/// - Gap: same as `richardson_zaki_exponent`; the cited work was not read (read: none, locator missing).
 pub fn richardson_zaki_exponent_u<T: Float>(
     re: Measured<T>,
     wall_ratio: Measured<T>,
@@ -475,6 +529,11 @@ pub fn richardson_zaki_exponent_u<T: Float>(
 /// ```
 /// # See also
 /// [`richardson_zaki_exponent_u`]
+///
+/// # References
+///
+/// Same method as `richardson_zaki_exponent`; its sources are listed there.
+/// - Gap: same as `richardson_zaki_exponent`; the cited work was not read (read: none, locator missing).
 pub fn richardson_zaki_exponent_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -558,6 +617,11 @@ fn richardson_zaki_exponent_dual(
 /// ```
 /// # See also
 /// [`garside_al_dibouni_exponent_propagate`]
+///
+/// # References
+///
+/// Same method as `garside_al_dibouni_exponent`; its sources are listed there.
+/// - Gap: same as `garside_al_dibouni_exponent`; the cited work was not read (read: none, locator missing).
 pub fn garside_al_dibouni_exponent_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -585,6 +649,11 @@ pub fn garside_al_dibouni_exponent_u<T: Float>(
 /// ```
 /// # See also
 /// [`garside_al_dibouni_exponent_u`]
+///
+/// # References
+///
+/// Same method as `garside_al_dibouni_exponent`; its sources are listed there.
+/// - Gap: same as `garside_al_dibouni_exponent`; the cited work was not read (read: none, locator missing).
 pub fn garside_al_dibouni_exponent_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -644,6 +713,11 @@ fn garside_al_dibouni_exponent_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`rowe_exponent_propagate`]
+///
+/// # References
+///
+/// Same method as `rowe_exponent`; its sources are listed there.
+/// - Gap: same as `rowe_exponent`; the cited work was not read (read: none, locator missing).
 pub fn rowe_exponent_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re];
     let values = inputs.map(Measured::value);
@@ -669,6 +743,11 @@ pub fn rowe_exponent_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, Uncert
 /// ```
 /// # See also
 /// [`rowe_exponent_u`]
+///
+/// # References
+///
+/// Same method as `rowe_exponent`; its sources are listed there.
+/// - Gap: same as `rowe_exponent`; the cited work was not read (read: none, locator missing).
 pub fn rowe_exponent_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -728,6 +807,11 @@ fn rowe_exponent_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`hindered_settling_velocity_propagate`]
+///
+/// # References
+///
+/// Same method as `hindered_settling_velocity`; its sources are listed there.
+/// - Gap: same as `hindered_settling_velocity`; the cited work was not read (read: none, locator missing).
 pub fn hindered_settling_velocity_u<T: Float>(
     v_terminal: Measured<T>,
     voidage: Measured<T>,
@@ -757,6 +841,11 @@ pub fn hindered_settling_velocity_u<T: Float>(
 /// ```
 /// # See also
 /// [`hindered_settling_velocity_u`]
+///
+/// # References
+///
+/// Same method as `hindered_settling_velocity`; its sources are listed there.
+/// - Gap: same as `hindered_settling_velocity`; the cited work was not read (read: none, locator missing).
 pub fn hindered_settling_velocity_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -819,6 +908,10 @@ fn hindered_settling_velocity_dual(x: [f64; 3]) -> Pair<3> {
 /// ```
 /// # See also
 /// [`expanded_bed_voidage_propagate`]
+///
+/// # References
+///
+/// Same method as `expanded_bed_voidage`; its sources are listed there.
 pub fn expanded_bed_voidage_u<T: Float>(
     velocity: Measured<T>,
     v_terminal: Measured<T>,
@@ -848,6 +941,10 @@ pub fn expanded_bed_voidage_u<T: Float>(
 /// ```
 /// # See also
 /// [`expanded_bed_voidage_u`]
+///
+/// # References
+///
+/// Same method as `expanded_bed_voidage`; its sources are listed there.
 pub fn expanded_bed_voidage_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -907,6 +1004,11 @@ fn expanded_bed_voidage_dual(x: [f64; 3]) -> Pair<3> {
 /// ```
 /// # See also
 /// [`francis_wall_factor_propagate`]
+///
+/// # References
+///
+/// Same method as `francis_wall_factor`; its sources are listed there.
+/// - Gap: same as `francis_wall_factor`; source not yet in the register; no source text was read.
 pub fn francis_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -934,6 +1036,11 @@ pub fn francis_wall_factor_u<T: Float>(
 /// ```
 /// # See also
 /// [`francis_wall_factor_u`]
+///
+/// # References
+///
+/// Same method as `francis_wall_factor`; its sources are listed there.
+/// - Gap: same as `francis_wall_factor`; source not yet in the register; no source text was read.
 pub fn francis_wall_factor_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -984,6 +1091,11 @@ fn francis_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`haberman_sayre_wall_factor_propagate`]
+///
+/// # References
+///
+/// Same method as `haberman_sayre_wall_factor`; its sources are listed there.
+/// - Gap: same as `haberman_sayre_wall_factor`; source not yet in the register; no source text was read.
 pub fn haberman_sayre_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1011,6 +1123,11 @@ pub fn haberman_sayre_wall_factor_u<T: Float>(
 /// ```
 /// # See also
 /// [`haberman_sayre_wall_factor_u`]
+///
+/// # References
+///
+/// Same method as `haberman_sayre_wall_factor`; its sources are listed there.
+/// - Gap: same as `haberman_sayre_wall_factor`; source not yet in the register; no source text was read.
 pub fn haberman_sayre_wall_factor_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1063,6 +1180,11 @@ fn haberman_sayre_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`munroe_wall_factor_propagate`]
+///
+/// # References
+///
+/// Same method as `munroe_wall_factor`; its sources are listed there.
+/// - Gap: same as `munroe_wall_factor`; source not yet in the register; no source text was read.
 pub fn munroe_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1090,6 +1212,11 @@ pub fn munroe_wall_factor_u<T: Float>(
 /// ```
 /// # See also
 /// [`munroe_wall_factor_u`]
+///
+/// # References
+///
+/// Same method as `munroe_wall_factor`; its sources are listed there.
+/// - Gap: same as `munroe_wall_factor`; source not yet in the register; no source text was read.
 pub fn munroe_wall_factor_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1138,6 +1265,11 @@ fn munroe_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`di_felice_wall_factor_propagate`]
+///
+/// # References
+///
+/// Same method as `di_felice_wall_factor`; its sources are listed there.
+/// - Gap: same as `di_felice_wall_factor`; source not yet in the register; no source text was read.
 pub fn di_felice_wall_factor_u<T: Float>(
     re: Measured<T>,
     wall_ratio: Measured<T>,
@@ -1166,6 +1298,11 @@ pub fn di_felice_wall_factor_u<T: Float>(
 /// ```
 /// # See also
 /// [`di_felice_wall_factor_u`]
+///
+/// # References
+///
+/// Same method as `di_felice_wall_factor`; its sources are listed there.
+/// - Gap: same as `di_felice_wall_factor`; source not yet in the register; no source text was read.
 pub fn di_felice_wall_factor_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],

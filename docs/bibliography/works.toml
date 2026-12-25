@@ -152,3 +152,39 @@ authors = ["Grace, J. R."]
 title = "Handbook of Multiphase Systems"
 year = 1982
 checked = "no"
+
+[garside1977]
+kind = "paper"
+authors = ["Garside, J.", "Al-Dibouni, M. R."]
+title = "Velocity-Voidage Relationships for Fluidization and Sedimentation in Solid-Liquid Systems"
+year = 1977
+container = "Industrial & Engineering Chemistry Process Design and Development"
+volume = "16"
+issue = "2"
+pages = "206-214"
+doi = "10.1021/i260062a008"
+checked = "Crossref register, 2026-12-25"
+
+[richardson1954]
+kind = "paper"
+authors = ["Richardson, J. F.", "Zaki, W. N."]
+title = "The sedimentation of a suspension of uniform spheres under conditions of viscous flow"
+year = 1954
+container = "Chemical Engineering Science"
+volume = "3"
+issue = "2"
+pages = "65-73"
+doi = "10.1016/0009-2509(54)85015-9"
+checked = "Crossref register, 2026-12-25"
+
+[rowe1987]
+kind = "paper"
+authors = ["Rowe, P. N."]
+title = "A convenient empirical equation for estimation of the Richardson-Zaki exponent"
+year = 1987
+container = "Chemical Engineering Science"
+volume = "42"
+issue = "11"
+pages = "2795-2796"
+doi = "10.1016/0009-2509(87)87035-5"
+checked = "Crossref register, 2026-12-25"
