@@ -3,6 +3,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -73,8 +76,12 @@ fn workflow_packages_both_headers_and_header_includes_plain() {
 }
 
 /// Scenario: Optional header in release archive (C99 and C++ consumers).
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_and_cpp_consumers_compile_with_the_packaged_headers() {
+    if !tool_present("cc", "--version") || !tool_present("c++", "--version") {
+        return;
+    }
     let lib = library();
     let dir = work_dir();
     let src = dir.join("consumer.c");
@@ -116,8 +123,12 @@ fn page_section_comes_last_and_covers_the_topics() {
 }
 
 /// Scenario: Example reads successful warnings.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn example_reads_note_and_matches_the_page() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let lib = library();
     let dir = work_dir();
     let src = root().join("capi/examples/uncertain_example.c");

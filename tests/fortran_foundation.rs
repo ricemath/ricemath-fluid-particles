@@ -3,26 +3,35 @@
 
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn read(path: &str) -> String {
     std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
-fn python(args: &[&str]) -> std::process::Output {
-    Command::new("python3")
-        .args(args)
-        .output()
-        .expect("python3")
+fn python(args: &[&str]) -> Option<std::process::Output> {
+    if !tool_present("python3", "--version") {
+        return None;
+    }
+    Some(
+        Command::new("python3")
+            .args(args)
+            .output()
+            .expect("python3"),
+    )
 }
 
 // Fortran binding is generated: module, manifest and one specific procedure per C function.
 #[test]
 fn binding_is_generated_without_drift() {
-    let out = python(&["-I", "fortran/tools/gen.py", "--check"]);
-    assert!(
-        out.status.success(),
-        "{}",
-        String::from_utf8_lossy(&out.stderr)
-    );
+    if let Some(out) = python(&["-I", "fortran/tools/gen.py", "--check"]) {
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
     assert!(std::path::Path::new("fortran/fpm.toml").is_file());
     let module = read("fortran/src/ricemath_fluidparticles.f90");
     let header = read("capi/include/ricemath_fluidparticles.h");
@@ -85,7 +94,7 @@ fn measured_test_covers_the_reference_rows() {
 // Measured calls match the C reference rows (builds with gfortran alone; skipped without it).
 #[test]
 fn fortran_measured_calls_match_references() {
-    if Command::new("gfortran").arg("--version").output().is_err() {
+    if !tool_present("gfortran", "--version") {
         return;
     }
     let build = Command::new("cargo")
@@ -168,12 +177,13 @@ fn gate_requires_gfortran_without_guard() {
 // Fortran page passes the page checks and is no longer under construction.
 #[test]
 fn fortran_page_is_checked_and_not_under_construction() {
-    let out = python(&["tools/check_pages.py"]);
-    assert!(
-        out.status.success(),
-        "{}",
-        String::from_utf8_lossy(&out.stderr)
-    );
+    if let Some(out) = python(&["tools/check_pages.py"]) {
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
     let uc = read("docs/pages/under-construction.md");
     assert!(!uc.contains("## Fortran"));
     assert!(!uc.contains("#fortran"));

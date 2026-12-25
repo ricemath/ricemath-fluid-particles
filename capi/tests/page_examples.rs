@@ -6,6 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const HEADER: &str =
     "#include \"ricemath_fluidparticles.h\"\n#include <math.h>\n#include <stdio.h>\n\n";
 
@@ -106,12 +109,16 @@ fn compile_and_run(
     Ok(String::from_utf8_lossy(&run.stdout).into_owned())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn page_examples_print_what_the_page_shows() -> Result<(), String> {
     // Given the examples of docs/c-api.md, when each one is compiled and run, then its output is the block after it.
     let root = root();
     let page = fs::read_to_string(root.join("docs/c-api.md")).map_err(|e| e.to_string())?;
     let all = blocks(&page)?;
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let library = build_library(&root)?;
     let prelude: Vec<&Block> = all.iter().filter(|b| b.kind == "prelude").collect();
     assert_eq!(prelude.len(), 1, "the page has one prelude block");

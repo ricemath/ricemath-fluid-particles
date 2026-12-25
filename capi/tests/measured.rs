@@ -7,6 +7,9 @@ use ricemath_fluid_particles_capi::uncertain::{RmMeasured, RmMeasuredOut};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -199,9 +202,13 @@ fn build_library(root: &Path) -> PathBuf {
     target.join("debug/libricemath_fluid_particles_capi.a")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_measured_calls() {
     // Given the optional header and the library, when the C99 program runs, then parity, notes, errors and four threads pass.
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let root = root();
     let lib = build_library(&root);
     let dir = root.join("target/capi-measured");
@@ -226,17 +233,21 @@ fn c99_measured_calls() {
     assert!(run(&mut Command::new(&exe)).contains("measured: ok"));
 }
 
+#[cfg(unix)]
 #[test]
 fn measured_symbols_are_declared_and_exported() {
     // Given the optional header and the library, when they are compared, then every measured declaration is exported and the header is generated.
     let root = root();
-    run(Command::new("python3")
-        .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
-        .current_dir(&root));
     let header =
         std::fs::read_to_string(root.join("capi/include/ricemath_fluid_particles_uncertain.h"))
             .unwrap();
     let lib = build_library(&root);
+    if !tool_present("python3", "--version") || !tool_present("nm", "--version") {
+        return;
+    }
+    run(Command::new("python3")
+        .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
+        .current_dir(&root));
     let symbols = run(Command::new("nm").arg("-g").arg("--defined-only").arg(&lib));
     let exported: std::collections::BTreeSet<&str> = symbols
         .lines()
