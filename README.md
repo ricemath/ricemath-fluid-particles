@@ -1737,8 +1737,8 @@ Ok(96.0) Ok(96.0)
 
 ## Accuracy
 
-The file [docs/validation-report.json](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) has 72 rows: 36 functions, each for `f64` and `f32`.
-It checks 4322 test rows. Of these, 1196 rows are error cases.
+The file [docs/validation-report.json](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) has 86 rows: 43 functions, each for `f64` and `f32`.
+It checks 4684 test rows. Of these, 1351 rows are error cases.
 3027 rows were compared with independent values: the Python package `fluids`, or numpy and scipy in float64.
 The other rows were compared with mpmath at 70 digits.
 For each function, the report gives the largest error in units of `eps * scale`. (`eps` is the smallest step of the number type.)

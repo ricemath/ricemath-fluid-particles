@@ -2088,7 +2088,7 @@ The result is a struct with `value`, `std_dev`, `gradient` (one entry per input,
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) covers 36 functions, each in `f64` and in `f32`. It checks 4322 reference cases. 1196 of them are error cases. The largest error is 39.34, in units of `eps * scale` (`khan_richardson_drag_coefficient`, `f64`). Some coefficients come from the commonly quoted forms of the formulas. They are not yet checked against their papers.
+The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) covers 43 functions, each in `f64` and in `f32`. It checks 4684 reference cases. 1351 of them are error cases. The largest error is 39.34, in units of `eps * scale` (`khan_richardson_drag_coefficient`, `f64`). Some coefficients come from the commonly quoted forms of the formulas. They are not yet checked against their papers.
 
 The MATLAB and Octave tests replay the reference cases through the binding. They check both number types against the native Rust results, including error codes, fields and reasons.
 

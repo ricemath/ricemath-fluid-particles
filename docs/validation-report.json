@@ -70,5 +70,19 @@
 {"function": "drag_coefficient", "type": "f64", "rows": 76, "error_rows": 14, "x_rows": 62, "worst": 5.920e0},
 {"function": "drag_coefficient", "type": "f32", "rows": 76, "error_rows": 14, "x_rows": 62, "worst": 2.934e0},
 {"function": "settling_velocity", "type": "f64", "rows": 68, "error_rows": 26, "x_rows": 42, "worst": 3.873e0},
-{"function": "settling_velocity", "type": "f32", "rows": 68, "error_rows": 26, "x_rows": 42, "worst": 2.665e0}
+{"function": "settling_velocity", "type": "f32", "rows": 68, "error_rows": 26, "x_rows": 42, "worst": 2.665e0},
+{"function": "hadamard_rybczynski_drag_coefficient", "type": "f64", "rows": 26, "error_rows": 8, "x_rows": 18, "worst": 8.571e-1},
+{"function": "hadamard_rybczynski_drag_coefficient", "type": "f32", "rows": 26, "error_rows": 8, "x_rows": 18, "worst": 1.039e0},
+{"function": "hadamard_rybczynski_factor", "type": "f64", "rows": 6, "error_rows": 0, "x_rows": 6, "worst": 7.496e-1},
+{"function": "hadamard_rybczynski_factor", "type": "f32", "rows": 6, "error_rows": 0, "x_rows": 6, "worst": 7.857e-1},
+{"function": "hadamard_rybczynski_terminal_velocity", "type": "f64", "rows": 6, "error_rows": 0, "x_rows": 0, "worst": 2.048e-2},
+{"function": "hadamard_rybczynski_terminal_velocity", "type": "f32", "rows": 6, "error_rows": 0, "x_rows": 0, "worst": 4.100e-2},
+{"function": "dimensionless_diameter", "type": "f64", "rows": 39, "error_rows": 20, "x_rows": 19, "worst": 9.744e-1},
+{"function": "dimensionless_diameter", "type": "f32", "rows": 39, "error_rows": 21, "x_rows": 18, "worst": 3.686e-1},
+{"function": "dimensionless_velocity", "type": "f64", "rows": 39, "error_rows": 19, "x_rows": 20, "worst": 9.901e-1},
+{"function": "dimensionless_velocity", "type": "f32", "rows": 39, "error_rows": 20, "x_rows": 19, "worst": 3.877e-1},
+{"function": "ferguson_church_dimensionless_velocity", "type": "f64", "rows": 28, "error_rows": 11, "x_rows": 17, "worst": 7.733e-1},
+{"function": "ferguson_church_dimensionless_velocity", "type": "f32", "rows": 28, "error_rows": 11, "x_rows": 17, "worst": 8.473e-1},
+{"function": "stokes_number", "type": "f64", "rows": 37, "error_rows": 18, "x_rows": 19, "worst": 1.166e0},
+{"function": "stokes_number", "type": "f32", "rows": 37, "error_rows": 19, "x_rows": 18, "worst": 4.032e-1}
 ]

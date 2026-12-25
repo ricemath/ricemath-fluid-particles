@@ -2250,8 +2250,8 @@ The Excel functions use `f64` (double precision) only. Excel itself holds number
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) covers 36 functions in f64 and f32.
-It checks 4322 reference cases, and 1196 of them are error cases.
+The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) covers 43 functions in f64 and f32.
+It checks 4684 reference cases, and 1351 of them are error cases.
 The largest error is 39.34 in units of `eps * scale` (`khan_richardson_drag_coefficient`, f64).
 Some coefficients come from commonly quoted forms and are not yet checked against their papers.
 
