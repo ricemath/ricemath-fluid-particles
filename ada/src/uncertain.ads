@@ -77,6 +77,14 @@ package Uncertain with SPARK_Mode => Off is
       Gradient : Real_Array;
       Limits   : Limit_Array;
       Names    : String) return Measured_Result;
+   --  Numeric gradient: Plain maps the input values to the plain result. The
+   --  gradient is a central difference with a one-sided step at a domain edge.
+   --  No input limits are known here, so no near_limit note is set.
+   generic
+      with function Plain (X : Real_Array) return Result;
+   function Propagate_Numeric
+     (Values : Real_Array; Devs : Real_Array; Names : String)
+      return Measured_Result;
    --  Seam rule. U is the largest propagated deviation over the nearby sides,
    --  S the output step. S <= 0.01 U gives near_limit, deviation U + S and the
    --  gradient scaled to match; a larger step makes the output unavailable.

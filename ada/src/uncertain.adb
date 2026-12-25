@@ -166,6 +166,46 @@ package body Uncertain is
         Propagate (Plain, Values, Devs, Gradient, Limits, Names, Identity);
    end Propagate;
 
+   function Propagate_Numeric
+     (Values : Real_Array; Devs : Real_Array; Names : String)
+      return Measured_Result
+   is
+      Count    : constant Natural := Values'Length;
+      Base     : constant Result := Plain (Values);
+      Gradient : Real_Array (1 .. Count) := [others => 0.0];
+      Limits   : constant Limit_Array (1 .. Count) :=
+        [others => (Low => -Real'Last, High => Real'Last)];
+      Rel      : constant Real := Powf (Real'Epsilon, F64 (1.0 / 3.0));
+   begin
+      if not Base.Success then
+         return Propagate (Base, Values, Devs, Gradient, Limits, Names);
+      end if;
+      for I in 1 .. Count loop
+         declare
+            X    : constant Real := Values (Values'First + I - 1);
+            H    : constant Real := Rel * (if X /= 0.0 then abs X else 1.0);
+            Up   : Real_Array := Values;
+            Down : Real_Array := Values;
+         begin
+            Up (Up'First + I - 1) := X + H;
+            Down (Down'First + I - 1) := X - H;
+            declare
+               Hi : constant Result := Plain (Up);
+               Lo : constant Result := Plain (Down);
+            begin
+               if Hi.Success and then Lo.Success then
+                  Gradient (I) := (Hi.Value - Lo.Value) / (2.0 * H);
+               elsif Hi.Success then
+                  Gradient (I) := (Hi.Value - Base.Value) / H;
+               elsif Lo.Success then
+                  Gradient (I) := (Base.Value - Lo.Value) / H;
+               end if;
+            end;
+         end;
+      end loop;
+      return Propagate (Base, Values, Devs, Gradient, Limits, Names);
+   end Propagate_Numeric;
+
    procedure Apply_Seam
      (Item : in out Measured_Out; U, S : Real; Input : Positive; Name : String)
    is
