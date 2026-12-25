@@ -37,4 +37,10 @@ package Fluidization with SPARK_Mode => Off is
      (Ar : Real) return Result;
    function Babu_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
    function Thonglimp_Minimum_Fluidization_Reynolds (Ar : Real) return Result;
+   --  Ergun inverse: superficial velocity for a pressure gradient G (Pa/m).
+   --  Units: m, 1, Pa/m, kg/m3, Pa s; result m/s. Zero at G = 0.
+   --  Errors: Invalid_Input(diameter, voidage, gradient, rho_fluid, mu),
+   --  No_Value.
+   function Ergun_Superficial_Velocity
+     (Diameter, Voidage, Gradient, Rho_Fluid, Mu : Real) return Result;
 end Fluidization;

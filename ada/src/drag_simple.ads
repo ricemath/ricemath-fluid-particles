@@ -31,4 +31,7 @@ package Drag_Simple with SPARK_Mode => Off is
    --  Rational fit Cd = (3808/681) A / B / Re. Range: 0 < Re <= 118300.
    --  No units. Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
    function Mikhailov_Freire_Drag_Coefficient (Re : Real) return Result;
+   --  f = (2/3 + k) / (1 + k) for the viscosity ratio k >= 0. No units.
+   --  Errors: Invalid_Input(viscosity_ratio), No_Value.
+   function Hadamard_Rybczynski_Factor (Viscosity_Ratio : Real) return Result;
 end Drag_Simple;

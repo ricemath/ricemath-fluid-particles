@@ -189,4 +189,33 @@ package body Fluidization is
    is (Fit (Ar, 25.25, 0.0651));
    function Thonglimp_Minimum_Fluidization_Reynolds (Ar : Real) return Result
    is (Fit (Ar, 31.6, 0.0425));
+   function Ergun_Superficial_Velocity
+     (Diameter, Voidage, Gradient, Rho_Fluid, Mu : Real) return Result
+   is
+      Check : constant Result :=
+        First
+          (Check_Positive ("diameter", Diameter),
+           First
+             (Check_Open_Unit ("voidage", Voidage),
+              First
+                (Check_Non_Negative ("gradient", Gradient),
+                 First
+                   (Check_Positive ("rho_fluid", Rho_Fluid),
+                    Check_Positive ("mu", Mu)))));
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      declare
+         M  : constant Real := One - Voidage;
+         E3 : constant Real := Voidage * Voidage * Voidage;
+         B  : constant Real :=
+           F64 (150.0) * Mu * M * M / (E3 * Diameter * Diameter);
+         Q  : constant Real :=
+           (F64 (7.0) * Rho_Fluid * Diameter / (F64 (150.0) * Mu * M))
+           * (Gradient / B);
+      begin
+         return Value (Two * (Gradient / B) / (One + Sqrt (One + Q)));
+      end;
+   end Ergun_Superficial_Velocity;
 end Fluidization;

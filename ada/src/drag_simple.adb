@@ -95,4 +95,12 @@ package body Drag_Simple is
          return Value (F64 (3808.0 / 681.0) * A / B / Re);
       end;
    end Mikhailov_Freire_Drag_Coefficient;
+   function Hadamard_Rybczynski_Factor (Viscosity_Ratio : Real) return Result
+   is (if not Is_Finite (Viscosity_Ratio)
+       then Failure (Invalid_Input, "viscosity_ratio", "must be finite")
+       elsif Viscosity_Ratio < Zero
+       then Failure (Invalid_Input, "viscosity_ratio", "must be at least 0")
+       else
+         Value
+           ((Two / F64 (3.0) + Viscosity_Ratio) / (One + Viscosity_Ratio)));
 end Drag_Simple;
