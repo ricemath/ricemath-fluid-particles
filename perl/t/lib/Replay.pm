@@ -27,6 +27,19 @@ my @PLAIN = qw(
     hindered_settling_velocity expanded_bed_voidage ergun_pressure_gradient kta_pressure_gradient
     kozeny_carman_pressure_gradient ergun_superficial_velocity stokes_relaxation_time
     stokes_transient_velocity stokes_transient_distance stokes_terminal_velocity
+    almedeij_drag_coefficient ceylan_drag_coefficient
+    engelund_hansen_drag_coefficient graf_drag_coefficient
+    mikhailov_freire_drag_coefficient wen_yu_voidage_inertial
+    wen_yu_voidage_viscous fluidized_bed_pressure_drop
+    bed_height_at_voidage richardson_minimum_fluidization_reynolds
+    saxena_vogel_minimum_fluidization_reynolds babu_minimum_fluidization_reynolds
+    thonglimp_minimum_fluidization_reynolds
+    bubble_drag_coefficient_tomiyama_clean bubble_drag_coefficient_tomiyama_contaminated
+    davies_taylor_bubble_velocity distorted_drag_coefficient_ishii_zuber eotvos_number
+    grace_terminal_velocity gravity_yield_number mendelson_bubble_velocity morton_number
+    power_law_drag_coefficient_amu power_law_drag_coefficient_kmy
+    power_law_particle_reynolds_number power_law_terminal_velocity_amu
+    power_law_terminal_velocity_kmy random_bed_voidage_dixon random_bed_voidage_jeschar
 );
 $KIND{$_} = 'plain' for @PLAIN;
 

@@ -186,6 +186,19 @@ Use SI units in all inputs: metres, kilograms, seconds and pascals. Inputs must 
 | [`grace_terminal_velocity`](#grace_terminal_velocity), `grace_terminal_velocity_f32` | `(diameter, rho_particle, rho_fluid, mu, surface_tension, g)` | Speed (m/s) |
 | [`random_bed_voidage_jeschar`](#random_bed_voidage_jeschar), `random_bed_voidage_jeschar_f32` | `(diameter_ratio)` | Voidage (no unit) |
 | [`random_bed_voidage_dixon`](#random_bed_voidage_dixon), `random_bed_voidage_dixon_f32` | `(diameter_ratio)` | Voidage (no unit) |
+| [`almedeij_drag_coefficient`](#almedeij_drag_coefficient), `almedeij_drag_coefficient_f32` | `(re)` | Drag coefficient Cd |
+| [`ceylan_drag_coefficient`](#ceylan_drag_coefficient), `ceylan_drag_coefficient_f32` | `(re)` | Drag coefficient Cd |
+| [`engelund_hansen_drag_coefficient`](#engelund_hansen_drag_coefficient), `engelund_hansen_drag_coefficient_f32` | `(re)` | Drag coefficient Cd |
+| [`graf_drag_coefficient`](#graf_drag_coefficient), `graf_drag_coefficient_f32` | `(re)` | Drag coefficient Cd |
+| [`mikhailov_freire_drag_coefficient`](#mikhailov_freire_drag_coefficient), `mikhailov_freire_drag_coefficient_f32` | `(re)` | Drag coefficient Cd |
+| [`wen_yu_voidage_inertial`](#wen_yu_voidage_inertial), `wen_yu_voidage_inertial_f32` | `(sphericity)` | Voidage |
+| [`wen_yu_voidage_viscous`](#wen_yu_voidage_viscous), `wen_yu_voidage_viscous_f32` | `(sphericity)` | Voidage |
+| [`fluidized_bed_pressure_drop`](#fluidized_bed_pressure_drop), `fluidized_bed_pressure_drop_f32` | `(height, voidage, rho_particle, rho_fluid, g)` | Pressure drop (Pa) |
+| [`bed_height_at_voidage`](#bed_height_at_voidage), `bed_height_at_voidage_f32` | `(height0, voidage0, voidage)` | Bed height (m) |
+| [`richardson_minimum_fluidization_reynolds`](#richardson_minimum_fluidization_reynolds), `richardson_minimum_fluidization_reynolds_f32` | `(ar)` | Minimum-fluidization Re |
+| [`saxena_vogel_minimum_fluidization_reynolds`](#saxena_vogel_minimum_fluidization_reynolds), `saxena_vogel_minimum_fluidization_reynolds_f32` | `(ar)` | Minimum-fluidization Re |
+| [`babu_minimum_fluidization_reynolds`](#babu_minimum_fluidization_reynolds), `babu_minimum_fluidization_reynolds_f32` | `(ar)` | Minimum-fluidization Re |
+| [`thonglimp_minimum_fluidization_reynolds`](#thonglimp_minimum_fluidization_reynolds), `thonglimp_minimum_fluidization_reynolds_f32` | `(ar)` | Minimum-fluidization Re |
 
 **The `law` argument.** `drag_coefficient` and `settling_velocity` take a drag law. The `law` is a name, an integer code from 0 to 11, or an array reference `[name, sphericity]`. The codes in order are `stokes`, `oseen`, `schiller_naumann`, `clift_gauvin`, `haider_levenspiel`, `morrison`, `cheng`, `khan_richardson`, `swamee_ojha`, `rouse`, `haider_levenspiel_shape` and `ganser`. The last two need a sphericity, for example `['ganser', 0.8]`. A wrong law name throws an ordinary Perl exception.
 
@@ -1935,6 +1948,207 @@ Gives the voidage of a random bed of spheres (Dixon).
 use Math::RiceMath::FluidParticles qw(random_bed_voidage_dixon random_bed_voidage_dixon_f32);
 printf "%.6g\n", random_bed_voidage_dixon(0.1);
 printf "%.6g\n", random_bed_voidage_dixon_f32(0.1);
+```
+
+### `almedeij_drag_coefficient`
+
+Gives the drag coefficient of a sphere with the fit of Almedeij.
+
+- **Call:** `almedeij_drag_coefficient(re)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `almedeij_drag_coefficient_f32(...)`. Both return one Perl number.
+- **Input** `re`: the particle Reynolds number (unit: no unit). It must be finite, more than 0, and at most 1e6.
+- **Returns:** Drag coefficient Cd.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(almedeij_drag_coefficient almedeij_drag_coefficient_f32);
+printf "%.6g\n", almedeij_drag_coefficient(100);
+printf "%.6g\n", almedeij_drag_coefficient_f32(100);
+```
+
+### `ceylan_drag_coefficient`
+
+Gives the drag coefficient of a sphere with the fit of Ceylan.
+
+- **Call:** `ceylan_drag_coefficient(re)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `ceylan_drag_coefficient_f32(...)`. Both return one Perl number.
+- **Input** `re`: the particle Reynolds number (unit: no unit). It must be finite, at least 0.1, and at most 1e6.
+- **Returns:** Drag coefficient Cd.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(ceylan_drag_coefficient ceylan_drag_coefficient_f32);
+printf "%.6g\n", ceylan_drag_coefficient(100);
+printf "%.6g\n", ceylan_drag_coefficient_f32(100);
+```
+
+### `engelund_hansen_drag_coefficient`
+
+Gives the drag coefficient of a sphere with the form of Engelund and Hansen.
+
+- **Call:** `engelund_hansen_drag_coefficient(re)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `engelund_hansen_drag_coefficient_f32(...)`. Both return one Perl number.
+- **Input** `re`: the particle Reynolds number (unit: no unit). It must be finite and more than 0.
+- **Returns:** Drag coefficient Cd.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(engelund_hansen_drag_coefficient engelund_hansen_drag_coefficient_f32);
+printf "%.6g\n", engelund_hansen_drag_coefficient(100);
+printf "%.6g\n", engelund_hansen_drag_coefficient_f32(100);
+```
+
+### `graf_drag_coefficient`
+
+Gives the drag coefficient of a sphere with the form of Graf.
+
+- **Call:** `graf_drag_coefficient(re)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `graf_drag_coefficient_f32(...)`. Both return one Perl number.
+- **Input** `re`: the particle Reynolds number (unit: no unit). It must be finite and more than 0.
+- **Returns:** Drag coefficient Cd.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(graf_drag_coefficient graf_drag_coefficient_f32);
+printf "%.6g\n", graf_drag_coefficient(100);
+printf "%.6g\n", graf_drag_coefficient_f32(100);
+```
+
+### `mikhailov_freire_drag_coefficient`
+
+Gives the drag coefficient of a sphere with the fit of Mikhailov and Freire.
+
+- **Call:** `mikhailov_freire_drag_coefficient(re)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `mikhailov_freire_drag_coefficient_f32(...)`. Both return one Perl number.
+- **Input** `re`: the particle Reynolds number (unit: no unit). It must be finite and more than 0.
+- **Returns:** Drag coefficient Cd.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(mikhailov_freire_drag_coefficient mikhailov_freire_drag_coefficient_f32);
+printf "%.6g\n", mikhailov_freire_drag_coefficient(100);
+printf "%.6g\n", mikhailov_freire_drag_coefficient_f32(100);
+```
+
+### `wen_yu_voidage_inertial`
+
+Gives the voidage of a bed at minimum fluidization in the inertial limit (Wen and Yu).
+
+- **Call:** `wen_yu_voidage_inertial(sphericity)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `wen_yu_voidage_inertial_f32(...)`. Both return one Perl number.
+- **Input** `sphericity`: the sphericity of the particle (unit: no unit). It must be more than 0.0714 and at most 1.
+- **Returns:** Voidage (no unit).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(wen_yu_voidage_inertial wen_yu_voidage_inertial_f32);
+printf "%.6g\n", wen_yu_voidage_inertial(0.8);
+printf "%.6g\n", wen_yu_voidage_inertial_f32(0.8);
+```
+
+### `wen_yu_voidage_viscous`
+
+Gives the voidage of a bed at minimum fluidization in the viscous limit (Wen and Yu).
+
+- **Call:** `wen_yu_voidage_viscous(sphericity)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `wen_yu_voidage_viscous_f32(...)`. Both return one Perl number.
+- **Input** `sphericity`: the sphericity of the particle (unit: no unit). It must be more than 0 and at most 1.
+- **Returns:** Voidage (no unit).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(wen_yu_voidage_viscous wen_yu_voidage_viscous_f32);
+printf "%.6g\n", wen_yu_voidage_viscous(0.8);
+printf "%.6g\n", wen_yu_voidage_viscous_f32(0.8);
+```
+
+### `fluidized_bed_pressure_drop`
+
+Gives the pressure drop of a fluidized bed from the weight of the particles.
+
+- **Call:** `fluidized_bed_pressure_drop(height, voidage, rho_particle, rho_fluid, g)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `fluidized_bed_pressure_drop_f32(...)`. Both return one Perl number.
+- **Input** `height`: height of the bed (unit: m). It must be finite and more than 0.
+- **Input** `voidage`: voidage of the bed (unit: no unit). It must be finite and more than 0 and less than 1.
+- **Input** `rho_particle`: density of the particle (unit: kg/m3). It must be finite and more than rho_fluid.
+- **Input** `rho_fluid`: density of the fluid (unit: kg/m3). It must be finite and more than 0.
+- **Input** `g`: gravity (unit: m/s2). It must be finite and more than 0.
+- **Returns:** Pressure drop (Pa).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(fluidized_bed_pressure_drop fluidized_bed_pressure_drop_f32);
+printf "%.6g\n", fluidized_bed_pressure_drop(1, 0.5, 2500, 1000, 9.81);
+printf "%.6g\n", fluidized_bed_pressure_drop_f32(1, 0.5, 2500, 1000, 9.81);
+```
+
+### `bed_height_at_voidage`
+
+Gives the height of an expanded bed at a new voidage.
+
+- **Call:** `bed_height_at_voidage(height0, voidage0, voidage)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `bed_height_at_voidage_f32(...)`. Both return one Perl number.
+- **Input** `height0`: height of the bed at the start (unit: m). It must be finite and more than 0.
+- **Input** `voidage0`: voidage of the bed at the start (unit: no unit). It must be finite and more than 0 and less than 1.
+- **Input** `voidage`: voidage of the bed (unit: no unit). It must be finite and more than 0 and less than 1.
+- **Returns:** Bed height (m).
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(bed_height_at_voidage bed_height_at_voidage_f32);
+printf "%.6g\n", bed_height_at_voidage(1, 0.4, 0.5);
+printf "%.6g\n", bed_height_at_voidage_f32(1, 0.4, 0.5);
+```
+
+### `richardson_minimum_fluidization_reynolds`
+
+Gives the Reynolds number at minimum fluidization with the fit of Richardson.
+
+- **Call:** `richardson_minimum_fluidization_reynolds(ar)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `richardson_minimum_fluidization_reynolds_f32(...)`. Both return one Perl number.
+- **Input** `ar`: the Archimedes number (unit: no unit). It must be finite and 0 or more.
+- **Returns:** Minimum-fluidization Re.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(richardson_minimum_fluidization_reynolds richardson_minimum_fluidization_reynolds_f32);
+printf "%.6g\n", richardson_minimum_fluidization_reynolds(100000);
+printf "%.6g\n", richardson_minimum_fluidization_reynolds_f32(100000);
+```
+
+### `saxena_vogel_minimum_fluidization_reynolds`
+
+Gives the Reynolds number at minimum fluidization with the fit of Saxena and Vogel.
+
+- **Call:** `saxena_vogel_minimum_fluidization_reynolds(ar)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `saxena_vogel_minimum_fluidization_reynolds_f32(...)`. Both return one Perl number.
+- **Input** `ar`: the Archimedes number (unit: no unit). It must be finite and 0 or more.
+- **Returns:** Minimum-fluidization Re.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(saxena_vogel_minimum_fluidization_reynolds saxena_vogel_minimum_fluidization_reynolds_f32);
+printf "%.6g\n", saxena_vogel_minimum_fluidization_reynolds(100000);
+printf "%.6g\n", saxena_vogel_minimum_fluidization_reynolds_f32(100000);
+```
+
+### `babu_minimum_fluidization_reynolds`
+
+Gives the Reynolds number at minimum fluidization with the fit of Babu.
+
+- **Call:** `babu_minimum_fluidization_reynolds(ar)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `babu_minimum_fluidization_reynolds_f32(...)`. Both return one Perl number.
+- **Input** `ar`: the Archimedes number (unit: no unit). It must be finite and 0 or more.
+- **Returns:** Minimum-fluidization Re.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(babu_minimum_fluidization_reynolds babu_minimum_fluidization_reynolds_f32);
+printf "%.6g\n", babu_minimum_fluidization_reynolds(100000);
+printf "%.6g\n", babu_minimum_fluidization_reynolds_f32(100000);
+```
+
+### `thonglimp_minimum_fluidization_reynolds`
+
+Gives the Reynolds number at minimum fluidization with the fit of Thonglimp.
+
+- **Call:** `thonglimp_minimum_fluidization_reynolds(ar)` in the package `Math::RiceMath::FluidParticles`. The single precision call is `thonglimp_minimum_fluidization_reynolds_f32(...)`. Both return one Perl number.
+- **Input** `ar`: the Archimedes number (unit: no unit). It must be finite and 0 or more.
+- **Returns:** Minimum-fluidization Re.
+- **Errors:** `InvalidInput`, `OutOfRange`, `NoValue`.
+
+```perl
+use Math::RiceMath::FluidParticles qw(thonglimp_minimum_fluidization_reynolds thonglimp_minimum_fluidization_reynolds_f32);
+printf "%.6g\n", thonglimp_minimum_fluidization_reynolds(100000);
+printf "%.6g\n", thonglimp_minimum_fluidization_reynolds_f32(100000);
 ```
 
 ## Choose the drag law

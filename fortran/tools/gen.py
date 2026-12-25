@@ -25,6 +25,20 @@ FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
 # MEASURED_LIMIT in-scope functions in header order (plus three shared helpers); the rest follow
 # in a continuation task.
 MEASURED_LIMIT = 44
+# Functions after the first MEASURED_LIMIT that also have a measured form.
+MEASURED_MORE = frozenset((
+    "bubble_drag_coefficient_tomiyama_clean", "bubble_drag_coefficient_tomiyama_contaminated",
+    "davies_taylor_bubble_velocity", "di_felice_wall_factor", "dimensionless_diameter",
+    "dimensionless_velocity", "distorted_drag_coefficient_ishii_zuber", "eotvos_number",
+    "ferguson_church_dimensionless_velocity", "francis_wall_factor", "grace_terminal_velocity",
+    "gravity_yield_number", "haberman_sayre_wall_factor", "hadamard_rybczynski_drag_coefficient",
+    "hadamard_rybczynski_factor", "hadamard_rybczynski_terminal_velocity",
+    "holzer_sommerfeld_drag_coefficient", "mendelson_bubble_velocity", "morton_number",
+    "munroe_wall_factor", "power_law_drag_coefficient_kmy", "power_law_particle_reynolds_number",
+    "power_law_terminal_velocity_kmy", "random_bed_voidage_dixon", "random_bed_voidage_jeschar",
+    "stokes_number", "thonglimp_minimum_fluidization_reynolds", "tran_cong_drag_coefficient",
+    "power_law_drag_coefficient_amu", "power_law_terminal_velocity_amu",
+))
 MEASURED_OUTPUT = (
     "plain Stokes Cd: 48.0\n"
     "measured Stokes Cd: 48.0 +/- .48\n"
@@ -317,7 +331,8 @@ def measured_functions() -> list[dict[str, Any]]:
             continue
         names = [piece.split()[-1] for piece in match.group(2).split(",")]
         found.append({"name": match.group(1), "args": names})
-    return found[:MEASURED_LIMIT]
+    more = [fn for fn in found[MEASURED_LIMIT:] if fn["name"] in MEASURED_MORE]
+    return [*found[:MEASURED_LIMIT], *more]
 
 
 def measured_interface(fn: dict[str, Any]) -> str:
@@ -344,7 +359,10 @@ def measured_wrapper(fn: dict[str, Any]) -> str:
     """Return the measured Fortran procedure of one function."""
     name, args = fn["name"], fn["args"]
     n = len(args)
-    lines = [f"function {name}_measured({', '.join(args)}, correlation) result(res)"]
+    head = f"function {name}_measured({', '.join(args)}, correlation) result(res)"
+    if len(head) > 100:
+        head = wrap_call(f"function {name}_measured(", [*args, "correlation"], ") result(res)", 0)
+    lines = [head]
     lines.append(f"  type(rm_measured), intent(in) :: {', '.join(args)}")
     lines.extend(
         (
@@ -1977,8 +1995,8 @@ Output:
 
 The value of the measured call is bit for bit the value of the plain call. The plain calls do not \
 change: their signatures, errors, results and speed are the same, and they need no new argument. \
-Measured forms exist for the first 44 functions of the in-scope list in \
-`docs/uncertainty-scope.md`; the single precision forms and the rest follow.
+Measured forms exist for all 74 functions of the in-scope list in \
+`docs/uncertainty-scope.md`; the single precision forms follow.
 
 ## Functions
 
@@ -2178,6 +2196,19 @@ def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dic
     }
 
 
+def measured_coverage() -> None:
+    """Fail, naming the function, when a _u function of the C header has no measured form."""
+    text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
+    wanted = {
+        match.group(1)
+        for match in re.finditer(r"^int32_t rm_fluidparticles_([a-z0-9_]+)_u\(", text, re.MULTILINE)
+        if not match.group(1).endswith("_f32")
+    }
+    missing = sorted(wanted - {fn["name"] for fn in measured_functions()})
+    if missing:
+        raise SystemExit("no measured form for: " + ", ".join(missing))
+
+
 def coverage(functions: list[dict[str, Any]]) -> None:
     """Fail if a header function has no fixture file."""
     covered64 = set()
@@ -2336,6 +2367,7 @@ def main() -> None:
     laws, functions = parse_header(header)
     attach_comments(header, functions)
     coverage(functions)
+    measured_coverage()
     if "--check" in sys.argv:
         check(laws, functions)
         return
