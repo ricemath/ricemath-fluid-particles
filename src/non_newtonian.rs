@@ -524,18 +524,9 @@ fn power_law_drag_coefficient_amu_propagation<T: Float>(
     )
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn power_law_drag_coefficient_amu_dual(
-    x: [f64; 2],
-    _s: [f64; 2],
-    _l: [[f64; 2]; 2],
-    _f: bool,
-) -> Core<2> {
+fn power_law_drag_coefficient_amu_dual(x: [f64; 2]) -> Pair<2> {
     let [re, n] = Dual::vars(x);
-    Ok((correction_dual(n, Factor::Amu).k(24.0) / re, None))
+    (correction_dual(n, Factor::Amu).k(24.0) / re, None)
 }
 
 /// The power law drag coefficient kmy with measured inputs, in the order of [`power_law_drag_coefficient_kmy`].
@@ -619,18 +610,9 @@ fn power_law_drag_coefficient_kmy_propagation<T: Float>(
     )
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn power_law_drag_coefficient_kmy_dual(
-    x: [f64; 2],
-    _s: [f64; 2],
-    _l: [[f64; 2]; 2],
-    _f: bool,
-) -> Core<2> {
+fn power_law_drag_coefficient_kmy_dual(x: [f64; 2]) -> Pair<2> {
     let [re, n] = Dual::vars(x);
-    Ok((correction_dual(n, Factor::Kmy).k(24.0) / re, None))
+    (correction_dual(n, Factor::Kmy).k(24.0) / re, None)
 }
 
 /// The power law terminal velocity amu with measured inputs, in the order of [`power_law_terminal_velocity_amu`].

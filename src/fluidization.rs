@@ -872,7 +872,7 @@ fn bed_height_at_voidage_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = bed_height_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = bed_height_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -954,7 +954,7 @@ fn ergun_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = ergun_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = ergun_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1034,7 +1034,7 @@ fn wen_yu_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = wen_yu_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = wen_yu_fit_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1114,7 +1114,7 @@ fn chitester_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = chitester_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = chitester_fit_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1194,7 +1194,7 @@ fn grace_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = grace_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = grace_fit_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1274,7 +1274,7 @@ fn richardson_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = richardson_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = richardson_fit_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1354,7 +1354,7 @@ fn saxena_vogel_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = saxena_vogel_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = saxena_vogel_fit_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1434,7 +1434,7 @@ fn babu_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = babu_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = babu_fit_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1514,7 +1514,7 @@ fn thonglimp_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = thonglimp_fit_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = thonglimp_fit_dual(x);
     uncertain::assemble(
         value,
         sd,
