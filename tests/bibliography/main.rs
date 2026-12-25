@@ -30,11 +30,19 @@ fn sample(name: &str) -> PathBuf {
 
 fn run(root: &Path, mode: &str) -> (bool, String) {
     let out = Command::new("python3")
-        .args(["-I", concat!(env!("CARGO_MANIFEST_DIR"), "/tools/bibliography.py"), mode, "--root"])
+        .args([
+            "-I",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tools/bibliography.py"),
+            mode,
+            "--root",
+        ])
         .arg(root)
         .output()
         .expect("python3 runs");
-    (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 fn good(name: &str) -> PathBuf {
@@ -79,7 +87,10 @@ fn given_a_gap_function_missing_from_the_gap_list_when_checked_then_it_fails() {
 fn given_a_gap_name_not_in_first_gaps_when_checked_then_it_fails() {
     let root = good("notfirst");
     write(&root, "docs/bibliography/first-gaps.txt", "");
-    fails(&root, &["alpha: is in missing-citations.txt but not in first-gaps.txt"]);
+    fails(
+        &root,
+        &["alpha: is in missing-citations.txt but not in first-gaps.txt"],
+    );
 }
 
 #[test]
@@ -87,7 +98,10 @@ fn given_a_complete_function_in_the_gap_list_when_checked_then_it_fails() {
     let root = good("completegap");
     write(&root, "docs/missing-citations.txt", "alpha\tx\nbeta\tx\n");
     write(&root, "docs/bibliography/first-gaps.txt", "alpha\nbeta\n");
-    fails(&root, &["beta: is complete but is in missing-citations.txt"]);
+    fails(
+        &root,
+        &["beta: is complete but is in missing-citations.txt"],
+    );
 }
 
 #[test]
@@ -95,20 +109,30 @@ fn given_a_gap_name_not_in_src_when_checked_then_it_fails() {
     let root = good("nosrc");
     write(&root, "docs/missing-citations.txt", "alpha\tx\nzeta\tx\n");
     write(&root, "docs/bibliography/first-gaps.txt", "alpha\nzeta\n");
-    fails(&root, &["zeta: is in missing-citations.txt but does not exist in src/"]);
+    fails(
+        &root,
+        &["zeta: is in missing-citations.txt but does not exist in src/"],
+    );
 }
 
 #[test]
 fn given_a_ref_to_an_unknown_work_when_checked_then_it_fails() {
     let root = good("nowork");
-    write(&root, "docs/bibliography/functions.toml", &FUNCS.replace("smith2000", "nobody1999"));
+    write(
+        &root,
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("smith2000", "nobody1999"),
+    );
     fails(&root, &["nobody1999"]);
 }
 
 #[test]
 fn given_a_via_ref_without_a_via_work_when_checked_then_it_fails() {
     let root = good("novia");
-    let funcs = FUNCS.replace("locator = \"missing\", read = \"none\"", "locator = \"p. 1\", read = \"via\"");
+    let funcs = FUNCS.replace(
+        "locator = \"missing\", read = \"none\"",
+        "locator = \"p. 1\", read = \"via\"",
+    );
     write(&root, "docs/bibliography/functions.toml", &funcs);
     fails(&root, &["read via needs `via`"]);
 }
@@ -138,6 +162,13 @@ fn given_a_hand_edited_generated_file_when_checked_then_it_asks_for_write() {
 #[test]
 fn given_a_spec_that_reads_more_than_the_register_when_checked_then_it_fails() {
     let root = good("spec");
-    write(&root, "spec/a.yaml", "citations:\n  - source: \"Smith\"\n    work: smith2000\n    locator: \"p. 1\"\n    read: direct\n");
-    fails(&root, &["read direct for smith2000, but the register says none"]);
+    write(
+        &root,
+        "spec/a.yaml",
+        "citations:\n  - source: \"Smith\"\n    work: smith2000\n    locator: \"p. 1\"\n    read: direct\n",
+    );
+    fails(
+        &root,
+        &["read direct for smith2000, but the register says none"],
+    );
 }
