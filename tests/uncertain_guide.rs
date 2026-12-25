@@ -26,7 +26,10 @@ fn the_guide_examples_print_the_text_after_them() {
     // Given the three Rust blocks of the page, when each runs, then it prints its text block.
     let want = expected();
     assert_eq!(want.len(), 3);
-    assert_eq!(format!("{}", stokes_drag_coefficient(0.5_f64).unwrap()), want[0]);
+    assert_eq!(
+        format!("{}", stokes_drag_coefficient(0.5_f64).unwrap()),
+        want[0]
+    );
     assert_eq!(run_example(Measured::new(0.5, 0.01).unwrap()), want[1]);
     assert_eq!(run_example(Measured::new(0.99, 0.01).unwrap()), want[2]);
 }
