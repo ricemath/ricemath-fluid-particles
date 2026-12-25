@@ -28,9 +28,18 @@ fn each_new_function_has_a_u_entry() {
     for name in PART1 {
         let cname = format!("RM-{}-U", name.to_uppercase().replace('_', "-"));
         let call = format!("VALUE \"rm_fluidparticles_{name}_propagate\".");
-        assert!(book.contains(&format!("78 {cname} {call}")), "{name}: entry");
-        assert!(book.contains(&format!("78 {cname}-N VALUE ")), "{name}: count");
-        assert!(header.contains(&format!("rm_fluidparticles_{name}_propagate(")), "{name}: C function");
+        assert!(
+            book.contains(&format!("78 {cname} {call}")),
+            "{name}: entry"
+        );
+        assert!(
+            book.contains(&format!("78 {cname}-N VALUE ")),
+            "{name}: count"
+        );
+        assert!(
+            header.contains(&format!("rm_fluidparticles_{name}_propagate(")),
+            "{name}: C function"
+        );
     }
 }
 
@@ -40,11 +49,24 @@ fn new_forms_are_checked_against_the_reference_data() {
     let reference = read("tests/data/uncertain_reference.tsv");
     for name in PART1 {
         let cname = format!("RM-{}-U", name.to_uppercase().replace('_', "-"));
-        assert!(reference.contains(&format!("{name}_propagate\t")), "{name}: reference row");
-        assert!(program.contains(&format!("    *> {name}\n")), "{name}: block");
+        assert!(
+            reference.contains(&format!("{name}_propagate\t")),
+            "{name}: reference row"
+        );
+        assert!(
+            program.contains(&format!("    *> {name}\n")),
+            "{name}: block"
+        );
         // plain call, then the -U call with NULL correlation and with the identity matrix
-        assert!(program.contains(&format!("CALL \"rm_fluidparticles_{name}\"")), "{name}: plain call");
-        assert_eq!(program.matches(&format!("CALL {cname}\n")).count(), 3, "{name}: three -U calls");
+        assert!(
+            program.contains(&format!("CALL \"rm_fluidparticles_{name}\"")),
+            "{name}: plain call"
+        );
+        assert_eq!(
+            program.matches(&format!("CALL {cname}\n")).count(),
+            3,
+            "{name}: three -U calls"
+        );
     }
     // Value bits, correlation case, near-limit and unavailable output are checked by the program.
     assert!(program.contains("RM-OUT-VALUE-BITS NOT = WS-PLAIN-BITS"));
@@ -57,8 +79,17 @@ fn user_page_shows_both_examples() {
     let page = read("cobol/README.md");
     for name in PART1 {
         let cname = format!("RM-{}-U", name.to_uppercase().replace('_', "-"));
-        assert!(page.contains(&format!("`{cname}`")), "{name}: listed on the page");
+        assert!(
+            page.contains(&format!("`{cname}`")),
+            "{name}: listed on the page"
+        );
     }
-    assert!(page.contains("CALL \"rm_fluidparticles_eotvos_number\""), "plain example");
-    assert!(page.contains("CALL RM-EOTVOS-NUMBER-U"), "uncertainty example");
+    assert!(
+        page.contains("CALL \"rm_fluidparticles_eotvos_number\""),
+        "plain example"
+    );
+    assert!(
+        page.contains("CALL RM-EOTVOS-NUMBER-U"),
+        "uncertainty example"
+    );
 }
