@@ -50,7 +50,9 @@ else:
     from ._native import LIB, LibraryNotFoundError
 
     __version__: str = LIB.rm_fluidparticles_version().decode("utf-8")
-    _TABLE_FUNCTIONS = FUNCTIONS | SETTLING_FUNCTIONS | LAW_FUNCTIONS | X34_FUNCTIONS | MISSING_FUNCTIONS
+    _TABLE_FUNCTIONS = (
+        FUNCTIONS | SETTLING_FUNCTIONS | LAW_FUNCTIONS | X34_FUNCTIONS | MISSING_FUNCTIONS
+    )
 
 __all__ = [
     "BadCorrelationError",
