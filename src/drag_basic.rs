@@ -71,6 +71,11 @@ pub const SCHILLER_NAUMANN_RE_MAX: f64 = 1000.0;
 /// - [`oseen_drag_coefficient`]: adds an inertia correction, up to `re = 5`.
 /// - [`schiller_naumann_drag_coefficient`]: correlation up to `re = 1000`.
 /// - [`stokes_terminal_velocity`](crate::stokes_terminal_velocity): settling speed in closed form under this law.
+///
+/// # References
+///
+/// Method: `docs/methods/drag_basic.md`, section `stokes_drag_coefficient`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, STOKES_RE_MAX)?;
     value(T::from_f64(24.0) / re)
@@ -113,6 +118,11 @@ pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// - [`stokes_drag_coefficient`]: no inertia term, never larger than this value.
 /// - [`schiller_naumann_drag_coefficient`]: correlation up to `re = 1000`.
+///
+/// # References
+///
+/// Method: `docs/methods/drag_basic.md`, section `oseen_drag_coefficient`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, OSEEN_RE_MAX)?;
     value(T::from_f64(24.0) / re + T::from_f64(4.5))
@@ -158,6 +168,11 @@ pub fn oseen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// - [`stokes_drag_coefficient`]: creeping-flow limit, up to `re = 1`.
 /// - [`clift_gauvin_drag_coefficient`](crate::clift_gauvin_drag_coefficient): whole-curve fit up to `re = 3e5`.
 /// - [`drag_coefficient`](crate::drag_coefficient): the same value, with the law chosen at run time.
+///
+/// # References
+///
+/// Method: `docs/methods/drag_basic.md`, section `schiller_naumann_drag_coefficient`.
+/// - Gap: source not yet in the register; no source text was read.
 pub fn schiller_naumann_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, SCHILLER_NAUMANN_RE_MAX)?;
     // D45: empirical evaluation in f64, one rounding to T at the result.
@@ -184,6 +199,11 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// ```
 /// # See also
 /// [`stokes_drag_coefficient_propagate`]
+///
+/// # References
+///
+/// Same method as `stokes_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `stokes_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn stokes_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -209,6 +229,11 @@ pub fn stokes_drag_coefficient_u<T: Float>(
 /// ```
 /// # See also
 /// [`stokes_drag_coefficient_u`]
+///
+/// # References
+///
+/// Same method as `stokes_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `stokes_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn stokes_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -252,6 +277,11 @@ pub fn stokes_drag_coefficient_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`oseen_drag_coefficient_propagate`]
+///
+/// # References
+///
+/// Same method as `oseen_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `oseen_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn oseen_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let value = oseen_drag_coefficient(re.value())?;
     uncertain::measured_drag(value, re, "oseen", 0.0, OSEEN_RE_MAX)
@@ -275,6 +305,11 @@ pub fn oseen_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T
 /// ```
 /// # See also
 /// [`oseen_drag_coefficient_u`]
+///
+/// # References
+///
+/// Same method as `oseen_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `oseen_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn oseen_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -318,6 +353,11 @@ pub fn oseen_drag_coefficient_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`schiller_naumann_drag_coefficient_propagate`]
+///
+/// # References
+///
+/// Same method as `schiller_naumann_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `schiller_naumann_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn schiller_naumann_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -343,6 +383,11 @@ pub fn schiller_naumann_drag_coefficient_u<T: Float>(
 /// ```
 /// # See also
 /// [`schiller_naumann_drag_coefficient_u`]
+///
+/// # References
+///
+/// Same method as `schiller_naumann_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `schiller_naumann_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn schiller_naumann_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],

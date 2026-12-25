@@ -376,6 +376,9 @@ python3 -I tools/gen_ada_uncertain_docs.py --check
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
+step "Bibliography register"
+python3 -I tools/bibliography.py --check
+cargo test --offline --locked $J --test bibliography
 
 step "public functions have Usage, Examples, See also, and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py

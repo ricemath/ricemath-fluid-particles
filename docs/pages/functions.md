@@ -273,6 +273,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It divides 24 by the Reynolds number.
 
+**Sources:** no source is named yet. Gap: source not yet in the register; no source text was read. Method: docs/methods/drag_basic.md#stokes_drag_coefficient.
+
 **More detail:** [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law) gives the drag on a sphere in very slow, smooth flow: `Cd = 24 / Re`. The drag force is then `Cd * (pi * d^2 / 4) * (rho_fluid * v^2 / 2)`. The function accepts `Re` up to 1 (`STOKES_RE_MAX`) and gives `OutOfRange` above it. Example: `Re = 0.5` gives `Cd = 48`.
 
 **How it fits:** For `Re` above 1, use [`oseen_drag_coefficient`](#oseen_drag_coefficient) (up to 5) or [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient) (up to 1000). [`stokes_terminal_velocity`](#stokes_terminal_velocity) is built on this law.
@@ -292,6 +294,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It is the Stokes value with one correction term.
+
+**Sources:** no source is named yet. Gap: source not yet in the register; no source text was read. Method: docs/methods/drag_basic.md#oseen_drag_coefficient.
 
 **More detail:** Oseen added a first correction for the push of the fluid's inertia to the Stokes law. The result is `Cd = 24 / Re * (1 + 3 * Re / 16)`, which is the same as `24 / Re + 4.5`. The function accepts `Re` up to 5 (`OSEEN_RE_MAX`). Example: `Re = 4` gives `Cd = 10.5`.
 
@@ -313,6 +317,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It is the Stokes value with a correction for faster flow.
 
+**Sources:** no source is named yet. Gap: source not yet in the register; no source text was read. Method: docs/methods/drag_basic.md#schiller_naumann_drag_coefficient.
+
 **More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of measured drag on spheres: `Cd = 24 / Re * (1 + 0.15 * Re^0.687)`. For a very small `Re` the correction term vanishes and the value is the [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law) value. The function accepts `Re` up to 1000 (`SCHILLER_NAUMANN_RE_MAX`). Example: `Re = 100` gives `Cd` of about 1.0917.
 
 **How it fits:** It is the default pick when `Re` can be up to 1000. For slower flow, [`stokes_drag_coefficient`](#stokes_drag_coefficient) is simpler. For faster flow, use [`clift_gauvin_drag_coefficient`](#clift_gauvin_drag_coefficient) or [`morrison_drag_coefficient`](#morrison_drag_coefficient).
@@ -332,6 +338,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It uses a published curve fit of measured data.
+
+**Sources:** no source is named yet. Gap: source not yet in the register; no source text was read. Method: docs/methods/drag_curve.md#clift_gauvin_drag_coefficient.
 
 **More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the whole standard drag curve of a sphere below the [drag crisis](https://en.wikipedia.org/wiki/Drag_crisis), the point where the drag falls fast. With `s = 24 / Re`, the formula is `Cd = s * (1 + 0.152 * Re^0.677) + 0.417 / (1 + 5070 * Re^-0.94)`. The function accepts `Re` up to 3e5 (`CLIFT_GAUVIN_RE_MAX`).
 
@@ -353,6 +361,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It uses a published curve fit of measured data.
 
+**Sources:** Haider, A.; Levenspiel, O. (1989), Drag coefficient and terminal velocity of spherical and nonspherical particles. Powder Technology 58(1), 63-70. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_curve.md#haider_levenspiel_drag_coefficient.
+
 **More detail:** This is the sphere form of a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the standard drag curve. With `s = 24 / Re`, the formula is `Cd = s * (1 + 0.1806 * Re^0.6459) + 0.4251 * Re / (Re + 6880.95)`. The function accepts `Re` up to 2.6e5 (`HAIDER_LEVENSPIEL_RE_MAX`). The code writes the last term in a form that does not overflow in single precision for a small `Re`.
 
 **How it fits:** For a grain that is not round, use [`haider_levenspiel_shape_drag_coefficient`](#haider_levenspiel_shape_drag_coefficient), which has the same authors and takes the sphericity. For other fits of the sphere curve, see [`clift_gauvin_drag_coefficient`](#clift_gauvin_drag_coefficient) and [`morrison_drag_coefficient`](#morrison_drag_coefficient).
@@ -372,6 +382,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It uses a published curve fit of measured data.
+
+**Sources:** Morrison, F. A. (2013), An Introduction to Fluid Mechanics. Cambridge University Press. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_curve.md#morrison_drag_coefficient.
 
 **More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) with four terms, and it covers the widest range of the sphere fits of this library: `Re` up to 1e6 (`MORRISON_RE_MAX`). With `s = 24 / Re` and `x = Re / 263000`, the formula is `Cd = s + 2.6 * (Re / 5) / (1 + (Re / 5)^1.52) + 0.411 * x^0.06 / (1 + x^8) + Re^0.8 / 461000`. The four terms together follow the standard drag curve, also around the [drag crisis](https://en.wikipedia.org/wiki/Drag_crisis).
 
@@ -393,6 +405,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It adds two simple terms that follow the Reynolds number.
 
+**Sources:** Cheng, N. S. (2009), Comparison of formulas for drag coefficient and settling velocity of spherical particles. Powder Technology 189(3), 395-398. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_simple.md#cheng_drag_coefficient.
+
 **More detail:** This is a short explicit formula, so you can write it in one line of code: `Cd = 24 / Re * (1 + 0.27 * Re)^0.43 + 0.47 * (1 - exp(-0.04 * Re^0.38))`. The code uses `exp_m1` for the last term, which keeps the digits when `Re` is small. The function accepts `Re` up to 2e5 (`CHENG_RE_MAX`).
 
 **How it fits:** It is one of the short formulas, with [`khan_richardson_drag_coefficient`](#khan_richardson_drag_coefficient), [`swamee_ojha_drag_coefficient`](#swamee_ojha_drag_coefficient) and [`rouse_drag_coefficient`](#rouse_drag_coefficient). Compare it with [`schiller_naumann_drag_coefficient`](#schiller_naumann_drag_coefficient) in the range where both hold.
@@ -412,6 +426,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It uses a published explicit curve fit.
+
+**Sources:** Khan, A. R.; Richardson, J. F. (1987), The resistance to motion of a solid sphere in a fluid. Chemical Engineering Communications 62(1-6), 135-150. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_simple.md#khan_richardson_drag_coefficient.
 
 **More detail:** This is an explicit [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) for a sphere: `Cd = (2.49 * Re^-0.328 + 0.34 * Re^0.067)^3.18`. It has no separate Stokes term. The function accepts `Re` up to 1e5 (`KHAN_RICHARDSON_RE_MAX`).
 
@@ -433,6 +449,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It uses a published explicit curve fit.
 
+**Sources:** Swamee, P. K.; Ojha, C. S. P. (1991), Drag Coefficient and Fall Velocity of nonspherical particles. Journal of Hydraulic Engineering 117(5), 660-667. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_simple.md#swamee_ojha_drag_coefficient.
+
 **More detail:** This is an explicit [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) for a sphere. The published form is `Cd = 0.5 * [16 * ((24/Re)^1.6 + (130/Re)^0.72)^2.5 + ((40000/Re)^2 + 1)^-0.25]^0.25`. The code computes the same value in a rearranged form, so that a tiny `Re` does not overflow in single precision. The function accepts `Re` up to 1.5e5 (`SWAMEE_OJHA_RE_MAX`).
 
 **How it fits:** It is one of the short formulas, with [`cheng_drag_coefficient`](#cheng_drag_coefficient), [`khan_richardson_drag_coefficient`](#khan_richardson_drag_coefficient) and [`rouse_drag_coefficient`](#rouse_drag_coefficient).
@@ -452,6 +470,8 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 - The result is too large for the number type (`NoValue`).
 
 **Method:** It uses a published explicit curve fit.
+
+**Sources:** Rouse, H. (1938), Fluid Mechanics for Hydraulic Engineers. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_simple.md#rouse_drag_coefficient.
 
 **More detail:** This is a very short explicit formula: `Cd = 24 / Re + 3 / sqrt(Re) + 0.34`. The first term is the [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law) term. The function accepts `Re` up to 2e5 (`ROUSE_RE_MAX`). A batch version exists for slices of values.
 
@@ -479,6 +499,8 @@ Real grains are not round. These functions use the sphericity, which tells how c
 
 **Method:** It uses a published curve fit that has the sphericity as a parameter.
 
+**Sources:** Haider, A.; Levenspiel, O. (1989), Drag coefficient and terminal velocity of spherical and nonspherical particles. Powder Technology 58(1), 63-70. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_shape.md#haider_levenspiel_shape_drag_coefficient.
+
 **More detail:** The [sphericity](https://en.wikipedia.org/wiki/Sphericity) is the surface of the sphere of the same volume divided by the surface of the grain. It is 1 for a sphere and smaller for any other shape. Here `Re` uses the diameter of that equal-volume sphere. The formula is `Cd = 24 / Re * (1 + A * Re^B) + C * Re / (Re + D)`, where `A`, `B`, `C` and `D` are fixed functions of the sphericity. The function accepts `Re` up to 2.6e5 and a sphericity from 0.026 to 1.
 
 **How it fits:** For a sphere (sphericity 1), compare [`haider_levenspiel_drag_coefficient`](#haider_levenspiel_drag_coefficient). For a grain with about equal size in all directions, [`ganser_drag_coefficient`](#ganser_drag_coefficient) is another choice. Use the result in [`terminal_velocity`](#terminal_velocity) through [`drag_coefficient`](#drag_coefficient).
@@ -501,6 +523,8 @@ Real grains are not round. These functions use the sphericity, which tells how c
 
 **Method:** It uses a published curve fit for isometric particles.
 
+**Sources:** Ganser, G. H. (1993), A rational approach to drag prediction of spherical and nonspherical particles. Powder Technology 77(2), 143-152. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_shape.md#ganser_drag_coefficient.
+
 **More detail:** The [sphericity](https://en.wikipedia.org/wiki/Sphericity) is the surface of the sphere of the same volume divided by the surface of the grain, and `Re` uses the diameter of that sphere. Ganser's fit is for isometric grains (about equal size in all directions). It scales `Re` and `Cd` with two shape factors, one for the slow-flow range and one for the fast-flow range. For a sphere (sphericity 1) both factors are 1. The function accepts `Re` up to 1e5 and a sphericity from 0.1 to 1.
 
 **How it fits:** For another shape fit, see [`haider_levenspiel_shape_drag_coefficient`](#haider_levenspiel_shape_drag_coefficient). To use it inside [`settling_velocity`](#settling_velocity), choose `DragLaw::Ganser`.
@@ -519,6 +543,8 @@ Real grains are not round. These functions use the sphericity, which tells how c
 - The result is not finite (`NoValue`).
 
 **Method:** It computes `(2/3 + k) / (1 + k)` for the viscosity ratio `k`.
+
+**Sources:** Hadamard, J. (1911), Mouvement permanent lent d'une sphère liquide et visqueuse dans un liquide visqueux; Rybczynski, W. (1911), Über die fortschreitende Bewegung einer flüssigen Kugel in einem zähen Medium. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_shape.md#hadamard_rybczynski_factor.
 
 **More detail:** The Hadamard-Rybczynski factor multiplies the Stokes drag of a sphere. A large ratio gives 1: the drop acts like a solid sphere.
 
@@ -922,6 +948,8 @@ When fluid flows up through a bed of grains fast enough, the bed starts to float
 
 **Method:** It solves the Ergun balance between the weight of the bed and the pressure drop.
 
+**Sources:** Ergun, S. (1952), Fluid flow through packed columns. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/fluidization.md#ergun_minimum_fluidization_reynolds.
+
 **More detail:** At minimum [fluidization](https://en.wikipedia.org/wiki/Fluidization) the pressure drop of the bed equals the weight of the grains, per unit of area. With the [Ergun equation](https://en.wikipedia.org/wiki/Ergun_equation), this gives `Ar = 150 * (1 - e) / (p^2 * e^3) * Re + 1.75 / (p * e^3) * Re^2`, where `e` is the [voidage](https://en.wikipedia.org/wiki/Porosity) at that point and `p` is the [sphericity](https://en.wikipedia.org/wiki/Sphericity). The function solves this quadratic equation for `Re`. The result is `Re_mf = rho_fluid * U_mf * diameter / mu`, so the speed is `U_mf = Re_mf * mu / (rho_fluid * diameter)`. Example: `Ar = 614`, `voidage = 0.5` and `sphericity = 1` give `Re = 1`.
 
 **How it fits:** Compute `ar` with [`archimedes_number`](#archimedes_number). If you do not know the voidage, use a fit that needs only `Ar`: [`wen_yu_minimum_fluidization_reynolds`](#wen_yu_minimum_fluidization_reynolds), [`chitester_minimum_fluidization_reynolds`](#chitester_minimum_fluidization_reynolds) or [`grace_minimum_fluidization_reynolds`](#grace_minimum_fluidization_reynolds).
@@ -939,6 +967,8 @@ When fluid flows up through a bed of grains fast enough, the bed starts to float
 - `ar` is not finite or is negative (`InvalidInput`).
 
 **Method:** It uses a published curve fit.
+
+**Sources:** Wen, C. Y.; Yu, Y. H. (1966), A generalized method for predicting the minimum fluidization velocity. AIChE Journal 12(3), 610-612. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/fluidization.md#wen_yu_minimum_fluidization_reynolds.
 
 **More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the fit of Wen and Yu for the [fluidization](https://en.wikipedia.org/wiki/Fluidization) point of a bed, with the form `Re_mf = sqrt(c1^2 + c2 * Ar) - c1`, `c1 = 33.7` and `c2 = 0.0408`. The code writes the same value as `c2 * Ar / (sqrt(c1^2 + c2 * Ar) + c1)`, which does not lose digits when `Ar` is small. The result is `Re_mf = rho_fluid * U_mf * diameter / mu`, so the speed is `U_mf = Re_mf * mu / (rho_fluid * diameter)`.
 
@@ -958,6 +988,8 @@ When fluid flows up through a bed of grains fast enough, the bed starts to float
 
 **Method:** It uses a published curve fit.
 
+**Sources:** Chitester, D. C.; Kornosky, R. M.; Fan, L. S.; Danko, J. P. (1984), Characteristics of fluidization at high pressure. Chemical Engineering Science 39(2), 253-261. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/fluidization.md#chitester_minimum_fluidization_reynolds.
+
 **More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the fit of Chitester and others for the [fluidization](https://en.wikipedia.org/wiki/Fluidization) point of a bed, with the form `Re_mf = sqrt(c1^2 + c2 * Ar) - c1`, `c1 = 28.7` and `c2 = 0.0494`. The code writes the same value as `c2 * Ar / (sqrt(c1^2 + c2 * Ar) + c1)`, which does not lose digits when `Ar` is small. The result is `Re_mf = rho_fluid * U_mf * diameter / mu`, so the speed is `U_mf = Re_mf * mu / (rho_fluid * diameter)`.
 
 **How it fits:** Compute `ar` with [`archimedes_number`](#archimedes_number). Other fits with the same input are [`wen_yu_minimum_fluidization_reynolds`](#wen_yu_minimum_fluidization_reynolds) and [`grace_minimum_fluidization_reynolds`](#grace_minimum_fluidization_reynolds). If you know the voidage and the sphericity, use [`ergun_minimum_fluidization_reynolds`](#ergun_minimum_fluidization_reynolds).
@@ -975,6 +1007,8 @@ When fluid flows up through a bed of grains fast enough, the bed starts to float
 - `ar` is not finite or is negative (`InvalidInput`).
 
 **Method:** It uses a published curve fit.
+
+**Sources:** Grace, J. R. (1982), Handbook of Multiphase Systems. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/fluidization.md#grace_minimum_fluidization_reynolds.
 
 **More detail:** This is a [curve fit](https://en.wikipedia.org/wiki/Curve_fitting) of the fit of Grace for the [fluidization](https://en.wikipedia.org/wiki/Fluidization) point of a bed, with the form `Re_mf = sqrt(c1^2 + c2 * Ar) - c1`, `c1 = 27.2` and `c2 = 0.0408`. The code writes the same value as `c2 * Ar / (sqrt(c1^2 + c2 * Ar) + c1)`, which does not lose digits when `Ar` is small. The result is `Re_mf = rho_fluid * U_mf * diameter / mu`, so the speed is `U_mf = Re_mf * mu / (rho_fluid * diameter)`.
 

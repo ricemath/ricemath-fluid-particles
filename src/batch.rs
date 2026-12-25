@@ -51,6 +51,10 @@ impl core::error::Error for BatchError {}
 ///
 /// # See also
 /// [`stokes_drag_coefficient_batch`].
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md`, section `batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -103,6 +107,11 @@ impl Law {
 ///
 /// # See also
 /// [`crate::stokes_drag_coefficient`], [`batch_kernel`].
+///
+/// # References
+///
+/// Same method as `stokes_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `stokes_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn stokes_drag_coefficient_batch<T: Float>(
     re: &[T],
     out: &mut [Result<T, Error>],
@@ -132,6 +141,11 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
 ///
 /// # See also
 /// [`crate::oseen_drag_coefficient`], [`batch_kernel`].
+///
+/// # References
+///
+/// Same method as `oseen_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `oseen_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn oseen_drag_coefficient_batch<T: Float>(
     re: &[T],
     out: &mut [Result<T, Error>],
@@ -161,6 +175,11 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
 ///
 /// # See also
 /// [`crate::rouse_drag_coefficient`], [`batch_kernel`].
+///
+/// # References
+///
+/// Same method as `rouse_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `rouse_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn rouse_drag_coefficient_batch<T: Float>(
     re: &[T],
     out: &mut [Result<T, Error>],

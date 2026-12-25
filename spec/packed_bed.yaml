@@ -15,6 +15,7 @@ formula: "Ergun: 150 mu (1-e)^2 v / (e^3 d^2) + 1.75 rho (1-e) v^2 / (e^3 d); KT
 range_note: "diameter, rho_fluid, mu finite and > 0; voidage finite in (0, 1); velocity, gradient finite and >= 0; KTA: voidage outside [0.36, 0.42] OutOfRange voidage, Re' outside [1, 1e5] OutOfRange velocity; Kozeny-Carman: Re' above 10 OutOfRange velocity"
 citations:
   - source: "Ergun, S. (1952), Fluid flow through packed columns (paper)"
+    work: ergun1952
     locator: "missing"
     read: none
   - source: "KTA 3102.3 (1981), Reactor core design of high-temperature gas-cooled reactors, part 3: loss of pressure through friction in pebble bed cores (safety standard)"

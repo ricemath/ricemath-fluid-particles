@@ -13,9 +13,11 @@ formula: "Holzer-Sommerfeld: 8/(Re sqrt(pc)) + 16/(Re sqrt(p)) + 3/(sqrt(Re) p^0
 range_note: "re finite and > 0 (else InvalidInput re); above 3e5 (Holzer-Sommerfeld) or 1500 (Tran-Cong) OutOfRange re; p, pc, c finite in (0, 1] and r finite > 0 (else InvalidInput with the argument name); NoValue when the value overflows"
 citations:
   - source: "Holzer, A. and Sommerfeld, M. (2008), New simple correlation formula for the drag coefficient of non-spherical particles (paper)"
+    work: holzer2008
     locator: "missing"
     read: none
   - source: "Tran-Cong, S., Gay, M. and Michaelides, E. E. (2004), Drag coefficients of irregularly shaped particles (paper)"
+    work: trancong2004
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause), numpy 2.5.5"
