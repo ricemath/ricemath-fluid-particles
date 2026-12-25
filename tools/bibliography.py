@@ -53,7 +53,8 @@ def read_list(path: pathlib.Path) -> dict[str, str]:
 
 def ascii_text(text: str) -> str:
     """Return text with accents removed, for rustdoc."""
-    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    plain = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    return re.sub(r"\b([A-Z]+[a-z]+[A-Z]\w*)", r"`\1`", plain)
 
 
 def public_functions(root: pathlib.Path) -> dict[str, tuple[pathlib.Path, str]]:
@@ -334,6 +335,8 @@ class Register:
         else:
             if method:
                 lines.append(f"Method: `{method.split('#')[0]}`, section `{method.split('#')[1]}`.")
+            if entry.get("refs"):
+                lines.append("")
             for ref in entry.get("refs", []):
                 read = READ_WORDS[ref["read"]]
                 lines.append(
@@ -341,9 +344,9 @@ class Register:
                     f"Locator: {ref.get('locator', 'missing')}. Read: {read}."
                 )
             if entry["kind"] in PROOF_MARK:
-                lines.append(f"The {entry['kind']} is written out in the method section.")
+                lines += ["", f"The {entry['kind']} is written out in the method section."]
         if name in self.gaps:
-            lines.append(f"Gap: {self.gaps[name]}.")
+            lines += ["", f"Gap: {self.gaps[name]}."]
         return [f"{indent}/// {x}".rstrip() for x in lines]
 
     def rust_files(self) -> dict[pathlib.Path, str]:

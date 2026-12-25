@@ -99,6 +99,7 @@ pub const CEYLAN_RE_MAX: f64 = 1e6;
 /// # References
 ///
 /// Method: `docs/methods/drag_curve.md`, section `clift_gauvin_drag_coefficient`.
+///
 /// Gap: source not yet in the register; no source text was read.
 pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CLIFT_GAUVIN_RE_MAX)?;
@@ -154,7 +155,9 @@ pub fn clift_gauvin_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_curve.md`, section `haider_levenspiel_drag_coefficient`.
+///
 /// - Haider, A.; Levenspiel, O. (1989), Drag coefficient and terminal velocity of spherical and nonspherical particles. Powder Technology 58(1), 63-70. Role: formula. Locator: missing. Read: not read; the text was not available.
+///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, HAIDER_LEVENSPIEL_RE_MAX)?;
@@ -209,7 +212,9 @@ pub fn haider_levenspiel_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_curve.md`, section `morrison_drag_coefficient`.
+///
 /// - Morrison, F. A. (2013), An Introduction to Fluid Mechanics. Cambridge University Press. Role: formula. Locator: missing. Read: not read; the text was not available.
+///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MORRISON_RE_MAX)?;
@@ -264,6 +269,7 @@ pub fn morrison_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_curve.md`, section `almedeij_drag_coefficient`.
+///
 /// Gap: source not yet in the register; no source text was read.
 pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ALMEDEIJ_RE_MAX)?;
@@ -331,6 +337,7 @@ pub fn almedeij_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_curve.md`, section `ceylan_drag_coefficient`.
+///
 /// Gap: source not yet in the register; no source text was read.
 pub fn ceylan_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CEYLAN_RE_MAX)?;
@@ -375,6 +382,7 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// # References
 ///
 /// Same method as `clift_gauvin_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `clift_gauvin_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn clift_gauvin_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -405,6 +413,7 @@ pub fn clift_gauvin_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `clift_gauvin_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `clift_gauvin_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn clift_gauvin_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -453,6 +462,7 @@ pub fn clift_gauvin_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `haider_levenspiel_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `haider_levenspiel_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn haider_levenspiel_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -489,6 +499,7 @@ pub fn haider_levenspiel_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `haider_levenspiel_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `haider_levenspiel_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn haider_levenspiel_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -537,6 +548,7 @@ pub fn haider_levenspiel_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `morrison_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `morrison_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn morrison_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -567,6 +579,7 @@ pub fn morrison_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `morrison_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `morrison_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn morrison_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -615,6 +628,7 @@ pub fn morrison_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `almedeij_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `almedeij_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn almedeij_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -645,6 +659,7 @@ pub fn almedeij_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `almedeij_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `almedeij_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn almedeij_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -693,6 +708,7 @@ pub fn almedeij_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `ceylan_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `ceylan_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn ceylan_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -723,6 +739,7 @@ pub fn ceylan_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `ceylan_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `ceylan_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn ceylan_drag_coefficient_propagate<T: Float>(
     values: [T; 1],

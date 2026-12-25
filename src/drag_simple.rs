@@ -100,7 +100,9 @@ pub const ROUSE_RE_MAX: f64 = 2e5;
 /// # References
 ///
 /// Method: `docs/methods/drag_simple.md`, section `cheng_drag_coefficient`.
+///
 /// - Cheng, N. S. (2009), Comparison of formulas for drag coefficient and settling velocity of spherical particles. Powder Technology 189(3), 395-398. Role: formula. Locator: missing. Read: not read; the text was not available.
+///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, CHENG_RE_MAX)?;
@@ -153,7 +155,9 @@ pub fn cheng_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_simple.md`, section `khan_richardson_drag_coefficient`.
+///
 /// - Khan, A. R.; Richardson, J. F. (1987), The resistance to motion of a solid sphere in a fluid. Chemical Engineering Communications 62(1-6), 135-150. Role: formula. Locator: missing. Read: not read; the text was not available.
+///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, KHAN_RICHARDSON_RE_MAX)?;
@@ -207,7 +211,9 @@ pub fn khan_richardson_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_simple.md`, section `swamee_ojha_drag_coefficient`.
+///
 /// - Swamee, P. K.; Ojha, C. S. P. (1991), Drag Coefficient and Fall Velocity of nonspherical particles. Journal of Hydraulic Engineering 117(5), 660-667. Role: formula. Locator: missing. Read: not read; the text was not available.
+///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, SWAMEE_OJHA_RE_MAX)?;
@@ -260,7 +266,9 @@ pub fn swamee_ojha_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_simple.md`, section `rouse_drag_coefficient`.
+///
 /// - Rouse, H. (1938), Fluid Mechanics for Hydraulic Engineers. Role: formula. Locator: missing. Read: not read; the text was not available.
+///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn rouse_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ROUSE_RE_MAX)?;
@@ -308,6 +316,7 @@ pub const MIKHAILOV_FREIRE_RE_MAX: f64 = 118_300.0;
 /// # References
 ///
 /// Method: `docs/methods/drag_simple.md`, section `engelund_hansen_drag_coefficient`.
+///
 /// Gap: source not yet in the register; no source text was read.
 pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, ENGELUND_HANSEN_RE_MAX)?;
@@ -346,6 +355,7 @@ pub fn engelund_hansen_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_simple.md`, section `graf_drag_coefficient`.
+///
 /// Gap: source not yet in the register; no source text was read.
 pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, GRAF_RE_MAX)?;
@@ -387,6 +397,7 @@ pub fn graf_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_simple.md`, section `mikhailov_freire_drag_coefficient`.
+///
 /// Gap: source not yet in the register; no source text was read.
 pub fn mikhailov_freire_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, MIKHAILOV_FREIRE_RE_MAX)?;
@@ -420,6 +431,7 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// # References
 ///
 /// Same method as `cheng_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `cheng_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn cheng_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let value = cheng_drag_coefficient(re.value())?;
@@ -448,6 +460,7 @@ pub fn cheng_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T
 /// # References
 ///
 /// Same method as `cheng_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `cheng_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn cheng_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -496,6 +509,7 @@ pub fn cheng_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `khan_richardson_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `khan_richardson_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn khan_richardson_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -526,6 +540,7 @@ pub fn khan_richardson_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `khan_richardson_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `khan_richardson_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn khan_richardson_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -574,6 +589,7 @@ pub fn khan_richardson_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `swamee_ojha_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `swamee_ojha_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn swamee_ojha_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -604,6 +620,7 @@ pub fn swamee_ojha_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `swamee_ojha_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `swamee_ojha_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn swamee_ojha_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -652,6 +669,7 @@ pub fn swamee_ojha_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `rouse_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `rouse_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn rouse_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let value = rouse_drag_coefficient(re.value())?;
@@ -680,6 +698,7 @@ pub fn rouse_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T
 /// # References
 ///
 /// Same method as `rouse_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `rouse_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn rouse_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -728,6 +747,7 @@ pub fn rouse_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `engelund_hansen_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `engelund_hansen_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn engelund_hansen_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -758,6 +778,7 @@ pub fn engelund_hansen_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `engelund_hansen_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `engelund_hansen_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn engelund_hansen_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -806,6 +827,7 @@ pub fn engelund_hansen_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `graf_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `graf_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn graf_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let value = graf_drag_coefficient(re.value())?;
@@ -834,6 +856,7 @@ pub fn graf_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>
 /// # References
 ///
 /// Same method as `graf_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `graf_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn graf_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
@@ -882,6 +905,7 @@ pub fn graf_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `mikhailov_freire_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `mikhailov_freire_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn mikhailov_freire_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -912,6 +936,7 @@ pub fn mikhailov_freire_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `mikhailov_freire_drag_coefficient`; its sources are listed there.
+///
 /// Gap: same as `mikhailov_freire_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn mikhailov_freire_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
