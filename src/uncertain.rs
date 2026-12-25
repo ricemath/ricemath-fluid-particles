@@ -608,7 +608,7 @@ pub(crate) fn guard_difference<const N: usize>(
 /// Finish a calculation from a dual result: exact inputs lose their derivative unless `full`.
 #[expect(
     clippy::too_many_arguments,
-    reason = "one call assembles value, gradient, warnings and ranges together"
+    reason = "stays: about 50 calls in 8 modules pass value, gradient, warnings and ranges together; a parameter struct would change every call site and the shared helper signature"
 )]
 pub(crate) fn assemble<T: Float, const N: usize>(
     value: T,
