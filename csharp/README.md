@@ -677,6 +677,36 @@ These four Rust batch helpers have no C entry point. Call the scalar C# methods 
 - The answer is above `reMax` (`OutOfRange`).
 - Your drag function gives an error. The function passes that error on.
 
+### BassetHistoryForce
+
+**In plain words:** Gives the Basset history force on a particle, in N, from samples of the relative velocity between fluid and particle.
+
+**Inputs:**
+- `relativeVelocity`: the samples of the relative velocity, in m/s. A span of `double` or `float`.
+- `dt`: time step, in s. It must be more than 0.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rhoFluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+An invalid input throws `FluidParticlesException`.
+
+### ParticleTrajectoryStep
+
+**In plain words:** Moves a particle by one time step in two dimensions. It returns the new state `[x, y, vx, vy]` as an array of four values.
+
+**Inputs:**
+- `drag`: your drag function. It takes `Re` (no unit) and returns `Cd` (no unit), or throws an unchecked exception. The exception comes back to the caller after the C call ends.
+- `state`: four values `x`, `y`, `vx`, `vy`, in m and m/s.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rhoParticle`: particle density, in kg/m^3. It must be more than 0.
+- `rhoFluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2.
+- `fluidVelocity`: two values, in m/s.
+- `dt`: time step, in s. It must be more than 0.
+
+A wrong length of `state` or `fluidVelocity` throws `ArgumentException`. Other invalid input throws `FluidParticlesException`.
+
 ### TerminalVelocity
 
 **In plain words:** Tells you how fast a particle falls at a steady speed in a fluid, with the drag law that you give. Use it for sand in water, dust in air and similar jobs.

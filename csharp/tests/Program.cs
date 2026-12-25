@@ -104,12 +104,17 @@ internal static class Checks
             string baseName = Pascal(name.EndsWith("_f32", StringComparison.Ordinal) ? name[..^4] : name);
             bool single = name.EndsWith("_f32", StringComparison.Ordinal);
             string want = single ? "System.Single" : "System.Double";
+            if (name.StartsWith("particle_trajectory_step", StringComparison.Ordinal))
+            {
+                want += "[]";
+            }
+
             bool found = type.GetMethods(BindingFlags.Public | BindingFlags.Static)
                 .Any(x => x.Name == baseName && x.ReturnType.FullName == want);
             Check(found, "no C# method for " + name);
         }
 
-        Check(count == 157, "header function count changed: " + count);
+        Check(count == 161, "header function count changed: " + count);
     }
 
     private static MethodInfo Find(string name, bool single)
