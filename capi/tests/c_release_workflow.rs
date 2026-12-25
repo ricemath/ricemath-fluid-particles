@@ -143,3 +143,47 @@ fn docs_have_prebuilt_archives() {
         assert!(d.contains(t), "docs miss {t}");
     }
 }
+
+#[test]
+fn workflow_has_ten_archives_and_level_flags() {
+    let wf = read(".github/workflows/c-release.yml");
+    let matrix = wf.split("    runs-on:").next().unwrap_or("");
+    assert_eq!(matrix.matches("- target:").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    assert_eq!(matrix.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(matrix.matches("level: x86-64-v4").count(), 2);
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc"));
+    assert!(matrix.contains("os: windows-11-arm"));
+    assert!(wf.contains("-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!wf.contains("target-cpu=native"));
+    assert!(wf.contains("-arch=$arch -host_arch=$arch"));
+    assert!(wf.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(wf.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(wf.contains("RICEMATH_FLUID_PARTICLES_LIB"));
+    assert!(wf.contains("built and not run"));
+    assert!(wf.contains("name: c-archive-${{ matrix.target }}-${{ matrix.level }}"));
+}
+
+#[test]
+fn cpu_program_names_the_level_features() {
+    let src = read("tests/c-archives/cpu.rs");
+    for t in [
+        "avx512vl", "avx512dq", "avx512cd", "avx512bw", "avx512f", "movbe", "lzcnt", "f16c",
+        "bmi2", "bmi1", "avx2",
+    ] {
+        assert!(src.contains(&format!("\"{t}\"")), "cpu.rs misses {t}");
+    }
+}
+
+#[test]
+fn docs_table_lists_normal_archive_first() {
+    let d = read("docs/c-api.md");
+    let table = d.split("## Prebuilt archives").nth(1).unwrap_or("");
+    let normal = table
+        .find("-x86_64-unknown-linux-gnu` |")
+        .unwrap_or(usize::MAX);
+    let level = table.find("-x86-64-v3` |").unwrap_or(0);
+    assert!(normal < level, "normal archive must come first");
+    assert!(table.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(table.contains("aarch64-pc-windows-msvc"));
+}
