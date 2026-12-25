@@ -1185,6 +1185,11 @@ The functions `drag_coefficient` and `settling_velocity` of the `law` module hav
 
 These functions take plain numbers only: `batch_kernel`, `stokes_drag_coefficient_batch`, `oseen_drag_coefficient_batch`, `rouse_drag_coefficient_batch`, `drag_coefficient`, `settling_velocity`, `basset_history_force`, `particle_trajectory_step`, `terminal_reynolds_number`, `terminal_velocity`. They take an array, a callback, a choice of law or a slice, so they have no uncertain form.
 
+The C library has `basset_history_force` and `particle_trajectory_step` (see `docs/c-api.md`; each has a `_f32` form).
+These two functions take a caller array, and `particle_trajectory_step` also takes a drag callback.
+The other languages do not offer them yet: C# , Java, Python, Perl, MATLAB, R, Fortran, COBOL and Excel stay open
+under the task FPART-PARTICLE-MOTION-C-BINDINGS, and the language pages do not list them.
+
 A nominal input outside its range still returns the plain error. Nonfinite uncertainty
 or gradients are unavailable. All exact inputs give zero uncertainty in `_u`.
 At equal densities the Eötvös density derivatives have no single value: `_propagate`
