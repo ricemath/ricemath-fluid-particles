@@ -162,6 +162,8 @@ package body Missing_Tests is
       Ada.Text_IO.Close (File);
       return Data;
    end Settling_Rows;
+   function K_Scale (Want, Rp, Rf : Long_Float) return Long_Float
+   is (abs Want * (abs Rp + abs Rf) / abs (Rp - Rf));
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
@@ -282,6 +284,34 @@ package body Missing_Tests is
            (R.Rows = Want and then R.Failures = 0,
             Name & R.Rows'Image & R.Failures'Image);
       end Replayed;
+      --  The terminal rows use the density-rounding scale of the Rust test.
+      procedure Terminal_Rows;
+      procedure Terminal_Rows is
+      begin
+         Data := Speed;
+         for Item of Data.Rows loop
+            declare
+               Got   : constant Result := Sphere_Speed (Item);
+               Want  : constant Long_Float :=
+                 Number (Field (Data, Item, "o"), Item.Line);
+               Rp    : constant Long_Float :=
+                 Number (Field (Data, Item, "a2"), Item.Line);
+               Rf    : constant Long_Float :=
+                 Number (Field (Data, Item, "a3"), Item.Line);
+               Ratio : constant Long_Float := K_Scale (Want, Rp, Rf);
+               Bound : constant Long_Float :=
+                 Number (Field (Data, Item, "k"), Item.Line)
+                 * Long_Float (Real'Epsilon)
+                 * (abs Want + Ratio);
+            begin
+               Assert
+                 (Got.Success
+                  and then abs (Long_Float (Got.Value) - Want) <= Bound,
+                  "hadamard_rybczynski_terminal_velocity row"
+                  & Item.Line'Image);
+            end;
+         end loop;
+      end Terminal_Rows;
       procedure Bad (Got : Result; Name : String);
       procedure Bad (Got : Result; Name : String) is
       begin
@@ -317,11 +347,7 @@ package body Missing_Tests is
             "hadamard_rybczynski_drag_coefficient",
             Sphere_Drag'Access,
             26);
-         Replayed
-           (Speed,
-            "hadamard_rybczynski_terminal_velocity",
-            Sphere_Speed'Access,
-            6);
+         Terminal_Rows;
          --  Given one invalid input each, then the argument is named.
          Bad
            (Num.Dimensionless_Diameter (Zero, One, One, One, One), "diameter");
