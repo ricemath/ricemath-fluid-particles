@@ -23,12 +23,13 @@ package Numbers with SPARK_Mode => Off is
    --  No_Value. All inputs must be finite and positive.
    function Archimedes_Number
      (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
-   --  Dimensionless diameter d* = d (g rho_fluid |rho_particle - rho_fluid| / mu**2)**(1/3).
+   --  d* = d (g rho_fluid |rho_particle - rho_fluid| / mu**2)**(1/3).
    --  SI inputs: m, kg/m3, kg/m3, Pa s, m/s2. Result has no units.
-   --  Errors: Invalid_Input(diameter, rho_particle, rho_fluid, mu, g), No_Value.
+   --  Errors: Invalid_Input(diameter, rho_particle, rho_fluid, mu, g),
+   --  No_Value.
    function Dimensionless_Diameter
      (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
-   --  Dimensionless velocity v* = |v| (rho_fluid**2 / (g mu |rho_particle - rho_fluid|))**(1/3).
+   --  v* = |v| (rho_fluid**2 / (g mu |rho_particle - rho_fluid|))**(1/3).
    --  SI inputs: m/s, kg/m3, kg/m3, Pa s, m/s2. Result has no units.
    --  Errors: Invalid_Input(velocity, rho_particle, rho_fluid, mu, g),
    --  No_Value (equal densities, or overflow).
