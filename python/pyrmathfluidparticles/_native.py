@@ -111,7 +111,7 @@ def load() -> ct.CDLL:
 
     The order is: ``RICEMATH_FLUID_PARTICLES_LIB`` when set (used alone), else the
     ``_lib/`` copy inside an installed wheel, else ``target/release/`` of this checkout, else the
-    file of the pyo3 module (a source package keeps the C functions there; the module is not imported).
+    file of the pyo3 module (a source package keeps the C functions there; it is not imported).
     """
     filename = {
         "darwin": "libricemath_fluid_particles_capi.dylib",

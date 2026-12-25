@@ -52,7 +52,10 @@ def main() -> int:
     text = render()
     if args.check:
         if not OUT.is_file() or OUT.read_text(encoding="utf-8") != text:
-            print("gen_keep: python/pyo3/src/keep.rs is out of date; run tools/gen_keep.py", file=sys.stderr)
+            print(
+                "gen_keep: python/pyo3/src/keep.rs is out of date; run tools/gen_keep.py",
+                file=sys.stderr,
+            )
             return 1
         return 0
     OUT.write_text(text, encoding="utf-8")
