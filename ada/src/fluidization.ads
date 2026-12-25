@@ -43,4 +43,21 @@ package Fluidization with SPARK_Mode => Off is
    --  No_Value.
    function Ergun_Superficial_Velocity
      (Diameter, Voidage, Gradient, Rho_Fluid, Mu : Real) return Result;
+   --  Ergun gradient (m/(e3)) (v/d) (150 mu m/d + 1.75 rho v), m = 1 - e.
+   --  Units: m, 1, m/s, kg/m3, Pa s; result Pa/m. Velocity >= 0.
+   --  Errors: Invalid_Input(diameter, voidage, velocity, rho_fluid, mu),
+   --  No_Value.
+   function Ergun_Pressure_Gradient
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result;
+   --  KTA gradient (160/Re' + 3 Re'**-0.1) (m/e3) rho v (v/d).
+   --  Same units. Range: 0.36 <= voidage <= 0.42, 1 <= Re' <= 1e5.
+   --  Errors: Invalid_Input(as Ergun), Out_Of_Range(voidage, velocity),
+   --  No_Value.
+   function Kta_Pressure_Gradient
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result;
+   --  Kozeny-Carman gradient (m/e3) (v/d) (180 mu m/d). Same units.
+   --  Range: Re' <= 10. Errors: Invalid_Input(as Ergun),
+   --  Out_Of_Range(velocity), No_Value.
+   function Kozeny_Carman_Pressure_Gradient
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result;
 end Fluidization;

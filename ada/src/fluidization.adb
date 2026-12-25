@@ -218,4 +218,107 @@ package body Fluidization is
          return Value (Two * (Gradient / B) / (One + Sqrt (One + Q)));
       end;
    end Ergun_Superficial_Velocity;
+   function Check_Bed
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result
+   is (First
+         (Check_Positive ("diameter", Diameter),
+          First
+            (Check_Open_Unit ("voidage", Voidage),
+             First
+               (Check_Non_Negative ("velocity", Velocity),
+                First
+                  (Check_Positive ("rho_fluid", Rho_Fluid),
+                   Check_Positive ("mu", Mu))))));
+   function Bed_Reynolds
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Real
+   is ((Rho_Fluid * abs Velocity) * (Diameter / Mu) / (One - Voidage));
+   function Ergun_Pressure_Gradient
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result
+   is
+      Check : constant Result :=
+        Check_Bed (Diameter, Voidage, Velocity, Rho_Fluid, Mu);
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      declare
+         M       : constant Real := One - Voidage;
+         E3      : constant Real := Voidage * Voidage * Voidage;
+         Viscous : constant Real := F64 (150.0) * Mu * M / Diameter;
+         Inert   : constant Real := F64 (1.75) * Rho_Fluid * Velocity;
+      begin
+         return
+           Value ((M / E3) * (Velocity / Diameter) * (Viscous + Inert));
+      end;
+   end Ergun_Pressure_Gradient;
+   function Kta_Pressure_Gradient
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result
+   is
+      Check : constant Result :=
+        Check_Bed (Diameter, Voidage, Velocity, Rho_Fluid, Mu);
+   begin
+      if not Check.Success then
+         return Check;
+      elsif Voidage < F64 (0.36) or else Voidage > F64 (0.42) then
+         return
+           Failure
+             (Out_Of_Range,
+              "voidage",
+              "outside the stated range of the KTA correlation");
+      end if;
+      declare
+         Re  : constant Real :=
+           Bed_Reynolds (Diameter, Voidage, Velocity, Rho_Fluid, Mu);
+         M   : constant Real := One - Voidage;
+         E3  : constant Real := Voidage * Voidage * Voidage;
+         Psi : Real;
+      begin
+         if not Is_Finite (Re) then
+            return Failure (No_Value, "", "the result is not finite");
+         elsif Re < F64 (1.0) or else Re > F64 (1.0e5) then
+            return
+              Failure
+                (Out_Of_Range,
+                 "velocity",
+                 "the packed-bed Reynolds number is outside the stated "
+                 & "range of the KTA correlation");
+         end if;
+         Psi := F64 (160.0) / Re + F64 (3.0) * Powf (Re, F64 (-0.1));
+         return
+           Value
+             (Psi * (M / E3) * (Rho_Fluid * Velocity) * (Velocity / Diameter));
+      end;
+   end Kta_Pressure_Gradient;
+   function Kozeny_Carman_Pressure_Gradient
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result
+   is
+      Check : constant Result :=
+        Check_Bed (Diameter, Voidage, Velocity, Rho_Fluid, Mu);
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      declare
+         Re : constant Real :=
+           Bed_Reynolds (Diameter, Voidage, Velocity, Rho_Fluid, Mu);
+         M  : constant Real := One - Voidage;
+         E3 : constant Real := Voidage * Voidage * Voidage;
+      begin
+         if not Is_Finite (Re) then
+            return Failure (No_Value, "", "the result is not finite");
+         elsif Re > F64 (10.0) then
+            return
+              Failure
+                (Out_Of_Range,
+                 "velocity",
+                 "the packed-bed Reynolds number is above the stated "
+                 & "range of the Kozeny-Carman correlation");
+         end if;
+         return
+           Value
+             ((M / E3)
+              * (Velocity / Diameter)
+              * (F64 (180.0) * Mu * M / Diameter));
+      end;
+   end Kozeny_Carman_Pressure_Gradient;
 end Fluidization;

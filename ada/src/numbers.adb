@@ -206,4 +206,24 @@ package body Numbers is
          end;
       end;
    end Ferguson_Church_Dimensionless_Velocity;
+   function Stokes_Number
+     (Velocity, Diameter, Rho_Particle, Mu, Length : Real) return Result
+   is
+      Check : constant Result :=
+        Checked
+          ("velocity diameter rho_particle mu length",
+           [Velocity, Diameter, Rho_Particle, Mu, Length],
+           Signed_First => True);
+      D     : constant Long_Float := To_F64 (Diameter);
+   begin
+      if not Check.Success then
+         return Check;
+      end if;
+      return
+        Value
+          (Scaled
+             ([To_F64 (Rho_Particle), D, D, abs To_F64 (Velocity)],
+              [18.0, To_F64 (Mu), To_F64 (Length)],
+              1));
+   end Stokes_Number;
 end Numbers;

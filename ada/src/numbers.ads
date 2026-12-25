@@ -39,4 +39,10 @@ package Numbers with SPARK_Mode => Off is
    --  Errors: Invalid_Input(d_star, c1, c2), No_Value.
    function Ferguson_Church_Dimensionless_Velocity
      (D_Star, C1, C2 : Real) return Result;
+   --  St = rho_particle d**2 |v| / (18 mu L). No units.
+   --  Units: m/s, m, kg/m3, Pa s, m. Velocity may have either sign.
+   --  Errors: Invalid_Input(velocity, diameter, rho_particle, mu, length),
+   --  No_Value.
+   function Stokes_Number
+     (Velocity, Diameter, Rho_Particle, Mu, Length : Real) return Result;
 end Numbers;

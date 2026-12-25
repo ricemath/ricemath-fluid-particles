@@ -34,4 +34,16 @@ package Drag_Simple with SPARK_Mode => Off is
    --  f = (2/3 + k) / (1 + k) for the viscosity ratio k >= 0. No units.
    --  Errors: Invalid_Input(viscosity_ratio), No_Value.
    function Hadamard_Rybczynski_Factor (Viscosity_Ratio : Real) return Result;
+   --  Cd = f * 24/Re with f the Hadamard-Rybczynski factor. No units.
+   --  Range: 0 < Re <= 1, viscosity ratio >= 0.
+   --  Errors: Invalid_Input(re, viscosity_ratio), Out_Of_Range(re), No_Value.
+   function Hadamard_Rybczynski_Drag_Coefficient
+     (Re, Viscosity_Ratio : Real) return Result;
+   --  v = Stokes velocity / f, f from mu_particle / mu. Magnitude, m/s.
+   --  Units: m, kg/m3, kg/m3, Pa s, Pa s, m/s2. mu_particle may be 0.
+   --  Errors: Invalid_Input(diameter, rho_particle, rho_fluid, mu,
+   --  mu_particle, g), Out_Of_Range(re), No_Value.
+   function Hadamard_Rybczynski_Terminal_Velocity
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, Mu_Particle, G : Real)
+      return Result;
 end Drag_Simple;
