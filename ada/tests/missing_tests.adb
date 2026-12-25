@@ -41,6 +41,46 @@ package body Missing_Tests is
       Ada.Text_IO.Close (File);
       return Data;
    end Only_Factor;
+   --  The settling file names the bad argument only; the replay wants a kind.
+   function Settling_Rows (Path : String) return Table;
+   function Settling_Rows (Path : String) return Table is
+      File : Ada.Text_IO.File_Type;
+      Data : Table;
+      Line : Positive := 1;
+   begin
+      Add_Line (Data, Settling_Head, 1);
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Text  : constant String := Ada.Text_IO.Get_Line (File);
+            Count : Natural := 0;
+            Cut   : Natural := 0;
+         begin
+            for I in Text'Range loop
+               if Text (I) = H then
+                  Count := Count + 1;
+                  if Count = 6 then
+                     Cut := I;
+                  end if;
+               end if;
+            end loop;
+            if Cut = 0 or else Text (Text'First) = '#' then
+               Add_Line (Data, Text, Line);
+            elsif Text (Cut + 1) = '-' or else Text (Cut + 1) = 'N' then
+               Add_Line (Data, Text, Line);
+            else
+               Add_Line
+                 (Data,
+                  Text (Text'First .. Cut) & "InvalidInput:"
+                  & Text (Cut + 1 .. Text'Last),
+                  Line);
+            end if;
+         end;
+         Line := Line + 1;
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Data;
+   end Settling_Rows;
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
@@ -55,7 +95,7 @@ package body Missing_Tests is
       package Drag is new Drag_Simple (Real, N);
       package Replay is new Replays (Real, N);
       Settling : constant Table :=
-        Read ("tests/data/settling_numbers" & Suffix & ".tsv", Settling_Head);
+        Settling_Rows ("tests/data/settling_numbers" & Suffix & ".tsv");
       Sphere   : constant Table :=
         Only_Factor ("tests/data/fluid_sphere" & Suffix & ".tsv");
       Main     : constant Table :=
