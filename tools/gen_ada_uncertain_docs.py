@@ -63,7 +63,8 @@ def render(doc: str) -> str:
     """Return doc with the generated block inserted or replaced."""
     block = f"{START}\n\n{table()}\n\n{END}"
     if START in doc:
-        return re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _m: block, doc, flags=re.DOTALL)
+        pattern = re.escape(START) + r".*?" + re.escape(END)
+        return re.sub(pattern, lambda _m: block, doc, flags=re.DOTALL)
     return doc.replace("\n## Release notes", f"{INTRO}{block}\n\n## Release notes", 1)
 
 
