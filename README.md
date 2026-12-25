@@ -15,7 +15,7 @@ This library calculates how small particles move through a fluid. A fluid is a g
 
 For Perl, install the binding with [`cpanm Math::RiceMath::FluidParticles`](https://metacpan.org/pod/Math::RiceMath::FluidParticles). Read [the Perl install guide](docs/perl.md) to install its C library.
 
-For Ada, run `alr with ricemath_fluid_particles`. Read [the Ada page](docs/ada.md).
+For Ada, the package is not on the Alire index yet. Read [the Ada page](docs/ada.md) for the steps to build it from the source.
 
 Run this command in your project folder:
 

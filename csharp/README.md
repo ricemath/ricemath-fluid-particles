@@ -8,11 +8,21 @@ Use .NET 10 or newer. No third-party package is needed.
 
 ## Install
 
-Add the package. It holds the C library, so you install nothing else:
+The package is not on NuGet yet. Until then, build it from the source:
+
+1. Build the C library: `cargo build --release -p ricemath-fluid-particles-capi`.
+2. Build the project: `dotnet build csharp/src/RiceMath.FluidParticles.csproj`.
+3. In your project, run `dotnet add reference csharp/src/RiceMath.FluidParticles.csproj`.
+4. Set the environment variable `RICEMATH_FLUID_PARTICLES_LIB` to the full path of the C library
+   (from `target/release/`).
+
+When the package is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.FluidParticles
 ```
+
+The NuGet package holds the C library, so you install nothing else.
 
 The package has no package dependency. It ships the C library in `runtimes/<rid>/native/` for these
 platforms: linux-x64, linux-arm64, osx-x64, osx-arm64, win-x64 and win-arm64. Every platform of the
@@ -20,8 +30,7 @@ package is built on a real runner by `.github/workflows/nuget.yml`; no platform 
 On another platform, build the C library with
 `cargo build --offline --locked --release -p ricemath-fluid-particles-capi` and set the variable below.
 
-To build from source, run `dotnet build csharp/src/RiceMath.FluidParticles.csproj` and reference the
-assembly. Nullable reference types are on and the assembly uses source-generated P/Invoke.
+Nullable reference types are on and the assembly uses source-generated P/Invoke.
 
 The loader uses the file named by the environment variable `RICEMATH_FLUID_PARTICLES_LIB` first,
 then the library that ships with the package, then the system search path. When none works,
