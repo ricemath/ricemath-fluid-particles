@@ -2235,6 +2235,11 @@ Correlation limits that go beyond the table:
 
 Excel has no form for a drag function that you write yourself. Cells use the numeric law codes.
 
+### Particle motion (`basset_history_force`, `particle_trajectory_step`)
+
+Excel does not offer these two functions. Excel goes over the WebAssembly module, which takes a fixed count of plain numbers and gives back one number. `basset_history_force` takes an array of any length. `particle_trajectory_step` gives four numbers and takes a drag callback.
+A callback cannot be an Excel function.
+
 ## Errors
 
 | Cause | Excel cell |
