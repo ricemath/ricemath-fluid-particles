@@ -113,8 +113,7 @@ package body Numbers is
          Mantissa := Mantissa / Long_Float'Fraction (F);
          Exponent := Exponent - Long_Float'Exponent (F);
       end loop;
-      Mantissa :=
-        Long_Float'Scaling (Mantissa, Exponent mod Degree);
+      Mantissa := Long_Float'Scaling (Mantissa, Exponent mod Degree);
       Whole := (Exponent - Exponent mod Degree) / Degree;
       return
         F64
@@ -136,7 +135,11 @@ package body Numbers is
       return
         Value
           (Scaled
-             ([D, D, D, To_F64 (G), To_F64 (Rho_Fluid),
+             ([D,
+               D,
+               D,
+               To_F64 (G),
+               To_F64 (Rho_Fluid),
                To_F64 (abs (Rho_Particle - Rho_Fluid))],
               [To_F64 (Mu), To_F64 (Mu)],
               3));
@@ -165,15 +168,12 @@ package body Numbers is
       return
         Value
           (Scaled
-             ([V, V, V, Rf, Rf],
-              [To_F64 (G), To_F64 (Mu), To_F64 (Drho)],
-              3));
+             ([V, V, V, Rf, Rf], [To_F64 (G), To_F64 (Mu), To_F64 (Drho)], 3));
    end Dimensionless_Velocity;
    function Ferguson_Church_Dimensionless_Velocity
      (D_Star, C1, C2 : Real) return Result
    is
-      Check : constant Result :=
-        Checked ("c1 c2", [C1, C2]);
+      Check : constant Result := Checked ("c1 c2", [C1, C2]);
    begin
       if not Is_Finite (D_Star) then
          return Failure (Invalid_Input, "d_star", "must be finite");

@@ -7,14 +7,45 @@ with AUnit.Assertions;         use AUnit.Assertions;
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
 --  Replays the reference files read in place, then one invalid input each.
+
 package body Missing_Tests is
    H             : constant Character := ASCII.HT;
    Settling_Head : constant String :=
-     "function" & H & "a1" & H & "a2" & H & "a3" & H & "a4" & H & "a5"
-     & H & "error" & H & "o" & H & "k" & H & "x";
+     "function"
+     & H
+     & "a1"
+     & H
+     & "a2"
+     & H
+     & "a3"
+     & H
+     & "a4"
+     & H
+     & "a5"
+     & H
+     & "error"
+     & H
+     & "o"
+     & H
+     & "k"
+     & H
+     & "x";
    Sphere_Head   : constant String :=
-     "function" & H & "a1" & H & "a2" & H & "route" & H & "error"
-     & H & "o" & H & "k" & H & "x";
+     "function"
+     & H
+     & "a1"
+     & H
+     & "a2"
+     & H
+     & "route"
+     & H
+     & "error"
+     & H
+     & "o"
+     & H
+     & "k"
+     & H
+     & "x";
    Factor_Name   : constant String := "hadamard_rybczynski_factor";
    --  The file mixes row widths: keep the rows of one function only.
    function Only_Factor (Path : String) return Table;
@@ -31,7 +62,7 @@ package body Missing_Tests is
          begin
             if Text'Length > Factor_Name'Length
               and then Text (Text'First .. Text'First + Factor_Name'Length)
-                = Factor_Name & H
+                       = Factor_Name & H
             then
                Add_Line (Data, Text, Line);
             end if;
@@ -71,7 +102,8 @@ package body Missing_Tests is
             else
                Add_Line
                  (Data,
-                  Text (Text'First .. Cut) & "InvalidInput:"
+                  Text (Text'First .. Cut)
+                  & "InvalidInput:"
                   & Text (Cut + 1 .. Text'Last),
                   Line);
             end if;
@@ -105,11 +137,17 @@ package body Missing_Tests is
       is (F64 (Number (Field (Data, Item, Name), Item.Line)));
       function Diameter (Item : Row) return Result
       is (Num.Dimensionless_Diameter
-            (A (Item, "a1"), A (Item, "a2"), A (Item, "a3"), A (Item, "a4"),
+            (A (Item, "a1"),
+             A (Item, "a2"),
+             A (Item, "a3"),
+             A (Item, "a4"),
              A (Item, "a5")));
       function Velocity (Item : Row) return Result
       is (Num.Dimensionless_Velocity
-            (A (Item, "a1"), A (Item, "a2"), A (Item, "a3"), A (Item, "a4"),
+            (A (Item, "a1"),
+             A (Item, "a2"),
+             A (Item, "a3"),
+             A (Item, "a4"),
              A (Item, "a5")));
       function Ferguson (Item : Row) return Result
       is (Num.Ferguson_Church_Dimensionless_Velocity
@@ -118,7 +156,10 @@ package body Missing_Tests is
       is (Drag.Hadamard_Rybczynski_Factor (A (Item, "a1")));
       function Ergun (Item : Row) return Result
       is (Bed.Ergun_Superficial_Velocity
-            (A (Item, "a1"), A (Item, "a2"), A (Item, "a3"), A (Item, "a4"),
+            (A (Item, "a1"),
+             A (Item, "a2"),
+             A (Item, "a3"),
+             A (Item, "a4"),
              A (Item, "a5")));
       procedure Replayed
         (Source : Table;
@@ -151,28 +192,27 @@ package body Missing_Tests is
       procedure Run is
       begin
          --  Given reference rows, when replayed, then values and errors match.
-         Replayed
-           (Settling, "dimensionless_diameter", Diameter'Access, 39);
-         Replayed
-           (Settling, "dimensionless_velocity", Velocity'Access, 39);
+         Replayed (Settling, "dimensionless_diameter", Diameter'Access, 39);
+         Replayed (Settling, "dimensionless_velocity", Velocity'Access, 39);
          Replayed
            (Settling,
             "ferguson_church_dimensionless_velocity",
             Ferguson'Access,
             28);
          Replayed (Sphere, "hadamard_rybczynski_factor", Factor'Access, 6);
-         Replayed
-           (Main, "ergun_superficial_velocity", Ergun'Access, 169);
+         Replayed (Main, "ergun_superficial_velocity", Ergun'Access, 169);
          --  Given one invalid input each, then the argument is named.
-         Bad (Num.Dimensionless_Diameter (Zero, One, One, One, One),
-              "diameter");
-         Bad (Num.Dimensionless_Velocity (Nan, One, One, One, One),
-              "velocity");
-         Bad (Num.Ferguson_Church_Dimensionless_Velocity (-One, One, One),
-              "d_star");
+         Bad
+           (Num.Dimensionless_Diameter (Zero, One, One, One, One), "diameter");
+         Bad
+           (Num.Dimensionless_Velocity (Nan, One, One, One, One), "velocity");
+         Bad
+           (Num.Ferguson_Church_Dimensionless_Velocity (-One, One, One),
+            "d_star");
          Bad (Drag.Hadamard_Rybczynski_Factor (-One), "viscosity_ratio");
-         Bad (Bed.Ergun_Superficial_Velocity (One, One, One, One, One),
-              "voidage");
+         Bad
+           (Bed.Ergun_Superficial_Velocity (One, One, One, One, One),
+            "voidage");
          Assert
            (Num.Dimensionless_Velocity (One, One, One, One, One).Kind
             = No_Value,
