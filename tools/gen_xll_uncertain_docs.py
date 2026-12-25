@@ -25,7 +25,7 @@ INTRO = (
 
 def cell(index: int) -> str:
     """Return the cell reference of the input with this index (row 1, column A to Z)."""
-    return f"{chr(ord('A') + index)}1"
+    return f"{ord('A') + index:c}1"
 
 
 def rows() -> list[str]:
