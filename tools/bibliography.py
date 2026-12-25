@@ -455,7 +455,7 @@ class Register:
 
 def main(argv: list[str]) -> int:
     """Run --check or --write."""
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description="Check or write the source register")
     ap.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parent.parent))
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
