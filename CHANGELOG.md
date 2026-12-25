@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: `Dimensionless_Diameter`, `Dimensionless_Velocity`, `Ferguson_Church_Dimensionless_Velocity` (package `Numbers`), `Ergun_Superficial_Velocity` (`Fluidization`) and `Hadamard_Rybczynski_Factor` (`Drag_Simple`) are added, each replayed against the reference files in `tests/data/` and `tests/fixtures/`. The drag-law kinds (`Drag_Law`) already hold the Ganser, Holzer-Sommerfeld, Haider-Levenspiel shape and Tran-Cong coefficients; the Ergun, Kozeny-Carman and KTA pressure gradients, the Stokes number and the Hadamard-Rybczynski drag coefficient and terminal velocity are still open for Ada.
 - COBOL: copybook `RMUNCERTAIN` has `-U` entries for the first 44 in-scope double precision functions; they call the C `_propagate` functions with tables by reference and return a gradient and a note (`near_limit` as success). Plain calls do not change. `cobol/tools/gen_uncertain.py` generates the copybook and the check program from `tests/data/uncertain_reference.tsv`; the other 30 functions follow in a continuation task.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built without fused multiply-add and replayed against the baseline results); the normal archives stay baseline.
 - Python, JavaScript, Excel add-in and Excel XLL: the C library functions that these folders lacked are added (13 in Python, JavaScript and the add-in, 14 in the XLL), each with a test against the reference data of `tests/data/` and one invalid input.

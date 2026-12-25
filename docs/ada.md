@@ -162,6 +162,118 @@ else
 end if;
 ```
 
+### Dimensionless_Diameter
+
+**In plain words:** Turns a particle diameter into the dimensionless diameter `d*` that settling laws use.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The dimensionless diameter (no unit).
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Numbers`):
+
+```ada
+function Dimensionless_Diameter (Diameter, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Num.Dimensionless_Diameter (Diameter => Diameter, Rho_Particle => Rho_Particle, Rho_Fluid => Rho_Fluid, Mu => Mu, G => G);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a diameter of 1e-4 m, a sand grain of 2650 kg/m^3 in water (1000 kg/m^3, 1e-3 Pa s) and g of 9.81 m/s^2, the call gives `2.52959494002135E+00`. A wrong input gives a `Problem` that names the argument.
+
+### Dimensionless_Velocity
+
+**In plain words:** Turns a particle speed into the dimensionless velocity `v*` that settling laws use. The sign of the speed does not matter.
+
+**Inputs:**
+- `velocity`: particle speed, in m/s. It must be finite; the sign is ignored.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The dimensionless velocity (no unit).
+
+**It fails when:**
+- An input is not finite, or the density, viscosity or gravity is 0 or less (`InvalidInput`).
+- The two densities are equal, or the result is too large (`NoValue`).
+
+**Ada call** (package `Numbers`):
+
+```ada
+function Dimensionless_Velocity (Velocity, Rho_Particle, Rho_Fluid, Mu, G : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Num.Dimensionless_Velocity (Velocity => Velocity, Rho_Particle => Rho_Particle, Rho_Fluid => Rho_Fluid, Mu => Mu, G => G);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a speed of 0.01 m/s and the same sand and water, the call gives `3.95320208851920E-01`. A wrong input gives a `Problem` that names the argument.
+
+### Ferguson_Church_Dimensionless_Velocity
+
+**In plain words:** Gives the dimensionless settling velocity of a grain from its dimensionless diameter, with the law of Ferguson and Church.
+
+**Inputs:**
+- `d_star`: the dimensionless diameter (no unit). It must be finite and 0 or more.
+- `c1`: the viscous constant (no unit). It must be more than 0. Use `Ferguson_Church_C1` (18).
+- `c2`: the shape constant (no unit). It must be more than 0. Use `Ferguson_Church_C2_Smooth`, `_Natural` or `_Angular`.
+
+**Result:** The dimensionless velocity `w*` (no unit). It is 0 for `d_star` 0.
+
+**It fails when:**
+- An input is not finite, or `c1` or `c2` is 0 or less, or `d_star` is below 0 (`InvalidInput`).
+- The result is not finite (`NoValue`).
+
+**Ada call** (package `Numbers`):
+
+```ada
+function Ferguson_Church_Dimensionless_Velocity (D_Star, C1, C2 : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Num.Ferguson_Church_Dimensionless_Velocity (D_Star => D_Star, C1 => C1, C2 => C2);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With `d_star` 2.5, `c1` 18 and `c2` 0.4, the call gives `3.09941994334291E-01`. A wrong input gives a `Problem` that names the argument.
+
 ## Drag of a sphere: basic laws
 
 Generic package `Drag_Basic`. Instantiate it with `Real` and `N`, as in the first example.
@@ -658,6 +770,40 @@ else
    Report (Ricemath_Fluid_Particles.Display (R.Problem));
 end if;
 ```
+
+### Hadamard_Rybczynski_Factor
+
+**In plain words:** Tells how much a drop or bubble with a fluid inside drags less than a solid sphere of the same size.
+
+**Inputs:**
+- `viscosity_ratio`: inner viscosity divided by outer viscosity (no unit). It must be finite and 0 or more.
+
+**Result:** The factor (no unit), from 2/3 for a bubble to 1 for a solid sphere.
+
+**It fails when:**
+- `viscosity_ratio` is not finite or is below 0 (`InvalidInput`).
+- The result is not finite (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Hadamard_Rybczynski_Factor (Viscosity_Ratio : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Hadamard_Rybczynski_Factor (Viscosity_Ratio => Viscosity_Ratio);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a ratio of 0.5, the call gives `7.77777777777778E-01`. A wrong input gives a `Problem` that names the argument.
 
 ## Hindered settling and wall factors
 
@@ -1325,6 +1471,44 @@ else
    Report (Ricemath_Fluid_Particles.Display (R.Problem));
 end if;
 ```
+
+### Ergun_Superficial_Velocity
+
+**In plain words:** Tells how fast a fluid flows through a packed bed of particles for a pressure drop per metre that you allow. It is the inverse of the Ergun pressure gradient.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `voidage`: the void fraction of the bed (no unit). It must be more than 0 and less than 1.
+- `gradient`: pressure drop per metre of bed, in Pa/m. It must be finite and 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The superficial velocity, in m/s. It is 0 for a gradient of 0.
+
+**It fails when:**
+- An input is outside its range or not finite (`InvalidInput`).
+- The velocity is not finite (`NoValue`).
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Ergun_Superficial_Velocity (Diameter, Voidage, Gradient, Rho_Fluid, Mu : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Ergun_Superficial_Velocity (Diameter => Diameter, Voidage => Voidage, Gradient => Gradient, Rho_Fluid => Rho_Fluid, Mu => Mu);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a diameter of 1/512 m, a voidage of 0.5, a gradient of 2096 Pa/m, a density of 1024 kg/m^3 and a viscosity of 1/1024 Pa s, the call gives `1.56250000000000E-02`. A wrong input gives a `Problem` that names the argument.
 
 ## Terminal velocity
 
