@@ -226,4 +226,148 @@ package body Numbers is
               [18.0, To_F64 (Mu), To_F64 (Length)],
               1));
    end Stokes_Number;
+
+   function Particle_Reynolds_Number
+     (Velocity, Diameter, Rho_Fluid, Mu : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Particle_Reynolds_Number (X (1), X (2), X (3), X (4)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Velocity.Value, Diameter.Value, Rho_Fluid.Value, Mu.Value],
+           [Velocity.Std_Dev, Diameter.Std_Dev, Rho_Fluid.Std_Dev, Mu.Std_Dev],
+           "velocity,diameter,rho_fluid,mu");
+   end Particle_Reynolds_Number;
+
+   function Packed_Bed_Reynolds_Number
+     (Velocity, Diameter, Rho_Fluid, Mu, Voidage : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Packed_Bed_Reynolds_Number (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Velocity.Value,
+            Diameter.Value,
+            Rho_Fluid.Value,
+            Mu.Value,
+            Voidage.Value],
+           [Velocity.Std_Dev,
+            Diameter.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev,
+            Voidage.Std_Dev],
+           "velocity,diameter,rho_fluid,mu,voidage");
+   end Packed_Bed_Reynolds_Number;
+
+   function Archimedes_Number
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Archimedes_Number (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Mu.Value,
+            G.Value],
+           [Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev,
+            G.Std_Dev],
+           "diameter,rho_particle,rho_fluid,mu,g");
+   end Archimedes_Number;
+
+   function Dimensionless_Diameter
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Dimensionless_Diameter (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Mu.Value,
+            G.Value],
+           [Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev,
+            G.Std_Dev],
+           "diameter,rho_particle,rho_fluid,mu,g");
+   end Dimensionless_Diameter;
+
+   function Dimensionless_Velocity
+     (Velocity, Rho_Particle, Rho_Fluid, Mu, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Dimensionless_Velocity (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Velocity.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Mu.Value,
+            G.Value],
+           [Velocity.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev,
+            G.Std_Dev],
+           "velocity,rho_particle,rho_fluid,mu,g");
+   end Dimensionless_Velocity;
+
+   function Ferguson_Church_Dimensionless_Velocity
+     (D_Star, C1, C2 : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Ferguson_Church_Dimensionless_Velocity (X (1), X (2), X (3)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([D_Star.Value, C1.Value, C2.Value],
+           [D_Star.Std_Dev, C1.Std_Dev, C2.Std_Dev],
+           "d_star,c1,c2");
+   end Ferguson_Church_Dimensionless_Velocity;
+
+   function Stokes_Number
+     (Velocity, Diameter, Rho_Particle, Mu, Length : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Stokes_Number (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Velocity.Value,
+            Diameter.Value,
+            Rho_Particle.Value,
+            Mu.Value,
+            Length.Value],
+           [Velocity.Std_Dev,
+            Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Mu.Std_Dev,
+            Length.Std_Dev],
+           "velocity,diameter,rho_particle,mu,length");
+   end Stokes_Number;
+
 end Numbers;

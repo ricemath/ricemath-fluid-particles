@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: the 66 remaining uncertainty forms have a `Measured` overload (`Uncertain.Propagate_Numeric`: central-difference gradient, no `near_limit` note yet because no input limits are set). `Haider_Levenspiel_Shape_`, `Ganser_`, `Holzer_Sommerfeld_` and `Tran_Cong_Drag_Coefficient` are ported to `Drag_Simple`. `Transient` checks no longer raise `Constraint_Error` on a later bad input. `tools/check_ada_coverage.py` reports 74 of 74.
 - Go: `tests/go_uncertain_coverage.rs` (in the gate) reads the C uncertainty header and fails, naming the function, when a function with a `_u` or `_propagate` form has no `U` or `Propagate` form in `go/`; a test case removes one form from a copy and expects the failure. `tools/gen_go_uncertain_docs.py` writes the function table of `docs/go.md` (plain call, `U` call, `Propagate` call for 74 functions); the gate checks it for drift.
 
 - Go: U and Propagate forms (native Go, no cgo) for the first 23 of the 45 in-scope functions that go/ lacked, sorted by C name (`babu_minimum_fluidization_reynolds` to `kta_pressure_gradient`), in `go/uncertain_bed.go` and `go/uncertain_bed_api.go`. Plain calls do not change.

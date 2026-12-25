@@ -32,4 +32,29 @@ package body Random_Bed is
           (F64 (0.4)
            + (F64 (0.05) + F64 (0.412) * Diameter_Ratio) * Diameter_Ratio);
    end Random_Bed_Voidage_Dixon;
+
+   function Random_Bed_Voidage_Jeschar
+     (Diameter_Ratio : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Random_Bed_Voidage_Jeschar (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter_Ratio.Value], [Diameter_Ratio.Std_Dev], "diameter_ratio");
+   end Random_Bed_Voidage_Jeschar;
+
+   function Random_Bed_Voidage_Dixon
+     (Diameter_Ratio : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Random_Bed_Voidage_Dixon (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter_Ratio.Value], [Diameter_Ratio.Std_Dev], "diameter_ratio");
+   end Random_Bed_Voidage_Dixon;
+
 end Random_Bed;

@@ -370,6 +370,9 @@ PYPACKAGE
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "each C uncertainty form has an Ada overload (standard-library check)"
+python3 -I tools/check_ada_coverage.py
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
