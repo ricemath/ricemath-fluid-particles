@@ -13,9 +13,11 @@ formula: "Haider-Levenspiel: 24/Re (1 + A Re^B) + C / (1 + D / Re), A, B, C, D p
 range_note: "re as the sphere laws (above 2.6e5 or 1e5 OutOfRange re); sphericity finite in (0, 1] (else InvalidInput sphericity); below 0.026 (Haider-Levenspiel) or 0.1 (Ganser) OutOfRange sphericity"
 citations:
   - source: "Haider, A. and Levenspiel, O. (1989), Drag coefficient and terminal velocity of spherical and nonspherical particles (paper)"
+    work: haider1989
     locator: "missing"
     read: none
   - source: "Ganser, G. H. (1993), A rational approach to drag prediction of spherical and nonspherical particles (paper)"
+    work: ganser1993
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause), numpy 2.5.5"

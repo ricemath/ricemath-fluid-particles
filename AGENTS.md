@@ -8,7 +8,10 @@
    Python package `fluids` for the oracle; no text source was read for the formulas). To add a source:
    check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports and books may be read.
+   text), GSL and any other GPL or LGPL code.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+   Write "the formula is published in ..."; never write that a paper makes a work public domain.
+   A function whose only named source is a paid standard stays in `docs/missing-citations.txt` with the reason "only a paid standard; closed by the owner's decision of 2026-12-25", with a comment of the same words beside its code; do not extend it.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names the Python package `fluids` (MIT) as a source: its functions were CALLED for route X
    values; its source was not read, and a row does not read it or write `fluids` code from memory.
@@ -50,7 +53,11 @@
 6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the
    row that makes it.
 7. Start with the failing test. A new test must fail without the code of its row.
-8. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
+8. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+   `docs/methods/<module>.md` (or a line in `docs/missing-citations.txt` that says why it is a gap). The form is in
+   `docs/bibliography/README.md`; `python3 -I tools/bibliography.py --write` makes the generated files and
+   `--check` (in the gate) finds a missing entry. This rule lets a row edit those files.
+9. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
    float methods of `std`. Test files in `tests/` may use `std`.
 
 SIMD exception: the off-by-default `simd` feature permits documented unsafe intrinsics only in `src/simd/`, with one exception on `mod simd` in `src/lib.rs`.

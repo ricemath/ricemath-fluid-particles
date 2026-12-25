@@ -15,15 +15,19 @@ formula: "Ergun: Ar = 150 (1-e) / (p^2 e^3) Re + 1.75 / (p e^3) Re^2; fits: Re =
 range_note: "ar finite and >= 0; voidage finite in (0, 1); sphericity finite in (0, 1] (else InvalidInput with the name)"
 citations:
   - source: "Wen, C. Y. and Yu, Y. H. (1966), A generalized method for predicting the minimum fluidization velocity (paper)"
+    work: wen1966
     locator: "missing"
     read: none
   - source: "Chitester, D. C., Kornosky, R. M., Fan, L.-S. and Danko, J. P. (1984), the minimum fluidization velocity at high pressure (paper)"
+    work: chitester1984
     locator: "missing"
     read: none
   - source: "Grace, J. R. (1982), in the Handbook of Multiphase Systems (book)"
+    work: grace1982
     locator: "missing"
     read: none
   - source: "Ergun, S. (1952), Fluid flow through packed columns (paper)"
+    work: ergun1952
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause), numpy 2.5.5"
