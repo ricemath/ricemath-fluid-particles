@@ -1,0 +1,41 @@
+# Milestone FPART-MS-RELEASE-f6444b75: Release: the next version
+
+- FPART-UNCERTAIN-08-EXCEL | fluidparticles: Excel functions with _U take values and standard deviations from cells | 49f697509c867e55e2bc200f329118e9345a1977
+  - FPART-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | fluidparticles: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+    - FPART-UNCERTAIN-03-C-ABI | fluidparticles: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+      - FPART-UNCERTAIN-02-PART-5-RUST-U-FUNCTIONS | fluidparticles: Rust functions with _u take and return numbers with an uncertainty (part 5 of 5) | 24225bd44f41bb91e541a79faf543d4027601f67
+        - FPART-UNCERTAIN-02-PART-4-RUST-U-FUNCTIONS | fluidparticles: Rust functions with _u take and return numbers with an uncertainty (part 4 of 5) | 6f384dcbd1cf6a9ef35b8fe0a8de5904afb85857
+          - FPART-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | fluidparticles: Rust functions with _u take and return numbers with an uncertainty (part 3 of 5) | ae02195692cd32b05d36fa6097beb98d7fa38287
+            - FPART-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | fluidparticles: Rust functions with _u take and return numbers with an uncertainty (part 2 of 5) | bb1d1e3960de5ac9f23db558aa6f2b2f7dd049f0
+              - FPART-UNCERTAIN-02-RUST-U-FUNCTIONS | fluidparticles: Rust functions with _u take and return numbers with an uncertainty (part 1 of 5) | 7300cc89601104ce581ec40a0c77e313056f1046
+                - FPART-UNCERTAIN-01-PLAIN-CALLS-PINNED | fluidparticles: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 17260b2c45801f78a04c51d67cba976cc1e5b439
+      - FPART-UNCERTAIN-03-C-ABI-1 | fluidparticles: Add the shared C uncertainty ABI and propagation functions | f60ee326102e771ca543ae64336854461aa197b4
+      - FPART-UNCERTAIN-03-C-ABI-2 | fluidparticles: Export measured C calls in both precisions | a19ef44d0dff10b4f48a14329c8227eb06722af2
+      - FPART-UNCERTAIN-03-C-ABI-3 | fluidparticles: Ship and document the optional C uncertainty API | d145dd4a7110b4e6a768198afefac29ccc6620c9
+    - FPART-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | fluidparticles: add same-name uncertain JavaScript calls and shared propagation support | 4a32a06388a680cbe044c6a1cc194f92d1c5fb79
+    - FPART-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | fluidparticles: add same-name uncertain Perl calls | 1cc589666d32d8820b6f97baea290682881717b2
+    - FPART-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | fluidparticles: add uncertain MATLAB MEX calls and verify all bindings | db12e02b2d3c61d2095bba7836fa1d4a6635b24f
+- FPART-UNCERTAIN-09-JAVA | fluidparticles: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - FPART-UNCERTAIN-09-JAVA-1 | fluidparticles: Add Java measured inputs, uncertainty results and binding errors | 32d221c32dc7732aeac87b68d387af0b40b7c8f6
+  - FPART-UNCERTAIN-09-JAVA-2 | fluidparticles: Connect Java propagation methods to the scoped C functions | a25509ed09692ddb2b9a22d09c2aed9d10b41ff3
+  - FPART-UNCERTAIN-09-JAVA-3 | fluidparticles: Add same-name Java overloads and verify plain-call compatibility | c0b97da948a286a54589e6db044c3ee7c527c1ca
+- FPART-UNCERTAIN-10-USER-DOCUMENTATION | fluidparticles: user pages explain numbers with an uncertainty and that plain calls do not change | 0cdd4c8b46243dc73b0d968f69388ff3ac64f74b
+  - FPART-UNCERTAIN-04-PYTHON-AND-R | fluidparticles: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+    - FPART-UNCERTAIN-04-PYTHON-AND-R-1 | fluidparticles: Accept uncertain inputs in the existing Python functions | 1908cab47f37274e87cd8d2cffc64b9599ae48cd
+    - FPART-UNCERTAIN-04-PYTHON-AND-R-2 | fluidparticles: Accept uncertain S3 inputs in the existing R functions | 7995c7ea6487e8b1b72d8d95bb9bda6a35271566
+    - FPART-UNCERTAIN-04-PYTHON-AND-R-3 | fluidparticles: Document both call forms and verify the complete offline gate | aefa771f4378b72f69a57c2bfd07730c174aa4a1
+  - FPART-UNCERTAIN-06-ADA-FORTRAN-COBOL | fluidparticles: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | c773028875663230993c30bb58bcdd74490755c0
+    - FPART-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | fluidparticles: Add Ada Measured overloads and verify uncertainty propagation | 8a3783aed71c73bbd197190ddb6da48840117e58
+    - FPART-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | fluidparticles: Add Fortran measured generic interfaces and verify uncertainty propagation | none (closed without a recorded merge)
+      - FPART-UNCERTAIN-06-ADA-FORTRAN-COBOL-2-1 | fluidparticles: Generate the Fortran binding foundation with gate step and page check | 0a81bbabce4635273bdc6d403747136f4f89ffa7
+      - FPART-UNCERTAIN-06-ADA-FORTRAN-COBOL-2-2 | fluidparticles: Add Fortran measured generic interfaces and verify uncertainty propagation | e29b4d5d6936ee89a86f35a76d25c056d0292d7b
+    - FPART-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | fluidparticles: Add COBOL -U calls and complete cross-language acceptance checks | 740c9c83f7bb0dc33930930235d8e53fe4057280
+  - FPART-UNCERTAIN-07-GO | fluidparticles: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+    - FPART-UNCERTAIN-07-GO-1 | fluidparticles: Build the native Go uncertainty calculation and result types | 0803575f1267a464e4bf3d3b2faa0ef2777237b5
+    - FPART-UNCERTAIN-07-GO-2 | fluidparticles: Add U and Propagate calls for every in-scope Go function | 3720dce20ef94dd08b7e156a0474de07e6c1260c
+    - FPART-UNCERTAIN-07-GO-3 | fluidparticles: Document Go uncertainty calls and verify the completed change | f91b7ac9608228d168aa7174364f1787e482233c
+- FPART-UNCERTAIN-11-CSHARP | fluidparticles: C# methods accept uncertain numbers under the same name | d433ee3ae7db919d783ec73a32cbad3571eeab27
+  - FPART-CSHARP-1-BINDING-TESTS-AND-PAGE | fluidparticles: C# binding in csharp/ over the C library, with replay tests and the user page | 1dab58c35edaee7a480cfc122d94c3d0e28d9ef0
+    - FPART-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | fluidparticles: Java jar with the C library for each platform, and the Maven Central workflow | 238a2c7cae43c50b6165d12185cb2fa5575ed861
+      - FPART-JAVA-1-BINDING-TESTS-AND-PAGE | fluidparticles: Java binding in java/ over the C library, with replay tests and the user page | 36d50f748926a8e2a0cbae77eea26e0fdc265a63
+      - FPART-PLATFORM-TEMPLATE | ricemath-fluid-particles: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | 870a1a4bf330e59b03ef0a72565f4a1ee8c00401
