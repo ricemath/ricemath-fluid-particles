@@ -168,6 +168,19 @@ Index of the functions:
 - [`GRACE_TERMINAL_VELOCITY`](#grace_terminal_velocity)
 - [`RANDOM_BED_VOIDAGE_JESCHAR`](#random_bed_voidage_jeschar)
 - [`RANDOM_BED_VOIDAGE_DIXON`](#random_bed_voidage_dixon)
+- [`DI_FELICE_WALL_FACTOR`](#di_felice_wall_factor)
+- [`DIMENSIONLESS_DIAMETER`](#dimensionless_diameter)
+- [`DIMENSIONLESS_VELOCITY`](#dimensionless_velocity)
+- [`FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY`](#ferguson_church_dimensionless_velocity)
+- [`FRANCIS_WALL_FACTOR`](#francis_wall_factor)
+- [`HABERMAN_SAYRE_WALL_FACTOR`](#haberman_sayre_wall_factor)
+- [`HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT`](#hadamard_rybczynski_drag_coefficient)
+- [`HADAMARD_RYBCZYNSKI_FACTOR`](#hadamard_rybczynski_factor)
+- [`HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY`](#hadamard_rybczynski_terminal_velocity)
+- [`HOLZER_SOMMERFELD_DRAG_COEFFICIENT`](#holzer_sommerfeld_drag_coefficient)
+- [`MUNROE_WALL_FACTOR`](#munroe_wall_factor)
+- [`STOKES_NUMBER`](#stokes_number)
+- [`TRAN_CONG_DRAG_COEFFICIENT`](#tran_cong_drag_coefficient)
 
 ### `STOKES_DRAG_COEFFICIENT`
 
@@ -1854,6 +1867,356 @@ Index of the functions:
 
 - **Method:** It is a quadratic in the diameter ratio.
 
+### `DI_FELICE_WALL_FACTOR`
+
+- **In plain words:** Tells how much a tube wall slows a falling sphere, by the Di Felice relation.
+
+- **Call:** `=FLUIDPARTICLES.DI_FELICE_WALL_FACTOR(re,wall_ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | finite, re >= 0 |
+  | `wall_ratio` | number (one cell or value) | dimensionless | Particle diameter divided by tube diameter | 0 <= wall_ratio < 1 |
+
+- **Result:** one number: Wall factor (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.DI_FELICE_WALL_FACTOR(1,0.1) | 0.801749016904
+  ```
+
+- **Method:** Wall factor of a sphere in a tube by the Di Felice relation. See the page of the function in the library for the formula.
+
+### `DIMENSIONLESS_DIAMETER`
+
+- **In plain words:** Gives the particle size in the units of settling theory.
+
+- **Call:** `=FLUIDPARTICLES.DIMENSIONLESS_DIAMETER(diameter,rho_particle,rho_fluid,mu,g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Particle diameter | positive |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | positive |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | positive |
+  | `mu` | number (one cell or value) | Pa s | Fluid dynamic viscosity | positive |
+  | `g` | number (one cell or value) | m/s^2 | Gravitational acceleration | positive |
+
+- **Result:** one number: Dimensionless diameter (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.DIMENSIONLESS_DIAMETER(0.001,2650,1000,0.001,9.81) | 25.2959494002
+  ```
+
+- **Method:** Dimensionless particle diameter d* of settling theory. See the page of the function in the library for the formula.
+
+### `DIMENSIONLESS_VELOCITY`
+
+- **In plain words:** Gives the particle speed in the units of settling theory.
+
+- **Call:** `=FLUIDPARTICLES.DIMENSIONLESS_VELOCITY(velocity,rho_particle,rho_fluid,mu,g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `velocity` | number (one cell or value) | m/s | Particle velocity | finite, either sign |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | positive |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | positive |
+  | `mu` | number (one cell or value) | Pa s | Fluid dynamic viscosity | positive |
+  | `g` | number (one cell or value) | m/s^2 | Gravitational acceleration | positive |
+
+- **Result:** one number: Dimensionless velocity (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.DIMENSIONLESS_VELOCITY(0.1,2650,1000,0.001,9.81) | 3.95320208852
+  ```
+
+- **Method:** Dimensionless settling velocity v* of settling theory; the sign of the velocity is ignored. See the page of the function in the library for the formula.
+
+### `FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY`
+
+- **In plain words:** Gives the settling speed from the dimensionless diameter by the Ferguson-Church law.
+
+- **Call:** `=FLUIDPARTICLES.FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY(d_star,c1,c2)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `d_star` | number (one cell or value) | dimensionless | Dimensionless diameter | nonnegative |
+  | `c1` | number (one cell or value) | dimensionless | Shape constant c1 | positive |
+  | `c2` | number (one cell or value) | dimensionless | Drag constant c2 | positive |
+
+- **Result:** one number: Dimensionless velocity (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY(1,18,1) | 0.0530053351778
+  ```
+
+- **Method:** Dimensionless settling velocity by the Ferguson-Church law. See the page of the function in the library for the formula.
+
+### `FRANCIS_WALL_FACTOR`
+
+- **In plain words:** Tells how much a tube wall slows a falling sphere, by the Francis relation.
+
+- **Call:** `=FLUIDPARTICLES.FRANCIS_WALL_FACTOR(wall_ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wall_ratio` | number (one cell or value) | dimensionless | Particle diameter divided by tube diameter | 0 <= wall_ratio < 1 |
+
+- **Result:** one number: Wall factor (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.FRANCIS_WALL_FACTOR(0.1) | 0.797095028377
+  ```
+
+- **Method:** Wall factor of a sphere in a tube by the Francis relation. See the page of the function in the library for the formula.
+
+### `HABERMAN_SAYRE_WALL_FACTOR`
+
+- **In plain words:** Tells how much a tube wall slows a falling sphere, by the Haberman-Sayre relation.
+
+- **Call:** `=FLUIDPARTICLES.HABERMAN_SAYRE_WALL_FACTOR(wall_ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wall_ratio` | number (one cell or value) | dimensionless | Particle diameter divided by tube diameter | 0 <= wall_ratio < 1 |
+
+- **Result:** one number: Wall factor (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.HABERMAN_SAYRE_WALL_FACTOR(0.1) | 0.791576162689
+  ```
+
+- **Method:** Wall factor of a sphere in a tube by the Haberman-Sayre relation. See the page of the function in the library for the formula.
+
+### `HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag of a bubble or a drop in slow flow.
+
+- **Call:** `=FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT(re,viscosity_ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 1 |
+  | `viscosity_ratio` | number (one cell or value) | dimensionless | Internal to external dynamic viscosity ratio | nonnegative |
+
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT(0.5,0) | 32.0000000000
+  ```
+
+- **Method:** Drag coefficient of a fluid sphere by the Hadamard-Rybczynski relation. See the page of the function in the library for the formula.
+
+### `HADAMARD_RYBCZYNSKI_FACTOR`
+
+- **In plain words:** Gives how much a moving inside surface lowers the drag of a bubble or a drop.
+
+- **Call:** `=FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_FACTOR(viscosity_ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `viscosity_ratio` | number (one cell or value) | dimensionless | Internal to external dynamic viscosity ratio | nonnegative |
+
+- **Result:** one number: Viscosity factor (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_FACTOR(0.5) | 0.777777777778
+  ```
+
+- **Method:** Viscosity factor of a fluid sphere by Hadamard-Rybczynski. See the page of the function in the library for the formula.
+
+### `HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY`
+
+- **In plain words:** Gives the steady rise or fall speed of a bubble or a drop in slow flow.
+
+- **Call:** `=FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY(diameter,rho_particle,rho_fluid,mu,mu_particle,g)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `diameter` | number (one cell or value) | m | Sphere diameter | positive |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Sphere density | positive |
+  | `rho_fluid` | number (one cell or value) | kg/m^3 | Fluid density | positive |
+  | `mu` | number (one cell or value) | Pa s | External dynamic viscosity | positive |
+  | `mu_particle` | number (one cell or value) | Pa s | Internal dynamic viscosity | nonnegative |
+  | `g` | number (one cell or value) | m/s^2 | Gravitational acceleration | positive |
+
+- **Result:** one number: Terminal velocity magnitude (m/s). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY(0.0001,1000.01,1000,0.001,0,9.81) | 8.17499999999e-8
+  ```
+
+- **Method:** Terminal velocity of a bubble or drop in the Stokes range by Hadamard-Rybczynski. See the page of the function in the library for the formula.
+
+### `HOLZER_SOMMERFELD_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag of a particle that is not round, from two sphericities.
+
+- **Call:** `=FLUIDPARTICLES.HOLZER_SOMMERFELD_DRAG_COEFFICIENT(re,sphericity,crosswise_sphericity)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 300000 |
+  | `sphericity` | number (one cell or value) | dimensionless | Sphericity | 0 < sphericity <= 1 |
+  | `crosswise_sphericity` | number (one cell or value) | dimensionless | Crosswise sphericity | 0 < crosswise_sphericity <= 1 |
+
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.HOLZER_SOMMERFELD_DRAG_COEFFICIENT(100,0.7,0.6) | 2.00650309187
+  ```
+
+- **Method:** Drag coefficient of a non-spherical particle by Holzer-Sommerfeld. See the page of the function in the library for the formula.
+
+### `MUNROE_WALL_FACTOR`
+
+- **In plain words:** Tells how much a tube wall slows a falling sphere, by the Munroe relation.
+
+- **Call:** `=FLUIDPARTICLES.MUNROE_WALL_FACTOR(wall_ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wall_ratio` | number (one cell or value) | dimensionless | Particle diameter divided by tube diameter | 0 <= wall_ratio < 1 |
+
+- **Result:** one number: Wall factor (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.MUNROE_WALL_FACTOR(0.1) | 0.968377223398
+  ```
+
+- **Method:** Wall factor of a sphere in a tube by the Munroe relation. See the page of the function in the library for the formula.
+
+### `STOKES_NUMBER`
+
+- **In plain words:** Compares how fast a particle reacts to the flow with the time scale of the flow.
+
+- **Call:** `=FLUIDPARTICLES.STOKES_NUMBER(velocity,diameter,rho_particle,mu,length)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `velocity` | number (one cell or value) | m/s | Flow velocity | finite, either sign |
+  | `diameter` | number (one cell or value) | m | Particle diameter | positive |
+  | `rho_particle` | number (one cell or value) | kg/m^3 | Particle density | positive |
+  | `mu` | number (one cell or value) | Pa s | Fluid dynamic viscosity | positive |
+  | `length` | number (one cell or value) | m | Characteristic length | positive |
+
+- **Result:** one number: Stokes number (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.STOKES_NUMBER(0.1,0.001,2650,0.001,0.01) | 1.47222222222
+  ```
+
+- **Method:** Stokes number of a particle in a flow. See the page of the function in the library for the formula.
+
+### `TRAN_CONG_DRAG_COEFFICIENT`
+
+- **In plain words:** Gives the drag of a particle that is not round, from its area diameter and circularity.
+
+- **Call:** `=FLUIDPARTICLES.TRAN_CONG_DRAG_COEFFICIENT(re,diameter_ratio,circularity)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `re` | number (one cell or value) | dimensionless | Particle Reynolds number | 0 < re <= 1500 |
+  | `diameter_ratio` | number (one cell or value) | dimensionless | Area diameter over equal-volume diameter | positive |
+  | `circularity` | number (one cell or value) | dimensionless | Circularity | 0 < circularity <= 1 |
+
+- **Result:** one number: Drag coefficient (dimensionless). It is not a struct: it is one cell value.
+- **Errors:**
+  - An input is not finite or is not valid (cell shows `#NUM!`).
+  - An input is outside the range of the method (cell shows `#VALUE!`).
+  - The result is too large for the number type (cell shows `#NUM!`).
+  - To correct it, change the input that the cause names so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =FLUIDPARTICLES.TRAN_CONG_DRAG_COEFFICIENT(100,1,1) | 1.09378570680
+  ```
+
+- **Method:** Drag coefficient of a non-spherical particle by Tran-Cong. See the page of the function in the library for the formula.
+
 Correlation limits that go beyond the table:
 
 - `HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT`: Re <= 260000 and
@@ -1926,23 +2289,33 @@ Functions with an uncertain form:
 | `CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.CHITESTER_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
 | `CLIFT_GAUVIN_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.CLIFT_GAUVIN_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `DAVIES_TAYLOR_BUBBLE_VELOCITY_U` | `=FLUIDPARTICLES.DAVIES_TAYLOR_BUBBLE_VELOCITY_U(curvature_radius,g,curvature_radius_std_dev,g_std_dev)` |
+| `DIMENSIONLESS_DIAMETER_U` | `=FLUIDPARTICLES.DIMENSIONLESS_DIAMETER_U(diameter,rho_particle,rho_fluid,mu,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,g_std_dev)` |
+| `DIMENSIONLESS_VELOCITY_U` | `=FLUIDPARTICLES.DIMENSIONLESS_VELOCITY_U(velocity,rho_particle,rho_fluid,mu,g,velocity_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,g_std_dev)` |
 | `DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER_U` | `=FLUIDPARTICLES.DISTORTED_DRAG_COEFFICIENT_ISHII_ZUBER_U(eotvos,eotvos_std_dev)` |
+| `DI_FELICE_WALL_FACTOR_U` | `=FLUIDPARTICLES.DI_FELICE_WALL_FACTOR_U(re,wall_ratio,re_std_dev,wall_ratio_std_dev)` |
 | `ENGELUND_HANSEN_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.ENGELUND_HANSEN_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `EOTVOS_NUMBER_U` | `=FLUIDPARTICLES.EOTVOS_NUMBER_U(diameter,rho_particle,rho_fluid,surface_tension,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,surface_tension_std_dev,g_std_dev)` |
 | `ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.ERGUN_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,voidage,sphericity,ar_std_dev,voidage_std_dev,sphericity_std_dev)` |
 | `ERGUN_PRESSURE_GRADIENT_U` | `=FLUIDPARTICLES.ERGUN_PRESSURE_GRADIENT_U(diameter,voidage,velocity,rho_fluid,mu,diameter_std_dev,voidage_std_dev,velocity_std_dev,rho_fluid_std_dev,mu_std_dev)` |
 | `ERGUN_SUPERFICIAL_VELOCITY_U` | `=FLUIDPARTICLES.ERGUN_SUPERFICIAL_VELOCITY_U(diameter,voidage,gradient,rho_fluid,mu,diameter_std_dev,voidage_std_dev,gradient_std_dev,rho_fluid_std_dev,mu_std_dev)` |
 | `EXPANDED_BED_VOIDAGE_U` | `=FLUIDPARTICLES.EXPANDED_BED_VOIDAGE_U(velocity,v_terminal,n,velocity_std_dev,v_terminal_std_dev,n_std_dev)` |
+| `FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY_U` | `=FLUIDPARTICLES.FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY_U(d_star,c1,c2,d_star_std_dev,c1_std_dev,c2_std_dev)` |
 | `FLUIDIZED_BED_PRESSURE_DROP_U` | `=FLUIDPARTICLES.FLUIDIZED_BED_PRESSURE_DROP_U(height,voidage,rho_particle,rho_fluid,g,height_std_dev,voidage_std_dev,rho_particle_std_dev,rho_fluid_std_dev,g_std_dev)` |
+| `FRANCIS_WALL_FACTOR_U` | `=FLUIDPARTICLES.FRANCIS_WALL_FACTOR_U(wall_ratio,wall_ratio_std_dev)` |
 | `GANSER_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.GANSER_DRAG_COEFFICIENT_U(re,sphericity,re_std_dev,sphericity_std_dev)` |
 | `GARSIDE_AL_DIBOUNI_EXPONENT_U` | `=FLUIDPARTICLES.GARSIDE_AL_DIBOUNI_EXPONENT_U(re,re_std_dev)` |
 | `GRACE_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.GRACE_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
 | `GRACE_TERMINAL_VELOCITY_U` | `=FLUIDPARTICLES.GRACE_TERMINAL_VELOCITY_U(diameter,rho_particle,rho_fluid,mu,surface_tension,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,surface_tension_std_dev,g_std_dev)` |
 | `GRAF_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.GRAF_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `GRAVITY_YIELD_NUMBER_U` | `=FLUIDPARTICLES.GRAVITY_YIELD_NUMBER_U(yield_stress,diameter,rho_particle,rho_fluid,g,yield_stress_std_dev,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,g_std_dev)` |
+| `HABERMAN_SAYRE_WALL_FACTOR_U` | `=FLUIDPARTICLES.HABERMAN_SAYRE_WALL_FACTOR_U(wall_ratio,wall_ratio_std_dev)` |
+| `HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT_U(re,viscosity_ratio,re_std_dev,viscosity_ratio_std_dev)` |
+| `HADAMARD_RYBCZYNSKI_FACTOR_U` | `=FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_FACTOR_U(viscosity_ratio,viscosity_ratio_std_dev)` |
+| `HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY_U` | `=FLUIDPARTICLES.HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY_U(diameter,rho_particle,rho_fluid,mu,mu_particle,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,mu_particle_std_dev,g_std_dev)` |
 | `HAIDER_LEVENSPIEL_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.HAIDER_LEVENSPIEL_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.HAIDER_LEVENSPIEL_SHAPE_DRAG_COEFFICIENT_U(re,sphericity,re_std_dev,sphericity_std_dev)` |
 | `HINDERED_SETTLING_VELOCITY_U` | `=FLUIDPARTICLES.HINDERED_SETTLING_VELOCITY_U(v_terminal,voidage,n,v_terminal_std_dev,voidage_std_dev,n_std_dev)` |
+| `HOLZER_SOMMERFELD_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.HOLZER_SOMMERFELD_DRAG_COEFFICIENT_U(re,sphericity,crosswise_sphericity,re_std_dev,sphericity_std_dev,crosswise_sphericity_std_dev)` |
 | `KHAN_RICHARDSON_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.KHAN_RICHARDSON_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `KOZENY_CARMAN_PRESSURE_GRADIENT_U` | `=FLUIDPARTICLES.KOZENY_CARMAN_PRESSURE_GRADIENT_U(diameter,voidage,velocity,rho_fluid,mu,diameter_std_dev,voidage_std_dev,velocity_std_dev,rho_fluid_std_dev,mu_std_dev)` |
 | `KTA_PRESSURE_GRADIENT_U` | `=FLUIDPARTICLES.KTA_PRESSURE_GRADIENT_U(diameter,voidage,velocity,rho_fluid,mu,diameter_std_dev,voidage_std_dev,velocity_std_dev,rho_fluid_std_dev,mu_std_dev)` |
@@ -1950,6 +2323,7 @@ Functions with an uncertain form:
 | `MIKHAILOV_FREIRE_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.MIKHAILOV_FREIRE_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `MORRISON_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.MORRISON_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `MORTON_NUMBER_U` | `=FLUIDPARTICLES.MORTON_NUMBER_U(rho_particle,rho_fluid,mu,surface_tension,g,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,surface_tension_std_dev,g_std_dev)` |
+| `MUNROE_WALL_FACTOR_U` | `=FLUIDPARTICLES.MUNROE_WALL_FACTOR_U(wall_ratio,wall_ratio_std_dev)` |
 | `OSEEN_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.OSEEN_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `PACKED_BED_REYNOLDS_NUMBER_U` | `=FLUIDPARTICLES.PACKED_BED_REYNOLDS_NUMBER_U(velocity,diameter,rho_fluid,mu,voidage,velocity_std_dev,diameter_std_dev,rho_fluid_std_dev,mu_std_dev,voidage_std_dev)` |
 | `PARTICLE_REYNOLDS_NUMBER_U` | `=FLUIDPARTICLES.PARTICLE_REYNOLDS_NUMBER_U(velocity,diameter,rho_fluid,mu,velocity_std_dev,diameter_std_dev,rho_fluid_std_dev,mu_std_dev)` |
@@ -1967,17 +2341,19 @@ Functions with an uncertain form:
 | `SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.SAXENA_VOGEL_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
 | `SCHILLER_NAUMANN_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.SCHILLER_NAUMANN_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `STOKES_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.STOKES_DRAG_COEFFICIENT_U(re,re_std_dev)` |
+| `STOKES_NUMBER_U` | `=FLUIDPARTICLES.STOKES_NUMBER_U(velocity,diameter,rho_particle,mu,length,velocity_std_dev,diameter_std_dev,rho_particle_std_dev,mu_std_dev,length_std_dev)` |
 | `STOKES_RELAXATION_TIME_U` | `=FLUIDPARTICLES.STOKES_RELAXATION_TIME_U(diameter,rho_particle,mu,diameter_std_dev,rho_particle_std_dev,mu_std_dev)` |
 | `STOKES_TERMINAL_VELOCITY_U` | `=FLUIDPARTICLES.STOKES_TERMINAL_VELOCITY_U(diameter,rho_particle,rho_fluid,mu,g,diameter_std_dev,rho_particle_std_dev,rho_fluid_std_dev,mu_std_dev,g_std_dev)` |
 | `STOKES_TRANSIENT_DISTANCE_U` | `=FLUIDPARTICLES.STOKES_TRANSIENT_DISTANCE_U(time,tau,v0,v_terminal,time_std_dev,tau_std_dev,v0_std_dev,v_terminal_std_dev)` |
 | `STOKES_TRANSIENT_VELOCITY_U` | `=FLUIDPARTICLES.STOKES_TRANSIENT_VELOCITY_U(time,tau,v0,v_terminal,time_std_dev,tau_std_dev,v0_std_dev,v_terminal_std_dev)` |
 | `SWAMEE_OJHA_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.SWAMEE_OJHA_DRAG_COEFFICIENT_U(re,re_std_dev)` |
 | `THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.THONGLIMP_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
+| `TRAN_CONG_DRAG_COEFFICIENT_U` | `=FLUIDPARTICLES.TRAN_CONG_DRAG_COEFFICIENT_U(re,diameter_ratio,circularity,re_std_dev,diameter_ratio_std_dev,circularity_std_dev)` |
 | `WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS_U` | `=FLUIDPARTICLES.WEN_YU_MINIMUM_FLUIDIZATION_REYNOLDS_U(ar,ar_std_dev)` |
 | `WEN_YU_VOIDAGE_INERTIAL_U` | `=FLUIDPARTICLES.WEN_YU_VOIDAGE_INERTIAL_U(sphericity,sphericity_std_dev)` |
 | `WEN_YU_VOIDAGE_VISCOUS_U` | `=FLUIDPARTICLES.WEN_YU_VOIDAGE_VISCOUS_U(sphericity,sphericity_std_dev)` |
 
-Functions of the library that are in the uncertainty scope but are not in Excel today, so they have no `_U` form here: `di_felice_wall_factor`, `dimensionless_diameter`, `dimensionless_velocity`, `ferguson_church_dimensionless_velocity`, `francis_wall_factor`, `haberman_sayre_wall_factor`, `hadamard_rybczynski_drag_coefficient`, `hadamard_rybczynski_factor`, `hadamard_rybczynski_terminal_velocity`, `holzer_sommerfeld_drag_coefficient`, `munroe_wall_factor`, `stokes_number`, `tran_cong_drag_coefficient`.
+Every function of the library that is in the uncertainty scope has a `_U` form here; none is left that is not in Excel today.
 
 ## Release notes
 

@@ -758,3 +758,167 @@ export function random_bed_voidage_jeschar(diameter_ratio: number): number {
 export function random_bed_voidage_dixon(diameter_ratio: number): number {
   return call(() => engine().f64.randomBedVoidageDixon(diameter_ratio));
 }
+/** Wall factor of a sphere in a tube by the Di Felice relation.
+ * @customfunction DI_FELICE_WALL_FACTOR
+ * @param re Particle Reynolds number (dimensionless), finite, re >= 0.
+ * @param wall_ratio Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.
+ * @returns Wall factor (dimensionless). */
+export function di_felice_wall_factor(re: number, wall_ratio: number): number {
+  return call(() => engine().f64.diFeliceWallFactor(re, wall_ratio));
+}
+/** Dimensionless particle diameter d* of settling theory.
+ * @customfunction DIMENSIONLESS_DIAMETER
+ * @param diameter Particle diameter (m), positive.
+ * @param rho_particle Particle density (kg/m^3), positive.
+ * @param rho_fluid Fluid density (kg/m^3), positive.
+ * @param mu Fluid dynamic viscosity (Pa s), positive.
+ * @param g Gravitational acceleration (m/s^2), positive.
+ * @returns Dimensionless diameter (dimensionless). */
+export function dimensionless_diameter(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  g: number,
+): number {
+  return call(() => engine().f64.dimensionlessDiameter(diameter, rho_particle, rho_fluid, mu, g));
+}
+/** Dimensionless settling velocity v* of settling theory; the sign of the velocity is ignored.
+ * @customfunction DIMENSIONLESS_VELOCITY
+ * @param velocity Particle velocity (m/s), finite, either sign.
+ * @param rho_particle Particle density (kg/m^3), positive.
+ * @param rho_fluid Fluid density (kg/m^3), positive.
+ * @param mu Fluid dynamic viscosity (Pa s), positive.
+ * @param g Gravitational acceleration (m/s^2), positive.
+ * @returns Dimensionless velocity (dimensionless). */
+export function dimensionless_velocity(
+  velocity: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  g: number,
+): number {
+  return call(() => engine().f64.dimensionlessVelocity(velocity, rho_particle, rho_fluid, mu, g));
+}
+/** Dimensionless settling velocity by the Ferguson-Church law.
+ * @customfunction FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY
+ * @param d_star Dimensionless diameter (dimensionless), nonnegative.
+ * @param c1 Shape constant c1 (dimensionless), positive.
+ * @param c2 Drag constant c2 (dimensionless), positive.
+ * @returns Dimensionless velocity (dimensionless). */
+export function ferguson_church_dimensionless_velocity(
+  d_star: number,
+  c1: number,
+  c2: number,
+): number {
+  return call(() => engine().f64.fergusonChurchDimensionlessVelocity(d_star, c1, c2));
+}
+/** Wall factor of a sphere in a tube by the Francis relation.
+ * @customfunction FRANCIS_WALL_FACTOR
+ * @param wall_ratio Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.
+ * @returns Wall factor (dimensionless). */
+export function francis_wall_factor(wall_ratio: number): number {
+  return call(() => engine().f64.francisWallFactor(wall_ratio));
+}
+/** Wall factor of a sphere in a tube by the Haberman-Sayre relation.
+ * @customfunction HABERMAN_SAYRE_WALL_FACTOR
+ * @param wall_ratio Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.
+ * @returns Wall factor (dimensionless). */
+export function haberman_sayre_wall_factor(wall_ratio: number): number {
+  return call(() => engine().f64.habermanSayreWallFactor(wall_ratio));
+}
+/** Drag coefficient of a fluid sphere by the Hadamard-Rybczynski relation.
+ * @customfunction HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT
+ * @param re Particle Reynolds number (dimensionless), 0 < re <= 1.
+ * @param viscosity_ratio Internal to external dynamic viscosity ratio (dimensionless), nonnegative.
+ * @returns Drag coefficient (dimensionless). */
+export function hadamard_rybczynski_drag_coefficient(re: number, viscosity_ratio: number): number {
+  return call(() => engine().f64.hadamardRybczynskiDragCoefficient(re, viscosity_ratio));
+}
+/** Viscosity factor of a fluid sphere by Hadamard-Rybczynski.
+ * @customfunction HADAMARD_RYBCZYNSKI_FACTOR
+ * @param viscosity_ratio Internal to external dynamic viscosity ratio (dimensionless), nonnegative.
+ * @returns Viscosity factor (dimensionless). */
+export function hadamard_rybczynski_factor(viscosity_ratio: number): number {
+  return call(() => engine().f64.hadamardRybczynskiFactor(viscosity_ratio));
+}
+/** Terminal velocity of a bubble or drop in the Stokes range by Hadamard-Rybczynski.
+ * @customfunction HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY
+ * @param diameter Sphere diameter (m), positive.
+ * @param rho_particle Sphere density (kg/m^3), positive.
+ * @param rho_fluid Fluid density (kg/m^3), positive.
+ * @param mu External dynamic viscosity (Pa s), positive.
+ * @param mu_particle Internal dynamic viscosity (Pa s), nonnegative.
+ * @param g Gravitational acceleration (m/s^2), positive.
+ * @returns Terminal velocity magnitude (m/s). */
+export function hadamard_rybczynski_terminal_velocity(
+  diameter: number,
+  rho_particle: number,
+  rho_fluid: number,
+  mu: number,
+  mu_particle: number,
+  g: number,
+): number {
+  return call(() =>
+    engine().f64.hadamardRybczynskiTerminalVelocity(
+      diameter,
+      rho_particle,
+      rho_fluid,
+      mu,
+      mu_particle,
+      g,
+    ),
+  );
+}
+/** Drag coefficient of a non-spherical particle by Holzer-Sommerfeld.
+ * @customfunction HOLZER_SOMMERFELD_DRAG_COEFFICIENT
+ * @param re Particle Reynolds number (dimensionless), 0 < re <= 300000.
+ * @param sphericity Sphericity (dimensionless), 0 < sphericity <= 1.
+ * @param crosswise_sphericity Crosswise sphericity (dimensionless), 0 < crosswise_sphericity <= 1.
+ * @returns Drag coefficient (dimensionless). */
+export function holzer_sommerfeld_drag_coefficient(
+  re: number,
+  sphericity: number,
+  crosswise_sphericity: number,
+): number {
+  return call(() =>
+    engine().f64.holzerSommerfeldDragCoefficient(re, sphericity, crosswise_sphericity),
+  );
+}
+/** Wall factor of a sphere in a tube by the Munroe relation.
+ * @customfunction MUNROE_WALL_FACTOR
+ * @param wall_ratio Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.
+ * @returns Wall factor (dimensionless). */
+export function munroe_wall_factor(wall_ratio: number): number {
+  return call(() => engine().f64.munroeWallFactor(wall_ratio));
+}
+/** Stokes number of a particle in a flow.
+ * @customfunction STOKES_NUMBER
+ * @param velocity Flow velocity (m/s), finite, either sign.
+ * @param diameter Particle diameter (m), positive.
+ * @param rho_particle Particle density (kg/m^3), positive.
+ * @param mu Fluid dynamic viscosity (Pa s), positive.
+ * @param length Characteristic length (m), positive.
+ * @returns Stokes number (dimensionless). */
+export function stokes_number(
+  velocity: number,
+  diameter: number,
+  rho_particle: number,
+  mu: number,
+  length: number,
+): number {
+  return call(() => engine().f64.stokesNumber(velocity, diameter, rho_particle, mu, length));
+}
+/** Drag coefficient of a non-spherical particle by Tran-Cong.
+ * @customfunction TRAN_CONG_DRAG_COEFFICIENT
+ * @param re Particle Reynolds number (dimensionless), 0 < re <= 1500.
+ * @param diameter_ratio Area diameter over equal-volume diameter (dimensionless), positive.
+ * @param circularity Circularity (dimensionless), 0 < circularity <= 1.
+ * @returns Drag coefficient (dimensionless). */
+export function tran_cong_drag_coefficient(
+  re: number,
+  diameter_ratio: number,
+  circularity: number,
+): number {
+  return call(() => engine().f64.tranCongDragCoefficient(re, diameter_ratio, circularity));
+}

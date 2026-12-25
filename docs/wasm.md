@@ -264,6 +264,14 @@ results through its raw exports, comparing statuses, result counts, result bits
 and error fields. It also checks named wrappers against `call` and raw exports,
 the Stokes result and error, and the root package version.
 
+`wasm/tests/missing.mjs` covers the 13 functions that the wrapper lacked (the wall factors of
+Di Felice, Francis, Haberman and Sayre and Munroe; the dimensionless diameter and velocity;
+the Ferguson and Church velocity; the Stokes number; the drag laws of Holzer and Sommerfeld,
+Tran-Cong and Hadamard and Rybczynski; the Hadamard and Rybczynski factor and terminal
+velocity). It reads the rows of `tests/data/` in place, in f64 and f32, with the bound of the
+Rust tests, and checks one invalid input for each function. `wasm/js/README.md` lists them
+with units and errors and gives real example output.
+
 Native output has tab-separated columns `R`, precision, function, file:line,
 comma-separated 16-digit f64 argument bits, status, result bits (or `-`), and
 field (or `-`). Its final line is `END 4322`: 2162 f64 rows and 2160 f32 rows.

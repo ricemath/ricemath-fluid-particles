@@ -491,6 +491,33 @@ scalar!(grace_terminal_velocity, grace_terminal_velocity_f32, ricemath_fluid_par
 scalar!(random_bed_voidage_jeschar, random_bed_voidage_jeschar_f32, ricemath_fluid_particles::random_bed::random_bed_voidage_jeschar, diameter_ratio);
 #[rustfmt::skip]
 scalar!(random_bed_voidage_dixon, random_bed_voidage_dixon_f32, ricemath_fluid_particles::random_bed::random_bed_voidage_dixon, diameter_ratio);
+// missing13
+#[rustfmt::skip]
+scalar!(di_felice_wall_factor, di_felice_wall_factor_f32, ricemath_fluid_particles::hindered::di_felice_wall_factor, re, wall_ratio);
+#[rustfmt::skip]
+scalar!(dimensionless_diameter, dimensionless_diameter_f32, ricemath_fluid_particles::numbers::dimensionless_diameter, diameter, rho_particle, rho_fluid, mu, g);
+#[rustfmt::skip]
+scalar!(dimensionless_velocity, dimensionless_velocity_f32, ricemath_fluid_particles::numbers::dimensionless_velocity, velocity, rho_particle, rho_fluid, mu, g);
+#[rustfmt::skip]
+scalar!(ferguson_church_dimensionless_velocity, ferguson_church_dimensionless_velocity_f32, ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity, d_star, c1, c2);
+#[rustfmt::skip]
+scalar!(francis_wall_factor, francis_wall_factor_f32, ricemath_fluid_particles::hindered::francis_wall_factor, wall_ratio);
+#[rustfmt::skip]
+scalar!(haberman_sayre_wall_factor, haberman_sayre_wall_factor_f32, ricemath_fluid_particles::hindered::haberman_sayre_wall_factor, wall_ratio);
+#[rustfmt::skip]
+scalar!(hadamard_rybczynski_drag_coefficient, hadamard_rybczynski_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::hadamard_rybczynski_drag_coefficient, re, viscosity_ratio);
+#[rustfmt::skip]
+scalar!(hadamard_rybczynski_factor, hadamard_rybczynski_factor_f32, ricemath_fluid_particles::drag_shape::hadamard_rybczynski_factor, viscosity_ratio);
+#[rustfmt::skip]
+scalar!(hadamard_rybczynski_terminal_velocity, hadamard_rybczynski_terminal_velocity_f32, ricemath_fluid_particles::drag_shape::hadamard_rybczynski_terminal_velocity, diameter, rho_particle, rho_fluid, mu, mu_particle, g);
+#[rustfmt::skip]
+scalar!(holzer_sommerfeld_drag_coefficient, holzer_sommerfeld_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::holzer_sommerfeld_drag_coefficient, re, sphericity, crosswise_sphericity);
+#[rustfmt::skip]
+scalar!(munroe_wall_factor, munroe_wall_factor_f32, ricemath_fluid_particles::hindered::munroe_wall_factor, wall_ratio);
+#[rustfmt::skip]
+scalar!(stokes_number, stokes_number_f32, ricemath_fluid_particles::numbers::stokes_number, velocity, diameter, rho_particle, mu, length);
+#[rustfmt::skip]
+scalar!(tran_cong_drag_coefficient, tran_cong_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::tran_cong_drag_coefficient, re, diameter_ratio, circularity);
 // terminal, with a Python callback
 #[rustfmt::skip]
 drag_callback!(terminal_reynolds_number, terminal_reynolds_number_f32, ricemath_fluid_particles::terminal::terminal_reynolds_number, ar, re_max);
@@ -524,7 +551,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_functions!(m, names,ergun_pressure_gradient, ergun_pressure_gradient_f32, kta_pressure_gradient, kta_pressure_gradient_f32, kozeny_carman_pressure_gradient, kozeny_carman_pressure_gradient_f32, ergun_superficial_velocity, ergun_superficial_velocity_f32);
     add_functions!(m, names,stokes_relaxation_time, stokes_relaxation_time_f32, stokes_transient_velocity, stokes_transient_velocity_f32, stokes_transient_distance, stokes_transient_distance_f32, stokes_terminal_velocity, stokes_terminal_velocity_f32);
     add_functions!(m, names,drag_coefficient, drag_coefficient_f32, settling_velocity, settling_velocity_f32, terminal_reynolds_number, terminal_reynolds_number_f32, terminal_velocity, terminal_velocity_f32);
-    add_functions!(m, names,power_law_particle_reynolds_number, power_law_particle_reynolds_number_f32, power_law_drag_coefficient_amu, power_law_drag_coefficient_amu_f32, power_law_drag_coefficient_kmy, power_law_drag_coefficient_kmy_f32, power_law_terminal_velocity_amu, power_law_terminal_velocity_amu_f32, power_law_terminal_velocity_kmy, power_law_terminal_velocity_kmy_f32, gravity_yield_number, gravity_yield_number_f32, eotvos_number, eotvos_number_f32, morton_number, morton_number_f32, mendelson_bubble_velocity, mendelson_bubble_velocity_f32, davies_taylor_bubble_velocity, davies_taylor_bubble_velocity_f32, bubble_drag_coefficient_tomiyama_clean, bubble_drag_coefficient_tomiyama_clean_f32, bubble_drag_coefficient_tomiyama_contaminated, bubble_drag_coefficient_tomiyama_contaminated_f32, distorted_drag_coefficient_ishii_zuber, distorted_drag_coefficient_ishii_zuber_f32, grace_terminal_velocity, grace_terminal_velocity_f32, random_bed_voidage_jeschar, random_bed_voidage_jeschar_f32, random_bed_voidage_dixon, random_bed_voidage_dixon_f32);
+    add_functions!(m, names,power_law_particle_reynolds_number, power_law_particle_reynolds_number_f32, power_law_drag_coefficient_amu, power_law_drag_coefficient_amu_f32, power_law_drag_coefficient_kmy, power_law_drag_coefficient_kmy_f32, power_law_terminal_velocity_amu, power_law_terminal_velocity_amu_f32, power_law_terminal_velocity_kmy, power_law_terminal_velocity_kmy_f32, gravity_yield_number, gravity_yield_number_f32, eotvos_number, eotvos_number_f32, morton_number, morton_number_f32, mendelson_bubble_velocity, mendelson_bubble_velocity_f32, davies_taylor_bubble_velocity, davies_taylor_bubble_velocity_f32, bubble_drag_coefficient_tomiyama_clean, bubble_drag_coefficient_tomiyama_clean_f32, bubble_drag_coefficient_tomiyama_contaminated, bubble_drag_coefficient_tomiyama_contaminated_f32, distorted_drag_coefficient_ishii_zuber, distorted_drag_coefficient_ishii_zuber_f32, grace_terminal_velocity, grace_terminal_velocity_f32, random_bed_voidage_jeschar, random_bed_voidage_jeschar_f32, random_bed_voidage_dixon, random_bed_voidage_dixon_f32, di_felice_wall_factor, di_felice_wall_factor_f32, dimensionless_diameter, dimensionless_diameter_f32, dimensionless_velocity, dimensionless_velocity_f32, ferguson_church_dimensionless_velocity, ferguson_church_dimensionless_velocity_f32, francis_wall_factor, francis_wall_factor_f32, haberman_sayre_wall_factor, haberman_sayre_wall_factor_f32, hadamard_rybczynski_drag_coefficient, hadamard_rybczynski_drag_coefficient_f32, hadamard_rybczynski_factor, hadamard_rybczynski_factor_f32, hadamard_rybczynski_terminal_velocity, hadamard_rybczynski_terminal_velocity_f32, holzer_sommerfeld_drag_coefficient, holzer_sommerfeld_drag_coefficient_f32, munroe_wall_factor, munroe_wall_factor_f32, stokes_number, stokes_number_f32, tran_cong_drag_coefficient, tran_cong_drag_coefficient_f32);
     m.add("_FUNCTION_NAMES", pyo3::types::PyTuple::new(py, names)?)?;
     py.run(TABLE, Some(&m.dict()), None)?;
     Ok(())
