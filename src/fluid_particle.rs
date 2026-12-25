@@ -564,12 +564,8 @@ fn tomiyama_contaminated_dual(x: [f64; 2], sd: [f64; 2], l: [[f64; 2]; 2], _f: b
 // Grace correlation: (velocity, Eo, Mo, H, Re) as derivative pairs. `H` switches the fit of
 // `J` at 59.3; the output is continuous to about 1e-3 there, so the step `s` is computed
 // and compared with 0.01 u at run time.
-#[expect(
-    clippy::large_types_passed_by_value,
-    reason = "small fixed arrays of derivative values are consumed by the formula"
-)]
-fn grace_branch(x: [Dual<6>; 6], high: bool) -> [Dual<6>; 5] {
-    let [d, rp, rf, mu, s, g] = x;
+fn grace_branch(x: &[Dual<6>; 6], high: bool) -> [Dual<6>; 5] {
+    let [d, rp, rf, mu, s, g] = *x;
     let delta = (rp - rf).abs();
     let eo = g * delta * d * (d / s);
     let (a, b) = (mu / s, mu / rf);
@@ -584,11 +580,8 @@ fn grace_branch(x: [Dual<6>; 6], high: bool) -> [Dual<6>; 5] {
     let re = group * j.plus(-0.857);
     [mu / rf / d * re, eo, mo, h, re]
 }
-#[expect(
-    clippy::large_types_passed_by_value,
-    reason = "the shared dual signature takes the correlation factor by value"
-)]
-fn grace_dual(x: [f64; 6], sd: [f64; 6], lower: [[f64; 6]; 6], full: bool) -> Core<6> {
+fn grace_dual(x: [f64; 6], sd: [f64; 6], lower: &[[f64; 6]; 6], full: bool) -> Core<6> {
+    let lower = *lower;
     let names = [
         "diameter",
         "rho_particle",
@@ -599,9 +592,9 @@ fn grace_dual(x: [f64; 6], sd: [f64; 6], lower: [[f64; 6]; 6], full: bool) -> Co
     ];
     uncertain::guard_difference(x, sd, lower, names, (1, 2), full)?;
     let vars = Dual::vars(x);
-    let high = grace_branch(vars, false)[3].v > 59.3;
-    let [out, eo, mo, h, re] = grace_branch(vars, high);
-    let [other, ..] = grace_branch(vars, !high);
+    let high = grace_branch(&vars, false)[3].v > 59.3;
+    let [out, eo, mo, h, re] = grace_branch(&vars, high);
+    let [other, ..] = grace_branch(&vars, !high);
     let sdh = uncertain::std_of(sd, h.d, lower, names)?;
     if sdh > 0.0 && (h.v - 59.3).abs() <= 2.0 * sdh {
         let su = uncertain::std_of(sd, out.d, lower, names)?;
