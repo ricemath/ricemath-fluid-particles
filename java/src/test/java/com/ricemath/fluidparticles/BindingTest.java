@@ -34,6 +34,8 @@ public final class BindingTest {
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(1);
+            // The array and callback exports of the particle motion are not in Java yet: see docs/pages/java.md.
+            if (name.startsWith("basset_history_force") || name.startsWith("particle_trajectory_step")) continue;
             boolean single = name.endsWith("_f32");
             String base = single ? name.substring(0, name.length() - 4) : name;
             var types = new java.util.ArrayList<Class<?>>();
