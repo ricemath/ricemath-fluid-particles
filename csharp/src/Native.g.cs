@@ -260,6 +260,14 @@ internal static unsafe partial class Native
     internal static unsafe partial int TranCongDragCoefficient(double re, double diameterRatio, double circularity, out double result, ref NativeErrorDetail detail);
     [LibraryImport(Library, EntryPoint = "rm_fluidparticles_tran_cong_drag_coefficient_f32"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static unsafe partial int TranCongDragCoefficientF32(float re, float diameterRatio, float circularity, out float result, ref NativeErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_fluidparticles_basset_history_force"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int BassetHistoryForce(const double * relativeVelocity, size_t n, double dt, double diameter, double rhoFluid, double mu, out double result, ref NativeErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_fluidparticles_basset_history_force_f32"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int BassetHistoryForceF32(const float * relativeVelocity, size_t n, float dt, float diameter, float rhoFluid, float mu, out float result, ref NativeErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_fluidparticles_particle_trajectory_step"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int ParticleTrajectoryStep(delegate* unmanaged[Cdecl]<double, void*, double> drag, void* ctx, const double * state, double diameter, double rhoParticle, double rhoFluid, double mu, double g, const double * fluidVelocity, double dt, out double result, ref NativeErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_fluidparticles_particle_trajectory_step_f32"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int ParticleTrajectoryStepF32(delegate* unmanaged[Cdecl]<float, void*, float> drag, void* ctx, const float * state, float diameter, float rhoParticle, float rhoFluid, float mu, float g, const float * fluidVelocity, float dt, out float result, ref NativeErrorDetail detail);
     [LibraryImport(Library, EntryPoint = "rm_fluidparticles_power_law_particle_reynolds_number"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static unsafe partial int PowerLawParticleReynoldsNumber(double velocity, double diameter, double rhoFluid, double consistency, double flowIndex, out double result, ref NativeErrorDetail detail);
     [LibraryImport(Library, EntryPoint = "rm_fluidparticles_power_law_particle_reynolds_number_f32"), UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]

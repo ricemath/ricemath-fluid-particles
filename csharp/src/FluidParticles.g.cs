@@ -916,6 +916,42 @@ public static partial class FluidParticles
         int status = Native.TranCongDragCoefficientF32(re, diameterRatio, circularity, out var result, ref detail);
         return Check(status, in detail, result);
     }
+    /// <summary>Computes the Basset history force (N); relative_velocity has n samples.</summary>
+    public static double BassetHistoryForce(double relativeVelocity, double n, double dt, double diameter, double rhoFluid, double mu)
+    {
+        var detail = default(NativeErrorDetail);
+        int status = Native.BassetHistoryForce(relativeVelocity, n, dt, diameter, rhoFluid, mu, out var result, ref detail);
+        return Check(status, in detail, result);
+    }
+    /// <summary>Calls basset_history_force.</summary>
+    public static float BassetHistoryForce(float relativeVelocity, float n, float dt, float diameter, float rhoFluid, float mu)
+    {
+        var detail = default(NativeErrorDetail);
+        int status = Native.BassetHistoryForceF32(relativeVelocity, n, dt, diameter, rhoFluid, mu, out var result, ref detail);
+        return Check(status, in detail, result);
+    }
+    /// <summary>Advances state [x, y, vx, vy] by one step with a drag callback; fluid_velocity has 2 values, out has 4.</summary>
+    public static double ParticleTrajectoryStep(DragFunction drag, double state, double diameter, double rhoParticle, double rhoFluid, double mu, double g, double fluidVelocity, double dt)
+    {
+        using var state = new CallbackState(drag);
+        var detail = default(NativeErrorDetail);
+        int status;
+        double result;
+        unsafe { status = Native.ParticleTrajectoryStep(&Callbacks.Drag, state.Pointer, state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt, out result, ref detail); }
+        state.Rethrow();
+        return Check(status, in detail, result);
+    }
+    /// <summary>Calls particle_trajectory_step.</summary>
+    public static float ParticleTrajectoryStep(DragFunctionF32 drag, float state, float diameter, float rhoParticle, float rhoFluid, float mu, float g, float fluidVelocity, float dt)
+    {
+        using var state = new CallbackState(drag);
+        var detail = default(NativeErrorDetail);
+        int status;
+        float result;
+        unsafe { status = Native.ParticleTrajectoryStepF32(&Callbacks.DragF32, state.Pointer, state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt, out result, ref detail); }
+        state.Rethrow();
+        return Check(status, in detail, result);
+    }
     /// <summary>Computes the power-law particle Reynolds number.</summary>
     public static double PowerLawParticleReynoldsNumber(double velocity, double diameter, double rhoFluid, double consistency, double flowIndex)
     {

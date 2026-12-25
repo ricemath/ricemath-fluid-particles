@@ -192,22 +192,23 @@ ONE-ROW.
         WHEN "hadamard_rybczynski_terminal_velocity" PERFORM CALL-057
         WHEN "holzer_sommerfeld_drag_coefficient" PERFORM CALL-058
         WHEN "tran_cong_drag_coefficient" PERFORM CALL-059
-        WHEN "power_law_particle_reynolds_number" PERFORM CALL-060
-        WHEN "power_law_drag_coefficient_amu" PERFORM CALL-061
-        WHEN "power_law_drag_coefficient_kmy" PERFORM CALL-062
-        WHEN "power_law_terminal_velocity_amu" PERFORM CALL-063
-        WHEN "power_law_terminal_velocity_kmy" PERFORM CALL-064
-        WHEN "gravity_yield_number" PERFORM CALL-065
-        WHEN "eotvos_number" PERFORM CALL-066
-        WHEN "morton_number" PERFORM CALL-067
-        WHEN "mendelson_bubble_velocity" PERFORM CALL-068
-        WHEN "davies_taylor_bubble_velocity" PERFORM CALL-069
-        WHEN "bubble_drag_coefficient_tomiyama_clean" PERFORM CALL-070
-        WHEN "bubble_drag_coefficient_tomiyama_contaminated" PERFORM CALL-071
-        WHEN "distorted_drag_coefficient_ishii_zuber" PERFORM CALL-072
-        WHEN "grace_terminal_velocity" PERFORM CALL-073
-        WHEN "random_bed_voidage_jeschar" PERFORM CALL-074
-        WHEN "random_bed_voidage_dixon" PERFORM CALL-075
+        WHEN "basset_history_force" PERFORM CALL-060
+        WHEN "power_law_particle_reynolds_number" PERFORM CALL-061
+        WHEN "power_law_drag_coefficient_amu" PERFORM CALL-062
+        WHEN "power_law_drag_coefficient_kmy" PERFORM CALL-063
+        WHEN "power_law_terminal_velocity_amu" PERFORM CALL-064
+        WHEN "power_law_terminal_velocity_kmy" PERFORM CALL-065
+        WHEN "gravity_yield_number" PERFORM CALL-066
+        WHEN "eotvos_number" PERFORM CALL-067
+        WHEN "morton_number" PERFORM CALL-068
+        WHEN "mendelson_bubble_velocity" PERFORM CALL-069
+        WHEN "davies_taylor_bubble_velocity" PERFORM CALL-070
+        WHEN "bubble_drag_coefficient_tomiyama_clean" PERFORM CALL-071
+        WHEN "bubble_drag_coefficient_tomiyama_contaminated" PERFORM CALL-072
+        WHEN "distorted_drag_coefficient_ishii_zuber" PERFORM CALL-073
+        WHEN "grace_terminal_velocity" PERFORM CALL-074
+        WHEN "random_bed_voidage_jeschar" PERFORM CALL-075
+        WHEN "random_bed_voidage_dixon" PERFORM CALL-076
         WHEN OTHER MOVE "N" TO WS-KNOWN
     END-EVALUATE
     IF WS-KNOWN = "N"
@@ -830,6 +831,17 @@ CALL-059.
     .
 
 CALL-060.
+    CALL "rm_fluidparticles_basset_history_force"
+        USING BY VALUE AD(1)
+              BY VALUE AD(2)
+              BY VALUE AD(3)
+              BY VALUE AD(4)
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-061.
     CALL "rm_fluidparticles_power_law_particle_reynolds_number"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -841,7 +853,7 @@ CALL-060.
         RETURNING WS-STATUS
     .
 
-CALL-061.
+CALL-062.
     CALL "rm_fluidparticles_power_law_drag_coefficient_amu"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -850,7 +862,7 @@ CALL-061.
         RETURNING WS-STATUS
     .
 
-CALL-062.
+CALL-063.
     CALL "rm_fluidparticles_power_law_drag_coefficient_kmy"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -859,7 +871,7 @@ CALL-062.
         RETURNING WS-STATUS
     .
 
-CALL-063.
+CALL-064.
     CALL "rm_fluidparticles_power_law_terminal_velocity_amu"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -872,7 +884,7 @@ CALL-063.
         RETURNING WS-STATUS
     .
 
-CALL-064.
+CALL-065.
     CALL "rm_fluidparticles_power_law_terminal_velocity_kmy"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -885,7 +897,7 @@ CALL-064.
         RETURNING WS-STATUS
     .
 
-CALL-065.
+CALL-066.
     CALL "rm_fluidparticles_gravity_yield_number"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -897,7 +909,7 @@ CALL-065.
         RETURNING WS-STATUS
     .
 
-CALL-066.
+CALL-067.
     CALL "rm_fluidparticles_eotvos_number"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -909,7 +921,7 @@ CALL-066.
         RETURNING WS-STATUS
     .
 
-CALL-067.
+CALL-068.
     CALL "rm_fluidparticles_morton_number"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -921,7 +933,7 @@ CALL-067.
         RETURNING WS-STATUS
     .
 
-CALL-068.
+CALL-069.
     CALL "rm_fluidparticles_mendelson_bubble_velocity"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -932,7 +944,7 @@ CALL-068.
         RETURNING WS-STATUS
     .
 
-CALL-069.
+CALL-070.
     CALL "rm_fluidparticles_davies_taylor_bubble_velocity"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -941,7 +953,7 @@ CALL-069.
         RETURNING WS-STATUS
     .
 
-CALL-070.
+CALL-071.
     CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -950,7 +962,7 @@ CALL-070.
         RETURNING WS-STATUS
     .
 
-CALL-071.
+CALL-072.
     CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -959,7 +971,7 @@ CALL-071.
         RETURNING WS-STATUS
     .
 
-CALL-072.
+CALL-073.
     CALL "rm_fluidparticles_distorted_drag_coefficient_ishii_zuber"
         USING BY VALUE AD(1)
               BY REFERENCE WS-OUT
@@ -967,7 +979,7 @@ CALL-072.
         RETURNING WS-STATUS
     .
 
-CALL-073.
+CALL-074.
     CALL "rm_fluidparticles_grace_terminal_velocity"
         USING BY VALUE AD(1)
               BY VALUE AD(2)
@@ -980,7 +992,7 @@ CALL-073.
         RETURNING WS-STATUS
     .
 
-CALL-074.
+CALL-075.
     CALL "rm_fluidparticles_random_bed_voidage_jeschar"
         USING BY VALUE AD(1)
               BY REFERENCE WS-OUT
@@ -988,7 +1000,7 @@ CALL-074.
         RETURNING WS-STATUS
     .
 
-CALL-075.
+CALL-076.
     CALL "rm_fluidparticles_random_bed_voidage_dixon"
         USING BY VALUE AD(1)
               BY REFERENCE WS-OUT
