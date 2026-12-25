@@ -166,7 +166,9 @@ var (
 
 // EotvosNumberU returns the first-order uncertainty of EotvosNumber; one Measured per input in plain argument order.
 func EotvosNumberU[T Float](diameter, rhoParticle, rhoFluid, surfaceTension, g Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return EotvosNumber(diameter.Value, rhoParticle.Value, rhoFluid.Value, surfaceTension.Value, g.Value) },
+	return measuredU(func() (T, error) {
+		return EotvosNumber(diameter.Value, rhoParticle.Value, rhoFluid.Value, surfaceTension.Value, g.Value)
+	},
 		[]Measured[T]{diameter, rhoParticle, rhoFluid, surfaceTension, g}, eotvosNumberNames, eotvosNumberRanges, eotvosCore)
 }
 
@@ -206,7 +208,9 @@ var (
 
 // ErgunPressureGradientU returns the first-order uncertainty of ErgunPressureGradient; one Measured per input in plain argument order.
 func ErgunPressureGradientU[T Float](diameter, voidage, velocity, rhoFluid, mu Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return ErgunPressureGradient(diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value) },
+	return measuredU(func() (T, error) {
+		return ErgunPressureGradient(diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value)
+	},
 		[]Measured[T]{diameter, voidage, velocity, rhoFluid, mu}, ergunPressureGradientNames, ergunPressureGradientRanges, ergunGradientCore)
 }
 
@@ -226,7 +230,9 @@ var (
 
 // ErgunSuperficialVelocityU returns the first-order uncertainty of ErgunSuperficialVelocity; one Measured per input in plain argument order.
 func ErgunSuperficialVelocityU[T Float](diameter, voidage, gradient, rhoFluid, mu Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return ErgunSuperficialVelocity(diameter.Value, voidage.Value, gradient.Value, rhoFluid.Value, mu.Value) },
+	return measuredU(func() (T, error) {
+		return ErgunSuperficialVelocity(diameter.Value, voidage.Value, gradient.Value, rhoFluid.Value, mu.Value)
+	},
 		[]Measured[T]{diameter, voidage, gradient, rhoFluid, mu}, ergunSuperficialVelocityNames, ergunSuperficialVelocityRanges, ergunVelocityCore)
 }
 
@@ -235,7 +241,9 @@ func ErgunSuperficialVelocityPropagate[T Float](values, stdDev []T, correlation 
 	if len(values) != 5 {
 		return Propagated[T]{}, &InvalidInputError{"propagate", "slices must have the same length"}
 	}
-	return runDual(func() (T, error) { return ErgunSuperficialVelocity(values[0], values[1], values[2], values[3], values[4]) },
+	return runDual(func() (T, error) {
+		return ErgunSuperficialVelocity(values[0], values[1], values[2], values[3], values[4])
+	},
 		values, stdDev, correlation, true, ergunSuperficialVelocityNames, ergunSuperficialVelocityRanges, ergunVelocityCore)
 }
 
@@ -266,7 +274,9 @@ var (
 
 // FluidizedBedPressureDropU returns the first-order uncertainty of FluidizedBedPressureDrop; one Measured per input in plain argument order.
 func FluidizedBedPressureDropU[T Float](height, voidage, rhoParticle, rhoFluid, g Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return FluidizedBedPressureDrop(height.Value, voidage.Value, rhoParticle.Value, rhoFluid.Value, g.Value) },
+	return measuredU(func() (T, error) {
+		return FluidizedBedPressureDrop(height.Value, voidage.Value, rhoParticle.Value, rhoFluid.Value, g.Value)
+	},
 		[]Measured[T]{height, voidage, rhoParticle, rhoFluid, g}, fluidizedBedPressureDropNames, fluidizedBedPressureDropRanges, pressureDropCore)
 }
 
@@ -275,7 +285,9 @@ func FluidizedBedPressureDropPropagate[T Float](values, stdDev []T, correlation 
 	if len(values) != 5 {
 		return Propagated[T]{}, &InvalidInputError{"propagate", "slices must have the same length"}
 	}
-	return runDual(func() (T, error) { return FluidizedBedPressureDrop(values[0], values[1], values[2], values[3], values[4]) },
+	return runDual(func() (T, error) {
+		return FluidizedBedPressureDrop(values[0], values[1], values[2], values[3], values[4])
+	},
 		values, stdDev, correlation, true, fluidizedBedPressureDropNames, fluidizedBedPressureDropRanges, pressureDropCore)
 }
 
@@ -346,7 +358,9 @@ var (
 
 // GraceTerminalVelocityU returns the first-order uncertainty of GraceTerminalVelocity; one Measured per input in plain argument order.
 func GraceTerminalVelocityU[T Float](diameter, rhoParticle, rhoFluid, mu, surfaceTension, g Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return GraceTerminalVelocity(diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, surfaceTension.Value, g.Value) },
+	return measuredU(func() (T, error) {
+		return GraceTerminalVelocity(diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, surfaceTension.Value, g.Value)
+	},
 		[]Measured[T]{diameter, rhoParticle, rhoFluid, mu, surfaceTension, g}, graceTerminalVelocityNames, graceTerminalVelocityRanges, graceVelocityCore)
 }
 
@@ -355,7 +369,9 @@ func GraceTerminalVelocityPropagate[T Float](values, stdDev []T, correlation [][
 	if len(values) != 6 {
 		return Propagated[T]{}, &InvalidInputError{"propagate", "slices must have the same length"}
 	}
-	return runDual(func() (T, error) { return GraceTerminalVelocity(values[0], values[1], values[2], values[3], values[4], values[5]) },
+	return runDual(func() (T, error) {
+		return GraceTerminalVelocity(values[0], values[1], values[2], values[3], values[4], values[5])
+	},
 		values, stdDev, correlation, true, graceTerminalVelocityNames, graceTerminalVelocityRanges, graceVelocityCore)
 }
 
@@ -366,7 +382,9 @@ var (
 
 // GravityYieldNumberU returns the first-order uncertainty of GravityYieldNumber; one Measured per input in plain argument order.
 func GravityYieldNumberU[T Float](yieldStress, diameter, rhoParticle, rhoFluid, g Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return GravityYieldNumber(yieldStress.Value, diameter.Value, rhoParticle.Value, rhoFluid.Value, g.Value) },
+	return measuredU(func() (T, error) {
+		return GravityYieldNumber(yieldStress.Value, diameter.Value, rhoParticle.Value, rhoFluid.Value, g.Value)
+	},
 		[]Measured[T]{yieldStress, diameter, rhoParticle, rhoFluid, g}, gravityYieldNumberNames, gravityYieldNumberRanges, yieldNumberCore)
 }
 
@@ -426,7 +444,9 @@ var (
 
 // KozenyCarmanPressureGradientU returns the first-order uncertainty of KozenyCarmanPressureGradient; one Measured per input in plain argument order.
 func KozenyCarmanPressureGradientU[T Float](diameter, voidage, velocity, rhoFluid, mu Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return KozenyCarmanPressureGradient(diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value) },
+	return measuredU(func() (T, error) {
+		return KozenyCarmanPressureGradient(diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value)
+	},
 		[]Measured[T]{diameter, voidage, velocity, rhoFluid, mu}, kozenyCarmanPressureGradientNames, kozenyCarmanPressureGradientRanges, kozenyCore)
 }
 
@@ -435,7 +455,9 @@ func KozenyCarmanPressureGradientPropagate[T Float](values, stdDev []T, correlat
 	if len(values) != 5 {
 		return Propagated[T]{}, &InvalidInputError{"propagate", "slices must have the same length"}
 	}
-	return runDual(func() (T, error) { return KozenyCarmanPressureGradient(values[0], values[1], values[2], values[3], values[4]) },
+	return runDual(func() (T, error) {
+		return KozenyCarmanPressureGradient(values[0], values[1], values[2], values[3], values[4])
+	},
 		values, stdDev, correlation, true, kozenyCarmanPressureGradientNames, kozenyCarmanPressureGradientRanges, kozenyCore)
 }
 
@@ -446,7 +468,9 @@ var (
 
 // KtaPressureGradientU returns the first-order uncertainty of KtaPressureGradient; one Measured per input in plain argument order.
 func KtaPressureGradientU[T Float](diameter, voidage, velocity, rhoFluid, mu Measured[T]) (Uncertain[T], error) {
-	return measuredU(func() (T, error) { return KtaPressureGradient(diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value) },
+	return measuredU(func() (T, error) {
+		return KtaPressureGradient(diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value)
+	},
 		[]Measured[T]{diameter, voidage, velocity, rhoFluid, mu}, ktaPressureGradientNames, ktaPressureGradientRanges, ktaCore)
 }
 
