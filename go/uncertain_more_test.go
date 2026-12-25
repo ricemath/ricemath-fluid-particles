@@ -208,13 +208,13 @@ func TestMoreCorrelated(t *testing.T) {
 	}
 }
 
-// The Richardson-Zaki exponent has a continuous kink at Re = 500: the seam rule gives a near_limit warning.
+// The Richardson-Zaki exponent keeps the seam rule: a warning at the wall-ratio limit, unavailable across a jump.
 func TestMoreSeam(t *testing.T) {
-	u, err := RichardsonZakiExponentU(Measured[float64]{500.0, 1.0}, Exact(0.1))
-	if err != nil || u.Warning == nil || u.Warning.Kind != WarningNearLimit || u.Warning.Input != "re" {
+	u, err := RichardsonZakiExponentU(Exact(5.0), Measured[float64]{0.98, 0.02})
+	if err != nil || u.Warning == nil || u.Warning.Kind != WarningNearLimit || u.Warning.Input != "wall_ratio" {
 		t.Fatalf("%v %v", u, err)
 	}
-	plain, _ := RichardsonZakiExponent(500.0, 0.1)
+	plain, _ := RichardsonZakiExponent(5.0, 0.98)
 	if math.Float64bits(u.Value) != math.Float64bits(plain) {
 		t.Fatal("seam value bits differ")
 	}
@@ -222,7 +222,7 @@ func TestMoreSeam(t *testing.T) {
 	if err != nil || far.Warning != nil {
 		t.Fatalf("%v %v", far, err)
 	}
-	// A jump across the seam at Re = 1 is unavailable.
+	// A jump across the seam at Re = 1 (and the small step at 500) is unavailable, as in the Rust core.
 	_, err = RichardsonZakiExponentU(Measured[float64]{1.0, 0.0001}, Exact(0.1))
 	var un *UnavailableError
 	if !errors.As(err, &un) {
