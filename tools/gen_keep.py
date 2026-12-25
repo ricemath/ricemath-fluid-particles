@@ -35,7 +35,7 @@ def render() -> str:
         "",
         "use core::sync::atomic::AtomicPtr;",
         "",
-        "/// Pointers to the exported C functions. Nothing reads them; the `used` attribute keeps them.",
+        "/// Pointers to the exported C functions. The `used` attribute keeps them.",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(paths)}] = [",
     ]

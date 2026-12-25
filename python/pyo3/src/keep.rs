@@ -5,7 +5,7 @@
 
 use core::sync::atomic::AtomicPtr;
 
-/// Pointers to the exported C functions. Nothing reads them; the `used` attribute keeps them.
+/// Pointers to the exported C functions. The `used` attribute keeps them.
 #[used]
 pub(crate) static KEEP: [AtomicPtr<()>; 456] = [
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_almedeij_drag_coefficient as *mut ()),
