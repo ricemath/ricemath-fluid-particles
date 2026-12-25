@@ -16,38 +16,35 @@ package body Transient is
    --  Checks in the order time, tau, v0, v_terminal.
    function Check_State (Time, Tau, V0, V_Terminal : Real) return Result;
    function Check_State (Time, Tau, V0, V_Terminal : Real) return Result is
-      R : Result := Finite_Check ("time", Time);
+      --  Each check has its own constant: a Result keeps its discriminants.
+      R1 : constant Result := Finite_Check ("time", Time);
+      R2 : constant Result := Positive_Check ("tau", Tau);
+      R3 : constant Result := Finite_Check ("v0", V0);
    begin
-      if not R.Success then
-         return R;
+      if not R1.Success then
+         return R1;
       elsif Time < Zero then
          return Failure (Invalid_Input, "time", "must be at least 0");
-      end if;
-      R := Positive_Check ("tau", Tau);
-      if not R.Success then
-         return R;
-      end if;
-      R := Finite_Check ("v0", V0);
-      if not R.Success then
-         return R;
+      elsif not R2.Success then
+         return R2;
+      elsif not R3.Success then
+         return R3;
       end if;
       return Finite_Check ("v_terminal", V_Terminal);
    end Check_State;
    function Stokes_Relaxation_Time
      (Diameter, Rho_Particle, Mu : Real) return Result
    is
-      R : Result := Positive_Check ("diameter", Diameter);
+      R1 : constant Result := Positive_Check ("diameter", Diameter);
+      R2 : constant Result := Positive_Check ("rho_particle", Rho_Particle);
+      R3 : constant Result := Positive_Check ("mu", Mu);
    begin
-      if not R.Success then
-         return R;
-      end if;
-      R := Positive_Check ("rho_particle", Rho_Particle);
-      if not R.Success then
-         return R;
-      end if;
-      R := Positive_Check ("mu", Mu);
-      if not R.Success then
-         return R;
+      if not R1.Success then
+         return R1;
+      elsif not R2.Success then
+         return R2;
+      elsif not R3.Success then
+         return R3;
       end if;
       return Value (Rho_Particle * Diameter * (Diameter / Mu) / F64 (18.0));
    end Stokes_Relaxation_Time;
