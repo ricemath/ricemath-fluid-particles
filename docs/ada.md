@@ -1474,7 +1474,7 @@ end if;
 
 ### Ergun_Superficial_Velocity
 
-**In plain words:** Tells how fast a fluid flows through a packed bed of particles for a pressure drop per metre that you allow. It is the inverse of the Ergun pressure gradient.
+**In plain words:** Tells you how fast the fluid can flow through a packed bed for a pressure loss that you allow.
 
 **Inputs:**
 - `diameter`: particle diameter, in m. It must be more than 0.
