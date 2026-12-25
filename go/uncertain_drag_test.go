@@ -88,7 +88,10 @@ func TestDragReferenceReplay(t *testing.T) {
 			}
 			refClose(t, r[0]+" gradient", p.Gradient[0], refNumbers(t, r[4])[0])
 			refClose(t, r[0]+" std_dev", p.Output.StdDev, refNumbers(t, r[5])[0])
-			plain, _ := c.plain(re)
+			plain, perr := c.plain(re)
+			if perr != nil {
+				t.Fatalf("%s: %v", r[0], perr)
+			}
 			if math.Float64bits(p.Output.Value) != math.Float64bits(plain) {
 				t.Fatalf("%s: nominal bits differ", r[0])
 			}

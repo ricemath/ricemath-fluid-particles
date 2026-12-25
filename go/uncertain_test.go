@@ -27,7 +27,10 @@ func TestCorrelatedPropagation(t *testing.T) {
 			t.Fatalf("got %v want %v", p.Output.StdDev, want)
 		}
 	}
-	p, _ := Propagate(1.0, v, []float64{0, 0.25}, nil, g, names)
+	p, perr := Propagate(1.0, v, []float64{0, 0.25}, nil, g, names)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	if math.Abs(p.Output.StdDev-0.75) > 1e-15 || p.Gradient[0] != 2 {
 		t.Fatalf("exact input: %v %v", p.Output.StdDev, p.Gradient)
 	}

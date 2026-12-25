@@ -3,7 +3,7 @@ package fluidparticles
 import "math"
 
 // ParticleReynoldsNumberU returns the first-order uncertainty of ParticleReynoldsNumber; one Measured per input in plain argument order.
-func ParticleReynoldsNumberU[T Float](velocity Measured[T], diameter Measured[T], rhoFluid Measured[T], mu Measured[T]) (Uncertain[T], error) {
+func ParticleReynoldsNumberU[T Float](velocity, diameter, rhoFluid, mu Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) {
 		return ParticleReynoldsNumber(velocity.Value, diameter.Value, rhoFluid.Value, mu.Value)
 	},
@@ -25,7 +25,7 @@ var (
 )
 
 // PackedBedReynoldsNumberU returns the first-order uncertainty of PackedBedReynoldsNumber; one Measured per input in plain argument order.
-func PackedBedReynoldsNumberU[T Float](velocity Measured[T], diameter Measured[T], rhoFluid Measured[T], mu Measured[T], voidage Measured[T]) (Uncertain[T], error) {
+func PackedBedReynoldsNumberU[T Float](velocity, diameter, rhoFluid, mu, voidage Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) {
 		return PackedBedReynoldsNumber(velocity.Value, diameter.Value, rhoFluid.Value, mu.Value, voidage.Value)
 	},
@@ -49,7 +49,7 @@ var (
 )
 
 // ArchimedesNumberU returns the first-order uncertainty of ArchimedesNumber; one Measured per input in plain argument order.
-func ArchimedesNumberU[T Float](diameter Measured[T], rhoParticle Measured[T], rhoFluid Measured[T], mu Measured[T], g Measured[T]) (Uncertain[T], error) {
+func ArchimedesNumberU[T Float](diameter, rhoParticle, rhoFluid, mu, g Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) {
 		return ArchimedesNumber(diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value)
 	},
@@ -71,7 +71,7 @@ var (
 )
 
 // DimensionlessDiameterU returns the first-order uncertainty of DimensionlessDiameter; one Measured per input in plain argument order.
-func DimensionlessDiameterU[T Float](diameter Measured[T], rhoParticle Measured[T], rhoFluid Measured[T], mu Measured[T], g Measured[T]) (Uncertain[T], error) {
+func DimensionlessDiameterU[T Float](diameter, rhoParticle, rhoFluid, mu, g Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) {
 		return DimensionlessDiameter(diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value)
 	},
@@ -93,7 +93,7 @@ var (
 )
 
 // DimensionlessVelocityU returns the first-order uncertainty of DimensionlessVelocity; one Measured per input in plain argument order.
-func DimensionlessVelocityU[T Float](velocity Measured[T], rhoParticle Measured[T], rhoFluid Measured[T], mu Measured[T], g Measured[T]) (Uncertain[T], error) {
+func DimensionlessVelocityU[T Float](velocity, rhoParticle, rhoFluid, mu, g Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) {
 		return DimensionlessVelocity(velocity.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value)
 	},
@@ -115,7 +115,7 @@ var (
 )
 
 // StokesNumberU returns the first-order uncertainty of StokesNumber; one Measured per input in plain argument order.
-func StokesNumberU[T Float](velocity Measured[T], diameter Measured[T], rhoParticle Measured[T], mu Measured[T], length Measured[T]) (Uncertain[T], error) {
+func StokesNumberU[T Float](velocity, diameter, rhoParticle, mu, length Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) {
 		return StokesNumber(velocity.Value, diameter.Value, rhoParticle.Value, mu.Value, length.Value)
 	},
@@ -137,7 +137,7 @@ var (
 )
 
 // FergusonChurchDimensionlessVelocityU returns the first-order uncertainty of FergusonChurchDimensionlessVelocity; one Measured per input in plain argument order.
-func FergusonChurchDimensionlessVelocityU[T Float](dStar Measured[T], c1 Measured[T], c2 Measured[T]) (Uncertain[T], error) {
+func FergusonChurchDimensionlessVelocityU[T Float](dStar, c1, c2 Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) { return FergusonChurchDimensionlessVelocity(dStar.Value, c1.Value, c2.Value) },
 		[]Measured[T]{dStar, c1, c2}, fergusonChurchDimensionlessVelocityNames, fergusonChurchDimensionlessVelocityRanges, fergusonChurchCore)
 }
