@@ -274,6 +274,44 @@ end if;
 
 With `d_star` 2.5, `c1` 18 and `c2` 0.4, the call gives `3.09941994334291E-01`. A wrong input gives a `Problem` that names the argument.
 
+### Stokes_Number
+
+**In plain words:** Tells you how well a particle follows the flow: the ratio of its stopping time to a flow time.
+
+**Inputs:**
+- `velocity`: flow speed, in m/s. It must be finite; the sign is ignored.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `length`: length of the flow, in m. It must be more than 0.
+
+**Result:** The Stokes number (no unit): `rho_particle * diameter^2 * |velocity| / (18 * mu * length)`.
+
+**It fails when:**
+- An input is outside its range or not finite (`InvalidInput`).
+- The result is not finite (`NoValue`).
+
+**Ada call** (package `Numbers`):
+
+```ada
+function Stokes_Number (Velocity, Diameter, Rho_Particle, Mu, Length : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Num.Stokes_Number (Velocity => Velocity, Diameter => Diameter, Rho_Particle => Rho_Particle, Mu => Mu, Length => Length);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a velocity of 0.1 m/s, a diameter of 1.0E-5 m, a density of 2650 kg/m^3, a viscosity of 1.0E-3 Pa s and a length of 0.01 m, the call gives `1.47222222222222E-04`. A wrong input gives a `Problem` that names the argument.
+
 ## Drag of a sphere: basic laws
 
 Generic package `Drag_Basic`. Instantiate it with `Real` and `N`, as in the first example.
@@ -804,6 +842,83 @@ end if;
 ```
 
 With a ratio of 0.5, the call gives `7.77777777777778E-01`. A wrong input gives a `Problem` that names the argument.
+
+### Hadamard_Rybczynski_Drag_Coefficient
+
+**In plain words:** Gives the drag coefficient of a drop or bubble in slow flow.
+
+**Inputs:**
+- `re`: Reynolds number (no unit). It must be more than 0 and at most 1.
+- `viscosity_ratio`: inner viscosity divided by outer viscosity (no unit). It must be finite and 0 or more.
+
+**Result:** The drag coefficient (no unit): the factor of `Hadamard_Rybczynski_Factor` times `24 / re`.
+
+**It fails when:**
+- An input is not finite or outside its range (`InvalidInput`).
+- `re` is above 1 (`OutOfRange`).
+- The result is not finite (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Hadamard_Rybczynski_Drag_Coefficient (Re, Viscosity_Ratio : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Hadamard_Rybczynski_Drag_Coefficient (Re => Re, Viscosity_Ratio => Viscosity_Ratio);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a Reynolds number of 0.1 and a ratio of 0.5, the call gives `1.86666666666667E+02`. A wrong input gives a `Problem` that names the argument.
+
+### Hadamard_Rybczynski_Terminal_Velocity
+
+**In plain words:** Tells you how fast a drop or bubble rises or falls at its steady speed in slow flow.
+
+**Inputs:**
+- `diameter`: diameter, in m. It must be more than 0.
+- `rho_particle`: density of the drop, in kg/m^3. It must be more than 0.
+- `rho_fluid`: density of the fluid, in kg/m^3. It must be more than 0.
+- `mu`: viscosity of the fluid, in Pa s. It must be more than 0.
+- `mu_particle`: viscosity inside the drop, in Pa s. It must be finite and 0 or more.
+- `g`: gravity, in m/s^2. It must be more than 0.
+
+**Result:** The speed, in m/s. It is a magnitude and is 0 for equal densities. A ratio `mu_particle / mu` that overflows gives the solid-sphere limit (factor 1).
+
+**It fails when:**
+- An input is not finite or outside its range (`InvalidInput`).
+- The Reynolds number of the particle is above 1 (`OutOfRange`).
+- The result is not finite (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Hadamard_Rybczynski_Terminal_Velocity
+  (Diameter, Rho_Particle, Rho_Fluid, Mu, Mu_Particle, G : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Hadamard_Rybczynski_Terminal_Velocity (Diameter => Diameter, Rho_Particle => Rho_Particle, Rho_Fluid => Rho_Fluid, Mu => Mu, Mu_Particle => Mu_Particle, G => G);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a diameter of 1.0E-4 m, densities of 1000.01 and 1000 kg/m^3, a viscosity of 1.0E-3 Pa s, an inner viscosity of 1.0E-6 Pa s and gravity of 9.81 m/s^2, the call gives `8.17091862205947E-08`. A wrong input gives a `Problem` that names the argument.
 
 ## Hindered settling and wall factors
 
@@ -1510,6 +1625,122 @@ end if;
 
 With a diameter of 1/512 m, a voidage of 0.5, a gradient of 2096 Pa/m, a density of 1024 kg/m^3 and a viscosity of 1/1024 Pa s, the call gives `1.56250000000000E-02`. A wrong input gives a `Problem` that names the argument.
 
+### Ergun_Pressure_Gradient
+
+**In plain words:** Tells you how much pressure you lose for each metre of a packed bed. Use it to size a pump or a column.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `voidage`: the void fraction of the bed (no unit). It must be more than 0 and less than 1.
+- `velocity`: superficial velocity, in m/s. It must be finite and 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The pressure drop for each metre of bed, in Pa/m. It is 0 for a velocity of 0.
+
+**It fails when:**
+- An input is outside its range or not finite (`InvalidInput`).
+- The result is not finite (`NoValue`).
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Ergun_Pressure_Gradient (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Ergun_Pressure_Gradient (Diameter => Diameter, Voidage => Voidage, Velocity => Velocity, Rho_Fluid => Rho_Fluid, Mu => Mu);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a diameter of 0.003 m, a voidage of 0.4, a velocity of 0.05 m/s, a density of 1.2 kg/m^3 and a viscosity of 1.8E-5 Pa s, the call gives `1.00781250000000E+02`. A wrong input gives a `Problem` that names the argument.
+
+### Kta_Pressure_Gradient
+
+**In plain words:** Tells you the pressure loss for each metre of a packed bed, with the KTA rule. Use it for pebble beds with a voidage in a narrow band.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `voidage`: the void fraction of the bed (no unit). It must be more than 0 and less than 1.
+- `velocity`: superficial velocity, in m/s. It must be finite and 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The pressure drop for each metre of bed, in Pa/m.
+
+**It fails when:**
+- An input is outside its range or not finite (`InvalidInput`).
+- The voidage is outside 0.36 to 0.42, or the packed-bed Reynolds number is outside 1 to 1E5 (`OutOfRange`, named `voidage` or `velocity`).
+- The result is not finite (`NoValue`).
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Kta_Pressure_Gradient (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Kta_Pressure_Gradient (Diameter => Diameter, Voidage => Voidage, Velocity => Velocity, Rho_Fluid => Rho_Fluid, Mu => Mu);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a diameter of 0.06 m, a voidage of 0.39, a velocity of 0.5 m/s, a density of 10 kg/m^3 and a viscosity of 3.0E-5 Pa s, the call gives `4.91238035493658E+02`. With a voidage of 0.5 the call gives `out of range voidage: outside the stated range of the KTA correlation`. A wrong input gives a `Problem` that names the argument.
+
+### Kozeny_Carman_Pressure_Gradient
+
+**In plain words:** Tells you the pressure loss for each metre of a packed bed when the flow is slow.
+
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `voidage`: the void fraction of the bed (no unit). It must be more than 0 and less than 1.
+- `velocity`: superficial velocity, in m/s. It must be finite and 0 or more.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+
+**Result:** The pressure drop for each metre of bed, in Pa/m. It is 0 for a velocity of 0.
+
+**It fails when:**
+- An input is outside its range or not finite (`InvalidInput`).
+- The packed-bed Reynolds number is above 10 (`OutOfRange`, named `velocity`).
+- The result is not finite (`NoValue`).
+
+**Ada call** (package `Fluidization`):
+
+```ada
+function Kozeny_Carman_Pressure_Gradient (Diameter, Voidage, Velocity, Rho_Fluid, Mu : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Fluid.Kozeny_Carman_Pressure_Gradient (Diameter => Diameter, Voidage => Voidage, Velocity => Velocity, Rho_Fluid => Rho_Fluid, Mu => Mu);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+With a diameter of 0.001 m, a voidage of 0.4, a velocity of 0.001 m/s, a density of 1000 kg/m^3 and a viscosity of 1.0E-3 Pa s, the call gives `1.01250000000000E+03`. A wrong input gives a `Problem` that names the argument.
+
 ## Terminal velocity
 
 Generic package `Terminal`. Instantiate it with `Real` and `N`, as in the first example.
@@ -1911,7 +2142,7 @@ Read the notes. `U.Note_Text (R.Output)` is empty when there is nothing to say. 
 
 The first Ada release. It has 48 functions. The gate checks it with AUnit tests, `gnatcheck` and `gnatprove`.
 
-Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch, ganser_drag_coefficient, haider_levenspiel_shape_drag_coefficient, ergun_pressure_gradient, ergun_superficial_velocity, kozeny_carman_pressure_gradient, kta_pressure_gradient
+Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch, ganser_drag_coefficient, haider_levenspiel_shape_drag_coefficient
 
 ## Licence
 
@@ -1924,6 +2155,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-## Not in the Ada package yet
+## Under another name
 
-These functions of the C library have no Ada subprogram yet: `ergun_pressure_gradient`, `kozeny_carman_pressure_gradient`, `kta_pressure_gradient`, `stokes_number`, `hadamard_rybczynski_drag_coefficient` and `hadamard_rybczynski_terminal_velocity`. The Ganser, Holzer-Sommerfeld, Haider-Levenspiel shape and Tran-Cong drag coefficients are there under the kinds of `Drag_Law` in package `Law`.
+The Ganser, Holzer-Sommerfeld, Haider-Levenspiel shape and Tran-Cong drag coefficients (`ganser_drag_coefficient`, `holzer_sommerfeld_drag_coefficient`, `haider_levenspiel_shape_drag_coefficient`, `tran_cong_drag_coefficient`) are the kinds of `Drag_Law` in package `Law`. They have no subprogram of their own.
