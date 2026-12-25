@@ -111,6 +111,8 @@ Callbacks must be safe for the threads from which you call the solver.
 
 ## Measured inputs
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Every calculation method above also accepts one `Measured` argument for each plain
 argument, in the same order. The plain call is not changed: it keeps its signature,
 return type, error messages and result bits. The `Measured` call returns a

@@ -2050,6 +2050,8 @@ Perl numbers are doubles. An f32 result is exact as a double, but it is only as 
 
 ## Uncertainty calls
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The plain calls above do not change. This section is for inputs that you measured.
 
 Any argument of a function may be a hash reference `{ value => ..., std_dev => ... }` instead of a number. You can mix records and plain numbers. A plain number is an exact input. The `std_dev` is one standard deviation in the unit of the value. The call then returns a hash reference with `value`, `std_dev` and `gradient` (the partial derivative for each argument, in argument order). The `value` has the same bits as the plain call.

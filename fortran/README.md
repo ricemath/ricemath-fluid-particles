@@ -123,6 +123,8 @@ The second call runs after the rejected call. The process does not stop.
 
 ## Optional uncertainty
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Everything above is unchanged: a plain call such as `stokes_drag_coefficient(0.5_c_double)` takes real numbers and returns an `rm_result`. This section is for inputs that come from a measurement.
 
 Each double precision function in the list of this page has a second form with the same name. Give each input as `rm_measured(value, std_dev)`, with the standard deviation in the unit of the input (for a temperature, a difference). An input with no `std_dev` is exact. The result is an `rm_measured_result` with `value`, `std_dev`, `gradient`, `note`, `note_input`, and the same `status`, `kind`, `field` and `reason` as a plain result. An optional last argument `correlation` is an n by n matrix; leave it out and the inputs are independent. A negative, infinite or NaN `std_dev` is rejected with `std_dev` in the reason. Read `note`: 0 means nothing to report, and `note_text(note)` gives the text.

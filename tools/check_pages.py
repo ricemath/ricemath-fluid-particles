@@ -54,6 +54,8 @@ NAMES = (
     "csharp/README.md",
 )
 SPECIAL = ("functions.md", "under-construction.md")
+GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
+FIRST = "## Without uncertainty nothing changes"
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
 MULTI = re.MULTILINE
@@ -151,6 +153,18 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | No
     return faults if special else faults + check_docs(text, funcs, plain)
 
 
+def check_guide(text: str) -> list[str]:
+    """Check the uncertainty guide: its first section, the banned text and the plain call first."""
+    faults = check_words(text)
+    heads = [line for line in text.splitlines() if line.startswith("## ")]
+    if not heads or heads[0] != FIRST:
+        faults.append(f"the first section must be '{FIRST}'")
+    plain, measured = text.find("```rust"), text.find("_u(")
+    if plain < 0 or measured < 0 or text.find("stokes_drag_coefficient(") > measured:
+        faults.append("the plain call must come before the measured call")
+    return faults
+
+
 def run(root: pathlib.Path) -> list[str]:
     """Check functions.md and every user page; return the faults with the page names."""
     funcs = public_functions((root / "src/lib.rs").read_text(encoding="utf-8"))
@@ -163,6 +177,11 @@ def run(root: pathlib.Path) -> list[str]:
         if page.is_file():
             found = check_page(str(page), page.read_text(encoding="utf-8"), funcs, plain)
             faults += [f"{page.relative_to(root)}: {x}" for x in found]
+    guide = root / GUIDE
+    if guide.is_file():
+        faults += [f"{GUIDE}: {x}" for x in check_guide(guide.read_text(encoding="utf-8"))]
+    else:
+        faults.append(f"{GUIDE}: the page is missing")
     return faults
 
 
@@ -208,6 +227,11 @@ def self_test() -> None:
     assert not check_page("functions.md", good.replace("## Release notes\n", ""), funcs, plain)
     lib = "pub use a::{X_MAX, f_one, G};\npub use b::{h_two};\npub use c::{DragLaw, k};"
     assert public_functions(lib) == ["f_one", "h_two", "k"]
+    page = f"# T\n\n{FIRST}\n\n```rust\nstokes_drag_coefficient(1)\n```\n\nx_u(1)\n"
+    assert not check_guide(page)
+    assert check_guide(page.replace(FIRST, "## Other"))
+    assert check_guide(page.replace("stokes_drag_coefficient(1)", "x"))
+    assert check_guide(page + "\nPLAN.md\n")
     sys.stdout.write("check_pages self-test ok\n")
 
 

@@ -2066,6 +2066,8 @@ Gives the voidage of a random bed of equal spheres in a tube, with the formula o
 
 ## Uncertainty calls
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The plain calls above do not change. This section is for inputs that you measured.
 
 Any argument of a function may be a scalar struct with the fields `value` and `std_dev` instead of a number. You can mix structs and plain numbers. A plain number is an exact input. The `std_dev` is one standard deviation. An array of structs is an error, and so is a struct without both fields. Uncertain inputs are scalars.

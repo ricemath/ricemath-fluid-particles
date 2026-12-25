@@ -3490,6 +3490,8 @@ Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batc
 
 ## Numbers with an uncertainty
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The optional header `ricemath_fluid_particles_uncertain.h` includes `ricemath_fluidparticles.h` and adds measured calls. A program that uses only the plain calls needs neither the optional header nor any new type. Both headers are in the `include/` folder of the release archive, and the library needs no new dependency.
 
 Each real input of a plain function becomes an `rm_measured` (a `value` and a `std_dev`, in the plain argument order). The `std_dev` is one standard deviation, in the same unit as the value (for example metres, or the plain unit of that input). A `std_dev` of 0 marks an exact input. The output is an `rm_measured_out`: `value`, `std_dev` and `note`. The `_f32` and `_f32_u` names use single precision. The value bits equal those of the plain call.

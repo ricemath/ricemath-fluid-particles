@@ -197,6 +197,8 @@ Field: velocity; reason: must be finite
 
 ## Uncertainty calls
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Each in-scope function has a `U` call for one measured input set and a `Propagate` call for the value, standard deviation and gradient. Use a plain call when you have no standard deviations; plain calls do not change. A `U` call returns the same nominal value as the plain call, with the same bits, and adds a first-order `StdDev`. `NewMeasured(value, stdDev)` rejects a negative, infinite or NaN standard deviation.
 
 | Plain call | Equivalent `U` call |

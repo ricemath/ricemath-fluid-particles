@@ -1073,6 +1073,8 @@ A WebAssembly trap is not converted: it stays a trap.
 
 ## Uncertainty
 
+See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Plain calls do not change: a call with only numbers runs the same code path, returns a number, and gives the same bits and the same errors as before. This section is for a measured input, a number with a standard deviation (the usual size of its error).
 
 Pass `{ value, stdDev }` instead of a number, for any input of the functions that take plain real numbers. You can mix numbers and records in one call. A plain number is exact: its standard deviation is zero. The result is an object with `value` (the same bits as the plain call), `stdDev`, `gradient` (the derivative with respect to each input, in the order of the plain arguments), `warnings` and `unavailable`.

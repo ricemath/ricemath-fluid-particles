@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Guide: new page `docs/guide/numbers-with-an-uncertainty.md` (when to use it, `std_dev`, warnings, unavailable outputs, correlated inputs, first order). README.md has a later section with the plain and the measured call side by side. `docs/pages/functions.md` lists the measured form, warnings and unavailable outputs of each in-scope function. Plain calls do not change.
 - COBOL: copybook `RMUNCERTAIN` has `-U` entries for the first 44 in-scope double precision functions; they call the C `_propagate` functions with tables by reference and return a gradient and a note (`near_limit` as success). Plain calls do not change. `cobol/tools/gen_uncertain.py` generates the copybook and the check program from `tests/data/uncertain_reference.tsv`; the other 30 functions follow in a continuation task.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built without fused multiply-add and replayed against the baseline results); the normal archives stay baseline.
 - Python, JavaScript, Excel add-in and Excel XLL: the C library functions that these folders lacked are added (13 in Python, JavaScript and the add-in, 14 in the XLL), each with a test against the reference data of `tests/data/` and one invalid input.
