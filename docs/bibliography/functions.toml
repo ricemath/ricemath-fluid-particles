@@ -1,5 +1,93 @@
 # One table for each public function of the parts done so far; the form is in README.md.
 
+"stokes_drag_coefficient_batch" = { kind = "same-as", of = "stokes_drag_coefficient" }
+"oseen_drag_coefficient_batch" = { kind = "same-as", of = "oseen_drag_coefficient" }
+"rouse_drag_coefficient_batch" = { kind = "same-as", of = "rouse_drag_coefficient" }
+"stokes_drag_coefficient_u" = { kind = "same-as", of = "stokes_drag_coefficient" }
+"stokes_drag_coefficient_propagate" = { kind = "same-as", of = "stokes_drag_coefficient" }
+"oseen_drag_coefficient_u" = { kind = "same-as", of = "oseen_drag_coefficient" }
+"oseen_drag_coefficient_propagate" = { kind = "same-as", of = "oseen_drag_coefficient" }
+"schiller_naumann_drag_coefficient_u" = { kind = "same-as", of = "schiller_naumann_drag_coefficient" }
+"schiller_naumann_drag_coefficient_propagate" = { kind = "same-as", of = "schiller_naumann_drag_coefficient" }
+"clift_gauvin_drag_coefficient_u" = { kind = "same-as", of = "clift_gauvin_drag_coefficient" }
+"clift_gauvin_drag_coefficient_propagate" = { kind = "same-as", of = "clift_gauvin_drag_coefficient" }
+"haider_levenspiel_drag_coefficient_u" = { kind = "same-as", of = "haider_levenspiel_drag_coefficient" }
+"haider_levenspiel_drag_coefficient_propagate" = { kind = "same-as", of = "haider_levenspiel_drag_coefficient" }
+"morrison_drag_coefficient_u" = { kind = "same-as", of = "morrison_drag_coefficient" }
+"morrison_drag_coefficient_propagate" = { kind = "same-as", of = "morrison_drag_coefficient" }
+"almedeij_drag_coefficient_u" = { kind = "same-as", of = "almedeij_drag_coefficient" }
+"almedeij_drag_coefficient_propagate" = { kind = "same-as", of = "almedeij_drag_coefficient" }
+"ceylan_drag_coefficient_u" = { kind = "same-as", of = "ceylan_drag_coefficient" }
+"ceylan_drag_coefficient_propagate" = { kind = "same-as", of = "ceylan_drag_coefficient" }
+"hadamard_rybczynski_factor_u" = { kind = "same-as", of = "hadamard_rybczynski_factor" }
+"hadamard_rybczynski_factor_propagate" = { kind = "same-as", of = "hadamard_rybczynski_factor" }
+"hadamard_rybczynski_drag_coefficient_u" = { kind = "same-as", of = "hadamard_rybczynski_drag_coefficient" }
+"hadamard_rybczynski_drag_coefficient_propagate" = { kind = "same-as", of = "hadamard_rybczynski_drag_coefficient" }
+"hadamard_rybczynski_terminal_velocity_u" = { kind = "same-as", of = "hadamard_rybczynski_terminal_velocity" }
+"hadamard_rybczynski_terminal_velocity_propagate" = { kind = "same-as", of = "hadamard_rybczynski_terminal_velocity" }
+"haider_levenspiel_shape_drag_coefficient_u" = { kind = "same-as", of = "haider_levenspiel_shape_drag_coefficient" }
+"haider_levenspiel_shape_drag_coefficient_propagate" = { kind = "same-as", of = "haider_levenspiel_shape_drag_coefficient" }
+"ganser_drag_coefficient_u" = { kind = "same-as", of = "ganser_drag_coefficient" }
+"ganser_drag_coefficient_propagate" = { kind = "same-as", of = "ganser_drag_coefficient" }
+"holzer_sommerfeld_drag_coefficient_u" = { kind = "same-as", of = "holzer_sommerfeld_drag_coefficient" }
+"holzer_sommerfeld_drag_coefficient_propagate" = { kind = "same-as", of = "holzer_sommerfeld_drag_coefficient" }
+"tran_cong_drag_coefficient_u" = { kind = "same-as", of = "tran_cong_drag_coefficient" }
+"tran_cong_drag_coefficient_propagate" = { kind = "same-as", of = "tran_cong_drag_coefficient" }
+"cheng_drag_coefficient_u" = { kind = "same-as", of = "cheng_drag_coefficient" }
+"cheng_drag_coefficient_propagate" = { kind = "same-as", of = "cheng_drag_coefficient" }
+"khan_richardson_drag_coefficient_u" = { kind = "same-as", of = "khan_richardson_drag_coefficient" }
+"khan_richardson_drag_coefficient_propagate" = { kind = "same-as", of = "khan_richardson_drag_coefficient" }
+"swamee_ojha_drag_coefficient_u" = { kind = "same-as", of = "swamee_ojha_drag_coefficient" }
+"swamee_ojha_drag_coefficient_propagate" = { kind = "same-as", of = "swamee_ojha_drag_coefficient" }
+"rouse_drag_coefficient_u" = { kind = "same-as", of = "rouse_drag_coefficient" }
+"rouse_drag_coefficient_propagate" = { kind = "same-as", of = "rouse_drag_coefficient" }
+"engelund_hansen_drag_coefficient_u" = { kind = "same-as", of = "engelund_hansen_drag_coefficient" }
+"engelund_hansen_drag_coefficient_propagate" = { kind = "same-as", of = "engelund_hansen_drag_coefficient" }
+"graf_drag_coefficient_u" = { kind = "same-as", of = "graf_drag_coefficient" }
+"graf_drag_coefficient_propagate" = { kind = "same-as", of = "graf_drag_coefficient" }
+"mikhailov_freire_drag_coefficient_u" = { kind = "same-as", of = "mikhailov_freire_drag_coefficient" }
+"mikhailov_freire_drag_coefficient_propagate" = { kind = "same-as", of = "mikhailov_freire_drag_coefficient" }
+"eotvos_number_u" = { kind = "same-as", of = "eotvos_number" }
+"eotvos_number_propagate" = { kind = "same-as", of = "eotvos_number" }
+"morton_number_u" = { kind = "same-as", of = "morton_number" }
+"morton_number_propagate" = { kind = "same-as", of = "morton_number" }
+"mendelson_bubble_velocity_u" = { kind = "same-as", of = "mendelson_bubble_velocity" }
+"mendelson_bubble_velocity_propagate" = { kind = "same-as", of = "mendelson_bubble_velocity" }
+"davies_taylor_bubble_velocity_u" = { kind = "same-as", of = "davies_taylor_bubble_velocity" }
+"davies_taylor_bubble_velocity_propagate" = { kind = "same-as", of = "davies_taylor_bubble_velocity" }
+"bubble_drag_coefficient_tomiyama_clean_u" = { kind = "same-as", of = "bubble_drag_coefficient_tomiyama_clean" }
+"bubble_drag_coefficient_tomiyama_clean_propagate" = { kind = "same-as", of = "bubble_drag_coefficient_tomiyama_clean" }
+"bubble_drag_coefficient_tomiyama_contaminated_u" = { kind = "same-as", of = "bubble_drag_coefficient_tomiyama_contaminated" }
+"bubble_drag_coefficient_tomiyama_contaminated_propagate" = { kind = "same-as", of = "bubble_drag_coefficient_tomiyama_contaminated" }
+"distorted_drag_coefficient_ishii_zuber_u" = { kind = "same-as", of = "distorted_drag_coefficient_ishii_zuber" }
+"distorted_drag_coefficient_ishii_zuber_propagate" = { kind = "same-as", of = "distorted_drag_coefficient_ishii_zuber" }
+"grace_terminal_velocity_u" = { kind = "same-as", of = "grace_terminal_velocity" }
+"grace_terminal_velocity_propagate" = { kind = "same-as", of = "grace_terminal_velocity" }
+"wen_yu_voidage_inertial_u" = { kind = "same-as", of = "wen_yu_voidage_inertial" }
+"wen_yu_voidage_inertial_propagate" = { kind = "same-as", of = "wen_yu_voidage_inertial" }
+"wen_yu_voidage_viscous_u" = { kind = "same-as", of = "wen_yu_voidage_viscous" }
+"wen_yu_voidage_viscous_propagate" = { kind = "same-as", of = "wen_yu_voidage_viscous" }
+"fluidized_bed_pressure_drop_u" = { kind = "same-as", of = "fluidized_bed_pressure_drop" }
+"fluidized_bed_pressure_drop_propagate" = { kind = "same-as", of = "fluidized_bed_pressure_drop" }
+"bed_height_at_voidage_u" = { kind = "same-as", of = "bed_height_at_voidage" }
+"bed_height_at_voidage_propagate" = { kind = "same-as", of = "bed_height_at_voidage" }
+"ergun_minimum_fluidization_reynolds_u" = { kind = "same-as", of = "ergun_minimum_fluidization_reynolds" }
+"ergun_minimum_fluidization_reynolds_propagate" = { kind = "same-as", of = "ergun_minimum_fluidization_reynolds" }
+"wen_yu_minimum_fluidization_reynolds_u" = { kind = "same-as", of = "wen_yu_minimum_fluidization_reynolds" }
+"wen_yu_minimum_fluidization_reynolds_propagate" = { kind = "same-as", of = "wen_yu_minimum_fluidization_reynolds" }
+"chitester_minimum_fluidization_reynolds_u" = { kind = "same-as", of = "chitester_minimum_fluidization_reynolds" }
+"chitester_minimum_fluidization_reynolds_propagate" = { kind = "same-as", of = "chitester_minimum_fluidization_reynolds" }
+"grace_minimum_fluidization_reynolds_u" = { kind = "same-as", of = "grace_minimum_fluidization_reynolds" }
+"grace_minimum_fluidization_reynolds_propagate" = { kind = "same-as", of = "grace_minimum_fluidization_reynolds" }
+"richardson_minimum_fluidization_reynolds_u" = { kind = "same-as", of = "richardson_minimum_fluidization_reynolds" }
+"richardson_minimum_fluidization_reynolds_propagate" = { kind = "same-as", of = "richardson_minimum_fluidization_reynolds" }
+"saxena_vogel_minimum_fluidization_reynolds_u" = { kind = "same-as", of = "saxena_vogel_minimum_fluidization_reynolds" }
+"saxena_vogel_minimum_fluidization_reynolds_propagate" = { kind = "same-as", of = "saxena_vogel_minimum_fluidization_reynolds" }
+"babu_minimum_fluidization_reynolds_u" = { kind = "same-as", of = "babu_minimum_fluidization_reynolds" }
+"babu_minimum_fluidization_reynolds_propagate" = { kind = "same-as", of = "babu_minimum_fluidization_reynolds" }
+"thonglimp_minimum_fluidization_reynolds_u" = { kind = "same-as", of = "thonglimp_minimum_fluidization_reynolds" }
+"thonglimp_minimum_fluidization_reynolds_propagate" = { kind = "same-as", of = "thonglimp_minimum_fluidization_reynolds" }
+
 ["batch_kernel"]
 kind = "definition"
 method = "docs/methods/batch.md#batch_kernel"
@@ -238,350 +326,3 @@ kind = "published"
 method = "docs/methods/fluidization.md#thonglimp_minimum_fluidization_reynolds"
 note = "No work of the register is named for this function yet."
 
-["stokes_drag_coefficient_batch"]
-kind = "same-as"
-of = "stokes_drag_coefficient"
-
-["oseen_drag_coefficient_batch"]
-kind = "same-as"
-of = "oseen_drag_coefficient"
-
-["rouse_drag_coefficient_batch"]
-kind = "same-as"
-of = "rouse_drag_coefficient"
-
-["stokes_drag_coefficient_u"]
-kind = "same-as"
-of = "stokes_drag_coefficient"
-
-["stokes_drag_coefficient_propagate"]
-kind = "same-as"
-of = "stokes_drag_coefficient"
-
-["oseen_drag_coefficient_u"]
-kind = "same-as"
-of = "oseen_drag_coefficient"
-
-["oseen_drag_coefficient_propagate"]
-kind = "same-as"
-of = "oseen_drag_coefficient"
-
-["schiller_naumann_drag_coefficient_u"]
-kind = "same-as"
-of = "schiller_naumann_drag_coefficient"
-
-["schiller_naumann_drag_coefficient_propagate"]
-kind = "same-as"
-of = "schiller_naumann_drag_coefficient"
-
-["clift_gauvin_drag_coefficient_u"]
-kind = "same-as"
-of = "clift_gauvin_drag_coefficient"
-
-["clift_gauvin_drag_coefficient_propagate"]
-kind = "same-as"
-of = "clift_gauvin_drag_coefficient"
-
-["haider_levenspiel_drag_coefficient_u"]
-kind = "same-as"
-of = "haider_levenspiel_drag_coefficient"
-
-["haider_levenspiel_drag_coefficient_propagate"]
-kind = "same-as"
-of = "haider_levenspiel_drag_coefficient"
-
-["morrison_drag_coefficient_u"]
-kind = "same-as"
-of = "morrison_drag_coefficient"
-
-["morrison_drag_coefficient_propagate"]
-kind = "same-as"
-of = "morrison_drag_coefficient"
-
-["almedeij_drag_coefficient_u"]
-kind = "same-as"
-of = "almedeij_drag_coefficient"
-
-["almedeij_drag_coefficient_propagate"]
-kind = "same-as"
-of = "almedeij_drag_coefficient"
-
-["ceylan_drag_coefficient_u"]
-kind = "same-as"
-of = "ceylan_drag_coefficient"
-
-["ceylan_drag_coefficient_propagate"]
-kind = "same-as"
-of = "ceylan_drag_coefficient"
-
-["hadamard_rybczynski_factor_u"]
-kind = "same-as"
-of = "hadamard_rybczynski_factor"
-
-["hadamard_rybczynski_factor_propagate"]
-kind = "same-as"
-of = "hadamard_rybczynski_factor"
-
-["hadamard_rybczynski_drag_coefficient_u"]
-kind = "same-as"
-of = "hadamard_rybczynski_drag_coefficient"
-
-["hadamard_rybczynski_drag_coefficient_propagate"]
-kind = "same-as"
-of = "hadamard_rybczynski_drag_coefficient"
-
-["hadamard_rybczynski_terminal_velocity_u"]
-kind = "same-as"
-of = "hadamard_rybczynski_terminal_velocity"
-
-["hadamard_rybczynski_terminal_velocity_propagate"]
-kind = "same-as"
-of = "hadamard_rybczynski_terminal_velocity"
-
-["haider_levenspiel_shape_drag_coefficient_u"]
-kind = "same-as"
-of = "haider_levenspiel_shape_drag_coefficient"
-
-["haider_levenspiel_shape_drag_coefficient_propagate"]
-kind = "same-as"
-of = "haider_levenspiel_shape_drag_coefficient"
-
-["ganser_drag_coefficient_u"]
-kind = "same-as"
-of = "ganser_drag_coefficient"
-
-["ganser_drag_coefficient_propagate"]
-kind = "same-as"
-of = "ganser_drag_coefficient"
-
-["holzer_sommerfeld_drag_coefficient_u"]
-kind = "same-as"
-of = "holzer_sommerfeld_drag_coefficient"
-
-["holzer_sommerfeld_drag_coefficient_propagate"]
-kind = "same-as"
-of = "holzer_sommerfeld_drag_coefficient"
-
-["tran_cong_drag_coefficient_u"]
-kind = "same-as"
-of = "tran_cong_drag_coefficient"
-
-["tran_cong_drag_coefficient_propagate"]
-kind = "same-as"
-of = "tran_cong_drag_coefficient"
-
-["cheng_drag_coefficient_u"]
-kind = "same-as"
-of = "cheng_drag_coefficient"
-
-["cheng_drag_coefficient_propagate"]
-kind = "same-as"
-of = "cheng_drag_coefficient"
-
-["khan_richardson_drag_coefficient_u"]
-kind = "same-as"
-of = "khan_richardson_drag_coefficient"
-
-["khan_richardson_drag_coefficient_propagate"]
-kind = "same-as"
-of = "khan_richardson_drag_coefficient"
-
-["swamee_ojha_drag_coefficient_u"]
-kind = "same-as"
-of = "swamee_ojha_drag_coefficient"
-
-["swamee_ojha_drag_coefficient_propagate"]
-kind = "same-as"
-of = "swamee_ojha_drag_coefficient"
-
-["rouse_drag_coefficient_u"]
-kind = "same-as"
-of = "rouse_drag_coefficient"
-
-["rouse_drag_coefficient_propagate"]
-kind = "same-as"
-of = "rouse_drag_coefficient"
-
-["engelund_hansen_drag_coefficient_u"]
-kind = "same-as"
-of = "engelund_hansen_drag_coefficient"
-
-["engelund_hansen_drag_coefficient_propagate"]
-kind = "same-as"
-of = "engelund_hansen_drag_coefficient"
-
-["graf_drag_coefficient_u"]
-kind = "same-as"
-of = "graf_drag_coefficient"
-
-["graf_drag_coefficient_propagate"]
-kind = "same-as"
-of = "graf_drag_coefficient"
-
-["mikhailov_freire_drag_coefficient_u"]
-kind = "same-as"
-of = "mikhailov_freire_drag_coefficient"
-
-["mikhailov_freire_drag_coefficient_propagate"]
-kind = "same-as"
-of = "mikhailov_freire_drag_coefficient"
-
-["eotvos_number_u"]
-kind = "same-as"
-of = "eotvos_number"
-
-["eotvos_number_propagate"]
-kind = "same-as"
-of = "eotvos_number"
-
-["morton_number_u"]
-kind = "same-as"
-of = "morton_number"
-
-["morton_number_propagate"]
-kind = "same-as"
-of = "morton_number"
-
-["mendelson_bubble_velocity_u"]
-kind = "same-as"
-of = "mendelson_bubble_velocity"
-
-["mendelson_bubble_velocity_propagate"]
-kind = "same-as"
-of = "mendelson_bubble_velocity"
-
-["davies_taylor_bubble_velocity_u"]
-kind = "same-as"
-of = "davies_taylor_bubble_velocity"
-
-["davies_taylor_bubble_velocity_propagate"]
-kind = "same-as"
-of = "davies_taylor_bubble_velocity"
-
-["bubble_drag_coefficient_tomiyama_clean_u"]
-kind = "same-as"
-of = "bubble_drag_coefficient_tomiyama_clean"
-
-["bubble_drag_coefficient_tomiyama_clean_propagate"]
-kind = "same-as"
-of = "bubble_drag_coefficient_tomiyama_clean"
-
-["bubble_drag_coefficient_tomiyama_contaminated_u"]
-kind = "same-as"
-of = "bubble_drag_coefficient_tomiyama_contaminated"
-
-["bubble_drag_coefficient_tomiyama_contaminated_propagate"]
-kind = "same-as"
-of = "bubble_drag_coefficient_tomiyama_contaminated"
-
-["distorted_drag_coefficient_ishii_zuber_u"]
-kind = "same-as"
-of = "distorted_drag_coefficient_ishii_zuber"
-
-["distorted_drag_coefficient_ishii_zuber_propagate"]
-kind = "same-as"
-of = "distorted_drag_coefficient_ishii_zuber"
-
-["grace_terminal_velocity_u"]
-kind = "same-as"
-of = "grace_terminal_velocity"
-
-["grace_terminal_velocity_propagate"]
-kind = "same-as"
-of = "grace_terminal_velocity"
-
-["wen_yu_voidage_inertial_u"]
-kind = "same-as"
-of = "wen_yu_voidage_inertial"
-
-["wen_yu_voidage_inertial_propagate"]
-kind = "same-as"
-of = "wen_yu_voidage_inertial"
-
-["wen_yu_voidage_viscous_u"]
-kind = "same-as"
-of = "wen_yu_voidage_viscous"
-
-["wen_yu_voidage_viscous_propagate"]
-kind = "same-as"
-of = "wen_yu_voidage_viscous"
-
-["fluidized_bed_pressure_drop_u"]
-kind = "same-as"
-of = "fluidized_bed_pressure_drop"
-
-["fluidized_bed_pressure_drop_propagate"]
-kind = "same-as"
-of = "fluidized_bed_pressure_drop"
-
-["bed_height_at_voidage_u"]
-kind = "same-as"
-of = "bed_height_at_voidage"
-
-["bed_height_at_voidage_propagate"]
-kind = "same-as"
-of = "bed_height_at_voidage"
-
-["ergun_minimum_fluidization_reynolds_u"]
-kind = "same-as"
-of = "ergun_minimum_fluidization_reynolds"
-
-["ergun_minimum_fluidization_reynolds_propagate"]
-kind = "same-as"
-of = "ergun_minimum_fluidization_reynolds"
-
-["wen_yu_minimum_fluidization_reynolds_u"]
-kind = "same-as"
-of = "wen_yu_minimum_fluidization_reynolds"
-
-["wen_yu_minimum_fluidization_reynolds_propagate"]
-kind = "same-as"
-of = "wen_yu_minimum_fluidization_reynolds"
-
-["chitester_minimum_fluidization_reynolds_u"]
-kind = "same-as"
-of = "chitester_minimum_fluidization_reynolds"
-
-["chitester_minimum_fluidization_reynolds_propagate"]
-kind = "same-as"
-of = "chitester_minimum_fluidization_reynolds"
-
-["grace_minimum_fluidization_reynolds_u"]
-kind = "same-as"
-of = "grace_minimum_fluidization_reynolds"
-
-["grace_minimum_fluidization_reynolds_propagate"]
-kind = "same-as"
-of = "grace_minimum_fluidization_reynolds"
-
-["richardson_minimum_fluidization_reynolds_u"]
-kind = "same-as"
-of = "richardson_minimum_fluidization_reynolds"
-
-["richardson_minimum_fluidization_reynolds_propagate"]
-kind = "same-as"
-of = "richardson_minimum_fluidization_reynolds"
-
-["saxena_vogel_minimum_fluidization_reynolds_u"]
-kind = "same-as"
-of = "saxena_vogel_minimum_fluidization_reynolds"
-
-["saxena_vogel_minimum_fluidization_reynolds_propagate"]
-kind = "same-as"
-of = "saxena_vogel_minimum_fluidization_reynolds"
-
-["babu_minimum_fluidization_reynolds_u"]
-kind = "same-as"
-of = "babu_minimum_fluidization_reynolds"
-
-["babu_minimum_fluidization_reynolds_propagate"]
-kind = "same-as"
-of = "babu_minimum_fluidization_reynolds"
-
-["thonglimp_minimum_fluidization_reynolds_u"]
-kind = "same-as"
-of = "thonglimp_minimum_fluidization_reynolds"
-
-["thonglimp_minimum_fluidization_reynolds_propagate"]
-kind = "same-as"
-of = "thonglimp_minimum_fluidization_reynolds"

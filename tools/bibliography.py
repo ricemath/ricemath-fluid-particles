@@ -319,13 +319,10 @@ class Register:
                 "",
                 self.cite(key) + ("." if not self.cite(key).endswith(".") else ""),
             ]
-            if "doi" in w:
-                out.append(f"DOI: {w['doi']}")
-            out.extend(
-                (
-                    f"Publication data checked: {w['checked']}.",
-                    f"Read state: {READ_WORDS[self.best_read(key)]}.",
-                )
+            doi = f"DOI: {w['doi']}. " if "doi" in w else ""
+            out.append(
+                f"{doi}Publication data checked: {w['checked']}. "
+                f"Read state: {READ_WORDS[self.best_read(key)]}."
             )
             users = self.users(key)
             out += [
