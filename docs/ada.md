@@ -1923,3 +1923,7 @@ MIT OR Apache-2.0, at your option.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Not in the Ada package yet
+
+These functions of the C library have no Ada subprogram yet: `ergun_pressure_gradient`, `kozeny_carman_pressure_gradient`, `kta_pressure_gradient`, `stokes_number`, `hadamard_rybczynski_drag_coefficient` and `hadamard_rybczynski_terminal_velocity`. The Ganser, Holzer-Sommerfeld, Haider-Levenspiel shape and Tran-Cong drag coefficients are there under the kinds of `Drag_Law` in package `Law`.
