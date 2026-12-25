@@ -54,7 +54,10 @@ const LIST: &str = "excel-xll/src/udf_list.h";
 #[test]
 fn all_forms_covered() {
     let m = missing(&read(HEADER), &read(LIST));
-    assert!(m.is_empty(), "no _U form in excel-xll/ and no reason: {m:?}");
+    assert!(
+        m.is_empty(),
+        "no _U form in excel-xll/ and no reason: {m:?}"
+    );
 }
 
 #[test]
@@ -75,7 +78,10 @@ fn exclusions_have_reasons() {
     for (name, reason) in CANNOT {
         assert!(!name.is_empty());
         let r = reason.to_lowercase();
-        assert!(r.len() > 10 && !r.contains("not written yet"), "{name}: weak reason");
+        assert!(
+            r.len() > 10 && !r.contains("not written yet"),
+            "{name}: weak reason"
+        );
     }
 }
 
@@ -83,7 +89,10 @@ fn exclusions_have_reasons() {
 fn registered_forms_have_a_c_form() {
     let capi = capi_names(&read(HEADER));
     for n in xll_names(&read(LIST)) {
-        assert!(capi.contains(&n), "_U without a propagate form in capi: {n}");
+        assert!(
+            capi.contains(&n),
+            "_U without a propagate form in capi: {n}"
+        );
     }
 }
 
