@@ -166,6 +166,8 @@ Each call returns an `int32_t` status and writes the result through `out`. Use o
 | [`grace_terminal_velocity`](#grace_terminal_velocity) | Gives the steady rise speed of a bubble or a drop, with the Grace fit. |
 | [`random_bed_voidage_jeschar`](#random_bed_voidage_jeschar) | Gives the void fraction of a random bed of spheres in a tube, with the Jeschar fit. |
 | [`random_bed_voidage_dixon`](#random_bed_voidage_dixon) | Gives the void fraction of a random bed of spheres in a tube, with the Dixon fit. |
+| [`basset_history_force`](#basset_history_force) | Gives the Basset history force on a sphere from a list of relative velocities. |
+| [`particle_trajectory_step`](#particle_trajectory_step) | Moves a sphere one step along its path in a steady flow, with the drag law that you give. |
 
 ### Drag laws and callbacks
 
@@ -3387,6 +3389,102 @@ f32: status=0 result=0.42648
 ```
 
 - **Method:** It evaluates the fit against the ratio of the sphere diameter to the tube diameter.
+
+### `basset_history_force`
+
+- **In plain words:** Gives the Basset history force on a sphere. The force depends on how the speed of the sphere against the fluid changed in the past. You give the speeds at equal time steps.
+
+- **Call:** `int32_t rm_fluidparticles_basset_history_force(const double *relative_velocity, size_t n, double dt, double diameter, double rho_fluid, double mu, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_basset_history_force_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `relative_velocity` | `const double *` (`const float *` in `_f32`) | m/s | speed of the sphere against the fluid, oldest first | not NULL; `n` readable values; all finite |
+| `n` | `size_t` | 1 | number of values in `relative_velocity` | 2 or more |
+| `dt` | `double` (`float` in `_f32`) | s | time between two values | It must be more than 0. |
+| `diameter` | `double` (`float` in `_f32`) | m | sphere diameter | It must be more than 0. |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | It must be more than 0. |
+| `mu` | `double` (`float` in `_f32`) | Pa s | fluid viscosity | It must be more than 0. |
+| `out` | `double *` (`float *` in `_f32`) | - | where the result goes | not NULL, aligned, writable |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** `double` through `out` (`float` in `_f32`), unit: N. The force at the last time. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite, is 0 or less, or `n` is less than 2 (`invalid_input`). Correct the input that `detail.field` names.
+  - `relative_velocity` or `out` is NULL (`null_pointer`). Pass a valid address.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out = 0.0;
+float out32 = 0.0f;
+const double speed[4] = {0.0, 0.1, 0.2, 0.3};
+const float speed32[4] = {0.0f, 0.1f, 0.2f, 0.3f};
+int32_t status = rm_fluidparticles_basset_history_force(speed, 4, 0.01, 0.001, 1000.0, 0.001, &out, NULL);
+(void)printf("f64: status=%d result=%.15g\n", (int)status, out);
+status = rm_fluidparticles_basset_history_force_f32(speed32, 4, 0.01f, 0.001f, 1000.0f, 0.001f, &out32, NULL);
+(void)printf("f32: status=%d result=%.7g\n", (int)status, (double)out32);
+```
+```text
+f64: status=0 result=-9.2099403715184e-06
+f32: status=0 result=-9.209941e-06
+```
+
+- **Method:** It sums the change of the speed over each time step with weights that fall with age, as in the Basset integral.
+
+### `particle_trajectory_step`
+
+- **In plain words:** Moves a sphere one time step in a steady fluid with gravity. It uses the drag law that you give. Call it again and again to follow the path.
+
+- **Call:** `int32_t rm_fluidparticles_particle_trajectory_step(rm_fluidparticles_drag_fn drag, void *ctx, const double *state, double diameter, double rho_particle, double rho_fluid, double mu, double g, const double *fluid_velocity, double dt, double *out, rm_fluidparticles_error_detail *detail);` The single precision form is `rm_fluidparticles_particle_trajectory_step_f32`: each floating point value is a `float`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `drag` | `rm_fluidparticles_drag_fn` | - | your drag callback: it takes `re` and `ctx` and gives `Cd` | not NULL (NULL gives `null_pointer`); it must not unwind |
+| `ctx` | `void *` | - | pointer that the library passes to `drag` unchanged | may be NULL |
+| `state` | `const double *` (`const float *` in `_f32`) | m, m, m/s, m/s | 4 values: x, y, vx, vy | not NULL; all finite |
+| `diameter` | `double` (`float` in `_f32`) | m | sphere diameter | It must be more than 0. |
+| `rho_particle` | `double` (`float` in `_f32`) | kg/m^3 | sphere density | It must be more than 0. |
+| `rho_fluid` | `double` (`float` in `_f32`) | kg/m^3 | fluid density | It must be more than 0. |
+| `mu` | `double` (`float` in `_f32`) | Pa s | fluid viscosity | It must be more than 0. |
+| `g` | `double` (`float` in `_f32`) | m/s^2 | gravity in the positive y direction | It must be finite. |
+| `fluid_velocity` | `const double *` (`const float *` in `_f32`) | m/s | 2 values: fluid speed in x and y | not NULL; all finite |
+| `dt` | `double` (`float` in `_f32`) | s | time step | It must be more than 0. |
+| `out` | `double *` (`float *` in `_f32`) | - | where the 4 new state values go | not NULL; room for 4 values |
+| `detail` | `rm_fluidparticles_error_detail *` | - | error details | may be NULL |
+
+- **Result:** 4 values through `out` (`float` in `_f32`): the new x, y, vx and vy. The return value is the status (0 means success).
+
+- **Errors:**
+  - An input is not finite, or is 0 or less where it must be more than 0 (`invalid_input`). Correct the input that `detail.field` names.
+  - Your drag function gives a value that is not finite (`no_value`), or gives an error. An error in the callback does not go across the call: return a value that is not finite to show it.
+  - `drag`, `state`, `fluid_velocity` or `out` is NULL (`null_pointer`). Pass a valid address.
+
+- **Example:**
+
+<!-- example -->
+```c
+double out[4] = {0.0, 0.0, 0.0, 0.0};
+float out32[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+const double state[4] = {0.0, 0.0, 0.0, 0.0};
+const float state32[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+const double flow[2] = {0.0, 0.0};
+const float flow32[2] = {0.0f, 0.0f};
+int32_t status = rm_fluidparticles_particle_trajectory_step(drag_cd, NULL, state, 0.0001, 2650.0, 1000.0, 0.001, 9.81, flow, 0.0001, out, NULL);
+(void)printf("f64: status=%d vy=%.15g\n", (int)status, out[3]);
+status = rm_fluidparticles_particle_trajectory_step_f32(drag_cd_f32, NULL, state32, 0.0001f, 2650.0f, 1000.0f, 0.001f, 9.81f, flow32, 0.0001f, out32, NULL);
+(void)printf("f32: status=%d vy=%.7g\n", (int)status, (double)out32[3]);
+```
+```text
+PLACEHOLDER
+```
+
+- **Method:** It uses the fourth-order Runge-Kutta method on the force balance with drag, gravity with buoyancy, and added mass.
 
 ## Prebuilt archives
 
