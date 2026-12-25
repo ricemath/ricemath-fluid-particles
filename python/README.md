@@ -23,7 +23,7 @@ A wheel has no runtime dependency.
 | --- | --- | --- |
 | Linux, macOS and Windows (CPython 3.11 or later) | wheel | on PyPI |
 | Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t | wheel without abi3 | built for release tags that end with .0.0 |
+| Free-threaded Python 3.14t | wheel without abi3 | built for release tags that end with .0.0; not on PyPI yet |
 
 Use this line to import the package:
 
