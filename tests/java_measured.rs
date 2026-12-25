@@ -4,6 +4,9 @@
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const DIR: &str = "java/src/main/java/com/ricemath/fluidparticles";
 
 #[test]
@@ -22,6 +25,12 @@ fn sources_declare_the_types_and_kinds() {
 
 #[test]
 fn java_measured_checks_pass() {
+    if !tool_present("javac", "-version") {
+        return;
+    }
+    if !tool_present("java", "-version") {
+        return;
+    }
     let out = std::env::temp_dir().join("fp_java_measured_classes");
     let mut javac = Command::new("javac");
     javac.arg("-d").arg(&out);

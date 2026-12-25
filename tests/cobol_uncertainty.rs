@@ -3,6 +3,9 @@
 
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn read(path: &str) -> String {
     std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
@@ -10,6 +13,12 @@ fn read(path: &str) -> String {
 // The copybook and the check program are generated, not typed.
 #[test]
 fn cobol_files_are_generated_without_drift() {
+    let book = read("cobol/copy/RMUNCERTAIN.cpy");
+    assert!(book.contains("RM-STOKES-DRAG-COEFFICIENT-U"));
+    assert!(book.contains("rm_fluidparticles_stokes_drag_coefficient_propagate"));
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "cobol/tools/gen_uncertain.py", "--check"])
         .output()
@@ -19,9 +28,6 @@ fn cobol_files_are_generated_without_drift() {
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    let book = read("cobol/copy/RMUNCERTAIN.cpy");
-    assert!(book.contains("RM-STOKES-DRAG-COEFFICIENT-U"));
-    assert!(book.contains("rm_fluidparticles_stokes_drag_coefficient_propagate"));
 }
 
 // Plain usage comes first; the later section compares calls, shows note access and says plain calls do not change.
@@ -38,6 +44,9 @@ fn cobol_page_has_plain_part_first() {
     assert!(later.contains("RM-NOTE-TEXT-FN"));
     assert!(later.contains("The plain calls do not change"));
     assert!(later.contains(&read("cobol/examples/measured.out")));
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
         .output()
@@ -52,7 +61,7 @@ fn cobol_page_has_plain_part_first() {
 // The reference check program and the note example run with cobc (skipped without it).
 #[test]
 fn cobol_programs_match_references() {
-    if Command::new("cobc").arg("--version").output().is_err() {
+    if !tool_present("cobc", "--version") {
         return;
     }
     let build = Command::new("cargo")

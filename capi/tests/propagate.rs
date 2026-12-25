@@ -4,6 +4,9 @@ use ricemath_fluid_particles_capi::uncertain as u;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -183,11 +186,15 @@ fn run(cmd: &mut Command) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_cpp_layouts_and_propagation() {
     // Given both headers, when C99 and C++ programs compile in both include orders, then the layouts are frozen; the C99 propagation program passes.
     let root = root();
     let lib = build_library(&root);
+    if !tool_present("cc", "--version") || !tool_present("c++", "--version") {
+        return;
+    }
     let dir = root.join("target/capi-propagate");
     std::fs::create_dir_all(&dir).unwrap();
     let inc = [
@@ -225,16 +232,11 @@ fn c99_cpp_layouts_and_propagation() {
     assert!(run(&mut Command::new(&exe)).contains("propagate: ok"));
 }
 
+#[cfg(unix)]
 #[test]
 fn plain_header_unchanged_and_symbols_exported() {
     // Given the headers and the library, when they are compared, then the plain header is generated, new errors are distinct and every declared symbol is exported.
     let root = root();
-    run(Command::new("python3")
-        .args(["-I", "tools/gen_capi.py", "--check"])
-        .current_dir(&root));
-    run(Command::new("python3")
-        .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
-        .current_dir(&root));
     let plain =
         std::fs::read_to_string(root.join("capi/include/ricemath_fluidparticles.h")).unwrap();
     assert!(!plain.contains("propagate") && !plain.contains("rm_measured"));
@@ -249,6 +251,15 @@ fn plain_header_unchanged_and_symbols_exported() {
     ];
     assert_eq!(codes, [8, 9, 10]);
     let lib = build_library(&root);
+    if !tool_present("python3", "--version") || !tool_present("nm", "--version") {
+        return;
+    }
+    run(Command::new("python3")
+        .args(["-I", "tools/gen_capi.py", "--check"])
+        .current_dir(&root));
+    run(Command::new("python3")
+        .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
+        .current_dir(&root));
     let symbols = run(Command::new("nm").arg("-g").arg("--defined-only").arg(&lib));
     let exported: std::collections::BTreeSet<&str> = symbols
         .lines()

@@ -3,6 +3,9 @@
 use std::fs;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn run(args: &[&str]) -> std::process::Output {
     Command::new("python3")
         .arg("-I")
@@ -13,6 +16,9 @@ fn run(args: &[&str]) -> std::process::Output {
 
 #[test]
 fn generated_table_is_current() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = run(&["tools/gen_ada_uncertain_docs.py", "--check"]);
     assert!(
         out.status.success(),
@@ -23,6 +29,9 @@ fn generated_table_is_current() {
 
 #[test]
 fn coverage_check_passes_on_the_repository() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = run(&["tools/check_ada_coverage.py"]);
     assert!(
         out.status.success(),

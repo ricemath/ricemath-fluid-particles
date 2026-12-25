@@ -3,6 +3,9 @@
 
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const DIR: &str = "java/src/main/java/com/ricemath/fluidparticles";
 
 #[test]
@@ -28,6 +31,12 @@ fn every_propagate_method_has_a_measured_overload() {
 
 #[test]
 fn java_propagation_checks_pass() {
+    if !tool_present("javac", "-version") {
+        return;
+    }
+    if !tool_present("java", "-version") {
+        return;
+    }
     let lib = std::path::Path::new("target/release/libricemath_fluid_particles_capi.so");
     if !lib.exists() {
         return; // the library is built by the gate before the Java steps

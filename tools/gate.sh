@@ -422,6 +422,7 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+export RICEMATH_REPO_TESTS=1
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -655,7 +656,6 @@ bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_
 step "Python: free-threaded feature checks with the normal Python"
 (cd python/pyo3 && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" cargo check --offline --locked --no-default-features --features free-threaded)
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 step "Go: uncertainty coverage test and generated user page"
 cargo test --offline --locked $J --test go_uncertain_coverage
 python3 tools/gen_go_uncertain_docs.py --check
