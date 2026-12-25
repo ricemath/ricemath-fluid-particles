@@ -1,4 +1,5 @@
 with Ricemath_Fluid_Particles;
+with Uncertain;
 
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 --  Floating point formulas use native elementary functions.
@@ -8,6 +9,7 @@ generic
    with package N is new Ricemath_Fluid_Particles.Numerics (Real);
 package Drag_Curve with SPARK_Mode => Off is
    use N;
+   package U is new Uncertain (Real, N);
    --  Cd = (24/Re)(1+0.152 Re**0.677)+0.417/(1+5070 Re**(-0.94)).
    --  No units. Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
    function Clift_Gauvin_Drag_Coefficient (Re : Real) return Result;
@@ -32,4 +34,16 @@ package Drag_Curve with SPARK_Mode => Off is
    --  -0.116e-10 Re**2 exp(-0.444e-5 Re).
    --  No units. Errors: Invalid_Input(re), Out_Of_Range(re), No_Value.
    function Ceylan_Drag_Coefficient (Re : Real) return Result;
+   --  Measured overloads: Re carries a standard deviation. The gradient is
+   --  the exact derivative of the formula. The plain functions do not change.
+   function Clift_Gauvin_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result;
+   function Haider_Levenspiel_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result;
+   function Morrison_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result;
+   function Almedeij_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result;
+   function Ceylan_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result;
 end Drag_Curve;
