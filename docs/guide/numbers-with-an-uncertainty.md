@@ -50,7 +50,7 @@ println!("{cd}");
 48 +/- 0.96
 ```
 
-Other languages use the same idea. In Perl, `stokes_drag_coefficient( { value => 0.5, std_dev => 0.01 } )`. In C, `rm_measured re = { 0.5, 0.01 };` and `rm_fluidparticles_stokes_drag_coefficient_u`. In Go, the name ends in `U`. In Excel, the name ends in `_U`. See the page of your language: [Go](../go.md), [Python](../../python/README.md), [JavaScript](../../wasm/js/README.md), [R](../../r/README.md), [Java](../../java/README.md), [Perl](../perl.md), [MATLAB](../matlab.md), [Ada](../ada.md), [Fortran](../../fortran/README.md), [COBOL](../../cobol/README.md), [C](../c-api.md), [Excel](../excel.md).
+Other languages use the same idea. In Perl, `stokes_drag_coefficient( { value => 0.5, std_dev => 0.01 } )`. In C, `rm_measured re = { 0.5, 0.01 };` and `rm_fluidparticles_stokes_drag_coefficient_u`. In Go, the name ends in `U`. In C#, the name is the same and each real argument is `new Measured(0.5, 0.01)`. In Excel, the name ends in `_U`. See the page of your language: [Go](../go.md), [Python](../../python/README.md), [JavaScript](../../wasm/js/README.md), [R](../../r/README.md), [Java](../../java/README.md), [C# and .NET](../../csharp/README.md), [Perl](../perl.md), [MATLAB](../matlab.md), [Ada](../ada.md), [Fortran](../../fortran/README.md), [COBOL](../../cobol/README.md), [C](../c-api.md), [Excel](../excel.md).
 
 For JavaScript, Perl and MATLAB, the inputs count as independent. These languages take no correlation between two inputs.
 

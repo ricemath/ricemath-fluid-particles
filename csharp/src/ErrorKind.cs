@@ -23,4 +23,13 @@ public enum ErrorKind
 
     /// <summary>An error kind that this version does not know.</summary>
     UnknownError = 7,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 8,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation = 9,
+
+    /// <summary>No output has a finite, single-valued uncertainty.</summary>
+    Unavailable = 10,
 }

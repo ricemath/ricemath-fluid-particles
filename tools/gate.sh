@@ -561,6 +561,8 @@ if grep -q "<dependency " target/nuget/package.nuspec; then echo "GATE: the pack
 unzip -l "$nupkg" > target/nuget/list.txt
 grep -q "runtimes/$nuget_rid/native/libricemath_fluid_particles_capi.so" target/nuget/list.txt
 grep -q "lib/net10.0/RiceMath.FluidParticles.xml" target/nuget/list.txt
+# A private package cache: a cached older package of the same version must not hide the new one.
+export NUGET_PACKAGES="$PWD/target/nuget/cache-$$"
 dotnet build csharp/package-test/RiceMath.FluidParticles.PackageTests.csproj --nologo -v q -c Release \
   -p:RestoreSources="$PWD/target/nuget/pkg" -p:PackageVersion="$cargo_version"
 env -u RICEMATH_FLUID_PARTICLES_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
