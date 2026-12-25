@@ -12,6 +12,7 @@
 /* Given native R records, replay registered f64 UDFs with exact result bits. */
 #include <stdlib.h>
 #include "ricemath_fluidparticles.h"
+#include "xll_law.h"
 
 #define ARGS_UNARY a[0]
 static const XLOPER12 *call_UNARY(FARPROC address, const double *a) {
@@ -45,6 +46,8 @@ static const XLOPER12 *call_SENARY(FARPROC address, const double *a) {
 }
 #define ARGS_LAW3 (int32_t)a[0], a[1], a[2]
 #define call_LAW3 call_TERNARY
+#define ARGS_LAW4 law_drag, &(law_context){(int32_t)a[0], a[1], 0}, a[2], a[3]
+#define call_LAW4 call_QUATERNARY
 #define ARGS_LAW7 (int32_t)a[0], a[1], a[2], a[3], a[4], a[5], a[6]
 static const XLOPER12 *call_LAW7(FARPROC address, const double *a) {
   XLOPER12 *(WINAPI *call)(double, double, double, double, double, double, double) = NULL;
@@ -67,6 +70,7 @@ typedef struct {
 #define TYPE_QUINARY "QBBBBB$"
 #define TYPE_SENARY "QBBBBBB$"
 #define TYPE_LAW3 "QBBB$"
+#define TYPE_LAW4 "QBBBB$"
 #define TYPE_LAW7 "QBBBBBBB$"
 #define UDF(name, id, shape, help) {#name, core_##name, call_##shape, TYPE_##shape},
 static const replay_row replay_rows[] = {
@@ -126,6 +130,20 @@ static unsigned coverage(void) {
     "grace_terminal_velocity",
     "random_bed_voidage_jeschar",
     "random_bed_voidage_dixon",
+    "almedeij_drag_coefficient",
+    "ceylan_drag_coefficient",
+    "engelund_hansen_drag_coefficient",
+    "graf_drag_coefficient",
+    "mikhailov_freire_drag_coefficient",
+    "wen_yu_voidage_inertial",
+    "wen_yu_voidage_viscous",
+    "fluidized_bed_pressure_drop",
+    "bed_height_at_voidage",
+    "richardson_minimum_fluidization_reynolds",
+    "saxena_vogel_minimum_fluidization_reynolds",
+    "babu_minimum_fluidization_reynolds",
+    "thonglimp_minimum_fluidization_reynolds",
+    "terminal_reynolds_number",
   };
   unsigned missing = 0;
   for (uint64_t i = 0; i < sizeof required / sizeof required[0]; ++i) {

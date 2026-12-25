@@ -79,6 +79,22 @@ X34_PROTOTYPES = {
     "random_bed_voidage_dixon": "diameter_ratio",
 }
 
+MISSING_PROTOTYPES = {
+    "di_felice_wall_factor": "re wall_ratio",
+    "dimensionless_diameter": "diameter rho_particle rho_fluid mu g",
+    "dimensionless_velocity": "velocity rho_particle rho_fluid mu g",
+    "ferguson_church_dimensionless_velocity": "d_star c1 c2",
+    "francis_wall_factor": "wall_ratio",
+    "haberman_sayre_wall_factor": "wall_ratio",
+    "hadamard_rybczynski_drag_coefficient": "re viscosity_ratio",
+    "hadamard_rybczynski_factor": "viscosity_ratio",
+    "hadamard_rybczynski_terminal_velocity": "diameter rho_particle rho_fluid mu mu_particle g",
+    "holzer_sommerfeld_drag_coefficient": "re sphericity crosswise_sphericity",
+    "munroe_wall_factor": "wall_ratio",
+    "stokes_number": "velocity diameter rho_particle mu length",
+    "tran_cong_drag_coefficient": "re diameter_ratio circularity",
+}
+
 
 def load() -> ct.CDLL:
     """Load the override, wheel or repository release library and declare every C signature.
@@ -113,7 +129,7 @@ def load() -> ct.CDLL:
             f"fallback={fallback}: {'; '.join(errors)}"
         )
         raise LibraryNotFoundError(message)
-    for name, parameters in (PROTOTYPES | X34_PROTOTYPES).items():
+    for name, parameters in (PROTOTYPES | X34_PROTOTYPES | MISSING_PROTOTYPES).items():
         for suffix, scalar, callback in (
             ("", ct.c_double, rm_fluidparticles_drag_fn),
             ("_f32", ct.c_float, rm_fluidparticles_drag_fn_f32),

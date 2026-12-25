@@ -5,7 +5,7 @@ from collections.abc import Callable
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import ERROR_DETAIL, LIB, PROTOTYPES, X34_PROTOTYPES
+from ._native import ERROR_DETAIL, LIB, MISSING_PROTOTYPES, PROTOTYPES, X34_PROTOTYPES
 from ._uncertain import dispatch
 
 
@@ -52,5 +52,12 @@ SETTLING_FUNCTIONS = {
 X34_FUNCTIONS = {
     name + suffix: _make(name, parameters, suffix)
     for name, parameters in X34_PROTOTYPES.items()
+    for suffix in ("", "_f32")
+}
+
+
+MISSING_FUNCTIONS = {
+    name + suffix: _make(name, parameters, suffix)
+    for name, parameters in MISSING_PROTOTYPES.items()
     for suffix in ("", "_f32")
 }

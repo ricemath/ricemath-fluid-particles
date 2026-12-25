@@ -74,7 +74,7 @@ def test_every_ctypes_name_exists_in_pyo3(native_pyo3: object) -> None:
 
 def test_signatures_are_equal(native_pyo3: object) -> None:
     """Given each function, f64 and f32, then parameter names, order and defaults are equal."""
-    assert len(CALLABLES) == 106
+    assert len(CALLABLES) == 132
     for name in CALLABLES:
         native = shape(getattr(native_pyo3, name))
         assert native == shape(getattr(pyrmathfluidparticles, name)), name

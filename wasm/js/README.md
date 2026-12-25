@@ -1022,6 +1022,28 @@ console.log(f32.settlingVelocity(LAW.SCHILLER_NAUMANN, 1, 1e-4, 2650, 1000, 1e-3
 
 - **Method:** It runs the terminal velocity solver with the drag function of the law.
 
+**More functions.** These 13 functions come from the C library and have the same forms as the sections above: `f64.<name>(...)`, `f32.<name>(...)`, `f64.call('<c_name>', [...])` and the measured form with `{ value, stdDev }` inputs. A bad input throws `FluidParticlesError` with the code `invalid_input` (an input is not finite or is outside its limit) or `out_of_range` (a value is outside the range of the method). Each result is a `number` in the unit that the table gives.
+
+| Function | Inputs (unit) | Result (unit) |
+|---|---|---|
+| `diFeliceWallFactor` | `re` (1), `wallRatio` (1) | wall factor (1) |
+| `francisWallFactor`, `habermanSayreWallFactor`, `munroeWallFactor` | `wallRatio` (1) | wall factor (1) |
+| `dimensionlessDiameter` | `diameter` (m), `rhoParticle` (kg/m³), `rhoFluid` (kg/m³), `mu` (Pa·s), `g` (m/s²) | dimensionless diameter (1) |
+| `dimensionlessVelocity` | `velocity` (m/s), `rhoParticle`, `rhoFluid`, `mu`, `g` | dimensionless velocity (1) |
+| `fergusonChurchDimensionlessVelocity` | `dStar` (1), `c1` (1), `c2` (1) | dimensionless velocity (1) |
+| `stokesNumber` | `velocity` (m/s), `diameter` (m), `rhoParticle` (kg/m³), `mu` (Pa·s), `length` (m) | Stokes number (1) |
+| `holzerSommerfeldDragCoefficient` | `re` (1), `sphericity` (1), `crosswiseSphericity` (1) | drag coefficient (1) |
+| `tranCongDragCoefficient` | `re` (1), `diameterRatio` (1), `circularity` (1) | drag coefficient (1) |
+| `hadamardRybczynskiDragCoefficient` | `re` (1), `viscosityRatio` (1) | drag coefficient (1) |
+| `hadamardRybczynskiFactor` | `viscosityRatio` (1) | factor (1) |
+| `hadamardRybczynskiTerminalVelocity` | `diameter` (m), `rhoParticle`, `rhoFluid` (kg/m³), `mu` (Pa·s), `muParticle` (Pa·s), `g` (m/s²) | terminal velocity (m/s) |
+
+```js
+console.log(f64.stokesNumber(1, 1e-5, 1000, 1.8e-5, 0.01)); // 0.030864197530864196
+console.log(f64.diFeliceWallFactor(10, 0.1)); // 0.8615753663227014
+console.log(f64.hadamardRybczynskiTerminalVelocity(5e-5, 1000, 1.2, 1.8e-5, 0.001, 9.81)); // 0.0760518538647343
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

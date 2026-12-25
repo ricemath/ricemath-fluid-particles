@@ -40,12 +40,17 @@ else:
         OutOfRangeError,
         UnavailableError,
     )
-    from ._functions import FUNCTIONS, SETTLING_FUNCTIONS, X34_FUNCTIONS
+    from ._functions import (
+        FUNCTIONS,
+        MISSING_FUNCTIONS,
+        SETTLING_FUNCTIONS,
+        X34_FUNCTIONS,
+    )
     from ._laws import LAW_FUNCTIONS, DragLaw, drag_law, drag_law_f32
     from ._native import LIB, LibraryNotFoundError
 
     __version__: str = LIB.rm_fluidparticles_version().decode("utf-8")
-    _TABLE_FUNCTIONS = FUNCTIONS | SETTLING_FUNCTIONS | LAW_FUNCTIONS | X34_FUNCTIONS
+    _TABLE_FUNCTIONS = FUNCTIONS | SETTLING_FUNCTIONS | LAW_FUNCTIONS | X34_FUNCTIONS | MISSING_FUNCTIONS
 
 __all__ = [
     "BadCorrelationError",
