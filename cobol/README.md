@@ -798,4 +798,22 @@ CALL RM-EOTVOS-NUMBER-U
           BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
 ```
 
-With the standard deviations 0.00001, 1, 0.001, 0.000072 and 0.00981 the value is 13.611375 and `RM-OUT-STD-DEV` is about 0.036. The other 20 functions follow in a continuation task.
+With the standard deviations 0.00001, 1, 0.001, 0.000072 and 0.00981 the value is 13.611375 and `RM-OUT-STD-DEV` is about 0.036. The other 20 functions follow in continuation tasks.
+
+### More functions with an uncertainty entry (part 2)
+
+These 10 functions have the same entry form, in ASCII order of their names: `RM-GRACE-TERMINAL-VELOCITY-U`, `RM-GRAVITY-YIELD-NUMBER-U`, `RM-HABERMAN-SAYRE-WALL-FACTOR-U`, `RM-HADAMARD-RYBCZYNSKI-DRAG-COEFFICIENT-U`, `RM-HADAMARD-RYBCZYNSKI-FACTOR-U`, `RM-HADAMARD-RYBCZYNSKI-TERMINAL-VELOCITY-U`, `RM-HOLZER-SOMMERFELD-DRAG-COEFFICIENT-U`, `RM-MENDELSON-BUBBLE-VELOCITY-U`, `RM-MORTON-NUMBER-U` and `RM-MUNROE-WALL-FACTOR-U`. Example with the Morton number (particle density 3, fluid density 1, viscosity 1, surface tension 1, g 9):
+
+```cobol
+*> plain call: the value only
+CALL "rm_fluidparticles_morton_number"
+    USING BY VALUE WS-V(1) BY VALUE WS-V(2) BY VALUE WS-V(3) BY VALUE WS-V(4) BY VALUE WS-V(5)
+          BY REFERENCE WS-PLAIN BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
+*> with an uncertainty: the same value (same bits) and its standard deviation
+CALL RM-MORTON-NUMBER-U
+    USING BY REFERENCE WS-VALS BY REFERENCE WS-DEVS BY VALUE WS-NULL
+          BY REFERENCE RM-MEASURED-OUT BY REFERENCE WS-GRADS
+          BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
+```
+
+With the standard deviations 0.003, 0.001, 0.001, 0.001 and 0.009 the value is 18 and `RM-OUT-STD-DEV` is about 0.106. The other 10 functions follow in a continuation task.
