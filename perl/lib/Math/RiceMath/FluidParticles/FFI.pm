@@ -255,9 +255,10 @@ sub call_basset {
         reason    => 'relative_velocity must be an array reference',
     ) if ref $samples ne 'ARRAY';
     my $count = scalar @{$samples};
-    my $fn    = $function{$cname} //= _ffi()
-        ->function( $cname => [ "${type}[]", 'size_t', ($type) x 4, "${type}*", 'detail_t' ] =>
-            'sint32' );
+    my $fn    = $function{$cname}
+        //= _ffi()
+        ->function(
+        $cname => [ "${type}[]", 'size_t', ($type) x 4, "${type}*", 'detail_t' ] => 'sint32' );
     my $detail = Math::RiceMath::FluidParticles::Detail->new;
     my $out    = 0;
     my $status = $fn->call( [ @{$samples}, 0 ], $count, @arg, \$out, $detail );
@@ -272,7 +273,8 @@ sub call_step {
     my $fn = $function{$cname} //= _ffi()->function(
         $cname => [
             $type eq 'float' ? 'drag_fn_f32' : 'drag_fn',
-            'opaque', "${type}[4]", ($type) x 5, "${type}[2]", $type, "${type}[4]", 'detail_t'
+            'opaque',     "${type}[4]", ($type) x 5,
+            "${type}[2]", $type, "${type}[4]", 'detail_t'
         ] => 'sint32'
     );
     my ( $failed, $saved );

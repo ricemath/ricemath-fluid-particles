@@ -71,7 +71,14 @@ is( [ grep { !Math::RiceMath::FluidParticles->can($_) } map { ( $_, $_ . '_f32' 
 # Given a wrong argument count or a drag that is not a code ref, when the function runs, then it dies.
 ok( dies { Math::RiceMath::FluidParticles::basset_history_force( [1], 0.1 ) },
     'basset_history_force rejects a wrong argument count' );
-ok( dies { Math::RiceMath::FluidParticles::particle_trajectory_step( [ 0, 0, 0, 0 ], 1, 2, 3, 4, 5, [ 0, 0 ], 0.1, 7 ) },
-    'particle_trajectory_step rejects a drag that is not a code ref' );
+ok( dies {
+        Math::RiceMath::FluidParticles::particle_trajectory_step(
+            [ 0, 0, 0, 0 ],
+            1,   2, 3, 4, 5, [ 0, 0 ],
+            0.1, 7
+        )
+    },
+    'particle_trajectory_step rejects a drag that is not a code ref'
+);
 is( scalar( keys %name ), 16, 'Perl binds the 16 functions of the C ABI' );
 done_testing;
