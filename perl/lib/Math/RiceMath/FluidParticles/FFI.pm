@@ -246,6 +246,62 @@ sub call_drag {
     return $out;
 }
 
+# basset_history_force: $samples is an array ref of relative velocities. The C call has the
+# pointer and the count.
+sub call_basset_history_force {
+    my ( $name, $cname, $type, $samples, @arg ) = @_;
+    croak "$name needs (relative_velocity, dt, diameter, rho_fluid, mu)" if @arg != 4;
+    Math::RiceMath::FluidParticles::Error::InvalidInput->throw(
+        kind_name => 'invalid_input',
+        reason    => 'relative_velocity must be an array reference',
+    ) if ref $samples ne 'ARRAY';
+    my $count = scalar @{$samples};
+    my $fn    = $function{$cname}
+        //= _ffi()
+        ->function(
+        $cname => [ "${type}[]", 'size_t', ($type) x 4, "${type}*", 'detail_t' ] => 'sint32' );
+    my $detail = Math::RiceMath::FluidParticles::Detail->new;
+    my $out    = 0;
+    my $status = $fn->call( [ @{$samples}, 0 ], $count, @arg, \$out, $detail );
+    Math::RiceMath::FluidParticles::Error->throw_status( $status, $detail ) if $status;
+    return $out;
+}
+
+# particle_trajectory_step: the state and fluid velocity are array refs. An error in the drag
+# callback is saved, and it is thrown again after the C call returns.
+sub call_particle_trajectory_step {
+    my ( $name, $cname, $type, @given ) = @_;
+    my $drag = pop @given;
+    croak "$name needs (state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt, drag)"
+        if @given != 8 || ref $drag ne 'CODE';
+    my ( $state, @scalar ) = @given;
+    my ( $fluid, $dt ) = splice @scalar, 5, 2;
+    my $fn = $function{$cname} //= _ffi()->function(
+        $cname => [
+            $type eq 'float' ? 'drag_fn_f32' : 'drag_fn',
+            'opaque',     "${type}[4]", ($type) x 5,
+            "${type}[2]", $type, "${type}[4]", 'detail_t'
+        ] => 'sint32'
+    );
+    my ( $failed, $saved );
+    my $closure = _ffi()->closure(
+        sub {
+            my ($re) = @_;
+            my $value = eval { $drag->($re) };
+            return $value if !$@ && defined $value;
+            ( $failed, $saved ) = ( 1, $@ ) if $@ && !$failed;
+            return 'NaN' + 0;
+        }
+    );
+    my $detail = Math::RiceMath::FluidParticles::Detail->new;
+    my @out    = ( 0, 0, 0, 0 );
+    my $status
+        = $fn->call( $closure, undef, [ @{$state} ], @scalar, [ @{$fluid} ], $dt, \@out, $detail );
+    die $saved                                                              if $failed;    ## no critic (ErrorHandling::RequireCarping) -- the saved exception, unchanged
+    Math::RiceMath::FluidParticles::Error->throw_status( $status, $detail ) if $status;
+    return [@out];
+}
+
 ## no critic (Modules::ProhibitMultiplePackages) -- keep the internal ABI record with its loader
 package Math::RiceMath::FluidParticles::Detail;
 

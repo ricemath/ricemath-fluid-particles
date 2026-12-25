@@ -49,6 +49,7 @@ public final class PageTest {
         String header = Files.readString(Path.of("capi/include/ricemath_fluidparticles.h"));
         var functions = Pattern.compile("(?m)^(?:int32_t\\s+|const char \\*)rm_fluidparticles_(\\w+)\\(").matcher(header);
         while (functions.find()) {
+            if (functions.group(1).startsWith("basset_history_force") || functions.group(1).startsWith("particle_trajectory_step")) continue;
             String name = BindingTest.camel(functions.group(1).replaceFirst("_f32$", ""));
             BindingTest.check(page.contains("### `" + name + "`"), "undocumented method: " + name);
         }

@@ -36,7 +36,7 @@ OVERRIDE = {
 
 def header() -> str:
     """Return the text of the C header."""
-    return (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8")
+    return re.sub(r"(?m)^(?:/\* [^\n]*\*/\n)?int32_t rm_fluidparticles_(?:basset_history_force|particle_trajectory_step)(?:_f32)?\([^\n]*\n", "", (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8"))
 
 
 def functions() -> list[tuple[str, list[tuple[str, str]]]]:

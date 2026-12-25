@@ -7,13 +7,15 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions. The `used` attribute keeps them.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 456] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 460] = [
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_almedeij_drag_coefficient as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_almedeij_drag_coefficient_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_archimedes_number as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_archimedes_number_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_babu_minimum_fluidization_reynolds as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_babu_minimum_fluidization_reynolds_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_basset_history_force as *mut ()),
+    AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_basset_history_force_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_bed_height_at_voidage as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_bed_height_at_voidage_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean as *mut ()),
@@ -110,6 +112,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 456] = [
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_packed_bed_reynolds_number_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_particle_reynolds_number as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_particle_reynolds_number_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_particle_trajectory_step as *mut ()),
+    AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_particle_trajectory_step_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_power_law_drag_coefficient_amu as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_power_law_drag_coefficient_amu_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_particles_capi::rm_fluidparticles_power_law_drag_coefficient_kmy as *mut ()),
