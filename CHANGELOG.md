@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package (`extra-sdist`, no built C library, not on PyPI yet) and wheels for free-threaded Python 3.14t (`extra-freethreaded-*`); the pyo3 module keeps the C functions and the ctypes layer loads them from it as a last step.
 - COBOL: copybook `RMUNCERTAIN` has `-U` entries for the first 44 in-scope double precision functions; they call the C `_propagate` functions with tables by reference and return a gradient and a note (`near_limit` as success). Plain calls do not change. `cobol/tools/gen_uncertain.py` generates the copybook and the check program from `tests/data/uncertain_reference.tsv`; the other 30 functions follow in a continuation task.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built without fused multiply-add and replayed against the baseline results); the normal archives stay baseline.
 - Python, JavaScript, Excel add-in and Excel XLL: the C library functions that these folders lacked are added (13 in Python, JavaScript and the add-in, 14 in the XLL), each with a test against the reference data of `tests/data/` and one invalid input.

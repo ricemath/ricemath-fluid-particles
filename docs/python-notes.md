@@ -156,3 +156,10 @@ It is `pyrmathfluidparticles._laws` for the `ctypes` layer.
 
 `fp.__version__` is the version string of the library.
 The package has type stubs and a `py.typed` file for type checkers.
+
+## Source package and free-threaded wheels
+
+The source package comes from `maturin sdist` and holds the Rust sources, the lock files and both licence files, but no built C library; the pyo3 module links the `capi/` crate and keeps every C function (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), and the ctypes layer loads them from the module file as its last step.
+The free-threaded wheels for Python 3.14t use `--no-default-features --features free-threaded`, which drops abi3 and declares the module with `gil_used = false`.
+The workflow `wheels.yml` builds both as `extra-` artifacts, so the `publish` job does not take them, and `tools/python/sdist_install_check.sh` installs the source package with no C library and replays the fixtures.
+
