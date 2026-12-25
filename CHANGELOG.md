@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tests: `cargo test` passes with Rust only. The tests that start `cc`, `c++`, `python3`, `nm`, `cobc`, `gfortran`, `javac` or `java` use `tool_present` (`tests/tool_present/mod.rs`, `capi/tests/tool_present/mod.rs`), print a SKIP line when the program is missing and fail when `RICEMATH_REPO_TESTS=1` (the gate sets it). C tests are Unix only.
+
 - Perl: 13 functions that Perl lacked (`almedeij_drag_coefficient` to `wen_yu_voidage_viscous`) are bound with their `_f32` twins and the uncertainty form; the replay test now binds all 65 functions and `perl/t/11-coverage.t` reads the C header and fails, naming a function that Perl lacks. Fortran: the 30 functions that had no `Measured` form now have one (`fortran/tools/gen.py` fails when a `_u` function of the C header has none).
 - C#: each of the 74 in-scope methods has an overload with the same name that takes `Measured` arguments and returns `MeasuredResult` (`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable`), and a method with the ending `Propagate` for spans and a correlation matrix. New error kinds `BadStdDev`, `BadCorrelation` and `Unavailable`. `csharp/tools/gen_uncertain.py` writes the methods; `tests/csharp_propagate.rs` checks the coverage; the test program replays `tests/data/uncertain_reference.tsv`. Plain calls do not change. Added to `csharp/README.md` and the guide.
 - Guide: new page `docs/guide/numbers-with-an-uncertainty.md` (when to use it, `std_dev`, warnings, unavailable outputs, correlated inputs, first order). README.md has a later section with the plain and the measured call side by side. `docs/pages/functions.md` lists the measured form, warnings and unavailable outputs of each in-scope function. Plain calls do not change.
