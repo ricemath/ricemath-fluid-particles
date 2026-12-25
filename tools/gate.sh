@@ -836,6 +836,9 @@ nice -n 10 fpm test --compiler gfortran --build-dir "$PWD/target/fortran" \
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -static-libgcc -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+step "XLL: uncertainty coverage test and generated examples"
+cargo test --offline --locked $J --test xll_uncertain_coverage
+python3 -I tools/gen_xll_uncertain_docs.py --check
 step "XLL: capi static library (windows-gnu)"
 cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-particles-capi
 step "XLL: cross build with -Werror"

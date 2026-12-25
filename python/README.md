@@ -3364,9 +3364,9 @@ An `_f32` name rounds the inputs to f32 and calculates in f32.
 
 ## Accuracy
 
-The library was compared with 4322 reference cases.
-1196 of them are error cases, where the correct answer is an error.
-The comparison covers 36 functions in f64 and in f32.
+The library was compared with 4684 reference cases.
+1351 of them are error cases, where the correct answer is an error.
+The comparison covers 43 functions in f64 and in f32.
 The largest difference is 39.34 in units of `eps * scale` (`khan_richardson_drag_coefficient`, f64).
 Some coefficients come from commonly quoted forms and are not yet checked against their papers.
 The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) has the full result.
