@@ -408,10 +408,12 @@ internal static class Checks
         Check(FluidParticles.ParticleReynoldsNumberPropagate(v, u, linked).StdDev != independent.StdDev, "linked inputs");
         var shape = Assert<FluidParticlesException>(() => FluidParticles.ParticleReynoldsNumberPropagate(v, u, new double[2, 2]));
         Check(shape.Kind == ErrorKind.BadCorrelation, "correlation shape");
+#if !PACKAGE_REPLAY
         var unavailable = new MeasuredResult("x", double.NaN, double.NaN, [], [], "jump");
         Check(!unavailable.IsAvailable, "IsAvailable");
         var read = Assert<FluidParticlesException>(() => { _ = unavailable.Value; });
         Check(read.Kind == ErrorKind.Unavailable && read.Reason == "jump", "unavailable read");
+#endif
     }
 
     internal static string[] UncertainExample()
