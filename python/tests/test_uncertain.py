@@ -6,14 +6,17 @@ import sys
 import warnings
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any, TypeAlias
 
-import pyrmathfluidparticles as fp
 import pytest
 
+import pyrmathfluidparticles as fp
+
+Value: TypeAlias = Any  # a measured test double or number
 REFERENCE = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
 
 
-def _u(func: Callable[..., object], *args: object) -> object:
+def _u(func: Callable[..., Value], *args: Value) -> Value:
     """Call a function with measured arguments; the result is a measured object."""
     return func(*args)
 
@@ -23,12 +26,12 @@ class Lin:
 
     def __init__(self, nominal: float, terms: dict[object, tuple[float, float]]) -> None:
         """Store the nominal value and the coefficient and deviation of each base variable."""
-        self.nominal, self.terms = float(nominal), dict(terms)
+        self.nominal, self.terms = nominal, terms.copy()
 
     @classmethod
     def base(cls, nominal: float, std_dev: float, key: object) -> "Lin":
         """Return an independent base variable."""
-        return cls(nominal, {key: (1.0, float(std_dev))})
+        return cls(nominal, {key: (1.0, std_dev)})
 
     @property
     def std_dev(self) -> float:
@@ -42,7 +45,7 @@ class Lin:
         )
 
     def _combine(self, other: "Lin | float", sign: float) -> "Lin":
-        terms = dict(self.terms)
+        terms = self.terms.copy()
         if isinstance(other, Lin):
             for k, (c, s) in other.terms.items():
                 terms[k] = (terms.get(k, (0.0, s))[0] + sign * c, s)
@@ -132,17 +135,17 @@ def test_correlated_inputs_use_covariance() -> None:
 def test_bad_std_dev(bad: float) -> None:
     """Given an invalid deviation, then the error names std_dev."""
     with pytest.raises(fp.BadStdDevError, match="std_dev"):
-        fp.stokes_drag_coefficient(Raw(0.5, bad))
+        _u(fp.stokes_drag_coefficient, Raw(0.5, bad))
 
 
 def test_out_of_range_and_nonnumber() -> None:
     """Given a bad nominal or a non-number, then the plain errors are kept."""
     with pytest.raises(fp.OutOfRangeError):
-        fp.stokes_drag_coefficient(Lin.base(5.0, 0.1, "x"))
-    nonnumbers: list[object] = [[0.5], "a"]
+        _u(fp.stokes_drag_coefficient, Lin.base(5.0, 0.1, "x"))
+    nonnumbers: list[Value] = [[0.5], "a"]
     for bad in nonnumbers:
         with pytest.raises(Exception, match=r"."):
-            fp.stokes_drag_coefficient(bad)
+            _u(fp.stokes_drag_coefficient, bad)
 
 
 def test_near_limit_warning() -> None:
@@ -153,7 +156,7 @@ def test_near_limit_warning() -> None:
     assert math.isfinite(result.std_dev)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        fp.stokes_drag_coefficient(Lin.base(0.5, 0.001, "x"))
+        _u(fp.stokes_drag_coefficient, Lin.base(0.5, 0.001, "x"))
 
 
 def test_plain_path_unchanged() -> None:

@@ -10,6 +10,7 @@ import ctypes as ct
 import math
 import warnings
 from collections.abc import Callable
+from typing import Any, TypeAlias
 
 from ._errors import (
     BadCorrelationError,
@@ -20,6 +21,7 @@ from ._errors import (
 )
 from ._native import ERROR_DETAIL, LIB
 
+Value: TypeAlias = Any  # a caller's measured object or number; no library is imported
 _BAD_STD_DEV, _BAD_CORRELATION, _UNAVAILABLE = 8, 9, 10
 _PROTOTYPED: set[str] = set()
 
@@ -56,7 +58,7 @@ def _native(name: str, *, f32: bool) -> Callable[..., int]:
     return function
 
 
-def _correlation(measured: list[object | None]) -> list[float] | None:
+def _correlation(measured: list[Value]) -> list[float] | None:
     """Build a row-major correlation matrix from covariance, or None for independent inputs."""
     n = len(measured)
     matrix = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
@@ -79,7 +81,7 @@ def _correlation(measured: list[object | None]) -> list[float] | None:
     return [v for row in matrix for v in row] if used else None
 
 
-def _raise(code: int, detail: object, name: str, *, output: bool) -> None:
+def _raise(code: int, detail: Value, name: str, *, output: bool) -> None:
     kind = code & 255
     classes = {
         _BAD_STD_DEV: BadStdDevError,
@@ -103,9 +105,9 @@ def dispatch(
     plain: Callable[..., float],
     *,
     f32: bool,
-    bound: dict[str, object],
+    bound: dict[str, Value],
     rejected: BaseException,
-) -> object:
+) -> Value:
     """Re-raise the plain path's error unless a measured object is present, else propagate."""
     if not any(is_measured(x) for x in bound.values()):
         raise rejected
@@ -118,8 +120,8 @@ def call(
     plain: Callable[..., float],
     *,
     f32: bool,
-    bound: dict[str, object],
-) -> object:
+    bound: dict[str, Value],
+) -> Value:
     """Evaluate the plain function at the nominals and attach the first-order uncertainty."""
     xs = [bound[p] for p in params]
     flags = [is_measured(x) for x in xs]
