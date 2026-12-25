@@ -7,15 +7,25 @@ capi/include/ricemath_fluid_particles_uncertain.h; the input names come from the
 
 import pathlib
 import re
-import sys
+import importlib.util
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 PLAIN = (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8")
 UNC = (ROOT / "capi/include/ricemath_fluid_particles_uncertain.h").read_text(encoding="utf-8")
 OUT = ROOT / "csharp/src/FluidParticles.Uncertain.g.cs"
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from gen_binding import pascal  # noqa: E402  one PascalCase rule for both generators
+
+
+def load_pascal():
+    """Return pascal from gen_binding.py, so both generators share one rule."""
+    path = pathlib.Path(__file__).resolve().parent / "gen_binding.py"
+    spec = importlib.util.spec_from_file_location("gen_binding", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.pascal
+
+
+pascal = load_pascal()
 
 
 def camel(name: str) -> str:
