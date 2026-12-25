@@ -115,21 +115,21 @@ func tomiyamaDual(x, sd []float64, l [][]float64, lead, capValue float64, hasCap
 		if b.V < a.V {
 			inner = b
 		}
-		close, err := nearPair(a, b)
+		isNear, err := nearPair(a, b)
 		if err != nil {
 			return Dual{}, nil, err
 		}
-		if close {
+		if isNear {
 			set, n = [3]Dual{a, b, a}, 2
 		} else {
 			set = [3]Dual{inner, inner, inner}
 		}
 	}
-	close, err := nearPair(inner, c)
+	isNear, err := nearPair(inner, c)
 	if err != nil {
 		return Dual{}, nil, err
 	}
-	if close {
+	if isNear {
 		if n < 3 {
 			set[n] = c
 		}
@@ -140,21 +140,30 @@ func tomiyamaDual(x, sd []float64, l [][]float64, lead, capValue float64, hasCap
 	if n > 3 {
 		n = 3
 	}
-	bestU, best := math.Inf(-1), c
-	for _, cand := range set[:n] {
-		s, err := stdOf(sd, cand.D, l, names)
-		if err != nil {
-			return Dual{}, nil, err
-		}
-		if s > bestU {
-			bestU, best = s, cand
-		}
+	best, err := widestBranch(set[:n], c, sd, l, names)
+	if err != nil {
+		return Dual{}, nil, err
 	}
 	var w *Warning
 	if n > 1 {
 		w = &Warning{WarningNearLimit, "re"}
 	}
 	return best, w, nil
+}
+
+// widestBranch returns the candidate with the largest standard deviation (first on a tie).
+func widestBranch(set []Dual, fallback Dual, sd []float64, l [][]float64, names []string) (Dual, error) {
+	bestU, best := math.Inf(-1), fallback
+	for _, cand := range set {
+		s, err := stdOf(sd, cand.D, l, names)
+		if err != nil {
+			return Dual{}, err
+		}
+		if s > bestU {
+			bestU, best = s, cand
+		}
+	}
+	return best, nil
 }
 
 // graceBranch returns velocity, Eo, Mo, H and Re for one fit of J.
@@ -305,7 +314,7 @@ func ergunVelocityCore(x, _ []float64, _ [][]float64, _ bool) (Dual, *Warning, e
 	return gb.K(2).Div(dualConst(5, 1).Add(q.Plus(1).Sqrt())), nil, nil
 }
 
-func expandedBedCore(x, sd []float64, l [][]float64, _ bool) (Dual, *Warning, error) {
+func expandedBedCore(x, sd []float64, _ [][]float64, _ bool) (Dual, *Warning, error) {
 	v := DualVars(x)
 	w := near(x[0], sd[0], 0, x[1], "velocity")
 	if w == nil {
