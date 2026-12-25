@@ -148,7 +148,9 @@ package body Drag_Curve is
    function Haider_Levenspiel_Slope (R : Real) return Real
    is (Stokes_Slope (R)
        + F64 (24.0) * F64 (0.1806) * F64 (-0.3541) * Pow (R, F64 (-1.3541))
-       + F64 (0.4251) * F64 (6880.95) / (R + F64 (6880.95))
+       + F64 (0.4251)
+         * F64 (6880.95)
+         / (R + F64 (6880.95))
          / (R + F64 (6880.95)));
 
    function Morrison_Slope (R : Real) return Real is
@@ -158,9 +160,14 @@ package body Drag_Curve is
    begin
       return
         Stokes_Slope (R)
-        + F64 (2.6) / F64 (5.0) / (One + P)
+        + F64 (2.6)
+          / F64 (5.0)
+          / (One + P)
           * (One - F64 (1.52) * P / (One + P))
-        + F64 (0.411) * Pow (X, F64 (0.06)) / (One + Q) / R
+        + F64 (0.411)
+          * Pow (X, F64 (0.06))
+          / (One + Q)
+          / R
           * (F64 (0.06) - F64 (8.0) * Q / (One + Q))
         + F64 (0.8) * Pow (R, F64 (-0.2)) / F64 (461_000.0);
    end Morrison_Slope;
@@ -170,13 +177,22 @@ package body Drag_Curve is
       B : constant Real := F64 (1.30) * Pow (R, F64 (-0.5));
    begin
       return
-        F64 (10.11) * Pow (R, F64 (-2.0 / 3.0)) * Exp (A) / R
-          * (F64 (-2.0 / 3.0) - F64 (0.25) * A)
-        - F64 (0.03859) * Pow (R, F64 (-4.0 / 3.0)) * Exp (B) / R
+        F64 (10.11)
+        * Pow (R, F64 (-2.0 / 3.0))
+        * Exp (A)
+        / R
+        * (F64 (-2.0 / 3.0) - F64 (0.25) * A)
+        - F64 (0.03859)
+          * Pow (R, F64 (-4.0 / 3.0))
+          * Exp (B)
+          / R
           * (F64 (-4.0 / 3.0) - F64 (0.5) * B)
-        + F64 (0.037e-4) * Exp (F64 (-0.125e-4) * R)
+        + F64 (0.037e-4)
+          * Exp (F64 (-0.125e-4) * R)
           * (One - F64 (0.125e-4) * R)
-        - F64 (0.116e-10) * R * Exp (F64 (-0.444e-5) * R)
+        - F64 (0.116e-10)
+          * R
+          * Exp (F64 (-0.444e-5) * R)
           * (F64 (2.0) - F64 (0.444e-5) * R);
    end Ceylan_Slope;
 
@@ -270,8 +286,7 @@ package body Drag_Curve is
           0.0,
           Almedeij_Re_Max));
 
-   function Ceylan_Drag_Coefficient
-     (Re : U.Measured) return U.Measured_Result
+   function Ceylan_Drag_Coefficient (Re : U.Measured) return U.Measured_Result
    is (Single
          (Ceylan_Drag_Coefficient (Re.Value),
           Re,

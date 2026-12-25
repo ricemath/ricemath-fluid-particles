@@ -44,6 +44,5 @@ package Drag_Curve with SPARK_Mode => Off is
      (Re : U.Measured) return U.Measured_Result;
    function Almedeij_Drag_Coefficient
      (Re : U.Measured) return U.Measured_Result;
-   function Ceylan_Drag_Coefficient
-     (Re : U.Measured) return U.Measured_Result;
+   function Ceylan_Drag_Coefficient (Re : U.Measured) return U.Measured_Result;
 end Drag_Curve;

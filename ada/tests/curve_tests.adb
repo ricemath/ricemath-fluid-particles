@@ -71,11 +71,12 @@ package body Curve_Tests is
          declare
             Name : constant String := Field (Data, Item, "function");
          begin
-            if Name in "clift_gauvin_drag_coefficient_u"
-                     | "haider_levenspiel_drag_coefficient_u"
-                     | "morrison_drag_coefficient_u"
-                     | "almedeij_drag_coefficient_u"
-                     | "ceylan_drag_coefficient_u"
+            if Name
+               in "clift_gauvin_drag_coefficient_u"
+                | "haider_levenspiel_drag_coefficient_u"
+                | "morrison_drag_coefficient_u"
+                | "almedeij_drag_coefficient_u"
+                | "ceylan_drag_coefficient_u"
             then
                declare
                   Re : constant Long_Float :=
@@ -114,7 +115,8 @@ package body Curve_Tests is
       --  Given an exact input, then the deviation is zero.
       Assert
         (Curve.Morrison_Drag_Coefficient ((Value => 10.0, Std_Dev => 0.0))
-           .Output.Raw_Dev
+           .Output
+           .Raw_Dev
          = 0.0,
          "exact input");
       --  Given a two deviation interval below the Ceylan range, then warn.
