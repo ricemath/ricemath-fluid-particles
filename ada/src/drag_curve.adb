@@ -111,6 +111,27 @@ package body Drag_Curve is
       return Value ((((First + Second) - Third) + Fourth) - Fifth);
    end Ceylan_Drag_Coefficient;
 
+   --  A positive term as its logarithm and d ln(term) / d ln(Re).
+   type Log_Pair is record
+      L : Real;
+      D : Real;
+   end record;
+
+   function Stokes_Slope (R : Real) return Real;
+   function Clift_Gauvin_Slope (R : Real) return Real;
+   function Haider_Levenspiel_Slope (R : Real) return Real;
+   function Morrison_Slope (R : Real) return Real;
+   function Ceylan_Slope (R : Real) return Real;
+   function Log_Add (A, B : Log_Pair) return Log_Pair;
+   function Log_Harmonic (A, B : Log_Pair) return Log_Pair;
+   function Almedeij_Slope (R : Real) return Real;
+   function Single
+     (Plain : Result;
+      Re    : U.Measured;
+      Slope : Real;
+      Lower : Real;
+      Upper : Real) return U.Measured_Result;
+
    --  Exact derivatives of the formulas, d Cd / d Re, in the type Real.
    function Stokes_Slope (R : Real) return Real
    is (-F64 (24.0) / (R * R));
@@ -158,12 +179,6 @@ package body Drag_Curve is
         - F64 (0.116e-10) * R * Exp (F64 (-0.444e-5) * R)
           * (F64 (2.0) - F64 (0.444e-5) * R);
    end Ceylan_Slope;
-
-   --  A positive term as its logarithm and d ln(term) / d ln(Re).
-   type Log_Pair is record
-      L : Real;
-      D : Real;
-   end record;
 
    function Log_Add (A, B : Log_Pair) return Log_Pair is
       M : constant Real := Maximum (A.L, B.L);
