@@ -178,39 +178,15 @@ for my $row (@CALLBACK) {
 }
 
 # basset_history_force(\@relative_velocity, dt, diameter, rho_fluid, mu)
-for my $suffix ( q{}, '_f32' ) {
-    my ( $type, $cname )
-        = ( $suffix ? 'float' : 'double', "rm_fluidparticles_basset_history_force$suffix" );
-    define(
-        "basset_history_force$suffix",
-        sub {
-            croak
-                "basset_history_force$suffix needs (relative_velocity, dt, diameter, rho_fluid, mu)"
-                if @_ != 5;
-            my ( $samples, @rest ) = @_;
-            return Math::RiceMath::FluidParticles::FFI::call_basset( $cname, $type, $samples,
-                @rest );
-        }
-    );
-}
-
 # particle_trajectory_step(\@state, diameter, rho_particle, rho_fluid, mu, g, \@fluid_velocity, dt, drag)
+# The argument checks are in FFI.pm, so that they croak with the name of the function.
 for my $suffix ( q{}, '_f32' ) {
-    my ( $type, $cname )
-        = ( $suffix ? 'float' : 'double', "rm_fluidparticles_particle_trajectory_step$suffix" );
-    define(
-        "particle_trajectory_step$suffix",
-        sub {
-            my $drag = pop;
-            croak
-                "particle_trajectory_step$suffix needs (state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt, drag)"
-                if @_ != 8 || ref $drag ne 'CODE';
-            my ( $state, @scalar ) = @_;
-            my ( $fluid, $dt ) = splice @scalar, 5, 2;
-            return Math::RiceMath::FluidParticles::FFI::call_step( $cname, $type, $drag, $state,
-                \@scalar, $fluid, $dt );
-        }
-    );
+    my $type = $suffix ? 'float' : 'double';
+    for my $name (qw(basset_history_force particle_trajectory_step)) {
+        my $call = Math::RiceMath::FluidParticles::FFI->can("call_$name");
+        my $cname = "rm_fluidparticles_$name$suffix";
+        define( "$name$suffix", sub { return $call->( "$name$suffix", $cname, $type, @_ ) } );
+    }
 }
 
 for my $row (@TABLE) {
