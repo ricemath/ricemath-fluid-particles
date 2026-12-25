@@ -18,20 +18,9 @@ die "RICEMATH_FLUID_PARTICLES_RESULTS names a file that is not readable: $path\n
 
 my ( $rows, $end ) = read_results($path);
 
-# The expanded wasm stream includes these exact functions, not yet bound by Perl.
-my %unbound = map { $_ => 1 } qw(
-    almedeij_drag_coefficient ceylan_drag_coefficient engelund_hansen_drag_coefficient
-    graf_drag_coefficient mikhailov_freire_drag_coefficient wen_yu_voidage_inertial
-    wen_yu_voidage_viscous fluidized_bed_pressure_drop bed_height_at_voidage
-    richardson_minimum_fluidization_reynolds saxena_vogel_minimum_fluidization_reynolds
-    babu_minimum_fluidization_reynolds thonglimp_minimum_fluidization_reynolds
-    bubble_drag_coefficient_tomiyama_clean bubble_drag_coefficient_tomiyama_contaminated
-    davies_taylor_bubble_velocity distorted_drag_coefficient_ishii_zuber eotvos_number
-    grace_terminal_velocity gravity_yield_number mendelson_bubble_velocity morton_number
-    power_law_drag_coefficient_amu power_law_drag_coefficient_kmy
-    power_law_particle_reynolds_number power_law_terminal_velocity_amu
-    power_law_terminal_velocity_kmy random_bed_voidage_dixon random_bed_voidage_jeschar
-);
+# Every function of the expanded wasm stream is bound; the list stays so that a name can be skipped
+# only with a reason written here.
+my %unbound;
 
 # Given the fixture results, when bound R lines replay, then status, bits and field agree.
 my ( @difference, %seen, %count );
@@ -56,15 +45,13 @@ note 'stream ' . scalar( @{$rows} ) . ', differences ' . scalar @difference;
 is( scalar @difference, 0, 'every bound R line has the same status, bits and detail field' );
 
 # Given the file, when counted, then the R count equals END and every function has a line.
-is( scalar @{$rows},      $end, 'the R count equals END' );
-is( $end,                 4822, 'expanded stream has 4822 rows (previously 4322)' );
+is( scalar @{$rows},      $end,                         'the R count equals END' );
+is( $end,                 4822,                         'expanded stream has 4822 rows' );
 is( \%count,              { f64 => 2412, f32 => 2410 }, 'expanded precision counts' );
-is( scalar keys %seen,    65, 'expanded stream has 65 functions (previously 36)' );
-is( scalar keys %unbound, 29, 'exactly 29 unbound functions' );
-is( scalar( grep { !$unbound{ $_->[2] } } @{$rows} ),
-    4322, 'all original bound rows still replay' );
+is( scalar keys %seen,    65,                           'expanded stream has 65 functions' );
+is( scalar keys %unbound, 0,                            'no unbound function' );
 my @function = function_names();
-is( scalar @function,                    36, 'all 36 Perl functions remain bound' );
+is( scalar @function,                    65, 'all 65 functions are bound' );
 is( [ grep { $unbound{$_} } @function ], [], 'bound functions cannot be skipped' );
 is( [ grep { !$seen{$_} } @function ],   [], 'every function has a line' );
 is( [ grep { !$seen{$_}{f64} || !$seen{$_}{f32} } @function ],
