@@ -247,8 +247,7 @@ package body Fluidization is
          Viscous : constant Real := F64 (150.0) * Mu * M / Diameter;
          Inert   : constant Real := F64 (1.75) * Rho_Fluid * Velocity;
       begin
-         return
-           Value ((M / E3) * (Velocity / Diameter) * (Viscous + Inert));
+         return Value ((M / E3) * (Velocity / Diameter) * (Viscous + Inert));
       end;
    end Ergun_Pressure_Gradient;
    function Kta_Pressure_Gradient

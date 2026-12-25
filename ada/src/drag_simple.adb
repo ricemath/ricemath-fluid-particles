@@ -131,7 +131,7 @@ package body Drag_Simple is
           else (True, 0, 0, Invalid_Input, 0.0));
       function First (A, B : Result) return Result
       is (if A.Success then B else A);
-      Check  : constant Result :=
+      Check : constant Result :=
         First
           (Bad ("diameter", Diameter, False),
            First
@@ -153,14 +153,15 @@ package body Drag_Simple is
            (if Is_Finite (Ratio)
             then Hadamard_Rybczynski_Factor (Ratio)
             else Value (One));
-         F      : constant Real := (if Factor.Success then Factor.Value else One);
+         F      : constant Real :=
+           (if Factor.Success then Factor.Value else One);
          V0     : constant Real :=
            G
            * Diameter
            * (Diameter / Mu)
            * abs (Rho_Particle - Rho_Fluid)
            / F64 (18.0);
-         V      : Real := V0;
+         V      : Real;
       begin
          if not Factor.Success then
             return Factor;

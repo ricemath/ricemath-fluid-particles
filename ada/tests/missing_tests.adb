@@ -86,8 +86,7 @@ package body Missing_Tests is
             Text : constant String := Ada.Text_IO.Get_Line (File);
          begin
             if Text'Length > Name'Length
-              and then Text (Text'First .. Text'First + Name'Length)
-                       = Name & H
+              and then Text (Text'First .. Text'First + Name'Length) = Name & H
             then
                if Add_Error then
                   declare
@@ -104,7 +103,9 @@ package body Missing_Tests is
                      end loop;
                      Add_Line
                        (Data,
-                        Text (Text'First .. Cut) & "-" & H
+                        Text (Text'First .. Cut)
+                        & "-"
+                        & H
                         & Text (Cut + 1 .. Text'Last),
                         Line);
                   end;
@@ -301,7 +302,8 @@ package body Missing_Tests is
          Replayed (Sphere, "hadamard_rybczynski_factor", Factor'Access, 6);
          Replayed (Main, "ergun_superficial_velocity", Ergun'Access, 169);
          Replayed (Settling, "stokes_number", Stokes'Access, 37);
-         Replayed (Main, "ergun_pressure_gradient", Gradient_Ergun'Access, 169);
+         Replayed
+           (Main, "ergun_pressure_gradient", Gradient_Ergun'Access, 169);
          Replayed (Main, "kta_pressure_gradient", Gradient_Kta'Access, 169);
          Replayed
            (Main,
@@ -309,9 +311,15 @@ package body Missing_Tests is
             Gradient_Kozeny'Access,
             168);
          Replayed
-           (Coeff, "hadamard_rybczynski_drag_coefficient", Sphere_Drag'Access, 62);
+           (Coeff,
+            "hadamard_rybczynski_drag_coefficient",
+            Sphere_Drag'Access,
+            62);
          Replayed
-           (Speed, "hadamard_rybczynski_terminal_velocity", Sphere_Speed'Access, 6);
+           (Speed,
+            "hadamard_rybczynski_terminal_velocity",
+            Sphere_Speed'Access,
+            6);
          --  Given one invalid input each, then the argument is named.
          Bad
            (Num.Dimensionless_Diameter (Zero, One, One, One, One), "diameter");
