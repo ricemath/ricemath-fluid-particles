@@ -15,10 +15,17 @@ fn header_names() -> BTreeSet<String> {
     let header = read("capi/include/ricemath_fluid_particles_uncertain.h");
     let mut names = BTreeSet::new();
     for line in header.lines() {
-        let Some(rest) = line.split("rm_fluidparticles_").nth(1) else { continue };
-        let ident: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+        let Some(rest) = line.split("rm_fluidparticles_").nth(1) else {
+            continue;
+        };
+        let ident: String = rest
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect();
         let base = ident.strip_suffix("_f32_u").map(str::to_owned).or_else(|| {
-            ["_propagate_f32", "_propagate", "_u"].iter().find_map(|s| ident.strip_suffix(s).map(str::to_owned))
+            ["_propagate_f32", "_propagate", "_u"]
+                .iter()
+                .find_map(|s| ident.strip_suffix(s).map(str::to_owned))
         });
         if let Some(base) = base {
             if line.starts_with("int32_t ") {
@@ -46,9 +53,18 @@ fn xll_functions() -> Vec<(String, String)> {
 /// Excluded from the `_U` forms, with the reason. The shape has no uncertain form because the first input
 /// is an integer law code (see `excel-xll/src/udf_u.h`), and the header has no uncertainty form for it.
 const EXCLUDED: [(&str, &str); 3] = [
-    ("drag_coefficient", "the first input is an integer law code; the header has no uncertainty form"),
-    ("settling_velocity", "the first input is an integer law code; the header has no uncertainty form"),
-    ("terminal_reynolds_number", "the first input is an integer law code; the header has no uncertainty form"),
+    (
+        "drag_coefficient",
+        "the first input is an integer law code; the header has no uncertainty form",
+    ),
+    (
+        "settling_velocity",
+        "the first input is an integer law code; the header has no uncertainty form",
+    ),
+    (
+        "terminal_reynolds_number",
+        "the first input is an integer law code; the header has no uncertainty form",
+    ),
 ];
 
 #[test]
@@ -58,8 +74,12 @@ fn no_function_is_missing() {
     assert!(header.len() >= 70, "header list read: {}", header.len());
     for name in &header {
         let found = functions.iter().find(|(n, _)| n == name);
-        let (_, shape) = found.unwrap_or_else(|| panic!("{name} has an uncertainty form but no XLL entry"));
-        assert!(!shape.starts_with("LAW"), "{name} has a law shape, so no _U form");
+        let (_, shape) =
+            found.unwrap_or_else(|| panic!("{name} has an uncertainty form but no XLL entry"));
+        assert!(
+            !shape.starts_with("LAW"),
+            "{name} has a law shape, so no _U form"
+        );
     }
 }
 
@@ -73,8 +93,14 @@ fn exclusions_have_reasons() {
         }
         let reason = EXCLUDED.iter().find(|(n, _)| n == name).map(|(_, r)| *r);
         let reason = reason.unwrap_or_else(|| panic!("{name} has no _U form and no reason"));
-        assert!(shape.starts_with("LAW"), "{name} is excluded but is not a law shape");
-        assert!(!reason.is_empty() && !reason.to_lowercase().contains("not written"), "{name}: bad reason");
+        assert!(
+            shape.starts_with("LAW"),
+            "{name} is excluded but is not a law shape"
+        );
+        assert!(
+            !reason.is_empty() && !reason.to_lowercase().contains("not written"),
+            "{name}: bad reason"
+        );
     }
 }
 
