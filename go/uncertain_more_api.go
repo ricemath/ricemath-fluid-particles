@@ -153,9 +153,7 @@ func PowerLawTerminalVelocityAMUPropagate[T Float](values, stdDev []T, correlati
 		values, stdDev, correlation, true, powerLawTerminalVelocityAMUNames, ranges, powerLawTerminalAMUCore)
 }
 
-var (
-	powerLawTerminalVelocityAMUNames = []string{"diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"}
-)
+var powerLawTerminalVelocityAMUNames = []string{"diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"}
 
 // PowerLawTerminalVelocityKMYU returns the first-order uncertainty of PowerLawTerminalVelocityKMY; one Measured per input in plain argument order.
 func PowerLawTerminalVelocityKMYU[T Float](diameter, rhoParticle, rhoFluid, consistency, flowIndex, g Measured[T]) (Uncertain[T], error) {
@@ -178,9 +176,7 @@ func PowerLawTerminalVelocityKMYPropagate[T Float](values, stdDev []T, correlati
 		values, stdDev, correlation, true, powerLawTerminalVelocityKMYNames, ranges, powerLawTerminalKMYCore)
 }
 
-var (
-	powerLawTerminalVelocityKMYNames = []string{"diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"}
-)
+var powerLawTerminalVelocityKMYNames = []string{"diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"}
 
 // RandomBedVoidageJescharU returns the first-order uncertainty of RandomBedVoidageJeschar; one Measured per input in plain argument order.
 func RandomBedVoidageJescharU[T Float](diameterRatio Measured[T]) (Uncertain[T], error) {
