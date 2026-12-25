@@ -17,7 +17,7 @@ ADA_SRC = ROOT / "ada/src"
 EXEMPT: dict[str, str] = {}
 
 FORM = re.compile(r"rm_fluidparticles_([a-z0-9_]+?)_(?:u|propagate)(?:_f32)?\(")
-DECL = re.compile(r"\b(?:function|procedure)\s+(\w+)([^;]*);", re.S)
+DECL = re.compile(r"\b(?:function|procedure)\s+(\w+)([^;]*);", re.DOTALL)
 
 
 def c_functions(text: str) -> set[str]:
@@ -40,11 +40,7 @@ def missing(c_names: set[str], ada: set[str], exempt: dict[str, str]) -> list[st
 
 
 def exempt_problems(exempt: dict[str, str]) -> list[str]:
-    bad = []
-    for name, reason in exempt.items():
-        if not reason.strip() or "not written yet" in reason.lower():
-            bad.append(name)
-    return bad
+    return [n for n, r in exempt.items() if not r.strip() or "not written yet" in r.lower()]
 
 
 def self_test() -> None:
@@ -54,10 +50,10 @@ def self_test() -> None:
     )
     assert c == {"foo", "bar"}, c  # f32 and f64 count once
     ada = ada_names(["function Foo (X : U.Measured) return Real;\nfunction Bar (X : Measured);"])
-    assert missing(c, ada, {}) == []
+    assert not missing(c, ada, {})
     assert missing(c, ada - {"bar"}, {}) == ["bar"]  # a removed form fails and names it
     assert exempt_problems({"a": "", "b": "Not written yet", "c": "no real input"}) == ["a", "b"]
-    assert exempt_problems(EXEMPT) == [], "each exemption needs a real reason"
+    assert not exempt_problems(EXEMPT), "each exemption needs a real reason"
 
 
 def main() -> int:
