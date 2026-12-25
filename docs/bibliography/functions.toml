@@ -1,0 +1,619 @@
+# One table for each public function of the parts done so far; the form is in README.md.
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["stokes_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_basic.md#stokes_drag_coefficient"
+note = "No work of the register is named for this function yet."
+
+["oseen_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_basic.md#oseen_drag_coefficient"
+note = "No work of the register is named for this function yet."
+
+["schiller_naumann_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_basic.md#schiller_naumann_drag_coefficient"
+note = "No work of the register is named for this function yet."
+
+["clift_gauvin_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_curve.md#clift_gauvin_drag_coefficient"
+note = "No work of the register is named for this function yet."
+
+["haider_levenspiel_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_curve.md#haider_levenspiel_drag_coefficient"
+refs = [
+  { work = "haider1989", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["morrison_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_curve.md#morrison_drag_coefficient"
+refs = [
+  { work = "morrison2013", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["almedeij_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_curve.md#almedeij_drag_coefficient"
+note = "No work of the register is named for this function yet."
+
+["ceylan_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_curve.md#ceylan_drag_coefficient"
+note = "No work of the register is named for this function yet."
+
+["hadamard_rybczynski_factor"]
+kind = "published"
+method = "docs/methods/drag_shape.md#hadamard_rybczynski_factor"
+refs = [
+  { work = "hadamard1911", locator = "missing", read = "none", role = "formula" },
+  { work = "rybczynski1911", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["hadamard_rybczynski_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_shape.md#hadamard_rybczynski_drag_coefficient"
+refs = [
+  { work = "hadamard1911", locator = "missing", read = "none", role = "formula" },
+  { work = "rybczynski1911", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["hadamard_rybczynski_terminal_velocity"]
+kind = "published"
+method = "docs/methods/drag_shape.md#hadamard_rybczynski_terminal_velocity"
+refs = [
+  { work = "hadamard1911", locator = "missing", read = "none", role = "formula" },
+  { work = "rybczynski1911", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["haider_levenspiel_shape_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_shape.md#haider_levenspiel_shape_drag_coefficient"
+refs = [
+  { work = "haider1989", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["ganser_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_shape.md#ganser_drag_coefficient"
+refs = [
+  { work = "ganser1993", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["holzer_sommerfeld_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_shape.md#holzer_sommerfeld_drag_coefficient"
+refs = [
+  { work = "holzer2008", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["tran_cong_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_shape.md#tran_cong_drag_coefficient"
+refs = [
+  { work = "trancong2004", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["cheng_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_simple.md#cheng_drag_coefficient"
+refs = [
+  { work = "cheng2009", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["khan_richardson_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_simple.md#khan_richardson_drag_coefficient"
+refs = [
+  { work = "khan1987", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["swamee_ojha_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_simple.md#swamee_ojha_drag_coefficient"
+refs = [
+  { work = "swamee1991", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["rouse_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_simple.md#rouse_drag_coefficient"
+refs = [
+  { work = "rouse1938", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["engelund_hansen_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_simple.md#engelund_hansen_drag_coefficient"
+note = "No work of the register is named for this function yet."
+
+["graf_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_simple.md#graf_drag_coefficient"
+note = "No work of the register is named for this function yet."
+
+["mikhailov_freire_drag_coefficient"]
+kind = "published"
+method = "docs/methods/drag_simple.md#mikhailov_freire_drag_coefficient"
+note = "No work of the register is named for this function yet."
+
+["eotvos_number"]
+kind = "definition"
+method = "docs/methods/fluid_particle.md#eotvos_number"
+
+["morton_number"]
+kind = "definition"
+method = "docs/methods/fluid_particle.md#morton_number"
+
+["mendelson_bubble_velocity"]
+kind = "published"
+method = "docs/methods/fluid_particle.md#mendelson_bubble_velocity"
+note = "No work of the register is named for this function yet."
+
+["davies_taylor_bubble_velocity"]
+kind = "published"
+method = "docs/methods/fluid_particle.md#davies_taylor_bubble_velocity"
+note = "No work of the register is named for this function yet."
+
+["bubble_drag_coefficient_tomiyama_clean"]
+kind = "published"
+method = "docs/methods/fluid_particle.md#bubble_drag_coefficient_tomiyama_clean"
+note = "No work of the register is named for this function yet."
+
+["bubble_drag_coefficient_tomiyama_contaminated"]
+kind = "published"
+method = "docs/methods/fluid_particle.md#bubble_drag_coefficient_tomiyama_contaminated"
+note = "No work of the register is named for this function yet."
+
+["distorted_drag_coefficient_ishii_zuber"]
+kind = "published"
+method = "docs/methods/fluid_particle.md#distorted_drag_coefficient_ishii_zuber"
+note = "No work of the register is named for this function yet."
+
+["grace_terminal_velocity"]
+kind = "published"
+method = "docs/methods/fluid_particle.md#grace_terminal_velocity"
+note = "No work of the register is named for this function yet."
+
+["wen_yu_voidage_inertial"]
+kind = "published"
+method = "docs/methods/fluidization.md#wen_yu_voidage_inertial"
+refs = [
+  { work = "wen1966", locator = "missing", read = "none", role = "constants" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["wen_yu_voidage_viscous"]
+kind = "published"
+method = "docs/methods/fluidization.md#wen_yu_voidage_viscous"
+refs = [
+  { work = "wen1966", locator = "missing", read = "none", role = "constants" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["fluidized_bed_pressure_drop"]
+kind = "derived"
+method = "docs/methods/fluidization.md#fluidized_bed_pressure_drop"
+
+["bed_height_at_voidage"]
+kind = "derived"
+method = "docs/methods/fluidization.md#bed_height_at_voidage"
+
+["ergun_minimum_fluidization_reynolds"]
+kind = "published"
+method = "docs/methods/fluidization.md#ergun_minimum_fluidization_reynolds"
+refs = [
+  { work = "ergun1952", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["wen_yu_minimum_fluidization_reynolds"]
+kind = "published"
+method = "docs/methods/fluidization.md#wen_yu_minimum_fluidization_reynolds"
+refs = [
+  { work = "wen1966", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["chitester_minimum_fluidization_reynolds"]
+kind = "published"
+method = "docs/methods/fluidization.md#chitester_minimum_fluidization_reynolds"
+refs = [
+  { work = "chitester1984", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["grace_minimum_fluidization_reynolds"]
+kind = "published"
+method = "docs/methods/fluidization.md#grace_minimum_fluidization_reynolds"
+refs = [
+  { work = "grace1982", locator = "missing", read = "none", role = "formula" },
+]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["richardson_minimum_fluidization_reynolds"]
+kind = "published"
+method = "docs/methods/fluidization.md#richardson_minimum_fluidization_reynolds"
+note = "No work of the register is named for this function yet."
+
+["saxena_vogel_minimum_fluidization_reynolds"]
+kind = "published"
+method = "docs/methods/fluidization.md#saxena_vogel_minimum_fluidization_reynolds"
+note = "No work of the register is named for this function yet."
+
+["babu_minimum_fluidization_reynolds"]
+kind = "published"
+method = "docs/methods/fluidization.md#babu_minimum_fluidization_reynolds"
+note = "No work of the register is named for this function yet."
+
+["thonglimp_minimum_fluidization_reynolds"]
+kind = "published"
+method = "docs/methods/fluidization.md#thonglimp_minimum_fluidization_reynolds"
+note = "No work of the register is named for this function yet."
+
+["stokes_drag_coefficient_batch"]
+kind = "same-as"
+of = "stokes_drag_coefficient"
+
+["oseen_drag_coefficient_batch"]
+kind = "same-as"
+of = "oseen_drag_coefficient"
+
+["rouse_drag_coefficient_batch"]
+kind = "same-as"
+of = "rouse_drag_coefficient"
+
+["stokes_drag_coefficient_u"]
+kind = "same-as"
+of = "stokes_drag_coefficient"
+
+["stokes_drag_coefficient_propagate"]
+kind = "same-as"
+of = "stokes_drag_coefficient"
+
+["oseen_drag_coefficient_u"]
+kind = "same-as"
+of = "oseen_drag_coefficient"
+
+["oseen_drag_coefficient_propagate"]
+kind = "same-as"
+of = "oseen_drag_coefficient"
+
+["schiller_naumann_drag_coefficient_u"]
+kind = "same-as"
+of = "schiller_naumann_drag_coefficient"
+
+["schiller_naumann_drag_coefficient_propagate"]
+kind = "same-as"
+of = "schiller_naumann_drag_coefficient"
+
+["clift_gauvin_drag_coefficient_u"]
+kind = "same-as"
+of = "clift_gauvin_drag_coefficient"
+
+["clift_gauvin_drag_coefficient_propagate"]
+kind = "same-as"
+of = "clift_gauvin_drag_coefficient"
+
+["haider_levenspiel_drag_coefficient_u"]
+kind = "same-as"
+of = "haider_levenspiel_drag_coefficient"
+
+["haider_levenspiel_drag_coefficient_propagate"]
+kind = "same-as"
+of = "haider_levenspiel_drag_coefficient"
+
+["morrison_drag_coefficient_u"]
+kind = "same-as"
+of = "morrison_drag_coefficient"
+
+["morrison_drag_coefficient_propagate"]
+kind = "same-as"
+of = "morrison_drag_coefficient"
+
+["almedeij_drag_coefficient_u"]
+kind = "same-as"
+of = "almedeij_drag_coefficient"
+
+["almedeij_drag_coefficient_propagate"]
+kind = "same-as"
+of = "almedeij_drag_coefficient"
+
+["ceylan_drag_coefficient_u"]
+kind = "same-as"
+of = "ceylan_drag_coefficient"
+
+["ceylan_drag_coefficient_propagate"]
+kind = "same-as"
+of = "ceylan_drag_coefficient"
+
+["hadamard_rybczynski_factor_u"]
+kind = "same-as"
+of = "hadamard_rybczynski_factor"
+
+["hadamard_rybczynski_factor_propagate"]
+kind = "same-as"
+of = "hadamard_rybczynski_factor"
+
+["hadamard_rybczynski_drag_coefficient_u"]
+kind = "same-as"
+of = "hadamard_rybczynski_drag_coefficient"
+
+["hadamard_rybczynski_drag_coefficient_propagate"]
+kind = "same-as"
+of = "hadamard_rybczynski_drag_coefficient"
+
+["hadamard_rybczynski_terminal_velocity_u"]
+kind = "same-as"
+of = "hadamard_rybczynski_terminal_velocity"
+
+["hadamard_rybczynski_terminal_velocity_propagate"]
+kind = "same-as"
+of = "hadamard_rybczynski_terminal_velocity"
+
+["haider_levenspiel_shape_drag_coefficient_u"]
+kind = "same-as"
+of = "haider_levenspiel_shape_drag_coefficient"
+
+["haider_levenspiel_shape_drag_coefficient_propagate"]
+kind = "same-as"
+of = "haider_levenspiel_shape_drag_coefficient"
+
+["ganser_drag_coefficient_u"]
+kind = "same-as"
+of = "ganser_drag_coefficient"
+
+["ganser_drag_coefficient_propagate"]
+kind = "same-as"
+of = "ganser_drag_coefficient"
+
+["holzer_sommerfeld_drag_coefficient_u"]
+kind = "same-as"
+of = "holzer_sommerfeld_drag_coefficient"
+
+["holzer_sommerfeld_drag_coefficient_propagate"]
+kind = "same-as"
+of = "holzer_sommerfeld_drag_coefficient"
+
+["tran_cong_drag_coefficient_u"]
+kind = "same-as"
+of = "tran_cong_drag_coefficient"
+
+["tran_cong_drag_coefficient_propagate"]
+kind = "same-as"
+of = "tran_cong_drag_coefficient"
+
+["cheng_drag_coefficient_u"]
+kind = "same-as"
+of = "cheng_drag_coefficient"
+
+["cheng_drag_coefficient_propagate"]
+kind = "same-as"
+of = "cheng_drag_coefficient"
+
+["khan_richardson_drag_coefficient_u"]
+kind = "same-as"
+of = "khan_richardson_drag_coefficient"
+
+["khan_richardson_drag_coefficient_propagate"]
+kind = "same-as"
+of = "khan_richardson_drag_coefficient"
+
+["swamee_ojha_drag_coefficient_u"]
+kind = "same-as"
+of = "swamee_ojha_drag_coefficient"
+
+["swamee_ojha_drag_coefficient_propagate"]
+kind = "same-as"
+of = "swamee_ojha_drag_coefficient"
+
+["rouse_drag_coefficient_u"]
+kind = "same-as"
+of = "rouse_drag_coefficient"
+
+["rouse_drag_coefficient_propagate"]
+kind = "same-as"
+of = "rouse_drag_coefficient"
+
+["engelund_hansen_drag_coefficient_u"]
+kind = "same-as"
+of = "engelund_hansen_drag_coefficient"
+
+["engelund_hansen_drag_coefficient_propagate"]
+kind = "same-as"
+of = "engelund_hansen_drag_coefficient"
+
+["graf_drag_coefficient_u"]
+kind = "same-as"
+of = "graf_drag_coefficient"
+
+["graf_drag_coefficient_propagate"]
+kind = "same-as"
+of = "graf_drag_coefficient"
+
+["mikhailov_freire_drag_coefficient_u"]
+kind = "same-as"
+of = "mikhailov_freire_drag_coefficient"
+
+["mikhailov_freire_drag_coefficient_propagate"]
+kind = "same-as"
+of = "mikhailov_freire_drag_coefficient"
+
+["eotvos_number_u"]
+kind = "same-as"
+of = "eotvos_number"
+
+["eotvos_number_propagate"]
+kind = "same-as"
+of = "eotvos_number"
+
+["morton_number_u"]
+kind = "same-as"
+of = "morton_number"
+
+["morton_number_propagate"]
+kind = "same-as"
+of = "morton_number"
+
+["mendelson_bubble_velocity_u"]
+kind = "same-as"
+of = "mendelson_bubble_velocity"
+
+["mendelson_bubble_velocity_propagate"]
+kind = "same-as"
+of = "mendelson_bubble_velocity"
+
+["davies_taylor_bubble_velocity_u"]
+kind = "same-as"
+of = "davies_taylor_bubble_velocity"
+
+["davies_taylor_bubble_velocity_propagate"]
+kind = "same-as"
+of = "davies_taylor_bubble_velocity"
+
+["bubble_drag_coefficient_tomiyama_clean_u"]
+kind = "same-as"
+of = "bubble_drag_coefficient_tomiyama_clean"
+
+["bubble_drag_coefficient_tomiyama_clean_propagate"]
+kind = "same-as"
+of = "bubble_drag_coefficient_tomiyama_clean"
+
+["bubble_drag_coefficient_tomiyama_contaminated_u"]
+kind = "same-as"
+of = "bubble_drag_coefficient_tomiyama_contaminated"
+
+["bubble_drag_coefficient_tomiyama_contaminated_propagate"]
+kind = "same-as"
+of = "bubble_drag_coefficient_tomiyama_contaminated"
+
+["distorted_drag_coefficient_ishii_zuber_u"]
+kind = "same-as"
+of = "distorted_drag_coefficient_ishii_zuber"
+
+["distorted_drag_coefficient_ishii_zuber_propagate"]
+kind = "same-as"
+of = "distorted_drag_coefficient_ishii_zuber"
+
+["grace_terminal_velocity_u"]
+kind = "same-as"
+of = "grace_terminal_velocity"
+
+["grace_terminal_velocity_propagate"]
+kind = "same-as"
+of = "grace_terminal_velocity"
+
+["wen_yu_voidage_inertial_u"]
+kind = "same-as"
+of = "wen_yu_voidage_inertial"
+
+["wen_yu_voidage_inertial_propagate"]
+kind = "same-as"
+of = "wen_yu_voidage_inertial"
+
+["wen_yu_voidage_viscous_u"]
+kind = "same-as"
+of = "wen_yu_voidage_viscous"
+
+["wen_yu_voidage_viscous_propagate"]
+kind = "same-as"
+of = "wen_yu_voidage_viscous"
+
+["fluidized_bed_pressure_drop_u"]
+kind = "same-as"
+of = "fluidized_bed_pressure_drop"
+
+["fluidized_bed_pressure_drop_propagate"]
+kind = "same-as"
+of = "fluidized_bed_pressure_drop"
+
+["bed_height_at_voidage_u"]
+kind = "same-as"
+of = "bed_height_at_voidage"
+
+["bed_height_at_voidage_propagate"]
+kind = "same-as"
+of = "bed_height_at_voidage"
+
+["ergun_minimum_fluidization_reynolds_u"]
+kind = "same-as"
+of = "ergun_minimum_fluidization_reynolds"
+
+["ergun_minimum_fluidization_reynolds_propagate"]
+kind = "same-as"
+of = "ergun_minimum_fluidization_reynolds"
+
+["wen_yu_minimum_fluidization_reynolds_u"]
+kind = "same-as"
+of = "wen_yu_minimum_fluidization_reynolds"
+
+["wen_yu_minimum_fluidization_reynolds_propagate"]
+kind = "same-as"
+of = "wen_yu_minimum_fluidization_reynolds"
+
+["chitester_minimum_fluidization_reynolds_u"]
+kind = "same-as"
+of = "chitester_minimum_fluidization_reynolds"
+
+["chitester_minimum_fluidization_reynolds_propagate"]
+kind = "same-as"
+of = "chitester_minimum_fluidization_reynolds"
+
+["grace_minimum_fluidization_reynolds_u"]
+kind = "same-as"
+of = "grace_minimum_fluidization_reynolds"
+
+["grace_minimum_fluidization_reynolds_propagate"]
+kind = "same-as"
+of = "grace_minimum_fluidization_reynolds"
+
+["richardson_minimum_fluidization_reynolds_u"]
+kind = "same-as"
+of = "richardson_minimum_fluidization_reynolds"
+
+["richardson_minimum_fluidization_reynolds_propagate"]
+kind = "same-as"
+of = "richardson_minimum_fluidization_reynolds"
+
+["saxena_vogel_minimum_fluidization_reynolds_u"]
+kind = "same-as"
+of = "saxena_vogel_minimum_fluidization_reynolds"
+
+["saxena_vogel_minimum_fluidization_reynolds_propagate"]
+kind = "same-as"
+of = "saxena_vogel_minimum_fluidization_reynolds"
+
+["babu_minimum_fluidization_reynolds_u"]
+kind = "same-as"
+of = "babu_minimum_fluidization_reynolds"
+
+["babu_minimum_fluidization_reynolds_propagate"]
+kind = "same-as"
+of = "babu_minimum_fluidization_reynolds"
+
+["thonglimp_minimum_fluidization_reynolds_u"]
+kind = "same-as"
+of = "thonglimp_minimum_fluidization_reynolds"
+
+["thonglimp_minimum_fluidization_reynolds_propagate"]
+kind = "same-as"
+of = "thonglimp_minimum_fluidization_reynolds"

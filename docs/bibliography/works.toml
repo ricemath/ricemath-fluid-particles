@@ -1,0 +1,154 @@
+# One table for each work. `checked` says where the publication data were checked and the date.
+# A work that nobody read has read: none in functions.toml; this file proves only the publication data.
+[haider1989]
+kind = "paper"
+authors = ["Haider, A.", "Levenspiel, O."]
+title = "Drag coefficient and terminal velocity of spherical and nonspherical particles"
+year = 1989
+container = "Powder Technology"
+volume = "58"
+issue = "1"
+pages = "63-70"
+doi = "10.1016/0032-5910(89)80008-7"
+checked = "Crossref register, 2026-12-25"
+
+[morrison2013]
+kind = "book"
+authors = ["Morrison, F. A."]
+title = "An Introduction to Fluid Mechanics"
+year = 2013
+publisher = "Cambridge University Press"
+doi = "10.1017/cbo9781139047463"
+checked = "Crossref register, 2026-12-25"
+
+[ganser1993]
+kind = "paper"
+authors = ["Ganser, G. H."]
+title = "A rational approach to drag prediction of spherical and nonspherical particles"
+year = 1993
+container = "Powder Technology"
+volume = "77"
+issue = "2"
+pages = "143-152"
+doi = "10.1016/0032-5910(93)80051-b"
+checked = "Crossref register, 2026-12-25"
+
+[holzer2008]
+kind = "paper"
+authors = ["Hölzer, A.", "Sommerfeld, M."]
+title = "New simple correlation formula for the drag coefficient of non-spherical particles"
+year = 2008
+container = "Powder Technology"
+volume = "184"
+issue = "3"
+pages = "361-365"
+doi = "10.1016/j.powtec.2007.08.021"
+checked = "Crossref register, 2026-12-25"
+
+[trancong2004]
+kind = "paper"
+authors = ["Tran-Cong, S.", "Gay, M.", "Michaelides, E. E."]
+title = "Drag coefficients of irregularly shaped particles"
+year = 2004
+container = "Powder Technology"
+volume = "139"
+issue = "1"
+pages = "21-32"
+doi = "10.1016/j.powtec.2003.10.002"
+checked = "Crossref register, 2026-12-25"
+
+[cheng2009]
+kind = "paper"
+authors = ["Cheng, N. S."]
+title = "Comparison of formulas for drag coefficient and settling velocity of spherical particles"
+year = 2009
+container = "Powder Technology"
+volume = "189"
+issue = "3"
+pages = "395-398"
+doi = "10.1016/j.powtec.2008.07.006"
+checked = "Crossref register, 2026-12-25"
+
+[khan1987]
+kind = "paper"
+authors = ["Khan, A. R.", "Richardson, J. F."]
+title = "The resistance to motion of a solid sphere in a fluid"
+year = 1987
+container = "Chemical Engineering Communications"
+volume = "62"
+issue = "1-6"
+pages = "135-150"
+doi = "10.1080/00986448708912056"
+checked = "Crossref register, 2026-12-25"
+
+[swamee1991]
+kind = "paper"
+authors = ["Swamee, P. K.", "Ojha, C. S. P."]
+title = "Drag Coefficient and Fall Velocity of nonspherical particles"
+year = 1991
+container = "Journal of Hydraulic Engineering"
+volume = "117"
+issue = "5"
+pages = "660-667"
+doi = "10.1061/(asce)0733-9429(1991)117:5(660)"
+checked = "Crossref register, 2026-12-25"
+
+[chitester1984]
+kind = "paper"
+authors = ["Chitester, D. C.", "Kornosky, R. M.", "Fan, L. S.", "Danko, J. P."]
+title = "Characteristics of fluidization at high pressure"
+year = 1984
+container = "Chemical Engineering Science"
+volume = "39"
+issue = "2"
+pages = "253-261"
+doi = "10.1016/0009-2509(84)80025-1"
+checked = "Crossref register, 2026-12-25"
+
+[wen1966]
+kind = "paper"
+authors = ["Wen, C. Y.", "Yu, Y. H."]
+title = "A generalized method for predicting the minimum fluidization velocity"
+year = 1966
+container = "AIChE Journal"
+volume = "12"
+issue = "3"
+pages = "610-612"
+doi = "10.1002/aic.690120343"
+checked = "Crossref register, 2026-12-25"
+
+# The next works come from the citation text of the spec files only; their publication data are not checked.
+[hadamard1911]
+kind = "paper"
+authors = ["Hadamard, J."]
+title = "Mouvement permanent lent d'une sphère liquide et visqueuse dans un liquide visqueux"
+year = 1911
+checked = "no"
+
+[rybczynski1911]
+kind = "paper"
+authors = ["Rybczynski, W."]
+title = "Über die fortschreitende Bewegung einer flüssigen Kugel in einem zähen Medium"
+year = 1911
+checked = "no"
+
+[ergun1952]
+kind = "paper"
+authors = ["Ergun, S."]
+title = "Fluid flow through packed columns"
+year = 1952
+checked = "no"
+
+[rouse1938]
+kind = "book"
+authors = ["Rouse, H."]
+title = "Fluid Mechanics for Hydraulic Engineers"
+year = 1938
+checked = "no"
+
+[grace1982]
+kind = "book"
+authors = ["Grace, J. R."]
+title = "Handbook of Multiphase Systems"
+year = 1982
+checked = "no"
