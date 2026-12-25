@@ -22,6 +22,19 @@ PROGRAM = ROOT / "cobol" / "tests" / "uncertain.cob"
 
 # Same owner limit as the Fortran binding: the first 44 in-scope functions in header order.
 LIMIT = 44
+# Part 1 of the continuation: the first third (10 of 30) of the remaining in-scope functions, in ASCII order.
+PART1 = (
+    "bubble_drag_coefficient_tomiyama_clean",
+    "bubble_drag_coefficient_tomiyama_contaminated",
+    "davies_taylor_bubble_velocity",
+    "di_felice_wall_factor",
+    "dimensionless_diameter",
+    "dimensionless_velocity",
+    "distorted_drag_coefficient_ishii_zuber",
+    "eotvos_number",
+    "ferguson_church_dimensionless_velocity",
+    "francis_wall_factor",
+)
 MAX_INPUTS = 8
 
 
@@ -39,7 +52,8 @@ def functions() -> list[dict]:
         if not sig or sig.group(1).count("double ") != n + 1 or "int32_t " in sig.group(1):
             continue
         found.append({"name": name, "n": n})
-    return found[:LIMIT]
+    first = found[:LIMIT]
+    return first + [f for f in found[LIMIT:] if f["name"] in PART1]
 
 
 def rows() -> dict:
