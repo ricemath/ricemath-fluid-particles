@@ -46,32 +46,78 @@ package body Missing_Tests is
      & "k"
      & H
      & "x";
-   Factor_Name   : constant String := "hadamard_rybczynski_factor";
+   Velocity_Head : constant String :=
+     "function"
+     & H
+     & "a1"
+     & H
+     & "a2"
+     & H
+     & "a3"
+     & H
+     & "a4"
+     & H
+     & "a5"
+     & H
+     & "a6"
+     & H
+     & "error"
+     & H
+     & "o"
+     & H
+     & "k"
+     & H
+     & "x";
    --  The file mixes row widths: keep the rows of one function only.
-   function Only_Factor (Path : String) return Table;
-   function Only_Factor (Path : String) return Table is
+   --  The velocity rows have no error column: add "-" after six arguments.
+   function Only
+     (Path, Name, Head : String; Add_Error : Boolean := False) return Table;
+   function Only
+     (Path, Name, Head : String; Add_Error : Boolean := False) return Table
+   is
       File : Ada.Text_IO.File_Type;
       Data : Table;
       Line : Positive := 1;
    begin
-      Add_Line (Data, Sphere_Head, 1);
+      Add_Line (Data, Head, 1);
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Text : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if Text'Length > Factor_Name'Length
-              and then Text (Text'First .. Text'First + Factor_Name'Length)
-                       = Factor_Name & H
+            if Text'Length > Name'Length
+              and then Text (Text'First .. Text'First + Name'Length)
+                       = Name & H
             then
-               Add_Line (Data, Text, Line);
+               if Add_Error then
+                  declare
+                     Count : Natural := 0;
+                     Cut   : Natural := 0;
+                  begin
+                     for I in Text'Range loop
+                        if Text (I) = H then
+                           Count := Count + 1;
+                           if Count = 7 then
+                              Cut := I;
+                           end if;
+                        end if;
+                     end loop;
+                     Add_Line
+                       (Data,
+                        Text (Text'First .. Cut) & "-" & H
+                        & Text (Cut + 1 .. Text'Last),
+                        Line);
+                  end;
+               else
+                  Add_Line (Data, Text, Line);
+               end if;
             end if;
          end;
          Line := Line + 1;
       end loop;
       Ada.Text_IO.Close (File);
       return Data;
-   end Only_Factor;
+   end Only;
    --  The settling file names the bad argument only; the replay wants a kind.
    function Settling_Rows (Path : String) return Table;
    function Settling_Rows (Path : String) return Table is
@@ -129,7 +175,21 @@ package body Missing_Tests is
       Settling : constant Table :=
         Settling_Rows ("tests/data/settling_numbers" & Suffix & ".tsv");
       Sphere   : constant Table :=
-        Only_Factor ("tests/data/fluid_sphere" & Suffix & ".tsv");
+        Only
+          ("tests/data/fluid_sphere" & Suffix & ".tsv",
+           "hadamard_rybczynski_factor",
+           Sphere_Head);
+      Coeff    : constant Table :=
+        Only
+          ("tests/data/fluid_sphere" & Suffix & ".tsv",
+           "hadamard_rybczynski_drag_coefficient",
+           Sphere_Head);
+      Speed    : constant Table :=
+        Only
+          ("tests/data/fluid_sphere" & Suffix & ".tsv",
+           "hadamard_rybczynski_terminal_velocity",
+           Velocity_Head,
+           Add_Error => True);
       Main     : constant Table :=
         Read ("tests/fixtures/values" & Suffix & ".tsv");
       Data     : Table;
@@ -161,6 +221,45 @@ package body Missing_Tests is
              A (Item, "a3"),
              A (Item, "a4"),
              A (Item, "a5")));
+      function Stokes (Item : Row) return Result
+      is (Num.Stokes_Number
+            (A (Item, "a1"),
+             A (Item, "a2"),
+             A (Item, "a3"),
+             A (Item, "a4"),
+             A (Item, "a5")));
+      function Gradient_Ergun (Item : Row) return Result
+      is (Bed.Ergun_Pressure_Gradient
+            (A (Item, "a1"),
+             A (Item, "a2"),
+             A (Item, "a3"),
+             A (Item, "a4"),
+             A (Item, "a5")));
+      function Gradient_Kta (Item : Row) return Result
+      is (Bed.Kta_Pressure_Gradient
+            (A (Item, "a1"),
+             A (Item, "a2"),
+             A (Item, "a3"),
+             A (Item, "a4"),
+             A (Item, "a5")));
+      function Gradient_Kozeny (Item : Row) return Result
+      is (Bed.Kozeny_Carman_Pressure_Gradient
+            (A (Item, "a1"),
+             A (Item, "a2"),
+             A (Item, "a3"),
+             A (Item, "a4"),
+             A (Item, "a5")));
+      function Sphere_Drag (Item : Row) return Result
+      is (Drag.Hadamard_Rybczynski_Drag_Coefficient
+            (A (Item, "a1"), A (Item, "a2")));
+      function Sphere_Speed (Item : Row) return Result
+      is (Drag.Hadamard_Rybczynski_Terminal_Velocity
+            (A (Item, "a1"),
+             A (Item, "a2"),
+             A (Item, "a3"),
+             A (Item, "a4"),
+             A (Item, "a5"),
+             A (Item, "a6")));
       procedure Replayed
         (Source : Table;
          Name   : String;
@@ -201,6 +300,18 @@ package body Missing_Tests is
             28);
          Replayed (Sphere, "hadamard_rybczynski_factor", Factor'Access, 6);
          Replayed (Main, "ergun_superficial_velocity", Ergun'Access, 169);
+         Replayed (Settling, "stokes_number", Stokes'Access, 37);
+         Replayed (Main, "ergun_pressure_gradient", Gradient_Ergun'Access, 169);
+         Replayed (Main, "kta_pressure_gradient", Gradient_Kta'Access, 169);
+         Replayed
+           (Main,
+            "kozeny_carman_pressure_gradient",
+            Gradient_Kozeny'Access,
+            168);
+         Replayed
+           (Coeff, "hadamard_rybczynski_drag_coefficient", Sphere_Drag'Access, 62);
+         Replayed
+           (Speed, "hadamard_rybczynski_terminal_velocity", Sphere_Speed'Access, 6);
          --  Given one invalid input each, then the argument is named.
          Bad
            (Num.Dimensionless_Diameter (Zero, One, One, One, One), "diameter");
@@ -213,6 +324,21 @@ package body Missing_Tests is
          Bad
            (Bed.Ergun_Superficial_Velocity (One, One, One, One, One),
             "voidage");
+         Bad (Num.Stokes_Number (One, Zero, One, One, One), "diameter");
+         Bad
+           (Bed.Ergun_Pressure_Gradient (One, One, One, One, One), "voidage");
+         Bad
+           (Bed.Kta_Pressure_Gradient (One, Half, -One, One, One), "velocity");
+         Bad
+           (Bed.Kozeny_Carman_Pressure_Gradient (Zero, Half, One, One, One),
+            "diameter");
+         Bad
+           (Drag.Hadamard_Rybczynski_Drag_Coefficient (Half, -One),
+            "viscosity_ratio");
+         Bad
+           (Drag.Hadamard_Rybczynski_Terminal_Velocity
+              (One, One, One, One, -One, One),
+            "mu_particle");
          Assert
            (Num.Dimensionless_Velocity (One, One, One, One, One).Kind
             = No_Value,
