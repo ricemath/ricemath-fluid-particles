@@ -1,6 +1,10 @@
 package fluidparticles
 
-import "testing"
+import (
+	"errors"
+	"math"
+	"testing"
+)
 
 var bedCases = []multiCase{
 	{
@@ -176,3 +180,85 @@ var bedCases = []multiCase{
 }
 
 func TestBedReferenceReplay(t *testing.T) { replayMulti(t, bedCases) }
+
+func TestBedCorrelatedMatrix(t *testing.T) {
+	v := []float64{0.002, 0.4, 0.05, 1000, 0.001}
+	s := []float64{0.0001, 0.01, 0.002, 5, 0.00005}
+	c := [][]float64{
+		{1, 0.5, 0, 0, 0}, {0.5, 1, 0, 0, 0}, {0, 0, 1, 0, 0}, {0, 0, 0, 1, -0.3}, {0, 0, 0, -0.3, 1},
+	}
+	p, err := ErgunPressureGradientPropagate(v, s, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := 0.0
+	for i := range v {
+		for j := range v {
+			q += p.Gradient[i] * s[i] * c[i][j] * s[j] * p.Gradient[j]
+		}
+	}
+	refClose(t, "correlated std_dev", p.Output.StdDev, math.Sqrt(q))
+	for i := range v {
+		h := 1e-6 * v[i]
+		a, b := append([]float64(nil), v...), append([]float64(nil), v...)
+		a[i], b[i] = v[i]+h, v[i]-h
+		fa, _ := ErgunPressureGradient(a[0], a[1], a[2], a[3], a[4])
+		fb, _ := ErgunPressureGradient(b[0], b[1], b[2], b[3], b[4])
+		refClose(t, "fd gradient", p.Gradient[i], (fa-fb)/(2*h))
+	}
+	id, _ := ErgunPressureGradientPropagate(v, s, nil)
+	if id.Output.StdDev == p.Output.StdDev {
+		t.Fatal("correlation had no effect")
+	}
+}
+
+func TestBedNearLimitAndUnavailable(t *testing.T) {
+	// Kozeny-Carman: bed Reynolds number near its upper limit of 10 warns near_limit.
+	d, e, rf, mu := 0.001, 0.4, 1000.0, 0.001
+	vel := 10 * mu * (1 - e) / (d * rf) * 0.99
+	u, err := KozenyCarmanPressureGradientU(Exact(d), Exact(e), Measured[float64]{vel, 0.05 * vel}, Exact(rf), Exact(mu))
+	if err != nil || u.Warning == nil || u.Warning.Input != "velocity" {
+		t.Fatalf("%v %v", u, err)
+	}
+	// Voidage near 1 warns on voidage.
+	w, err := BedHeightAtVoidageU(Exact(1.0), Exact(0.5), Measured[float64]{0.99, 0.01})
+	if err != nil || w.Warning == nil || w.Warning.Input != "voidage" {
+		t.Fatalf("%v %v", w, err)
+	}
+	// Equal densities have no single derivative.
+	_, err = EotvosNumberU(Exact(0.01), Measured[float64]{1000, 1}, Measured[float64]{1000, 1}, Exact(0.07), Exact(9.81))
+	var un *UnavailableError
+	if !errors.As(err, &un) {
+		t.Fatal(err)
+	}
+	_, err = GravityYieldNumberU(Exact(1.0), Exact(0.01), Measured[float64]{1000, 1}, Measured[float64]{1001, 1}, Exact(9.81))
+	if !errors.As(err, &un) {
+		t.Fatal(err)
+	}
+}
+
+func TestBedSeams(t *testing.T) {
+	// Tomiyama clean: the cap 48/Re meets 16(1+0.15Re^0.687)/Re near Re 4.3; a kink is a corner.
+	u, err := BubbleDragCoefficientTomiyamaCleanU(Measured[float64]{4.5, 0.5}, Exact(0.5))
+	if err != nil || u.Warning == nil || u.Warning.Kind != WarningNearLimit {
+		t.Fatalf("%v %v", u, err)
+	}
+	// Away from the seam there is no warning.
+	if u, err = BubbleDragCoefficientTomiyamaCleanU(Measured[float64]{0.5, 0.001}, Exact(0.5)); err != nil || u.Warning != nil {
+		t.Fatalf("%v %v", u, err)
+	}
+	// Grace terminal velocity near the fit switch at H = 59.3 warns or is unavailable, never silent.
+	for _, dia := range []float64{0.0065, 0.0072, 0.0085} {
+		g, err := GraceTerminalVelocityU(Measured[float64]{dia, 0.0001}, Exact(1000.0), Exact(1.2), Exact(0.0009), Exact(0.07), Exact(9.81))
+		if err != nil {
+			var un *UnavailableError
+			if !errors.As(err, &un) {
+				t.Fatal(err)
+			}
+			continue
+		}
+		if g.StdDev <= 0 {
+			t.Fatal(g)
+		}
+	}
+}
