@@ -2849,8 +2849,32 @@ module ricemath_fluidparticles
       integer(c_int32_t) :: status
     end function
 
+    function c_power_law_drag_coefficient_amu_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_power_law_drag_coefficient_amu_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
     function c_power_law_drag_coefficient_kmy_propagate(values, std_devs, correlation, out, gradient, detail) &
         bind(C, name="rm_fluidparticles_power_law_drag_coefficient_kmy_propagate") result(status)
+      import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
+      implicit none
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(rm_c_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: gradient(*)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_power_law_terminal_velocity_amu_propagate(values, std_devs, correlation, out, gradient, detail) &
+        bind(C, name="rm_fluidparticles_power_law_terminal_velocity_amu_propagate") result(status)
       import c_int32_t, c_double, c_ptr, rm_c_detail, rm_c_measured_out
       implicit none
       real(c_double), intent(in) :: values(*), std_devs(*)
@@ -3242,10 +3266,18 @@ module ricemath_fluidparticles
     module procedure power_law_particle_reynolds_number
     module procedure power_law_particle_reynolds_number_measured
   end interface power_law_particle_reynolds_number
+  interface power_law_drag_coefficient_amu
+    module procedure power_law_drag_coefficient_amu
+    module procedure power_law_drag_coefficient_amu_measured
+  end interface power_law_drag_coefficient_amu
   interface power_law_drag_coefficient_kmy
     module procedure power_law_drag_coefficient_kmy
     module procedure power_law_drag_coefficient_kmy_measured
   end interface power_law_drag_coefficient_kmy
+  interface power_law_terminal_velocity_amu
+    module procedure power_law_terminal_velocity_amu
+    module procedure power_law_terminal_velocity_amu_measured
+  end interface power_law_terminal_velocity_amu
   interface power_law_terminal_velocity_kmy
     module procedure power_law_terminal_velocity_kmy
     module procedure power_law_terminal_velocity_kmy_measured
@@ -7193,6 +7225,33 @@ function power_law_particle_reynolds_number_measured(velocity, diameter, rho_flu
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 
+function power_law_drag_coefficient_amu_measured(re, flow_index, correlation) result(res)
+  type(rm_measured), intent(in) :: re, flow_index
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(2), std_devs(2), grad(2)
+  character(len=16), parameter :: names(2) = [character(len=16) :: "re", "flow_index"]
+  real(c_double), target :: corr(4)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [re%value, flow_index%value]
+  std_devs = [re%std_dev, flow_index%std_dev]
+  call load_correlation(2, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_power_law_drag_coefficient_amu_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 2)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
 function power_law_drag_coefficient_kmy_measured(re, flow_index, correlation) result(res)
   type(rm_measured), intent(in) :: re, flow_index
   real(c_double), intent(in), optional :: correlation(:,:)
@@ -7217,6 +7276,36 @@ function power_law_drag_coefficient_kmy_measured(re, flow_index, correlation) re
     status = RM_FLUIDPARTICLES_BAD_CORRELATION
   end if
   res = pack_measured(status, out, grad, detail, 2)
+  if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
+end function
+
+function power_law_terminal_velocity_amu_measured(diameter, rho_particle, rho_fluid, consistency, flow_index, g, correlation) result(res)
+  type(rm_measured), intent(in) :: diameter, rho_particle, rho_fluid, consistency, flow_index, g
+  real(c_double), intent(in), optional :: correlation(:,:)
+  type(rm_measured_result) :: res
+  real(c_double) :: values(6), std_devs(6), grad(6)
+  character(len=16), parameter :: names(6) = [character(len=16) :: "diameter", "rho_particle", &
+    "rho_fluid", "consistency", "flow_index", "g"]
+  real(c_double), target :: corr(36)
+  type(c_ptr) :: corr_ptr
+  type(rm_c_measured_out) :: out
+  type(rm_c_detail) :: detail
+  integer(c_int32_t) :: status
+  logical :: ok
+  call clear_detail(detail)
+  out = rm_c_measured_out(0.0_c_double, 0.0_c_double, 0_c_int32_t)
+  grad = 0.0_c_double
+  values = [diameter%value, rho_particle%value, rho_fluid%value, consistency%value, &
+    flow_index%value, g%value]
+  std_devs = [diameter%std_dev, rho_particle%std_dev, rho_fluid%std_dev, consistency%std_dev, &
+    flow_index%std_dev, g%std_dev]
+  call load_correlation(6, correlation, corr, corr_ptr, detail, ok)
+  if (ok) then
+    status = c_power_law_terminal_velocity_amu_propagate(values, std_devs, corr_ptr, out, grad, detail)
+  else
+    status = RM_FLUIDPARTICLES_BAD_CORRELATION
+  end if
+  res = pack_measured(status, out, grad, detail, 6)
   if (res%note_position >= 0) res%note_input = names(res%note_position + 1)
 end function
 

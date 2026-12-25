@@ -160,7 +160,7 @@ near_limit: an input interval reaches a limit or a corner: re
 | `stokes_drag_coefficient(0.5_c_double)` | `rm_result`, as before |
 | `stokes_drag_coefficient(rm_measured(0.5_c_double, 0.005_c_double))` | `rm_measured_result` |
 
-The value of the measured call is bit for bit the value of the plain call. The plain calls do not change: their signatures, errors, results and speed are the same, and they need no new argument. Measured forms exist for the first 44 functions of the in-scope list in `docs/uncertainty-scope.md`; the single precision forms and the rest follow.
+The value of the measured call is bit for bit the value of the plain call. The plain calls do not change: their signatures, errors, results and speed are the same, and they need no new argument. Measured forms exist for all 74 functions of the in-scope list in `docs/uncertainty-scope.md`; the single precision forms follow.
 
 ## Functions
 

@@ -750,6 +750,18 @@ program uncertain
     rm_measured(0.01_c_double, 0.0_c_double), rm_measured(1000.0_c_double, 0.0_c_double), &
     rm_measured(10.0_c_double, 0.0_c_double), rm_measured(0.8_c_double, 0.0_c_double))
   if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) call die("power_law_particle_reynolds_number exact")
+  p = power_law_drag_coefficient_amu(0.1_c_double, 0.8_c_double)
+  r = power_law_drag_coefficient_amu(rm_measured(0.1_c_double, 0.0001_c_double), &
+    rm_measured(0.8_c_double, 0.0008_c_double))
+  call expect(r, p, "power_law_drag_coefficient_amu", 279.1797479840142_c_double, [ &
+    -2791.797479840142_c_double, -251.34375688277305_c_double], 0.344053033010528_c_double)
+  r = power_law_drag_coefficient_amu(rm_measured(0.1_c_double, 0.0001_c_double), &
+    rm_measured(0.8_c_double, 0.0008_c_double), correlation=eye(2))
+  call expect(r, p, "power_law_drag_coefficient_amu", 279.1797479840142_c_double, [ &
+    -2791.797479840142_c_double, -251.34375688277305_c_double], 0.344053033010528_c_double)
+  r = power_law_drag_coefficient_amu(rm_measured(0.1_c_double, 0.0_c_double), &
+    rm_measured(0.8_c_double, 0.0_c_double))
+  if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) call die("power_law_drag_coefficient_amu exact")
   p = power_law_drag_coefficient_kmy(0.1_c_double, 0.8_c_double)
   r = power_law_drag_coefficient_kmy(rm_measured(0.1_c_double, 0.0001_c_double), &
     rm_measured(0.8_c_double, 0.0008_c_double))
@@ -762,6 +774,29 @@ program uncertain
   r = power_law_drag_coefficient_kmy(rm_measured(0.1_c_double, 0.0_c_double), &
     rm_measured(0.8_c_double, 0.0_c_double))
   if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) call die("power_law_drag_coefficient_kmy exact")
+  p = power_law_terminal_velocity_amu(0.001_c_double, 2500.0_c_double, 1000.0_c_double, &
+    10.0_c_double, 0.8_c_double, 9.81_c_double)
+  r = power_law_terminal_velocity_amu(rm_measured(0.001_c_double, 1e-06_c_double), &
+    rm_measured(2500.0_c_double, 2.5_c_double), rm_measured(1000.0_c_double, 1.0_c_double), &
+    rm_measured(10.0_c_double, 0.01_c_double), rm_measured(0.8_c_double, 0.0008_c_double), &
+    rm_measured(9.81_c_double, 0.00981_c_double))
+  call expect(r, p, "power_law_terminal_velocity_amu", 3.618419083487418e-05_c_double, [ &
+    0.08141442937846691_c_double, 3.015349236239515e-08_c_double, &
+    -3.015349236239515e-08_c_double, -4.5230238543592725e-06_c_double, &
+    0.0001908456730822078_c_double, 4.6106257434854975e-06_c_double], 2.0154881208602046e-07_c_double)
+  r = power_law_terminal_velocity_amu(rm_measured(0.001_c_double, 1e-06_c_double), &
+    rm_measured(2500.0_c_double, 2.5_c_double), rm_measured(1000.0_c_double, 1.0_c_double), &
+    rm_measured(10.0_c_double, 0.01_c_double), rm_measured(0.8_c_double, 0.0008_c_double), &
+    rm_measured(9.81_c_double, 0.00981_c_double), correlation=eye(6))
+  call expect(r, p, "power_law_terminal_velocity_amu", 3.618419083487418e-05_c_double, [ &
+    0.08141442937846691_c_double, 3.015349236239515e-08_c_double, &
+    -3.015349236239515e-08_c_double, -4.5230238543592725e-06_c_double, &
+    0.0001908456730822078_c_double, 4.6106257434854975e-06_c_double], 2.0154881208602046e-07_c_double)
+  r = power_law_terminal_velocity_amu(rm_measured(0.001_c_double, 0.0_c_double), &
+    rm_measured(2500.0_c_double, 0.0_c_double), rm_measured(1000.0_c_double, 0.0_c_double), &
+    rm_measured(10.0_c_double, 0.0_c_double), rm_measured(0.8_c_double, 0.0_c_double), &
+    rm_measured(9.81_c_double, 0.0_c_double))
+  if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) call die("power_law_terminal_velocity_amu exact")
   p = power_law_terminal_velocity_kmy(0.001_c_double, 2500.0_c_double, 1000.0_c_double, &
     10.0_c_double, 0.8_c_double, 9.81_c_double)
   r = power_law_terminal_velocity_kmy(rm_measured(0.001_c_double, 1e-06_c_double), &

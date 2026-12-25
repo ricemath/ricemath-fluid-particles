@@ -37,6 +37,7 @@ MEASURED_MORE = frozenset((
     "munroe_wall_factor", "power_law_drag_coefficient_kmy", "power_law_particle_reynolds_number",
     "power_law_terminal_velocity_kmy", "random_bed_voidage_dixon", "random_bed_voidage_jeschar",
     "stokes_number", "thonglimp_minimum_fluidization_reynolds", "tran_cong_drag_coefficient",
+    "power_law_drag_coefficient_amu", "power_law_terminal_velocity_amu",
 ))
 MEASURED_OUTPUT = (
     "plain Stokes Cd: 48.0\n"
@@ -1991,8 +1992,8 @@ Output:
 
 The value of the measured call is bit for bit the value of the plain call. The plain calls do not \
 change: their signatures, errors, results and speed are the same, and they need no new argument. \
-Measured forms exist for the first 44 functions of the in-scope list in \
-`docs/uncertainty-scope.md`; the single precision forms and the rest follow.
+Measured forms exist for all 74 functions of the in-scope list in \
+`docs/uncertainty-scope.md`; the single precision forms follow.
 
 ## Functions
 
@@ -2192,6 +2193,19 @@ def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dic
     }
 
 
+def measured_coverage() -> None:
+    """Fail, naming the function, when a function with a _u form in the C header has no measured form."""
+    text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
+    wanted = {
+        match.group(1)
+        for match in re.finditer(r"^int32_t rm_fluidparticles_([a-z0-9_]+)_u\(", text, re.MULTILINE)
+        if not match.group(1).endswith("_f32")
+    }
+    missing = sorted(wanted - {fn["name"] for fn in measured_functions()})
+    if missing:
+        raise SystemExit("no measured form for: " + ", ".join(missing))
+
+
 def coverage(functions: list[dict[str, Any]]) -> None:
     """Fail if a header function has no fixture file."""
     covered64 = set()
@@ -2350,6 +2364,7 @@ def main() -> None:
     laws, functions = parse_header(header)
     attach_comments(header, functions)
     coverage(functions)
+    measured_coverage()
     if "--check" in sys.argv:
         check(laws, functions)
         return
