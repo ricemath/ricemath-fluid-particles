@@ -1167,7 +1167,7 @@ fn inertial_voidage_tiny_sphericity_out_of_range() {
 
 /// The test suites in `tests/` that replay generated rows (D7.3). Each suite is listed with its
 /// source, so a new suite with a local replay fails `later_suites_call_common_replay`.
-const ROW_SUITES: [(&str, &str); 27] = [
+const ROW_SUITES: [(&str, &str); 28] = [
     ("bed_voidage", include_str!("bed_voidage.rs")),
     ("drag_basic", include_str!("drag_basic.rs")),
     ("drag_curve", include_str!("drag_curve.rs")),
@@ -1195,6 +1195,10 @@ const ROW_SUITES: [(&str, &str); 27] = [
     (
         "cobol_uncertain_part1",
         include_str!("cobol_uncertain_part1.rs"),
+    ),
+    (
+        "cobol_uncertain_part2",
+        include_str!("cobol_uncertain_part2.rs"),
     ),
     ("sverif", include_str!("sverif.rs")),
     ("fixtures", include_str!("fixtures.rs")),
