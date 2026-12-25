@@ -45,12 +45,17 @@ def test_root_cargo_toml_changes_only_the_workspace_exclude() -> None:
 
 
 def test_pyo3_manifest_is_pinned_and_linted() -> None:
-    """Pyo3 is pinned exactly with abi3-py311 and extension-module; lints equal the root."""
+    """Pyo3 is pinned exactly; abi3-py311 is the default feature; lints equal the root."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text(encoding="utf-8"))
     pyo3 = manifest["dependencies"]["pyo3"]
     assert pyo3["version"].startswith("=")
-    assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
+    assert set(pyo3["features"]) == {"extension-module"}
+    assert manifest["features"] == {
+        "default": ["abi3"],
+        "abi3": ["pyo3/abi3-py311"],
+        "free-threaded": [],
+    }
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     assert manifest["dependencies"]["ricemath-fluid-particles"]["path"] == "../.."
     assert manifest["lints"] == {"workspace": True}
