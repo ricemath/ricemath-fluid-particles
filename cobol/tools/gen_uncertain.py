@@ -35,6 +35,32 @@ PART1 = (
     "ferguson_church_dimensionless_velocity",
     "francis_wall_factor",
 )
+# Part 2: the next 10 of the remaining in-scope functions, in ASCII order.
+PART2 = (
+    "grace_terminal_velocity",
+    "gravity_yield_number",
+    "haberman_sayre_wall_factor",
+    "hadamard_rybczynski_drag_coefficient",
+    "hadamard_rybczynski_factor",
+    "hadamard_rybczynski_terminal_velocity",
+    "holzer_sommerfeld_drag_coefficient",
+    "mendelson_bubble_velocity",
+    "morton_number",
+    "munroe_wall_factor",
+)
+# Part 3: all the other in-scope functions, in ASCII order.
+PART3 = (
+    "power_law_drag_coefficient_amu",
+    "power_law_drag_coefficient_kmy",
+    "power_law_particle_reynolds_number",
+    "power_law_terminal_velocity_amu",
+    "power_law_terminal_velocity_kmy",
+    "random_bed_voidage_dixon",
+    "random_bed_voidage_jeschar",
+    "stokes_number",
+    "thonglimp_minimum_fluidization_reynolds",
+    "tran_cong_drag_coefficient",
+)
 MAX_INPUTS = 8
 
 
@@ -53,7 +79,7 @@ def functions() -> list[dict]:
             continue
         found.append({"name": name, "n": n})
     first = found[:LIMIT]
-    return first + [f for f in found[LIMIT:] if f["name"] in PART1]
+    return first + [f for f in found[LIMIT:] if f["name"] in PART1 or f["name"] in PART2 or f["name"] in PART3]
 
 
 def rows() -> dict:
