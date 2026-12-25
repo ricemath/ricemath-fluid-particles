@@ -463,7 +463,8 @@ fn eotvos_propagation<T: Float>(
 
 use crate::uncertain::{Dual, Warning, WarningKind};
 
-type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
+type Core<const N: usize> = Result<Pair<N>, UncertainError>;
+type Pair<const N: usize> = (Dual<N>, Option<Warning>);
 
 fn morton_dual(x: [f64; 5], sd: [f64; 5], lower: [[f64; 5]; 5], full: bool) -> Core<5> {
     let names = ["rho_particle", "rho_fluid", "mu", "surface_tension", "g"];
@@ -473,31 +474,19 @@ fn morton_dual(x: [f64; 5], sd: [f64; 5], lower: [[f64; 5]; 5], full: bool) -> C
     Ok((g * ((rp - rf).abs() / s) * (a * a) * (b * b), None))
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn mendelson_dual(x: [f64; 4], _sd: [f64; 4], _lower: [[f64; 4]; 4], _full: bool) -> Core<4> {
+fn mendelson_dual(x: [f64; 4]) -> Pair<4> {
     let [d, rf, s, g] = Dual::vars(x);
-    Ok(((s.k(2.0) / rf / d + (g * d).k(0.5)).sqrt(), None))
+    ((s.k(2.0) / rf / d + (g * d).k(0.5)).sqrt(), None)
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn davies_taylor_dual(x: [f64; 2], _sd: [f64; 2], _lower: [[f64; 2]; 2], _full: bool) -> Core<2> {
+fn davies_taylor_dual(x: [f64; 2]) -> Pair<2> {
     let [r, g] = Dual::vars(x);
-    Ok(((g * r).sqrt().k(2.0 / 3.0), None))
+    ((g * r).sqrt().k(2.0 / 3.0), None)
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn ishii_zuber_dual(x: [f64; 1], _sd: [f64; 1], _lower: [[f64; 1]; 1], _full: bool) -> Core<1> {
+fn ishii_zuber_dual(x: [f64; 1]) -> Pair<1> {
     let [eo] = Dual::vars(x);
-    Ok((eo.sqrt().k(2.0 / 3.0), None))
+    (eo.sqrt().k(2.0 / 3.0), None)
 }
 
 // The result is the largest standard deviation of every branch (side of a max or min
@@ -564,12 +553,8 @@ fn tomiyama_contaminated_dual(x: [f64; 2], sd: [f64; 2], l: [[f64; 2]; 2], _f: b
 // Grace correlation: (velocity, Eo, Mo, H, Re) as derivative pairs. `H` switches the fit of
 // `J` at 59.3; the output is continuous to about 1e-3 there, so the step `s` is computed
 // and compared with 0.01 u at run time.
-#[expect(
-    clippy::large_types_passed_by_value,
-    reason = "small fixed arrays of derivative values are consumed by the formula"
-)]
-fn grace_branch(x: [Dual<6>; 6], high: bool) -> [Dual<6>; 5] {
-    let [d, rp, rf, mu, s, g] = x;
+fn grace_branch(x: &[Dual<6>; 6], high: bool) -> [Dual<6>; 5] {
+    let [d, rp, rf, mu, s, g] = *x;
     let delta = (rp - rf).abs();
     let eo = g * delta * d * (d / s);
     let (a, b) = (mu / s, mu / rf);
@@ -584,11 +569,8 @@ fn grace_branch(x: [Dual<6>; 6], high: bool) -> [Dual<6>; 5] {
     let re = group * j.plus(-0.857);
     [mu / rf / d * re, eo, mo, h, re]
 }
-#[expect(
-    clippy::large_types_passed_by_value,
-    reason = "the shared dual signature takes the correlation factor by value"
-)]
-fn grace_dual(x: [f64; 6], sd: [f64; 6], lower: [[f64; 6]; 6], full: bool) -> Core<6> {
+fn grace_dual(x: [f64; 6], sd: [f64; 6], lower: &[[f64; 6]; 6], full: bool) -> Core<6> {
+    let lower = *lower;
     let names = [
         "diameter",
         "rho_particle",
@@ -599,9 +581,9 @@ fn grace_dual(x: [f64; 6], sd: [f64; 6], lower: [[f64; 6]; 6], full: bool) -> Co
     ];
     uncertain::guard_difference(x, sd, lower, names, (1, 2), full)?;
     let vars = Dual::vars(x);
-    let high = grace_branch(vars, false)[3].v > 59.3;
-    let [out, eo, mo, h, re] = grace_branch(vars, high);
-    let [other, ..] = grace_branch(vars, !high);
+    let high = grace_branch(&vars, false)[3].v > 59.3;
+    let [out, eo, mo, h, re] = grace_branch(&vars, high);
+    let [other, ..] = grace_branch(&vars, !high);
     let sdh = uncertain::std_of(sd, h.d, lower, names)?;
     if sdh > 0.0 && (h.v - 59.3).abs() <= 2.0 * sdh {
         let su = uncertain::std_of(sd, out.d, lower, names)?;
@@ -802,7 +784,7 @@ fn mendelson_bubble_velocity_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = mendelson_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = mendelson_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -888,7 +870,7 @@ fn davies_taylor_bubble_velocity_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = davies_taylor_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = davies_taylor_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1130,7 +1112,7 @@ fn distorted_drag_coefficient_ishii_zuber_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = ishii_zuber_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = ishii_zuber_dual(x);
     uncertain::assemble(
         value,
         sd,
@@ -1222,7 +1204,7 @@ fn grace_terminal_velocity_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = grace_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = grace_dual(x, sd.map(Float::to_f64), &lower, full)?;
     uncertain::assemble(
         value,
         sd,
