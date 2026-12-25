@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with Drag_Simple;
 with Fluidization;
 with Numbers;
@@ -14,6 +15,32 @@ package body Missing_Tests is
    Sphere_Head   : constant String :=
      "function" & H & "a1" & H & "a2" & H & "route" & H & "error"
      & H & "o" & H & "k" & H & "x";
+   Factor_Name   : constant String := "hadamard_rybczynski_factor";
+   --  The file mixes row widths: keep the rows of one function only.
+   function Only_Factor (Path : String) return Table;
+   function Only_Factor (Path : String) return Table is
+      File : Ada.Text_IO.File_Type;
+      Data : Table;
+      Line : Positive := 1;
+   begin
+      Add_Line (Data, Sphere_Head, 1);
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Text : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Text'Length > Factor_Name'Length
+              and then Text (Text'First .. Text'First + Factor_Name'Length)
+                = Factor_Name & H
+            then
+               Add_Line (Data, Text, Line);
+            end if;
+         end;
+         Line := Line + 1;
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Data;
+   end Only_Factor;
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
@@ -30,7 +57,7 @@ package body Missing_Tests is
       Settling : constant Table :=
         Read ("tests/data/settling_numbers" & Suffix & ".tsv", Settling_Head);
       Sphere   : constant Table :=
-        Read ("tests/data/fluid_sphere" & Suffix & ".tsv", Sphere_Head);
+        Only_Factor ("tests/data/fluid_sphere" & Suffix & ".tsv");
       Main     : constant Table :=
         Read ("tests/fixtures/values" & Suffix & ".tsv");
       Data     : Table;
