@@ -392,3 +392,206 @@ note = "No work of the register is named for this function yet."
 "stokes_transient_velocity_propagate" = { kind = "same-as", of = "stokes_transient_velocity" }
 "stokes_transient_distance_u" = { kind = "same-as", of = "stokes_transient_distance" }
 "stokes_transient_distance_propagate" = { kind = "same-as", of = "stokes_transient_distance" }
+
+# part 2: the plain functions of the modules of this part
+
+["richardson_zaki_exponent"]
+kind = "published"
+method = "docs/methods/hindered.md#richardson_zaki_exponent"
+refs = [{ work = "richardson1954", locator = "missing", read = "none", role = "formula" }]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["garside_al_dibouni_exponent"]
+kind = "published"
+method = "docs/methods/hindered.md#garside_al_dibouni_exponent"
+refs = [{ work = "garside1977", locator = "missing", read = "none", role = "formula" }]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["rowe_exponent"]
+kind = "published"
+method = "docs/methods/hindered.md#rowe_exponent"
+refs = [{ work = "rowe1987", locator = "missing", read = "none", role = "formula" }]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["hindered_settling_velocity"]
+kind = "published"
+method = "docs/methods/hindered.md#hindered_settling_velocity"
+refs = [{ work = "richardson1954", locator = "missing", read = "none", role = "formula" }]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["expanded_bed_voidage"]
+kind = "derived"
+method = "docs/methods/hindered.md#expanded_bed_voidage"
+refs = [{ work = "richardson1954", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived by inverting the hindered-settling relation; the work is named only because that relation is its starting equation, and it was not read."
+
+["francis_wall_factor"]
+kind = "published"
+method = "docs/methods/hindered.md#francis_wall_factor"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["haberman_sayre_wall_factor"]
+kind = "published"
+method = "docs/methods/hindered.md#haberman_sayre_wall_factor"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["munroe_wall_factor"]
+kind = "published"
+method = "docs/methods/hindered.md#munroe_wall_factor"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["di_felice_wall_factor"]
+kind = "published"
+method = "docs/methods/hindered.md#di_felice_wall_factor"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["DragLaw::re_max"]
+kind = "definition"
+method = "docs/methods/law.md#draglawre_max"
+
+["drag_coefficient"]
+kind = "definition"
+method = "docs/methods/law.md#drag_coefficient"
+
+["settling_velocity"]
+kind = "definition"
+method = "docs/methods/law.md#settling_velocity"
+
+["power_law_particle_reynolds_number"]
+kind = "definition"
+method = "docs/methods/non_newtonian.md#power_law_particle_reynolds_number"
+
+["power_law_drag_coefficient_amu"]
+kind = "published"
+method = "docs/methods/non_newtonian.md#power_law_drag_coefficient_amu"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["power_law_drag_coefficient_kmy"]
+kind = "published"
+method = "docs/methods/non_newtonian.md#power_law_drag_coefficient_kmy"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["power_law_terminal_velocity_amu"]
+kind = "published"
+method = "docs/methods/non_newtonian.md#power_law_terminal_velocity_amu"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["power_law_terminal_velocity_kmy"]
+kind = "published"
+method = "docs/methods/non_newtonian.md#power_law_terminal_velocity_kmy"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["gravity_yield_number"]
+kind = "definition"
+method = "docs/methods/non_newtonian.md#gravity_yield_number"
+
+["particle_reynolds_number"]
+kind = "definition"
+method = "docs/methods/numbers.md#particle_reynolds_number"
+
+["packed_bed_reynolds_number"]
+kind = "definition"
+method = "docs/methods/numbers.md#packed_bed_reynolds_number"
+
+["archimedes_number"]
+kind = "definition"
+method = "docs/methods/numbers.md#archimedes_number"
+
+["dimensionless_diameter"]
+kind = "definition"
+method = "docs/methods/numbers.md#dimensionless_diameter"
+
+["dimensionless_velocity"]
+kind = "definition"
+method = "docs/methods/numbers.md#dimensionless_velocity"
+
+["stokes_number"]
+kind = "definition"
+method = "docs/methods/numbers.md#stokes_number"
+
+["ferguson_church_dimensionless_velocity"]
+kind = "published"
+method = "docs/methods/numbers.md#ferguson_church_dimensionless_velocity"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["ergun_pressure_gradient"]
+kind = "published"
+method = "docs/methods/packed_bed.md#ergun_pressure_gradient"
+refs = [{ work = "ergun1952", locator = "missing", read = "none", role = "formula" }]
+note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+
+["kta_pressure_gradient"]
+kind = "published"
+method = "docs/methods/packed_bed.md#kta_pressure_gradient"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["kozeny_carman_pressure_gradient"]
+kind = "published"
+method = "docs/methods/packed_bed.md#kozeny_carman_pressure_gradient"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["ergun_superficial_velocity"]
+kind = "derived"
+method = "docs/methods/packed_bed.md#ergun_superficial_velocity"
+refs = [{ work = "ergun1952", locator = "missing", read = "none", role = "see-also" }]
+note = "Derived by solving the Ergun equation for the velocity; the work is named only because that equation is the starting equation, and it was not read."
+
+["basset_history_force"]
+kind = "published"
+method = "docs/methods/particle_motion.md#basset_history_force"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["particle_trajectory_step"]
+kind = "algorithm"
+method = "docs/methods/particle_motion.md#particle_trajectory_step"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["random_bed_voidage_jeschar"]
+kind = "published"
+method = "docs/methods/random_bed.md#random_bed_voidage_jeschar"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["random_bed_voidage_dixon"]
+kind = "published"
+method = "docs/methods/random_bed.md#random_bed_voidage_dixon"
+note = "No work of the register is named for this function yet; no source text was read."
+
+["terminal_reynolds_number"]
+kind = "derived"
+method = "docs/methods/terminal.md#terminal_reynolds_number"
+
+["terminal_velocity"]
+kind = "derived"
+method = "docs/methods/terminal.md#terminal_velocity"
+
+["stokes_terminal_velocity"]
+kind = "derived"
+method = "docs/methods/terminal.md#stokes_terminal_velocity"
+
+["stokes_relaxation_time"]
+kind = "definition"
+method = "docs/methods/transient.md#stokes_relaxation_time"
+
+["stokes_transient_velocity"]
+kind = "derived"
+method = "docs/methods/transient.md#stokes_transient_velocity"
+
+["stokes_transient_distance"]
+kind = "derived"
+method = "docs/methods/transient.md#stokes_transient_distance"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
