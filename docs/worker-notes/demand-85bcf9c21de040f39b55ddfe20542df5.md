@@ -28,3 +28,4 @@ Fixed ruff D103/E501; coverage passes 74/74; running gate.
 - 2026-12-25T08:36:26Z launcher: no commit for 60 s; 1665 s elapsed. Files changed so far: docs/worker-notes/demand-85bcf9c21de040f39b55ddfe20542df5.md, tools/check_ada_coverage.py.
 - 2026-12-25T08:37:27Z launcher: no commit for 60 s; 1726 s elapsed. Files changed so far: docs/worker-notes/demand-85bcf9c21de040f39b55ddfe20542df5.md, tools/check_ada_coverage.py.
 - 2026-12-25T08:38:27Z launcher: no commit for 60 s; 1786 s elapsed. Files changed so far: docs/worker-notes/demand-85bcf9c21de040f39b55ddfe20542df5.md, tools/check_ada_coverage.py.
+Gate green after ruff fix. Done.
