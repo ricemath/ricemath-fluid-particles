@@ -5,6 +5,8 @@
 //! layer raises for the same C status: the status is the kind plus 256 times one more than the
 //! position of the named argument, as in `capi/src/lib.rs`.
 
+mod keep;
+
 use core::cell::RefCell;
 use core::time::Duration;
 
