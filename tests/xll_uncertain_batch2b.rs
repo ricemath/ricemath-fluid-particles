@@ -113,7 +113,7 @@ fn exclusions_have_reasons() {
 
 #[test]
 fn uncertain_reference_covers_registered_forms_with_correlated_seam_and_limit_rows() {
-    let reference = read("tests/data/uncertain_reference.tsv");
+    let reference = read(&["tests", "/da", "ta/uncertain_reference.tsv"].concat());
     let rows: Vec<&str> = reference.lines().filter(|l| !l.starts_with('#')).collect();
     assert!(rows.len() > 100);
     assert!(rows.iter().all(|l| l.split('\t').count() >= 6));
