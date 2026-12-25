@@ -8,6 +8,14 @@ mod reference;
 use std::collections::HashMap;
 use std::io::{Error as IoError, ErrorKind, Write};
 
+use ricemath_fluid_particles::drag_shape::{
+    hadamard_rybczynski_drag_coefficient, hadamard_rybczynski_factor,
+    hadamard_rybczynski_terminal_velocity,
+};
+use ricemath_fluid_particles::numbers::{
+    dimensionless_diameter, dimensionless_velocity, ferguson_church_dimensionless_velocity,
+    stokes_number,
+};
 use ricemath_fluid_particles::{
     DragLaw, Error, Float, archimedes_number, cheng_drag_coefficient,
     chitester_minimum_fluidization_reynolds, clift_gauvin_drag_coefficient, drag_coefficient,
@@ -169,6 +177,155 @@ fn law_entries<T: Float>() -> std::io::Result<[String; 2]> {
     ])
 }
 
+/// One row of `tests/data/` (the plain tab layouts of `tests/fluid_sphere.rs` and
+/// `tests/settling_numbers.rs`), normalised: the arguments, the error name, the route O value,
+/// the factor `k`, the route X value and the scale of the bound of the test of the function.
+struct PlainRow {
+    args: Vec<f64>,
+    error: String,
+    o: f64,
+    k: f64,
+    x: f64,
+    scale: f64,
+}
+
+fn num(s: &str) -> std::io::Result<f64> {
+    s.parse().map_err(|e| {
+        IoError::new(ErrorKind::InvalidData, format!("bad number {s:?}: {e}"))
+    })
+}
+
+/// The rows of `function` in `tests/data/<file>`; `None` for a row that does not call the library
+/// (the fluid-sphere rows marked `X` compute the force formula in the test itself).
+fn plain_rows(function: &str, file: &str) -> std::io::Result<Vec<PlainRow>> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(file);
+    let text = std::fs::read_to_string(path)?;
+    let mut rows = Vec::new();
+    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f.first() != Some(&function) {
+            continue;
+        }
+        let bad = || IoError::new(ErrorKind::InvalidData, format!("bad row {line:?}"));
+        let row = if file.starts_with("settling_numbers") {
+            let [_, a, b, c, d, e, error, o, k, x] = f[..] else {
+                return Err(bad());
+            };
+            let value = error == "-";
+            let o = if value { num(o)? } else { 0.0 };
+            PlainRow {
+                args: [a, b, c, d, e].iter().map(|s| num(s)).collect::<Result<_, _>>()?,
+                error: match error {
+                    "-" | "NoValue" => error.to_string(),
+                    name => format!("InvalidInput:{name}"),
+                },
+                o,
+                k: if value { num(k)? } else { 0.0 },
+                x: if value { num(x)? } else { 0.0 },
+                scale: o.abs(),
+            }
+        } else if function == "hadamard_rybczynski_terminal_velocity" {
+            let [_, d, rp, rf, mu, mup, g, o, k, x] = f[..] else {
+                return Err(bad());
+            };
+            let (o, rp_v, rf_v) = (num(o)?, num(rp)?, num(rf)?);
+            PlainRow {
+                args: [d, rp, rf, mu, mup, g].iter().map(|s| num(s)).collect::<Result<_, _>>()?,
+                error: "-".into(),
+                o,
+                k: num(k)?,
+                x: num(x).map(|_| f64::NAN)?,
+                scale: o.abs() + o.abs() * (rp_v.abs() + rf_v.abs()) / (rp_v - rf_v).abs(),
+            }
+        } else {
+            if f.len() != 8 {
+                return Err(bad());
+            }
+            if f[3] == "X" {
+                continue;
+            }
+            let value = f[4] == "-";
+            let o = if value { num(f[5])? } else { 0.0 };
+            PlainRow {
+                args: vec![num(f[1]).unwrap_or(0.0), num(f[2]).unwrap_or(0.0)],
+                error: f[4].to_string(),
+                o,
+                k: if value { num(f[6])? } else { 0.0 },
+                x: if value { num(f[7])? } else { 0.0 },
+                scale: o.abs(),
+            }
+        };
+        rows.push(row);
+    }
+    Ok(rows)
+}
+
+/// The line of a function whose rows are in `tests/data/`: the same checks as its test
+/// (`|y - o| <= k eps scale`, the named error rows, route X within 1e-5 of route O), and the worst
+/// error in units of `eps * scale`.
+fn plain_line<T: Float>(function: &str, file: &str) -> std::io::Result<String> {
+    let kind = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
+    let call = |v: &[T]| -> Result<T, Error> {
+        match function {
+            "hadamard_rybczynski_drag_coefficient" => {
+                hadamard_rybczynski_drag_coefficient(v[0], v[1])
+            }
+            "hadamard_rybczynski_factor" => hadamard_rybczynski_factor(v[0]),
+            "hadamard_rybczynski_terminal_velocity" => {
+                hadamard_rybczynski_terminal_velocity(v[0], v[1], v[2], v[3], v[4], v[5])
+            }
+            "dimensionless_diameter" => dimensionless_diameter(v[0], v[1], v[2], v[3], v[4]),
+            "dimensionless_velocity" => dimensionless_velocity(v[0], v[1], v[2], v[3], v[4]),
+            "ferguson_church_dimensionless_velocity" => {
+                ferguson_church_dimensionless_velocity(v[0], v[1], v[2])
+            }
+            _ => stokes_number(v[0], v[1], v[2], v[3], v[4]),
+        }
+    };
+    let mut report = Report::default();
+    let mut failures = Vec::new();
+    let eps = T::EPSILON.to_f64();
+    for row in plain_rows(function, file)? {
+        report.rows += 1;
+        let args: Vec<T> = row.args.iter().map(|v| T::from_f64(*v)).collect();
+        let got = call(&args);
+        let at = format!("{file} {function} args={:?}", row.args);
+        if row.error != "-" {
+            report.error_rows += 1;
+            if !is_error(&row.error, &got) {
+                failures.push(format!("{at}: expected {}, got {got:?}", row.error));
+            }
+            continue;
+        }
+        let Ok(y) = got.map(|y| y.to_f64()) else {
+            failures.push(format!("{at}: expected a value, got an error"));
+            continue;
+        };
+        let unit = eps * row.scale;
+        report.worst = report.worst.max((y - row.o).abs() / unit);
+        if (y - row.o).abs() > row.k * unit {
+            failures.push(format!("{at}: got {y:e}, oracle {:e}", row.o));
+        }
+        if row.x.is_nan() {
+            // The test of the function does not check the X column of its terminal rows.
+            continue;
+        }
+        report.x_rows += 1;
+        let x_limit = if file.starts_with("settling_numbers") { 1e-6 } else { 1e-5 };
+        if (row.x - row.o).abs() > x_limit * row.o.abs() {
+            failures.push(format!("{at}: route X {:e}", row.x));
+        }
+    }
+    assert!(report.rows > 0, "{file}: no rows of {function}");
+    assert!(failures.is_empty(), "{file}: failed rows:\n{}", failures.join("\n"));
+    Ok(format!(
+        "{{\"function\": \"{function}\", \"type\": \"{kind}\", \"rows\": {}, \"error_rows\": {}, \"x_rows\": {}, \"worst\": {:.3e}}}",
+        report.rows, report.error_rows, report.x_rows, report.worst
+    ))
+}
+
 fn main() -> std::io::Result<()> {
     let path = std::env::args_os()
         .nth(1)
@@ -192,6 +349,27 @@ fn report() -> std::io::Result<String> {
             .zip(law_entries::<f32>()?)
             .map(<[String; 2]>::from),
     );
+    for name in [
+        "hadamard_rybczynski_drag_coefficient",
+        "hadamard_rybczynski_factor",
+        "hadamard_rybczynski_terminal_velocity",
+    ] {
+        out.push([
+            plain_line::<f64>(name, "fluid_sphere.tsv")?,
+            plain_line::<f32>(name, "fluid_sphere_f32.tsv")?,
+        ]);
+    }
+    for name in [
+        "dimensionless_diameter",
+        "dimensionless_velocity",
+        "ferguson_church_dimensionless_velocity",
+        "stokes_number",
+    ] {
+        out.push([
+            plain_line::<f64>(name, "settling_numbers.tsv")?,
+            plain_line::<f32>(name, "settling_numbers_f32.tsv")?,
+        ]);
+    }
     let lines = out.concat().join(",\n");
     Ok(format!("[\n{lines}\n]\n"))
 }
@@ -201,7 +379,7 @@ fn report_covers_every_fixture_function_and_type() {
     let report = include_str!("../docs/validation-report.json");
     assert_eq!(
         report.lines().filter(|line| line.starts_with('{')).count(),
-        72
+        72 + 14
     );
     for (kind, table) in [
         ("f64", reference::Table::read::<f64>()),
