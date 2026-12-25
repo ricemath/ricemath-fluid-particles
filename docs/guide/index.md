@@ -13,6 +13,7 @@ These task groups follow [the README](../../README.md#what-you-can-compute).
 - [Hindered settling and bed expansion](hindered-settling-and-bed-expansion.md): Compute Richardson-Zaki, Garside-Al-Dibouni, or Rowe exponents and invert velocity for voidage.
 - [Packed-bed pressure drop](packed-bed-pressure-drop.md): Evaluate Ergun, KTA, or Kozeny-Carman pressure gradient and invert Ergun for superficial velocity.
 - [Minimum fluidization Reynolds number](minimum-fluidization-reynolds-number.md): Use the Ergun balance, Wen-Yu, Chitester, or Grace and convert Re_mf to velocity.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Add a standard deviation to each input and get one for the result. The plain calls do not change.
 
 ## Which function do I need?
 
