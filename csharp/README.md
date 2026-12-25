@@ -954,6 +954,48 @@ End Module
 
 Both print `48`.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for you only when you measure an input with a standard
+deviation. The call has the same name. Each real argument becomes one `Measured(value, stdDev)`, in the
+order of the plain method. `Measured.Exact(x)` is an input with no uncertainty. The result is a
+`MeasuredResult` with `Value`, `StdDev`, `Gradient` and `Warnings`. `Value` has the same bits as the
+plain result.
+
+```csharp
+using RiceMath.FluidParticles;
+
+double plain = FluidParticles.StokesDragCoefficient(0.5);
+var uncertain = FluidParticles.StokesDragCoefficient(new Measured(0.5, 0.005));
+var near = FluidParticles.StokesDragCoefficient(new Measured(0.99, 0.01));
+Console.WriteLine(plain);
+Console.WriteLine(uncertain);
+Console.WriteLine(near);
+```
+
+Output:
+
+```text
+TBD
+```
+
+The last result shows a warning. The nominal value 0.99 plus 2 standard deviations leaves the range of
+`re`, so the result has `near_limit at re` in `Warnings`. A warning is not a failure. A nominal value
+outside the range throws, as in the plain call. A negative, infinite or NaN standard deviation throws
+`FluidParticlesException` with `Kind` equal to `ErrorKind.BadStdDev`.
+
+For correlated inputs call the method with the ending `Propagate`. It takes `ReadOnlySpan<double>`
+values, standard deviations and a correlation matrix (`double[,]`, or `null` for independent inputs):
+
+```csharp
+var result = FluidParticles.ParticleReynoldsNumberPropagate(
+    [1.0, 1e-3, 1000.0, 1e-3], [0.01, 1e-5, 10.0, 1e-5], correlation);
+```
+
+When an output has no valid uncertainty (a jump of the formula), `IsAvailable` is false, `Reason` tells
+why, and reading `Value`, `StdDev` or `Gradient` throws `FluidParticlesException` with
+`Kind` equal to `ErrorKind.Unavailable`. Plain calls do not change: the same signature, errors and result bits.
+
 ## Release notes
 
 Version 0.1.2 adds the C# and .NET assembly with both numeric precisions, exceptions that carry

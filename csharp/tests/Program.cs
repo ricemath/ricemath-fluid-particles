@@ -28,6 +28,10 @@ internal static class Checks
             ("callbacks", Callback),
             ("loader message", Loader),
             ("page", () => Page(root)),
+            ("plain calls keep compiling", PlainCalls),
+            ("uncertain reference table", () => UncertainReference(root)),
+            ("uncertain rules", UncertainRules),
+            ("uncertain page example", () => UncertainPage(root)),
         };
         foreach (var (name, body) in tests)
         {
@@ -46,6 +50,8 @@ internal static class Checks
         Console.WriteLine(failures == 0 ? "all C# checks passed" : failures + " C# checks failed");
         return failures == 0 ? 0 : 1;
     }
+
+    private delegate MeasuredResult PropagateFn(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation);
 
     private static void Check(bool condition, string message)
     {
@@ -295,5 +301,139 @@ internal static class Checks
 
             Check(readme.Contains("### " + Pascal(name), StringComparison.Ordinal), "README lacks " + Pascal(name));
         }
+    }
+
+    // Given plain calls with double and float arguments, when they are compiled and run, then no
+    // overload is ambiguous and the results keep their bits.
+    private static void PlainCalls()
+    {
+        double d = FluidParticles.StokesDragCoefficient(0.5);
+        float f = FluidParticles.StokesDragCoefficient(0.5f);
+        double mixed = FluidParticles.ParticleReynoldsNumber(1.0, 1e-3, 1000.0, 1e-3);
+        float single = FluidParticles.ParticleReynoldsNumber(1.0f, 1e-3f, 1000.0f, 1e-3f);
+        Check(BitConverter.DoubleToUInt64Bits(d) == BitConverter.DoubleToUInt64Bits(48.0), "double bits");
+        Check(f == 48.0f, "float value");
+        Check(Math.Abs(mixed - 1000.0) < 1e-9 && Math.Abs(single - 1000.0f) < 1e-3f, "Reynolds number");
+        Check(typeof(FluidParticles).GetMethod("StokesDragCoefficient", [typeof(double)])!.ReturnType == typeof(double), "double type");
+        Check(typeof(FluidParticles).GetMethod("StokesDragCoefficient", [typeof(float)])!.ReturnType == typeof(float), "float type");
+    }
+
+    private static double[] Numbers(string text)
+    {
+        return text.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+    }
+
+    private static void Near(double got, double want, string what)
+    {
+        Check(Math.Abs(got - want) <= 1e-9 * Math.Abs(want) + 1e-300, $"{what}: got {got}, want {want}");
+    }
+
+    // Given the reference table, when the overloads run, then Value, StdDev and gradient agree with it,
+    // and Value has the bits of the plain result.
+    private static void UncertainReference(string root)
+    {
+        int rows = 0;
+        foreach (string line in File.ReadAllLines(Path.Combine(root, "tests/data/uncertain_reference.tsv")))
+        {
+            if (line.StartsWith('#'))
+            {
+                continue;
+            }
+
+            var cell = line.Split('\t');
+            double[] values = Numbers(cell[1]);
+            double[] devs = Numbers(cell[2]);
+            bool viaSpans = cell[0].EndsWith("_propagate", StringComparison.Ordinal);
+            string name = cell[0][..cell[0].LastIndexOf('_')];
+            MeasuredResult result;
+            if (viaSpans)
+            {
+                var method = typeof(FluidParticles).GetMethod(Pascal(name) + "Propagate")
+                    ?? throw new InvalidOperationException("no Propagate for " + name);
+                result = method.CreateDelegate<PropagateFn>()(values, devs, null);
+            }
+            else
+            {
+                var method = typeof(FluidParticles).GetMethods()
+                    .Single(x => x.Name == Pascal(name) && x.ReturnType == typeof(MeasuredResult));
+                var args = values.Select((v, i) => (object)new Measured(v, devs[i])).ToArray();
+                result = (MeasuredResult)method.Invoke(null, args)!;
+            }
+
+            Near(result.Value, double.Parse(cell[3], CultureInfo.InvariantCulture), cell[0] + " value");
+            Near(result.StdDev, double.Parse(cell[5], CultureInfo.InvariantCulture), cell[0] + " std_dev");
+            double[] gradient = Numbers(cell[4]);
+            Check(result.Gradient.Count == gradient.Length, cell[0] + " gradient length");
+            for (int i = 0; i < gradient.Length; i++)
+            {
+                Near(result.Gradient[i], gradient[i], cell[0] + " gradient " + i);
+            }
+
+            double plain = Convert.ToDouble(Call(name, false, values), CultureInfo.InvariantCulture);
+            Check(BitConverter.DoubleToUInt64Bits(plain) == BitConverter.DoubleToUInt64Bits(result.Value),
+                cell[0] + " value bits differ from the plain call");
+            rows++;
+        }
+
+        Check(rows >= 100, "rows " + rows);
+    }
+
+    // Given exact inputs, a bad std_dev, a nominal value near a limit and a correlation, when the
+    // overloads run, then the rules of the task hold.
+    private static void UncertainRules()
+    {
+        var exact = FluidParticles.StokesDragCoefficient(Measured.Exact(0.5));
+        Check(exact.StdDev == 0.0 && exact.Value == 48.0 && exact.Warnings.Count == 0, "exact input");
+        foreach (double bad in new[] { -1.0, double.PositiveInfinity, double.NaN })
+        {
+            var error = Assert<FluidParticlesException>(() => { _ = new Measured(0.5, bad); });
+            Check(error.Kind == ErrorKind.BadStdDev && error.Field == "std_dev", "bad std_dev " + bad);
+            var viaDefault = Assert<FluidParticlesException>(() => FluidParticles.StokesDragCoefficientPropagate([0.5], [bad]));
+            Check(viaDefault.Kind == ErrorKind.BadStdDev, "native bad std_dev " + bad);
+        }
+
+        var near = FluidParticles.StokesDragCoefficient(new Measured(0.99, 0.01));
+        Check(near.Warnings.Count == 1 && near.Warnings[0] == "near_limit at re", "near_limit warning");
+        Check(near.ToString().Contains("near_limit at re", StringComparison.Ordinal), "ToString shows the warning");
+        var outside = Assert<FluidParticlesException>(() => FluidParticles.StokesDragCoefficient(new Measured(1.5, 0.01)));
+        Check(outside.Kind == ErrorKind.OutOfRange, "nominal outside the range " + outside.Kind);
+
+        double[,] identity = { { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 }, { 0, 0, 0, 1 } };
+        double[] v = [1.0, 1e-3, 1000.0, 1e-3];
+        double[] u = [0.01, 1e-5, 10.0, 1e-5];
+        var independent = FluidParticles.ParticleReynoldsNumberPropagate(v, u);
+        var withIdentity = FluidParticles.ParticleReynoldsNumberPropagate(v, u, identity);
+        Check(independent.StdDev == withIdentity.StdDev, "identity correlation");
+        double[,] linked = { { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, -0.9 }, { 0, 0, -0.9, 1 } };
+        Check(FluidParticles.ParticleReynoldsNumberPropagate(v, u, linked).StdDev != independent.StdDev, "linked inputs");
+        var shape = Assert<FluidParticlesException>(() => FluidParticles.ParticleReynoldsNumberPropagate(v, u, new double[2, 2]));
+        Check(shape.Kind == ErrorKind.BadCorrelation, "correlation shape");
+        var unavailable = new MeasuredResult("x", double.NaN, double.NaN, [], [], "jump");
+        Check(!unavailable.IsAvailable, "IsAvailable");
+        var read = Assert<FluidParticlesException>(() => { _ = unavailable.Value; });
+        Check(read.Kind == ErrorKind.Unavailable && read.Reason == "jump", "unavailable read");
+    }
+
+    internal static string[] UncertainExample()
+    {
+        double plain = FluidParticles.StokesDragCoefficient(0.5);
+        var uncertain = FluidParticles.StokesDragCoefficient(new Measured(0.5, 0.005));
+        var near = FluidParticles.StokesDragCoefficient(new Measured(0.99, 0.01));
+        return [plain.ToString(CultureInfo.InvariantCulture), uncertain.ToString(), near.ToString()];
+    }
+
+    // Given csharp/README.md, when the example runs, then its output equals the page.
+    private static void UncertainPage(string root)
+    {
+        string readme = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
+        int start = readme.IndexOf("## Numbers with an uncertainty", StringComparison.Ordinal);
+        Check(start >= 0, "README lacks the uncertainty section");
+        Check(readme.IndexOf("## Functions", StringComparison.Ordinal) < start, "plain calls must come first");
+        string part = readme[start..];
+        int output = part.IndexOf("Output:", StringComparison.Ordinal);
+        int open = part.IndexOf("```text\n", output, StringComparison.Ordinal) + 8;
+        int close = part.IndexOf("\n```", open, StringComparison.Ordinal);
+        Check(part[open..close] == string.Join("\n", UncertainExample()), "output differs: " + part[open..close]);
+        Check(part.Contains("Plain calls do not change.", StringComparison.Ordinal), "sentence missing");
     }
 }
