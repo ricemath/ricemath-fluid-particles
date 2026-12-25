@@ -92,6 +92,19 @@ my @TABLE = (
     ],
     [ 'random_bed_voidage_jeschar', 'diameter_ratio' ],
     [ 'random_bed_voidage_dixon',   'diameter_ratio' ],
+    [ 'almedeij_drag_coefficient', 're' ],
+    [ 'ceylan_drag_coefficient', 're' ],
+    [ 'engelund_hansen_drag_coefficient', 're' ],
+    [ 'graf_drag_coefficient', 're' ],
+    [ 'mikhailov_freire_drag_coefficient', 're' ],
+    [ 'wen_yu_voidage_inertial', 'sphericity' ],
+    [ 'wen_yu_voidage_viscous', 'sphericity' ],
+    [ 'fluidized_bed_pressure_drop', 'height', 'voidage', 'rho_particle', 'rho_fluid', 'g' ],
+    [ 'bed_height_at_voidage', 'height0', 'voidage0', 'voidage' ],
+    [ 'richardson_minimum_fluidization_reynolds', 'ar' ],
+    [ 'saxena_vogel_minimum_fluidization_reynolds', 'ar' ],
+    [ 'babu_minimum_fluidization_reynolds', 'ar' ],
+    [ 'thonglimp_minimum_fluidization_reynolds', 'ar' ],
 );
 
 # Functions that take a drag law first: the law is a name, a code, or [ name, sphericity ].
@@ -2099,6 +2112,356 @@ Example:
     use Math::RiceMath::FluidParticles qw(random_bed_voidage_dixon random_bed_voidage_dixon_f32);
     printf "%.6g\n", random_bed_voidage_dixon(0.1);
     printf "%.6g\n", random_bed_voidage_dixon_f32(0.1);
+
+=head2 almedeij_drag_coefficient, almedeij_drag_coefficient_f32
+
+Gives the drag coefficient of a sphere with the fit of Almedeij.
+
+Call form: C<almedeij_drag_coefficient(re)>. The single precision call is C<almedeij_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, more than 0, and at most 1e6.
+
+Returns: a Perl number. Drag coefficient Cd. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(almedeij_drag_coefficient almedeij_drag_coefficient_f32);
+    printf "%.6g\n", almedeij_drag_coefficient(100);
+    printf "%.6g\n", almedeij_drag_coefficient_f32(100);
+
+=head2 ceylan_drag_coefficient, ceylan_drag_coefficient_f32
+
+Gives the drag coefficient of a sphere with the fit of Ceylan.
+
+Call form: C<ceylan_drag_coefficient(re)>. The single precision call is C<ceylan_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite, at least 0.1, and at most 1e6.
+
+Returns: a Perl number. Drag coefficient Cd. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(ceylan_drag_coefficient ceylan_drag_coefficient_f32);
+    printf "%.6g\n", ceylan_drag_coefficient(100);
+    printf "%.6g\n", ceylan_drag_coefficient_f32(100);
+
+=head2 engelund_hansen_drag_coefficient, engelund_hansen_drag_coefficient_f32
+
+Gives the drag coefficient of a sphere with the form of Engelund and Hansen.
+
+Call form: C<engelund_hansen_drag_coefficient(re)>. The single precision call is C<engelund_hansen_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and more than 0.
+
+Returns: a Perl number. Drag coefficient Cd. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(engelund_hansen_drag_coefficient engelund_hansen_drag_coefficient_f32);
+    printf "%.6g\n", engelund_hansen_drag_coefficient(100);
+    printf "%.6g\n", engelund_hansen_drag_coefficient_f32(100);
+
+=head2 graf_drag_coefficient, graf_drag_coefficient_f32
+
+Gives the drag coefficient of a sphere with the form of Graf.
+
+Call form: C<graf_drag_coefficient(re)>. The single precision call is C<graf_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and more than 0.
+
+Returns: a Perl number. Drag coefficient Cd. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(graf_drag_coefficient graf_drag_coefficient_f32);
+    printf "%.6g\n", graf_drag_coefficient(100);
+    printf "%.6g\n", graf_drag_coefficient_f32(100);
+
+=head2 mikhailov_freire_drag_coefficient, mikhailov_freire_drag_coefficient_f32
+
+Gives the drag coefficient of a sphere with the fit of Mikhailov and Freire.
+
+Call form: C<mikhailov_freire_drag_coefficient(re)>. The single precision call is C<mikhailov_freire_drag_coefficient_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<re>: the particle Reynolds number (number, unit: no unit). Limits: It must be finite and more than 0.
+
+Returns: a Perl number. Drag coefficient Cd. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(mikhailov_freire_drag_coefficient mikhailov_freire_drag_coefficient_f32);
+    printf "%.6g\n", mikhailov_freire_drag_coefficient(100);
+    printf "%.6g\n", mikhailov_freire_drag_coefficient_f32(100);
+
+=head2 wen_yu_voidage_inertial, wen_yu_voidage_inertial_f32
+
+Gives the voidage of a bed at minimum fluidization in the inertial limit (Wen and Yu).
+
+Call form: C<wen_yu_voidage_inertial(sphericity)>. The single precision call is C<wen_yu_voidage_inertial_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<sphericity>: the sphericity of the particle (number, unit: no unit). Limits: It must be more than 0.0714 and at most 1.
+
+Returns: a Perl number. Voidage (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(wen_yu_voidage_inertial wen_yu_voidage_inertial_f32);
+    printf "%.6g\n", wen_yu_voidage_inertial(0.8);
+    printf "%.6g\n", wen_yu_voidage_inertial_f32(0.8);
+
+=head2 wen_yu_voidage_viscous, wen_yu_voidage_viscous_f32
+
+Gives the voidage of a bed at minimum fluidization in the viscous limit (Wen and Yu).
+
+Call form: C<wen_yu_voidage_viscous(sphericity)>. The single precision call is C<wen_yu_voidage_viscous_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<sphericity>: the sphericity of the particle (number, unit: no unit). Limits: It must be more than 0 and at most 1.
+
+Returns: a Perl number. Voidage (no unit). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(wen_yu_voidage_viscous wen_yu_voidage_viscous_f32);
+    printf "%.6g\n", wen_yu_voidage_viscous(0.8);
+    printf "%.6g\n", wen_yu_voidage_viscous_f32(0.8);
+
+=head2 fluidized_bed_pressure_drop, fluidized_bed_pressure_drop_f32
+
+Gives the pressure drop of a fluidized bed from the weight of the particles.
+
+Call form: C<fluidized_bed_pressure_drop(height, voidage, rho_particle, rho_fluid, g)>. The single precision call is C<fluidized_bed_pressure_drop_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<height>: height of the bed (number, unit: m). Limits: It must be finite and more than 0.
+
+Input C<voidage>: voidage of the bed (number, unit: no unit). Limits: It must be finite and more than 0 and less than 1.
+
+Input C<rho_particle>: density of the particle (number, unit: kg/m3). Limits: It must be finite and more than rho_fluid.
+
+Input C<rho_fluid>: density of the fluid (number, unit: kg/m3). Limits: It must be finite and more than 0.
+
+Input C<g>: gravity (number, unit: m/s2). Limits: It must be finite and more than 0.
+
+Returns: a Perl number. Pressure drop (Pa). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(fluidized_bed_pressure_drop fluidized_bed_pressure_drop_f32);
+    printf "%.6g\n", fluidized_bed_pressure_drop(1, 0.5, 2500, 1000, 9.81);
+    printf "%.6g\n", fluidized_bed_pressure_drop_f32(1, 0.5, 2500, 1000, 9.81);
+
+=head2 bed_height_at_voidage, bed_height_at_voidage_f32
+
+Gives the height of an expanded bed at a new voidage.
+
+Call form: C<bed_height_at_voidage(height0, voidage0, voidage)>. The single precision call is C<bed_height_at_voidage_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<height0>: height of the bed at the start (number, unit: m). Limits: It must be finite and more than 0.
+
+Input C<voidage0>: voidage of the bed at the start (number, unit: no unit). Limits: It must be finite and more than 0 and less than 1.
+
+Input C<voidage>: voidage of the bed (number, unit: no unit). Limits: It must be finite and more than 0 and less than 1.
+
+Returns: a Perl number. Bed height (m). The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(bed_height_at_voidage bed_height_at_voidage_f32);
+    printf "%.6g\n", bed_height_at_voidage(1, 0.4, 0.5);
+    printf "%.6g\n", bed_height_at_voidage_f32(1, 0.4, 0.5);
+
+=head2 richardson_minimum_fluidization_reynolds, richardson_minimum_fluidization_reynolds_f32
+
+Gives the Reynolds number at minimum fluidization with the fit of Richardson.
+
+Call form: C<richardson_minimum_fluidization_reynolds(ar)>. The single precision call is C<richardson_minimum_fluidization_reynolds_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+Returns: a Perl number. Minimum-fluidization Re. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(richardson_minimum_fluidization_reynolds richardson_minimum_fluidization_reynolds_f32);
+    printf "%.6g\n", richardson_minimum_fluidization_reynolds(100000);
+    printf "%.6g\n", richardson_minimum_fluidization_reynolds_f32(100000);
+
+=head2 saxena_vogel_minimum_fluidization_reynolds, saxena_vogel_minimum_fluidization_reynolds_f32
+
+Gives the Reynolds number at minimum fluidization with the fit of Saxena and Vogel.
+
+Call form: C<saxena_vogel_minimum_fluidization_reynolds(ar)>. The single precision call is C<saxena_vogel_minimum_fluidization_reynolds_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+Returns: a Perl number. Minimum-fluidization Re. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(saxena_vogel_minimum_fluidization_reynolds saxena_vogel_minimum_fluidization_reynolds_f32);
+    printf "%.6g\n", saxena_vogel_minimum_fluidization_reynolds(100000);
+    printf "%.6g\n", saxena_vogel_minimum_fluidization_reynolds_f32(100000);
+
+=head2 babu_minimum_fluidization_reynolds, babu_minimum_fluidization_reynolds_f32
+
+Gives the Reynolds number at minimum fluidization with the fit of Babu.
+
+Call form: C<babu_minimum_fluidization_reynolds(ar)>. The single precision call is C<babu_minimum_fluidization_reynolds_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+Returns: a Perl number. Minimum-fluidization Re. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(babu_minimum_fluidization_reynolds babu_minimum_fluidization_reynolds_f32);
+    printf "%.6g\n", babu_minimum_fluidization_reynolds(100000);
+    printf "%.6g\n", babu_minimum_fluidization_reynolds_f32(100000);
+
+=head2 thonglimp_minimum_fluidization_reynolds, thonglimp_minimum_fluidization_reynolds_f32
+
+Gives the Reynolds number at minimum fluidization with the fit of Thonglimp.
+
+Call form: C<thonglimp_minimum_fluidization_reynolds(ar)>. The single precision call is C<thonglimp_minimum_fluidization_reynolds_f32(...)>. Both return one Perl number.
+
+Inputs:
+
+Input C<ar>: the Archimedes number (number, unit: no unit). Limits: It must be finite and 0 or more.
+
+Returns: a Perl number. Minimum-fluidization Re. The C<_f32> form gives the f32 result.
+
+Errors thrown:
+
+Error C<InvalidInput>: An input is not valid. Correct the input value.
+
+Error C<OutOfRange>: An input is outside the range of the method.
+
+Error C<NoValue>: The result does not fit in the number type.
+
+Example:
+
+    use Math::RiceMath::FluidParticles qw(thonglimp_minimum_fluidization_reynolds thonglimp_minimum_fluidization_reynolds_f32);
+    printf "%.6g\n", thonglimp_minimum_fluidization_reynolds(100000);
+    printf "%.6g\n", thonglimp_minimum_fluidization_reynolds_f32(100000);
 
 =head1 ERRORS
 
