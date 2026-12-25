@@ -2194,7 +2194,7 @@ def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dic
 
 
 def measured_coverage() -> None:
-    """Fail, naming the function, when a function with a _u form in the C header has no measured form."""
+    """Fail, naming the function, when a _u function of the C header has no measured form."""
     text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
     wanted = {
         match.group(1)
