@@ -1,224 +1,224 @@
-stokes_drag_coefficient_batch	same as stokes_drag_coefficient; source not yet in the register; no source text was read
-oseen_drag_coefficient_batch	same as oseen_drag_coefficient; source not yet in the register; no source text was read
-rouse_drag_coefficient_batch	same as rouse_drag_coefficient; the cited work was not read (read: none, locator missing)
-stokes_drag_coefficient	source not yet in the register; no source text was read
-oseen_drag_coefficient	source not yet in the register; no source text was read
-schiller_naumann_drag_coefficient	source not yet in the register; no source text was read
-stokes_drag_coefficient_u	same as stokes_drag_coefficient; source not yet in the register; no source text was read
-stokes_drag_coefficient_propagate	same as stokes_drag_coefficient; source not yet in the register; no source text was read
-oseen_drag_coefficient_u	same as oseen_drag_coefficient; source not yet in the register; no source text was read
-oseen_drag_coefficient_propagate	same as oseen_drag_coefficient; source not yet in the register; no source text was read
-schiller_naumann_drag_coefficient_u	same as schiller_naumann_drag_coefficient; source not yet in the register; no source text was read
-schiller_naumann_drag_coefficient_propagate	same as schiller_naumann_drag_coefficient; source not yet in the register; no source text was read
-clift_gauvin_drag_coefficient	source not yet in the register; no source text was read
-haider_levenspiel_drag_coefficient	the cited work was not read (read: none, locator missing)
-morrison_drag_coefficient	the cited work was not read (read: none, locator missing)
-almedeij_drag_coefficient	source not yet in the register; no source text was read
-ceylan_drag_coefficient	source not yet in the register; no source text was read
-clift_gauvin_drag_coefficient_u	same as clift_gauvin_drag_coefficient; source not yet in the register; no source text was read
-clift_gauvin_drag_coefficient_propagate	same as clift_gauvin_drag_coefficient; source not yet in the register; no source text was read
-haider_levenspiel_drag_coefficient_u	same as haider_levenspiel_drag_coefficient; the cited work was not read (read: none, locator missing)
-haider_levenspiel_drag_coefficient_propagate	same as haider_levenspiel_drag_coefficient; the cited work was not read (read: none, locator missing)
-morrison_drag_coefficient_u	same as morrison_drag_coefficient; the cited work was not read (read: none, locator missing)
-morrison_drag_coefficient_propagate	same as morrison_drag_coefficient; the cited work was not read (read: none, locator missing)
-almedeij_drag_coefficient_u	same as almedeij_drag_coefficient; source not yet in the register; no source text was read
-almedeij_drag_coefficient_propagate	same as almedeij_drag_coefficient; source not yet in the register; no source text was read
-ceylan_drag_coefficient_u	same as ceylan_drag_coefficient; source not yet in the register; no source text was read
-ceylan_drag_coefficient_propagate	same as ceylan_drag_coefficient; source not yet in the register; no source text was read
-hadamard_rybczynski_factor	the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_drag_coefficient	the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_terminal_velocity	the cited work was not read (read: none, locator missing)
-haider_levenspiel_shape_drag_coefficient	the cited work was not read (read: none, locator missing)
-ganser_drag_coefficient	the cited work was not read (read: none, locator missing)
-holzer_sommerfeld_drag_coefficient	the cited work was not read (read: none, locator missing)
-tran_cong_drag_coefficient	the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_factor_u	same as hadamard_rybczynski_factor; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_factor_propagate	same as hadamard_rybczynski_factor; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_drag_coefficient_u	same as hadamard_rybczynski_drag_coefficient; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_drag_coefficient_propagate	same as hadamard_rybczynski_drag_coefficient; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_terminal_velocity_u	same as hadamard_rybczynski_terminal_velocity; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_terminal_velocity_propagate	same as hadamard_rybczynski_terminal_velocity; the cited work was not read (read: none, locator missing)
-haider_levenspiel_shape_drag_coefficient_u	same as haider_levenspiel_shape_drag_coefficient; the cited work was not read (read: none, locator missing)
-haider_levenspiel_shape_drag_coefficient_propagate	same as haider_levenspiel_shape_drag_coefficient; the cited work was not read (read: none, locator missing)
-ganser_drag_coefficient_u	same as ganser_drag_coefficient; the cited work was not read (read: none, locator missing)
-ganser_drag_coefficient_propagate	same as ganser_drag_coefficient; the cited work was not read (read: none, locator missing)
-holzer_sommerfeld_drag_coefficient_u	same as holzer_sommerfeld_drag_coefficient; the cited work was not read (read: none, locator missing)
-holzer_sommerfeld_drag_coefficient_propagate	same as holzer_sommerfeld_drag_coefficient; the cited work was not read (read: none, locator missing)
-tran_cong_drag_coefficient_u	same as tran_cong_drag_coefficient; the cited work was not read (read: none, locator missing)
-tran_cong_drag_coefficient_propagate	same as tran_cong_drag_coefficient; the cited work was not read (read: none, locator missing)
-cheng_drag_coefficient	the cited work was not read (read: none, locator missing)
-khan_richardson_drag_coefficient	the cited work was not read (read: none, locator missing)
-swamee_ojha_drag_coefficient	the cited work was not read (read: none, locator missing)
-rouse_drag_coefficient	the cited work was not read (read: none, locator missing)
-engelund_hansen_drag_coefficient	source not yet in the register; no source text was read
-graf_drag_coefficient	source not yet in the register; no source text was read
-mikhailov_freire_drag_coefficient	source not yet in the register; no source text was read
-cheng_drag_coefficient_u	same as cheng_drag_coefficient; the cited work was not read (read: none, locator missing)
-cheng_drag_coefficient_propagate	same as cheng_drag_coefficient; the cited work was not read (read: none, locator missing)
-khan_richardson_drag_coefficient_u	same as khan_richardson_drag_coefficient; the cited work was not read (read: none, locator missing)
-khan_richardson_drag_coefficient_propagate	same as khan_richardson_drag_coefficient; the cited work was not read (read: none, locator missing)
-swamee_ojha_drag_coefficient_u	same as swamee_ojha_drag_coefficient; the cited work was not read (read: none, locator missing)
-swamee_ojha_drag_coefficient_propagate	same as swamee_ojha_drag_coefficient; the cited work was not read (read: none, locator missing)
-rouse_drag_coefficient_u	same as rouse_drag_coefficient; the cited work was not read (read: none, locator missing)
-rouse_drag_coefficient_propagate	same as rouse_drag_coefficient; the cited work was not read (read: none, locator missing)
-engelund_hansen_drag_coefficient_u	same as engelund_hansen_drag_coefficient; source not yet in the register; no source text was read
-engelund_hansen_drag_coefficient_propagate	same as engelund_hansen_drag_coefficient; source not yet in the register; no source text was read
-graf_drag_coefficient_u	same as graf_drag_coefficient; source not yet in the register; no source text was read
-graf_drag_coefficient_propagate	same as graf_drag_coefficient; source not yet in the register; no source text was read
-mikhailov_freire_drag_coefficient_u	same as mikhailov_freire_drag_coefficient; source not yet in the register; no source text was read
-mikhailov_freire_drag_coefficient_propagate	same as mikhailov_freire_drag_coefficient; source not yet in the register; no source text was read
-mendelson_bubble_velocity	source not yet in the register; no source text was read
-davies_taylor_bubble_velocity	source not yet in the register; no source text was read
-bubble_drag_coefficient_tomiyama_clean	source not yet in the register; no source text was read
-bubble_drag_coefficient_tomiyama_contaminated	source not yet in the register; no source text was read
-distorted_drag_coefficient_ishii_zuber	source not yet in the register; no source text was read
-grace_terminal_velocity	source not yet in the register; no source text was read
-mendelson_bubble_velocity_u	same as mendelson_bubble_velocity; source not yet in the register; no source text was read
-mendelson_bubble_velocity_propagate	same as mendelson_bubble_velocity; source not yet in the register; no source text was read
-davies_taylor_bubble_velocity_u	same as davies_taylor_bubble_velocity; source not yet in the register; no source text was read
-davies_taylor_bubble_velocity_propagate	same as davies_taylor_bubble_velocity; source not yet in the register; no source text was read
-bubble_drag_coefficient_tomiyama_clean_u	same as bubble_drag_coefficient_tomiyama_clean; source not yet in the register; no source text was read
-bubble_drag_coefficient_tomiyama_clean_propagate	same as bubble_drag_coefficient_tomiyama_clean; source not yet in the register; no source text was read
-bubble_drag_coefficient_tomiyama_contaminated_u	same as bubble_drag_coefficient_tomiyama_contaminated; source not yet in the register; no source text was read
-bubble_drag_coefficient_tomiyama_contaminated_propagate	same as bubble_drag_coefficient_tomiyama_contaminated; source not yet in the register; no source text was read
-distorted_drag_coefficient_ishii_zuber_u	same as distorted_drag_coefficient_ishii_zuber; source not yet in the register; no source text was read
-distorted_drag_coefficient_ishii_zuber_propagate	same as distorted_drag_coefficient_ishii_zuber; source not yet in the register; no source text was read
-grace_terminal_velocity_u	same as grace_terminal_velocity; source not yet in the register; no source text was read
-grace_terminal_velocity_propagate	same as grace_terminal_velocity; source not yet in the register; no source text was read
-wen_yu_voidage_inertial	the cited work was not read (read: none, locator missing)
-wen_yu_voidage_viscous	the cited work was not read (read: none, locator missing)
-ergun_minimum_fluidization_reynolds	the cited work was not read (read: none, locator missing)
-wen_yu_minimum_fluidization_reynolds	the cited work was not read (read: none, locator missing)
-chitester_minimum_fluidization_reynolds	the cited work was not read (read: none, locator missing)
-grace_minimum_fluidization_reynolds	the cited work was not read (read: none, locator missing)
-richardson_minimum_fluidization_reynolds	source not yet in the register; no source text was read
-saxena_vogel_minimum_fluidization_reynolds	source not yet in the register; no source text was read
-babu_minimum_fluidization_reynolds	source not yet in the register; no source text was read
-thonglimp_minimum_fluidization_reynolds	source not yet in the register; no source text was read
-wen_yu_voidage_inertial_u	same as wen_yu_voidage_inertial; the cited work was not read (read: none, locator missing)
-wen_yu_voidage_inertial_propagate	same as wen_yu_voidage_inertial; the cited work was not read (read: none, locator missing)
-wen_yu_voidage_viscous_u	same as wen_yu_voidage_viscous; the cited work was not read (read: none, locator missing)
-wen_yu_voidage_viscous_propagate	same as wen_yu_voidage_viscous; the cited work was not read (read: none, locator missing)
-ergun_minimum_fluidization_reynolds_u	same as ergun_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing)
-ergun_minimum_fluidization_reynolds_propagate	same as ergun_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing)
-wen_yu_minimum_fluidization_reynolds_u	same as wen_yu_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing)
-wen_yu_minimum_fluidization_reynolds_propagate	same as wen_yu_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing)
-chitester_minimum_fluidization_reynolds_u	same as chitester_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing)
-chitester_minimum_fluidization_reynolds_propagate	same as chitester_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing)
-grace_minimum_fluidization_reynolds_u	same as grace_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing)
-grace_minimum_fluidization_reynolds_propagate	same as grace_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing)
-richardson_minimum_fluidization_reynolds_u	same as richardson_minimum_fluidization_reynolds; source not yet in the register; no source text was read
-richardson_minimum_fluidization_reynolds_propagate	same as richardson_minimum_fluidization_reynolds; source not yet in the register; no source text was read
-saxena_vogel_minimum_fluidization_reynolds_u	same as saxena_vogel_minimum_fluidization_reynolds; source not yet in the register; no source text was read
-saxena_vogel_minimum_fluidization_reynolds_propagate	same as saxena_vogel_minimum_fluidization_reynolds; source not yet in the register; no source text was read
-babu_minimum_fluidization_reynolds_u	same as babu_minimum_fluidization_reynolds; source not yet in the register; no source text was read
-babu_minimum_fluidization_reynolds_propagate	same as babu_minimum_fluidization_reynolds; source not yet in the register; no source text was read
-thonglimp_minimum_fluidization_reynolds_u	same as thonglimp_minimum_fluidization_reynolds; source not yet in the register; no source text was read
-thonglimp_minimum_fluidization_reynolds_propagate	same as thonglimp_minimum_fluidization_reynolds; source not yet in the register; no source text was read
-richardson_zaki_exponent	next part
-garside_al_dibouni_exponent	next part
-rowe_exponent	next part
-hindered_settling_velocity	next part
-expanded_bed_voidage	next part
-francis_wall_factor	next part
-haberman_sayre_wall_factor	next part
-munroe_wall_factor	next part
-di_felice_wall_factor	next part
-richardson_zaki_exponent_u	next part
-richardson_zaki_exponent_propagate	next part
-garside_al_dibouni_exponent_u	next part
-garside_al_dibouni_exponent_propagate	next part
-rowe_exponent_u	next part
-rowe_exponent_propagate	next part
-hindered_settling_velocity_u	next part
-hindered_settling_velocity_propagate	next part
-expanded_bed_voidage_u	next part
-expanded_bed_voidage_propagate	next part
-francis_wall_factor_u	next part
-francis_wall_factor_propagate	next part
-haberman_sayre_wall_factor_u	next part
-haberman_sayre_wall_factor_propagate	next part
-munroe_wall_factor_u	next part
-munroe_wall_factor_propagate	next part
-di_felice_wall_factor_u	next part
-di_felice_wall_factor_propagate	next part
-DragLaw::re_max	next part
-drag_coefficient	next part
-settling_velocity	next part
-power_law_particle_reynolds_number	next part
-power_law_drag_coefficient_amu	next part
-power_law_drag_coefficient_kmy	next part
-power_law_terminal_velocity_amu	next part
-power_law_terminal_velocity_kmy	next part
-gravity_yield_number	next part
-power_law_particle_reynolds_number_u	next part
-power_law_particle_reynolds_number_propagate	next part
-power_law_drag_coefficient_amu_u	next part
-power_law_drag_coefficient_amu_propagate	next part
-power_law_drag_coefficient_kmy_u	next part
-power_law_drag_coefficient_kmy_propagate	next part
-power_law_terminal_velocity_amu_u	next part
-power_law_terminal_velocity_amu_propagate	next part
-power_law_terminal_velocity_kmy_u	next part
-power_law_terminal_velocity_kmy_propagate	next part
-gravity_yield_number_u	next part
-gravity_yield_number_propagate	next part
-particle_reynolds_number	next part
-packed_bed_reynolds_number	next part
-archimedes_number	next part
-dimensionless_diameter	next part
-dimensionless_velocity	next part
-stokes_number	next part
-ferguson_church_dimensionless_velocity	next part
-particle_reynolds_number_u	next part
-particle_reynolds_number_propagate	next part
-packed_bed_reynolds_number_u	next part
-packed_bed_reynolds_number_propagate	next part
-archimedes_number_u	next part
-archimedes_number_propagate	next part
-dimensionless_diameter_u	next part
-dimensionless_diameter_propagate	next part
-dimensionless_velocity_u	next part
-dimensionless_velocity_propagate	next part
-stokes_number_u	next part
-stokes_number_propagate	next part
-ferguson_church_dimensionless_velocity_u	next part
-ferguson_church_dimensionless_velocity_propagate	next part
-ergun_pressure_gradient	next part
-kta_pressure_gradient	next part
-kozeny_carman_pressure_gradient	next part
-ergun_superficial_velocity	next part
-ergun_pressure_gradient_u	next part
-ergun_pressure_gradient_propagate	next part
-kta_pressure_gradient_u	next part
-kta_pressure_gradient_propagate	next part
-kozeny_carman_pressure_gradient_u	next part
-kozeny_carman_pressure_gradient_propagate	next part
-ergun_superficial_velocity_u	next part
-ergun_superficial_velocity_propagate	next part
-basset_history_force	next part
-particle_trajectory_step	next part
-random_bed_voidage_jeschar	next part
-random_bed_voidage_dixon	next part
-random_bed_voidage_jeschar_u	next part
-random_bed_voidage_jeschar_propagate	next part
-random_bed_voidage_dixon_u	next part
-random_bed_voidage_dixon_propagate	next part
-terminal_reynolds_number	next part
-terminal_velocity	next part
-stokes_terminal_velocity	next part
-stokes_terminal_velocity_u	next part
-stokes_terminal_velocity_propagate	next part
-stokes_relaxation_time	next part
-stokes_transient_velocity	next part
-stokes_transient_distance	next part
-stokes_relaxation_time_u	next part
-stokes_relaxation_time_propagate	next part
-stokes_transient_velocity_u	next part
-stokes_transient_velocity_propagate	next part
-stokes_transient_distance_u	next part
-stokes_transient_distance_propagate	next part
-Measured::new	next part
-Measured::exact	next part
-Measured::value	next part
-Measured::std_dev	next part
+stokes_drag_coefficient_batch
+oseen_drag_coefficient_batch
+rouse_drag_coefficient_batch
+stokes_drag_coefficient
+oseen_drag_coefficient
+schiller_naumann_drag_coefficient
+stokes_drag_coefficient_u
+stokes_drag_coefficient_propagate
+oseen_drag_coefficient_u
+oseen_drag_coefficient_propagate
+schiller_naumann_drag_coefficient_u
+schiller_naumann_drag_coefficient_propagate
+clift_gauvin_drag_coefficient
+haider_levenspiel_drag_coefficient
+morrison_drag_coefficient
+almedeij_drag_coefficient
+ceylan_drag_coefficient
+clift_gauvin_drag_coefficient_u
+clift_gauvin_drag_coefficient_propagate
+haider_levenspiel_drag_coefficient_u
+haider_levenspiel_drag_coefficient_propagate
+morrison_drag_coefficient_u
+morrison_drag_coefficient_propagate
+almedeij_drag_coefficient_u
+almedeij_drag_coefficient_propagate
+ceylan_drag_coefficient_u
+ceylan_drag_coefficient_propagate
+hadamard_rybczynski_factor
+hadamard_rybczynski_drag_coefficient
+hadamard_rybczynski_terminal_velocity
+haider_levenspiel_shape_drag_coefficient
+ganser_drag_coefficient
+holzer_sommerfeld_drag_coefficient
+tran_cong_drag_coefficient
+hadamard_rybczynski_factor_u
+hadamard_rybczynski_factor_propagate
+hadamard_rybczynski_drag_coefficient_u
+hadamard_rybczynski_drag_coefficient_propagate
+hadamard_rybczynski_terminal_velocity_u
+hadamard_rybczynski_terminal_velocity_propagate
+haider_levenspiel_shape_drag_coefficient_u
+haider_levenspiel_shape_drag_coefficient_propagate
+ganser_drag_coefficient_u
+ganser_drag_coefficient_propagate
+holzer_sommerfeld_drag_coefficient_u
+holzer_sommerfeld_drag_coefficient_propagate
+tran_cong_drag_coefficient_u
+tran_cong_drag_coefficient_propagate
+cheng_drag_coefficient
+khan_richardson_drag_coefficient
+swamee_ojha_drag_coefficient
+rouse_drag_coefficient
+engelund_hansen_drag_coefficient
+graf_drag_coefficient
+mikhailov_freire_drag_coefficient
+cheng_drag_coefficient_u
+cheng_drag_coefficient_propagate
+khan_richardson_drag_coefficient_u
+khan_richardson_drag_coefficient_propagate
+swamee_ojha_drag_coefficient_u
+swamee_ojha_drag_coefficient_propagate
+rouse_drag_coefficient_u
+rouse_drag_coefficient_propagate
+engelund_hansen_drag_coefficient_u
+engelund_hansen_drag_coefficient_propagate
+graf_drag_coefficient_u
+graf_drag_coefficient_propagate
+mikhailov_freire_drag_coefficient_u
+mikhailov_freire_drag_coefficient_propagate
+mendelson_bubble_velocity
+davies_taylor_bubble_velocity
+bubble_drag_coefficient_tomiyama_clean
+bubble_drag_coefficient_tomiyama_contaminated
+distorted_drag_coefficient_ishii_zuber
+grace_terminal_velocity
+mendelson_bubble_velocity_u
+mendelson_bubble_velocity_propagate
+davies_taylor_bubble_velocity_u
+davies_taylor_bubble_velocity_propagate
+bubble_drag_coefficient_tomiyama_clean_u
+bubble_drag_coefficient_tomiyama_clean_propagate
+bubble_drag_coefficient_tomiyama_contaminated_u
+bubble_drag_coefficient_tomiyama_contaminated_propagate
+distorted_drag_coefficient_ishii_zuber_u
+distorted_drag_coefficient_ishii_zuber_propagate
+grace_terminal_velocity_u
+grace_terminal_velocity_propagate
+wen_yu_voidage_inertial
+wen_yu_voidage_viscous
+ergun_minimum_fluidization_reynolds
+wen_yu_minimum_fluidization_reynolds
+chitester_minimum_fluidization_reynolds
+grace_minimum_fluidization_reynolds
+richardson_minimum_fluidization_reynolds
+saxena_vogel_minimum_fluidization_reynolds
+babu_minimum_fluidization_reynolds
+thonglimp_minimum_fluidization_reynolds
+wen_yu_voidage_inertial_u
+wen_yu_voidage_inertial_propagate
+wen_yu_voidage_viscous_u
+wen_yu_voidage_viscous_propagate
+ergun_minimum_fluidization_reynolds_u
+ergun_minimum_fluidization_reynolds_propagate
+wen_yu_minimum_fluidization_reynolds_u
+wen_yu_minimum_fluidization_reynolds_propagate
+chitester_minimum_fluidization_reynolds_u
+chitester_minimum_fluidization_reynolds_propagate
+grace_minimum_fluidization_reynolds_u
+grace_minimum_fluidization_reynolds_propagate
+richardson_minimum_fluidization_reynolds_u
+richardson_minimum_fluidization_reynolds_propagate
+saxena_vogel_minimum_fluidization_reynolds_u
+saxena_vogel_minimum_fluidization_reynolds_propagate
+babu_minimum_fluidization_reynolds_u
+babu_minimum_fluidization_reynolds_propagate
+thonglimp_minimum_fluidization_reynolds_u
+thonglimp_minimum_fluidization_reynolds_propagate
+richardson_zaki_exponent
+garside_al_dibouni_exponent
+rowe_exponent
+hindered_settling_velocity
+expanded_bed_voidage
+francis_wall_factor
+haberman_sayre_wall_factor
+munroe_wall_factor
+di_felice_wall_factor
+richardson_zaki_exponent_u
+richardson_zaki_exponent_propagate
+garside_al_dibouni_exponent_u
+garside_al_dibouni_exponent_propagate
+rowe_exponent_u
+rowe_exponent_propagate
+hindered_settling_velocity_u
+hindered_settling_velocity_propagate
+expanded_bed_voidage_u
+expanded_bed_voidage_propagate
+francis_wall_factor_u
+francis_wall_factor_propagate
+haberman_sayre_wall_factor_u
+haberman_sayre_wall_factor_propagate
+munroe_wall_factor_u
+munroe_wall_factor_propagate
+di_felice_wall_factor_u
+di_felice_wall_factor_propagate
+DragLaw::re_max
+drag_coefficient
+settling_velocity
+power_law_particle_reynolds_number
+power_law_drag_coefficient_amu
+power_law_drag_coefficient_kmy
+power_law_terminal_velocity_amu
+power_law_terminal_velocity_kmy
+gravity_yield_number
+power_law_particle_reynolds_number_u
+power_law_particle_reynolds_number_propagate
+power_law_drag_coefficient_amu_u
+power_law_drag_coefficient_amu_propagate
+power_law_drag_coefficient_kmy_u
+power_law_drag_coefficient_kmy_propagate
+power_law_terminal_velocity_amu_u
+power_law_terminal_velocity_amu_propagate
+power_law_terminal_velocity_kmy_u
+power_law_terminal_velocity_kmy_propagate
+gravity_yield_number_u
+gravity_yield_number_propagate
+particle_reynolds_number
+packed_bed_reynolds_number
+archimedes_number
+dimensionless_diameter
+dimensionless_velocity
+stokes_number
+ferguson_church_dimensionless_velocity
+particle_reynolds_number_u
+particle_reynolds_number_propagate
+packed_bed_reynolds_number_u
+packed_bed_reynolds_number_propagate
+archimedes_number_u
+archimedes_number_propagate
+dimensionless_diameter_u
+dimensionless_diameter_propagate
+dimensionless_velocity_u
+dimensionless_velocity_propagate
+stokes_number_u
+stokes_number_propagate
+ferguson_church_dimensionless_velocity_u
+ferguson_church_dimensionless_velocity_propagate
+ergun_pressure_gradient
+kta_pressure_gradient
+kozeny_carman_pressure_gradient
+ergun_superficial_velocity
+ergun_pressure_gradient_u
+ergun_pressure_gradient_propagate
+kta_pressure_gradient_u
+kta_pressure_gradient_propagate
+kozeny_carman_pressure_gradient_u
+kozeny_carman_pressure_gradient_propagate
+ergun_superficial_velocity_u
+ergun_superficial_velocity_propagate
+basset_history_force
+particle_trajectory_step
+random_bed_voidage_jeschar
+random_bed_voidage_dixon
+random_bed_voidage_jeschar_u
+random_bed_voidage_jeschar_propagate
+random_bed_voidage_dixon_u
+random_bed_voidage_dixon_propagate
+terminal_reynolds_number
+terminal_velocity
+stokes_terminal_velocity
+stokes_terminal_velocity_u
+stokes_terminal_velocity_propagate
+stokes_relaxation_time
+stokes_transient_velocity
+stokes_transient_distance
+stokes_relaxation_time_u
+stokes_relaxation_time_propagate
+stokes_transient_velocity_u
+stokes_transient_velocity_propagate
+stokes_transient_distance_u
+stokes_transient_distance_propagate
+Measured::new
+Measured::exact
+Measured::value
+Measured::std_dev

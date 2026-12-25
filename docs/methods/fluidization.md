@@ -93,7 +93,8 @@ H = H0 (1 - eps0) / (1 - eps)
 **Equation.**
 
 ```text
-Ar = B Re + (B' ) Re^2 form of the code: with m = 1 - eps, b = 150 m / (psi^2 eps^3), q = (7 psi / (150 m)) (Ar / b),   Re = 2 (Ar / b) / (1 + sqrt(1 + q))
+m = 1 - eps;  b = 150 m / (psi^2 eps^3);  q = (7 psi / (150 m)) (Ar / b)
+Re = 2 (Ar / b) / (1 + sqrt(1 + q))
 ```
 
 **Steps in the code.**

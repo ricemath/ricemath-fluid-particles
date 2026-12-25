@@ -101,6 +101,10 @@ Err(OutOfRange { name: "re", reason: "above the upper end of the stated range of
 - [Pressure drop of a packed bed (Ergun, KTA, Kozeny-Carman)](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/packed-bed-pressure-drop.md)
 - [Minimum fluidization Reynolds number](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/minimum-fluidization-reynolds-number.md)
 
+<!-- bibliography:begin -->
+Sources: 13 of 237 public functions have a complete source record and 224 are listed as gaps. See the [bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 ## Functions
 
 The crate root has 36 public functions. The table is the index. Each name links to its section.

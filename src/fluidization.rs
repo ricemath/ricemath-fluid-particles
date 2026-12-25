@@ -68,6 +68,12 @@ use crate::float::Float;
 /// # See also
 /// [`wen_yu_voidage_viscous`] and [`wen_yu_minimum_fluidization_reynolds`].
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section wen_yu_voidage_inertial.
+/// - Wen, C. Y.; Yu, Y. H. (1966), A generalized method for predicting the minimum fluidization velocity. AIChE Journal 12(3), 610-612. Role: constants. Locator: missing. Read: not read; the text was not available.
+/// Gap: the cited work was not read (read: none, locator missing).
 pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     // D45: empirical evaluation in f64, one rounding to T at the result.
@@ -101,6 +107,12 @@ pub fn wen_yu_voidage_inertial<T: Float>(sphericity: T) -> Result<T, Error> {
 /// # See also
 /// [`wen_yu_voidage_inertial`] and [`wen_yu_minimum_fluidization_reynolds`].
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section wen_yu_voidage_viscous.
+/// - Wen, C. Y.; Yu, Y. H. (1966), A generalized method for predicting the minimum fluidization velocity. AIChE Journal 12(3), 610-612. Role: constants. Locator: missing. Read: not read; the text was not available.
+/// Gap: the cited work was not read (read: none, locator missing).
 pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
     check_sphericity(sphericity)?;
     let p2 = sphericity * sphericity;
@@ -134,6 +146,11 @@ pub fn wen_yu_voidage_viscous<T: Float>(sphericity: T) -> Result<T, Error> {
 /// # See also
 /// [`bed_height_at_voidage`].
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section fluidized_bed_pressure_drop.
+/// The derived is written out in the method section.
 pub fn fluidized_bed_pressure_drop<T: Float>(
     height: T,
     voidage: T,
@@ -170,6 +187,11 @@ pub fn fluidized_bed_pressure_drop<T: Float>(
 /// # See also
 /// [`fluidized_bed_pressure_drop`].
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section bed_height_at_voidage.
+/// The derived is written out in the method section.
 pub fn bed_height_at_voidage<T: Float>(height0: T, voidage0: T, voidage: T) -> Result<T, Error> {
     check_positive("height0", height0)?;
     check_open_unit("voidage0", voidage0)?;
@@ -230,6 +252,12 @@ fn check_sphericity<T: Float>(sphericity: T) -> Result<(), Error> {
 ///
 /// - [`wen_yu_minimum_fluidization_reynolds`]: fit that needs only `ar`.
 /// - [`ergun_pressure_gradient`](crate::ergun_pressure_gradient): the Ergun pressure gradient of a bed.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section ergun_minimum_fluidization_reynolds.
+/// - Ergun, S. (1952), Fluid flow through packed columns. Role: formula. Locator: missing. Read: not read; the text was not available.
+/// Gap: the cited work was not read (read: none, locator missing).
 pub fn ergun_minimum_fluidization_reynolds<T: Float>(
     ar: T,
     voidage: T,
@@ -288,6 +316,12 @@ pub fn ergun_minimum_fluidization_reynolds<T: Float>(
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
 /// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
 /// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section wen_yu_minimum_fluidization_reynolds.
+/// - Wen, C. Y.; Yu, Y. H. (1966), A generalized method for predicting the minimum fluidization velocity. AIChE Journal 12(3), 610-612. Role: formula. Locator: missing. Read: not read; the text was not available.
+/// Gap: the cited work was not read (read: none, locator missing).
 pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, 33.7, 0.0408)
 }
@@ -330,6 +364,12 @@ pub fn wen_yu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error>
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
 /// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
 /// - [`grace_minimum_fluidization_reynolds`]: the Grace constants.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section chitester_minimum_fluidization_reynolds.
+/// - Chitester, D. C.; Kornosky, R. M.; Fan, L. S.; Danko, J. P. (1984), Characteristics of fluidization at high pressure. Chemical Engineering Science 39(2), 253-261. Role: formula. Locator: missing. Read: not read; the text was not available.
+/// Gap: the cited work was not read (read: none, locator missing).
 pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, 28.7, 0.0494)
 }
@@ -372,6 +412,12 @@ pub fn chitester_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Err
 /// - [`ergun_minimum_fluidization_reynolds`]: uses voidage and sphericity.
 /// - [`wen_yu_minimum_fluidization_reynolds`]: the Wen-Yu constants.
 /// - [`chitester_minimum_fluidization_reynolds`]: the Chitester constants.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section grace_minimum_fluidization_reynolds.
+/// - Grace, J. R. (1982), Handbook of Multiphase Systems. Role: formula. Locator: missing. Read: not read; the text was not available.
+/// Gap: the cited work was not read (read: none, locator missing).
 pub fn grace_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, 27.2, 0.0408)
 }
@@ -407,6 +453,11 @@ fn fit<T: Float>(ar: T, c1: f64, c2: f64) -> Result<T, Error> {
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section richardson_minimum_fluidization_reynolds.
+/// Gap: source not yet in the register; no source text was read.
 pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, 25.7, 0.0365)
 }
@@ -435,6 +486,11 @@ pub fn richardson_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Er
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section saxena_vogel_minimum_fluidization_reynolds.
+/// Gap: source not yet in the register; no source text was read.
 pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, 25.28, 0.0571)
 }
@@ -463,6 +519,11 @@ pub fn saxena_vogel_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, 
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section babu_minimum_fluidization_reynolds.
+/// Gap: source not yet in the register; no source text was read.
 pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, 25.25, 0.0651)
 }
@@ -491,6 +552,11 @@ pub fn babu_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
 /// [`wen_yu_minimum_fluidization_reynolds`] and [`grace_minimum_fluidization_reynolds`]
 /// provide alternative fits; [`ergun_minimum_fluidization_reynolds`] uses bed properties.
 /// Precision: arithmetic and converted coefficients/bounds use `T`; transcendentals use matching `libm`, without final-only f32 rounding.
+///
+/// # References
+///
+/// Method: docs/methods/fluidization.md, section thonglimp_minimum_fluidization_reynolds.
+/// Gap: source not yet in the register; no source text was read.
 pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Error> {
     fit(ar, 31.6, 0.0425)
 }
@@ -583,6 +649,11 @@ fn thonglimp_fit_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`wen_yu_voidage_inertial_propagate`]
+///
+/// # References
+///
+/// Same method as `wen_yu_voidage_inertial`; its sources are listed there.
+/// Gap: same as wen_yu_voidage_inertial; the cited work was not read (read: none, locator missing).
 pub fn wen_yu_voidage_inertial_u<T: Float>(
     sphericity: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -610,6 +681,11 @@ pub fn wen_yu_voidage_inertial_u<T: Float>(
 /// ```
 /// # See also
 /// [`wen_yu_voidage_inertial_u`]
+///
+/// # References
+///
+/// Same method as `wen_yu_voidage_inertial`; its sources are listed there.
+/// Gap: same as wen_yu_voidage_inertial; the cited work was not read (read: none, locator missing).
 pub fn wen_yu_voidage_inertial_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -663,6 +739,11 @@ fn wen_yu_voidage_inertial_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`wen_yu_voidage_viscous_propagate`]
+///
+/// # References
+///
+/// Same method as `wen_yu_voidage_viscous`; its sources are listed there.
+/// Gap: same as wen_yu_voidage_viscous; the cited work was not read (read: none, locator missing).
 pub fn wen_yu_voidage_viscous_u<T: Float>(
     sphericity: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -690,6 +771,11 @@ pub fn wen_yu_voidage_viscous_u<T: Float>(
 /// ```
 /// # See also
 /// [`wen_yu_voidage_viscous_u`]
+///
+/// # References
+///
+/// Same method as `wen_yu_voidage_viscous`; its sources are listed there.
+/// Gap: same as wen_yu_voidage_viscous; the cited work was not read (read: none, locator missing).
 pub fn wen_yu_voidage_viscous_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -733,6 +819,10 @@ fn wen_yu_voidage_viscous_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`fluidized_bed_pressure_drop_propagate`]
+///
+/// # References
+///
+/// Same method as `fluidized_bed_pressure_drop`; its sources are listed there.
 pub fn fluidized_bed_pressure_drop_u<T: Float>(
     height: Measured<T>,
     voidage: Measured<T>,
@@ -764,6 +854,10 @@ pub fn fluidized_bed_pressure_drop_u<T: Float>(
 /// ```
 /// # See also
 /// [`fluidized_bed_pressure_drop_u`]
+///
+/// # References
+///
+/// Same method as `fluidized_bed_pressure_drop`; its sources are listed there.
 pub fn fluidized_bed_pressure_drop_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -823,6 +917,10 @@ fn fluidized_bed_pressure_drop_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`bed_height_at_voidage_propagate`]
+///
+/// # References
+///
+/// Same method as `bed_height_at_voidage`; its sources are listed there.
 pub fn bed_height_at_voidage_u<T: Float>(
     height0: Measured<T>,
     voidage0: Measured<T>,
@@ -852,6 +950,10 @@ pub fn bed_height_at_voidage_u<T: Float>(
 /// ```
 /// # See also
 /// [`bed_height_at_voidage_u`]
+///
+/// # References
+///
+/// Same method as `bed_height_at_voidage`; its sources are listed there.
 pub fn bed_height_at_voidage_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -905,6 +1007,11 @@ fn bed_height_at_voidage_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`ergun_minimum_fluidization_reynolds_propagate`]
+///
+/// # References
+///
+/// Same method as `ergun_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as ergun_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing).
 pub fn ergun_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
     voidage: Measured<T>,
@@ -934,6 +1041,11 @@ pub fn ergun_minimum_fluidization_reynolds_u<T: Float>(
 /// ```
 /// # See also
 /// [`ergun_minimum_fluidization_reynolds_u`]
+///
+/// # References
+///
+/// Same method as `ergun_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as ergun_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing).
 pub fn ergun_minimum_fluidization_reynolds_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -987,6 +1099,11 @@ fn ergun_minimum_fluidization_reynolds_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`wen_yu_minimum_fluidization_reynolds_propagate`]
+///
+/// # References
+///
+/// Same method as `wen_yu_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as wen_yu_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing).
 pub fn wen_yu_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1014,6 +1131,11 @@ pub fn wen_yu_minimum_fluidization_reynolds_u<T: Float>(
 /// ```
 /// # See also
 /// [`wen_yu_minimum_fluidization_reynolds_u`]
+///
+/// # References
+///
+/// Same method as `wen_yu_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as wen_yu_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing).
 pub fn wen_yu_minimum_fluidization_reynolds_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1067,6 +1189,11 @@ fn wen_yu_minimum_fluidization_reynolds_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`chitester_minimum_fluidization_reynolds_propagate`]
+///
+/// # References
+///
+/// Same method as `chitester_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as chitester_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing).
 pub fn chitester_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1094,6 +1221,11 @@ pub fn chitester_minimum_fluidization_reynolds_u<T: Float>(
 /// ```
 /// # See also
 /// [`chitester_minimum_fluidization_reynolds_u`]
+///
+/// # References
+///
+/// Same method as `chitester_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as chitester_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing).
 pub fn chitester_minimum_fluidization_reynolds_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1147,6 +1279,11 @@ fn chitester_minimum_fluidization_reynolds_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`grace_minimum_fluidization_reynolds_propagate`]
+///
+/// # References
+///
+/// Same method as `grace_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as grace_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing).
 pub fn grace_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1174,6 +1311,11 @@ pub fn grace_minimum_fluidization_reynolds_u<T: Float>(
 /// ```
 /// # See also
 /// [`grace_minimum_fluidization_reynolds_u`]
+///
+/// # References
+///
+/// Same method as `grace_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as grace_minimum_fluidization_reynolds; the cited work was not read (read: none, locator missing).
 pub fn grace_minimum_fluidization_reynolds_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1227,6 +1369,11 @@ fn grace_minimum_fluidization_reynolds_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`richardson_minimum_fluidization_reynolds_propagate`]
+///
+/// # References
+///
+/// Same method as `richardson_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as richardson_minimum_fluidization_reynolds; source not yet in the register; no source text was read.
 pub fn richardson_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1254,6 +1401,11 @@ pub fn richardson_minimum_fluidization_reynolds_u<T: Float>(
 /// ```
 /// # See also
 /// [`richardson_minimum_fluidization_reynolds_u`]
+///
+/// # References
+///
+/// Same method as `richardson_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as richardson_minimum_fluidization_reynolds; source not yet in the register; no source text was read.
 pub fn richardson_minimum_fluidization_reynolds_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1307,6 +1459,11 @@ fn richardson_minimum_fluidization_reynolds_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`saxena_vogel_minimum_fluidization_reynolds_propagate`]
+///
+/// # References
+///
+/// Same method as `saxena_vogel_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as saxena_vogel_minimum_fluidization_reynolds; source not yet in the register; no source text was read.
 pub fn saxena_vogel_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1334,6 +1491,11 @@ pub fn saxena_vogel_minimum_fluidization_reynolds_u<T: Float>(
 /// ```
 /// # See also
 /// [`saxena_vogel_minimum_fluidization_reynolds_u`]
+///
+/// # References
+///
+/// Same method as `saxena_vogel_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as saxena_vogel_minimum_fluidization_reynolds; source not yet in the register; no source text was read.
 pub fn saxena_vogel_minimum_fluidization_reynolds_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1387,6 +1549,11 @@ fn saxena_vogel_minimum_fluidization_reynolds_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`babu_minimum_fluidization_reynolds_propagate`]
+///
+/// # References
+///
+/// Same method as `babu_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as babu_minimum_fluidization_reynolds; source not yet in the register; no source text was read.
 pub fn babu_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1414,6 +1581,11 @@ pub fn babu_minimum_fluidization_reynolds_u<T: Float>(
 /// ```
 /// # See also
 /// [`babu_minimum_fluidization_reynolds_u`]
+///
+/// # References
+///
+/// Same method as `babu_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as babu_minimum_fluidization_reynolds; source not yet in the register; no source text was read.
 pub fn babu_minimum_fluidization_reynolds_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1467,6 +1639,11 @@ fn babu_minimum_fluidization_reynolds_propagation<T: Float>(
 /// ```
 /// # See also
 /// [`thonglimp_minimum_fluidization_reynolds_propagate`]
+///
+/// # References
+///
+/// Same method as `thonglimp_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as thonglimp_minimum_fluidization_reynolds; source not yet in the register; no source text was read.
 pub fn thonglimp_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1494,6 +1671,11 @@ pub fn thonglimp_minimum_fluidization_reynolds_u<T: Float>(
 /// ```
 /// # See also
 /// [`thonglimp_minimum_fluidization_reynolds_u`]
+///
+/// # References
+///
+/// Same method as `thonglimp_minimum_fluidization_reynolds`; its sources are listed there.
+/// Gap: same as thonglimp_minimum_fluidization_reynolds; source not yet in the register; no source text was read.
 pub fn thonglimp_minimum_fluidization_reynolds_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],

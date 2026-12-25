@@ -284,7 +284,7 @@ class Register:
         lines = ["# References", ""]
         method = entry.get("method")
         if entry["kind"] == "same-as":
-            lines.append(f"Same method as [`{entry['of']}`]; its sources are listed there.")
+            lines.append(f"Same method as `{entry['of']}`; its sources are listed there.")
         else:
             if method:
                 lines.append(f"Method: {method.split('#')[0]}, section {method.split('#')[1]}.")
@@ -340,15 +340,14 @@ class Register:
         for i in range(1, len(parts), 2):
             name = parts[i].replace("`", "").split()[1] if len(parts[i].split()) > 1 else ""
             entry = lookup(name, self.funcs)
-            body = re.sub(r"^\*\*Sources:\*\*.*\n?", "", parts[i + 1], flags=re.MULTILINE)
+            body = re.sub(r"^\*\*Sources:\*\*.*\n\n", "", parts[i + 1], flags=re.MULTILINE)
             if entry is None:
                 parts[i + 1] = body
                 continue
             line = "**Sources:** " + self.sources_line(name, entry) + "\n"
             m = re.search(r"^\*\*Method:\*\*.*\n", body, flags=re.MULTILINE)
             if m:
-                body = body[: m.end()] + "\n" + line + body[m.end():] if not body[m.end():].startswith("\n") \
-                    else body[: m.end()] + "\n" + line + body[m.end():]
+                body = body[: m.end()] + "\n" + line + body[m.end():]
             parts[i + 1] = body
         return "".join(parts)
 
