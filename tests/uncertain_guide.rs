@@ -72,7 +72,7 @@ fn readme_and_functions_page_link_the_guide() {
     let at = readme.find("## Numbers with an uncertainty").unwrap();
     assert!(at > readme.find("## Quick start").unwrap());
     assert!(readme[at..].contains("docs/guide/numbers-with-an-uncertainty.md"));
-    assert!(readme[..at].matches("uncertain").count() == 0);
+    assert_eq!(readme[..at].matches("uncertain").count(), 0);
     let functions = include_str!("../docs/pages/functions.md");
     assert!(functions.contains("numbers-with-an-uncertainty.md"));
     assert!(include_str!("../docs/guide/index.md").contains("numbers-with-an-uncertainty.md"));
