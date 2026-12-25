@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Go: `tests/go_uncertain_coverage.rs` (in the gate) reads the C uncertainty header and fails, naming the function, when a function with a `_u` or `_propagate` form has no `U` or `Propagate` form in `go/`; a test case removes one form from a copy and expects the failure. `tools/gen_go_uncertain_docs.py` writes the function table of `docs/go.md` (plain call, `U` call, `Propagate` call for 74 functions); the gate checks it for drift.
+
 - Go: U and Propagate forms (native Go, no cgo) for the first 23 of the 45 in-scope functions that go/ lacked, sorted by C name (`babu_minimum_fluidization_reynolds` to `kta_pressure_gradient`), in `go/uncertain_bed.go` and `go/uncertain_bed_api.go`. Plain calls do not change.
 - Go: U and Propagate forms for the other 22 in-scope functions (`mendelson_bubble_velocity` to `wen_yu_voidage_viscous`), in `go/uncertain_more.go` and `go/uncertain_more_api.go`. Go now has U and Propagate forms for every in-scope function with a `_u` or `_propagate` form in the C headers; none is left out. Plain calls do not change.
 - Ada: `Clift_Gauvin_Drag_Coefficient`, `Haider_Levenspiel_Drag_Coefficient`, `Morrison_Drag_Coefficient`, `Almedeij_Drag_Coefficient` and `Ceylan_Drag_Coefficient` (package `Drag_Curve`) have a `Measured` overload with the exact gradient, the `near_limit` note and the same value bits as the plain call; tested against `tests/data/uncertain_reference.tsv`.
@@ -19,6 +21,8 @@
 - Add `_u` and `_propagate` forms for fifteen more Rust functions: Reynolds, Archimedes and Stokes numbers, the dimensionless diameter and velocity, the packed-bed pressure gradients, the random-bed voidages, the Stokes terminal velocity, the Kawase and Moo-Young terminal velocity and the gravity yield number. Plain calls are unchanged.
 
 ## Unreleased
+
+- Go: `tests/go_uncertain_coverage.rs` (in the gate) reads the C uncertainty header and fails, naming the function, when a function with a `_u` or `_propagate` form has no `U` or `Propagate` form in `go/`; a test case removes one form from a copy and expects the failure. `tools/gen_go_uncertain_docs.py` writes the function table of `docs/go.md` (plain call, `U` call, `Propagate` call for 74 functions); the gate checks it for drift.
 
 - Go: U and Propagate forms (native Go, no cgo) for the first 23 of the 45 in-scope functions that go/ lacked, sorted by C name (`babu_minimum_fluidization_reynolds` to `kta_pressure_gradient`), in `go/uncertain_bed.go` and `go/uncertain_bed_api.go`. Plain calls do not change. The other 22 (`mendelson_bubble_velocity` to `wen_yu_voidage_viscous`) follow in a continuation task.
 - Tests and docs only: `tests/plain_api_unchanged.rs` pins the plain signatures, the C header and the result bits; `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers; `benches/plain_calls.rs` times plain calls. No library change.

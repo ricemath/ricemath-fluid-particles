@@ -232,6 +232,91 @@ U Cd: 48 +/- 0.96
 Same bits: true
 ```
 
+### Functions with an uncertainty form
+
+Plain call and uncertainty call for each function; `Propagate` takes `[]T` values, standard deviations and a correlation matrix (`nil` means identity).
+
+<!-- go-uncertain:start (tools/gen_go_uncertain_docs.py) -->
+
+| Function | Plain call | Call with an uncertainty | Call with a gradient |
+|---|---|---|---|
+| `AlmedeijDragCoefficient` | `AlmedeijDragCoefficient[float64](re)` | `AlmedeijDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `AlmedeijDragCoefficientPropagate(values, stdDevs, nil)` |
+| `ArchimedesNumber` | `ArchimedesNumber[float64](diameter, rhoParticle, rhoFluid, mu, g)` | `ArchimedesNumberU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `ArchimedesNumberPropagate(values, stdDevs, nil)` |
+| `BabuMinimumFluidizationReynolds` | `BabuMinimumFluidizationReynolds[float64](ar)` | `BabuMinimumFluidizationReynoldsU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `BabuMinimumFluidizationReynoldsPropagate(values, stdDevs, nil)` |
+| `BedHeightAtVoidage` | `BedHeightAtVoidage[float64](height0, voidage0, voidage)` | `BedHeightAtVoidageU(m1, m2, m3)`, each `mN` from `NewMeasured(value, stdDev)` | `BedHeightAtVoidagePropagate(values, stdDevs, nil)` |
+| `BubbleDragCoefficientTomiyamaClean` | `BubbleDragCoefficientTomiyamaClean[float64](re, eotvos)` | `BubbleDragCoefficientTomiyamaCleanU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `BubbleDragCoefficientTomiyamaCleanPropagate(values, stdDevs, nil)` |
+| `BubbleDragCoefficientTomiyamaContaminated` | `BubbleDragCoefficientTomiyamaContaminated[float64](re, eotvos)` | `BubbleDragCoefficientTomiyamaContaminatedU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `BubbleDragCoefficientTomiyamaContaminatedPropagate(values, stdDevs, nil)` |
+| `CeylanDragCoefficient` | `CeylanDragCoefficient[float64](re)` | `CeylanDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `CeylanDragCoefficientPropagate(values, stdDevs, nil)` |
+| `ChengDragCoefficient` | `ChengDragCoefficient[float64](re)` | `ChengDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `ChengDragCoefficientPropagate(values, stdDevs, nil)` |
+| `ChitesterMinimumFluidizationReynolds` | `ChitesterMinimumFluidizationReynolds[float64](ar)` | `ChitesterMinimumFluidizationReynoldsU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `ChitesterMinimumFluidizationReynoldsPropagate(values, stdDevs, nil)` |
+| `CliftGauvinDragCoefficient` | `CliftGauvinDragCoefficient[float64](re)` | `CliftGauvinDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `CliftGauvinDragCoefficientPropagate(values, stdDevs, nil)` |
+| `DaviesTaylorBubbleVelocity` | `DaviesTaylorBubbleVelocity[float64](curvatureRadius, g)` | `DaviesTaylorBubbleVelocityU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `DaviesTaylorBubbleVelocityPropagate(values, stdDevs, nil)` |
+| `DiFeliceWallFactor` | `DiFeliceWallFactor[float64](re, wallRatio)` | `DiFeliceWallFactorU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `DiFeliceWallFactorPropagate(values, stdDevs, nil)` |
+| `DimensionlessDiameter` | `DimensionlessDiameter[float64](diameter, rhoParticle, rhoFluid, mu, g)` | `DimensionlessDiameterU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `DimensionlessDiameterPropagate(values, stdDevs, nil)` |
+| `DimensionlessVelocity` | `DimensionlessVelocity[float64](velocity, rhoParticle, rhoFluid, mu, g)` | `DimensionlessVelocityU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `DimensionlessVelocityPropagate(values, stdDevs, nil)` |
+| `DistortedDragCoefficientIshiiZuber` | `DistortedDragCoefficientIshiiZuber[float64](eotvos)` | `DistortedDragCoefficientIshiiZuberU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `DistortedDragCoefficientIshiiZuberPropagate(values, stdDevs, nil)` |
+| `EngelundHansenDragCoefficient` | `EngelundHansenDragCoefficient[float64](re)` | `EngelundHansenDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `EngelundHansenDragCoefficientPropagate(values, stdDevs, nil)` |
+| `EotvosNumber` | `EotvosNumber[float64](diameter, rhoParticle, rhoFluid, surfaceTension, g)` | `EotvosNumberU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `EotvosNumberPropagate(values, stdDevs, nil)` |
+| `ErgunMinimumFluidizationReynolds` | `ErgunMinimumFluidizationReynolds[float64](ar, voidage, sphericity)` | `ErgunMinimumFluidizationReynoldsU(m1, m2, m3)`, each `mN` from `NewMeasured(value, stdDev)` | `ErgunMinimumFluidizationReynoldsPropagate(values, stdDevs, nil)` |
+| `ErgunPressureGradient` | `ErgunPressureGradient[float64](diameter, voidage, velocity, rhoFluid, mu)` | `ErgunPressureGradientU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `ErgunPressureGradientPropagate(values, stdDevs, nil)` |
+| `ErgunSuperficialVelocity` | `ErgunSuperficialVelocity[float64](diameter, voidage, gradient, rhoFluid, mu)` | `ErgunSuperficialVelocityU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `ErgunSuperficialVelocityPropagate(values, stdDevs, nil)` |
+| `ExpandedBedVoidage` | `ExpandedBedVoidage[float64](velocity, vTerminal, n)` | `ExpandedBedVoidageU(m1, m2, m3)`, each `mN` from `NewMeasured(value, stdDev)` | `ExpandedBedVoidagePropagate(values, stdDevs, nil)` |
+| `FergusonChurchDimensionlessVelocity` | `FergusonChurchDimensionlessVelocity[float64](dStar, c1, c2)` | `FergusonChurchDimensionlessVelocityU(m1, m2, m3)`, each `mN` from `NewMeasured(value, stdDev)` | `FergusonChurchDimensionlessVelocityPropagate(values, stdDevs, nil)` |
+| `FluidizedBedPressureDrop` | `FluidizedBedPressureDrop[float64](height, voidage, rhoParticle, rhoFluid, g)` | `FluidizedBedPressureDropU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `FluidizedBedPressureDropPropagate(values, stdDevs, nil)` |
+| `FrancisWallFactor` | `FrancisWallFactor[float64](wallRatio)` | `FrancisWallFactorU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `FrancisWallFactorPropagate(values, stdDevs, nil)` |
+| `GanserDragCoefficient` | `GanserDragCoefficient[float64](re, sphericity)` | `GanserDragCoefficientU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `GanserDragCoefficientPropagate(values, stdDevs, nil)` |
+| `GarsideAlDibouniExponent` | `GarsideAlDibouniExponent[float64](re)` | `GarsideAlDibouniExponentU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `GarsideAlDibouniExponentPropagate(values, stdDevs, nil)` |
+| `GraceMinimumFluidizationReynolds` | `GraceMinimumFluidizationReynolds[float64](ar)` | `GraceMinimumFluidizationReynoldsU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `GraceMinimumFluidizationReynoldsPropagate(values, stdDevs, nil)` |
+| `GraceTerminalVelocity` | `GraceTerminalVelocity[float64](diameter, rhoParticle, rhoFluid, mu, surfaceTension, g)` | `GraceTerminalVelocityU(m1, m2, m3, m4, m5, m6)`, each `mN` from `NewMeasured(value, stdDev)` | `GraceTerminalVelocityPropagate(values, stdDevs, nil)` |
+| `GrafDragCoefficient` | `GrafDragCoefficient[float64](re)` | `GrafDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `GrafDragCoefficientPropagate(values, stdDevs, nil)` |
+| `GravityYieldNumber` | `GravityYieldNumber[float64](yieldStress, diameter, rhoParticle, rhoFluid, g)` | `GravityYieldNumberU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `GravityYieldNumberPropagate(values, stdDevs, nil)` |
+| `HabermanSayreWallFactor` | `HabermanSayreWallFactor[float64](wallRatio)` | `HabermanSayreWallFactorU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `HabermanSayreWallFactorPropagate(values, stdDevs, nil)` |
+| `HadamardRybczynskiDragCoefficient` | `HadamardRybczynskiDragCoefficient[float64](re, viscosityRatio)` | `HadamardRybczynskiDragCoefficientU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `HadamardRybczynskiDragCoefficientPropagate(values, stdDevs, nil)` |
+| `HadamardRybczynskiFactor` | `HadamardRybczynskiFactor[float64](viscosityRatio)` | `HadamardRybczynskiFactorU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `HadamardRybczynskiFactorPropagate(values, stdDevs, nil)` |
+| `HadamardRybczynskiTerminalVelocity` | `HadamardRybczynskiTerminalVelocity[float64](diameter, rhoParticle, rhoFluid, mu, muParticle, g)` | `HadamardRybczynskiTerminalVelocityU(m1, m2, m3, m4, m5, m6)`, each `mN` from `NewMeasured(value, stdDev)` | `HadamardRybczynskiTerminalVelocityPropagate(values, stdDevs, nil)` |
+| `HaiderLevenspielDragCoefficient` | `HaiderLevenspielDragCoefficient[float64](re)` | `HaiderLevenspielDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `HaiderLevenspielDragCoefficientPropagate(values, stdDevs, nil)` |
+| `HaiderLevenspielShapeDragCoefficient` | `HaiderLevenspielShapeDragCoefficient[float64](re, sphericity)` | `HaiderLevenspielShapeDragCoefficientU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `HaiderLevenspielShapeDragCoefficientPropagate(values, stdDevs, nil)` |
+| `HinderedSettlingVelocity` | `HinderedSettlingVelocity[float64](vTerminal, voidage, n)` | `HinderedSettlingVelocityU(m1, m2, m3)`, each `mN` from `NewMeasured(value, stdDev)` | `HinderedSettlingVelocityPropagate(values, stdDevs, nil)` |
+| `HolzerSommerfeldDragCoefficient` | `HolzerSommerfeldDragCoefficient[float64](re, sphericity, crosswiseSphericity)` | `HolzerSommerfeldDragCoefficientU(m1, m2, m3)`, each `mN` from `NewMeasured(value, stdDev)` | `HolzerSommerfeldDragCoefficientPropagate(values, stdDevs, nil)` |
+| `KhanRichardsonDragCoefficient` | `KhanRichardsonDragCoefficient[float64](re)` | `KhanRichardsonDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `KhanRichardsonDragCoefficientPropagate(values, stdDevs, nil)` |
+| `KozenyCarmanPressureGradient` | `KozenyCarmanPressureGradient[float64](diameter, voidage, velocity, rhoFluid, mu)` | `KozenyCarmanPressureGradientU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `KozenyCarmanPressureGradientPropagate(values, stdDevs, nil)` |
+| `KtaPressureGradient` | `KtaPressureGradient[float64](diameter, voidage, velocity, rhoFluid, mu)` | `KtaPressureGradientU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `KtaPressureGradientPropagate(values, stdDevs, nil)` |
+| `MendelsonBubbleVelocity` | `MendelsonBubbleVelocity[float64](diameter, rhoFluid, surfaceTension, g)` | `MendelsonBubbleVelocityU(m1, m2, m3, m4)`, each `mN` from `NewMeasured(value, stdDev)` | `MendelsonBubbleVelocityPropagate(values, stdDevs, nil)` |
+| `MikhailovFreireDragCoefficient` | `MikhailovFreireDragCoefficient[float64](re)` | `MikhailovFreireDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `MikhailovFreireDragCoefficientPropagate(values, stdDevs, nil)` |
+| `MorrisonDragCoefficient` | `MorrisonDragCoefficient[float64](re)` | `MorrisonDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `MorrisonDragCoefficientPropagate(values, stdDevs, nil)` |
+| `MortonNumber` | `MortonNumber[float64](rhoParticle, rhoFluid, mu, surfaceTension, g)` | `MortonNumberU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `MortonNumberPropagate(values, stdDevs, nil)` |
+| `MunroeWallFactor` | `MunroeWallFactor[float64](wallRatio)` | `MunroeWallFactorU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `MunroeWallFactorPropagate(values, stdDevs, nil)` |
+| `OseenDragCoefficient` | `OseenDragCoefficient[float64](re)` | `OseenDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `OseenDragCoefficientPropagate(values, stdDevs, nil)` |
+| `PackedBedReynoldsNumber` | `PackedBedReynoldsNumber[float64](velocity, diameter, rhoFluid, mu, voidage)` | `PackedBedReynoldsNumberU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `PackedBedReynoldsNumberPropagate(values, stdDevs, nil)` |
+| `ParticleReynoldsNumber` | `ParticleReynoldsNumber[float64](velocity, diameter, rhoFluid, mu)` | `ParticleReynoldsNumberU(m1, m2, m3, m4)`, each `mN` from `NewMeasured(value, stdDev)` | `ParticleReynoldsNumberPropagate(values, stdDevs, nil)` |
+| `PowerLawDragCoefficientAMU` | `PowerLawDragCoefficientAMU[float64](re, flowIndex)` | `PowerLawDragCoefficientAMUU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `PowerLawDragCoefficientAMUPropagate(values, stdDevs, nil)` |
+| `PowerLawDragCoefficientKMY` | `PowerLawDragCoefficientKMY[float64](re, flowIndex)` | `PowerLawDragCoefficientKMYU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `PowerLawDragCoefficientKMYPropagate(values, stdDevs, nil)` |
+| `PowerLawParticleReynoldsNumber` | `PowerLawParticleReynoldsNumber[float64](velocity, diameter, rhoFluid, consistency, flowIndex)` | `PowerLawParticleReynoldsNumberU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `PowerLawParticleReynoldsNumberPropagate(values, stdDevs, nil)` |
+| `PowerLawTerminalVelocityAMU` | `PowerLawTerminalVelocityAMU[float64](diameter, rhoParticle, rhoFluid, consistency, flowIndex, g)` | `PowerLawTerminalVelocityAMUU(m1, m2, m3, m4, m5, m6)`, each `mN` from `NewMeasured(value, stdDev)` | `PowerLawTerminalVelocityAMUPropagate(values, stdDevs, nil)` |
+| `PowerLawTerminalVelocityKMY` | `PowerLawTerminalVelocityKMY[float64](diameter, rhoParticle, rhoFluid, consistency, flowIndex, g)` | `PowerLawTerminalVelocityKMYU(m1, m2, m3, m4, m5, m6)`, each `mN` from `NewMeasured(value, stdDev)` | `PowerLawTerminalVelocityKMYPropagate(values, stdDevs, nil)` |
+| `RandomBedVoidageDixon` | `RandomBedVoidageDixon[float64](diameterRatio)` | `RandomBedVoidageDixonU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `RandomBedVoidageDixonPropagate(values, stdDevs, nil)` |
+| `RandomBedVoidageJeschar` | `RandomBedVoidageJeschar[float64](diameterRatio)` | `RandomBedVoidageJescharU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `RandomBedVoidageJescharPropagate(values, stdDevs, nil)` |
+| `RichardsonMinimumFluidizationReynolds` | `RichardsonMinimumFluidizationReynolds[float64](ar)` | `RichardsonMinimumFluidizationReynoldsU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `RichardsonMinimumFluidizationReynoldsPropagate(values, stdDevs, nil)` |
+| `RichardsonZakiExponent` | `RichardsonZakiExponent[float64](re, wallRatio)` | `RichardsonZakiExponentU(m1, m2)`, each `mN` from `NewMeasured(value, stdDev)` | `RichardsonZakiExponentPropagate(values, stdDevs, nil)` |
+| `RouseDragCoefficient` | `RouseDragCoefficient[float64](re)` | `RouseDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `RouseDragCoefficientPropagate(values, stdDevs, nil)` |
+| `RoweExponent` | `RoweExponent[float64](re)` | `RoweExponentU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `RoweExponentPropagate(values, stdDevs, nil)` |
+| `SaxenaVogelMinimumFluidizationReynolds` | `SaxenaVogelMinimumFluidizationReynolds[float64](ar)` | `SaxenaVogelMinimumFluidizationReynoldsU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `SaxenaVogelMinimumFluidizationReynoldsPropagate(values, stdDevs, nil)` |
+| `SchillerNaumannDragCoefficient` | `SchillerNaumannDragCoefficient[float64](re)` | `SchillerNaumannDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `SchillerNaumannDragCoefficientPropagate(values, stdDevs, nil)` |
+| `StokesDragCoefficient` | `StokesDragCoefficient[float64](re)` | `StokesDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `StokesDragCoefficientPropagate(values, stdDevs, nil)` |
+| `StokesNumber` | `StokesNumber[float64](velocity, diameter, rhoParticle, mu, length)` | `StokesNumberU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `StokesNumberPropagate(values, stdDevs, nil)` |
+| `StokesRelaxationTime` | `StokesRelaxationTime[float64](diameter, rhoParticle, mu)` | `StokesRelaxationTimeU(m1, m2, m3)`, each `mN` from `NewMeasured(value, stdDev)` | `StokesRelaxationTimePropagate(values, stdDevs, nil)` |
+| `StokesTerminalVelocity` | `StokesTerminalVelocity[float64](diameter, rhoParticle, rhoFluid, mu, g)` | `StokesTerminalVelocityU(m1, m2, m3, m4, m5)`, each `mN` from `NewMeasured(value, stdDev)` | `StokesTerminalVelocityPropagate(values, stdDevs, nil)` |
+| `StokesTransientDistance` | `StokesTransientDistance[float64](time, tau, v0, vTerminal)` | `StokesTransientDistanceU(m1, m2, m3, m4)`, each `mN` from `NewMeasured(value, stdDev)` | `StokesTransientDistancePropagate(values, stdDevs, nil)` |
+| `StokesTransientVelocity` | `StokesTransientVelocity[float64](time, tau, v0, vTerminal)` | `StokesTransientVelocityU(m1, m2, m3, m4)`, each `mN` from `NewMeasured(value, stdDev)` | `StokesTransientVelocityPropagate(values, stdDevs, nil)` |
+| `SwameeOjhaDragCoefficient` | `SwameeOjhaDragCoefficient[float64](re)` | `SwameeOjhaDragCoefficientU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `SwameeOjhaDragCoefficientPropagate(values, stdDevs, nil)` |
+| `ThonglimpMinimumFluidizationReynolds` | `ThonglimpMinimumFluidizationReynolds[float64](ar)` | `ThonglimpMinimumFluidizationReynoldsU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `ThonglimpMinimumFluidizationReynoldsPropagate(values, stdDevs, nil)` |
+| `TranCongDragCoefficient` | `TranCongDragCoefficient[float64](re, diameterRatio, circularity)` | `TranCongDragCoefficientU(m1, m2, m3)`, each `mN` from `NewMeasured(value, stdDev)` | `TranCongDragCoefficientPropagate(values, stdDevs, nil)` |
+| `WenYuMinimumFluidizationReynolds` | `WenYuMinimumFluidizationReynolds[float64](ar)` | `WenYuMinimumFluidizationReynoldsU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `WenYuMinimumFluidizationReynoldsPropagate(values, stdDevs, nil)` |
+| `WenYuVoidageInertial` | `WenYuVoidageInertial[float64](sphericity)` | `WenYuVoidageInertialU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `WenYuVoidageInertialPropagate(values, stdDevs, nil)` |
+| `WenYuVoidageViscous` | `WenYuVoidageViscous[float64](sphericity)` | `WenYuVoidageViscousU(m1)`, each `mN` from `NewMeasured(value, stdDev)` | `WenYuVoidageViscousPropagate(values, stdDevs, nil)` |
+
+<!-- go-uncertain:end -->
+
 ## cgo package
 
 Import `ricemath.com/fluid-particles/cgo` as
