@@ -129,38 +129,43 @@ package body Drag_Simple is
           elsif V = Zero and then not Zero_Ok
           then Failure (Invalid_Input, Name, "must be greater than 0")
           else (True, 0, 0, Invalid_Input, 0.0));
-      Checks : constant array (1 .. 6) of Result :=
-        [Bad ("diameter", Diameter, False),
-         Bad ("rho_particle", Rho_Particle, False),
-         Bad ("rho_fluid", Rho_Fluid, False),
-         Bad ("mu", Mu, False),
-         Bad ("mu_particle", Mu_Particle, True),
-         Bad ("g", G, False)];
+      function First (A, B : Result) return Result
+      is (if A.Success then B else A);
+      Check  : constant Result :=
+        First
+          (Bad ("diameter", Diameter, False),
+           First
+             (Bad ("rho_particle", Rho_Particle, False),
+              First
+                (Bad ("rho_fluid", Rho_Fluid, False),
+                 First
+                   (Bad ("mu", Mu, False),
+                    First
+                      (Bad ("mu_particle", Mu_Particle, True),
+                       Bad ("g", G, False))))));
    begin
-      for C of Checks loop
-         if not C.Success then
-            return C;
-         end if;
-      end loop;
+      if not Check.Success then
+         return Check;
+      end if;
       declare
          Ratio  : constant Real := Mu_Particle / Mu;
-         Factor : Result;
-         F      : Real := One;
-         V      : Real;
-      begin
-         if Is_Finite (Ratio) then
-            Factor := Hadamard_Rybczynski_Factor (Ratio);
-            if not Factor.Success then
-               return Factor;
-            end if;
-            F := Factor.Value;
-         end if;
-         V :=
+         Factor : constant Result :=
+           (if Is_Finite (Ratio)
+            then Hadamard_Rybczynski_Factor (Ratio)
+            else Value (One));
+         F      : constant Real := (if Factor.Success then Factor.Value else One);
+         V0     : constant Real :=
            G
            * Diameter
            * (Diameter / Mu)
            * abs (Rho_Particle - Rho_Fluid)
            / F64 (18.0);
+         V      : Real := V0;
+      begin
+         if not Factor.Success then
+            return Factor;
+         end if;
+         V := V0;
          if Rho_Fluid * V * Diameter / Mu > Stokes_Re_Max then
             return
               Failure
