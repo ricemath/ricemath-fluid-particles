@@ -8,5 +8,9 @@ fn ada_coverage_self_test_passes() {
         .args(["-I", "tools/check_ada_coverage.py", "--self-test"])
         .output()
         .expect("python3 runs");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
