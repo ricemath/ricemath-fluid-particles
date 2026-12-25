@@ -48,6 +48,19 @@ PART2 = (
     "morton_number",
     "munroe_wall_factor",
 )
+# Part 3: all the other in-scope functions, in ASCII order.
+PART3 = (
+    "power_law_drag_coefficient_amu",
+    "power_law_drag_coefficient_kmy",
+    "power_law_particle_reynolds_number",
+    "power_law_terminal_velocity_amu",
+    "power_law_terminal_velocity_kmy",
+    "random_bed_voidage_dixon",
+    "random_bed_voidage_jeschar",
+    "stokes_number",
+    "thonglimp_minimum_fluidization_reynolds",
+    "tran_cong_drag_coefficient",
+)
 MAX_INPUTS = 8
 
 
@@ -66,7 +79,7 @@ def functions() -> list[dict]:
             continue
         found.append({"name": name, "n": n})
     first = found[:LIMIT]
-    return first + [f for f in found[LIMIT:] if f["name"] in PART1 or f["name"] in PART2]
+    return first + [f for f in found[LIMIT:] if f["name"] in PART1 or f["name"] in PART2 or f["name"] in PART3]
 
 
 def rows() -> dict:
