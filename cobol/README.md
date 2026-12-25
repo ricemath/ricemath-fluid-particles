@@ -753,7 +753,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 Everything above is unchanged: a plain call takes numbers `BY VALUE` and returns the same status and result as before. This section is for inputs that come from a measurement.
 
-The copybook `RMUNCERTAIN` has an entry that ends in `-U` for each of the first 44 double precision functions of this page (for example `RM-STOKES-DRAG-COEFFICIENT-U`), and the count of inputs as `...-U-N`. Copy it next to your program with the other copybooks. Compare the two calls:
+The copybook `RMUNCERTAIN` has an entry that ends in `-U` for each of the first 44 double precision functions of this page and for the 10 functions of the list below (for example `RM-STOKES-DRAG-COEFFICIENT-U`), and the count of inputs as `...-U-N`. Copy it next to your program with the other copybooks. Compare the two calls:
 
 | Call | Inputs | Result |
 | --- | --- | --- |
@@ -780,4 +780,22 @@ Cd = 24.24 +/- 0.24
 note kind +0000000001 input +0000000001: near_limit: an input interval reaches a limit or a corner
 ```
 
-The plain calls do not change. The other 30 functions follow in a continuation task.
+The plain calls do not change.
+
+### More functions with an uncertainty entry (part 1)
+
+These 10 functions have the same entry form, in ASCII order of their names: `RM-BUBBLE-DRAG-COEFFICIENT-TOMIYAMA-CLEAN-U`, `RM-BUBBLE-DRAG-COEFFICIENT-TOMIYAMA-CONTAMINATED-U`, `RM-DAVIES-TAYLOR-BUBBLE-VELOCITY-U`, `RM-DI-FELICE-WALL-FACTOR-U`, `RM-DIMENSIONLESS-DIAMETER-U`, `RM-DIMENSIONLESS-VELOCITY-U`, `RM-DISTORTED-DRAG-COEFFICIENT-ISHII-ZUBER-U`, `RM-EOTVOS-NUMBER-U`, `RM-FERGUSON-CHURCH-DIMENSIONLESS-VELOCITY-U` and `RM-FRANCIS-WALL-FACTOR-U`. Example with the Eotvos number (diameter 0.01 m, particle density 1000, fluid density 1, surface tension 0.072, g 9.81):
+
+```cobol
+*> plain call: the value only
+CALL "rm_fluidparticles_eotvos_number"
+    USING BY VALUE WS-V(1) BY VALUE WS-V(2) BY VALUE WS-V(3) BY VALUE WS-V(4) BY VALUE WS-V(5)
+          BY REFERENCE WS-PLAIN BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
+*> with an uncertainty: the same value (same bits) and its standard deviation
+CALL RM-EOTVOS-NUMBER-U
+    USING BY REFERENCE WS-VALS BY REFERENCE WS-DEVS BY VALUE WS-NULL
+          BY REFERENCE RM-MEASURED-OUT BY REFERENCE WS-GRADS
+          BY REFERENCE RM-ERROR-DETAIL RETURNING WS-STATUS
+```
+
+With the standard deviations 0.00001, 1, 0.001, 0.000072 and 0.00981 the value is 13.611375 and `RM-OUT-STD-DEV` is about 0.036. The other 20 functions follow in a continuation task.
