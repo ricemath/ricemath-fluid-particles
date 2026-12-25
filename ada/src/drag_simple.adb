@@ -1,4 +1,5 @@
 package body Drag_Simple is
+   use Ricemath_Fluid_Particles;
    function Cheng_Drag_Coefficient (Re : Real) return Result is
       Check : constant Result := Check_Reynolds (Re, F64 (2.0e5));
    begin
