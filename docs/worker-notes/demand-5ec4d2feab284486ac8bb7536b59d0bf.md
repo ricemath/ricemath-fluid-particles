@@ -5,3 +5,4 @@ bibliography.py written; now generating register data + method docs + tests.
 Register, methods, generated docs done and --check green. Next: AGENTS.md, gate step, spec work: lines, README, tests/bibliography, focused checks.
 Tests written and green (12). Running focused checks.
 README line moved before Install (doc_examples test)
+Focused checks green; final.
