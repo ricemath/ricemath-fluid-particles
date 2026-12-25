@@ -92,7 +92,10 @@ func replayMulti(t *testing.T, cases []multiCase) {
 				refClose(t, r[0]+" gradient", p.Gradient[i], g)
 			}
 			refClose(t, r[0]+" std_dev", p.Output.StdDev, refNumbers(t, r[5])[0])
-			plain, _ := c.plain(v)
+			plain, perr := c.plain(v)
+			if perr != nil {
+				t.Fatal(perr)
+			}
 			if math.Float64bits(p.Output.Value) != math.Float64bits(plain) {
 				t.Fatalf("%s: nominal bits differ", r[0])
 			}

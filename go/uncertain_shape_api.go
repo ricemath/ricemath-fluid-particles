@@ -23,7 +23,7 @@ var (
 )
 
 // HadamardRybczynskiDragCoefficientU returns the first-order uncertainty of HadamardRybczynskiDragCoefficient; one Measured per input in plain argument order.
-func HadamardRybczynskiDragCoefficientU[T Float](re Measured[T], viscosityRatio Measured[T]) (Uncertain[T], error) {
+func HadamardRybczynskiDragCoefficientU[T Float](re, viscosityRatio Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) { return HadamardRybczynskiDragCoefficient(re.Value, viscosityRatio.Value) },
 		[]Measured[T]{re, viscosityRatio}, hadamardRybczynskiDragCoefficientNames, hadamardRybczynskiDragCoefficientRanges, hrDragCore)
 }
@@ -43,7 +43,7 @@ var (
 )
 
 // HadamardRybczynskiTerminalVelocityU returns the first-order uncertainty of HadamardRybczynskiTerminalVelocity; one Measured per input in plain argument order.
-func HadamardRybczynskiTerminalVelocityU[T Float](diameter Measured[T], rhoParticle Measured[T], rhoFluid Measured[T], mu Measured[T], muParticle Measured[T], g Measured[T]) (Uncertain[T], error) {
+func HadamardRybczynskiTerminalVelocityU[T Float](diameter, rhoParticle, rhoFluid, mu, muParticle, g Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) {
 		return HadamardRybczynskiTerminalVelocity(diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, muParticle.Value, g.Value)
 	},
@@ -67,7 +67,7 @@ var (
 )
 
 // HaiderLevenspielShapeDragCoefficientU returns the first-order uncertainty of HaiderLevenspielShapeDragCoefficient; one Measured per input in plain argument order.
-func HaiderLevenspielShapeDragCoefficientU[T Float](re Measured[T], sphericity Measured[T]) (Uncertain[T], error) {
+func HaiderLevenspielShapeDragCoefficientU[T Float](re, sphericity Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) { return HaiderLevenspielShapeDragCoefficient(re.Value, sphericity.Value) },
 		[]Measured[T]{re, sphericity}, haiderLevenspielShapeDragCoefficientNames, haiderLevenspielShapeDragCoefficientRanges, hlCore)
 }
@@ -87,7 +87,7 @@ var (
 )
 
 // GanserDragCoefficientU returns the first-order uncertainty of GanserDragCoefficient; one Measured per input in plain argument order.
-func GanserDragCoefficientU[T Float](re Measured[T], sphericity Measured[T]) (Uncertain[T], error) {
+func GanserDragCoefficientU[T Float](re, sphericity Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) { return GanserDragCoefficient(re.Value, sphericity.Value) },
 		[]Measured[T]{re, sphericity}, ganserDragCoefficientNames, ganserDragCoefficientRanges, ganserCore)
 }
@@ -107,7 +107,7 @@ var (
 )
 
 // HolzerSommerfeldDragCoefficientU returns the first-order uncertainty of HolzerSommerfeldDragCoefficient; one Measured per input in plain argument order.
-func HolzerSommerfeldDragCoefficientU[T Float](re Measured[T], sphericity Measured[T], crosswiseSphericity Measured[T]) (Uncertain[T], error) {
+func HolzerSommerfeldDragCoefficientU[T Float](re, sphericity, crosswiseSphericity Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) {
 		return HolzerSommerfeldDragCoefficient(re.Value, sphericity.Value, crosswiseSphericity.Value)
 	},
@@ -129,7 +129,7 @@ var (
 )
 
 // TranCongDragCoefficientU returns the first-order uncertainty of TranCongDragCoefficient; one Measured per input in plain argument order.
-func TranCongDragCoefficientU[T Float](re Measured[T], diameterRatio Measured[T], circularity Measured[T]) (Uncertain[T], error) {
+func TranCongDragCoefficientU[T Float](re, diameterRatio, circularity Measured[T]) (Uncertain[T], error) {
 	return measuredU(func() (T, error) { return TranCongDragCoefficient(re.Value, diameterRatio.Value, circularity.Value) },
 		[]Measured[T]{re, diameterRatio, circularity}, tranCongDragCoefficientNames, tranCongDragCoefficientRanges, tranCongCore)
 }
