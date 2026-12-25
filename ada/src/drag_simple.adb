@@ -188,6 +188,156 @@ package body Drag_Simple is
       end;
    end Hadamard_Rybczynski_Terminal_Velocity;
 
+   function Check_Shape_Factor
+     (X : Real; Name : String; Minimum : Real) return Result
+   is (if not Is_Finite (X) or else X <= 0.0 or else X > 1.0
+       then
+         Failure
+           (Invalid_Input,
+            Name,
+            "must be finite, greater than 0 and at most 1")
+       elsif X < Minimum
+       then
+         Failure
+           (Out_Of_Range,
+            Name,
+            "below the lower end of the stated range of the correlation")
+       else (True, 0, 0, Invalid_Input, 0.0));
+
+   function Haider_Levenspiel_Shape_Drag_Coefficient
+     (Re, Sphericity : Real) return Result
+   is
+      Check : constant Result :=
+        Check_Reynolds (Re, Haider_Levenspiel_Shape_Re_Max);
+      Shape : constant Result :=
+        Check_Shape_Factor
+          (Sphericity, "sphericity", Haider_Levenspiel_Shape_Sphericity_Min);
+   begin
+      if not Check.Success then
+         return Check;
+      elsif not Shape.Success then
+         return Shape;
+      end if;
+      declare
+         P : constant Real := Sphericity;
+         A : constant Real :=
+           Exp (F64 (2.3288) + P * (F64 (-6.4581) + P * F64 (2.4486)));
+         B : constant Real := F64 (0.0964) + F64 (0.5565) * P;
+         C : constant Real :=
+           Exp
+             (F64 (4.905)
+              + P
+                * (F64 (-13.8944) + P * (F64 (18.4222) + P * F64 (-10.2599))));
+         D : constant Real :=
+           Exp
+             (F64 (1.4681)
+              + P
+                * (F64 (12.2584) + P * (F64 (-20.7322) + P * F64 (15.8855))));
+      begin
+         return
+           Value
+             ((F64 (24.0) / Re)
+              * (One + A * Powf (Re, B))
+              + C * Re / (Re + D));
+      end;
+   end Haider_Levenspiel_Shape_Drag_Coefficient;
+
+   function Ganser_Drag_Coefficient (Re, Sphericity : Real) return Result is
+      Check : constant Result := Check_Reynolds (Re, Ganser_Re_Max);
+      Shape : constant Result :=
+        Check_Shape_Factor (Sphericity, "sphericity", Ganser_Sphericity_Min);
+   begin
+      if not Check.Success then
+         return Check;
+      elsif not Shape.Success then
+         return Shape;
+      end if;
+      declare
+         W  : constant Real := Sqrt (Sphericity);
+         K1 : constant Real := F64 (3.0) * W / (W + F64 (2.0));
+         K2 : constant Real :=
+           Powf
+             (F64 (10.0),
+              F64 (1.8148) * Powf (-Log10 (Sphericity), F64 (0.5743)));
+         R  : constant Real := Re * K1 * K2;
+      begin
+         return
+           Value
+             (K2
+              * ((F64 (24.0) / R)
+                 * (One + F64 (0.1118) * Powf (R, F64 (0.6567)))
+                 + F64 (0.4305) * R / (R + F64 (3305.0))));
+      end;
+   end Ganser_Drag_Coefficient;
+
+   function Holzer_Sommerfeld_Drag_Coefficient
+     (Re, Sphericity, Crosswise_Sphericity : Real) return Result
+   is
+      Check : constant Result := Check_Reynolds (Re, Holzer_Sommerfeld_Re_Max);
+      Shape : constant Result :=
+        Check_Shape_Factor (Sphericity, "sphericity", 0.0);
+      Cross : constant Result :=
+        Check_Shape_Factor (Crosswise_Sphericity, "crosswise_sphericity", 0.0);
+   begin
+      if not Check.Success then
+         return Check;
+      elsif not Shape.Success then
+         return Shape;
+      elsif not Cross.Success then
+         return Cross;
+      end if;
+      declare
+         P  : constant Real := Sphericity;
+         Pc : constant Real := Crosswise_Sphericity;
+         S  : constant Real :=
+           Powf (F64 (10.0), F64 (0.4) * Powf (-Log10 (P), F64 (0.2)));
+      begin
+         return
+           Value
+             (F64 (8.0)
+              / (Re * Sqrt (Pc))
+              + F64 (16.0) / (Re * Sqrt (P))
+              + F64 (3.0) / (Sqrt (Re) * Powf (P, F64 (0.75)))
+              + F64 (0.42) * S / Pc);
+      end;
+   end Holzer_Sommerfeld_Drag_Coefficient;
+
+   function Tran_Cong_Drag_Coefficient
+     (Re, Diameter_Ratio, Circularity : Real) return Result
+   is
+      Check : constant Result := Check_Reynolds (Re, Tran_Cong_Re_Max);
+      Circ  : constant Result :=
+        Check_Shape_Factor (Circularity, "circularity", 0.0);
+   begin
+      if not Check.Success then
+         return Check;
+      elsif not Is_Finite (Diameter_Ratio) or else Diameter_Ratio <= 0.0 then
+         return
+           Failure
+             (Invalid_Input,
+              "diameter_ratio",
+              "must be finite and greater than 0");
+      elsif not Circ.Success then
+         return Circ;
+      end if;
+      declare
+         R    : constant Real := Diameter_Ratio;
+         X    : constant Real := R * Re;
+         Root : constant Real := Sqrt (Circularity);
+      begin
+         return
+           Value
+             (F64 (24.0)
+              * R
+              / Re
+              * (One + F64 (0.15) / Root * Powf (X, F64 (0.687)))
+              + F64 (0.42)
+                * R
+                * R
+                / (Root * (One + F64 (42500.0) * Powf (X, F64 (-1.16)))));
+      end;
+   end Tran_Cong_Drag_Coefficient;
+
    function Cheng_Drag_Coefficient (Re : U.Measured) return U.Measured_Result
    is
       function Plain (X : U.Real_Array) return Result
@@ -307,5 +457,62 @@ package body Drag_Simple is
             G.Std_Dev],
            "diameter,rho_particle,rho_fluid,mu,mu_particle,g");
    end Hadamard_Rybczynski_Terminal_Velocity;
+
+   function Haider_Levenspiel_Shape_Drag_Coefficient
+     (Re, Sphericity : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Haider_Levenspiel_Shape_Drag_Coefficient (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Sphericity.Value],
+           [Re.Std_Dev, Sphericity.Std_Dev],
+           "re,sphericity");
+   end Haider_Levenspiel_Shape_Drag_Coefficient;
+
+   function Ganser_Drag_Coefficient
+     (Re, Sphericity : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Ganser_Drag_Coefficient (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Sphericity.Value],
+           [Re.Std_Dev, Sphericity.Std_Dev],
+           "re,sphericity");
+   end Ganser_Drag_Coefficient;
+
+   function Holzer_Sommerfeld_Drag_Coefficient
+     (Re, Sphericity, Crosswise_Sphericity : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Holzer_Sommerfeld_Drag_Coefficient (X (1), X (2), X (3)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Sphericity.Value, Crosswise_Sphericity.Value],
+           [Re.Std_Dev, Sphericity.Std_Dev, Crosswise_Sphericity.Std_Dev],
+           "re,sphericity,crosswise_sphericity");
+   end Holzer_Sommerfeld_Drag_Coefficient;
+
+   function Tran_Cong_Drag_Coefficient
+     (Re, Diameter_Ratio, Circularity : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Tran_Cong_Drag_Coefficient (X (1), X (2), X (3)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Diameter_Ratio.Value, Circularity.Value],
+           [Re.Std_Dev, Diameter_Ratio.Std_Dev, Circularity.Std_Dev],
+           "re,diameter_ratio,circularity");
+   end Tran_Cong_Drag_Coefficient;
 
 end Drag_Simple;
