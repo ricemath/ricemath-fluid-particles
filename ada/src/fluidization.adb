@@ -320,4 +320,238 @@ package body Fluidization is
               * (F64 (180.0) * Mu * M / Diameter));
       end;
    end Kozeny_Carman_Pressure_Gradient;
+
+   function Wen_Yu_Voidage_Inertial
+     (Sphericity : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Wen_Yu_Voidage_Inertial (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Sphericity.Value], [Sphericity.Std_Dev], "sphericity");
+   end Wen_Yu_Voidage_Inertial;
+
+   function Wen_Yu_Voidage_Viscous
+     (Sphericity : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Wen_Yu_Voidage_Viscous (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Sphericity.Value], [Sphericity.Std_Dev], "sphericity");
+   end Wen_Yu_Voidage_Viscous;
+
+   function Fluidized_Bed_Pressure_Drop
+     (Height, Voidage, Rho_Particle, Rho_Fluid, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Fluidized_Bed_Pressure_Drop (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Height.Value,
+            Voidage.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            G.Value],
+           [Height.Std_Dev,
+            Voidage.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            G.Std_Dev],
+           "height,voidage,rho_particle,rho_fluid,g");
+   end Fluidized_Bed_Pressure_Drop;
+
+   function Bed_Height_At_Voidage
+     (Height0, Voidage0, Voidage : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Bed_Height_At_Voidage (X (1), X (2), X (3)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Height0.Value, Voidage0.Value, Voidage.Value],
+           [Height0.Std_Dev, Voidage0.Std_Dev, Voidage.Std_Dev],
+           "height0,voidage0,voidage");
+   end Bed_Height_At_Voidage;
+
+   function Ergun_Minimum_Fluidization_Reynolds
+     (Ar, Voidage, Sphericity : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Ergun_Minimum_Fluidization_Reynolds (X (1), X (2), X (3)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Ar.Value, Voidage.Value, Sphericity.Value],
+           [Ar.Std_Dev, Voidage.Std_Dev, Sphericity.Std_Dev],
+           "ar,voidage,sphericity");
+   end Ergun_Minimum_Fluidization_Reynolds;
+
+   function Wen_Yu_Minimum_Fluidization_Reynolds
+     (Ar : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Wen_Yu_Minimum_Fluidization_Reynolds (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Ar.Value], [Ar.Std_Dev], "ar");
+   end Wen_Yu_Minimum_Fluidization_Reynolds;
+
+   function Chitester_Minimum_Fluidization_Reynolds
+     (Ar : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Chitester_Minimum_Fluidization_Reynolds (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Ar.Value], [Ar.Std_Dev], "ar");
+   end Chitester_Minimum_Fluidization_Reynolds;
+
+   function Grace_Minimum_Fluidization_Reynolds
+     (Ar : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Grace_Minimum_Fluidization_Reynolds (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Ar.Value], [Ar.Std_Dev], "ar");
+   end Grace_Minimum_Fluidization_Reynolds;
+
+   function Richardson_Minimum_Fluidization_Reynolds
+     (Ar : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Richardson_Minimum_Fluidization_Reynolds (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Ar.Value], [Ar.Std_Dev], "ar");
+   end Richardson_Minimum_Fluidization_Reynolds;
+
+   function Saxena_Vogel_Minimum_Fluidization_Reynolds
+     (Ar : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Saxena_Vogel_Minimum_Fluidization_Reynolds (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Ar.Value], [Ar.Std_Dev], "ar");
+   end Saxena_Vogel_Minimum_Fluidization_Reynolds;
+
+   function Babu_Minimum_Fluidization_Reynolds
+     (Ar : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Babu_Minimum_Fluidization_Reynolds (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Ar.Value], [Ar.Std_Dev], "ar");
+   end Babu_Minimum_Fluidization_Reynolds;
+
+   function Thonglimp_Minimum_Fluidization_Reynolds
+     (Ar : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Thonglimp_Minimum_Fluidization_Reynolds (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Ar.Value], [Ar.Std_Dev], "ar");
+   end Thonglimp_Minimum_Fluidization_Reynolds;
+
+   function Ergun_Superficial_Velocity
+     (Diameter, Voidage, Gradient, Rho_Fluid, Mu : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Ergun_Superficial_Velocity (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Voidage.Value,
+            Gradient.Value,
+            Rho_Fluid.Value,
+            Mu.Value],
+           [Diameter.Std_Dev,
+            Voidage.Std_Dev,
+            Gradient.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev],
+           "diameter,voidage,gradient,rho_fluid,mu");
+   end Ergun_Superficial_Velocity;
+
+   function Ergun_Pressure_Gradient
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Ergun_Pressure_Gradient (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Voidage.Value,
+            Velocity.Value,
+            Rho_Fluid.Value,
+            Mu.Value],
+           [Diameter.Std_Dev,
+            Voidage.Std_Dev,
+            Velocity.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev],
+           "diameter,voidage,velocity,rho_fluid,mu");
+   end Ergun_Pressure_Gradient;
+
+   function Kta_Pressure_Gradient
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Kta_Pressure_Gradient (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Voidage.Value,
+            Velocity.Value,
+            Rho_Fluid.Value,
+            Mu.Value],
+           [Diameter.Std_Dev,
+            Voidage.Std_Dev,
+            Velocity.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev],
+           "diameter,voidage,velocity,rho_fluid,mu");
+   end Kta_Pressure_Gradient;
+
+   function Kozeny_Carman_Pressure_Gradient
+     (Diameter, Voidage, Velocity, Rho_Fluid, Mu : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Kozeny_Carman_Pressure_Gradient (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Voidage.Value,
+            Velocity.Value,
+            Rho_Fluid.Value,
+            Mu.Value],
+           [Diameter.Std_Dev,
+            Voidage.Std_Dev,
+            Velocity.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev],
+           "diameter,voidage,velocity,rho_fluid,mu");
+   end Kozeny_Carman_Pressure_Gradient;
+
 end Fluidization;

@@ -211,4 +211,146 @@ package body Fluid_Particle is
          return Grace_Speed (Eo.Value, Mo.Value, Diameter, Rho_Fluid, Mu);
       end;
    end Grace_Terminal_Velocity;
+
+   function Eotvos_Number
+     (Diameter, Rho_Particle, Rho_Fluid, Surface_Tension, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Eotvos_Number (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Surface_Tension.Value,
+            G.Value],
+           [Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Surface_Tension.Std_Dev,
+            G.Std_Dev],
+           "diameter,rho_particle,rho_fluid,surface_tension," & "g");
+   end Eotvos_Number;
+
+   function Morton_Number
+     (Rho_Particle, Rho_Fluid, Mu, Surface_Tension, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Morton_Number (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Mu.Value,
+            Surface_Tension.Value,
+            G.Value],
+           [Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev,
+            Surface_Tension.Std_Dev,
+            G.Std_Dev],
+           "rho_particle,rho_fluid,mu,surface_tension,g");
+   end Morton_Number;
+
+   function Mendelson_Bubble_Velocity
+     (Diameter, Rho_Fluid, Surface_Tension, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Mendelson_Bubble_Velocity (X (1), X (2), X (3), X (4)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value, Rho_Fluid.Value, Surface_Tension.Value, G.Value],
+           [Diameter.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Surface_Tension.Std_Dev,
+            G.Std_Dev],
+           "diameter,rho_fluid,surface_tension,g");
+   end Mendelson_Bubble_Velocity;
+
+   function Davies_Taylor_Bubble_Velocity
+     (Curvature_Radius, G : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Davies_Taylor_Bubble_Velocity (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Curvature_Radius.Value, G.Value],
+           [Curvature_Radius.Std_Dev, G.Std_Dev],
+           "curvature_radius,g");
+   end Davies_Taylor_Bubble_Velocity;
+
+   function Bubble_Drag_Coefficient_Tomiyama_Clean
+     (Re, Eotvos : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Bubble_Drag_Coefficient_Tomiyama_Clean (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Eotvos.Value],
+           [Re.Std_Dev, Eotvos.Std_Dev],
+           "re,eotvos");
+   end Bubble_Drag_Coefficient_Tomiyama_Clean;
+
+   function Bubble_Drag_Coefficient_Tomiyama_Contaminated
+     (Re, Eotvos : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Bubble_Drag_Coefficient_Tomiyama_Contaminated (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Eotvos.Value],
+           [Re.Std_Dev, Eotvos.Std_Dev],
+           "re,eotvos");
+   end Bubble_Drag_Coefficient_Tomiyama_Contaminated;
+
+   function Distorted_Drag_Coefficient_Ishii_Zuber
+     (Eotvos : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Distorted_Drag_Coefficient_Ishii_Zuber (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Eotvos.Value], [Eotvos.Std_Dev], "eotvos");
+   end Distorted_Drag_Coefficient_Ishii_Zuber;
+
+   function Grace_Terminal_Velocity
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, Surface_Tension, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Grace_Terminal_Velocity (X (1), X (2), X (3), X (4), X (5), X (6)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Mu.Value,
+            Surface_Tension.Value,
+            G.Value],
+           [Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev,
+            Surface_Tension.Std_Dev,
+            G.Std_Dev],
+           "diameter,rho_particle,rho_fluid,mu," & "surface_tension,g");
+   end Grace_Terminal_Velocity;
+
 end Fluid_Particle;

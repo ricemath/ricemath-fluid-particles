@@ -1,3 +1,4 @@
+with Uncertain;
 with Ricemath_Fluid_Particles;
 --  Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0.
 --  Bubbles and drops. Commonly quoted forms; no source text was read.
@@ -8,6 +9,7 @@ generic
    with package N is new Ricemath_Fluid_Particles.Numerics (Real);
 package Fluid_Particle with SPARK_Mode => Off is
    use N;
+   package U is new Uncertain (Real, N);
    --  g |rho_particle - rho_fluid| d**2 / surface_tension. SI units.
    function Eotvos_Number
      (Diameter, Rho_Particle, Rho_Fluid, Surface_Tension, G : Real)
@@ -35,4 +37,26 @@ package Fluid_Particle with SPARK_Mode => Off is
    function Grace_Terminal_Velocity
      (Diameter, Rho_Particle, Rho_Fluid, Mu, Surface_Tension, G : Real)
       return Result;
+   --  Measured overloads: each input carries a standard deviation. The
+   --  gradient is numeric. The plain functions do not change.
+   function Eotvos_Number
+     (Diameter, Rho_Particle, Rho_Fluid, Surface_Tension, G : U.Measured)
+      return U.Measured_Result;
+   function Morton_Number
+     (Rho_Particle, Rho_Fluid, Mu, Surface_Tension, G : U.Measured)
+      return U.Measured_Result;
+   function Mendelson_Bubble_Velocity
+     (Diameter, Rho_Fluid, Surface_Tension, G : U.Measured)
+      return U.Measured_Result;
+   function Davies_Taylor_Bubble_Velocity
+     (Curvature_Radius, G : U.Measured) return U.Measured_Result;
+   function Bubble_Drag_Coefficient_Tomiyama_Clean
+     (Re, Eotvos : U.Measured) return U.Measured_Result;
+   function Bubble_Drag_Coefficient_Tomiyama_Contaminated
+     (Re, Eotvos : U.Measured) return U.Measured_Result;
+   function Distorted_Drag_Coefficient_Ishii_Zuber
+     (Eotvos : U.Measured) return U.Measured_Result;
+   function Grace_Terminal_Velocity
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, Surface_Tension, G : U.Measured)
+      return U.Measured_Result;
 end Fluid_Particle;

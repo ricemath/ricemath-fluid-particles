@@ -187,4 +187,125 @@ package body Drag_Simple is
          return Value (V);
       end;
    end Hadamard_Rybczynski_Terminal_Velocity;
+
+   function Cheng_Drag_Coefficient (Re : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Cheng_Drag_Coefficient (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Re.Value], [Re.Std_Dev], "re");
+   end Cheng_Drag_Coefficient;
+
+   function Khan_Richardson_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Khan_Richardson_Drag_Coefficient (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Re.Value], [Re.Std_Dev], "re");
+   end Khan_Richardson_Drag_Coefficient;
+
+   function Swamee_Ojha_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Swamee_Ojha_Drag_Coefficient (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Re.Value], [Re.Std_Dev], "re");
+   end Swamee_Ojha_Drag_Coefficient;
+
+   function Rouse_Drag_Coefficient (Re : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Rouse_Drag_Coefficient (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Re.Value], [Re.Std_Dev], "re");
+   end Rouse_Drag_Coefficient;
+
+   function Engelund_Hansen_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Engelund_Hansen_Drag_Coefficient (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Re.Value], [Re.Std_Dev], "re");
+   end Engelund_Hansen_Drag_Coefficient;
+
+   function Graf_Drag_Coefficient (Re : U.Measured) return U.Measured_Result is
+      function Plain (X : U.Real_Array) return Result
+      is (Graf_Drag_Coefficient (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Re.Value], [Re.Std_Dev], "re");
+   end Graf_Drag_Coefficient;
+
+   function Mikhailov_Freire_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Mikhailov_Freire_Drag_Coefficient (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return Run ([Re.Value], [Re.Std_Dev], "re");
+   end Mikhailov_Freire_Drag_Coefficient;
+
+   function Hadamard_Rybczynski_Factor
+     (Viscosity_Ratio : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Hadamard_Rybczynski_Factor (X (1)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Viscosity_Ratio.Value],
+           [Viscosity_Ratio.Std_Dev],
+           "viscosity_ratio");
+   end Hadamard_Rybczynski_Factor;
+
+   function Hadamard_Rybczynski_Drag_Coefficient
+     (Re, Viscosity_Ratio : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Hadamard_Rybczynski_Drag_Coefficient (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Viscosity_Ratio.Value],
+           [Re.Std_Dev, Viscosity_Ratio.Std_Dev],
+           "re,viscosity_ratio");
+   end Hadamard_Rybczynski_Drag_Coefficient;
+
+   function Hadamard_Rybczynski_Terminal_Velocity
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, Mu_Particle, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Hadamard_Rybczynski_Terminal_Velocity
+            (X (1), X (2), X (3), X (4), X (5), X (6)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Mu.Value,
+            Mu_Particle.Value,
+            G.Value],
+           [Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev,
+            Mu_Particle.Std_Dev,
+            G.Std_Dev],
+           "diameter,rho_particle,rho_fluid,mu,mu_particle,g");
+   end Hadamard_Rybczynski_Terminal_Velocity;
+
 end Drag_Simple;

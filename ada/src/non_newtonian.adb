@@ -176,4 +176,132 @@ package body Non_Newtonian is
       return
         Value (Yield_Stress / (G * Diameter * abs (Rho_Particle - Rho_Fluid)));
    end Gravity_Yield_Number;
+
+   function Power_Law_Particle_Reynolds_Number
+     (Velocity, Diameter, Rho_Fluid, Consistency, Flow_Index : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Power_Law_Particle_Reynolds_Number
+            (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Velocity.Value,
+            Diameter.Value,
+            Rho_Fluid.Value,
+            Consistency.Value,
+            Flow_Index.Value],
+           [Velocity.Std_Dev,
+            Diameter.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Consistency.Std_Dev,
+            Flow_Index.Std_Dev],
+           "velocity,diameter,rho_fluid,consistency," & "flow_index");
+   end Power_Law_Particle_Reynolds_Number;
+
+   function Power_Law_Drag_Coefficient_Amu
+     (Re, Flow_Index : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Power_Law_Drag_Coefficient_Amu (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Flow_Index.Value],
+           [Re.Std_Dev, Flow_Index.Std_Dev],
+           "re,flow_index");
+   end Power_Law_Drag_Coefficient_Amu;
+
+   function Power_Law_Drag_Coefficient_Kmy
+     (Re, Flow_Index : U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Power_Law_Drag_Coefficient_Kmy (X (1), X (2)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Re.Value, Flow_Index.Value],
+           [Re.Std_Dev, Flow_Index.Std_Dev],
+           "re,flow_index");
+   end Power_Law_Drag_Coefficient_Kmy;
+
+   function Power_Law_Terminal_Velocity_Amu
+     (Diameter, Rho_Particle, Rho_Fluid, Consistency, Flow_Index, G :
+        U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Power_Law_Terminal_Velocity_Amu
+            (X (1), X (2), X (3), X (4), X (5), X (6)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Consistency.Value,
+            Flow_Index.Value,
+            G.Value],
+           [Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Consistency.Std_Dev,
+            Flow_Index.Std_Dev,
+            G.Std_Dev],
+           "diameter,rho_particle,rho_fluid,consistency," & "flow_index,g");
+   end Power_Law_Terminal_Velocity_Amu;
+
+   function Power_Law_Terminal_Velocity_Kmy
+     (Diameter, Rho_Particle, Rho_Fluid, Consistency, Flow_Index, G :
+        U.Measured) return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Power_Law_Terminal_Velocity_Kmy
+            (X (1), X (2), X (3), X (4), X (5), X (6)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Consistency.Value,
+            Flow_Index.Value,
+            G.Value],
+           [Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Consistency.Std_Dev,
+            Flow_Index.Std_Dev,
+            G.Std_Dev],
+           "diameter,rho_particle,rho_fluid,consistency," & "flow_index,g");
+   end Power_Law_Terminal_Velocity_Kmy;
+
+   function Gravity_Yield_Number
+     (Yield_Stress, Diameter, Rho_Particle, Rho_Fluid, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Gravity_Yield_Number (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Yield_Stress.Value,
+            Diameter.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            G.Value],
+           [Yield_Stress.Std_Dev,
+            Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            G.Std_Dev],
+           "yield_stress,diameter,rho_particle,rho_fluid,g");
+   end Gravity_Yield_Number;
+
 end Non_Newtonian;
