@@ -68,6 +68,13 @@ public sealed class FluidParticlesException : Exception
     /// <summary>Gets the value that was found, when set.</summary>
     public double FoundValue { get; }
 
+    internal static FluidParticlesException Create(ErrorKind kind, string field, string reason, int? position = null)
+    {
+        string where = position is null ? string.Empty : $" at input {position}";
+        return new FluidParticlesException($"{kind}{where} ({field}): {reason}", kind, position, field, reason,
+            0, 0, 0, 0, 0, 0);
+    }
+
     internal static unsafe FluidParticlesException From(int status, in NativeErrorDetail detail)
     {
         int raw = status & 255;
