@@ -183,7 +183,7 @@ for my $row (@CALLBACK) {
 for my $suffix ( q{}, '_f32' ) {
     my $type = $suffix ? 'float' : 'double';
     for my $name (qw(basset_history_force particle_trajectory_step)) {
-        my $call = Math::RiceMath::FluidParticles::FFI->can("call_$name");
+        my $call  = Math::RiceMath::FluidParticles::FFI->can("call_$name");
         my $cname = "rm_fluidparticles_$name$suffix";
         define( "$name$suffix", sub { return $call->( "$name$suffix", $cname, $type, @_ ) } );
     }

@@ -275,7 +275,7 @@ sub call_particle_trajectory_step {
     croak "$name needs (state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt, drag)"
         if @given != 8 || ref $drag ne 'CODE';
     my ( $state, @scalar ) = @given;
-    my ( $fluid, $dt )     = splice @scalar, 5, 2;
+    my ( $fluid, $dt ) = splice @scalar, 5, 2;
     my $fn = $function{$cname} //= _ffi()->function(
         $cname => [
             $type eq 'float' ? 'drag_fn_f32' : 'drag_fn',
@@ -295,8 +295,8 @@ sub call_particle_trajectory_step {
     );
     my $detail = Math::RiceMath::FluidParticles::Detail->new;
     my @out    = ( 0, 0, 0, 0 );
-    my $status = $fn->call( $closure, undef, [ @{$state} ], @scalar, [ @{$fluid} ], $dt, \@out,
-        $detail );
+    my $status
+        = $fn->call( $closure, undef, [ @{$state} ], @scalar, [ @{$fluid} ], $dt, \@out, $detail );
     die $saved                                                              if $failed;    ## no critic (ErrorHandling::RequireCarping) -- the saved exception, unchanged
     Math::RiceMath::FluidParticles::Error->throw_status( $status, $detail ) if $status;
     return [@out];
