@@ -295,7 +295,7 @@ of `wen_yu_voidage_inertial` and `wen_yu_voidage_viscous` (a solver, with no cha
 
 ## Ada coverage gate
 
-`tools/check_ada_coverage.py` fails when a C function with a `_u` or `_propagate` form has no same-name Ada overload. The exemption list is empty.
+`tools/check_ada_coverage.py` fails when a C function with a `_u` or `_propagate` form has no same-name Ada overload. The exemption list (`EXEMPT` in that file) is empty: no function is exempt, and each of the functions above has an Ada `Measured` overload. `docs/ada.md` lists them in a table that `tools/gen_ada_uncertain_docs.py` writes.
 
 Go: every function of the first table has a `U` and a `Propagate` form in `go/`; the table of
 `docs/go.md` lists them. `tests/go_uncertain_coverage.rs`, run by the gate, reads the C header and

@@ -372,6 +372,7 @@ python3 -I tools/check_fixtures.py
 
 step "each C uncertainty form has an Ada overload (standard-library check)"
 python3 -I tools/check_ada_coverage.py
+python3 -I tools/gen_ada_uncertain_docs.py --check
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
