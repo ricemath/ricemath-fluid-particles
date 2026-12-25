@@ -81,10 +81,8 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 /// # References
 ///
 /// Method: `docs/methods/drag_shape.md`, section `hadamard_rybczynski_factor`.
-///
 /// - Hadamard, J. (1911), Mouvement permanent lent d'une sphere liquide et visqueuse dans un liquide visqueux. Role: formula. Locator: missing. Read: not read; the text was not available.
 /// - Rybczynski, W. (1911), Uber die fortschreitende Bewegung einer flussigen Kugel in einem zahen Medium. Role: formula. Locator: missing. Read: not read; the text was not available.
-///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Error> {
     check_non_negative("viscosity_ratio", viscosity_ratio)?;
@@ -119,10 +117,8 @@ pub fn hadamard_rybczynski_factor<T: Float>(viscosity_ratio: T) -> Result<T, Err
 /// # References
 ///
 /// Method: `docs/methods/drag_shape.md`, section `hadamard_rybczynski_drag_coefficient`.
-///
 /// - Hadamard, J. (1911), Mouvement permanent lent d'une sphere liquide et visqueuse dans un liquide visqueux. Role: formula. Locator: missing. Read: not read; the text was not available.
 /// - Rybczynski, W. (1911), Uber die fortschreitende Bewegung einer flussigen Kugel in einem zahen Medium. Role: formula. Locator: missing. Read: not read; the text was not available.
-///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
     re: T,
@@ -164,10 +160,8 @@ pub fn hadamard_rybczynski_drag_coefficient<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/drag_shape.md`, section `hadamard_rybczynski_terminal_velocity`.
-///
 /// - Hadamard, J. (1911), Mouvement permanent lent d'une sphere liquide et visqueuse dans un liquide visqueux. Role: formula. Locator: missing. Read: not read; the text was not available.
 /// - Rybczynski, W. (1911), Uber die fortschreitende Bewegung einer flussigen Kugel in einem zahen Medium. Role: formula. Locator: missing. Read: not read; the text was not available.
-///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn hadamard_rybczynski_terminal_velocity<T: Float>(
     diameter: T,
@@ -277,9 +271,7 @@ fn check_sphericity<T: Float>(sphericity: T, minimum: f64) -> Result<(), Error> 
 /// # References
 ///
 /// Method: `docs/methods/drag_shape.md`, section `haider_levenspiel_shape_drag_coefficient`.
-///
 /// - Haider, A.; Levenspiel, O. (1989), Drag coefficient and terminal velocity of spherical and nonspherical particles. Powder Technology 58(1), 63-70. Role: formula. Locator: missing. Read: not read; the text was not available.
-///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
     re: T,
@@ -346,9 +338,7 @@ pub fn haider_levenspiel_shape_drag_coefficient<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/drag_shape.md`, section `ganser_drag_coefficient`.
-///
 /// - Ganser, G. H. (1993), A rational approach to drag prediction of spherical and nonspherical particles. Powder Technology 77(2), 143-152. Role: formula. Locator: missing. Read: not read; the text was not available.
-///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn ganser_drag_coefficient<T: Float>(re: T, sphericity: T) -> Result<T, Error> {
     check_reynolds(re, GANSER_RE_MAX)?;
@@ -418,9 +408,7 @@ fn check_unit_factor<T: Float>(x: T, name: &'static str) -> Result<(), Error> {
 /// # References
 ///
 /// Method: `docs/methods/drag_shape.md`, section `holzer_sommerfeld_drag_coefficient`.
-///
 /// - Holzer, A.; Sommerfeld, M. (2008), New simple correlation formula for the drag coefficient of non-spherical particles. Powder Technology 184(3), 361-365. Role: formula. Locator: missing. Read: not read; the text was not available.
-///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn holzer_sommerfeld_drag_coefficient<T: Float>(
     re: T,
@@ -476,9 +464,7 @@ pub fn holzer_sommerfeld_drag_coefficient<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/drag_shape.md`, section `tran_cong_drag_coefficient`.
-///
 /// - Tran-Cong, S.; Gay, M.; Michaelides, E. E. (2004), Drag coefficients of irregularly shaped particles. Powder Technology 139(1), 21-32. Role: formula. Locator: missing. Read: not read; the text was not available.
-///
 /// Gap: the cited work was not read (read: none, locator missing).
 pub fn tran_cong_drag_coefficient<T: Float>(
     re: T,
@@ -537,7 +523,6 @@ pub fn tran_cong_drag_coefficient<T: Float>(
 /// # References
 ///
 /// Same method as `hadamard_rybczynski_factor`; its sources are listed there.
-///
 /// Gap: same as `hadamard_rybczynski_factor`; the cited work was not read (read: none, locator missing).
 pub fn hadamard_rybczynski_factor_u<T: Float>(
     viscosity_ratio: Measured<T>,
@@ -576,7 +561,6 @@ pub fn hadamard_rybczynski_factor_u<T: Float>(
 /// # References
 ///
 /// Same method as `hadamard_rybczynski_factor`; its sources are listed there.
-///
 /// Gap: same as `hadamard_rybczynski_factor`; the cited work was not read (read: none, locator missing).
 pub fn hadamard_rybczynski_factor_propagate<T: Float>(
     values: [T; 1],
@@ -617,7 +601,6 @@ pub fn hadamard_rybczynski_factor_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `hadamard_rybczynski_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `hadamard_rybczynski_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn hadamard_rybczynski_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -657,7 +640,6 @@ pub fn hadamard_rybczynski_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `hadamard_rybczynski_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `hadamard_rybczynski_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn hadamard_rybczynski_drag_coefficient_propagate<T: Float>(
     values: [T; 2],
@@ -698,7 +680,6 @@ pub fn hadamard_rybczynski_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `hadamard_rybczynski_terminal_velocity`; its sources are listed there.
-///
 /// Gap: same as `hadamard_rybczynski_terminal_velocity`; the cited work was not read (read: none, locator missing).
 pub fn hadamard_rybczynski_terminal_velocity_u<T: Float>(
     diameter: Measured<T>,
@@ -749,7 +730,6 @@ pub fn hadamard_rybczynski_terminal_velocity_u<T: Float>(
 /// # References
 ///
 /// Same method as `hadamard_rybczynski_terminal_velocity`; its sources are listed there.
-///
 /// Gap: same as `hadamard_rybczynski_terminal_velocity`; the cited work was not read (read: none, locator missing).
 pub fn hadamard_rybczynski_terminal_velocity_propagate<T: Float>(
     values: [T; 6],
@@ -790,7 +770,6 @@ pub fn hadamard_rybczynski_terminal_velocity_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `haider_levenspiel_shape_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `haider_levenspiel_shape_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn haider_levenspiel_shape_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -830,7 +809,6 @@ pub fn haider_levenspiel_shape_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `haider_levenspiel_shape_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `haider_levenspiel_shape_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn haider_levenspiel_shape_drag_coefficient_propagate<T: Float>(
     values: [T; 2],
@@ -871,7 +849,6 @@ pub fn haider_levenspiel_shape_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `ganser_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `ganser_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn ganser_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -911,7 +888,6 @@ pub fn ganser_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `ganser_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `ganser_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn ganser_drag_coefficient_propagate<T: Float>(
     values: [T; 2],
@@ -952,7 +928,6 @@ pub fn ganser_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `holzer_sommerfeld_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `holzer_sommerfeld_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn holzer_sommerfeld_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -993,7 +968,6 @@ pub fn holzer_sommerfeld_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `holzer_sommerfeld_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `holzer_sommerfeld_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn holzer_sommerfeld_drag_coefficient_propagate<T: Float>(
     values: [T; 3],
@@ -1034,7 +1008,6 @@ pub fn holzer_sommerfeld_drag_coefficient_propagate<T: Float>(
 /// # References
 ///
 /// Same method as `tran_cong_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `tran_cong_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn tran_cong_drag_coefficient_u<T: Float>(
     re: Measured<T>,
@@ -1075,7 +1048,6 @@ pub fn tran_cong_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `tran_cong_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `tran_cong_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn tran_cong_drag_coefficient_propagate<T: Float>(
     values: [T; 3],

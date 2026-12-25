@@ -55,8 +55,6 @@ impl core::error::Error for BatchError {}
 /// # References
 ///
 /// Method: `docs/methods/batch.md`, section `batch_kernel`.
-///
-/// The definition is written out in the method section.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -113,7 +111,6 @@ impl Law {
 /// # References
 ///
 /// Same method as `stokes_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `stokes_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn stokes_drag_coefficient_batch<T: Float>(
     re: &[T],
@@ -148,7 +145,6 @@ pub fn stokes_drag_coefficient_batch<T: Float>(
 /// # References
 ///
 /// Same method as `oseen_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `oseen_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn oseen_drag_coefficient_batch<T: Float>(
     re: &[T],
@@ -183,7 +179,6 @@ pub fn oseen_drag_coefficient_batch<T: Float>(
 /// # References
 ///
 /// Same method as `rouse_drag_coefficient`; its sources are listed there.
-///
 /// Gap: same as `rouse_drag_coefficient`; the cited work was not read (read: none, locator missing).
 pub fn rouse_drag_coefficient_batch<T: Float>(
     re: &[T],

@@ -64,7 +64,8 @@ def public_functions(root: pathlib.Path) -> dict[str, tuple[pathlib.Path, str]]:
         owner = None
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line.startswith(" ") and line.strip():
-                owner = IMPL.match(line).group(1) if IMPL.match(line) else None
+                im = IMPL.match(line)
+                owner = im.group(1) if im else None
             m = PUB_FN.match(line)
             if m and not m.group(1):
                 found[m.group(2)] = (path, path.stem)
@@ -267,8 +268,12 @@ class Register:
         for key in sorted(self.works):
             w = self.works[key]
             lines = [f"@{kinds.get(w['kind'], 'misc')}{{{key},"]
-            lines.append("  author = {" + " and ".join(w["authors"]) + "},")
-            lines.append("  title = {" + w["title"] + "},")
+            lines.extend(
+                (
+                    "  author = {" + " and ".join(w["authors"]) + "},",
+                    "  title = {" + w["title"] + "},",
+                )
+            )
             lines.append(f"  year = {{{w['year']}}},")
             for src, dst in (
                 ("container", "journal"),
@@ -316,8 +321,12 @@ class Register:
             ]
             if "doi" in w:
                 out.append(f"DOI: {w['doi']}")
-            out.append(f"Publication data checked: {w['checked']}.")
-            out.append(f"Read state: {READ_WORDS[self.best_read(key)]}.")
+            out.extend(
+                (
+                    f"Publication data checked: {w['checked']}.",
+                    f"Read state: {READ_WORDS[self.best_read(key)]}.",
+                )
+            )
             users = self.users(key)
             out += [
                 "Used by: " + (", ".join(f"`{u}`" for u in users) if users else "no function yet"),
@@ -327,7 +336,7 @@ class Register:
 
     def doc_block(self, name: str, indent: str) -> list[str]:
         """Return the rustdoc lines `# References` of a function."""
-        entry = lookup(name, self.funcs)
+        entry = lookup(name, self.funcs) or {"kind": "definition"}
         lines = ["# References", ""]
         method = entry.get("method")
         if entry["kind"] == "same-as":
@@ -335,18 +344,14 @@ class Register:
         else:
             if method:
                 lines.append(f"Method: `{method.split('#')[0]}`, section `{method.split('#')[1]}`.")
-            if entry.get("refs"):
-                lines.append("")
             for ref in entry.get("refs", []):
                 read = READ_WORDS[ref["read"]]
                 lines.append(
                     f"- {ascii_text(self.cite(ref['work']))}. Role: {ref['role']}. "
                     f"Locator: {ref.get('locator', 'missing')}. Read: {read}."
                 )
-            if entry["kind"] in PROOF_MARK:
-                lines += ["", f"The {entry['kind']} is written out in the method section."]
         if name in self.gaps:
-            lines += ["", f"Gap: {self.gaps[name]}."]
+            lines.append(f"Gap: {self.gaps[name]}.")
         return [f"{indent}/// {x}".rstrip() for x in lines]
 
     def rust_files(self) -> dict[pathlib.Path, str]:
@@ -369,7 +374,7 @@ class Register:
         at = next(
             i for i, ln in enumerate(lines) if re.match(rf"^\s*pub (?:const )?fn {base}\b", ln)
         )
-        indent = re.match(r"\s*", lines[at]).group(0)
+        indent = lines[at][: len(lines[at]) - len(lines[at].lstrip())]
         top = at
         while top > 0 and lines[top - 1].strip().startswith("#["):
             top -= 1
@@ -450,7 +455,7 @@ class Register:
 
 def main(argv: list[str]) -> int:
     """Run --check or --write."""
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parent.parent))
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
