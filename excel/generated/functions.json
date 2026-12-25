@@ -1772,6 +1772,377 @@
       }
     },
     {
+      "id": "DI_FELICE_WALL_FACTOR",
+      "name": "DI_FELICE_WALL_FACTOR",
+      "description": "Wall factor of a sphere in a tube by the Di Felice relation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, re >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_ratio",
+          "description": "Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIMENSIONLESS_DIAMETER",
+      "name": "DIMENSIONLESS_DIAMETER",
+      "description": "Dimensionless particle diameter d* of settling theory.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Fluid dynamic viscosity (Pa s), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravitational acceleration (m/s^2), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIMENSIONLESS_VELOCITY",
+      "name": "DIMENSIONLESS_VELOCITY",
+      "description": "Dimensionless settling velocity v* of settling theory; the sign of the velocity is ignored.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Particle velocity (m/s), finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Fluid dynamic viscosity (Pa s), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravitational acceleration (m/s^2), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY",
+      "name": "FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY",
+      "description": "Dimensionless settling velocity by the Ferguson-Church law.",
+      "parameters": [
+        {
+          "name": "d_star",
+          "description": "Dimensionless diameter (dimensionless), nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c1",
+          "description": "Shape constant c1 (dimensionless), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c2",
+          "description": "Drag constant c2 (dimensionless), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRANCIS_WALL_FACTOR",
+      "name": "FRANCIS_WALL_FACTOR",
+      "description": "Wall factor of a sphere in a tube by the Francis relation.",
+      "parameters": [
+        {
+          "name": "wall_ratio",
+          "description": "Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HABERMAN_SAYRE_WALL_FACTOR",
+      "name": "HABERMAN_SAYRE_WALL_FACTOR",
+      "description": "Wall factor of a sphere in a tube by the Haberman-Sayre relation.",
+      "parameters": [
+        {
+          "name": "wall_ratio",
+          "description": "Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT",
+      "name": "HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a fluid sphere by the Hadamard-Rybczynski relation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Internal to external dynamic viscosity ratio (dimensionless), nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HADAMARD_RYBCZYNSKI_FACTOR",
+      "name": "HADAMARD_RYBCZYNSKI_FACTOR",
+      "description": "Viscosity factor of a fluid sphere by Hadamard-Rybczynski.",
+      "parameters": [
+        {
+          "name": "viscosity_ratio",
+          "description": "Internal to external dynamic viscosity ratio (dimensionless), nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY",
+      "name": "HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY",
+      "description": "Terminal velocity of a bubble or drop in the Stokes range by Hadamard-Rybczynski.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Sphere diameter (m), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Sphere density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "External dynamic viscosity (Pa s), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_particle",
+          "description": "Internal dynamic viscosity (Pa s), nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravitational acceleration (m/s^2), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HOLZER_SOMMERFELD_DRAG_COEFFICIENT",
+      "name": "HOLZER_SOMMERFELD_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a non-spherical particle by Holzer-Sommerfeld.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 300000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "crosswise_sphericity",
+          "description": "Crosswise sphericity (dimensionless), 0 < crosswise_sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MUNROE_WALL_FACTOR",
+      "name": "MUNROE_WALL_FACTOR",
+      "description": "Wall factor of a sphere in a tube by the Munroe relation.",
+      "parameters": [
+        {
+          "name": "wall_ratio",
+          "description": "Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STOKES_NUMBER",
+      "name": "STOKES_NUMBER",
+      "description": "Stokes number of a particle in a flow.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Flow velocity (m/s), finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Fluid dynamic viscosity (Pa s), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Characteristic length (m), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRAN_CONG_DRAG_COEFFICIENT",
+      "name": "TRAN_CONG_DRAG_COEFFICIENT",
+      "description": "Drag coefficient of a non-spherical particle by Tran-Cong.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 1500.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio",
+          "description": "Area diameter over equal-volume diameter (dimensionless), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "circularity",
+          "description": "Circularity (dimensionless), 0 < circularity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "STOKES_DRAG_COEFFICIENT_U",
       "name": "STOKES_DRAG_COEFFICIENT_U",
       "description": "An empty or missing standard deviation cell counts as 0 (an exact input). */ function spread(cell: number | null | undefined | string): number { return cell === undefined || cell === null || cell === \"\" ? 0 : Number(cell); } /** Drag coefficient of a sphere in creeping flow using Stokes' law. Result row: value, std_dev, note.",
@@ -4281,6 +4652,605 @@
         {
           "name": "diameter_ratio_std_dev",
           "description": "Standard deviation of diameter_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DI_FELICE_WALL_FACTOR_U",
+      "name": "DI_FELICE_WALL_FACTOR_U",
+      "description": "Wall factor of a sphere in a tube by the Di Felice relation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), finite, re >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_ratio",
+          "description": "Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_ratio_std_dev",
+          "description": "Standard deviation of wall_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIMENSIONLESS_DIAMETER_U",
+      "name": "DIMENSIONLESS_DIAMETER_U",
+      "description": "Dimensionless particle diameter d* of settling theory. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Fluid dynamic viscosity (Pa s), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravitational acceleration (m/s^2), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIMENSIONLESS_VELOCITY_U",
+      "name": "DIMENSIONLESS_VELOCITY_U",
+      "description": "Dimensionless settling velocity v* of settling theory; the sign of the velocity is ignored. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Particle velocity (m/s), finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Fluid dynamic viscosity (Pa s), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravitational acceleration (m/s^2), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_std_dev",
+          "description": "Standard deviation of velocity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY_U",
+      "name": "FERGUSON_CHURCH_DIMENSIONLESS_VELOCITY_U",
+      "description": "Dimensionless settling velocity by the Ferguson-Church law. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "d_star",
+          "description": "Dimensionless diameter (dimensionless), nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c1",
+          "description": "Shape constant c1 (dimensionless), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c2",
+          "description": "Drag constant c2 (dimensionless), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_star_std_dev",
+          "description": "Standard deviation of d_star, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c1_std_dev",
+          "description": "Standard deviation of c1, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c2_std_dev",
+          "description": "Standard deviation of c2, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRANCIS_WALL_FACTOR_U",
+      "name": "FRANCIS_WALL_FACTOR_U",
+      "description": "Wall factor of a sphere in a tube by the Francis relation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "wall_ratio",
+          "description": "Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_ratio_std_dev",
+          "description": "Standard deviation of wall_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HABERMAN_SAYRE_WALL_FACTOR_U",
+      "name": "HABERMAN_SAYRE_WALL_FACTOR_U",
+      "description": "Wall factor of a sphere in a tube by the Haberman-Sayre relation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "wall_ratio",
+          "description": "Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_ratio_std_dev",
+          "description": "Standard deviation of wall_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT_U",
+      "name": "HADAMARD_RYBCZYNSKI_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a fluid sphere by the Hadamard-Rybczynski relation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio",
+          "description": "Internal to external dynamic viscosity ratio (dimensionless), nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio_std_dev",
+          "description": "Standard deviation of viscosity_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HADAMARD_RYBCZYNSKI_FACTOR_U",
+      "name": "HADAMARD_RYBCZYNSKI_FACTOR_U",
+      "description": "Viscosity factor of a fluid sphere by Hadamard-Rybczynski. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "viscosity_ratio",
+          "description": "Internal to external dynamic viscosity ratio (dimensionless), nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity_ratio_std_dev",
+          "description": "Standard deviation of viscosity_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY_U",
+      "name": "HADAMARD_RYBCZYNSKI_TERMINAL_VELOCITY_U",
+      "description": "Terminal velocity of a bubble or drop in the Stokes range by Hadamard-Rybczynski. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "diameter",
+          "description": "Sphere diameter (m), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Sphere density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid",
+          "description": "Fluid density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "External dynamic viscosity (Pa s), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_particle",
+          "description": "Internal dynamic viscosity (Pa s), nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravitational acceleration (m/s^2), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_fluid_std_dev",
+          "description": "Standard deviation of rho_fluid, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_particle_std_dev",
+          "description": "Standard deviation of mu_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_std_dev",
+          "description": "Standard deviation of g, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOLZER_SOMMERFELD_DRAG_COEFFICIENT_U",
+      "name": "HOLZER_SOMMERFELD_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a non-spherical particle by Holzer-Sommerfeld. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 300000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity",
+          "description": "Sphericity (dimensionless), 0 < sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "crosswise_sphericity",
+          "description": "Crosswise sphericity (dimensionless), 0 < crosswise_sphericity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sphericity_std_dev",
+          "description": "Standard deviation of sphericity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "crosswise_sphericity_std_dev",
+          "description": "Standard deviation of crosswise_sphericity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MUNROE_WALL_FACTOR_U",
+      "name": "MUNROE_WALL_FACTOR_U",
+      "description": "Wall factor of a sphere in a tube by the Munroe relation. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "wall_ratio",
+          "description": "Particle diameter divided by tube diameter (dimensionless), 0 <= wall_ratio < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_ratio_std_dev",
+          "description": "Standard deviation of wall_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STOKES_NUMBER_U",
+      "name": "STOKES_NUMBER_U",
+      "description": "Stokes number of a particle in a flow. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "velocity",
+          "description": "Flow velocity (m/s), finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Particle diameter (m), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle",
+          "description": "Particle density (kg/m^3), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Fluid dynamic viscosity (Pa s), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Characteristic length (m), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_std_dev",
+          "description": "Standard deviation of velocity, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_std_dev",
+          "description": "Standard deviation of diameter, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_particle_std_dev",
+          "description": "Standard deviation of rho_particle, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu_std_dev",
+          "description": "Standard deviation of mu, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_std_dev",
+          "description": "Standard deviation of length, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRAN_CONG_DRAG_COEFFICIENT_U",
+      "name": "TRAN_CONG_DRAG_COEFFICIENT_U",
+      "description": "Drag coefficient of a non-spherical particle by Tran-Cong. Result row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Particle Reynolds number (dimensionless), 0 < re <= 1500.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio",
+          "description": "Area diameter over equal-volume diameter (dimensionless), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "circularity",
+          "description": "Circularity (dimensionless), 0 < circularity <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re_std_dev",
+          "description": "Standard deviation of re, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter_ratio_std_dev",
+          "description": "Standard deviation of diameter_ratio, same unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "circularity_std_dev",
+          "description": "Standard deviation of circularity, same unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
