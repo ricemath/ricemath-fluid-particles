@@ -41,13 +41,17 @@ FIXED = {
 
 
 MOTION_SIGNATURES = {
-    'pub unsafe extern "C" fn $basset(relative_velocity: *const $ty, n: usize, dt: $ty, '
-    "diameter: $ty, rho_fluid: $ty, mu: $ty, out: *mut $ty, "
-    "detail: *mut RmFluidparticlesErrorDetail) -> i32 {",
-    'pub unsafe extern "C" fn $step(drag: RmFluidparticlesDragFn<$ty>, ctx: *mut c_void, '
-    "state: *const $ty, diameter: $ty, rho_particle: $ty, rho_fluid: $ty, mu: $ty, g: $ty, "
-    "fluid_velocity: *const $ty, dt: $ty, out: *mut $ty, "
-    "detail: *mut RmFluidparticlesErrorDetail) -> i32 {",
+    (
+        'pub unsafe extern "C" fn $basset(relative_velocity: *const $ty, n: usize, dt: $ty, '
+        "diameter: $ty, rho_fluid: $ty, mu: $ty, out: *mut $ty, "
+        "detail: *mut RmFluidparticlesErrorDetail) -> i32 {"
+    ),
+    (
+        'pub unsafe extern "C" fn $step(drag: RmFluidparticlesDragFn<$ty>, ctx: *mut c_void, '
+        "state: *const $ty, diameter: $ty, rho_particle: $ty, rho_fluid: $ty, mu: $ty, g: $ty, "
+        "fluid_velocity: *const $ty, dt: $ty, out: *mut $ty, "
+        "detail: *mut RmFluidparticlesErrorDetail) -> i32 {"
+    ),
 }
 MOTION_CALL = ("particle_motion!(rm_fluidparticles_particle_trajectory_step, "
                "rm_fluidparticles_particle_trajectory_step_f32, "
