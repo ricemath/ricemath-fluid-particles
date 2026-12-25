@@ -5,9 +5,9 @@ Standard library only. One pair of methods for each `_propagate` function of
 capi/include/ricemath_fluid_particles_uncertain.h; the input names come from the plain header.
 """
 
+import importlib.util
 import pathlib
 import re
-import importlib.util
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 PLAIN = (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8")
@@ -15,11 +15,12 @@ UNC = (ROOT / "capi/include/ricemath_fluid_particles_uncertain.h").read_text(enc
 OUT = ROOT / "csharp/src/FluidParticles.Uncertain.g.cs"
 
 
-
 def load_pascal():
     """Return pascal from gen_binding.py, so both generators share one rule."""
     path = pathlib.Path(__file__).resolve().parent / "gen_binding.py"
     spec = importlib.util.spec_from_file_location("gen_binding", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(str(path))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.pascal
