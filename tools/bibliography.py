@@ -431,10 +431,10 @@ class Register:
             f"{gaps} are listed as gaps. See the [bibliography](docs/pages/bibliography.md)."
         )
         block = f"{BEGIN}\n{line}\n{END}\n\n"
-        text = re.sub(
-            re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n\n", "", text, flags=re.DOTALL
+        pattern = re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n\n"
+        return re.sub(pattern, "", text, flags=re.DOTALL).replace(
+            "## Install\n", block + "## Install\n", 1
         )
-        return text.replace("## Install\n", block + "## Install\n", 1)
 
     def outputs(self) -> dict[pathlib.Path, str]:
         """Return every generated file with its text."""
@@ -455,7 +455,7 @@ class Register:
 
 def main(argv: list[str]) -> int:
     """Run --check or --write."""
-    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parent.parent))
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
