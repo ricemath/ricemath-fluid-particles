@@ -12,7 +12,7 @@ This library calculates how small particles move through a fluid. A fluid is a g
 - No extrapolation: a correlation outside its stated range returns an error. (A correlation is a formula that was fitted to measured data.)
 
 <!-- bibliography:begin -->
-Sources: 36 of 237 public functions have a complete source record and 201 are listed as gaps. See the [bibliography](docs/pages/bibliography.md).
+Sources: 64 of 237 public functions have a complete source record and 173 are listed as gaps. See the [bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ## Install

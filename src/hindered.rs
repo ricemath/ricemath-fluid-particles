@@ -496,6 +496,11 @@ type Pair<const N: usize> = (Dual<N>, Option<Warning>);
 /// ```
 /// # See also
 /// [`richardson_zaki_exponent_propagate`]
+///
+/// # References
+///
+/// Same method as `richardson_zaki_exponent`; its sources are listed there.
+/// - Gap: same as `richardson_zaki_exponent`; the cited work was not read (read: none, locator missing).
 pub fn richardson_zaki_exponent_u<T: Float>(
     re: Measured<T>,
     wall_ratio: Measured<T>,
@@ -524,6 +529,11 @@ pub fn richardson_zaki_exponent_u<T: Float>(
 /// ```
 /// # See also
 /// [`richardson_zaki_exponent_u`]
+///
+/// # References
+///
+/// Same method as `richardson_zaki_exponent`; its sources are listed there.
+/// - Gap: same as `richardson_zaki_exponent`; the cited work was not read (read: none, locator missing).
 pub fn richardson_zaki_exponent_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -607,6 +617,11 @@ fn richardson_zaki_exponent_dual(
 /// ```
 /// # See also
 /// [`garside_al_dibouni_exponent_propagate`]
+///
+/// # References
+///
+/// Same method as `garside_al_dibouni_exponent`; its sources are listed there.
+/// - Gap: same as `garside_al_dibouni_exponent`; the cited work was not read (read: none, locator missing).
 pub fn garside_al_dibouni_exponent_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -634,6 +649,11 @@ pub fn garside_al_dibouni_exponent_u<T: Float>(
 /// ```
 /// # See also
 /// [`garside_al_dibouni_exponent_u`]
+///
+/// # References
+///
+/// Same method as `garside_al_dibouni_exponent`; its sources are listed there.
+/// - Gap: same as `garside_al_dibouni_exponent`; the cited work was not read (read: none, locator missing).
 pub fn garside_al_dibouni_exponent_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -693,6 +713,11 @@ fn garside_al_dibouni_exponent_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`rowe_exponent_propagate`]
+///
+/// # References
+///
+/// Same method as `rowe_exponent`; its sources are listed there.
+/// - Gap: same as `rowe_exponent`; the cited work was not read (read: none, locator missing).
 pub fn rowe_exponent_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re];
     let values = inputs.map(Measured::value);
@@ -718,6 +743,11 @@ pub fn rowe_exponent_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, Uncert
 /// ```
 /// # See also
 /// [`rowe_exponent_u`]
+///
+/// # References
+///
+/// Same method as `rowe_exponent`; its sources are listed there.
+/// - Gap: same as `rowe_exponent`; the cited work was not read (read: none, locator missing).
 pub fn rowe_exponent_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -777,6 +807,11 @@ fn rowe_exponent_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`hindered_settling_velocity_propagate`]
+///
+/// # References
+///
+/// Same method as `hindered_settling_velocity`; its sources are listed there.
+/// - Gap: same as `hindered_settling_velocity`; the cited work was not read (read: none, locator missing).
 pub fn hindered_settling_velocity_u<T: Float>(
     v_terminal: Measured<T>,
     voidage: Measured<T>,
@@ -806,6 +841,11 @@ pub fn hindered_settling_velocity_u<T: Float>(
 /// ```
 /// # See also
 /// [`hindered_settling_velocity_u`]
+///
+/// # References
+///
+/// Same method as `hindered_settling_velocity`; its sources are listed there.
+/// - Gap: same as `hindered_settling_velocity`; the cited work was not read (read: none, locator missing).
 pub fn hindered_settling_velocity_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -868,6 +908,10 @@ fn hindered_settling_velocity_dual(x: [f64; 3]) -> Pair<3> {
 /// ```
 /// # See also
 /// [`expanded_bed_voidage_propagate`]
+///
+/// # References
+///
+/// Same method as `expanded_bed_voidage`; its sources are listed there.
 pub fn expanded_bed_voidage_u<T: Float>(
     velocity: Measured<T>,
     v_terminal: Measured<T>,
@@ -897,6 +941,10 @@ pub fn expanded_bed_voidage_u<T: Float>(
 /// ```
 /// # See also
 /// [`expanded_bed_voidage_u`]
+///
+/// # References
+///
+/// Same method as `expanded_bed_voidage`; its sources are listed there.
 pub fn expanded_bed_voidage_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -956,6 +1004,11 @@ fn expanded_bed_voidage_dual(x: [f64; 3]) -> Pair<3> {
 /// ```
 /// # See also
 /// [`francis_wall_factor_propagate`]
+///
+/// # References
+///
+/// Same method as `francis_wall_factor`; its sources are listed there.
+/// - Gap: same as `francis_wall_factor`; source not yet in the register; no source text was read.
 pub fn francis_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -983,6 +1036,11 @@ pub fn francis_wall_factor_u<T: Float>(
 /// ```
 /// # See also
 /// [`francis_wall_factor_u`]
+///
+/// # References
+///
+/// Same method as `francis_wall_factor`; its sources are listed there.
+/// - Gap: same as `francis_wall_factor`; source not yet in the register; no source text was read.
 pub fn francis_wall_factor_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1033,6 +1091,11 @@ fn francis_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`haberman_sayre_wall_factor_propagate`]
+///
+/// # References
+///
+/// Same method as `haberman_sayre_wall_factor`; its sources are listed there.
+/// - Gap: same as `haberman_sayre_wall_factor`; source not yet in the register; no source text was read.
 pub fn haberman_sayre_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1060,6 +1123,11 @@ pub fn haberman_sayre_wall_factor_u<T: Float>(
 /// ```
 /// # See also
 /// [`haberman_sayre_wall_factor_u`]
+///
+/// # References
+///
+/// Same method as `haberman_sayre_wall_factor`; its sources are listed there.
+/// - Gap: same as `haberman_sayre_wall_factor`; source not yet in the register; no source text was read.
 pub fn haberman_sayre_wall_factor_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1112,6 +1180,11 @@ fn haberman_sayre_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`munroe_wall_factor_propagate`]
+///
+/// # References
+///
+/// Same method as `munroe_wall_factor`; its sources are listed there.
+/// - Gap: same as `munroe_wall_factor`; source not yet in the register; no source text was read.
 pub fn munroe_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1139,6 +1212,11 @@ pub fn munroe_wall_factor_u<T: Float>(
 /// ```
 /// # See also
 /// [`munroe_wall_factor_u`]
+///
+/// # References
+///
+/// Same method as `munroe_wall_factor`; its sources are listed there.
+/// - Gap: same as `munroe_wall_factor`; source not yet in the register; no source text was read.
 pub fn munroe_wall_factor_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -1187,6 +1265,11 @@ fn munroe_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
 /// ```
 /// # See also
 /// [`di_felice_wall_factor_propagate`]
+///
+/// # References
+///
+/// Same method as `di_felice_wall_factor`; its sources are listed there.
+/// - Gap: same as `di_felice_wall_factor`; source not yet in the register; no source text was read.
 pub fn di_felice_wall_factor_u<T: Float>(
     re: Measured<T>,
     wall_ratio: Measured<T>,
@@ -1215,6 +1298,11 @@ pub fn di_felice_wall_factor_u<T: Float>(
 /// ```
 /// # See also
 /// [`di_felice_wall_factor_u`]
+///
+/// # References
+///
+/// Same method as `di_felice_wall_factor`; its sources are listed there.
+/// - Gap: same as `di_felice_wall_factor`; source not yet in the register; no source text was read.
 pub fn di_felice_wall_factor_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],

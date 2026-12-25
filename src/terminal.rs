@@ -297,6 +297,10 @@ type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
 /// ```
 /// # See also
 /// [`stokes_terminal_velocity_propagate`]
+///
+/// # References
+///
+/// Same method as `stokes_terminal_velocity`; its sources are listed there.
 pub fn stokes_terminal_velocity_u<T: Float>(
     diameter: Measured<T>,
     rho_particle: Measured<T>,
@@ -329,6 +333,10 @@ pub fn stokes_terminal_velocity_u<T: Float>(
 /// ```
 /// # See also
 /// [`stokes_terminal_velocity_u`]
+///
+/// # References
+///
+/// Same method as `stokes_terminal_velocity`; its sources are listed there.
 pub fn stokes_terminal_velocity_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],

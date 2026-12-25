@@ -239,6 +239,10 @@ pub fn stokes_transient_distance<T: Float>(
 /// [`stokes_relaxation_time_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
+///
+/// # References
+///
+/// Same method as `stokes_relaxation_time`; its sources are listed there.
 pub fn stokes_relaxation_time_u<T: Float>(
     diameter: Measured<T>,
     rho_particle: Measured<T>,
@@ -274,6 +278,10 @@ pub fn stokes_relaxation_time_u<T: Float>(
 /// [`stokes_relaxation_time_u`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
+///
+/// # References
+///
+/// Same method as `stokes_relaxation_time`; its sources are listed there.
 pub fn stokes_relaxation_time_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -309,6 +317,10 @@ pub fn stokes_relaxation_time_propagate<T: Float>(
 /// [`stokes_transient_velocity_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
+///
+/// # References
+///
+/// Same method as `stokes_transient_velocity`; its sources are listed there.
 pub fn stokes_transient_velocity_u<T: Float>(
     time: Measured<T>,
     tau: Measured<T>,
@@ -345,6 +357,10 @@ pub fn stokes_transient_velocity_u<T: Float>(
 /// [`stokes_transient_velocity_u`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
+///
+/// # References
+///
+/// Same method as `stokes_transient_velocity`; its sources are listed there.
 pub fn stokes_transient_velocity_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -380,6 +396,10 @@ pub fn stokes_transient_velocity_propagate<T: Float>(
 /// [`stokes_transient_distance_propagate`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
+///
+/// # References
+///
+/// Same method as `stokes_transient_distance`; its sources are listed there.
 pub fn stokes_transient_distance_u<T: Float>(
     time: Measured<T>,
     tau: Measured<T>,
@@ -416,6 +436,10 @@ pub fn stokes_transient_distance_u<T: Float>(
 /// [`stokes_transient_distance_u`]
 ///
 /// Precision: derivatives use f64, rounded once for f32 results.
+///
+/// # References
+///
+/// Same method as `stokes_transient_distance`; its sources are listed there.
 pub fn stokes_transient_distance_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],

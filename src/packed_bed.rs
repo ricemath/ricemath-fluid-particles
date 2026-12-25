@@ -391,6 +391,11 @@ type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
 /// ```
 /// # See also
 /// [`ergun_pressure_gradient_propagate`]
+///
+/// # References
+///
+/// Same method as `ergun_pressure_gradient`; its sources are listed there.
+/// - Gap: same as `ergun_pressure_gradient`; the cited work was not read (read: none, locator missing).
 pub fn ergun_pressure_gradient_u<T: Float>(
     diameter: Measured<T>,
     voidage: Measured<T>,
@@ -423,6 +428,11 @@ pub fn ergun_pressure_gradient_u<T: Float>(
 /// ```
 /// # See also
 /// [`ergun_pressure_gradient_u`]
+///
+/// # References
+///
+/// Same method as `ergun_pressure_gradient`; its sources are listed there.
+/// - Gap: same as `ergun_pressure_gradient`; the cited work was not read (read: none, locator missing).
 pub fn ergun_pressure_gradient_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -489,6 +499,11 @@ fn ergun_pressure_gradient_dual(x: [f64; 5]) -> Dual<5> {
 /// ```
 /// # See also
 /// [`kta_pressure_gradient_propagate`]
+///
+/// # References
+///
+/// Same method as `kta_pressure_gradient`; its sources are listed there.
+/// - Gap: same as `kta_pressure_gradient`; source not yet in the register; no source text was read.
 pub fn kta_pressure_gradient_u<T: Float>(
     diameter: Measured<T>,
     voidage: Measured<T>,
@@ -521,6 +536,11 @@ pub fn kta_pressure_gradient_u<T: Float>(
 /// ```
 /// # See also
 /// [`kta_pressure_gradient_u`]
+///
+/// # References
+///
+/// Same method as `kta_pressure_gradient`; its sources are listed there.
+/// - Gap: same as `kta_pressure_gradient`; source not yet in the register; no source text was read.
 pub fn kta_pressure_gradient_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -597,6 +617,11 @@ fn kta_pressure_gradient_dual(
 /// ```
 /// # See also
 /// [`kozeny_carman_pressure_gradient_propagate`]
+///
+/// # References
+///
+/// Same method as `kozeny_carman_pressure_gradient`; its sources are listed there.
+/// - Gap: same as `kozeny_carman_pressure_gradient`; source not yet in the register; no source text was read.
 pub fn kozeny_carman_pressure_gradient_u<T: Float>(
     diameter: Measured<T>,
     voidage: Measured<T>,
@@ -629,6 +654,11 @@ pub fn kozeny_carman_pressure_gradient_u<T: Float>(
 /// ```
 /// # See also
 /// [`kozeny_carman_pressure_gradient_u`]
+///
+/// # References
+///
+/// Same method as `kozeny_carman_pressure_gradient`; its sources are listed there.
+/// - Gap: same as `kozeny_carman_pressure_gradient`; source not yet in the register; no source text was read.
 pub fn kozeny_carman_pressure_gradient_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -705,6 +735,10 @@ fn kozeny_carman_pressure_gradient_dual(
 /// ```
 /// # See also
 /// [`ergun_superficial_velocity_propagate`]
+///
+/// # References
+///
+/// Same method as `ergun_superficial_velocity`; its sources are listed there.
 pub fn ergun_superficial_velocity_u<T: Float>(
     diameter: Measured<T>,
     voidage: Measured<T>,
@@ -737,6 +771,10 @@ pub fn ergun_superficial_velocity_u<T: Float>(
 /// ```
 /// # See also
 /// [`ergun_superficial_velocity_u`]
+///
+/// # References
+///
+/// Same method as `ergun_superficial_velocity`; its sources are listed there.
 pub fn ergun_superficial_velocity_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],

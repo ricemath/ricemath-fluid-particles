@@ -104,6 +104,11 @@ use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainErr
 /// ```
 /// # See also
 /// [`random_bed_voidage_jeschar_propagate`]
+///
+/// # References
+///
+/// Same method as `random_bed_voidage_jeschar`; its sources are listed there.
+/// - Gap: same as `random_bed_voidage_jeschar`; source not yet in the register; no source text was read.
 pub fn random_bed_voidage_jeschar_u<T: Float>(
     diameter_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -132,6 +137,11 @@ pub fn random_bed_voidage_jeschar_u<T: Float>(
 /// ```
 /// # See also
 /// [`random_bed_voidage_jeschar_u`]
+///
+/// # References
+///
+/// Same method as `random_bed_voidage_jeschar`; its sources are listed there.
+/// - Gap: same as `random_bed_voidage_jeschar`; source not yet in the register; no source text was read.
 pub fn random_bed_voidage_jeschar_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -180,6 +190,11 @@ fn random_bed_voidage_jeschar_dual(x: [f64; 1]) -> Dual<1> {
 /// ```
 /// # See also
 /// [`random_bed_voidage_dixon_propagate`]
+///
+/// # References
+///
+/// Same method as `random_bed_voidage_dixon`; its sources are listed there.
+/// - Gap: same as `random_bed_voidage_dixon`; source not yet in the register; no source text was read.
 pub fn random_bed_voidage_dixon_u<T: Float>(
     diameter_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -208,6 +223,11 @@ pub fn random_bed_voidage_dixon_u<T: Float>(
 /// ```
 /// # See also
 /// [`random_bed_voidage_dixon_u`]
+///
+/// # References
+///
+/// Same method as `random_bed_voidage_dixon`; its sources are listed there.
+/// - Gap: same as `random_bed_voidage_dixon`; source not yet in the register; no source text was read.
 pub fn random_bed_voidage_dixon_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],

@@ -88,6 +88,72 @@
 "thonglimp_minimum_fluidization_reynolds_u" = { kind = "same-as", of = "thonglimp_minimum_fluidization_reynolds" }
 "thonglimp_minimum_fluidization_reynolds_propagate" = { kind = "same-as", of = "thonglimp_minimum_fluidization_reynolds" }
 
+# part 2: the uncertain forms of the modules of this part
+"richardson_zaki_exponent_u" = { kind = "same-as", of = "richardson_zaki_exponent" }
+"richardson_zaki_exponent_propagate" = { kind = "same-as", of = "richardson_zaki_exponent" }
+"garside_al_dibouni_exponent_u" = { kind = "same-as", of = "garside_al_dibouni_exponent" }
+"garside_al_dibouni_exponent_propagate" = { kind = "same-as", of = "garside_al_dibouni_exponent" }
+"rowe_exponent_u" = { kind = "same-as", of = "rowe_exponent" }
+"rowe_exponent_propagate" = { kind = "same-as", of = "rowe_exponent" }
+"hindered_settling_velocity_u" = { kind = "same-as", of = "hindered_settling_velocity" }
+"hindered_settling_velocity_propagate" = { kind = "same-as", of = "hindered_settling_velocity" }
+"expanded_bed_voidage_u" = { kind = "same-as", of = "expanded_bed_voidage" }
+"expanded_bed_voidage_propagate" = { kind = "same-as", of = "expanded_bed_voidage" }
+"francis_wall_factor_u" = { kind = "same-as", of = "francis_wall_factor" }
+"francis_wall_factor_propagate" = { kind = "same-as", of = "francis_wall_factor" }
+"haberman_sayre_wall_factor_u" = { kind = "same-as", of = "haberman_sayre_wall_factor" }
+"haberman_sayre_wall_factor_propagate" = { kind = "same-as", of = "haberman_sayre_wall_factor" }
+"munroe_wall_factor_u" = { kind = "same-as", of = "munroe_wall_factor" }
+"munroe_wall_factor_propagate" = { kind = "same-as", of = "munroe_wall_factor" }
+"di_felice_wall_factor_u" = { kind = "same-as", of = "di_felice_wall_factor" }
+"di_felice_wall_factor_propagate" = { kind = "same-as", of = "di_felice_wall_factor" }
+"power_law_particle_reynolds_number_u" = { kind = "same-as", of = "power_law_particle_reynolds_number" }
+"power_law_particle_reynolds_number_propagate" = { kind = "same-as", of = "power_law_particle_reynolds_number" }
+"power_law_drag_coefficient_amu_u" = { kind = "same-as", of = "power_law_drag_coefficient_amu" }
+"power_law_drag_coefficient_amu_propagate" = { kind = "same-as", of = "power_law_drag_coefficient_amu" }
+"power_law_drag_coefficient_kmy_u" = { kind = "same-as", of = "power_law_drag_coefficient_kmy" }
+"power_law_drag_coefficient_kmy_propagate" = { kind = "same-as", of = "power_law_drag_coefficient_kmy" }
+"power_law_terminal_velocity_amu_u" = { kind = "same-as", of = "power_law_terminal_velocity_amu" }
+"power_law_terminal_velocity_amu_propagate" = { kind = "same-as", of = "power_law_terminal_velocity_amu" }
+"power_law_terminal_velocity_kmy_u" = { kind = "same-as", of = "power_law_terminal_velocity_kmy" }
+"power_law_terminal_velocity_kmy_propagate" = { kind = "same-as", of = "power_law_terminal_velocity_kmy" }
+"gravity_yield_number_u" = { kind = "same-as", of = "gravity_yield_number" }
+"gravity_yield_number_propagate" = { kind = "same-as", of = "gravity_yield_number" }
+"particle_reynolds_number_u" = { kind = "same-as", of = "particle_reynolds_number" }
+"particle_reynolds_number_propagate" = { kind = "same-as", of = "particle_reynolds_number" }
+"packed_bed_reynolds_number_u" = { kind = "same-as", of = "packed_bed_reynolds_number" }
+"packed_bed_reynolds_number_propagate" = { kind = "same-as", of = "packed_bed_reynolds_number" }
+"archimedes_number_u" = { kind = "same-as", of = "archimedes_number" }
+"archimedes_number_propagate" = { kind = "same-as", of = "archimedes_number" }
+"dimensionless_diameter_u" = { kind = "same-as", of = "dimensionless_diameter" }
+"dimensionless_diameter_propagate" = { kind = "same-as", of = "dimensionless_diameter" }
+"dimensionless_velocity_u" = { kind = "same-as", of = "dimensionless_velocity" }
+"dimensionless_velocity_propagate" = { kind = "same-as", of = "dimensionless_velocity" }
+"stokes_number_u" = { kind = "same-as", of = "stokes_number" }
+"stokes_number_propagate" = { kind = "same-as", of = "stokes_number" }
+"ferguson_church_dimensionless_velocity_u" = { kind = "same-as", of = "ferguson_church_dimensionless_velocity" }
+"ferguson_church_dimensionless_velocity_propagate" = { kind = "same-as", of = "ferguson_church_dimensionless_velocity" }
+"ergun_pressure_gradient_u" = { kind = "same-as", of = "ergun_pressure_gradient" }
+"ergun_pressure_gradient_propagate" = { kind = "same-as", of = "ergun_pressure_gradient" }
+"kta_pressure_gradient_u" = { kind = "same-as", of = "kta_pressure_gradient" }
+"kta_pressure_gradient_propagate" = { kind = "same-as", of = "kta_pressure_gradient" }
+"kozeny_carman_pressure_gradient_u" = { kind = "same-as", of = "kozeny_carman_pressure_gradient" }
+"kozeny_carman_pressure_gradient_propagate" = { kind = "same-as", of = "kozeny_carman_pressure_gradient" }
+"ergun_superficial_velocity_u" = { kind = "same-as", of = "ergun_superficial_velocity" }
+"ergun_superficial_velocity_propagate" = { kind = "same-as", of = "ergun_superficial_velocity" }
+"random_bed_voidage_jeschar_u" = { kind = "same-as", of = "random_bed_voidage_jeschar" }
+"random_bed_voidage_jeschar_propagate" = { kind = "same-as", of = "random_bed_voidage_jeschar" }
+"random_bed_voidage_dixon_u" = { kind = "same-as", of = "random_bed_voidage_dixon" }
+"random_bed_voidage_dixon_propagate" = { kind = "same-as", of = "random_bed_voidage_dixon" }
+"stokes_terminal_velocity_u" = { kind = "same-as", of = "stokes_terminal_velocity" }
+"stokes_terminal_velocity_propagate" = { kind = "same-as", of = "stokes_terminal_velocity" }
+"stokes_relaxation_time_u" = { kind = "same-as", of = "stokes_relaxation_time" }
+"stokes_relaxation_time_propagate" = { kind = "same-as", of = "stokes_relaxation_time" }
+"stokes_transient_velocity_u" = { kind = "same-as", of = "stokes_transient_velocity" }
+"stokes_transient_velocity_propagate" = { kind = "same-as", of = "stokes_transient_velocity" }
+"stokes_transient_distance_u" = { kind = "same-as", of = "stokes_transient_distance" }
+"stokes_transient_distance_propagate" = { kind = "same-as", of = "stokes_transient_distance" }
+
 ["batch_kernel"]
 kind = "definition"
 method = "docs/methods/batch.md#batch_kernel"
@@ -326,72 +392,6 @@ kind = "published"
 method = "docs/methods/fluidization.md#thonglimp_minimum_fluidization_reynolds"
 note = "No work of the register is named for this function yet."
 
-
-# part 2: the uncertain forms of the modules of this part
-"richardson_zaki_exponent_u" = { kind = "same-as", of = "richardson_zaki_exponent" }
-"richardson_zaki_exponent_propagate" = { kind = "same-as", of = "richardson_zaki_exponent" }
-"garside_al_dibouni_exponent_u" = { kind = "same-as", of = "garside_al_dibouni_exponent" }
-"garside_al_dibouni_exponent_propagate" = { kind = "same-as", of = "garside_al_dibouni_exponent" }
-"rowe_exponent_u" = { kind = "same-as", of = "rowe_exponent" }
-"rowe_exponent_propagate" = { kind = "same-as", of = "rowe_exponent" }
-"hindered_settling_velocity_u" = { kind = "same-as", of = "hindered_settling_velocity" }
-"hindered_settling_velocity_propagate" = { kind = "same-as", of = "hindered_settling_velocity" }
-"expanded_bed_voidage_u" = { kind = "same-as", of = "expanded_bed_voidage" }
-"expanded_bed_voidage_propagate" = { kind = "same-as", of = "expanded_bed_voidage" }
-"francis_wall_factor_u" = { kind = "same-as", of = "francis_wall_factor" }
-"francis_wall_factor_propagate" = { kind = "same-as", of = "francis_wall_factor" }
-"haberman_sayre_wall_factor_u" = { kind = "same-as", of = "haberman_sayre_wall_factor" }
-"haberman_sayre_wall_factor_propagate" = { kind = "same-as", of = "haberman_sayre_wall_factor" }
-"munroe_wall_factor_u" = { kind = "same-as", of = "munroe_wall_factor" }
-"munroe_wall_factor_propagate" = { kind = "same-as", of = "munroe_wall_factor" }
-"di_felice_wall_factor_u" = { kind = "same-as", of = "di_felice_wall_factor" }
-"di_felice_wall_factor_propagate" = { kind = "same-as", of = "di_felice_wall_factor" }
-"power_law_particle_reynolds_number_u" = { kind = "same-as", of = "power_law_particle_reynolds_number" }
-"power_law_particle_reynolds_number_propagate" = { kind = "same-as", of = "power_law_particle_reynolds_number" }
-"power_law_drag_coefficient_amu_u" = { kind = "same-as", of = "power_law_drag_coefficient_amu" }
-"power_law_drag_coefficient_amu_propagate" = { kind = "same-as", of = "power_law_drag_coefficient_amu" }
-"power_law_drag_coefficient_kmy_u" = { kind = "same-as", of = "power_law_drag_coefficient_kmy" }
-"power_law_drag_coefficient_kmy_propagate" = { kind = "same-as", of = "power_law_drag_coefficient_kmy" }
-"power_law_terminal_velocity_amu_u" = { kind = "same-as", of = "power_law_terminal_velocity_amu" }
-"power_law_terminal_velocity_amu_propagate" = { kind = "same-as", of = "power_law_terminal_velocity_amu" }
-"power_law_terminal_velocity_kmy_u" = { kind = "same-as", of = "power_law_terminal_velocity_kmy" }
-"power_law_terminal_velocity_kmy_propagate" = { kind = "same-as", of = "power_law_terminal_velocity_kmy" }
-"gravity_yield_number_u" = { kind = "same-as", of = "gravity_yield_number" }
-"gravity_yield_number_propagate" = { kind = "same-as", of = "gravity_yield_number" }
-"particle_reynolds_number_u" = { kind = "same-as", of = "particle_reynolds_number" }
-"particle_reynolds_number_propagate" = { kind = "same-as", of = "particle_reynolds_number" }
-"packed_bed_reynolds_number_u" = { kind = "same-as", of = "packed_bed_reynolds_number" }
-"packed_bed_reynolds_number_propagate" = { kind = "same-as", of = "packed_bed_reynolds_number" }
-"archimedes_number_u" = { kind = "same-as", of = "archimedes_number" }
-"archimedes_number_propagate" = { kind = "same-as", of = "archimedes_number" }
-"dimensionless_diameter_u" = { kind = "same-as", of = "dimensionless_diameter" }
-"dimensionless_diameter_propagate" = { kind = "same-as", of = "dimensionless_diameter" }
-"dimensionless_velocity_u" = { kind = "same-as", of = "dimensionless_velocity" }
-"dimensionless_velocity_propagate" = { kind = "same-as", of = "dimensionless_velocity" }
-"stokes_number_u" = { kind = "same-as", of = "stokes_number" }
-"stokes_number_propagate" = { kind = "same-as", of = "stokes_number" }
-"ferguson_church_dimensionless_velocity_u" = { kind = "same-as", of = "ferguson_church_dimensionless_velocity" }
-"ferguson_church_dimensionless_velocity_propagate" = { kind = "same-as", of = "ferguson_church_dimensionless_velocity" }
-"ergun_pressure_gradient_u" = { kind = "same-as", of = "ergun_pressure_gradient" }
-"ergun_pressure_gradient_propagate" = { kind = "same-as", of = "ergun_pressure_gradient" }
-"kta_pressure_gradient_u" = { kind = "same-as", of = "kta_pressure_gradient" }
-"kta_pressure_gradient_propagate" = { kind = "same-as", of = "kta_pressure_gradient" }
-"kozeny_carman_pressure_gradient_u" = { kind = "same-as", of = "kozeny_carman_pressure_gradient" }
-"kozeny_carman_pressure_gradient_propagate" = { kind = "same-as", of = "kozeny_carman_pressure_gradient" }
-"ergun_superficial_velocity_u" = { kind = "same-as", of = "ergun_superficial_velocity" }
-"ergun_superficial_velocity_propagate" = { kind = "same-as", of = "ergun_superficial_velocity" }
-"random_bed_voidage_jeschar_u" = { kind = "same-as", of = "random_bed_voidage_jeschar" }
-"random_bed_voidage_jeschar_propagate" = { kind = "same-as", of = "random_bed_voidage_jeschar" }
-"random_bed_voidage_dixon_u" = { kind = "same-as", of = "random_bed_voidage_dixon" }
-"random_bed_voidage_dixon_propagate" = { kind = "same-as", of = "random_bed_voidage_dixon" }
-"stokes_terminal_velocity_u" = { kind = "same-as", of = "stokes_terminal_velocity" }
-"stokes_terminal_velocity_propagate" = { kind = "same-as", of = "stokes_terminal_velocity" }
-"stokes_relaxation_time_u" = { kind = "same-as", of = "stokes_relaxation_time" }
-"stokes_relaxation_time_propagate" = { kind = "same-as", of = "stokes_relaxation_time" }
-"stokes_transient_velocity_u" = { kind = "same-as", of = "stokes_transient_velocity" }
-"stokes_transient_velocity_propagate" = { kind = "same-as", of = "stokes_transient_velocity" }
-"stokes_transient_distance_u" = { kind = "same-as", of = "stokes_transient_distance" }
-"stokes_transient_distance_propagate" = { kind = "same-as", of = "stokes_transient_distance" }
 
 # part 2: the plain functions of the modules of this part
 

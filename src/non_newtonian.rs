@@ -376,6 +376,10 @@ fn correction_dual<const N: usize>(n: Dual<N>, method: Factor) -> Dual<N> {
 /// ```
 /// # See also
 /// [`power_law_particle_reynolds_number_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_particle_reynolds_number`; its sources are listed there.
 pub fn power_law_particle_reynolds_number_u<T: Float>(
     velocity: Measured<T>,
     diameter: Measured<T>,
@@ -407,6 +411,10 @@ pub fn power_law_particle_reynolds_number_u<T: Float>(
 /// ```
 /// # See also
 /// [`power_law_particle_reynolds_number_u`]
+///
+/// # References
+///
+/// Same method as `power_law_particle_reynolds_number`; its sources are listed there.
 pub fn power_law_particle_reynolds_number_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -491,6 +499,11 @@ fn power_law_particle_reynolds_number_dual(
 /// ```
 /// # See also
 /// [`power_law_drag_coefficient_amu_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_drag_coefficient_amu`; its sources are listed there.
+/// - Gap: same as `power_law_drag_coefficient_amu`; source not yet in the register; no source text was read.
 pub fn power_law_drag_coefficient_amu_u<T: Float>(
     re: Measured<T>,
     flow_index: Measured<T>,
@@ -519,6 +532,11 @@ pub fn power_law_drag_coefficient_amu_u<T: Float>(
 /// ```
 /// # See also
 /// [`power_law_drag_coefficient_amu_u`]
+///
+/// # References
+///
+/// Same method as `power_law_drag_coefficient_amu`; its sources are listed there.
+/// - Gap: same as `power_law_drag_coefficient_amu`; source not yet in the register; no source text was read.
 pub fn power_law_drag_coefficient_amu_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -577,6 +595,11 @@ fn power_law_drag_coefficient_amu_dual(x: [f64; 2]) -> Pair<2> {
 /// ```
 /// # See also
 /// [`power_law_drag_coefficient_kmy_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_drag_coefficient_kmy`; its sources are listed there.
+/// - Gap: same as `power_law_drag_coefficient_kmy`; source not yet in the register; no source text was read.
 pub fn power_law_drag_coefficient_kmy_u<T: Float>(
     re: Measured<T>,
     flow_index: Measured<T>,
@@ -605,6 +628,11 @@ pub fn power_law_drag_coefficient_kmy_u<T: Float>(
 /// ```
 /// # See also
 /// [`power_law_drag_coefficient_kmy_u`]
+///
+/// # References
+///
+/// Same method as `power_law_drag_coefficient_kmy`; its sources are listed there.
+/// - Gap: same as `power_law_drag_coefficient_kmy`; source not yet in the register; no source text was read.
 pub fn power_law_drag_coefficient_kmy_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -663,6 +691,11 @@ fn power_law_drag_coefficient_kmy_dual(x: [f64; 2]) -> Pair<2> {
 /// ```
 /// # See also
 /// [`power_law_terminal_velocity_amu_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_terminal_velocity_amu`; its sources are listed there.
+/// - Gap: same as `power_law_terminal_velocity_amu`; source not yet in the register; no source text was read.
 pub fn power_law_terminal_velocity_amu_u<T: Float>(
     diameter: Measured<T>,
     rho_particle: Measured<T>,
@@ -702,6 +735,11 @@ pub fn power_law_terminal_velocity_amu_u<T: Float>(
 /// ```
 /// # See also
 /// [`power_law_terminal_velocity_amu_u`]
+///
+/// # References
+///
+/// Same method as `power_law_terminal_velocity_amu`; its sources are listed there.
+/// - Gap: same as `power_law_terminal_velocity_amu`; source not yet in the register; no source text was read.
 pub fn power_law_terminal_velocity_amu_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -791,6 +829,11 @@ fn power_law_terminal_velocity_amu_dual(x: [f64; 6]) -> Pair<6> {
 /// ```
 /// # See also
 /// [`power_law_terminal_velocity_kmy_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_terminal_velocity_kmy`; its sources are listed there.
+/// - Gap: same as `power_law_terminal_velocity_kmy`; source not yet in the register; no source text was read.
 pub fn power_law_terminal_velocity_kmy_u<T: Float>(
     diameter: Measured<T>,
     rho_particle: Measured<T>,
@@ -831,6 +874,11 @@ pub fn power_law_terminal_velocity_kmy_u<T: Float>(
 /// ```
 /// # See also
 /// [`power_law_terminal_velocity_kmy_u`]
+///
+/// # References
+///
+/// Same method as `power_law_terminal_velocity_kmy`; its sources are listed there.
+/// - Gap: same as `power_law_terminal_velocity_kmy`; source not yet in the register; no source text was read.
 pub fn power_law_terminal_velocity_kmy_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -920,6 +968,10 @@ fn power_law_terminal_velocity_kmy_dual(x: [f64; 6]) -> Dual<6> {
 /// ```
 /// # See also
 /// [`gravity_yield_number_propagate`]
+///
+/// # References
+///
+/// Same method as `gravity_yield_number`; its sources are listed there.
 pub fn gravity_yield_number_u<T: Float>(
     yield_stress: Measured<T>,
     diameter: Measured<T>,
@@ -952,6 +1004,10 @@ pub fn gravity_yield_number_u<T: Float>(
 /// ```
 /// # See also
 /// [`gravity_yield_number_u`]
+///
+/// # References
+///
+/// Same method as `gravity_yield_number`; its sources are listed there.
 pub fn gravity_yield_number_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
