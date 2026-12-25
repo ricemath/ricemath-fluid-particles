@@ -235,33 +235,34 @@ fn plain_rows(function: &str, file: &str) -> std::io::Result<Vec<PlainRow>> {
             let [_, d, rp, rf, mu, mup, g, o, k, x] = f[..] else {
                 return Err(bad());
             };
-            let (o, rp_v, rf_v) = (num(o)?, num(rp)?, num(rf)?);
+            let (oracle, particle_rho, fluid_rho) = (num(o)?, num(rp)?, num(rf)?);
             PlainRow {
                 args: [d, rp, rf, mu, mup, g]
                     .iter()
                     .map(|s| num(s))
                     .collect::<Result<_, _>>()?,
                 error: "-".into(),
-                o,
+                o: oracle,
                 k: num(k)?,
                 x: num(x).map(|_| f64::NAN)?,
-                scale: o.abs() + o.abs() * (rp_v.abs() + rf_v.abs()) / (rp_v - rf_v).abs(),
+                scale: oracle.abs()
+                    + oracle.abs() * (particle_rho.abs() + fluid_rho.abs()) / (particle_rho - fluid_rho).abs(),
             }
         } else {
-            if f.len() != 8 {
+            let [_, a, b, route, error, o, k, x] = f[..] else {
                 return Err(bad());
-            }
-            if f[3] == "X" {
+            };
+            if route == "X" {
                 continue;
             }
-            let value = f[4] == "-";
-            let o = if value { num(f[5])? } else { 0.0 };
+            let value = error == "-";
+            let o = if value { num(o)? } else { 0.0 };
             PlainRow {
-                args: vec![num(f[1]).unwrap_or(0.0), num(f[2]).unwrap_or(0.0)],
-                error: f[4].to_string(),
+                args: vec![num(a).unwrap_or(0.0), num(b).unwrap_or(0.0)],
+                error: error.to_string(),
                 o,
-                k: if value { num(f[6])? } else { 0.0 },
-                x: if value { num(f[7])? } else { 0.0 },
+                k: if value { num(k)? } else { 0.0 },
+                x: if value { num(x)? } else { 0.0 },
                 scale: o.abs(),
             }
         };
@@ -280,20 +281,28 @@ fn plain_line<T: Float>(function: &str, file: &str) -> std::io::Result<String> {
         "f32"
     };
     let call = |v: &[T]| -> Result<T, Error> {
-        match function {
-            "hadamard_rybczynski_drag_coefficient" => {
-                hadamard_rybczynski_drag_coefficient(v[0], v[1])
+        match (function, v) {
+            ("hadamard_rybczynski_drag_coefficient", &[a, b, ..]) => {
+                hadamard_rybczynski_drag_coefficient(a, b)
             }
-            "hadamard_rybczynski_factor" => hadamard_rybczynski_factor(v[0]),
-            "hadamard_rybczynski_terminal_velocity" => {
-                hadamard_rybczynski_terminal_velocity(v[0], v[1], v[2], v[3], v[4], v[5])
+            ("hadamard_rybczynski_factor", &[a, ..]) => hadamard_rybczynski_factor(a),
+            ("hadamard_rybczynski_terminal_velocity", &[a, b, c, d, e, g, ..]) => {
+                hadamard_rybczynski_terminal_velocity(a, b, c, d, e, g)
             }
-            "dimensionless_diameter" => dimensionless_diameter(v[0], v[1], v[2], v[3], v[4]),
-            "dimensionless_velocity" => dimensionless_velocity(v[0], v[1], v[2], v[3], v[4]),
-            "ferguson_church_dimensionless_velocity" => {
-                ferguson_church_dimensionless_velocity(v[0], v[1], v[2])
+            ("dimensionless_diameter", &[a, b, c, d, e, ..]) => {
+                dimensionless_diameter(a, b, c, d, e)
             }
-            _ => stokes_number(v[0], v[1], v[2], v[3], v[4]),
+            ("dimensionless_velocity", &[a, b, c, d, e, ..]) => {
+                dimensionless_velocity(a, b, c, d, e)
+            }
+            ("ferguson_church_dimensionless_velocity", &[a, b, c, ..]) => {
+                ferguson_church_dimensionless_velocity(a, b, c)
+            }
+            ("stokes_number", &[a, b, c, d, e, ..]) => stokes_number(a, b, c, d, e),
+            _ => Err(Error::InvalidInput {
+                name: "row",
+                reason: "no such function or too few arguments",
+            }),
         }
     };
     let mut report = Report::default();
@@ -311,7 +320,7 @@ fn plain_line<T: Float>(function: &str, file: &str) -> std::io::Result<String> {
             }
             continue;
         }
-        let Ok(y) = got.map(|y| y.to_f64()) else {
+        let Ok(y) = got.map(Float::to_f64) else {
             failures.push(format!("{at}: expected a value, got an error"));
             continue;
         };
