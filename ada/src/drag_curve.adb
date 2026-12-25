@@ -110,4 +110,187 @@ package body Drag_Curve is
       Fifth := F64 (0.116e-10) * Re * Re * Exp (F64 (-0.444e-5) * Re);
       return Value ((((First + Second) - Third) + Fourth) - Fifth);
    end Ceylan_Drag_Coefficient;
+
+   --  A positive term as its logarithm and d ln(term) / d ln(Re).
+   type Log_Pair is record
+      L : Real;
+      D : Real;
+   end record;
+
+   function Stokes_Slope (R : Real) return Real;
+   function Clift_Gauvin_Slope (R : Real) return Real;
+   function Haider_Levenspiel_Slope (R : Real) return Real;
+   function Morrison_Slope (R : Real) return Real;
+   function Ceylan_Slope (R : Real) return Real;
+   function Log_Add (A, B : Log_Pair) return Log_Pair;
+   function Log_Harmonic (A, B : Log_Pair) return Log_Pair;
+   function Almedeij_Slope (R : Real) return Real;
+   function Single
+     (Plain : Result;
+      Re    : U.Measured;
+      Slope : Real;
+      Lower : Real;
+      Upper : Real) return U.Measured_Result;
+
+   --  Exact derivatives of the formulas, d Cd / d Re, in the type Real.
+   function Stokes_Slope (R : Real) return Real
+   is (-F64 (24.0) / (R * R));
+
+   function Clift_Gauvin_Slope (R : Real) return Real is
+      Q : constant Real := F64 (5070.0) * Pow (R, F64 (-0.94));
+   begin
+      return
+        Stokes_Slope (R)
+        + F64 (24.0) * F64 (0.152) * F64 (-0.323) * Pow (R, F64 (-1.323))
+        + F64 (0.417) * F64 (0.94) / R * (Q / (One + Q)) / (One + Q);
+   end Clift_Gauvin_Slope;
+
+   function Haider_Levenspiel_Slope (R : Real) return Real
+   is (Stokes_Slope (R)
+       + F64 (24.0) * F64 (0.1806) * F64 (-0.3541) * Pow (R, F64 (-1.3541))
+       + F64 (0.4251)
+         * F64 (6880.95)
+         / (R + F64 (6880.95))
+         / (R + F64 (6880.95)));
+
+   function Morrison_Slope (R : Real) return Real is
+      P : constant Real := Pow (R / F64 (5.0), F64 (1.52));
+      X : constant Real := R / F64 (263_000.0);
+      Q : constant Real := Pow (X, F64 (8.0));
+   begin
+      return
+        Stokes_Slope (R)
+        + F64 (2.6)
+          / F64 (5.0)
+          / (One + P)
+          * (One - F64 (1.52) * P / (One + P))
+        + F64 (0.411)
+          * Pow (X, F64 (0.06))
+          / (One + Q)
+          / R
+          * (F64 (0.06) - F64 (8.0) * Q / (One + Q))
+        + F64 (0.8) * Pow (R, F64 (-0.2)) / F64 (461_000.0);
+   end Morrison_Slope;
+
+   function Ceylan_Slope (R : Real) return Real is
+      A : constant Real := F64 (0.952) * Pow (R, F64 (-0.25));
+      B : constant Real := F64 (1.30) * Pow (R, F64 (-0.5));
+   begin
+      return
+        F64 (10.11)
+        * Pow (R, F64 (-2.0 / 3.0))
+        * Exp (A)
+        / R
+        * (F64 (-2.0 / 3.0) - F64 (0.25) * A)
+        - F64 (0.03859)
+          * Pow (R, F64 (-4.0 / 3.0))
+          * Exp (B)
+          / R
+          * (F64 (-4.0 / 3.0) - F64 (0.5) * B)
+        + F64 (0.037e-4)
+          * Exp (F64 (-0.125e-4) * R)
+          * (One - F64 (0.125e-4) * R)
+        - F64 (0.116e-10)
+          * R
+          * Exp (F64 (-0.444e-5) * R)
+          * (F64 (2.0) - F64 (0.444e-5) * R);
+   end Ceylan_Slope;
+
+   function Log_Add (A, B : Log_Pair) return Log_Pair is
+      M : constant Real := Maximum (A.L, B.L);
+      X : constant Real := Exp (A.L - M);
+      Y : constant Real := Exp (B.L - M);
+   begin
+      return (M + Ln (X + Y), (X * A.D + Y * B.D) / (X + Y));
+   end Log_Add;
+
+   function Log_Harmonic (A, B : Log_Pair) return Log_Pair is
+      Inv : constant Log_Pair := Log_Add ((-A.L, -A.D), (-B.L, -B.D));
+   begin
+      return (-Inv.L, -Inv.D);
+   end Log_Harmonic;
+
+   function Almedeij_Slope (R : Real) return Real is
+      Lr    : constant Real := Ln (R);
+      Ten   : constant Real := F64 (10.0);
+      A     : constant Log_Pair := (Ten * (Ln (F64 (24.0)) - Lr), -Ten);
+      B     : constant Log_Pair :=
+        (Ten * (Ln (F64 (21.0)) - F64 (0.67) * Lr), F64 (-6.7));
+      C     : constant Log_Pair :=
+        (Ten * (Ln (F64 (4.0)) - F64 (0.33) * Lr), F64 (-3.3));
+      D     : constant Log_Pair := (Ten * Ln (F64 (0.4)), 0.0);
+      P1    : constant Log_Pair := Log_Add (Log_Add (A, B), Log_Add (C, D));
+      P2    : constant Log_Pair :=
+        Log_Harmonic
+          ((Ten * (Ln (F64 (0.148)) + F64 (0.11) * Lr), F64 (1.1)),
+           (Ten * Ln (F64 (0.5)), 0.0));
+      P3    : constant Log_Pair :=
+        (Ten * (Ln (F64 (1.57e8)) - F64 (1.625) * Lr), F64 (-16.25));
+      P4    : constant Log_Pair :=
+        Log_Harmonic
+          ((Ten * (Ln (F64 (6.0e-17)) + F64 (2.63) * Lr), F64 (26.3)),
+           (Ten * Ln (F64 (0.2)), 0.0));
+      Total : constant Log_Pair :=
+        Log_Add (Log_Harmonic (Log_Add (P1, P2), P3), P4);
+   begin
+      return Exp (Total.L / Ten) / R * (Total.D / Ten);
+   end Almedeij_Slope;
+
+   function Single
+     (Plain : Result;
+      Re    : U.Measured;
+      Slope : Real;
+      Lower : Real;
+      Upper : Real) return U.Measured_Result
+   is (U.Propagate
+         (Plain,
+          [Re.Value],
+          [Re.Std_Dev],
+          [Slope],
+          [(Low => Lower, High => Upper)],
+          "re"));
+
+   function Clift_Gauvin_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result
+   is (Single
+         (Clift_Gauvin_Drag_Coefficient (Re.Value),
+          Re,
+          (if Re.Value > 0.0 then Clift_Gauvin_Slope (Re.Value) else 0.0),
+          0.0,
+          Clift_Gauvin_Re_Max));
+
+   function Haider_Levenspiel_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result
+   is (Single
+         (Haider_Levenspiel_Drag_Coefficient (Re.Value),
+          Re,
+          (if Re.Value > 0.0 then Haider_Levenspiel_Slope (Re.Value) else 0.0),
+          0.0,
+          Haider_Levenspiel_Re_Max));
+
+   function Morrison_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result
+   is (Single
+         (Morrison_Drag_Coefficient (Re.Value),
+          Re,
+          (if Re.Value > 0.0 then Morrison_Slope (Re.Value) else 0.0),
+          0.0,
+          Morrison_Re_Max));
+
+   function Almedeij_Drag_Coefficient
+     (Re : U.Measured) return U.Measured_Result
+   is (Single
+         (Almedeij_Drag_Coefficient (Re.Value),
+          Re,
+          (if Re.Value > 0.0 then Almedeij_Slope (Re.Value) else 0.0),
+          0.0,
+          Almedeij_Re_Max));
+
+   function Ceylan_Drag_Coefficient (Re : U.Measured) return U.Measured_Result
+   is (Single
+         (Ceylan_Drag_Coefficient (Re.Value),
+          Re,
+          (if Re.Value > 0.0 then Ceylan_Slope (Re.Value) else 0.0),
+          Ceylan_Re_Min,
+          Ceylan_Re_Max));
 end Drag_Curve;
