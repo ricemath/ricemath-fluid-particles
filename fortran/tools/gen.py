@@ -310,7 +310,9 @@ def measured_functions() -> list[dict[str, Any]]:
     text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
     found = []
     for line in text.splitlines():
-        match = re.match(r"^int32_t rm_fluidparticles_([a-z0-9_]+)_u\((.*), rm_measured_out \*out, ", line)
+        match = re.match(
+            r"^int32_t rm_fluidparticles_([a-z0-9_]+)_u\((.*), rm_measured_out \*out, ", line
+        )
         if not match or match.group(1).endswith("_f32"):
             continue
         names = [piece.split()[-1] for piece in match.group(2).split(",")]
@@ -1953,8 +1955,9 @@ real numbers and returns an `rm_result`. This section is for inputs that come fr
 Each double precision function in the list of this page has a second form with the same name. \
 Give each input as `rm_measured(value, std_dev)`, with the standard deviation in the unit of the \
 input (for a temperature, a difference). An input with no `std_dev` is exact. The result is an \
-`rm_measured_result` with `value`, `std_dev`, `gradient`, `note`, `note_input`, and the same `status`, `kind`, \
-`field` and `reason` as a plain result. An optional last argument `correlation` is an n by n \
+`rm_measured_result` with `value`, `std_dev`, `gradient`, `note`, `note_input`, and the same \
+`status`, `kind`, `field` and `reason` as a plain result. An optional last argument \
+`correlation` is an n by n \
 matrix; leave it out and the inputs are independent. A negative, infinite or NaN `std_dev` is \
 rejected with `std_dev` in the reason. Read `note`: 0 means nothing to report, and \
 `note_text(note)` gives the text.
@@ -2058,25 +2061,38 @@ def uncertain_program(functions: list[dict[str, Any]]) -> str:
     for fn in functions:
         name = fn["name"]
         if name not in rows:
-            raise SystemExit(f"no reference row for {name}")
+            message = f"no reference row for {name}"
+            raise SystemExit(message)
         values, devs, value, grad, sd = rows[name]
         n = len(values)
-        measured = [f"rm_measured({fnum(v)}, {fnum(s)})" for v, s in zip(values, devs)]
+        measured = [f"rm_measured({fnum(v)}, {fnum(s)})" for v, s in zip(values, devs, strict=True)]
         plain = [fnum(v) for v in values]
         body.extend((
             wrap_call(f"p = {name}(", plain, ")", indent=2),
             wrap_call(f"r = {name}(", measured, ")", indent=2),
             wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
                       f"], {fnum(sd)})", indent=2),
-            wrap_call(f"r = {name}(", measured + [f"correlation=eye({n})"], ")", indent=2),
+            wrap_call(f"r = {name}(", [*measured, f"correlation=eye({n})"], ")", indent=2),
             wrap_call(f'call expect(r, p, "{name}", {fnum(value)}, [', [fnum(g) for g in grad],
                       f"], {fnum(sd)})", indent=2),
-            wrap_call(f"r = {name}(", [m.replace(f", {fnum(s)})", ", 0.0_c_double)")
-                                       for m, s in zip(measured, devs)], ")", indent=2),
-            f'  if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) call die("{name} exact")',
+            wrap_call(
+                f"r = {name}(",
+                [
+                    m.replace(f", {fnum(s)})", ", 0.0_c_double)")
+                    for m, s in zip(measured, devs, strict=True)
+                ],
+                ")",
+                indent=2,
+            ),
+            (
+                "  if (r%status /= 0_c_int32_t .or. abs(r%std_dev) > 0.0_c_double) "
+                f'call die("{name} exact")'
+            ),
         ))
     calls = "\n".join(body)
-    return f"""! Given the reference file of the C layer, when each measured generic runs with the correlation
+    return (
+        f"""! Given the reference file of the C layer, when each measured"""
+f""" generic runs with the correlation
 ! omitted and supplied, then value, deviation and gradient agree and the nominal value is the plain
 ! result bit for bit. Exact inputs give zero deviation; a bad deviation names std_dev.
 program uncertain
@@ -2090,15 +2106,19 @@ program uncertain
 {calls}
   r = stokes_drag_coefficient(rm_measured(0.5_c_double, -1.0_c_double))
   if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("negative std_dev")
-  r = stokes_drag_coefficient(rm_measured(0.5_c_double, ieee_value(1.0_c_double, ieee_positive_inf)))
+  r = stokes_drag_coefficient(rm_measured(0.5_c_double, ieee_value(1.0_c_double,"""
+f""" ieee_positive_inf)))
   if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("infinite std_dev")
   r = stokes_drag_coefficient(rm_measured(0.5_c_double, ieee_value(1.0_c_double, ieee_quiet_nan)))
   if (r%status == 0_c_int32_t .or. trim(r%field) /= "std_dev") call die("nan std_dev")
   r = stokes_drag_coefficient(rm_measured(10.0_c_double, 0.0_c_double))
-  if (r%status == 0_c_int32_t .or. r%kind /= RM_FLUIDPARTICLES_OUT_OF_RANGE) call die("nominal error")
+  if (r%status == 0_c_int32_t .or. r%kind /= RM_FLUIDPARTICLES_OUT_OF_RANGE) call"""
+f""" die("nominal error")
   r = stokes_drag_coefficient(rm_measured(0.99_c_double, 0.01_c_double))
-  if (r%status /= 0_c_int32_t .or. r%note_kind /= RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT) call die("near_limit")
-  if (index(note_text(r%note), "near_limit") == 0 .or. trim(r%note_input) /= "re") call die("note text")
+  if (r%status /= 0_c_int32_t .or. r%note_kind /= RM_FLUIDPARTICLES_NOTE_NEAR_LIMIT) call"""
+f""" die("near_limit")
+  if (index(note_text(r%note), "near_limit") == 0 .or. trim(r%note_input) /= "re") call"""
+f""" die("note text")
   write(*, "(a)") "uncertain ok"
 contains
   function eye(n) result(m)
@@ -2118,11 +2138,13 @@ contains
     real(c_double), intent(in) :: value, gradient(:), sd
     integer :: i
     if (r%status /= 0_c_int32_t) call die(label // " status")
-    if (transfer(r%value, 0_c_int64_t) /= transfer(p%value, 0_c_int64_t)) call die(label // " nominal bits")
+    if (transfer(r%value, 0_c_int64_t) /= transfer(p%value, 0_c_int64_t)) call die(label"""
+f""" // " nominal bits")
     if (.not. close(r%value, value)) call die(label // " value")
     if (.not. close(r%std_dev, sd)) call die(label // " std_dev")
     if (size(r%gradient) /= size(gradient)) call die(label // " gradient size")
-    if (any(.not. [(close(r%gradient(i), gradient(i)), i = 1, size(gradient))])) call die(label // " gradient")
+    if (any(.not. [(close(r%gradient(i), gradient(i)), i = 1, size(gradient))])) call"""
+f""" die(label // " gradient")
   end subroutine expect
 
   logical function close(a, b)
@@ -2137,6 +2159,7 @@ contains
   end subroutine die
 end program uncertain
 """
+    )
 
 
 def sources(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> dict[str, str]:
@@ -2264,7 +2287,8 @@ def load_pages() -> tuple[str, str]:
     """Load LANG and FOOT from tools/check_pages.py."""
     spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools" / "check_pages.py")
     if spec is None or spec.loader is None:
-        raise SystemExit("cannot load tools/check_pages.py")
+        message = "cannot load tools/check_pages.py"
+        raise SystemExit(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.LANG, module.FOOT
