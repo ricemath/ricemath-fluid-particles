@@ -11,7 +11,9 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 PLAIN = (ROOT / "capi/include/ricemath_fluidparticles.h").read_text(encoding="utf-8")
-UNC = (ROOT / "capi/include/ricemath_fluid_particles_uncertain.h").read_text(encoding="utf-8")
+UNC = (ROOT / "capi/include/ricemath_fluid_particles_uncertain.h").read_text(
+    encoding="utf-8"
+)
 OUT = ROOT / "csharp/src/FluidParticles.Uncertain.g.cs"
 
 
@@ -45,7 +47,11 @@ def plain_inputs() -> dict[str, list[str]]:
         params = [p.rpartition(" ") for p in m.group(2).split(", ")]
         real = [n for k, _, n in params if k == "double" and not n.startswith("*")]
         pointers = [n for _, _, n in params if n.startswith("*")]
-        other = [k for k, _, n in params if k != "double" and k != "rm_fluidparticles_error_detail"]
+        other = [
+            k
+            for k, _, n in params
+            if k != "double" and k != "rm_fluidparticles_error_detail"
+        ]
         found[name] = None if other else [n for n in real]
         assert pointers or other, name
     return found
@@ -62,16 +68,19 @@ def method(name: str, summary: str, inputs: list[str]) -> str:
     return (
         f"    /// <summary>{summary} Takes values, standard deviations and a correlation matrix "
         f"(null for independent inputs), in the order: {order}.</summary>\n"
-        f"    /// <param name=\"values\">The nominal values.</param>\n"
-        f"    /// <param name=\"stdDevs\">The standard deviations.</param>\n"
-        f"    /// <param name=\"correlation\">A square correlation matrix, or null.</param>\n"
+        f'    /// <param name="values">The nominal values.</param>\n'
+        f'    /// <param name="stdDevs">The standard deviations.</param>\n'
+        f'    /// <param name="correlation">A square correlation matrix, or null.</param>\n'
         f"    /// <returns>The value, standard deviation, gradient and warnings.</returns>\n"
         f"    public static MeasuredResult {p}Propagate(ReadOnlySpan<double> values, "
         f"ReadOnlySpan<double> stdDevs, double[,]? correlation = null)\n"
-        f"    {{\n        return Propagate(\"{name}\", [{names}], values, stdDevs, correlation);\n    }}\n\n"
+        f'    {{\n        return Propagate("{name}", [{names}], values, stdDevs, correlation);\n    }}\n\n'
         f"    /// <summary>{summary} Each input is a measured number, in the order of the plain method. "
         f"For correlated inputs call {p}Propagate.</summary>\n"
-        + "".join(f'    /// <param name="{camel(i)}">The measured input {i}.</param>\n' for i in inputs)
+        + "".join(
+            f'    /// <param name="{camel(i)}">The measured input {i}.</param>\n'
+            for i in inputs
+        )
         + "    /// <returns>The value, standard deviation, gradient and warnings.</returns>\n"
         f"    public static MeasuredResult {p}({args})\n"
         f"    {{\n        return {p}Propagate([{vals}], [{devs}]);\n    }}\n"
@@ -88,8 +97,15 @@ def main() -> None:
         if not m:
             continue
         name = m.group(1)
-        summary = lines[i - 1][3:].removesuffix(" */").strip() if lines[i - 1].startswith("/* ") else ""
-        summary = summary.replace("Propagates uncertainty of", "Measured call of").rstrip(".") + "."
+        summary = (
+            lines[i - 1][3:].removesuffix(" */").strip()
+            if lines[i - 1].startswith("/* ")
+            else ""
+        )
+        summary = (
+            summary.replace("Propagates uncertainty of", "Measured call of").rstrip(".")
+            + "."
+        )
         names = inputs.get(name)
         if not names:
             raise SystemExit("no real inputs for " + name)
