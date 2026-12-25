@@ -246,7 +246,8 @@ fn plain_rows(function: &str, file: &str) -> std::io::Result<Vec<PlainRow>> {
                 k: num(k)?,
                 x: num(x).map(|_| f64::NAN)?,
                 scale: oracle.abs()
-                    + oracle.abs() * (particle_rho.abs() + fluid_rho.abs()) / (particle_rho - fluid_rho).abs(),
+                    + oracle.abs() * (particle_rho.abs() + fluid_rho.abs())
+                        / (particle_rho - fluid_rho).abs(),
             }
         } else {
             let [_, a, b, route, error, o, k, x] = f[..] else {
