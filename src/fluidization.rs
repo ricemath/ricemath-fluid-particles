@@ -497,15 +497,12 @@ pub fn thonglimp_minimum_fluidization_reynolds<T: Float>(ar: T) -> Result<T, Err
 
 use crate::uncertain::{self, Dual, Measured, Propagated, Uncertain, UncertainError, Warning};
 
-type Core<const N: usize> = Result<(Dual<N>, Option<Warning>), UncertainError>;
+type Core<const N: usize> = Result<Pair<N>, UncertainError>;
+type Pair<const N: usize> = (Dual<N>, Option<Warning>);
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn inertial_dual(x: [f64; 1], _sd: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn inertial_dual(x: [f64; 1]) -> Pair<1> {
     let [p] = Dual::vars(x);
-    Ok((p.powf(-1.0).k(1.75 * 0.0408).powf(1.0 / 3.0), None))
+    (p.powf(-1.0).k(1.75 * 0.0408).powf(1.0 / 3.0), None)
 }
 
 fn viscous_dual(x: [f64; 1], _sd: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
@@ -526,56 +523,44 @@ fn pressure_drop_dual(x: [f64; 5], sd: [f64; 5], lower: [[f64; 5]; 5], _f: bool)
     Ok((h * e.k(-1.0).plus(1.0) * delta * g, warning))
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn bed_height_dual(x: [f64; 3], _sd: [f64; 3], _l: [[f64; 3]; 3], _f: bool) -> Core<3> {
+fn bed_height_dual(x: [f64; 3]) -> Pair<3> {
     let [h0, e0, e] = Dual::vars(x);
-    Ok((h0 * e0.k(-1.0).plus(1.0) / e.k(-1.0).plus(1.0), None))
+    (h0 * e0.k(-1.0).plus(1.0) / e.k(-1.0).plus(1.0), None)
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn ergun_dual(x: [f64; 3], _sd: [f64; 3], _l: [[f64; 3]; 3], _f: bool) -> Core<3> {
+fn ergun_dual(x: [f64; 3]) -> Pair<3> {
     let [ar, e, p] = Dual::vars(x);
     let m = e.k(-1.0).plus(1.0);
     let b = m.k(150.0) / (p * p * e * e * e);
     let ratio = ar / b;
     let q = (p.k(7.0) / m.k(150.0)) * ratio;
-    Ok((ratio.k(2.0) / q.plus(1.0).sqrt().plus(1.0), None))
+    (ratio.k(2.0) / q.plus(1.0).sqrt().plus(1.0), None)
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "all dual functions share one fallible signature with the guarded ones"
-)]
-fn fit_dual(c1: f64, c2: f64, x: [f64; 1]) -> Core<1> {
+fn fit_dual(c1: f64, c2: f64, x: [f64; 1]) -> Pair<1> {
     let [a] = Dual::vars(x);
     let t = a.k(c2);
-    Ok((t / t.plus(c1 * c1).sqrt().plus(c1), None))
+    (t / t.plus(c1 * c1).sqrt().plus(c1), None)
 }
-fn wen_yu_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn wen_yu_fit_dual(x: [f64; 1]) -> Pair<1> {
     fit_dual(33.7, 0.0408, x)
 }
-fn chitester_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn chitester_fit_dual(x: [f64; 1]) -> Pair<1> {
     fit_dual(28.7, 0.0494, x)
 }
-fn grace_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn grace_fit_dual(x: [f64; 1]) -> Pair<1> {
     fit_dual(27.2, 0.0408, x)
 }
-fn richardson_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn richardson_fit_dual(x: [f64; 1]) -> Pair<1> {
     fit_dual(25.7, 0.0365, x)
 }
-fn saxena_vogel_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn saxena_vogel_fit_dual(x: [f64; 1]) -> Pair<1> {
     fit_dual(25.28, 0.0571, x)
 }
-fn babu_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn babu_fit_dual(x: [f64; 1]) -> Pair<1> {
     fit_dual(25.25, 0.0651, x)
 }
-fn thonglimp_fit_dual(x: [f64; 1], _s: [f64; 1], _l: [[f64; 1]; 1], _f: bool) -> Core<1> {
+fn thonglimp_fit_dual(x: [f64; 1]) -> Pair<1> {
     fit_dual(31.6, 0.0425, x)
 }
 
@@ -645,7 +630,7 @@ fn wen_yu_voidage_inertial_propagation<T: Float>(
     uncertain::check_sd(sd, names)?;
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
-    let (dual, extra) = inertial_dual(x, sd.map(Float::to_f64), lower, full)?;
+    let (dual, extra) = inertial_dual(x);
     uncertain::assemble(
         value,
         sd,
