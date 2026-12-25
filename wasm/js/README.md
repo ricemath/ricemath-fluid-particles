@@ -1121,11 +1121,11 @@ A standard deviation that is negative, infinite or not a number throws an error 
 
 ## Accuracy
 
-The results of the module were compared with two outside references: the Python package `fluids` with numpy and scipy in double precision, and mpmath at 70 digits. The comparison has 4322 test rows for the 36 functions, in f64 and in f32. Of these rows, 1196 are error cases.
+The results of the module were compared with two outside references: the Python package `fluids` with numpy and scipy in double precision, and mpmath at 70 digits. The comparison has 4684 test rows for the 43 functions, in f64 and in f32. Of these rows, 1351 are error cases.
 
 The report gives the largest error of each function in units of `eps * scale` (the rounding step of the number type, times the size of the result). The largest value over all rows is 39.34 (`khan_richardson_drag_coefficient`, f64). The coefficients of some correlations come from the commonly quoted forms. They are not yet checked against their papers.
 
-The module gives the same bits as the native Rust build on all 4322 test rows. A correlation outside its stated range returns an error. It does not extrapolate. The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) lists each function.
+The module gives the same bits as the native Rust build on all test rows of the report. A correlation outside its stated range returns an error. It does not extrapolate. The [validation report](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) lists each function.
 
 ## Release notes
 

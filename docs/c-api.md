@@ -3472,7 +3472,7 @@ Rules for pointers and memory:
 
 ## Accuracy
 
-The file [`docs/validation-report.json`](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) has 72 rows: each function of the Rust crate, for `f64` and for `f32`. The rows cover 4322 test cases, with valid inputs and with inputs that must give an error. The results were compared with mpmath at 70 digits, and with the Python package `fluids` (with numpy and scipy in float64). The C library gives the same bits as the Rust crate. For each function, the report gives the largest error in units of `eps * scale`. The largest value of all rows is 39.34 (`khan_richardson_drag_coefficient`, `f64`). The coefficients of some correlations are the commonly quoted forms.
+The file [`docs/validation-report.json`](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) has 86 rows: each function of the Rust crate, for `f64` and for `f32`. The rows cover 4684 test cases, with valid inputs and with inputs that must give an error. The results were compared with mpmath at 70 digits, and with the Python package `fluids` (with numpy and scipy in float64). The C library gives the same bits as the Rust crate. For each function, the report gives the largest error in units of `eps * scale`. The largest value of all rows is 39.34 (`khan_richardson_drag_coefficient`, `f64`). The coefficients of some correlations are the commonly quoted forms.
 
 ## Release notes
 
