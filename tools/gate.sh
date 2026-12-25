@@ -700,6 +700,11 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --examp
 cobc -x -free -fstatic-call -I cobol/copy -o target/cobol/example cobol/examples/example.cob -L target/release -lricemath_fluid_particles_capi
 cobc -x -free -fstatic-call -I cobol/copy -o target/cobol/replay cobol/tests/replay.cob -L target/release -lricemath_fluid_particles_capi
 LD_LIBRARY_PATH="$PWD/target/release" target/cobol/example | diff -u cobol/examples/example.out -
+python3 -I cobol/tools/gen_uncertain.py --check
+cobc -x -free -fstatic-call -I cobol/copy -o target/cobol/measured cobol/examples/measured.cob -L target/release -lricemath_fluid_particles_capi
+cobc -x -free -fstatic-call -I cobol/copy -o target/cobol/uncertain cobol/tests/uncertain.cob -L target/release -lricemath_fluid_particles_capi
+LD_LIBRARY_PATH="$PWD/target/release" target/cobol/measured | diff -u cobol/examples/measured.out -
+LD_LIBRARY_PATH="$PWD/target/release" target/cobol/uncertain
 LD_LIBRARY_PATH="$PWD/target/release" RICEMATH_FLUID_PARTICLES_RESULTS="$PWD/target/cobol/fixture_results.tsv" target/cobol/replay
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
