@@ -4,19 +4,31 @@ use std::fs;
 use std::process::Command;
 
 fn run(args: &[&str]) -> std::process::Output {
-    Command::new("python3").arg("-I").args(args).output().expect("python3 runs")
+    Command::new("python3")
+        .arg("-I")
+        .args(args)
+        .output()
+        .expect("python3 runs")
 }
 
 #[test]
 fn generated_table_is_current() {
     let out = run(&["tools/gen_ada_uncertain_docs.py", "--check"]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
 fn coverage_check_passes_on_the_repository() {
     let out = run(&["tools/check_ada_coverage.py"]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
@@ -24,7 +36,10 @@ fn each_row_has_plain_and_measured_call() {
     let doc = fs::read_to_string("docs/ada.md").expect("docs/ada.md");
     let start = doc.find("<!-- ada-uncertain:start").expect("start");
     let end = doc.find("<!-- ada-uncertain:end").expect("end");
-    let rows: Vec<&str> = doc[start..end].lines().filter(|l| l.starts_with("| `")).collect();
+    let rows: Vec<&str> = doc[start..end]
+        .lines()
+        .filter(|l| l.starts_with("| `"))
+        .collect();
     assert_eq!(rows.len(), 74);
     for row in rows {
         assert!(row.contains("_M"), "no measured call: {row}");

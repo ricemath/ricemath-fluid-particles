@@ -43,7 +43,7 @@ def functions() -> list[tuple[str, str, list[str], list[str]]]:
             args = [n for names, _ in groups for n in names]
             meas = [n for names, kind in groups if "U.Measured" in kind for n in names]
             rows.append((package, found.group(1), args, meas))
-    return sorted(set((p, n, tuple(a), tuple(m)) for p, n, a, m in rows))
+    return sorted({(p, n, tuple(a), tuple(m)) for p, n, a, m in rows})
 
 
 def table() -> str:
@@ -55,9 +55,7 @@ def table() -> str:
     for package, name, args, meas in functions():
         plain = ", ".join(f"{a} => {a}" for a in args)
         unc = ", ".join(f"{a} => {a}_M" if a in meas else f"{a} => {a}" for a in args)
-        out.append(
-            f"| `{name}` | `{package}` | `{name} ({plain})` | `{name} ({unc})` |"
-        )
+        out.append(f"| `{name}` | `{package}` | `{name} ({plain})` | `{name} ({unc})` |")
     return "\n".join(out)
 
 
