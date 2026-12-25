@@ -70,14 +70,28 @@ macro_rules! suite {
                 for line in DATA.lines().filter(|l| !l.starts_with('#')) {
                     let mut fields = line.split('\t');
                     let name = fields.next().unwrap();
-                    let raw: Vec<f64> = fields.next().unwrap().split(',').map(|s| s.parse().unwrap()).collect();
+                    let raw: Vec<f64> = fields
+                        .next()
+                        .unwrap()
+                        .split(',')
+                        .map(|s| s.parse().unwrap())
+                        .collect();
                     let want: Vec<f64> = fields.map(|s| s.parse().unwrap()).collect();
                     let a: Vec<$ty> = raw.iter().map(|v| <$ty as Float>::from_f64(*v)).collect();
                     if name == "basset" {
                         let mut out: $ty = -17.0;
                         // SAFETY: valid samples, output and null detail.
                         let status = unsafe {
-                            c::$basset(a[4..].as_ptr(), a.len() - 4, a[0], a[1], a[2], a[3], &mut out, core::ptr::null_mut())
+                            c::$basset(
+                                a[4..].as_ptr(),
+                                a.len() - 4,
+                                a[0],
+                                a[1],
+                                a[2],
+                                a[3],
+                                &mut out,
+                                core::ptr::null_mut(),
+                            )
                         };
                         assert_eq!(status, 0, "{line}");
                         close(Float::to_f64(out), want[0], $tol, line);
@@ -106,13 +120,38 @@ macro_rules! suite {
                 let mut out: $ty = -17.0;
                 let mut detail = blank();
                 // SAFETY: valid pointers.
-                let status = unsafe { c::$basset(samples.as_ptr(), 1, 0.01, 0.001, 1000.0, 0.001, &mut out, &mut detail) };
+                let status = unsafe {
+                    c::$basset(
+                        samples.as_ptr(),
+                        1,
+                        0.01,
+                        0.001,
+                        1000.0,
+                        0.001,
+                        &mut out,
+                        &mut detail,
+                    )
+                };
                 assert_eq!(status, 257);
                 assert_eq!(out, -17.0);
                 assert_eq!(detail.code, 257);
-                assert_eq!(&detail.field[..17], b"relative_velocity".map(|b| b as _).as_slice());
+                assert_eq!(
+                    &detail.field[..17],
+                    b"relative_velocity".map(|b| b as _).as_slice()
+                );
                 // SAFETY: a null sample pointer is an error, not a read.
-                let status = unsafe { c::$basset(core::ptr::null(), 2, 0.01, 0.001, 1000.0, 0.001, &mut out, core::ptr::null_mut()) };
+                let status = unsafe {
+                    c::$basset(
+                        core::ptr::null(),
+                        2,
+                        0.01,
+                        0.001,
+                        1000.0,
+                        0.001,
+                        &mut out,
+                        core::ptr::null_mut(),
+                    )
+                };
                 assert_eq!(status, 5 + 256);
             }
 
@@ -127,13 +166,39 @@ macro_rules! suite {
                 let moving = [0.0, 0.0, 0.1, 0.0];
                 // SAFETY: valid pointers and a callback that does not unwind.
                 let status = unsafe {
-                    c::$step(Some(nan_drag), core::ptr::null_mut(), moving.as_ptr(), v[0], v[1], v[2], v[3], v[4], v[5..7].as_ptr(), 1e-4, out.as_mut_ptr(), core::ptr::null_mut())
+                    c::$step(
+                        Some(nan_drag),
+                        core::ptr::null_mut(),
+                        moving.as_ptr(),
+                        v[0],
+                        v[1],
+                        v[2],
+                        v[3],
+                        v[4],
+                        v[5..7].as_ptr(),
+                        1e-4,
+                        out.as_mut_ptr(),
+                        core::ptr::null_mut(),
+                    )
                 };
                 assert_eq!(status, 3);
                 assert_eq!(out, [-17.0; 4]);
                 // SAFETY: a null callback is checked before use.
                 let status = unsafe {
-                    c::$step(None, core::ptr::null_mut(), state.as_ptr(), v[0], v[1], v[2], v[3], v[4], v[5..7].as_ptr(), 1e-4, out.as_mut_ptr(), core::ptr::null_mut())
+                    c::$step(
+                        None,
+                        core::ptr::null_mut(),
+                        state.as_ptr(),
+                        v[0],
+                        v[1],
+                        v[2],
+                        v[3],
+                        v[4],
+                        v[5..7].as_ptr(),
+                        1e-4,
+                        out.as_mut_ptr(),
+                        core::ptr::null_mut(),
+                    )
                 };
                 assert_eq!(status, 5 + 256);
             }
@@ -141,5 +206,21 @@ macro_rules! suite {
     };
 }
 
-suite!(f64, double, rm_fluidparticles_basset_history_force, rm_fluidparticles_particle_trajectory_step, c::rm_fluidparticles_schiller_naumann_drag_coefficient, 1e-13, 1e-8);
-suite!(f32, single, rm_fluidparticles_basset_history_force_f32, rm_fluidparticles_particle_trajectory_step_f32, c::rm_fluidparticles_schiller_naumann_drag_coefficient_f32, 3e-5, 2e-3);
+suite!(
+    f64,
+    double,
+    rm_fluidparticles_basset_history_force,
+    rm_fluidparticles_particle_trajectory_step,
+    c::rm_fluidparticles_schiller_naumann_drag_coefficient,
+    1e-13,
+    1e-8
+);
+suite!(
+    f32,
+    single,
+    rm_fluidparticles_basset_history_force_f32,
+    rm_fluidparticles_particle_trajectory_step_f32,
+    c::rm_fluidparticles_schiller_naumann_drag_coefficient_f32,
+    3e-5,
+    2e-3
+);

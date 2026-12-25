@@ -600,7 +600,12 @@ macro_rules! particle_motion {
     };
 }
 
-particle_motion!(rm_fluidparticles_particle_trajectory_step, rm_fluidparticles_particle_trajectory_step_f32, rm_fluidparticles_basset_history_force, rm_fluidparticles_basset_history_force_f32);
+particle_motion!(
+    rm_fluidparticles_particle_trajectory_step,
+    rm_fluidparticles_particle_trajectory_step_f32,
+    rm_fluidparticles_basset_history_force,
+    rm_fluidparticles_basset_history_force_f32
+);
 
 // X34: non-Newtonian fluids, bubbles and drops, random-bed voidage.
 #[rustfmt::skip]
