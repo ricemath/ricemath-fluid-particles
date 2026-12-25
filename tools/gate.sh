@@ -370,6 +370,9 @@ PYPACKAGE
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "each C uncertainty form has an Ada overload (standard-library check)"
+python3 -I tools/check_ada_coverage.py
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -619,8 +622,40 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_PARTICLES_LIB="$PWD/t
 step "Python: maturin wheel (pyo3 module and ctypes layer) build, install in a fresh venv, replay"
 # The gate allows no missing-tool skip path (gate-prerequisites.mjs), so a missing maturin fails.
 bash tools/python_wheel.sh
+step "Python: source package holds the Rust sources and no built library; install it with no C library and replay"
+python3 -I tools/gen_keep.py --check
+python3 -I -c 'import pathlib, sys; [p.unlink() for p in pathlib.Path(sys.argv[1]).glob("*")] if pathlib.Path(sys.argv[1]).is_dir() else None' target/sdist-out
+mkdir -p target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out >/dev/null 2>&1) || fail "maturin sdist failed"
+python3 -I - target/sdist-out <<'PYSDIST'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("pyrmathfluidparticles-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"sdist: expected one source package, found {[p.name for p in archives]}")
+with tarfile.open(archives[0]) as tar:
+    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+for prefix in ("src/", "capi/src/", "python/pyo3/src/"):
+    if not any(name.startswith(prefix) and name.endswith(".rs") for name in names):
+        sys.exit(f"sdist: no Rust source under {prefix}")
+for need in ("Cargo.toml", "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if need not in names:
+        sys.exit(f"sdist: {need} is missing")
+built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd")) or "/_lib/" in n]
+if built:
+    sys.exit(f"sdist: built files in the source package: {built}")
+print(f"sdist: {archives[0].name} holds {len(names)} files, no built library")
+PYSDIST
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+step "Python: free-threaded feature checks with the normal Python"
+(cd python/pyo3 && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" cargo check --offline --locked --no-default-features --features free-threaded)
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
+step "Go: uncertainty coverage test and generated user page"
+cargo test --offline --locked $J --test go_uncertain_coverage
+python3 tools/gen_go_uncertain_docs.py --check
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod

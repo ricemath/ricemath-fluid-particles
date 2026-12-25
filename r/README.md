@@ -873,71 +873,140 @@ A function that takes `drag` accepts your own R function of the Reynolds number.
 
 `dimensionless_diameter(diameter, rho_particle, rho_fluid, mu, g)`
 
-**In plain words:** Computes the dimensionless diameter (1).
+**In plain words:** Turns a particle diameter into the dimensionless diameter `d*` that settling laws use.
 
-**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `mu`, `g` (SI units).
+**Inputs:**
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
 
-**Result:** One number.
+**Result:** The dimensionless diameter (no unit).
+
+**It fails when:**
+- An input is not finite, or is 0 or less (`InvalidInput`).
+- The result is too large for the number type (`NoValue`).
 
 ### `dimensionless_velocity`
 
 `dimensionless_velocity(velocity, rho_particle, rho_fluid, mu, g)`
 
-**In plain words:** Computes the dimensionless velocity (1).
+**In plain words:** Turns a particle speed into the dimensionless velocity `v*` that settling laws use. The sign of the speed does not matter.
 
-**Inputs:** `velocity`, `rho_particle`, `rho_fluid`, `mu`, `g` (SI units).
+**Inputs:**
+- `velocity`: particle speed, in m/s. It must be finite; the sign is ignored.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `rho_fluid`: fluid density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `g`: gravity, in m/s^2. It must be more than 0.
 
-**Result:** One number.
+**Result:** The dimensionless velocity (no unit).
+
+**It fails when:**
+- An input is not finite, or the density, viscosity or gravity is 0 or less (`InvalidInput`).
+- The two densities are equal, or the result is too large (`NoValue`).
 
 ### `stokes_number`
 
 `stokes_number(velocity, diameter, rho_particle, mu, length)`
 
-**In plain words:** Computes the Stokes number (1).
+**In plain words:** Tells you how well a particle follows the flow: the ratio of its stopping time to a flow time.
 
-**Inputs:** `velocity`, `diameter`, `rho_particle`, `mu`, `length` (SI units).
+**Inputs:**
+- `velocity`: flow speed, in m/s. It must be finite; the sign is ignored.
+- `diameter`: particle diameter, in m. It must be more than 0.
+- `rho_particle`: particle density, in kg/m^3. It must be more than 0.
+- `mu`: fluid viscosity, in Pa s. It must be more than 0.
+- `length`: length of the flow, in m. It must be more than 0.
 
-**Result:** One number.
+**Result:** The Stokes number (no unit): `rho_particle * diameter^2 * |velocity| / (18 * mu * length)`.
+
+**It fails when:**
+- An input is outside its range or not finite (`InvalidInput`).
+- The result is not finite (`NoValue`).
+
+**Example:** With `velocity` 0.1, `diameter` 1e-5, `rho_particle` 2650, `mu` 1e-3 and `length` 0.01, the result is `1.47222222222222e-4`.
+
+**How it fits:** Use it with [`stokes_relaxation_time`](#stokes_relaxation_time) to judge if a particle follows the flow.
 
 ### `ferguson_church_dimensionless_velocity`
 
 `ferguson_church_dimensionless_velocity(d_star, c1, c2)`
 
-**In plain words:** Computes the Ferguson-Church dimensionless velocity (1).
+**In plain words:** Gives the dimensionless settling velocity of a grain from its dimensionless diameter, with the law of Ferguson and Church.
 
-**Inputs:** `d_star`, `c1`, `c2` (SI units).
+**Inputs:**
+- `d_star`: the dimensionless diameter (no unit). It must be finite and 0 or more.
+- `c1`: the viscous constant (no unit). It must be more than 0. The usual value is 18.
+- `c2`: the shape constant (no unit). It must be more than 0. The usual values are 0.4 (smooth spheres), 1.0 (natural grains) and 1.2 (angular grains).
 
-**Result:** One number.
+**Result:** The dimensionless velocity `w*` (no unit). It is 0 for `d_star` 0.
+
+**It fails when:**
+- An input is not finite, `c1` or `c2` is 0 or less, or `d_star` is below 0 (`InvalidInput`).
+- The result is not finite (`NoValue`).
 
 ### `hadamard_rybczynski_factor`
 
 `hadamard_rybczynski_factor(viscosity_ratio)`
 
-**In plain words:** Computes the Hadamard-Rybczynski factor (1).
+**In plain words:** Tells how much a drop or bubble with a fluid inside drags less than a solid sphere of the same size.
 
-**Inputs:** `viscosity_ratio` (SI units).
+**Inputs:**
+- `viscosity_ratio`: inner viscosity divided by outer viscosity (no unit). It must be finite and 0 or more.
 
-**Result:** One number.
+**Result:** The factor (no unit), from 2/3 for a bubble to 1 for a solid sphere.
+
+**It fails when:**
+- `viscosity_ratio` is not finite or is below 0 (`InvalidInput`).
+- The result is not finite (`NoValue`).
 
 ### `hadamard_rybczynski_drag_coefficient`
 
 `hadamard_rybczynski_drag_coefficient(re, viscosity_ratio)`
 
-**In plain words:** Computes the Hadamard-Rybczynski drag coefficient (1).
+**In plain words:** Gives the drag coefficient of a drop or bubble in slow flow.
 
-**Inputs:** `re`, `viscosity_ratio` (SI units).
+**Inputs:**
+- `re`: Reynolds number (no unit). It must be more than 0 and at most 1.
+- `viscosity_ratio`: inner viscosity divided by outer viscosity (no unit). It must be finite and 0 or more.
 
-**Result:** One number.
+**Result:** The drag coefficient (no unit): the factor of `Hadamard_Rybczynski_Factor` times `24 / re`.
+
+**It fails when:**
+- An input is not finite or outside its range (`InvalidInput`).
+- `re` is above 1 (`OutOfRange`).
+- The result is not finite (`NoValue`).
+
+**Example:** With `re` 0.1 and `viscosity_ratio` 0.5, the result is `186.666666666667`.
+
+**How it fits:** It uses [`hadamard_rybczynski_factor`](#hadamard_rybczynski_factor) and [`stokes_drag_coefficient`](#stokes_drag_coefficient).
 
 ### `hadamard_rybczynski_terminal_velocity`
 
 `hadamard_rybczynski_terminal_velocity(diameter, rho_particle, rho_fluid, mu, mu_particle, g)`
 
-**In plain words:** Computes the Hadamard-Rybczynski terminal velocity (m/s).
+**In plain words:** Tells you how fast a drop or bubble rises or falls at its steady speed in slow flow.
 
-**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `mu`, `mu_particle`, `g` (SI units).
+**Inputs:**
+- `diameter`: diameter, in m. It must be more than 0.
+- `rho_particle`: density of the drop, in kg/m^3. It must be more than 0.
+- `rho_fluid`: density of the fluid, in kg/m^3. It must be more than 0.
+- `mu`: viscosity of the fluid, in Pa s. It must be more than 0.
+- `mu_particle`: viscosity inside the drop, in Pa s. It must be finite and 0 or more.
+- `g`: gravity, in m/s^2. It must be more than 0.
 
-**Result:** One number.
+**Result:** The speed, in m/s. It is a magnitude and is 0 for equal densities. A ratio `mu_particle / mu` that overflows gives the solid-sphere limit (factor 1).
+
+**It fails when:**
+- An input is not finite or outside its range (`InvalidInput`).
+- The Reynolds number of the particle is above 1 (`OutOfRange`).
+- The result is not finite (`NoValue`).
+
+**Example:** With `diameter` 1e-4, `rho_particle` 1000.01, `rho_fluid` 1000, `mu` 1e-3, `mu_particle` 1e-6 and `g` 9.81, the result is `8.17091862205947e-8`.
+
+**How it fits:** For a solid sphere, use [`stokes_terminal_velocity`](#stokes_terminal_velocity).
 
 ### `holzer_sommerfeld_drag_coefficient`
 

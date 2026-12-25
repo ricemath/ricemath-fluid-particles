@@ -208,4 +208,28 @@ package body Terminal is
          return Value (V);
       end;
    end Stokes_Terminal_Velocity;
+
+   function Stokes_Terminal_Velocity
+     (Diameter, Rho_Particle, Rho_Fluid, Mu, G : U.Measured)
+      return U.Measured_Result
+   is
+      function Plain (X : U.Real_Array) return Result
+      is (Stokes_Terminal_Velocity (X (1), X (2), X (3), X (4), X (5)));
+      function Run is new U.Propagate_Numeric (Plain);
+   begin
+      return
+        Run
+          ([Diameter.Value,
+            Rho_Particle.Value,
+            Rho_Fluid.Value,
+            Mu.Value,
+            G.Value],
+           [Diameter.Std_Dev,
+            Rho_Particle.Std_Dev,
+            Rho_Fluid.Std_Dev,
+            Mu.Std_Dev,
+            G.Std_Dev],
+           "diameter,rho_particle,rho_fluid,mu,g");
+   end Stokes_Terminal_Velocity;
+
 end Terminal;

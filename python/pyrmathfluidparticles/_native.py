@@ -1,6 +1,7 @@
 """Native ABI declarations and deterministic shared library loading."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -96,11 +97,21 @@ MISSING_PROTOTYPES = {
 }
 
 
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module without importing it, or None when it is not found."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> ct.CDLL:
     """Load the override, wheel or repository release library and declare every C signature.
 
     The order is: ``RICEMATH_FLUID_PARTICLES_LIB`` when set (used alone), else the
-    ``_lib/`` copy inside an installed wheel, else ``target/release/`` of this checkout.
+    ``_lib/`` copy inside an installed wheel, else ``target/release/`` of this checkout, else the
+    file of the pyo3 module (a source package keeps the C functions there; it is not imported).
     """
     filename = {
         "darwin": "libricemath_fluid_particles_capi.dylib",
@@ -115,6 +126,9 @@ def load() -> ct.CDLL:
     else:
         candidates = [str(path) for path in (bundled, fallback) if path.is_file()]
         candidates = candidates or [str(fallback)]
+        module = module_file()
+        if module is not None:
+            candidates.append(str(module))
     library = None
     errors = []
     for candidate in candidates:
@@ -126,7 +140,7 @@ def load() -> ct.CDLL:
     if library is None:
         message = (
             f"RICEMATH_FLUID_PARTICLES_LIB={override!r}; wheel={bundled}; "
-            f"fallback={fallback}: {'; '.join(errors)}"
+            f"fallback={fallback}; module file={module_file()}: {'; '.join(errors)}"
         )
         raise LibraryNotFoundError(message)
     for name, parameters in (PROTOTYPES | X34_PROTOTYPES | MISSING_PROTOTYPES).items():

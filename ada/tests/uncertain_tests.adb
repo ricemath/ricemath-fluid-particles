@@ -1,10 +1,13 @@
 with Drag_Basic;
+with Numbers;
 with AUnit.Assertions;         use AUnit.Assertions;
 with Ricemath_Fluid_Particles; use Ricemath_Fluid_Particles;
 
 package body Uncertain_Tests is
    package Drag is new Drag_Basic (Long_Float, Double);
    package U renames Drag.U;
+   package Num is new Numbers (Long_Float, Double);
+   package NU renames Num.U;
    use type U.Note_Kind;
 
    procedure Measured_Drag (T : in out Test) is
@@ -58,4 +61,38 @@ package body Uncertain_Tests is
             null;
       end;
    end Measured_Drag;
+   procedure Numeric_Gradient (T : in out Test) is
+      pragma Unreferenced (T);
+      D   : constant Long_Float := 0.001;
+      Ar  : constant Double.Result :=
+        Num.Archimedes_Number (D, 2500.0, 1000.0, 0.001, 9.81);
+      R   : constant NU.Measured_Result :=
+        Num.Archimedes_Number
+          ((D, 1.0e-5),
+           (2500.0, 0.0),
+           (1000.0, 0.0),
+           (0.001, 0.0),
+           (9.81, 0.0));
+      Bad : constant NU.Measured_Result :=
+        Num.Archimedes_Number
+          ((-D, 1.0e-5),
+           (2500.0, 0.0),
+           (1000.0, 0.0),
+           (0.001, 0.0),
+           (9.81, 0.0));
+   begin
+      Assert (R.Success and then Ar.Success, "success");
+      Assert (R.Output.Raw_Value = Ar.Value, "nominal bits");
+      --  Ar is proportional to d**3, so dAr/dd = 3 Ar / d.
+      Assert
+        (abs (R.Output.Gradient (1) - 3.0 * Ar.Value / D)
+         < 1.0e-6 * abs (3.0 * Ar.Value / D),
+         "numeric gradient");
+      Assert
+        (abs (R.Output.Raw_Dev - 3.0 * Ar.Value / D * 1.0e-5)
+         < 1.0e-6 * R.Output.Raw_Dev,
+         "std_dev");
+      Assert (not Bad.Success, "plain error kept");
+   end Numeric_Gradient;
+
 end Uncertain_Tests;

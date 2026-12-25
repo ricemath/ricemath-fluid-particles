@@ -292,3 +292,12 @@ The fifteen drag functions in part 1 have no formula corners or jumps.
 Not seams, listed so that they are not mistaken for one: the minimum and maximum scaling in
 `almedeij_drag_coefficient` (a guard against overflow; the value is the same), and the bisection
 of `wen_yu_voidage_inertial` and `wen_yu_voidage_viscous` (a solver, with no change of formula).
+
+## Ada coverage gate
+
+`tools/check_ada_coverage.py` fails when a C function with a `_u` or `_propagate` form has no same-name Ada overload. The exemption list is empty.
+
+Go: every function of the first table has a `U` and a `Propagate` form in `go/`; the table of
+`docs/go.md` lists them. `tests/go_uncertain_coverage.rs`, run by the gate, reads the C header and
+fails when a function with a `_u` or `_propagate` form has none in `go/`. Its list of functions
+without a Go form is empty.
