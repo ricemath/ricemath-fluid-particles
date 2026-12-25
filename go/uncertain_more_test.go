@@ -178,3 +178,88 @@ var moreCases = []multiCase{
 }
 
 func TestMoreReferenceReplay(t *testing.T) { replayMulti(t, moreCases) }
+
+// A correlated case: the variance is g' C g with the full gradient, not the sum of squares.
+func TestMoreCorrelated(t *testing.T) {
+	v := []float64{1e-4, 2500, 1000, 1e-3, 9.81}
+	s := []float64{1e-6, 25, 10, 1e-5, 0.01}
+	rho := 0.5
+	c := [][]float64{{1, 0, 0, 0, 0}, {0, 1, rho, 0, 0}, {0, rho, 1, 0, 0}, {0, 0, 0, 1, 0}, {0, 0, 0, 0, 1}}
+	p, err := StokesTerminalVelocityPropagate(v, s, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q, err := StokesTerminalVelocityPropagate(v, s, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := p.Gradient
+	sum := 0.0
+	for i := range g {
+		sum += g[i] * g[i] * s[i] * s[i]
+	}
+	cross := 2 * rho * g[1] * g[2] * s[1] * s[2]
+	want := math.Sqrt(sum + cross)
+	if math.Abs(p.Output.StdDev-want) > 1e-12*want || math.Abs(q.Output.StdDev-math.Sqrt(sum)) > 1e-12*want {
+		t.Fatalf("got %v %v want %v %v", p.Output.StdDev, q.Output.StdDev, want, math.Sqrt(sum))
+	}
+	if p.Output.StdDev == q.Output.StdDev {
+		t.Fatal("correlation had no effect")
+	}
+}
+
+// The Richardson-Zaki exponent has a continuous kink at Re = 500: the seam rule gives a near_limit warning.
+func TestMoreSeam(t *testing.T) {
+	u, err := RichardsonZakiExponentU(Measured[float64]{500.0, 1.0}, Exact(0.1))
+	if err != nil || u.Warning == nil || u.Warning.Kind != WarningNearLimit || u.Warning.Input != "re" {
+		t.Fatalf("%v %v", u, err)
+	}
+	plain, _ := RichardsonZakiExponent(500.0, 0.1)
+	if math.Float64bits(u.Value) != math.Float64bits(plain) {
+		t.Fatal("seam value bits differ")
+	}
+	far, err := RichardsonZakiExponentU(Measured[float64]{5.0, 0.01}, Exact(0.1))
+	if err != nil || far.Warning != nil {
+		t.Fatalf("%v %v", far, err)
+	}
+	// A jump across the seam at Re = 1 is unavailable.
+	_, err = RichardsonZakiExponentU(Measured[float64]{1.0, 0.0001}, Exact(0.1))
+	var un *UnavailableError
+	if !errors.As(err, &un) {
+		t.Fatalf("jump seam: %v", err)
+	}
+}
+
+// Near a limit the result warns; the density difference at zero is unavailable.
+func TestMoreNearLimitAndUnavailable(t *testing.T) {
+	u, err := RandomBedVoidageJescharU(Measured[float64]{0.49, 0.01})
+	if err != nil || u.Warning == nil || u.Warning.Input != "diameter_ratio" {
+		t.Fatalf("%v %v", u, err)
+	}
+	u, err = StokesTerminalVelocityU(Measured[float64]{1.06e-4, 1e-6}, Exact(2500.0), Exact(1000.0), Exact(1e-3), Exact(9.81))
+	if err != nil || u.Warning == nil || u.Warning.Input != "diameter" {
+		t.Fatalf("stokes near the Re limit: %v %v", u, err)
+	}
+	var un *UnavailableError
+	_, err = MortonNumberU(Measured[float64]{1000.5, 1.0}, Measured[float64]{1000.0, 1.0}, Exact(1e-3), Exact(0.07), Exact(9.81))
+	if !errors.As(err, &un) {
+		t.Fatalf("density difference: %v", err)
+	}
+	if _, err = PowerLawParticleReynoldsNumberU(Measured[float64]{0.001, 0.01}, Exact(1e-3), Exact(1000.0), Exact(1.0), Exact(1.0)); !errors.As(err, &un) {
+		t.Fatalf("velocity near zero: %v", err)
+	}
+}
+
+// The plain call is not changed: errors keep their types.
+func TestMorePlainUnchanged(t *testing.T) {
+	var in *InvalidInputError
+	if _, err := MortonNumber(-1.0, 1.0, 1.0, 1.0, 1.0); !errors.As(err, &in) {
+		t.Fatal(err)
+	}
+	if _, err := MunroeWallFactor(1.5); err == nil {
+		t.Fatal("wall ratio above 1 accepted")
+	}
+	if _, err := MunroeWallFactorU(Exact(1.5)); err == nil {
+		t.Fatal("U accepted a plain error input")
+	}
+}
