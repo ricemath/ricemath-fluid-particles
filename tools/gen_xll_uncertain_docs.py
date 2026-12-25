@@ -1,7 +1,8 @@
 """Write the example table of docs/excel-xll.md (between the xll-uncertain markers).
 
-Each row gives the plain call and the `_U` call of one function that `excel-xll/src/udf_list.h`
-registers with an uncertain form, with cell references for the arguments and the standard deviations.
+Each row gives the plain call and the `_U` call of one function that
+`excel-xll/src/udf_list.h` registers with an uncertain form,
+with cell references for the arguments and the standard deviations.
 The argument names come from the C header. Use --check to fail when the page differs.
 Standard library only.
 """
@@ -29,7 +30,9 @@ def cell(index: int) -> str:
 
 def rows() -> list[str]:
     """Return one table row for each registered function that has a `_U` form."""
-    header = (ROOT / "capi/include/ricemath_fluid_particles_uncertain.h").read_text(encoding="utf-8")
+    header = (ROOT / "capi/include/ricemath_fluid_particles_uncertain.h").read_text(
+        encoding="utf-8"
+    )
     listing = (ROOT / "excel-xll/src/udf_list.h").read_text(encoding="utf-8")
     out = []
     for line in sorted(listing.splitlines()):
@@ -40,8 +43,11 @@ def rows() -> list[str]:
         sig = re.search(rf"rm_fluidparticles_{name}_u\(([^)]*)\)", header)
         if sig is None:
             sys.exit(f"{name}: no _u form in the C header")
-        count = sum(1 for p in sig.group(1).split(",") if p.strip().startswith("rm_measured ")
-                    and "_out" not in p)
+        count = sum(
+            1
+            for p in sig.group(1).split(",")
+            if p.strip().startswith("rm_measured ") and "_out" not in p
+        )
         plain = ",".join(cell(i) for i in range(count))
         unc = ",".join(cell(i) for i in range(2 * count))
         upper = name.upper()
@@ -59,11 +65,12 @@ def render(text: str) -> str:
 
 
 def main() -> None:
+    """Write the page, or with --check compare it."""
     old = PAGE.read_text(encoding="utf-8")
     new = render(old)
     if "--check" in sys.argv:
         if new != old:
-            sys.exit("docs/excel-xll.md differs from the generated text; run tools/gen_xll_uncertain_docs.py")
+            sys.exit("docs/excel-xll.md is not generated: run tools/gen_xll_uncertain_docs.py")
         return
     PAGE.write_text(new, encoding="utf-8")
 
