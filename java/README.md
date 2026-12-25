@@ -8,6 +8,17 @@ Use Java 22 or newer. No third-party Java package is needed.
 
 ## Install
 
+The package is not on Maven Central yet. Until then, build it from the source:
+
+1. Build the C library: `cargo build --release -p ricemath-fluid-particles-capi`.
+2. Put the library in `java/src/main/resources/native/<os>-<arch>/`, or name it on each run with
+   `-Dricemath.fluid-particles.lib=/absolute/path/to/library`.
+3. Compile the Java files: `javac --release 22 -d out $(find java/src/main/java -name '*.java')`.
+4. Make the jar: `jar --create --file ricemath-fluid-particles.jar -C out .`
+   (add `-C java/src/main/resources .` to include the library).
+
+When the package is on Maven Central, this command installs it:
+
 Add this Maven dependency:
 
 ```xml

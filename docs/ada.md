@@ -10,13 +10,13 @@ The Ada package is a native port. It has no C code and no other library. It give
 
 ## Install
 
-With Alire, add the crate to your project:
+The crate is not in the Alire index yet. Make a copy of this repository, then add the crate from the copy:
 
 ```sh
-alr with ricemath_fluid_particles
+alr with ricemath_fluid_particles --use=<path of the copy>/ada
 ```
 
-From a clone of the repository, add the project file to your own project file:
+Or, from a copy of the repository, add the project file to your own project file and build with `gprbuild`:
 
 ```ada
 with "ada/ricemath_fluid_particles.gpr";
