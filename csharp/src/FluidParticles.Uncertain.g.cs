@@ -3,14 +3,14 @@ namespace RiceMath.FluidParticles;
 
 public static partial class FluidParticles
 {
-    /// <summary>Measured call of the dimensionless particle Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, diameter, rho_fluid, mu, *out.</summary>
+    /// <summary>Measured call of the dimensionless particle Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, diameter, rho_fluid, mu.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult ParticleReynoldsNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("particle_reynolds_number", ["velocity", "diameter", "rho_fluid", "mu", "*out"], values, stdDevs, correlation);
+        return Propagate("particle_reynolds_number", ["velocity", "diameter", "rho_fluid", "mu"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless particle Reynolds number. Each input is a measured number, in the order of the plain method. For correlated inputs call ParticleReynoldsNumberPropagate.</summary>
@@ -18,21 +18,20 @@ public static partial class FluidParticles
     /// <param name="diameter">The measured input diameter.</param>
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult ParticleReynoldsNumber(Measured velocity, Measured diameter, Measured rhoFluid, Measured mu, Measured *out)
+    public static MeasuredResult ParticleReynoldsNumber(Measured velocity, Measured diameter, Measured rhoFluid, Measured mu)
     {
-        return ParticleReynoldsNumberPropagate([velocity.Value, diameter.Value, rhoFluid.Value, mu.Value, *out.Value], [velocity.StdDev, diameter.StdDev, rhoFluid.StdDev, mu.StdDev, *out.StdDev]);
+        return ParticleReynoldsNumberPropagate([velocity.Value, diameter.Value, rhoFluid.Value, mu.Value], [velocity.StdDev, diameter.StdDev, rhoFluid.StdDev, mu.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless packed bed Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, diameter, rho_fluid, mu, voidage, *out.</summary>
+    /// <summary>Measured call of the dimensionless packed bed Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, diameter, rho_fluid, mu, voidage.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult PackedBedReynoldsNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("packed_bed_reynolds_number", ["velocity", "diameter", "rho_fluid", "mu", "voidage", "*out"], values, stdDevs, correlation);
+        return Propagate("packed_bed_reynolds_number", ["velocity", "diameter", "rho_fluid", "mu", "voidage"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless packed bed Reynolds number. Each input is a measured number, in the order of the plain method. For correlated inputs call PackedBedReynoldsNumberPropagate.</summary>
@@ -41,21 +40,20 @@ public static partial class FluidParticles
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
     /// <param name="voidage">The measured input voidage.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult PackedBedReynoldsNumber(Measured velocity, Measured diameter, Measured rhoFluid, Measured mu, Measured voidage, Measured *out)
+    public static MeasuredResult PackedBedReynoldsNumber(Measured velocity, Measured diameter, Measured rhoFluid, Measured mu, Measured voidage)
     {
-        return PackedBedReynoldsNumberPropagate([velocity.Value, diameter.Value, rhoFluid.Value, mu.Value, voidage.Value, *out.Value], [velocity.StdDev, diameter.StdDev, rhoFluid.StdDev, mu.StdDev, voidage.StdDev, *out.StdDev]);
+        return PackedBedReynoldsNumberPropagate([velocity.Value, diameter.Value, rhoFluid.Value, mu.Value, voidage.Value], [velocity.StdDev, diameter.StdDev, rhoFluid.StdDev, mu.StdDev, voidage.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Archimedes number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, g, *out.</summary>
+    /// <summary>Measured call of the dimensionless Archimedes number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult ArchimedesNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("archimedes_number", ["diameter", "rho_particle", "rho_fluid", "mu", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("archimedes_number", ["diameter", "rho_particle", "rho_fluid", "mu", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Archimedes number. Each input is a measured number, in the order of the plain method. For correlated inputs call ArchimedesNumberPropagate.</summary>
@@ -64,562 +62,533 @@ public static partial class FluidParticles
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult ArchimedesNumber(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g, Measured *out)
+    public static MeasuredResult ArchimedesNumber(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g)
     {
-        return ArchimedesNumberPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value, *out.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, g.StdDev, *out.StdDev]);
+        return ArchimedesNumberPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Stokes drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Stokes drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult StokesDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("stokes_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("stokes_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Stokes drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call StokesDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult StokesDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult StokesDragCoefficient(Measured re)
     {
-        return StokesDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return StokesDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Oseen drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Oseen drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult OseenDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("oseen_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("oseen_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Oseen drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call OseenDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult OseenDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult OseenDragCoefficient(Measured re)
     {
-        return OseenDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return OseenDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Schiller-Naumann drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Schiller-Naumann drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult SchillerNaumannDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("schiller_naumann_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("schiller_naumann_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Schiller-Naumann drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call SchillerNaumannDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult SchillerNaumannDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult SchillerNaumannDragCoefficient(Measured re)
     {
-        return SchillerNaumannDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return SchillerNaumannDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Clift-Gauvin drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Clift-Gauvin drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult CliftGauvinDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("clift_gauvin_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("clift_gauvin_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Clift-Gauvin drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call CliftGauvinDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult CliftGauvinDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult CliftGauvinDragCoefficient(Measured re)
     {
-        return CliftGauvinDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return CliftGauvinDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Haider-Levenspiel drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Haider-Levenspiel drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult HaiderLevenspielDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("haider_levenspiel_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("haider_levenspiel_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Haider-Levenspiel drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call HaiderLevenspielDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult HaiderLevenspielDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult HaiderLevenspielDragCoefficient(Measured re)
     {
-        return HaiderLevenspielDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return HaiderLevenspielDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Morrison drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Morrison drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult MorrisonDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("morrison_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("morrison_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Morrison drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call MorrisonDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult MorrisonDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult MorrisonDragCoefficient(Measured re)
     {
-        return MorrisonDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return MorrisonDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the Almedeij dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the Almedeij dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult AlmedeijDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("almedeij_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("almedeij_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Almedeij dimensionless result (1). Each input is a measured number, in the order of the plain method. For correlated inputs call AlmedeijDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult AlmedeijDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult AlmedeijDragCoefficient(Measured re)
     {
-        return AlmedeijDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return AlmedeijDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the Ceylan dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the Ceylan dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult CeylanDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("ceylan_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("ceylan_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Ceylan dimensionless result (1). Each input is a measured number, in the order of the plain method. For correlated inputs call CeylanDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult CeylanDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult CeylanDragCoefficient(Measured re)
     {
-        return CeylanDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return CeylanDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Cheng drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Cheng drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult ChengDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("cheng_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("cheng_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Cheng drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call ChengDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult ChengDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult ChengDragCoefficient(Measured re)
     {
-        return ChengDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return ChengDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Khan-Richardson drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Khan-Richardson drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult KhanRichardsonDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("khan_richardson_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("khan_richardson_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Khan-Richardson drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call KhanRichardsonDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult KhanRichardsonDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult KhanRichardsonDragCoefficient(Measured re)
     {
-        return KhanRichardsonDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return KhanRichardsonDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Swamee-Ojha drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Swamee-Ojha drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult SwameeOjhaDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("swamee_ojha_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("swamee_ojha_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Swamee-Ojha drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call SwameeOjhaDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult SwameeOjhaDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult SwameeOjhaDragCoefficient(Measured re)
     {
-        return SwameeOjhaDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return SwameeOjhaDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Rouse drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the dimensionless Rouse drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult RouseDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("rouse_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("rouse_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Rouse drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call RouseDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult RouseDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult RouseDragCoefficient(Measured re)
     {
-        return RouseDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return RouseDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the Engelund hansen dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the Engelund hansen dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult EngelundHansenDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("engelund_hansen_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("engelund_hansen_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Engelund hansen dimensionless result (1). Each input is a measured number, in the order of the plain method. For correlated inputs call EngelundHansenDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult EngelundHansenDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult EngelundHansenDragCoefficient(Measured re)
     {
-        return EngelundHansenDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return EngelundHansenDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the Graf dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the Graf dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult GrafDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("graf_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("graf_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Graf dimensionless result (1). Each input is a measured number, in the order of the plain method. For correlated inputs call GrafDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult GrafDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult GrafDragCoefficient(Measured re)
     {
-        return GrafDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return GrafDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the Mikhailov freire dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of the Mikhailov freire dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult MikhailovFreireDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("mikhailov_freire_drag_coefficient", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("mikhailov_freire_drag_coefficient", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Mikhailov freire dimensionless result (1). Each input is a measured number, in the order of the plain method. For correlated inputs call MikhailovFreireDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult MikhailovFreireDragCoefficient(Measured re, Measured *out)
+    public static MeasuredResult MikhailovFreireDragCoefficient(Measured re)
     {
-        return MikhailovFreireDragCoefficientPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return MikhailovFreireDragCoefficientPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Haider-Levenspiel shape drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, sphericity, *out.</summary>
+    /// <summary>Measured call of the dimensionless Haider-Levenspiel shape drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, sphericity.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult HaiderLevenspielShapeDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("haider_levenspiel_shape_drag_coefficient", ["re", "sphericity", "*out"], values, stdDevs, correlation);
+        return Propagate("haider_levenspiel_shape_drag_coefficient", ["re", "sphericity"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Haider-Levenspiel shape drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call HaiderLevenspielShapeDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="sphericity">The measured input sphericity.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult HaiderLevenspielShapeDragCoefficient(Measured re, Measured sphericity, Measured *out)
+    public static MeasuredResult HaiderLevenspielShapeDragCoefficient(Measured re, Measured sphericity)
     {
-        return HaiderLevenspielShapeDragCoefficientPropagate([re.Value, sphericity.Value, *out.Value], [re.StdDev, sphericity.StdDev, *out.StdDev]);
+        return HaiderLevenspielShapeDragCoefficientPropagate([re.Value, sphericity.Value], [re.StdDev, sphericity.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Ganser drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, sphericity, *out.</summary>
+    /// <summary>Measured call of the dimensionless Ganser drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, sphericity.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult GanserDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("ganser_drag_coefficient", ["re", "sphericity", "*out"], values, stdDevs, correlation);
+        return Propagate("ganser_drag_coefficient", ["re", "sphericity"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Ganser drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call GanserDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="sphericity">The measured input sphericity.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult GanserDragCoefficient(Measured re, Measured sphericity, Measured *out)
+    public static MeasuredResult GanserDragCoefficient(Measured re, Measured sphericity)
     {
-        return GanserDragCoefficientPropagate([re.Value, sphericity.Value, *out.Value], [re.StdDev, sphericity.StdDev, *out.StdDev]);
+        return GanserDragCoefficientPropagate([re.Value, sphericity.Value], [re.StdDev, sphericity.StdDev]);
     }
 
-    /// <summary>Measured call of ergun minimum fluidization reynolds (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar, voidage, sphericity, *out.</summary>
+    /// <summary>Measured call of ergun minimum fluidization reynolds (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar, voidage, sphericity.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult ErgunMinimumFluidizationReynoldsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("ergun_minimum_fluidization_reynolds", ["ar", "voidage", "sphericity", "*out"], values, stdDevs, correlation);
+        return Propagate("ergun_minimum_fluidization_reynolds", ["ar", "voidage", "sphericity"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of ergun minimum fluidization reynolds (1). Each input is a measured number, in the order of the plain method. For correlated inputs call ErgunMinimumFluidizationReynoldsPropagate.</summary>
     /// <param name="ar">The measured input ar.</param>
     /// <param name="voidage">The measured input voidage.</param>
     /// <param name="sphericity">The measured input sphericity.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult ErgunMinimumFluidizationReynolds(Measured ar, Measured voidage, Measured sphericity, Measured *out)
+    public static MeasuredResult ErgunMinimumFluidizationReynolds(Measured ar, Measured voidage, Measured sphericity)
     {
-        return ErgunMinimumFluidizationReynoldsPropagate([ar.Value, voidage.Value, sphericity.Value, *out.Value], [ar.StdDev, voidage.StdDev, sphericity.StdDev, *out.StdDev]);
+        return ErgunMinimumFluidizationReynoldsPropagate([ar.Value, voidage.Value, sphericity.Value], [ar.StdDev, voidage.StdDev, sphericity.StdDev]);
     }
 
-    /// <summary>Measured call of wen yu minimum fluidization reynolds (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar, *out.</summary>
+    /// <summary>Measured call of wen yu minimum fluidization reynolds (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult WenYuMinimumFluidizationReynoldsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("wen_yu_minimum_fluidization_reynolds", ["ar", "*out"], values, stdDevs, correlation);
+        return Propagate("wen_yu_minimum_fluidization_reynolds", ["ar"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of wen yu minimum fluidization reynolds (1). Each input is a measured number, in the order of the plain method. For correlated inputs call WenYuMinimumFluidizationReynoldsPropagate.</summary>
     /// <param name="ar">The measured input ar.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult WenYuMinimumFluidizationReynolds(Measured ar, Measured *out)
+    public static MeasuredResult WenYuMinimumFluidizationReynolds(Measured ar)
     {
-        return WenYuMinimumFluidizationReynoldsPropagate([ar.Value, *out.Value], [ar.StdDev, *out.StdDev]);
+        return WenYuMinimumFluidizationReynoldsPropagate([ar.Value], [ar.StdDev]);
     }
 
-    /// <summary>Measured call of chitester minimum fluidization reynolds (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar, *out.</summary>
+    /// <summary>Measured call of chitester minimum fluidization reynolds (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult ChitesterMinimumFluidizationReynoldsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("chitester_minimum_fluidization_reynolds", ["ar", "*out"], values, stdDevs, correlation);
+        return Propagate("chitester_minimum_fluidization_reynolds", ["ar"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of chitester minimum fluidization reynolds (1). Each input is a measured number, in the order of the plain method. For correlated inputs call ChitesterMinimumFluidizationReynoldsPropagate.</summary>
     /// <param name="ar">The measured input ar.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult ChitesterMinimumFluidizationReynolds(Measured ar, Measured *out)
+    public static MeasuredResult ChitesterMinimumFluidizationReynolds(Measured ar)
     {
-        return ChitesterMinimumFluidizationReynoldsPropagate([ar.Value, *out.Value], [ar.StdDev, *out.StdDev]);
+        return ChitesterMinimumFluidizationReynoldsPropagate([ar.Value], [ar.StdDev]);
     }
 
-    /// <summary>Measured call of grace minimum fluidization reynolds (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar, *out.</summary>
+    /// <summary>Measured call of grace minimum fluidization reynolds (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult GraceMinimumFluidizationReynoldsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("grace_minimum_fluidization_reynolds", ["ar", "*out"], values, stdDevs, correlation);
+        return Propagate("grace_minimum_fluidization_reynolds", ["ar"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of grace minimum fluidization reynolds (1). Each input is a measured number, in the order of the plain method. For correlated inputs call GraceMinimumFluidizationReynoldsPropagate.</summary>
     /// <param name="ar">The measured input ar.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult GraceMinimumFluidizationReynolds(Measured ar, Measured *out)
+    public static MeasuredResult GraceMinimumFluidizationReynolds(Measured ar)
     {
-        return GraceMinimumFluidizationReynoldsPropagate([ar.Value, *out.Value], [ar.StdDev, *out.StdDev]);
+        return GraceMinimumFluidizationReynoldsPropagate([ar.Value], [ar.StdDev]);
     }
 
-    /// <summary>Measured call of the Wen yu voidage inertial dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: sphericity, *out.</summary>
+    /// <summary>Measured call of the Wen yu voidage inertial dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: sphericity.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult WenYuVoidageInertialPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("wen_yu_voidage_inertial", ["sphericity", "*out"], values, stdDevs, correlation);
+        return Propagate("wen_yu_voidage_inertial", ["sphericity"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Wen yu voidage inertial dimensionless result (1). Each input is a measured number, in the order of the plain method. For correlated inputs call WenYuVoidageInertialPropagate.</summary>
     /// <param name="sphericity">The measured input sphericity.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult WenYuVoidageInertial(Measured sphericity, Measured *out)
+    public static MeasuredResult WenYuVoidageInertial(Measured sphericity)
     {
-        return WenYuVoidageInertialPropagate([sphericity.Value, *out.Value], [sphericity.StdDev, *out.StdDev]);
+        return WenYuVoidageInertialPropagate([sphericity.Value], [sphericity.StdDev]);
     }
 
-    /// <summary>Measured call of the Wen yu voidage viscous dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: sphericity, *out.</summary>
+    /// <summary>Measured call of the Wen yu voidage viscous dimensionless result (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: sphericity.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult WenYuVoidageViscousPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("wen_yu_voidage_viscous", ["sphericity", "*out"], values, stdDevs, correlation);
+        return Propagate("wen_yu_voidage_viscous", ["sphericity"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Wen yu voidage viscous dimensionless result (1). Each input is a measured number, in the order of the plain method. For correlated inputs call WenYuVoidageViscousPropagate.</summary>
     /// <param name="sphericity">The measured input sphericity.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult WenYuVoidageViscous(Measured sphericity, Measured *out)
+    public static MeasuredResult WenYuVoidageViscous(Measured sphericity)
     {
-        return WenYuVoidageViscousPropagate([sphericity.Value, *out.Value], [sphericity.StdDev, *out.StdDev]);
+        return WenYuVoidageViscousPropagate([sphericity.Value], [sphericity.StdDev]);
     }
 
-    /// <summary>Measured call of richardson zaki exponent (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, wall_ratio, *out.</summary>
+    /// <summary>Measured call of richardson zaki exponent (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, wall_ratio.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult RichardsonZakiExponentPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("richardson_zaki_exponent", ["re", "wall_ratio", "*out"], values, stdDevs, correlation);
+        return Propagate("richardson_zaki_exponent", ["re", "wall_ratio"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of richardson zaki exponent (1). Each input is a measured number, in the order of the plain method. For correlated inputs call RichardsonZakiExponentPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="wallRatio">The measured input wall_ratio.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult RichardsonZakiExponent(Measured re, Measured wallRatio, Measured *out)
+    public static MeasuredResult RichardsonZakiExponent(Measured re, Measured wallRatio)
     {
-        return RichardsonZakiExponentPropagate([re.Value, wallRatio.Value, *out.Value], [re.StdDev, wallRatio.StdDev, *out.StdDev]);
+        return RichardsonZakiExponentPropagate([re.Value, wallRatio.Value], [re.StdDev, wallRatio.StdDev]);
     }
 
-    /// <summary>Measured call of garside al dibouni exponent (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of garside al dibouni exponent (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult GarsideAlDibouniExponentPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("garside_al_dibouni_exponent", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("garside_al_dibouni_exponent", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of garside al dibouni exponent (1). Each input is a measured number, in the order of the plain method. For correlated inputs call GarsideAlDibouniExponentPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult GarsideAlDibouniExponent(Measured re, Measured *out)
+    public static MeasuredResult GarsideAlDibouniExponent(Measured re)
     {
-        return GarsideAlDibouniExponentPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return GarsideAlDibouniExponentPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of rowe exponent (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, *out.</summary>
+    /// <summary>Measured call of rowe exponent (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult RoweExponentPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("rowe_exponent", ["re", "*out"], values, stdDevs, correlation);
+        return Propagate("rowe_exponent", ["re"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of rowe exponent (1). Each input is a measured number, in the order of the plain method. For correlated inputs call RoweExponentPropagate.</summary>
     /// <param name="re">The measured input re.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult RoweExponent(Measured re, Measured *out)
+    public static MeasuredResult RoweExponent(Measured re)
     {
-        return RoweExponentPropagate([re.Value, *out.Value], [re.StdDev, *out.StdDev]);
+        return RoweExponentPropagate([re.Value], [re.StdDev]);
     }
 
-    /// <summary>Measured call of hindered settling velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: v_terminal, voidage, n, *out.</summary>
+    /// <summary>Measured call of hindered settling velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: v_terminal, voidage, n.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult HinderedSettlingVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("hindered_settling_velocity", ["v_terminal", "voidage", "n", "*out"], values, stdDevs, correlation);
+        return Propagate("hindered_settling_velocity", ["v_terminal", "voidage", "n"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of hindered settling velocity (m/s). Each input is a measured number, in the order of the plain method. For correlated inputs call HinderedSettlingVelocityPropagate.</summary>
     /// <param name="vTerminal">The measured input v_terminal.</param>
     /// <param name="voidage">The measured input voidage.</param>
     /// <param name="n">The measured input n.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult HinderedSettlingVelocity(Measured vTerminal, Measured voidage, Measured n, Measured *out)
+    public static MeasuredResult HinderedSettlingVelocity(Measured vTerminal, Measured voidage, Measured n)
     {
-        return HinderedSettlingVelocityPropagate([vTerminal.Value, voidage.Value, n.Value, *out.Value], [vTerminal.StdDev, voidage.StdDev, n.StdDev, *out.StdDev]);
+        return HinderedSettlingVelocityPropagate([vTerminal.Value, voidage.Value, n.Value], [vTerminal.StdDev, voidage.StdDev, n.StdDev]);
     }
 
-    /// <summary>Measured call of expanded bed voidage (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, v_terminal, n, *out.</summary>
+    /// <summary>Measured call of expanded bed voidage (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, v_terminal, n.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult ExpandedBedVoidagePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("expanded_bed_voidage", ["velocity", "v_terminal", "n", "*out"], values, stdDevs, correlation);
+        return Propagate("expanded_bed_voidage", ["velocity", "v_terminal", "n"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of expanded bed voidage (1). Each input is a measured number, in the order of the plain method. For correlated inputs call ExpandedBedVoidagePropagate.</summary>
     /// <param name="velocity">The measured input velocity.</param>
     /// <param name="vTerminal">The measured input v_terminal.</param>
     /// <param name="n">The measured input n.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult ExpandedBedVoidage(Measured velocity, Measured vTerminal, Measured n, Measured *out)
+    public static MeasuredResult ExpandedBedVoidage(Measured velocity, Measured vTerminal, Measured n)
     {
-        return ExpandedBedVoidagePropagate([velocity.Value, vTerminal.Value, n.Value, *out.Value], [velocity.StdDev, vTerminal.StdDev, n.StdDev, *out.StdDev]);
+        return ExpandedBedVoidagePropagate([velocity.Value, vTerminal.Value, n.Value], [velocity.StdDev, vTerminal.StdDev, n.StdDev]);
     }
 
-    /// <summary>Measured call of ergun pressure gradient (Pa/m). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, voidage, velocity, rho_fluid, mu, *out.</summary>
+    /// <summary>Measured call of ergun pressure gradient (Pa/m). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, voidage, velocity, rho_fluid, mu.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult ErgunPressureGradientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("ergun_pressure_gradient", ["diameter", "voidage", "velocity", "rho_fluid", "mu", "*out"], values, stdDevs, correlation);
+        return Propagate("ergun_pressure_gradient", ["diameter", "voidage", "velocity", "rho_fluid", "mu"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of ergun pressure gradient (Pa/m). Each input is a measured number, in the order of the plain method. For correlated inputs call ErgunPressureGradientPropagate.</summary>
@@ -628,21 +597,20 @@ public static partial class FluidParticles
     /// <param name="velocity">The measured input velocity.</param>
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult ErgunPressureGradient(Measured diameter, Measured voidage, Measured velocity, Measured rhoFluid, Measured mu, Measured *out)
+    public static MeasuredResult ErgunPressureGradient(Measured diameter, Measured voidage, Measured velocity, Measured rhoFluid, Measured mu)
     {
-        return ErgunPressureGradientPropagate([diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value, *out.Value], [diameter.StdDev, voidage.StdDev, velocity.StdDev, rhoFluid.StdDev, mu.StdDev, *out.StdDev]);
+        return ErgunPressureGradientPropagate([diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value], [diameter.StdDev, voidage.StdDev, velocity.StdDev, rhoFluid.StdDev, mu.StdDev]);
     }
 
-    /// <summary>Measured call of kta pressure gradient (Pa/m). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, voidage, velocity, rho_fluid, mu, *out.</summary>
+    /// <summary>Measured call of kta pressure gradient (Pa/m). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, voidage, velocity, rho_fluid, mu.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult KtaPressureGradientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("kta_pressure_gradient", ["diameter", "voidage", "velocity", "rho_fluid", "mu", "*out"], values, stdDevs, correlation);
+        return Propagate("kta_pressure_gradient", ["diameter", "voidage", "velocity", "rho_fluid", "mu"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of kta pressure gradient (Pa/m). Each input is a measured number, in the order of the plain method. For correlated inputs call KtaPressureGradientPropagate.</summary>
@@ -651,21 +619,20 @@ public static partial class FluidParticles
     /// <param name="velocity">The measured input velocity.</param>
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult KtaPressureGradient(Measured diameter, Measured voidage, Measured velocity, Measured rhoFluid, Measured mu, Measured *out)
+    public static MeasuredResult KtaPressureGradient(Measured diameter, Measured voidage, Measured velocity, Measured rhoFluid, Measured mu)
     {
-        return KtaPressureGradientPropagate([diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value, *out.Value], [diameter.StdDev, voidage.StdDev, velocity.StdDev, rhoFluid.StdDev, mu.StdDev, *out.StdDev]);
+        return KtaPressureGradientPropagate([diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value], [diameter.StdDev, voidage.StdDev, velocity.StdDev, rhoFluid.StdDev, mu.StdDev]);
     }
 
-    /// <summary>Measured call of kozeny carman pressure gradient (Pa/m). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, voidage, velocity, rho_fluid, mu, *out.</summary>
+    /// <summary>Measured call of kozeny carman pressure gradient (Pa/m). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, voidage, velocity, rho_fluid, mu.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult KozenyCarmanPressureGradientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("kozeny_carman_pressure_gradient", ["diameter", "voidage", "velocity", "rho_fluid", "mu", "*out"], values, stdDevs, correlation);
+        return Propagate("kozeny_carman_pressure_gradient", ["diameter", "voidage", "velocity", "rho_fluid", "mu"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of kozeny carman pressure gradient (Pa/m). Each input is a measured number, in the order of the plain method. For correlated inputs call KozenyCarmanPressureGradientPropagate.</summary>
@@ -674,21 +641,20 @@ public static partial class FluidParticles
     /// <param name="velocity">The measured input velocity.</param>
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult KozenyCarmanPressureGradient(Measured diameter, Measured voidage, Measured velocity, Measured rhoFluid, Measured mu, Measured *out)
+    public static MeasuredResult KozenyCarmanPressureGradient(Measured diameter, Measured voidage, Measured velocity, Measured rhoFluid, Measured mu)
     {
-        return KozenyCarmanPressureGradientPropagate([diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value, *out.Value], [diameter.StdDev, voidage.StdDev, velocity.StdDev, rhoFluid.StdDev, mu.StdDev, *out.StdDev]);
+        return KozenyCarmanPressureGradientPropagate([diameter.Value, voidage.Value, velocity.Value, rhoFluid.Value, mu.Value], [diameter.StdDev, voidage.StdDev, velocity.StdDev, rhoFluid.StdDev, mu.StdDev]);
     }
 
-    /// <summary>Measured call of ergun superficial velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, voidage, gradient, rho_fluid, mu, *out.</summary>
+    /// <summary>Measured call of ergun superficial velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, voidage, gradient, rho_fluid, mu.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult ErgunSuperficialVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("ergun_superficial_velocity", ["diameter", "voidage", "gradient", "rho_fluid", "mu", "*out"], values, stdDevs, correlation);
+        return Propagate("ergun_superficial_velocity", ["diameter", "voidage", "gradient", "rho_fluid", "mu"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of ergun superficial velocity (m/s). Each input is a measured number, in the order of the plain method. For correlated inputs call ErgunSuperficialVelocityPropagate.</summary>
@@ -697,42 +663,40 @@ public static partial class FluidParticles
     /// <param name="gradient">The measured input gradient.</param>
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult ErgunSuperficialVelocity(Measured diameter, Measured voidage, Measured gradient, Measured rhoFluid, Measured mu, Measured *out)
+    public static MeasuredResult ErgunSuperficialVelocity(Measured diameter, Measured voidage, Measured gradient, Measured rhoFluid, Measured mu)
     {
-        return ErgunSuperficialVelocityPropagate([diameter.Value, voidage.Value, gradient.Value, rhoFluid.Value, mu.Value, *out.Value], [diameter.StdDev, voidage.StdDev, gradient.StdDev, rhoFluid.StdDev, mu.StdDev, *out.StdDev]);
+        return ErgunSuperficialVelocityPropagate([diameter.Value, voidage.Value, gradient.Value, rhoFluid.Value, mu.Value], [diameter.StdDev, voidage.StdDev, gradient.StdDev, rhoFluid.StdDev, mu.StdDev]);
     }
 
-    /// <summary>Measured call of stokes relaxation time (s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, mu, *out.</summary>
+    /// <summary>Measured call of stokes relaxation time (s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, mu.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult StokesRelaxationTimePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("stokes_relaxation_time", ["diameter", "rho_particle", "mu", "*out"], values, stdDevs, correlation);
+        return Propagate("stokes_relaxation_time", ["diameter", "rho_particle", "mu"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of stokes relaxation time (s). Each input is a measured number, in the order of the plain method. For correlated inputs call StokesRelaxationTimePropagate.</summary>
     /// <param name="diameter">The measured input diameter.</param>
     /// <param name="rhoParticle">The measured input rho_particle.</param>
     /// <param name="mu">The measured input mu.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult StokesRelaxationTime(Measured diameter, Measured rhoParticle, Measured mu, Measured *out)
+    public static MeasuredResult StokesRelaxationTime(Measured diameter, Measured rhoParticle, Measured mu)
     {
-        return StokesRelaxationTimePropagate([diameter.Value, rhoParticle.Value, mu.Value, *out.Value], [diameter.StdDev, rhoParticle.StdDev, mu.StdDev, *out.StdDev]);
+        return StokesRelaxationTimePropagate([diameter.Value, rhoParticle.Value, mu.Value], [diameter.StdDev, rhoParticle.StdDev, mu.StdDev]);
     }
 
-    /// <summary>Measured call of stokes transient velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: time, tau, v0, v_terminal, *out.</summary>
+    /// <summary>Measured call of stokes transient velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: time, tau, v0, v_terminal.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult StokesTransientVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("stokes_transient_velocity", ["time", "tau", "v0", "v_terminal", "*out"], values, stdDevs, correlation);
+        return Propagate("stokes_transient_velocity", ["time", "tau", "v0", "v_terminal"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of stokes transient velocity (m/s). Each input is a measured number, in the order of the plain method. For correlated inputs call StokesTransientVelocityPropagate.</summary>
@@ -740,21 +704,20 @@ public static partial class FluidParticles
     /// <param name="tau">The measured input tau.</param>
     /// <param name="v0">The measured input v0.</param>
     /// <param name="vTerminal">The measured input v_terminal.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult StokesTransientVelocity(Measured time, Measured tau, Measured v0, Measured vTerminal, Measured *out)
+    public static MeasuredResult StokesTransientVelocity(Measured time, Measured tau, Measured v0, Measured vTerminal)
     {
-        return StokesTransientVelocityPropagate([time.Value, tau.Value, v0.Value, vTerminal.Value, *out.Value], [time.StdDev, tau.StdDev, v0.StdDev, vTerminal.StdDev, *out.StdDev]);
+        return StokesTransientVelocityPropagate([time.Value, tau.Value, v0.Value, vTerminal.Value], [time.StdDev, tau.StdDev, v0.StdDev, vTerminal.StdDev]);
     }
 
-    /// <summary>Measured call of stokes transient distance (m). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: time, tau, v0, v_terminal, *out.</summary>
+    /// <summary>Measured call of stokes transient distance (m). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: time, tau, v0, v_terminal.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult StokesTransientDistancePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("stokes_transient_distance", ["time", "tau", "v0", "v_terminal", "*out"], values, stdDevs, correlation);
+        return Propagate("stokes_transient_distance", ["time", "tau", "v0", "v_terminal"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of stokes transient distance (m). Each input is a measured number, in the order of the plain method. For correlated inputs call StokesTransientDistancePropagate.</summary>
@@ -762,21 +725,20 @@ public static partial class FluidParticles
     /// <param name="tau">The measured input tau.</param>
     /// <param name="v0">The measured input v0.</param>
     /// <param name="vTerminal">The measured input v_terminal.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult StokesTransientDistance(Measured time, Measured tau, Measured v0, Measured vTerminal, Measured *out)
+    public static MeasuredResult StokesTransientDistance(Measured time, Measured tau, Measured v0, Measured vTerminal)
     {
-        return StokesTransientDistancePropagate([time.Value, tau.Value, v0.Value, vTerminal.Value, *out.Value], [time.StdDev, tau.StdDev, v0.StdDev, vTerminal.StdDev, *out.StdDev]);
+        return StokesTransientDistancePropagate([time.Value, tau.Value, v0.Value, vTerminal.Value], [time.StdDev, tau.StdDev, v0.StdDev, vTerminal.StdDev]);
     }
 
-    /// <summary>Measured call of stokes terminal velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, g, *out.</summary>
+    /// <summary>Measured call of stokes terminal velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult StokesTerminalVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("stokes_terminal_velocity", ["diameter", "rho_particle", "rho_fluid", "mu", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("stokes_terminal_velocity", ["diameter", "rho_particle", "rho_fluid", "mu", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of stokes terminal velocity (m/s). Each input is a measured number, in the order of the plain method. For correlated inputs call StokesTerminalVelocityPropagate.</summary>
@@ -785,21 +747,20 @@ public static partial class FluidParticles
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult StokesTerminalVelocity(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g, Measured *out)
+    public static MeasuredResult StokesTerminalVelocity(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g)
     {
-        return StokesTerminalVelocityPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value, *out.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, g.StdDev, *out.StdDev]);
+        return StokesTerminalVelocityPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the pressure drop across a fluidized bed. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: height, voidage, rho_particle, rho_fluid, g, *out.</summary>
+    /// <summary>Measured call of the pressure drop across a fluidized bed. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: height, voidage, rho_particle, rho_fluid, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult FluidizedBedPressureDropPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("fluidized_bed_pressure_drop", ["height", "voidage", "rho_particle", "rho_fluid", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("fluidized_bed_pressure_drop", ["height", "voidage", "rho_particle", "rho_fluid", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the pressure drop across a fluidized bed. Each input is a measured number, in the order of the plain method. For correlated inputs call FluidizedBedPressureDropPropagate.</summary>
@@ -808,195 +769,185 @@ public static partial class FluidParticles
     /// <param name="rhoParticle">The measured input rho_particle.</param>
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult FluidizedBedPressureDrop(Measured height, Measured voidage, Measured rhoParticle, Measured rhoFluid, Measured g, Measured *out)
+    public static MeasuredResult FluidizedBedPressureDrop(Measured height, Measured voidage, Measured rhoParticle, Measured rhoFluid, Measured g)
     {
-        return FluidizedBedPressureDropPropagate([height.Value, voidage.Value, rhoParticle.Value, rhoFluid.Value, g.Value, *out.Value], [height.StdDev, voidage.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, g.StdDev, *out.StdDev]);
+        return FluidizedBedPressureDropPropagate([height.Value, voidage.Value, rhoParticle.Value, rhoFluid.Value, g.Value], [height.StdDev, voidage.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the bed height after expansion. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: height0, voidage0, voidage, *out.</summary>
+    /// <summary>Measured call of the bed height after expansion. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: height0, voidage0, voidage.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult BedHeightAtVoidagePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("bed_height_at_voidage", ["height0", "voidage0", "voidage", "*out"], values, stdDevs, correlation);
+        return Propagate("bed_height_at_voidage", ["height0", "voidage0", "voidage"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the bed height after expansion. Each input is a measured number, in the order of the plain method. For correlated inputs call BedHeightAtVoidagePropagate.</summary>
     /// <param name="height0">The measured input height0.</param>
     /// <param name="voidage0">The measured input voidage0.</param>
     /// <param name="voidage">The measured input voidage.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult BedHeightAtVoidage(Measured height0, Measured voidage0, Measured voidage, Measured *out)
+    public static MeasuredResult BedHeightAtVoidage(Measured height0, Measured voidage0, Measured voidage)
     {
-        return BedHeightAtVoidagePropagate([height0.Value, voidage0.Value, voidage.Value, *out.Value], [height0.StdDev, voidage0.StdDev, voidage.StdDev, *out.StdDev]);
+        return BedHeightAtVoidagePropagate([height0.Value, voidage0.Value, voidage.Value], [height0.StdDev, voidage0.StdDev, voidage.StdDev]);
     }
 
-    /// <summary>Measured call of the Richardson dimensionless minimum fluidization Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar, *out.</summary>
+    /// <summary>Measured call of the Richardson dimensionless minimum fluidization Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult RichardsonMinimumFluidizationReynoldsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("richardson_minimum_fluidization_reynolds", ["ar", "*out"], values, stdDevs, correlation);
+        return Propagate("richardson_minimum_fluidization_reynolds", ["ar"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Richardson dimensionless minimum fluidization Reynolds number. Each input is a measured number, in the order of the plain method. For correlated inputs call RichardsonMinimumFluidizationReynoldsPropagate.</summary>
     /// <param name="ar">The measured input ar.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult RichardsonMinimumFluidizationReynolds(Measured ar, Measured *out)
+    public static MeasuredResult RichardsonMinimumFluidizationReynolds(Measured ar)
     {
-        return RichardsonMinimumFluidizationReynoldsPropagate([ar.Value, *out.Value], [ar.StdDev, *out.StdDev]);
+        return RichardsonMinimumFluidizationReynoldsPropagate([ar.Value], [ar.StdDev]);
     }
 
-    /// <summary>Measured call of the Saxena Vogel dimensionless minimum fluidization Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar, *out.</summary>
+    /// <summary>Measured call of the Saxena Vogel dimensionless minimum fluidization Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult SaxenaVogelMinimumFluidizationReynoldsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("saxena_vogel_minimum_fluidization_reynolds", ["ar", "*out"], values, stdDevs, correlation);
+        return Propagate("saxena_vogel_minimum_fluidization_reynolds", ["ar"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Saxena Vogel dimensionless minimum fluidization Reynolds number. Each input is a measured number, in the order of the plain method. For correlated inputs call SaxenaVogelMinimumFluidizationReynoldsPropagate.</summary>
     /// <param name="ar">The measured input ar.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult SaxenaVogelMinimumFluidizationReynolds(Measured ar, Measured *out)
+    public static MeasuredResult SaxenaVogelMinimumFluidizationReynolds(Measured ar)
     {
-        return SaxenaVogelMinimumFluidizationReynoldsPropagate([ar.Value, *out.Value], [ar.StdDev, *out.StdDev]);
+        return SaxenaVogelMinimumFluidizationReynoldsPropagate([ar.Value], [ar.StdDev]);
     }
 
-    /// <summary>Measured call of the Babu dimensionless minimum fluidization Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar, *out.</summary>
+    /// <summary>Measured call of the Babu dimensionless minimum fluidization Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult BabuMinimumFluidizationReynoldsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("babu_minimum_fluidization_reynolds", ["ar", "*out"], values, stdDevs, correlation);
+        return Propagate("babu_minimum_fluidization_reynolds", ["ar"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Babu dimensionless minimum fluidization Reynolds number. Each input is a measured number, in the order of the plain method. For correlated inputs call BabuMinimumFluidizationReynoldsPropagate.</summary>
     /// <param name="ar">The measured input ar.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult BabuMinimumFluidizationReynolds(Measured ar, Measured *out)
+    public static MeasuredResult BabuMinimumFluidizationReynolds(Measured ar)
     {
-        return BabuMinimumFluidizationReynoldsPropagate([ar.Value, *out.Value], [ar.StdDev, *out.StdDev]);
+        return BabuMinimumFluidizationReynoldsPropagate([ar.Value], [ar.StdDev]);
     }
 
-    /// <summary>Measured call of the Thonglimp dimensionless minimum fluidization Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar, *out.</summary>
+    /// <summary>Measured call of the Thonglimp dimensionless minimum fluidization Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: ar.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult ThonglimpMinimumFluidizationReynoldsPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("thonglimp_minimum_fluidization_reynolds", ["ar", "*out"], values, stdDevs, correlation);
+        return Propagate("thonglimp_minimum_fluidization_reynolds", ["ar"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Thonglimp dimensionless minimum fluidization Reynolds number. Each input is a measured number, in the order of the plain method. For correlated inputs call ThonglimpMinimumFluidizationReynoldsPropagate.</summary>
     /// <param name="ar">The measured input ar.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult ThonglimpMinimumFluidizationReynolds(Measured ar, Measured *out)
+    public static MeasuredResult ThonglimpMinimumFluidizationReynolds(Measured ar)
     {
-        return ThonglimpMinimumFluidizationReynoldsPropagate([ar.Value, *out.Value], [ar.StdDev, *out.StdDev]);
+        return ThonglimpMinimumFluidizationReynoldsPropagate([ar.Value], [ar.StdDev]);
     }
 
-    /// <summary>Measured call of the Francis wall factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: wall_ratio, *out.</summary>
+    /// <summary>Measured call of the Francis wall factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: wall_ratio.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult FrancisWallFactorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("francis_wall_factor", ["wall_ratio", "*out"], values, stdDevs, correlation);
+        return Propagate("francis_wall_factor", ["wall_ratio"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Francis wall factor (1). Each input is a measured number, in the order of the plain method. For correlated inputs call FrancisWallFactorPropagate.</summary>
     /// <param name="wallRatio">The measured input wall_ratio.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult FrancisWallFactor(Measured wallRatio, Measured *out)
+    public static MeasuredResult FrancisWallFactor(Measured wallRatio)
     {
-        return FrancisWallFactorPropagate([wallRatio.Value, *out.Value], [wallRatio.StdDev, *out.StdDev]);
+        return FrancisWallFactorPropagate([wallRatio.Value], [wallRatio.StdDev]);
     }
 
-    /// <summary>Measured call of the Haberman-Sayre wall factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: wall_ratio, *out.</summary>
+    /// <summary>Measured call of the Haberman-Sayre wall factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: wall_ratio.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult HabermanSayreWallFactorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("haberman_sayre_wall_factor", ["wall_ratio", "*out"], values, stdDevs, correlation);
+        return Propagate("haberman_sayre_wall_factor", ["wall_ratio"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Haberman-Sayre wall factor (1). Each input is a measured number, in the order of the plain method. For correlated inputs call HabermanSayreWallFactorPropagate.</summary>
     /// <param name="wallRatio">The measured input wall_ratio.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult HabermanSayreWallFactor(Measured wallRatio, Measured *out)
+    public static MeasuredResult HabermanSayreWallFactor(Measured wallRatio)
     {
-        return HabermanSayreWallFactorPropagate([wallRatio.Value, *out.Value], [wallRatio.StdDev, *out.StdDev]);
+        return HabermanSayreWallFactorPropagate([wallRatio.Value], [wallRatio.StdDev]);
     }
 
-    /// <summary>Measured call of the Munroe wall factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: wall_ratio, *out.</summary>
+    /// <summary>Measured call of the Munroe wall factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: wall_ratio.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult MunroeWallFactorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("munroe_wall_factor", ["wall_ratio", "*out"], values, stdDevs, correlation);
+        return Propagate("munroe_wall_factor", ["wall_ratio"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Munroe wall factor (1). Each input is a measured number, in the order of the plain method. For correlated inputs call MunroeWallFactorPropagate.</summary>
     /// <param name="wallRatio">The measured input wall_ratio.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult MunroeWallFactor(Measured wallRatio, Measured *out)
+    public static MeasuredResult MunroeWallFactor(Measured wallRatio)
     {
-        return MunroeWallFactorPropagate([wallRatio.Value, *out.Value], [wallRatio.StdDev, *out.StdDev]);
+        return MunroeWallFactorPropagate([wallRatio.Value], [wallRatio.StdDev]);
     }
 
-    /// <summary>Measured call of the Di Felice wall factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, wall_ratio, *out.</summary>
+    /// <summary>Measured call of the Di Felice wall factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, wall_ratio.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult DiFeliceWallFactorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("di_felice_wall_factor", ["re", "wall_ratio", "*out"], values, stdDevs, correlation);
+        return Propagate("di_felice_wall_factor", ["re", "wall_ratio"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Di Felice wall factor (1). Each input is a measured number, in the order of the plain method. For correlated inputs call DiFeliceWallFactorPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="wallRatio">The measured input wall_ratio.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult DiFeliceWallFactor(Measured re, Measured wallRatio, Measured *out)
+    public static MeasuredResult DiFeliceWallFactor(Measured re, Measured wallRatio)
     {
-        return DiFeliceWallFactorPropagate([re.Value, wallRatio.Value, *out.Value], [re.StdDev, wallRatio.StdDev, *out.StdDev]);
+        return DiFeliceWallFactorPropagate([re.Value, wallRatio.Value], [re.StdDev, wallRatio.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless diameter (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, g, *out.</summary>
+    /// <summary>Measured call of the dimensionless diameter (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult DimensionlessDiameterPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("dimensionless_diameter", ["diameter", "rho_particle", "rho_fluid", "mu", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("dimensionless_diameter", ["diameter", "rho_particle", "rho_fluid", "mu", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless diameter (1). Each input is a measured number, in the order of the plain method. For correlated inputs call DimensionlessDiameterPropagate.</summary>
@@ -1005,21 +956,20 @@ public static partial class FluidParticles
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult DimensionlessDiameter(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g, Measured *out)
+    public static MeasuredResult DimensionlessDiameter(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g)
     {
-        return DimensionlessDiameterPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value, *out.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, g.StdDev, *out.StdDev]);
+        return DimensionlessDiameterPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless velocity (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, rho_particle, rho_fluid, mu, g, *out.</summary>
+    /// <summary>Measured call of the dimensionless velocity (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, rho_particle, rho_fluid, mu, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult DimensionlessVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("dimensionless_velocity", ["velocity", "rho_particle", "rho_fluid", "mu", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("dimensionless_velocity", ["velocity", "rho_particle", "rho_fluid", "mu", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless velocity (1). Each input is a measured number, in the order of the plain method. For correlated inputs call DimensionlessVelocityPropagate.</summary>
@@ -1028,21 +978,20 @@ public static partial class FluidParticles
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="mu">The measured input mu.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult DimensionlessVelocity(Measured velocity, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g, Measured *out)
+    public static MeasuredResult DimensionlessVelocity(Measured velocity, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured g)
     {
-        return DimensionlessVelocityPropagate([velocity.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value, *out.Value], [velocity.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, g.StdDev, *out.StdDev]);
+        return DimensionlessVelocityPropagate([velocity.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, g.Value], [velocity.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the Stokes number (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, diameter, rho_particle, mu, length, *out.</summary>
+    /// <summary>Measured call of the Stokes number (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, diameter, rho_particle, mu, length.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult StokesNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("stokes_number", ["velocity", "diameter", "rho_particle", "mu", "length", "*out"], values, stdDevs, correlation);
+        return Propagate("stokes_number", ["velocity", "diameter", "rho_particle", "mu", "length"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Stokes number (1). Each input is a measured number, in the order of the plain method. For correlated inputs call StokesNumberPropagate.</summary>
@@ -1051,81 +1000,77 @@ public static partial class FluidParticles
     /// <param name="rhoParticle">The measured input rho_particle.</param>
     /// <param name="mu">The measured input mu.</param>
     /// <param name="length">The measured input length.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult StokesNumber(Measured velocity, Measured diameter, Measured rhoParticle, Measured mu, Measured length, Measured *out)
+    public static MeasuredResult StokesNumber(Measured velocity, Measured diameter, Measured rhoParticle, Measured mu, Measured length)
     {
-        return StokesNumberPropagate([velocity.Value, diameter.Value, rhoParticle.Value, mu.Value, length.Value, *out.Value], [velocity.StdDev, diameter.StdDev, rhoParticle.StdDev, mu.StdDev, length.StdDev, *out.StdDev]);
+        return StokesNumberPropagate([velocity.Value, diameter.Value, rhoParticle.Value, mu.Value, length.Value], [velocity.StdDev, diameter.StdDev, rhoParticle.StdDev, mu.StdDev, length.StdDev]);
     }
 
-    /// <summary>Measured call of the Ferguson-Church dimensionless velocity (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: d_star, c1, c2, *out.</summary>
+    /// <summary>Measured call of the Ferguson-Church dimensionless velocity (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: d_star, c1, c2.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult FergusonChurchDimensionlessVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("ferguson_church_dimensionless_velocity", ["d_star", "c1", "c2", "*out"], values, stdDevs, correlation);
+        return Propagate("ferguson_church_dimensionless_velocity", ["d_star", "c1", "c2"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Ferguson-Church dimensionless velocity (1). Each input is a measured number, in the order of the plain method. For correlated inputs call FergusonChurchDimensionlessVelocityPropagate.</summary>
     /// <param name="dStar">The measured input d_star.</param>
     /// <param name="c1">The measured input c1.</param>
     /// <param name="c2">The measured input c2.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult FergusonChurchDimensionlessVelocity(Measured dStar, Measured c1, Measured c2, Measured *out)
+    public static MeasuredResult FergusonChurchDimensionlessVelocity(Measured dStar, Measured c1, Measured c2)
     {
-        return FergusonChurchDimensionlessVelocityPropagate([dStar.Value, c1.Value, c2.Value, *out.Value], [dStar.StdDev, c1.StdDev, c2.StdDev, *out.StdDev]);
+        return FergusonChurchDimensionlessVelocityPropagate([dStar.Value, c1.Value, c2.Value], [dStar.StdDev, c1.StdDev, c2.StdDev]);
     }
 
-    /// <summary>Measured call of the Hadamard-Rybczynski factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: viscosity_ratio, *out.</summary>
+    /// <summary>Measured call of the Hadamard-Rybczynski factor (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: viscosity_ratio.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult HadamardRybczynskiFactorPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("hadamard_rybczynski_factor", ["viscosity_ratio", "*out"], values, stdDevs, correlation);
+        return Propagate("hadamard_rybczynski_factor", ["viscosity_ratio"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Hadamard-Rybczynski factor (1). Each input is a measured number, in the order of the plain method. For correlated inputs call HadamardRybczynskiFactorPropagate.</summary>
     /// <param name="viscosityRatio">The measured input viscosity_ratio.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult HadamardRybczynskiFactor(Measured viscosityRatio, Measured *out)
+    public static MeasuredResult HadamardRybczynskiFactor(Measured viscosityRatio)
     {
-        return HadamardRybczynskiFactorPropagate([viscosityRatio.Value, *out.Value], [viscosityRatio.StdDev, *out.StdDev]);
+        return HadamardRybczynskiFactorPropagate([viscosityRatio.Value], [viscosityRatio.StdDev]);
     }
 
-    /// <summary>Measured call of the Hadamard-Rybczynski drag coefficient (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, viscosity_ratio, *out.</summary>
+    /// <summary>Measured call of the Hadamard-Rybczynski drag coefficient (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, viscosity_ratio.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult HadamardRybczynskiDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("hadamard_rybczynski_drag_coefficient", ["re", "viscosity_ratio", "*out"], values, stdDevs, correlation);
+        return Propagate("hadamard_rybczynski_drag_coefficient", ["re", "viscosity_ratio"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Hadamard-Rybczynski drag coefficient (1). Each input is a measured number, in the order of the plain method. For correlated inputs call HadamardRybczynskiDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="viscosityRatio">The measured input viscosity_ratio.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult HadamardRybczynskiDragCoefficient(Measured re, Measured viscosityRatio, Measured *out)
+    public static MeasuredResult HadamardRybczynskiDragCoefficient(Measured re, Measured viscosityRatio)
     {
-        return HadamardRybczynskiDragCoefficientPropagate([re.Value, viscosityRatio.Value, *out.Value], [re.StdDev, viscosityRatio.StdDev, *out.StdDev]);
+        return HadamardRybczynskiDragCoefficientPropagate([re.Value, viscosityRatio.Value], [re.StdDev, viscosityRatio.StdDev]);
     }
 
-    /// <summary>Measured call of the Hadamard-Rybczynski terminal velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, mu_particle, g, *out.</summary>
+    /// <summary>Measured call of the Hadamard-Rybczynski terminal velocity (m/s). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, mu_particle, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult HadamardRybczynskiTerminalVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("hadamard_rybczynski_terminal_velocity", ["diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("hadamard_rybczynski_terminal_velocity", ["diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Hadamard-Rybczynski terminal velocity (m/s). Each input is a measured number, in the order of the plain method. For correlated inputs call HadamardRybczynskiTerminalVelocityPropagate.</summary>
@@ -1135,63 +1080,60 @@ public static partial class FluidParticles
     /// <param name="mu">The measured input mu.</param>
     /// <param name="muParticle">The measured input mu_particle.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult HadamardRybczynskiTerminalVelocity(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured muParticle, Measured g, Measured *out)
+    public static MeasuredResult HadamardRybczynskiTerminalVelocity(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured muParticle, Measured g)
     {
-        return HadamardRybczynskiTerminalVelocityPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, muParticle.Value, g.Value, *out.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, muParticle.StdDev, g.StdDev, *out.StdDev]);
+        return HadamardRybczynskiTerminalVelocityPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, muParticle.Value, g.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, muParticle.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the Holzer-Sommerfeld drag coefficient (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, sphericity, crosswise_sphericity, *out.</summary>
+    /// <summary>Measured call of the Holzer-Sommerfeld drag coefficient (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, sphericity, crosswise_sphericity.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult HolzerSommerfeldDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("holzer_sommerfeld_drag_coefficient", ["re", "sphericity", "crosswise_sphericity", "*out"], values, stdDevs, correlation);
+        return Propagate("holzer_sommerfeld_drag_coefficient", ["re", "sphericity", "crosswise_sphericity"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Holzer-Sommerfeld drag coefficient (1). Each input is a measured number, in the order of the plain method. For correlated inputs call HolzerSommerfeldDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="sphericity">The measured input sphericity.</param>
     /// <param name="crosswiseSphericity">The measured input crosswise_sphericity.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult HolzerSommerfeldDragCoefficient(Measured re, Measured sphericity, Measured crosswiseSphericity, Measured *out)
+    public static MeasuredResult HolzerSommerfeldDragCoefficient(Measured re, Measured sphericity, Measured crosswiseSphericity)
     {
-        return HolzerSommerfeldDragCoefficientPropagate([re.Value, sphericity.Value, crosswiseSphericity.Value, *out.Value], [re.StdDev, sphericity.StdDev, crosswiseSphericity.StdDev, *out.StdDev]);
+        return HolzerSommerfeldDragCoefficientPropagate([re.Value, sphericity.Value, crosswiseSphericity.Value], [re.StdDev, sphericity.StdDev, crosswiseSphericity.StdDev]);
     }
 
-    /// <summary>Measured call of the Tran-Cong drag coefficient (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, diameter_ratio, circularity, *out.</summary>
+    /// <summary>Measured call of the Tran-Cong drag coefficient (1). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, diameter_ratio, circularity.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult TranCongDragCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("tran_cong_drag_coefficient", ["re", "diameter_ratio", "circularity", "*out"], values, stdDevs, correlation);
+        return Propagate("tran_cong_drag_coefficient", ["re", "diameter_ratio", "circularity"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Tran-Cong drag coefficient (1). Each input is a measured number, in the order of the plain method. For correlated inputs call TranCongDragCoefficientPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="diameterRatio">The measured input diameter_ratio.</param>
     /// <param name="circularity">The measured input circularity.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult TranCongDragCoefficient(Measured re, Measured diameterRatio, Measured circularity, Measured *out)
+    public static MeasuredResult TranCongDragCoefficient(Measured re, Measured diameterRatio, Measured circularity)
     {
-        return TranCongDragCoefficientPropagate([re.Value, diameterRatio.Value, circularity.Value, *out.Value], [re.StdDev, diameterRatio.StdDev, circularity.StdDev, *out.StdDev]);
+        return TranCongDragCoefficientPropagate([re.Value, diameterRatio.Value, circularity.Value], [re.StdDev, diameterRatio.StdDev, circularity.StdDev]);
     }
 
-    /// <summary>Measured call of the power-law particle Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, diameter, rho_fluid, consistency, flow_index, *out.</summary>
+    /// <summary>Measured call of the power-law particle Reynolds number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: velocity, diameter, rho_fluid, consistency, flow_index.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult PowerLawParticleReynoldsNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("power_law_particle_reynolds_number", ["velocity", "diameter", "rho_fluid", "consistency", "flow_index", "*out"], values, stdDevs, correlation);
+        return Propagate("power_law_particle_reynolds_number", ["velocity", "diameter", "rho_fluid", "consistency", "flow_index"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the power-law particle Reynolds number. Each input is a measured number, in the order of the plain method. For correlated inputs call PowerLawParticleReynoldsNumberPropagate.</summary>
@@ -1200,61 +1142,58 @@ public static partial class FluidParticles
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="consistency">The measured input consistency.</param>
     /// <param name="flowIndex">The measured input flow_index.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult PowerLawParticleReynoldsNumber(Measured velocity, Measured diameter, Measured rhoFluid, Measured consistency, Measured flowIndex, Measured *out)
+    public static MeasuredResult PowerLawParticleReynoldsNumber(Measured velocity, Measured diameter, Measured rhoFluid, Measured consistency, Measured flowIndex)
     {
-        return PowerLawParticleReynoldsNumberPropagate([velocity.Value, diameter.Value, rhoFluid.Value, consistency.Value, flowIndex.Value, *out.Value], [velocity.StdDev, diameter.StdDev, rhoFluid.StdDev, consistency.StdDev, flowIndex.StdDev, *out.StdDev]);
+        return PowerLawParticleReynoldsNumberPropagate([velocity.Value, diameter.Value, rhoFluid.Value, consistency.Value, flowIndex.Value], [velocity.StdDev, diameter.StdDev, rhoFluid.StdDev, consistency.StdDev, flowIndex.StdDev]);
     }
 
-    /// <summary>Measured call of the power-law drag coefficient (AMU form). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, flow_index, *out.</summary>
+    /// <summary>Measured call of the power-law drag coefficient (AMU form). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, flow_index.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult PowerLawDragCoefficientAmuPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("power_law_drag_coefficient_amu", ["re", "flow_index", "*out"], values, stdDevs, correlation);
+        return Propagate("power_law_drag_coefficient_amu", ["re", "flow_index"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the power-law drag coefficient (AMU form). Each input is a measured number, in the order of the plain method. For correlated inputs call PowerLawDragCoefficientAmuPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="flowIndex">The measured input flow_index.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult PowerLawDragCoefficientAmu(Measured re, Measured flowIndex, Measured *out)
+    public static MeasuredResult PowerLawDragCoefficientAmu(Measured re, Measured flowIndex)
     {
-        return PowerLawDragCoefficientAmuPropagate([re.Value, flowIndex.Value, *out.Value], [re.StdDev, flowIndex.StdDev, *out.StdDev]);
+        return PowerLawDragCoefficientAmuPropagate([re.Value, flowIndex.Value], [re.StdDev, flowIndex.StdDev]);
     }
 
-    /// <summary>Measured call of the power-law drag coefficient (KMY form). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, flow_index, *out.</summary>
+    /// <summary>Measured call of the power-law drag coefficient (KMY form). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, flow_index.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult PowerLawDragCoefficientKmyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("power_law_drag_coefficient_kmy", ["re", "flow_index", "*out"], values, stdDevs, correlation);
+        return Propagate("power_law_drag_coefficient_kmy", ["re", "flow_index"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the power-law drag coefficient (KMY form). Each input is a measured number, in the order of the plain method. For correlated inputs call PowerLawDragCoefficientKmyPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="flowIndex">The measured input flow_index.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult PowerLawDragCoefficientKmy(Measured re, Measured flowIndex, Measured *out)
+    public static MeasuredResult PowerLawDragCoefficientKmy(Measured re, Measured flowIndex)
     {
-        return PowerLawDragCoefficientKmyPropagate([re.Value, flowIndex.Value, *out.Value], [re.StdDev, flowIndex.StdDev, *out.StdDev]);
+        return PowerLawDragCoefficientKmyPropagate([re.Value, flowIndex.Value], [re.StdDev, flowIndex.StdDev]);
     }
 
-    /// <summary>Measured call of the power-law terminal velocity (AMU form). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, consistency, flow_index, g, *out.</summary>
+    /// <summary>Measured call of the power-law terminal velocity (AMU form). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, consistency, flow_index, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult PowerLawTerminalVelocityAmuPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("power_law_terminal_velocity_amu", ["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("power_law_terminal_velocity_amu", ["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the power-law terminal velocity (AMU form). Each input is a measured number, in the order of the plain method. For correlated inputs call PowerLawTerminalVelocityAmuPropagate.</summary>
@@ -1264,21 +1203,20 @@ public static partial class FluidParticles
     /// <param name="consistency">The measured input consistency.</param>
     /// <param name="flowIndex">The measured input flow_index.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult PowerLawTerminalVelocityAmu(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured consistency, Measured flowIndex, Measured g, Measured *out)
+    public static MeasuredResult PowerLawTerminalVelocityAmu(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured consistency, Measured flowIndex, Measured g)
     {
-        return PowerLawTerminalVelocityAmuPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, consistency.Value, flowIndex.Value, g.Value, *out.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, consistency.StdDev, flowIndex.StdDev, g.StdDev, *out.StdDev]);
+        return PowerLawTerminalVelocityAmuPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, consistency.Value, flowIndex.Value, g.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, consistency.StdDev, flowIndex.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the power-law terminal velocity (KMY form). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, consistency, flow_index, g, *out.</summary>
+    /// <summary>Measured call of the power-law terminal velocity (KMY form). Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, consistency, flow_index, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult PowerLawTerminalVelocityKmyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("power_law_terminal_velocity_kmy", ["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("power_law_terminal_velocity_kmy", ["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the power-law terminal velocity (KMY form). Each input is a measured number, in the order of the plain method. For correlated inputs call PowerLawTerminalVelocityKmyPropagate.</summary>
@@ -1288,21 +1226,20 @@ public static partial class FluidParticles
     /// <param name="consistency">The measured input consistency.</param>
     /// <param name="flowIndex">The measured input flow_index.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult PowerLawTerminalVelocityKmy(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured consistency, Measured flowIndex, Measured g, Measured *out)
+    public static MeasuredResult PowerLawTerminalVelocityKmy(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured consistency, Measured flowIndex, Measured g)
     {
-        return PowerLawTerminalVelocityKmyPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, consistency.Value, flowIndex.Value, g.Value, *out.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, consistency.StdDev, flowIndex.StdDev, g.StdDev, *out.StdDev]);
+        return PowerLawTerminalVelocityKmyPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, consistency.Value, flowIndex.Value, g.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, consistency.StdDev, flowIndex.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless gravity yield number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: yield_stress, diameter, rho_particle, rho_fluid, g, *out.</summary>
+    /// <summary>Measured call of the dimensionless gravity yield number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: yield_stress, diameter, rho_particle, rho_fluid, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult GravityYieldNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("gravity_yield_number", ["yield_stress", "diameter", "rho_particle", "rho_fluid", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("gravity_yield_number", ["yield_stress", "diameter", "rho_particle", "rho_fluid", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless gravity yield number. Each input is a measured number, in the order of the plain method. For correlated inputs call GravityYieldNumberPropagate.</summary>
@@ -1311,21 +1248,20 @@ public static partial class FluidParticles
     /// <param name="rhoParticle">The measured input rho_particle.</param>
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult GravityYieldNumber(Measured yieldStress, Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured g, Measured *out)
+    public static MeasuredResult GravityYieldNumber(Measured yieldStress, Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured g)
     {
-        return GravityYieldNumberPropagate([yieldStress.Value, diameter.Value, rhoParticle.Value, rhoFluid.Value, g.Value, *out.Value], [yieldStress.StdDev, diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, g.StdDev, *out.StdDev]);
+        return GravityYieldNumberPropagate([yieldStress.Value, diameter.Value, rhoParticle.Value, rhoFluid.Value, g.Value], [yieldStress.StdDev, diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Eotvos number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, surface_tension, g, *out.</summary>
+    /// <summary>Measured call of the dimensionless Eotvos number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, surface_tension, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult EotvosNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("eotvos_number", ["diameter", "rho_particle", "rho_fluid", "surface_tension", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("eotvos_number", ["diameter", "rho_particle", "rho_fluid", "surface_tension", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Eotvos number. Each input is a measured number, in the order of the plain method. For correlated inputs call EotvosNumberPropagate.</summary>
@@ -1334,21 +1270,20 @@ public static partial class FluidParticles
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="surfaceTension">The measured input surface_tension.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult EotvosNumber(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured surfaceTension, Measured g, Measured *out)
+    public static MeasuredResult EotvosNumber(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured surfaceTension, Measured g)
     {
-        return EotvosNumberPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, surfaceTension.Value, g.Value, *out.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, surfaceTension.StdDev, g.StdDev, *out.StdDev]);
+        return EotvosNumberPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, surfaceTension.Value, g.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, surfaceTension.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the dimensionless Morton number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: rho_particle, rho_fluid, mu, surface_tension, g, *out.</summary>
+    /// <summary>Measured call of the dimensionless Morton number. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: rho_particle, rho_fluid, mu, surface_tension, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult MortonNumberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("morton_number", ["rho_particle", "rho_fluid", "mu", "surface_tension", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("morton_number", ["rho_particle", "rho_fluid", "mu", "surface_tension", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the dimensionless Morton number. Each input is a measured number, in the order of the plain method. For correlated inputs call MortonNumberPropagate.</summary>
@@ -1357,21 +1292,20 @@ public static partial class FluidParticles
     /// <param name="mu">The measured input mu.</param>
     /// <param name="surfaceTension">The measured input surface_tension.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult MortonNumber(Measured rhoParticle, Measured rhoFluid, Measured mu, Measured surfaceTension, Measured g, Measured *out)
+    public static MeasuredResult MortonNumber(Measured rhoParticle, Measured rhoFluid, Measured mu, Measured surfaceTension, Measured g)
     {
-        return MortonNumberPropagate([rhoParticle.Value, rhoFluid.Value, mu.Value, surfaceTension.Value, g.Value, *out.Value], [rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, surfaceTension.StdDev, g.StdDev, *out.StdDev]);
+        return MortonNumberPropagate([rhoParticle.Value, rhoFluid.Value, mu.Value, surfaceTension.Value, g.Value], [rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, surfaceTension.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the Mendelson bubble rise velocity. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_fluid, surface_tension, g, *out.</summary>
+    /// <summary>Measured call of the Mendelson bubble rise velocity. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_fluid, surface_tension, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult MendelsonBubbleVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("mendelson_bubble_velocity", ["diameter", "rho_fluid", "surface_tension", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("mendelson_bubble_velocity", ["diameter", "rho_fluid", "surface_tension", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Mendelson bubble rise velocity. Each input is a measured number, in the order of the plain method. For correlated inputs call MendelsonBubbleVelocityPropagate.</summary>
@@ -1379,100 +1313,95 @@ public static partial class FluidParticles
     /// <param name="rhoFluid">The measured input rho_fluid.</param>
     /// <param name="surfaceTension">The measured input surface_tension.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult MendelsonBubbleVelocity(Measured diameter, Measured rhoFluid, Measured surfaceTension, Measured g, Measured *out)
+    public static MeasuredResult MendelsonBubbleVelocity(Measured diameter, Measured rhoFluid, Measured surfaceTension, Measured g)
     {
-        return MendelsonBubbleVelocityPropagate([diameter.Value, rhoFluid.Value, surfaceTension.Value, g.Value, *out.Value], [diameter.StdDev, rhoFluid.StdDev, surfaceTension.StdDev, g.StdDev, *out.StdDev]);
+        return MendelsonBubbleVelocityPropagate([diameter.Value, rhoFluid.Value, surfaceTension.Value, g.Value], [diameter.StdDev, rhoFluid.StdDev, surfaceTension.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the Davies-Taylor bubble rise velocity. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: curvature_radius, g, *out.</summary>
+    /// <summary>Measured call of the Davies-Taylor bubble rise velocity. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: curvature_radius, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult DaviesTaylorBubbleVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("davies_taylor_bubble_velocity", ["curvature_radius", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("davies_taylor_bubble_velocity", ["curvature_radius", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Davies-Taylor bubble rise velocity. Each input is a measured number, in the order of the plain method. For correlated inputs call DaviesTaylorBubbleVelocityPropagate.</summary>
     /// <param name="curvatureRadius">The measured input curvature_radius.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult DaviesTaylorBubbleVelocity(Measured curvatureRadius, Measured g, Measured *out)
+    public static MeasuredResult DaviesTaylorBubbleVelocity(Measured curvatureRadius, Measured g)
     {
-        return DaviesTaylorBubbleVelocityPropagate([curvatureRadius.Value, g.Value, *out.Value], [curvatureRadius.StdDev, g.StdDev, *out.StdDev]);
+        return DaviesTaylorBubbleVelocityPropagate([curvatureRadius.Value, g.Value], [curvatureRadius.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the Tomiyama bubble drag coefficient, clean liquid. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, eotvos, *out.</summary>
+    /// <summary>Measured call of the Tomiyama bubble drag coefficient, clean liquid. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, eotvos.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult BubbleDragCoefficientTomiyamaCleanPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("bubble_drag_coefficient_tomiyama_clean", ["re", "eotvos", "*out"], values, stdDevs, correlation);
+        return Propagate("bubble_drag_coefficient_tomiyama_clean", ["re", "eotvos"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Tomiyama bubble drag coefficient, clean liquid. Each input is a measured number, in the order of the plain method. For correlated inputs call BubbleDragCoefficientTomiyamaCleanPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="eotvos">The measured input eotvos.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult BubbleDragCoefficientTomiyamaClean(Measured re, Measured eotvos, Measured *out)
+    public static MeasuredResult BubbleDragCoefficientTomiyamaClean(Measured re, Measured eotvos)
     {
-        return BubbleDragCoefficientTomiyamaCleanPropagate([re.Value, eotvos.Value, *out.Value], [re.StdDev, eotvos.StdDev, *out.StdDev]);
+        return BubbleDragCoefficientTomiyamaCleanPropagate([re.Value, eotvos.Value], [re.StdDev, eotvos.StdDev]);
     }
 
-    /// <summary>Measured call of the Tomiyama bubble drag coefficient, contaminated liquid. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, eotvos, *out.</summary>
+    /// <summary>Measured call of the Tomiyama bubble drag coefficient, contaminated liquid. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: re, eotvos.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult BubbleDragCoefficientTomiyamaContaminatedPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("bubble_drag_coefficient_tomiyama_contaminated", ["re", "eotvos", "*out"], values, stdDevs, correlation);
+        return Propagate("bubble_drag_coefficient_tomiyama_contaminated", ["re", "eotvos"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Tomiyama bubble drag coefficient, contaminated liquid. Each input is a measured number, in the order of the plain method. For correlated inputs call BubbleDragCoefficientTomiyamaContaminatedPropagate.</summary>
     /// <param name="re">The measured input re.</param>
     /// <param name="eotvos">The measured input eotvos.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult BubbleDragCoefficientTomiyamaContaminated(Measured re, Measured eotvos, Measured *out)
+    public static MeasuredResult BubbleDragCoefficientTomiyamaContaminated(Measured re, Measured eotvos)
     {
-        return BubbleDragCoefficientTomiyamaContaminatedPropagate([re.Value, eotvos.Value, *out.Value], [re.StdDev, eotvos.StdDev, *out.StdDev]);
+        return BubbleDragCoefficientTomiyamaContaminatedPropagate([re.Value, eotvos.Value], [re.StdDev, eotvos.StdDev]);
     }
 
-    /// <summary>Measured call of the Ishii-Zuber distorted-bubble drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: eotvos, *out.</summary>
+    /// <summary>Measured call of the Ishii-Zuber distorted-bubble drag coefficient. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: eotvos.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult DistortedDragCoefficientIshiiZuberPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("distorted_drag_coefficient_ishii_zuber", ["eotvos", "*out"], values, stdDevs, correlation);
+        return Propagate("distorted_drag_coefficient_ishii_zuber", ["eotvos"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Ishii-Zuber distorted-bubble drag coefficient. Each input is a measured number, in the order of the plain method. For correlated inputs call DistortedDragCoefficientIshiiZuberPropagate.</summary>
     /// <param name="eotvos">The measured input eotvos.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult DistortedDragCoefficientIshiiZuber(Measured eotvos, Measured *out)
+    public static MeasuredResult DistortedDragCoefficientIshiiZuber(Measured eotvos)
     {
-        return DistortedDragCoefficientIshiiZuberPropagate([eotvos.Value, *out.Value], [eotvos.StdDev, *out.StdDev]);
+        return DistortedDragCoefficientIshiiZuberPropagate([eotvos.Value], [eotvos.StdDev]);
     }
 
-    /// <summary>Measured call of the Grace terminal velocity of a bubble or drop. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, surface_tension, g, *out.</summary>
+    /// <summary>Measured call of the Grace terminal velocity of a bubble or drop. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter, rho_particle, rho_fluid, mu, surface_tension, g.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult GraceTerminalVelocityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("grace_terminal_velocity", ["diameter", "rho_particle", "rho_fluid", "mu", "surface_tension", "g", "*out"], values, stdDevs, correlation);
+        return Propagate("grace_terminal_velocity", ["diameter", "rho_particle", "rho_fluid", "mu", "surface_tension", "g"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Grace terminal velocity of a bubble or drop. Each input is a measured number, in the order of the plain method. For correlated inputs call GraceTerminalVelocityPropagate.</summary>
@@ -1482,48 +1411,45 @@ public static partial class FluidParticles
     /// <param name="mu">The measured input mu.</param>
     /// <param name="surfaceTension">The measured input surface_tension.</param>
     /// <param name="g">The measured input g.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult GraceTerminalVelocity(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured surfaceTension, Measured g, Measured *out)
+    public static MeasuredResult GraceTerminalVelocity(Measured diameter, Measured rhoParticle, Measured rhoFluid, Measured mu, Measured surfaceTension, Measured g)
     {
-        return GraceTerminalVelocityPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, surfaceTension.Value, g.Value, *out.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, surfaceTension.StdDev, g.StdDev, *out.StdDev]);
+        return GraceTerminalVelocityPropagate([diameter.Value, rhoParticle.Value, rhoFluid.Value, mu.Value, surfaceTension.Value, g.Value], [diameter.StdDev, rhoParticle.StdDev, rhoFluid.StdDev, mu.StdDev, surfaceTension.StdDev, g.StdDev]);
     }
 
-    /// <summary>Measured call of the Jeschar random-bed voidage. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter_ratio, *out.</summary>
+    /// <summary>Measured call of the Jeschar random-bed voidage. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter_ratio.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult RandomBedVoidageJescharPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("random_bed_voidage_jeschar", ["diameter_ratio", "*out"], values, stdDevs, correlation);
+        return Propagate("random_bed_voidage_jeschar", ["diameter_ratio"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Jeschar random-bed voidage. Each input is a measured number, in the order of the plain method. For correlated inputs call RandomBedVoidageJescharPropagate.</summary>
     /// <param name="diameterRatio">The measured input diameter_ratio.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult RandomBedVoidageJeschar(Measured diameterRatio, Measured *out)
+    public static MeasuredResult RandomBedVoidageJeschar(Measured diameterRatio)
     {
-        return RandomBedVoidageJescharPropagate([diameterRatio.Value, *out.Value], [diameterRatio.StdDev, *out.StdDev]);
+        return RandomBedVoidageJescharPropagate([diameterRatio.Value], [diameterRatio.StdDev]);
     }
 
-    /// <summary>Measured call of the Dixon random-bed voidage. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter_ratio, *out.</summary>
+    /// <summary>Measured call of the Dixon random-bed voidage. Takes values, standard deviations and a correlation matrix (null for independent inputs), in the order: diameter_ratio.</summary>
     /// <param name="values">The nominal values.</param>
     /// <param name="stdDevs">The standard deviations.</param>
     /// <param name="correlation">A square correlation matrix, or null.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
     public static MeasuredResult RandomBedVoidageDixonPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, double[,]? correlation = null)
     {
-        return Propagate("random_bed_voidage_dixon", ["diameter_ratio", "*out"], values, stdDevs, correlation);
+        return Propagate("random_bed_voidage_dixon", ["diameter_ratio"], values, stdDevs, correlation);
     }
 
     /// <summary>Measured call of the Dixon random-bed voidage. Each input is a measured number, in the order of the plain method. For correlated inputs call RandomBedVoidageDixonPropagate.</summary>
     /// <param name="diameterRatio">The measured input diameter_ratio.</param>
-    /// <param name="*out">The measured input *out.</param>
     /// <returns>The value, standard deviation, gradient and warnings.</returns>
-    public static MeasuredResult RandomBedVoidageDixon(Measured diameterRatio, Measured *out)
+    public static MeasuredResult RandomBedVoidageDixon(Measured diameterRatio)
     {
-        return RandomBedVoidageDixonPropagate([diameterRatio.Value, *out.Value], [diameterRatio.StdDev, *out.StdDev]);
+        return RandomBedVoidageDixonPropagate([diameterRatio.Value], [diameterRatio.StdDev]);
     }
 }

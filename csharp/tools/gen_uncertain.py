@@ -33,11 +33,11 @@ def plain_inputs() -> dict[str, list[str]]:
         if name.endswith("_f32"):
             continue
         params = [p.rpartition(" ") for p in m.group(2).split(", ")]
-        real = [n for k, _, n in params if k == "double"]
+        real = [n for k, _, n in params if k == "double" and not n.startswith("*")]
         pointers = [n for _, _, n in params if n.startswith("*")]
-        other = [k for k, _, n in params if k != "double" and not n.startswith("*")]
+        other = [k for k, _, n in params if k != "double" and k != "rm_fluidparticles_error_detail"]
         found[name] = None if other else [n for n in real]
-        assert len(pointers) == 2 or other, name
+        assert pointers or other, name
     return found
 
 
