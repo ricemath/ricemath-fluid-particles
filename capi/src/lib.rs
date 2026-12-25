@@ -505,6 +505,103 @@ scalar!("Computes the Holzer-Sommerfeld drag coefficient (1).", rm_fluidparticle
 #[rustfmt::skip]
 scalar!("Computes the Tran-Cong drag coefficient (1).", rm_fluidparticles_tran_cong_drag_coefficient, rm_fluidparticles_tran_cong_drag_coefficient_f32, ricemath_fluid_particles::drag_shape::tran_cong_drag_coefficient, re, diameter_ratio, circularity);
 
+// Particle motion: Basset history force and one trajectory step.
+fn null_fault(inputs: &[&str], field: &'static str) -> Fault {
+    Fault {
+        code: position_code(
+            RM_FLUIDPARTICLES_NULL_POINTER,
+            inputs.iter().position(|input| *input == field),
+        ),
+        field,
+        reason: "the pointer is null",
+    }
+}
+
+fn guarded<R>(call: impl FnOnce() -> Result<R, Error>, inputs: &[&str]) -> Result<R, Fault> {
+    #[cfg(feature = "std")]
+    let result =
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
+            code: RM_FLUIDPARTICLES_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        })?;
+    #[cfg(not(feature = "std"))]
+    let result = call();
+    result.map_err(|e| fault_of(&e, inputs))
+}
+
+macro_rules! particle_motion {
+    ($c64:ident, $c32:ident, $b64:ident, $b32:ident) => {
+        particle_motion!(@one $b64, $c64, f64);
+        particle_motion!(@one $b32, $c32, f32);
+    };
+    (@one $basset:ident, $step:ident, $ty:ty) => {
+        /// Computes the Basset history force (N) from `n` samples of relative velocity (m/s).
+        ///
+        /// # Safety
+        /// `relative_velocity` must be null or valid for `n` reads. A non-null `out` must be
+        /// aligned, writable and exclusive for one result. `detail` must be null or aligned,
+        /// writable and exclusive for one detail struct, separate from other arguments.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $basset(relative_velocity: *const $ty, n: usize, dt: $ty, diameter: $ty, rho_fluid: $ty, mu: $ty, out: *mut $ty, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+            const INPUTS: &[&str] = &["relative_velocity", "n", "dt", "diameter", "rho_fluid", "mu", "out"];
+            let result = if relative_velocity.is_null() {
+                Err(null_fault(INPUTS, "relative_velocity"))
+            } else {
+                // SAFETY: the caller guarantees `n` readable values.
+                let samples = unsafe { core::slice::from_raw_parts(relative_velocity, n) };
+                // SAFETY: the caller guarantees aligned, writable, exclusive output storage.
+                unsafe { scalar_result(out, INPUTS, || ricemath_fluid_particles::particle_motion::basset_history_force(samples, dt, diameter, rho_fluid, mu)) }
+            };
+            // SAFETY: the caller guarantees valid, separate detail storage or null.
+            unsafe { finish(result, detail) }
+        }
+
+        /// Advances `state` `[x, y, vx, vy]` by one step `dt` (s) with a C drag callback.
+        /// `fluid_velocity` has 2 values and `out` has room for 4 values.
+        ///
+        /// # Safety
+        /// `drag` must be null or a valid callback that must not unwind; an error in the
+        /// callback must not cross this call. `state` must be valid for 4 reads and
+        /// `fluid_velocity` for 2 reads. A non-null `out` must be aligned, writable and
+        /// exclusive for 4 values. `detail` must be null or aligned, writable and exclusive.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $step(drag: RmFluidparticlesDragFn<$ty>, ctx: *mut c_void, state: *const $ty, diameter: $ty, rho_particle: $ty, rho_fluid: $ty, mu: $ty, g: $ty, fluid_velocity: *const $ty, dt: $ty, out: *mut $ty, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+            const INPUTS: &[&str] = &["drag", "ctx", "state", "diameter", "rho_particle", "rho_fluid", "mu", "g", "fluid_velocity", "dt", "out"];
+            let result = if drag.is_none() {
+                Err(null_fault(INPUTS, "drag"))
+            } else if state.is_null() {
+                Err(null_fault(INPUTS, "state"))
+            } else if fluid_velocity.is_null() {
+                Err(null_fault(INPUTS, "fluid_velocity"))
+            } else if out.is_null() {
+                Err(null_fault(INPUTS, "out"))
+            } else {
+                // SAFETY: the caller guarantees 4 and 2 readable values.
+                let (state, flow) = unsafe { (*state.cast::<[$ty; 4]>(), *fluid_velocity.cast::<[$ty; 2]>()) };
+                let sphere = ricemath_fluid_particles::particle_motion::SphereInFluid { diameter, rho_particle, rho_fluid, mu, g, fluid_velocity: flow };
+                let callback = |re: $ty| {
+                    // SAFETY: the caller guarantees a valid callback and context.
+                    let cd = unsafe { drag.map_or(0.0, |f| f(re, ctx)) };
+                    if cd.is_finite() {
+                        Ok(cd)
+                    } else {
+                        Err(Error::NoValue { reason: "the drag callback gave a value that is not finite" })
+                    }
+                };
+                guarded(|| ricemath_fluid_particles::particle_motion::particle_trajectory_step(state, sphere, dt, callback), INPUTS).map(|next| {
+                    // SAFETY: the caller guarantees aligned, writable, exclusive room for 4 values.
+                    unsafe { out.cast::<[$ty; 4]>().write(next) }
+                })
+            };
+            // SAFETY: the caller guarantees valid, separate detail storage or null.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+particle_motion!(rm_fluidparticles_particle_trajectory_step, rm_fluidparticles_particle_trajectory_step_f32, rm_fluidparticles_basset_history_force, rm_fluidparticles_basset_history_force_f32);
+
 // X34: non-Newtonian fluids, bubbles and drops, random-bed voidage.
 #[rustfmt::skip]
 scalar!("Computes the power-law particle Reynolds number.", rm_fluidparticles_power_law_particle_reynolds_number, rm_fluidparticles_power_law_particle_reynolds_number_f32, ricemath_fluid_particles::non_newtonian::power_law_particle_reynolds_number, velocity, diameter, rho_fluid, consistency, flow_index);

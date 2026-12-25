@@ -39,6 +39,41 @@ FIXED = {
 }
 
 
+MOTION_SIGNATURES = {
+    'pub unsafe extern "C" fn $basset(relative_velocity: *const $ty, n: usize, dt: $ty, '
+    "diameter: $ty, rho_fluid: $ty, mu: $ty, out: *mut $ty, "
+    "detail: *mut RmFluidparticlesErrorDetail) -> i32 {",
+    'pub unsafe extern "C" fn $step(drag: RmFluidparticlesDragFn<$ty>, ctx: *mut c_void, '
+    "state: *const $ty, diameter: $ty, rho_particle: $ty, rho_fluid: $ty, mu: $ty, g: $ty, "
+    "fluid_velocity: *const $ty, dt: $ty, out: *mut $ty, "
+    "detail: *mut RmFluidparticlesErrorDetail) -> i32 {",
+}
+MOTION_CALL = ("particle_motion!(rm_fluidparticles_particle_trajectory_step, "
+               "rm_fluidparticles_particle_trajectory_step_f32, "
+               "rm_fluidparticles_basset_history_force, "
+               "rm_fluidparticles_basset_history_force_f32);")
+
+
+def motion_declarations() -> list[str]:
+    """Declare the particle-motion exports of the C API, for double and float."""
+    result = ["/* Computes the Basset history force (N); relative_velocity has n samples. */"]
+    for ctype, suffix in (("double", ""), ("float", "_f32")):
+        result.append(f"int32_t rm_fluidparticles_basset_history_force{suffix}"
+                      f"(const {ctype} *relative_velocity, size_t n, {ctype} dt, "
+                      f"{ctype} diameter, {ctype} rho_fluid, {ctype} mu, {ctype} *out, "
+                      "rm_fluidparticles_error_detail *detail);")
+    result.append("/* Advances state [x, y, vx, vy] by one step with a drag callback; "
+                  "fluid_velocity has 2 values, out has 4. */")
+    for ctype, suffix in (("double", ""), ("float", "_f32")):
+        result.append(f"int32_t rm_fluidparticles_particle_trajectory_step{suffix}"
+                      f"(rm_fluidparticles_drag_fn{suffix} drag, void *ctx, "
+                      f"const {ctype} *state, {ctype} diameter, {ctype} rho_particle, "
+                      f"{ctype} rho_fluid, {ctype} mu, {ctype} g, "
+                      f"const {ctype} *fluid_velocity, {ctype} dt, {ctype} *out, "
+                      "rm_fluidparticles_error_detail *detail);")
+    return result
+
+
 def fail(line: int) -> NoReturn:
     """Reject syntax changes rather than silently losing declarations."""
     message = f"capi/src/lib.rs:{line}: unsupported export or ABI declaration"
@@ -55,9 +90,13 @@ def declarations(source: str) -> list[str]:
     source_lines = source.splitlines()
     for number, line in enumerate(source_lines, 1):
         if number > 1 and source_lines[number - 2].strip() == "#[unsafe(no_mangle)]":
-            if line.strip() not in signatures and line not in FIXED:
+            if (line.strip() not in signatures and line not in FIXED
+                    and line.strip() not in MOTION_SIGNATURES):
                 fail(number)
             result.extend([FIXED[line]] if line in FIXED else [])
+        if line == MOTION_CALL:
+            result.extend(motion_declarations())
+            continue
         if not re.match(r"^(scalar|law|drag_callback)!", line):
             continue
         match = EXPORT.fullmatch(line)
@@ -71,7 +110,7 @@ def declarations(source: str) -> list[str]:
             args = ", ".join(f"{ctype} {arg}" for arg in arguments.split(", "))
             result.append(f"int32_t {name}{suffix}({prefix[shape]}{args}, {ctype} *out, "
                           "rm_fluidparticles_error_detail *detail);")
-    if sum(line.endswith(";") for line in result) != 159:
+    if sum(line.endswith(";") for line in result) != 163:
         fail(1)
     return result
 
