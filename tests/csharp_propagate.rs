@@ -9,7 +9,10 @@ fn every_scoped_function_has_a_propagate_method_and_an_overload() {
     let cs = std::fs::read_to_string(GENERATED).expect("generated C#");
     let in_scope = scope.lines().filter(|l| l.contains("| in scope |")).count();
     assert!(in_scope > 0);
-    assert_eq!(cs.matches("Propagate(ReadOnlySpan<double>").count(), in_scope);
+    assert_eq!(
+        cs.matches("Propagate(ReadOnlySpan<double>").count(),
+        in_scope
+    );
     assert_eq!(cs.matches("        return Propagate(\"").count(), in_scope);
     assert_eq!(cs.matches("(Measured ").count(), in_scope);
 }
