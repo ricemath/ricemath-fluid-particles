@@ -76,7 +76,7 @@ fn removed_form_is_caught() {
 #[test]
 fn exclusions_have_reasons() {
     for (name, reason) in CANNOT {
-        assert!(!name.is_empty());
+        assert_ne!(name, "");
         let r = reason.to_lowercase();
         assert!(
             r.len() > 10 && !r.contains("not written yet"),
