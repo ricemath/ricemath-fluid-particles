@@ -8,9 +8,8 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, TypeAlias
 
-import pytest
-
 import pyrmathfluidparticles as fp
+import pytest
 
 Value: TypeAlias = Any  # a measured test double or number
 REFERENCE = Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
