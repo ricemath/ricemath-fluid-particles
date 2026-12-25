@@ -1192,6 +1192,10 @@ const ROW_SUITES: [(&str, &str); 26] = [
     ("x34", include_str!("x34.rs")),
     ("uncertain", include_str!("uncertain.rs")),
     ("fortran_foundation", include_str!("fortran_foundation.rs")),
+    (
+        "cobol_uncertain_part1",
+        include_str!("cobol_uncertain_part1.rs"),
+    ),
     ("sverif", include_str!("sverif.rs")),
     ("fixtures", include_str!("fixtures.rs")),
 ];
