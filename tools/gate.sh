@@ -404,6 +404,40 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
 
+step "crates.io package: tests run from the unpacked package with no python3, node or git"
+# The package is what a user downloads. Its tests must not read the repository or start another program.
+# Until ricemath-core 0.1.3 is published, the checked copy in vendor/ stands in for it (patch on the command line).
+gate_root="$PWD"
+CORE_PATCH="patch.crates-io.ricemath-core.path=\"$PWD/vendor/generated/num-core\""
+cargo package --no-verify --allow-dirty --offline --config "$CORE_PATCH" 2>/dev/null
+pkg_crates=(target/package/ricemath-fluid-particles-*.crate)
+if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "GATE: expected exactly one .crate file" >&2; exit 1; fi
+pkg_root="$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="fpart-package-"))')"
+pkg_log="$pkg_root/test.log"
+pkg_status=0
+mkdir -p "$pkg_root/unpacked" "$pkg_root/bin" target/package-test
+python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' "${pkg_crates[0]}" "$pkg_root/unpacked"
+for tool in cargo rustc cc gcc ld as ar; do
+  found="$(command -v "$tool" || true)"
+  if [ -n "$found" ]; then ln -s "$found" "$pkg_root/bin/$tool"; fi
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_root/bin/$tool"
+  chmod +x "$pkg_root/bin/$tool"
+done
+pkg_dirs=("$pkg_root"/unpacked/ricemath-fluid-particles-*)
+(cd "${pkg_dirs[0]}" && PATH="$pkg_root/bin" CARGO_TARGET_DIR="$gate_root/target/package-test" \
+  cargo test --offline --config "$CORE_PATCH") > "$pkg_log" 2>&1 || pkg_status=$?
+if [ "$pkg_status" -ne 0 ]; then cat "$pkg_log"; fi
+pkg_total="$(python3 -I -c '
+import re, sys
+text = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+print(sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", text)))' "$pkg_log")"
+python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_root"
+echo "package tests passed: $pkg_total"
+if [ "$pkg_status" -ne 0 ]; then echo "GATE: tests of the unpacked package failed" >&2; exit 1; fi
+if [ "$pkg_total" -eq 0 ]; then echo "GATE: no test ran in the unpacked package" >&2; exit 1; fi
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
