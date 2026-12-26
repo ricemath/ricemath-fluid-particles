@@ -405,8 +405,8 @@ pub fn eotvos_number_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, rho_particle, rho_fluid, surface_tension, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(eotvos_propagation(values, sd, None, false)?.output)
 }
 
@@ -702,8 +702,8 @@ pub fn morton_number_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [rho_particle, rho_fluid, mu, surface_tension, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(morton_number_propagation(values, sd, None, false)?.output)
 }
 
@@ -800,8 +800,8 @@ pub fn mendelson_bubble_velocity_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, rho_fluid, surface_tension, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(mendelson_bubble_velocity_propagation(values, sd, None, false)?.output)
 }
 
@@ -896,8 +896,8 @@ pub fn davies_taylor_bubble_velocity_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [curvature_radius, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(davies_taylor_bubble_velocity_propagation(values, sd, None, false)?.output)
 }
 
@@ -987,8 +987,8 @@ pub fn bubble_drag_coefficient_tomiyama_clean_u<T: Float>(
     eotvos: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re, eotvos];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(bubble_drag_coefficient_tomiyama_clean_propagation(values, sd, None, false)?.output)
 }
 
@@ -1078,8 +1078,8 @@ pub fn bubble_drag_coefficient_tomiyama_contaminated_u<T: Float>(
     eotvos: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re, eotvos];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(bubble_drag_coefficient_tomiyama_contaminated_propagation(values, sd, None, false)?.output)
 }
 
@@ -1168,8 +1168,8 @@ pub fn distorted_drag_coefficient_ishii_zuber_u<T: Float>(
     eotvos: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [eotvos];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(distorted_drag_coefficient_ishii_zuber_propagation(values, sd, None, false)?.output)
 }
 
@@ -1263,8 +1263,8 @@ pub fn grace_terminal_velocity_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, rho_particle, rho_fluid, mu, surface_tension, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(grace_terminal_velocity_propagation(values, sd, None, false)?.output)
 }
 

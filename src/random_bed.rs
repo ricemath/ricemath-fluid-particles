@@ -113,8 +113,8 @@ pub fn random_bed_voidage_jeschar_u<T: Float>(
     diameter_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter_ratio];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(random_bed_voidage_jeschar_propagation(values, sd, None, false)?.output)
 }
 
@@ -199,8 +199,8 @@ pub fn random_bed_voidage_dixon_u<T: Float>(
     diameter_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter_ratio];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(random_bed_voidage_dixon_propagation(values, sd, None, false)?.output)
 }
 

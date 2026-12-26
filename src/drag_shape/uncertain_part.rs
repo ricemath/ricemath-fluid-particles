@@ -27,7 +27,7 @@ macro_rules! shape_pair {
     ) => {
         pub(super) fn $u<T: Float>($($arg: Measured<T>),+) -> Result<Uncertain<T>, UncertainError> {
             let m = [$($arg),+];
-            Ok($run(m.map(Measured::value), m.map(Measured::std_dev), None, false)?.output)
+            Ok($run(m.map(|x| x.value()), m.map(|x| x.std_dev()), None, false)?.output)
         }
 
         pub(super) fn $prop<T: Float>(

@@ -309,8 +309,8 @@ pub fn stokes_terminal_velocity_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, rho_particle, rho_fluid, mu, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(stokes_terminal_velocity_propagation(values, sd, None, false)?.output)
 }
 

@@ -656,8 +656,8 @@ pub fn wen_yu_voidage_inertial_u<T: Float>(
     sphericity: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [sphericity];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(wen_yu_voidage_inertial_propagation(values, sd, None, false)?.output)
 }
 
@@ -746,8 +746,8 @@ pub fn wen_yu_voidage_viscous_u<T: Float>(
     sphericity: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [sphericity];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(wen_yu_voidage_viscous_propagation(values, sd, None, false)?.output)
 }
 
@@ -829,8 +829,8 @@ pub fn fluidized_bed_pressure_drop_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [height, voidage, rho_particle, rho_fluid, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(fluidized_bed_pressure_drop_propagation(values, sd, None, false)?.output)
 }
 
@@ -925,8 +925,8 @@ pub fn bed_height_at_voidage_u<T: Float>(
     voidage: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [height0, voidage0, voidage];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(bed_height_at_voidage_propagation(values, sd, None, false)?.output)
 }
 
@@ -1016,8 +1016,8 @@ pub fn ergun_minimum_fluidization_reynolds_u<T: Float>(
     sphericity: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [ar, voidage, sphericity];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(ergun_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
 }
 
@@ -1106,8 +1106,8 @@ pub fn wen_yu_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [ar];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(wen_yu_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
 }
 
@@ -1196,8 +1196,8 @@ pub fn chitester_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [ar];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(chitester_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
 }
 
@@ -1286,8 +1286,8 @@ pub fn grace_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [ar];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(grace_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
 }
 
@@ -1376,8 +1376,8 @@ pub fn richardson_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [ar];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(richardson_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
 }
 
@@ -1466,8 +1466,8 @@ pub fn saxena_vogel_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [ar];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(saxena_vogel_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
 }
 
@@ -1556,8 +1556,8 @@ pub fn babu_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [ar];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(babu_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
 }
 
@@ -1646,8 +1646,8 @@ pub fn thonglimp_minimum_fluidization_reynolds_u<T: Float>(
     ar: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [ar];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(thonglimp_minimum_fluidization_reynolds_propagation(values, sd, None, false)?.output)
 }
 

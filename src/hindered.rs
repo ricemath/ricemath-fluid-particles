@@ -506,8 +506,8 @@ pub fn richardson_zaki_exponent_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re, wall_ratio];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(richardson_zaki_exponent_propagation(values, sd, None, false)?.output)
 }
 
@@ -626,8 +626,8 @@ pub fn garside_al_dibouni_exponent_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(garside_al_dibouni_exponent_propagation(values, sd, None, false)?.output)
 }
 
@@ -720,8 +720,8 @@ fn garside_al_dibouni_exponent_dual(x: [f64; 1]) -> Pair<1> {
 /// - Gap: same as `rowe_exponent`; the cited work was not read (read: none, locator missing).
 pub fn rowe_exponent_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(rowe_exponent_propagation(values, sd, None, false)?.output)
 }
 
@@ -818,8 +818,8 @@ pub fn hindered_settling_velocity_u<T: Float>(
     n: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [v_terminal, voidage, n];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(hindered_settling_velocity_propagation(values, sd, None, false)?.output)
 }
 
@@ -918,8 +918,8 @@ pub fn expanded_bed_voidage_u<T: Float>(
     n: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [velocity, v_terminal, n];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(expanded_bed_voidage_propagation(values, sd, None, false)?.output)
 }
 
@@ -1013,8 +1013,8 @@ pub fn francis_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [wall_ratio];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(francis_wall_factor_propagation(values, sd, None, false)?.output)
 }
 
@@ -1100,8 +1100,8 @@ pub fn haberman_sayre_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [wall_ratio];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(haberman_sayre_wall_factor_propagation(values, sd, None, false)?.output)
 }
 
@@ -1189,8 +1189,8 @@ pub fn munroe_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [wall_ratio];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(munroe_wall_factor_propagation(values, sd, None, false)?.output)
 }
 
@@ -1275,8 +1275,8 @@ pub fn di_felice_wall_factor_u<T: Float>(
     wall_ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re, wall_ratio];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(di_felice_wall_factor_propagation(values, sd, None, false)?.output)
 }
 

@@ -14,8 +14,8 @@ pub(super) fn stokes_relaxation_time_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let m = [diameter, rho_particle, mu];
     Ok(relaxation_run(
-        m.map(Measured::value),
-        m.map(Measured::std_dev),
+        m.map(|x| x.value()),
+        m.map(|x| x.std_dev()),
         None,
         false,
     )?
@@ -83,8 +83,8 @@ macro_rules! transient_pair {
         ) -> Result<Uncertain<T>, UncertainError> {
             let m = [time, tau, v0, v_terminal];
             Ok($run(
-                m.map(Measured::value),
-                m.map(Measured::std_dev),
+                m.map(|x| x.value()),
+                m.map(|x| x.std_dev()),
                 None,
                 false,
             )?
