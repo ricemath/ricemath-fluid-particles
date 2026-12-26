@@ -49,14 +49,31 @@ mod tests {
     #[test]
     fn printed_lines_with_every_wanted_name_pass() {
         // Given a macOS listing with two wanted names, when it is checked, then the check passes.
-        assert!(check_listing(MACOS, true, &["rm_fluidparticles_alpha_u", "rm_fluidparticles_beta_propagate"]).is_ok());
+        assert!(
+            check_listing(
+                MACOS,
+                true,
+                &[
+                    "rm_fluidparticles_alpha_u",
+                    "rm_fluidparticles_beta_propagate"
+                ]
+            )
+            .is_ok()
+        );
     }
 
     #[test]
     fn a_missing_symbol_fails_the_check() {
         // Given a macOS listing without gamma, when gamma is wanted, then the check fails and names it.
-        let err = check_listing(MACOS, true, &["rm_fluidparticles_alpha_u", "rm_fluidparticles_gamma_u"]);
-        assert_eq!(err, Err("rm_fluidparticles_gamma_u is not exported".to_string()));
+        let err = check_listing(
+            MACOS,
+            true,
+            &["rm_fluidparticles_alpha_u", "rm_fluidparticles_gamma_u"],
+        );
+        assert_eq!(
+            err,
+            Err("rm_fluidparticles_gamma_u is not exported".to_string())
+        );
     }
 
     #[test]
