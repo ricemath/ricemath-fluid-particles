@@ -922,7 +922,7 @@ With a diameter of 1.0E-4 m, densities of 1000.01 and 1000 kg/m^3, a viscosity o
 
 ### Haider_Levenspiel_Shape_Drag_Coefficient
 
-**In plain words:** Gives the drag on a sphere-like body with the Haider and Levenspiel fit for a particle that is not a sphere.
+**In plain words:** Gives the drag on a grain that is not round, when you know its sphericity.
 
 **Inputs:**
 - `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 260000.
@@ -957,7 +957,7 @@ end if;
 
 ### Ganser_Drag_Coefficient
 
-**In plain words:** Gives the drag on a sphere-like body with the Ganser fit for a particle that is not a sphere.
+**In plain words:** Gives the drag on a grain of about equal size in all directions (such as a cube or a rounded stone), when you know its sphericity.
 
 **Inputs:**
 - `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 100000.
@@ -2373,7 +2373,7 @@ Each row gives one plain call and one call with an uncertainty. In the measured 
 
 The first Ada release. It has 48 functions. The gate checks it with AUnit tests, `gnatcheck` and `gnatprove`.
 
-Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch, ganser_drag_coefficient, haider_levenspiel_shape_drag_coefficient
+Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch
 
 ## Licence
 
@@ -2388,4 +2388,4 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Under another name
 
-The Ganser, Holzer-Sommerfeld, Haider-Levenspiel shape and Tran-Cong drag coefficients (`ganser_drag_coefficient`, `holzer_sommerfeld_drag_coefficient`, `haider_levenspiel_shape_drag_coefficient`, `tran_cong_drag_coefficient`) are the kinds of `Drag_Law` in package `Law`. They have no subprogram of their own.
+The Ganser, Holzer-Sommerfeld, Haider-Levenspiel shape and Tran-Cong drag coefficients (`ganser_drag_coefficient`, `holzer_sommerfeld_drag_coefficient`, `haider_levenspiel_shape_drag_coefficient`, `tran_cong_drag_coefficient`) are the kinds of `Drag_Law` in package `Law`. They also have a subprogram of their own in package `Drag_Simple`.
