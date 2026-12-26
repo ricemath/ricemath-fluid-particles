@@ -335,6 +335,10 @@ if error is not None:
     sys.exit(f"python version: {error}")
 PYVERSION
 
+step "checked copy of the shared number crate matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "crates.io package: file list and size"
 python3 -I - <<'PYPACKAGE'
 import os

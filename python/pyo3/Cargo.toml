@@ -16,6 +16,11 @@ path = "src/lib.rs"
 ricemath-fluid-particles = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 ricemath-fluid-particles-capi = { path = "../../capi", default-features = true }
+# Named here so that `maturin sdist` packs the checked copy that [patch.crates-io] points to.
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
 
 [features]
 default = ["abi3"]

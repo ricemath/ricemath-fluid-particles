@@ -404,8 +404,8 @@ pub fn ergun_pressure_gradient_u<T: Float>(
     mu: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, voidage, velocity, rho_fluid, mu];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(ergun_pressure_gradient_propagation(values, sd, None, false)?.output)
 }
 
@@ -512,8 +512,8 @@ pub fn kta_pressure_gradient_u<T: Float>(
     mu: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, voidage, velocity, rho_fluid, mu];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(kta_pressure_gradient_propagation(values, sd, None, false)?.output)
 }
 
@@ -630,8 +630,8 @@ pub fn kozeny_carman_pressure_gradient_u<T: Float>(
     mu: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, voidage, velocity, rho_fluid, mu];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(kozeny_carman_pressure_gradient_propagation(values, sd, None, false)?.output)
 }
 
@@ -747,8 +747,8 @@ pub fn ergun_superficial_velocity_u<T: Float>(
     mu: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, voidage, gradient, rho_fluid, mu];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(ergun_superficial_velocity_propagation(values, sd, None, false)?.output)
 }
 

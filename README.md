@@ -12,7 +12,7 @@ This library calculates how small particles move through a fluid. A fluid is a g
 - No extrapolation: a correlation outside its stated range returns an error. (A correlation is a formula that was fitted to measured data.)
 
 <!-- bibliography:begin -->
-Sources: 64 of 237 public functions have a complete source record and 173 are listed as gaps. See the [bibliography](docs/pages/bibliography.md).
+Sources: 60 of 233 public functions have a complete source record and 173 are listed as gaps. See the [bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ## Install
@@ -1773,6 +1773,8 @@ println!("{plain} | {measured}");
 ```text
 48 | 48 +/- 0.96
 ```
+
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are the shared types of the ricemath libraries (`ricemath_core::measured`, alias `num_core`), so a measured value can move from one ricemath library to another.
 
 Read more in [the guide](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 

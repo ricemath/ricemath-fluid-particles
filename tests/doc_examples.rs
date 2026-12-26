@@ -441,8 +441,10 @@ fn readme_examples_print_the_block_after_them() {
         dir.join("Cargo.toml"),
         format!(
             "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\
-             [dependencies]\nricemath-fluid-particles = {{ path = {:?} }}\n[workspace]\n",
-            root.display().to_string()
+             [dependencies]\nricemath-fluid-particles = {{ path = {:?} }}\n\
+             [patch.crates-io]\nricemath-core = {{ path = {:?} }}\n[workspace]\n",
+            root.display().to_string(),
+            root.join("vendor/generated/num-core").display().to_string()
         ),
     )
     .unwrap();

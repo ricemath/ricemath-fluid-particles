@@ -423,8 +423,8 @@ pub fn particle_reynolds_number_u<T: Float>(
     mu: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [velocity, diameter, rho_fluid, mu];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(particle_reynolds_number_propagation(values, sd, None, false)?.output)
 }
 
@@ -534,8 +534,8 @@ pub fn packed_bed_reynolds_number_u<T: Float>(
     voidage: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [velocity, diameter, rho_fluid, mu, voidage];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(packed_bed_reynolds_number_propagation(values, sd, None, false)?.output)
 }
 
@@ -646,8 +646,8 @@ pub fn archimedes_number_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, rho_particle, rho_fluid, mu, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(archimedes_number_propagation(values, sd, None, false)?.output)
 }
 
@@ -758,8 +758,8 @@ pub fn dimensionless_diameter_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [diameter, rho_particle, rho_fluid, mu, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(dimensionless_diameter_propagation(values, sd, None, false)?.output)
 }
 
@@ -870,8 +870,8 @@ pub fn dimensionless_velocity_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [velocity, rho_particle, rho_fluid, mu, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(dimensionless_velocity_propagation(values, sd, None, false)?.output)
 }
 
@@ -983,8 +983,8 @@ pub fn stokes_number_u<T: Float>(
     length: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [velocity, diameter, rho_particle, mu, length];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(stokes_number_propagation(values, sd, None, false)?.output)
 }
 
@@ -1093,8 +1093,8 @@ pub fn ferguson_church_dimensionless_velocity_u<T: Float>(
     c2: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [d_star, c1, c2];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(ferguson_church_dimensionless_velocity_propagation(values, sd, None, false)?.output)
 }
 

@@ -579,19 +579,3 @@ method = "docs/methods/transient.md#stokes_transient_velocity"
 ["stokes_transient_distance"]
 kind = "derived"
 method = "docs/methods/transient.md#stokes_transient_distance"
-
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-
-["Measured::value"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredvalue"
-
-["Measured::std_dev"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredstd_dev"

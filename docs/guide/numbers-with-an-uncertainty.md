@@ -8,6 +8,10 @@ The plain call keeps its name, its argument list, its type and its speed. It tak
 
 A measured call is a second, separate call. You choose it only when you want it.
 
+## One type for all ricemath libraries
+
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are the shared types of the ricemath libraries (`ricemath_core::measured`, alias `num_core`), so a measured value can move from one ricemath library to another.
+
 ## When to use it
 
 Use a measured call when an input comes from a measurement, for example a Reynolds number read from an instrument. Each input is one pair: the value and its `std_dev`, in the order of the plain function.

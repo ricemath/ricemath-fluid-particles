@@ -1168,6 +1168,7 @@ Use the plain calls above for a value. The [guide on numbers with an uncertainty
 `Measured::new(value, std_dev)` argument for each real input, in the same order.
 `Measured::exact(value)` supplies zero standard deviation. The result contains
 `value`, `std_dev`, and an optional `warning`; its display includes any warning.
+The `Measured` type is shared by the ricemath libraries (`ricemath_core::measured`), so a measured value from another ricemath library goes in with no conversion.
 The nominal value has exactly the same bits as the plain call.
 
 ```rust

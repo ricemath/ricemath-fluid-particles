@@ -388,8 +388,8 @@ pub fn power_law_particle_reynolds_number_u<T: Float>(
     flow_index: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [velocity, diameter, rho_fluid, consistency, flow_index];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(power_law_particle_reynolds_number_propagation(values, sd, None, false)?.output)
 }
 
@@ -509,8 +509,8 @@ pub fn power_law_drag_coefficient_amu_u<T: Float>(
     flow_index: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re, flow_index];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(power_law_drag_coefficient_amu_propagation(values, sd, None, false)?.output)
 }
 
@@ -605,8 +605,8 @@ pub fn power_law_drag_coefficient_kmy_u<T: Float>(
     flow_index: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [re, flow_index];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(power_law_drag_coefficient_kmy_propagation(values, sd, None, false)?.output)
 }
 
@@ -712,8 +712,8 @@ pub fn power_law_terminal_velocity_amu_u<T: Float>(
         flow_index,
         g,
     ];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(power_law_terminal_velocity_amu_propagation(values, sd, None, false)?.output)
 }
 
@@ -850,8 +850,8 @@ pub fn power_law_terminal_velocity_kmy_u<T: Float>(
         flow_index,
         g,
     ];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(power_law_terminal_velocity_kmy_propagation(values, sd, None, false)?.output)
 }
 
@@ -980,8 +980,8 @@ pub fn gravity_yield_number_u<T: Float>(
     g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let inputs = [yield_stress, diameter, rho_particle, rho_fluid, g];
-    let values = inputs.map(Measured::value);
-    let sd = inputs.map(Measured::std_dev);
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
     Ok(gravity_yield_number_propagation(values, sd, None, false)?.output)
 }
 
