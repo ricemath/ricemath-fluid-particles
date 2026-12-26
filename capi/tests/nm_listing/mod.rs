@@ -16,10 +16,11 @@ pub(crate) fn nm_listing(lib: &Path) -> String {
     assert!(out.is_ok(), "nm did not start");
     let Ok(out) = out else { return String::new() };
     if !out.status.success() {
-        eprintln!(
-            "nm exited with an error; reading the lines it printed: {}",
+        let note = format!(
+            "nm exited with an error; reading the lines it printed: {}\n",
             String::from_utf8_lossy(&out.stderr)
         );
+        let _ = std::io::Write::write_all(&mut std::io::stderr(), note.as_bytes());
     }
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
