@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 /// Returns the exported names of an `nm -g --defined-only` listing. `apple` says whether the
 /// listing came from an Apple target, where one leading underscore is removed from each name.
-pub fn exported_names(listing: &str, apple: bool) -> BTreeSet<&str> {
+pub(crate) fn exported_names(listing: &str, apple: bool) -> BTreeSet<&str> {
     listing
         .lines()
         .filter_map(|l| l.split_whitespace().last())
