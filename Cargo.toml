@@ -16,6 +16,35 @@ include = [
     # Left out: tests of the repository, not of the crate (docs/release-checklist-0.1.md).
     "!/tests/sverif.rs", "!/tests/doc_examples.rs", "!/tests/fn_docs.rs",
     "!/tests/lint_standard.rs", "!/examples/validation_report.rs",
+    # Also left out: tests that read a file outside the package or start python3, node, git or a compiler.
+    # They run in tools/gate.sh (cargo test in the repository). Support files that only they use go too.
+    "!/tests/ada_coverage.rs",
+    "!/tests/ada_docs_uncertainty.rs",
+    "!/tests/cobol_uncertain_coverage.rs",
+    "!/tests/cobol_uncertain_part1.rs",
+    "!/tests/cobol_uncertain_part2.rs",
+    "!/tests/cobol_uncertainty.rs",
+    "!/tests/csharp_propagate.rs",
+    "!/tests/fortran_foundation.rs",
+    "!/tests/go_docs_uncertainty.rs",
+    "!/tests/go_uncertain_coverage.rs",
+    "!/tests/java_measured.rs",
+    "!/tests/java_propagate.rs",
+    "!/tests/matlab_uncertainty.rs",
+    "!/tests/perl_uncertainty.rs",
+    "!/tests/python_r_docs_uncertainty.rs",
+    "!/tests/xll_uncertain_batch2b.rs",
+    "!/tests/xll_uncertain_batch2c.rs",
+    "!/tests/xll_uncertain_coverage.rs",
+    "!/tests/x34_bindings.rs",
+    "!/tests/uncertain_pages.rs",
+    "!/tests/uncertain_guide.rs",
+    "!/tests/uncertainty_scope.rs",
+    "!/tests/validation_report_coverage.rs",
+    "!/tests/plain_api_unchanged.rs",
+    "!/tests/settling_doc.rs",
+    "!/tests/bibliography/**", "!/tests/c-archives/**", "!/tests/sverif/**",
+    "!/tests/tool_present/**", "!/tests/data/plain_api.txt",
 ]
 
 [lib]
