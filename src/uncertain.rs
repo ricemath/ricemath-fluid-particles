@@ -11,7 +11,7 @@ use core::fmt;
 use num_core::measured::UncertainError as SharedError;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Failure of an uncertain call; the plain error type is unchanged.
 #[derive(Debug, Clone, Copy, PartialEq)]
