@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on pushes to `main`, `dev-*` and `release/**` and on tags, not on every task branch push; a new push to a branch cancels its older gate run, except for tags and release branches.
 - Particle motion: Go and Ada already had `basset_history_force` and `particle_trajectory_step`; a Go test now checks invalid input and the pages list them. WebAssembly and Excel do not offer them (array input, four-number result, callback); the pages say so.
 - Tests: `cargo test` passes with Rust only. The tests that start `cc`, `c++`, `python3`, `nm`, `cobc`, `gfortran`, `javac` or `java` use `tool_present` (`tests/tool_present/mod.rs`, `capi/tests/tool_present/mod.rs`), print a SKIP line when the program is missing and fail when `RICEMATH_REPO_TESTS=1` (the gate sets it). C tests are Unix only.
 - C library: new exports `rm_fluidparticles_basset_history_force` and `rm_fluidparticles_particle_trajectory_step` (and `_f32` forms) with a caller array, a drag callback and a status code; the header generator, `docs/c-api.md` and `capi/tests/particle_motion.rs` (replay of `tests/data/x34.tsv`) cover them. The language bindings over the C library do not have them yet.
