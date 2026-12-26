@@ -1774,6 +1774,8 @@ println!("{plain} | {measured}");
 48 | 48 +/- 0.96
 ```
 
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are the shared types of the ricemath libraries (`ricemath_core::measured`, alias `num_core`), so a measured value can move from one ricemath library to another.
+
 Read more in [the guide](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Release notes

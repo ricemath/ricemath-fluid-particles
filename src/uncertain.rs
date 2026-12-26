@@ -2,6 +2,10 @@
 //!
 //! Nominal values use the plain API. Derivatives and covariance calculations use f64,
 //! including for f32 callers; only the returned uncertainty and gradient are rounded.
+//!
+//! `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field` and `Fraction` are the
+//! shared types of `ricemath-core` (module `measured`), shared by the ricemath libraries. The error
+//! enum [`UncertainError`] stays local and has `From` for the shared error.
 use crate::{Error, Float};
 use core::fmt;
 use num_core::measured::UncertainError as SharedError;
