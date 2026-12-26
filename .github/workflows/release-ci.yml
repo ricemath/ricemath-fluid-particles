@@ -62,7 +62,12 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
-          (cd "$pkg_dir"/"$LIB_CRATE"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release --config "$core_patch")
+          set -- "$pkg_dir"/"$LIB_CRATE"-*
+          if [ "$#" -ne 1 ] || [ ! -f "$1/Cargo.toml" ]; then echo "expected exactly one unpacked crate folder with Cargo.toml"; exit 1; fi
+          crate_dir="$1"
+          mkdir -p "$crate_dir"/vendor/generated
+          cp -R vendor/generated/num-core "$crate_dir"/vendor/generated/
+          (cd "$crate_dir" && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release --config "$core_patch")
       - name: Test the other crates
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test measured --test particle_motion --test propagate --test replay --test threads
       - name: Build the C library
@@ -119,9 +124,15 @@ jobs:
               cargo package --no-verify --allow-dirty --locked --config "$core_patch"
               set -- "${CARGO_TARGET_DIR:-target}"/package/"$LIB_CRATE"-*.crate
               if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
-              mkdir -p /tmp/unpacked
-              tar -xzf "$1" -C /tmp/unpacked
-              (cd /tmp/unpacked/"$LIB_CRATE"-* && CARGO_TARGET_DIR=/tmp/target/package-test cargo test --release --config "$core_patch")
+              pkg_dir=/tmp/unpacked
+              mkdir -p "$pkg_dir"
+              tar -xzf "$1" -C "$pkg_dir"
+              set -- "$pkg_dir"/"$LIB_CRATE"-*
+              if [ "$#" -ne 1 ] || [ ! -f "$1/Cargo.toml" ]; then echo "expected exactly one unpacked crate folder with Cargo.toml"; exit 1; fi
+              crate_dir="$1"
+              mkdir -p "$crate_dir"/vendor/generated
+              cp -R vendor/generated/num-core "$crate_dir"/vendor/generated/
+              (cd "$crate_dir" && CARGO_TARGET_DIR=/tmp/target/package-test cargo test --release --config "$core_patch")
               cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test measured --test particle_motion --test propagate --test replay --test threads
               cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
             '
@@ -158,6 +169,9 @@ jobs:
           pkg_dir="$RUNNER_TEMP/unpacked"
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
-          mkdir -p "$pkg_dir"/"$LIB_CRATE"-*/vendor/generated
-          cp -R vendor/generated/num-core "$(echo "$pkg_dir"/"$LIB_CRATE"-*)"/vendor/generated/
-          (cd "$pkg_dir"/"$LIB_CRATE"-* && CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --target ${{ matrix.target }} --config "$core_patch")
+          set -- "$pkg_dir"/"$LIB_CRATE"-*
+          if [ "$#" -ne 1 ] || [ ! -f "$1/Cargo.toml" ]; then echo "expected exactly one unpacked crate folder with Cargo.toml"; exit 1; fi
+          crate_dir="$1"
+          mkdir -p "$crate_dir"/vendor/generated
+          cp -R vendor/generated/num-core "$crate_dir"/vendor/generated/
+          (cd "$crate_dir" && CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --target ${{ matrix.target }} --config "$core_patch")
