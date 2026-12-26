@@ -4,144 +4,11 @@
 //! including for f32 callers; only the returned uncertainty and gradient are rounded.
 use crate::{Error, Float};
 use core::fmt;
+use num_core::measured::UncertainError as SharedError;
 
-/// An input and its standard deviation, in the same units.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-impl<T: Float> Measured<T> {
-    /// Check a standard deviation; the receiving function checks the nominal value.
-    /// # Usage
-    /// Pass a finite nonnegative standard deviation in the input's units.
-    /// # Errors
-    /// Returns `BadStdDev` for negative or nonfinite standard deviation.
-    /// # Examples
-    /// ```
-    /// use ricemath_fluid_particles::uncertain::Measured;
-    /// assert!(Measured::new(1.0_f64, 0.1).is_ok());
-    /// ```
-    /// # See also
-    /// [`Self::exact`]
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md`, section `measurednew`.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if !std_dev.is_finite() || std_dev < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: "" });
-        }
-        Ok(Self { value, std_dev })
-    }
-    /// Construct an exact input.
-    /// # Usage
-    /// The receiving function still checks the value's range.
-    /// # Examples
-    /// ```
-    /// use ricemath_fluid_particles::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::new`]
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md`, section `measuredexact`.
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// Read the nominal value.
-    /// # Usage
-    /// Returns the original input without rounding.
-    /// # Examples
-    /// ```
-    /// use ricemath_fluid_particles::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
-    /// ```
-    /// # See also
-    /// [`Self::std_dev`]
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md`, section `measuredvalue`.
-    pub fn value(self) -> T {
-        self.value
-    }
-    /// Read the standard deviation.
-    /// # Usage
-    /// Its unit is the input's unit.
-    /// # Examples
-    /// ```
-    /// use ricemath_fluid_particles::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::value`]
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md`, section `measuredstd_dev`.
-    pub fn std_dev(self) -> T {
-        self.std_dev
-    }
-}
-/// A condition that merits attention without making the result unavailable.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The two-standard-deviation interval reaches a limit or corner.
-    NearLimit,
-}
-/// A warning identifying the affected input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The warning category.
-    pub kind: WarningKind,
-    /// The input name.
-    pub input: &'static str,
-}
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-/// A value with a first-order standard deviation and an optional warning.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct Uncertain<T> {
-    /// The unchanged plain value.
-    pub value: T,
-    /// The propagated standard deviation.
-    pub std_dev: T,
-    /// A range or corner warning.
-    pub warning: Option<Warning>,
-}
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-/// An output for which no finite, single-valued linear uncertainty exists.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Explanation naming the affected input.
-    pub reason: &'static str,
-}
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-/// One independently available output of a multi-output calculation.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+
 /// Failure of an uncertain call; the plain error type is unchanged.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
@@ -175,6 +42,17 @@ impl fmt::Display for UncertainError {
     }
 }
 impl core::error::Error for UncertainError {}
+impl From<SharedError> for UncertainError {
+    fn from(e: SharedError) -> Self {
+        match e {
+            SharedError::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            SharedError::Unavailable(u) => Self::Unavailable(u),
+            // `BadStdDev`, and any later variant of the shared enum that this library cannot name.
+            SharedError::BadStdDev { input } => Self::BadStdDev { input },
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
         Self::Plain(e)

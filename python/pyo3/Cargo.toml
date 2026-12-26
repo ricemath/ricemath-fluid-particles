@@ -17,6 +17,9 @@ ricemath-fluid-particles = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 ricemath-fluid-particles-capi = { path = "../../capi", default-features = true }
 
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 [features]
 default = ["abi3"]
 abi3 = ["pyo3/abi3-py311"]
