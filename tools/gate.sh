@@ -20,11 +20,15 @@ require_tool() {
 }
 
 ada_checks() {
-  local tool available ready=0 before after
-  if command -v gprbuild >/dev/null 2>&1; then ready=1; fi
+  local tool before after out status
+  local dir
+  for dir in /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
+    GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}$dir"
+  done
+  export GPR_PROJECT_PATH
   before=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
   export ADA_BUILD_ROOT="$PWD/target/ada"
-  mkdir -p "$ADA_BUILD_ROOT"
+  mkdir -p "$ADA_BUILD_ROOT/tests/obj" "$ADA_BUILD_ROOT/tests/bin"
   cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
 with "aunit";
 with "$PWD/ada/ricemath_fluid_particles.gpr";
@@ -38,13 +42,18 @@ end Tests;
 ADA_TEST_PROJECT
   for tool in gprbuild gnatformat gnatcheck gnatprove AUnit; do
     step "Ada: $tool"
-    available=$tool
-    if [ "$tool" = AUnit ]; then available=gprls; fi
-    if [ "$ready" -eq 0 ] || ! command -v "$available" >/dev/null 2>&1 ||
-       { [ "$tool" = AUnit ] && ! gprls -P "$ADA_BUILD_ROOT/tests.gpr" -s >/dev/null 2>&1; }; then
-      printf 'SKIPPED: %s\n' "$tool"
-      continue
-    fi
+    case "$tool" in
+      gprbuild | AUnit)
+        command -v gprbuild >/dev/null 2>&1 || fail "required tool gprbuild is not installed (Ada step $tool)"
+        if [ "$tool" = AUnit ] && ! gprls -P "$ADA_BUILD_ROOT/tests.gpr" -s >/dev/null 2>&1; then
+          fail "required tool AUnit is not installed: aunit.gpr is not on GPR_PROJECT_PATH"
+        fi ;;
+      *)
+        if ! command -v "$tool" >/dev/null 2>&1; then
+          printf 'SKIPPED: %s\n' "$tool"
+          continue
+        fi ;;
+    esac
     case "$tool" in
       gprbuild) nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_particles.gpr ;;
       gnatformat) gnatformat --check --no-project ada/src/*.ad? ada/tests/*.ad? ;;
@@ -55,8 +64,13 @@ ADA_TEST_PROJECT
           --level=2 --mode=silver --checks-as-errors=on --warnings=error \
           --timeout=5 ;;
       AUnit)
-        nice -n 10 gprbuild -p -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
-        timeout 50s "$ADA_BUILD_ROOT/tests/bin/run_tests" "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)" ;;
+        nice -n 10 gprbuild -p -f -j2 -P "$ADA_BUILD_ROOT/tests.gpr"
+        out="$ADA_BUILD_ROOT/tests/run_tests.out"
+        status=0
+        timeout 50s "$ADA_BUILD_ROOT/tests/bin/run_tests" "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)" > "$out" 2>&1 || status=$?
+        cat "$out"
+        [ "$status" -eq 0 ] || fail "Ada tests failed (exit status $status)"
+        grep -Eq 'Total Tests Run: +[1-9]' "$out" || fail "Ada tests: no test count in the output" ;;
     esac
   done
   after=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
@@ -69,10 +83,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 const gate = readFileSync("tools/gate.sh", "utf8");
 const helper = gate.slice(gate.indexOf("\nada_checks() {"), gate.indexOf("\nada_regression_checks() {"));
-// Given no gprbuild, when Ada runs, then every step skips and ends green.
+// Given no gprbuild, when Ada runs, then the gprbuild step fails and names the tool.
 const run = spawnSync("bash", ["-c", `set -euo pipefail
 step() { :; }
-fail() { exit 1; }
+fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
 command() {
   if [ "$*" = '-v gprbuild' ]; then return 1; fi
   builtin command "$@"
@@ -81,8 +95,27 @@ ${helper}
 ada_checks
 printf 'GATE GREEN\\n'
 `], { encoding: "utf8", timeout: 5000 });
-assert.equal(run.status, 0, run.stderr);
-assert.equal(run.stdout, ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit"].map(t => `SKIPPED: ${t}\n`).join("") + "GATE GREEN\n");
+assert.notEqual(run.status, 0);
+assert.match(run.stderr, /required tool gprbuild is not installed/);
+assert.doesNotMatch(run.stdout, /SKIPPED: (?:gprbuild|AUnit)|GATE GREEN/);
+// Given no AUnit project, when the AUnit step runs, then it fails and names AUnit.
+const run2 = spawnSync("bash", ["-c", `set -euo pipefail
+step() { :; }
+fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
+gprbuild() { return 0; }
+gprls() { return 1; }
+gnatformat() { return 0; }
+gnatcheck() { return 0; }
+gnatprove() { return 0; }
+nice() { shift 2; "$@"; }
+${helper}
+ada_checks
+printf 'GATE GREEN\\n'
+`], { encoding: "utf8", timeout: 5000 });
+assert.notEqual(run2.status, 0);
+assert.match(run2.stderr, /required tool AUnit is not installed/);
+assert.doesNotMatch(run2.stdout, /GATE GREEN/);
+assert.match(helper, /\/usr\/share\/gpr \/usr\/local\/share\/gpr/);
 assert.ok(gate.lastIndexOf("\nada_checks\n") > gate.lastIndexOf('step "Go:'));
 assert.match(helper, /\[ "\$before" = "\$after" \]/);
 assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);
@@ -561,10 +594,10 @@ for field in "<id>RiceMath.FluidParticles</id>" "<version>$cargo_version</versio
   "<projectUrl>https://ricemath.com/</projectUrl>"; do
   grep -qF "$field" target/nuget/package.nuspec || { echo "GATE: nuspec lacks $field" >&2; exit 1; }
 done
-if grep -q "<dependency " target/nuget/package.nuspec; then echo "GATE: the package has a dependency" >&2; exit 1; fi
+if grep -Eq "<dependency " target/nuget/package.nuspec; then echo "GATE: the package has a dependency" >&2; exit 1; fi
 unzip -l "$nupkg" > target/nuget/list.txt
-grep -q "runtimes/$nuget_rid/native/libricemath_fluid_particles_capi.so" target/nuget/list.txt
-grep -q "lib/net10.0/RiceMath.FluidParticles.xml" target/nuget/list.txt
+grep -Eq "runtimes/$nuget_rid/native/libricemath_fluid_particles_capi.so" target/nuget/list.txt
+grep -Eq "lib/net10.0/RiceMath.FluidParticles.xml" target/nuget/list.txt
 # A private package cache: a cached older package of the same version must not hide the new one.
 export NUGET_PACKAGES="$PWD/target/nuget/cache-$$"
 dotnet build csharp/package-test/RiceMath.FluidParticles.PackageTests.csproj --nologo -v q -c Release \
@@ -664,7 +697,7 @@ cargo test --offline --locked $J --test go_uncertain_coverage
 python3 tools/gen_go_uncertain_docs.py --check
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
-! grep -q '^require' go/go.mod
+! grep -Eq '^require' go/go.mod
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)
 for f in go/testdata/fixtures/*; do
   cmp -s "$f" "tests/fixtures/$(basename "$f")" || fail "fixture copy differs: $f and tests/fixtures/$(basename "$f")"
