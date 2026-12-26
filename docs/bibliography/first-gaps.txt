@@ -218,7 +218,3 @@ stokes_transient_velocity_u
 stokes_transient_velocity_propagate
 stokes_transient_distance_u
 stokes_transient_distance_propagate
-Measured::new
-Measured::exact
-Measured::value
-Measured::std_dev
