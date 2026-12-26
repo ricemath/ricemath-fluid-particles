@@ -417,6 +417,13 @@ pkg_log="$pkg_root/test.log"
 pkg_status=0
 mkdir -p "$pkg_root/unpacked" "$pkg_root/bin" target/package-test
 python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' "${pkg_crates[0]}" "$pkg_root/unpacked"
+# The files of a .crate keep an old fixed mtime. Set it to now, so that cargo never reuses a test binary
+# that an earlier unpack left in target/package-test (it holds the path of that old folder).
+python3 -I -c '
+import os, sys
+for base, _dirs, names in os.walk(sys.argv[1]):
+    for name in names:
+        os.utime(os.path.join(base, name))' "$pkg_root/unpacked"
 for tool in cargo rustc cc gcc ld as ar; do
   found="$(command -v "$tool" || true)"
   if [ -n "$found" ]; then ln -s "$found" "$pkg_root/bin/$tool"; fi
