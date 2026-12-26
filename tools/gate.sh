@@ -409,7 +409,7 @@ step "crates.io package: tests run from the unpacked package with no python3, no
 # Until ricemath-core 0.1.3 is published, the checked copy in vendor/ stands in for it (patch on the command line).
 gate_root="$PWD"
 CORE_PATCH="patch.crates-io.ricemath-core.path=\"$PWD/vendor/generated/num-core\""
-cargo package --no-verify --allow-dirty --offline --config "$CORE_PATCH" 2>/dev/null
+cargo package --no-verify --allow-dirty --offline --config "$CORE_PATCH"
 pkg_crates=(target/package/ricemath-fluid-particles-*.crate)
 if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "GATE: expected exactly one .crate file" >&2; exit 1; fi
 pkg_root="$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="fpart-package-"))')"
