@@ -131,7 +131,6 @@ pub fn morton_number<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fluid_particle.md`, section `mendelson_bubble_velocity`.
-/// - Gap: source not yet in the register; no source text was read.
 pub fn mendelson_bubble_velocity<T: Float>(
     diameter: T,
     rho_fluid: T,
@@ -172,7 +171,6 @@ pub fn mendelson_bubble_velocity<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/fluid_particle.md`, section `davies_taylor_bubble_velocity`.
-/// - Gap: source not yet in the register; no source text was read.
 pub fn davies_taylor_bubble_velocity<T: Float>(curvature_radius: T, g: T) -> Result<T, Error> {
     check_positive("curvature_radius", curvature_radius)?;
     check_positive("g", g)?;
@@ -792,7 +790,6 @@ fn morton_number_propagation<T: Float>(
 /// # References
 ///
 /// Same method as `mendelson_bubble_velocity`; its sources are listed there.
-/// - Gap: same as `mendelson_bubble_velocity`; source not yet in the register; no source text was read.
 pub fn mendelson_bubble_velocity_u<T: Float>(
     diameter: Measured<T>,
     rho_fluid: Measured<T>,
@@ -827,7 +824,6 @@ pub fn mendelson_bubble_velocity_u<T: Float>(
 /// # References
 ///
 /// Same method as `mendelson_bubble_velocity`; its sources are listed there.
-/// - Gap: same as `mendelson_bubble_velocity`; source not yet in the register; no source text was read.
 pub fn mendelson_bubble_velocity_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -890,7 +886,6 @@ fn mendelson_bubble_velocity_propagation<T: Float>(
 /// # References
 ///
 /// Same method as `davies_taylor_bubble_velocity`; its sources are listed there.
-/// - Gap: same as `davies_taylor_bubble_velocity`; source not yet in the register; no source text was read.
 pub fn davies_taylor_bubble_velocity_u<T: Float>(
     curvature_radius: Measured<T>,
     g: Measured<T>,
@@ -923,7 +918,6 @@ pub fn davies_taylor_bubble_velocity_u<T: Float>(
 /// # References
 ///
 /// Same method as `davies_taylor_bubble_velocity`; its sources are listed there.
-/// - Gap: same as `davies_taylor_bubble_velocity`; source not yet in the register; no source text was read.
 pub fn davies_taylor_bubble_velocity_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
