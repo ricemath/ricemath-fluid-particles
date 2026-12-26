@@ -23,6 +23,8 @@ Keep the existing publish job, package name and URL.
 The wheel checks use `python/tests/test_replay.py` and `python/tests/test_pyo3_wheel.py`.
 The replay example writes `target/python/fixture_results.tsv`.
 
+`release-ci.yml` tests the core crate from the unpacked package (`cargo package`, then `cargo test` in the unpacked folder; `cross test` in the emulated job, with `.github/cross.toml`). The other crates run their function tests with `--lib` and `--test <name>`.
+
 ## Layers a library may lack
 
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.
