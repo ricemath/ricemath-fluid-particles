@@ -1,0 +1,7 @@
+FPART-PACKAGE-IS-TESTED-AS-THE-USER-GETS-IT: show cargo stderr in the package step of gate.sh
+
+The `2>/dev/null` on `cargo package` hid the error text, so five tests of
+gate-prerequisites.mjs no longer saw "unexpected cargo invocation". Removed it.
+All 102 tests of gate-prerequisites.mjs pass.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
