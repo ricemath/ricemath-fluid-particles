@@ -214,7 +214,10 @@ func TestMoreSeam(t *testing.T) {
 	if err != nil || u.Warning == nil || u.Warning.Kind != WarningNearLimit || u.Warning.Input != "wall_ratio" {
 		t.Fatalf("%v %v", u, err)
 	}
-	plain, _ := RichardsonZakiExponent(5.0, 0.98)
+	plain, plainErr := RichardsonZakiExponent(5.0, 0.98)
+	if plainErr != nil {
+		t.Fatal(plainErr)
+	}
 	if math.Float64bits(u.Value) != math.Float64bits(plain) {
 		t.Fatal("seam value bits differ")
 	}

@@ -82,7 +82,8 @@ def functions() -> list[dict]:
             continue
         found.append({"name": name, "n": n})
     first = found[:LIMIT]
-    return first + [f for f in found[LIMIT:] if f["name"] in PART1 or f["name"] in PART2 or f["name"] in PART3]
+    wanted = (PART1, PART2, PART3)
+    return first + [f for f in found[LIMIT:] if any(f["name"] in part for part in wanted)]
 
 
 def rows() -> dict:

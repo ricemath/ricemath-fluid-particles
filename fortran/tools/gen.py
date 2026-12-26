@@ -2363,7 +2363,10 @@ def check(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> None:
 
 def main() -> None:
     """Generate the package, or check that the sources match."""
-    header = re.sub(r"(?m)^(?:/\* [^\n]*\*/\n)?int32_t rm_fluidparticles_(?:basset_history_force|particle_trajectory_step)(?:_f32)?\([^\n]*\n", "", HEADER.read_text(encoding="utf-8"))
+    header = re.sub((
+        r"(?m)^(?:/\* [^\n]*\*/\n)?int32_t rm_fluidparticles_"
+        r"(?:basset_history_force|particle_trajectory_step)(?:_f32)?\([^\n]*\n"
+    ), "", HEADER.read_text(encoding="utf-8"))
     laws, functions = parse_header(header)
     attach_comments(header, functions)
     coverage(functions)

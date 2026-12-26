@@ -165,7 +165,7 @@ export async function load(source) {
       }
       if (typeof value !== 'number') throw inputError('a value must be a number', position, names[position]);
       values.push(value);
-      stdDevs.push(stdDev);
+      stdDevs.push(/** @type {number} */ (stdDev));
     });
     return { values, stdDevs };
   }
