@@ -920,6 +920,148 @@ end if;
 
 With a diameter of 1.0E-4 m, densities of 1000.01 and 1000 kg/m^3, a viscosity of 1.0E-3 Pa s, an inner viscosity of 1.0E-6 Pa s and gravity of 9.81 m/s^2, the call gives `8.17091862205947E-08`. A wrong input gives a `Problem` that names the argument.
 
+### Haider_Levenspiel_Shape_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere-like body with the Haider and Levenspiel fit for a particle that is not a sphere.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 260000.
+- `sphericity`: how close the particle is to a sphere (no unit). It must be finite, at least 0.026, and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- An input is not finite, or is outside the range given under **Inputs** (`InvalidInput`).
+- `re` is above 260000, or `sphericity` is below 0.026 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Haider_Levenspiel_Shape_Drag_Coefficient
+  (Re, Sphericity : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Haider_Levenspiel_Shape_Drag_Coefficient (Re => Re, Sphericity => Sphericity);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Ganser_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere-like body with the Ganser fit for a particle that is not a sphere.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 100000.
+- `sphericity`: how close the particle is to a sphere (no unit). It must be finite, at least 0.1, and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- An input is not finite, or is outside the range given under **Inputs** (`InvalidInput`).
+- `re` is above 100000, or `sphericity` is below 0.1 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Ganser_Drag_Coefficient
+  (Re, Sphericity : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Ganser_Drag_Coefficient (Re => Re, Sphericity => Sphericity);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Holzer_Sommerfeld_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere-like body with the Holzer and Sommerfeld fit for a particle that is not a sphere.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 300000.
+- `sphericity`: how close the particle is to a sphere (no unit). It must be finite, more than 0, and at most 1.
+- `crosswise_sphericity`: the sphericity seen across the flow (no unit). It must be finite, more than 0, and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- An input is not finite, or is outside the range given under **Inputs** (`InvalidInput`).
+- `re` is above 300000 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Holzer_Sommerfeld_Drag_Coefficient
+  (Re, Sphericity, Crosswise_Sphericity : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Holzer_Sommerfeld_Drag_Coefficient (Re => Re, Sphericity => Sphericity, Crosswise_Sphericity => Crosswise_Sphericity);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
+### Tran_Cong_Drag_Coefficient
+
+**In plain words:** Gives the drag on a sphere-like body with the Tran-Cong fit for a thin disc or a rod.
+
+**Inputs:**
+- `re`: the particle Reynolds number (no unit). It must be finite, more than 0, and at most 1500.
+- `diameter_ratio`: the ratio of the two diameters of the particle (no unit). It must be finite and more than 0.
+- `circularity`: the circularity of the particle (no unit). It must be finite, more than 0, and at most 1.
+
+**Result:** The drag coefficient `Cd` (no unit).
+
+**It fails when:**
+- An input is not finite, or is outside the range given under **Inputs** (`InvalidInput`).
+- `re` is above 1500 (`OutOfRange`). The crate does not go outside the range of the method.
+- The result is too large for the number type (`NoValue`).
+
+**Ada call** (package `Drag_Simple`):
+
+```ada
+function Tran_Cong_Drag_Coefficient
+  (Re, Diameter_Ratio, Circularity : Real) return Result;
+```
+
+**Units:** all `Real` arguments use SI units, as listed under **Inputs**. A result with no unit is a pure number.
+
+**Example:**
+
+```ada
+R : constant N.Result := Simple.Tran_Cong_Drag_Coefficient (Re => Re, Diameter_Ratio => Diameter_Ratio, Circularity => Circularity);
+if R.Success then
+   Use_Value (R.Value);
+else
+   Report (Ricemath_Fluid_Particles.Display (R.Problem));
+end if;
+```
+
 ## Hindered settling and wall factors
 
 Generic package `Hindered`. Instantiate it with `Real` and `N`, as in the first example.
