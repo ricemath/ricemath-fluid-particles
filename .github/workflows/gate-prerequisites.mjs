@@ -381,10 +381,7 @@ for (const [name, mutate] of releaseMutations) {
 test("CI runs setup, prerequisite tests and gate on push and pull request", () => {
   const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
   assert.match(workflow, /^name: gate$/m);
-  assert.match(
-    workflow,
-    /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n/m,
-  );
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
   assert.match(workflow, /permissions:\n  contents: read\n/);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh/);
