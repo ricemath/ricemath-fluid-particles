@@ -5,8 +5,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 mod exported_names;
+mod nm_listing;
 mod tool_present;
-use exported_names::exported_names;
+use nm_listing::{check_listing, nm_listing};
 use tool_present::tool_present;
 
 fn root() -> PathBuf {
@@ -262,18 +263,16 @@ fn plain_header_unchanged_and_symbols_exported() {
     run(Command::new("python3")
         .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
         .current_dir(&root));
-    let symbols = run(Command::new("nm").arg("-g").arg("--defined-only").arg(&lib));
-    let exported = exported_names(&symbols, cfg!(target_vendor = "apple"));
-    let mut declared = 0;
-    for name in header
+    let symbols = nm_listing(&lib);
+    let wanted: Vec<&str> = header
         .split(|c: char| !(c.is_alphanumeric() || c == '_'))
         .filter(|w| {
             w.starts_with("rm_fluidparticles_")
                 && (w.contains("_propagate") || w.ends_with("note_text"))
         })
-    {
-        assert!(exported.contains(name), "{name} is not exported");
-        declared += 1;
+        .collect();
+    if let Err(e) = check_listing(&symbols, cfg!(target_vendor = "apple"), &wanted) {
+        panic!("{e}");
     }
-    assert!(declared >= 148, "declared {declared}");
+    assert!(wanted.len() >= 148, "declared {}", wanted.len());
 }

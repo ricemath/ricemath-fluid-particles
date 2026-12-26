@@ -8,8 +8,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 mod exported_names;
+mod nm_listing;
 mod tool_present;
-use exported_names::exported_names;
+use nm_listing::{check_listing, nm_listing};
 use tool_present::tool_present;
 
 fn root() -> PathBuf {
@@ -250,32 +251,15 @@ fn measured_symbols_are_declared_and_exported() {
     run(Command::new("python3")
         .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
         .current_dir(&root));
-    // The nm of Xcode (macOS) cannot read some members of the Rust standard library and exits with
-    // an error. Its printed lines are still read; each wanted symbol below must be among them.
-    let out = Command::new("nm")
-        .arg("-g")
-        .arg("--defined-only")
-        .arg(&lib)
-        .output();
-    assert!(out.is_ok(), "nm did not start");
-    let Ok(out) = out else { return };
-    if !out.status.success() {
-        eprintln!(
-            "nm exited with an error; reading the lines it printed: {}",
-            String::from_utf8_lossy(&out.stderr)
-        );
-    }
-    let symbols = String::from_utf8_lossy(&out.stdout).into_owned();
-    let exported = exported_names(&symbols, cfg!(target_vendor = "apple"));
-    let mut declared = 0;
-    for name in header
+    let symbols = nm_listing(&lib);
+    let wanted: Vec<&str> = header
         .split(|c: char| !(c.is_alphanumeric() || c == '_'))
         .filter(|w| {
             w.starts_with("rm_fluidparticles_") && (w.ends_with("_u") || w.ends_with("_f32_u"))
         })
-    {
-        assert!(exported.contains(name), "{name} is not exported");
-        declared += 1;
+        .collect();
+    if let Err(e) = check_listing(&symbols, cfg!(target_vendor = "apple"), &wanted) {
+        panic!("{e}");
     }
-    assert_eq!(declared, 148);
+    assert_eq!(wanted.len(), 148);
 }
