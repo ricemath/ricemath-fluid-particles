@@ -35,7 +35,11 @@ fn setup(name: &str, folders: &[&str], with_manifest: bool) -> (PathBuf, PathBuf
     let work = scratch(name);
     let core = work.join("vendor/generated/num-core");
     fs::create_dir_all(&core).unwrap();
-    fs::write(core.join("Cargo.toml"), "[package]\nname = \"ricemath-core\"\n").unwrap();
+    fs::write(
+        core.join("Cargo.toml"),
+        "[package]\nname = \"ricemath-core\"\n",
+    )
+    .unwrap();
     let pkg = work.join("pkg");
     for f in folders {
         let dir = pkg.join(f);
@@ -86,8 +90,13 @@ fn copy_arrives_in_the_one_crate_folder_without_a_star() {
     // holds vendor/generated/num-core and no folder name holds a star.
     let (work, pkg) = setup("one", &[&format!("{CRATE}-0.1.0")], true);
     assert!(run_script(&work, &pkg));
-    let copied = pkg.join(format!("{CRATE}-0.1.0/vendor/generated/num-core/Cargo.toml"));
-    assert!(copied.is_file(), "num-core did not arrive in the crate folder");
+    let copied = pkg.join(format!(
+        "{CRATE}-0.1.0/vendor/generated/num-core/Cargo.toml"
+    ));
+    assert!(
+        copied.is_file(),
+        "num-core did not arrive in the crate folder"
+    );
     assert!(star_free(&pkg), "a folder name holds a star");
     assert_eq!(fs::read_dir(&pkg).unwrap().count(), 1);
 }
