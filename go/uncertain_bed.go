@@ -267,12 +267,12 @@ func ergunGradientCore(x, _ []float64, _ [][]float64, _ bool) (Dual, *Warning, e
 	return m.Div(e3).Mul(vel.Div(d)).Mul(mu.K(150).Mul(m).Div(d).Add(rf.Mul(vel).K(1.75))), nil, nil
 }
 
-// reynoldsOfBed is the bed Reynolds number and its warning against [lo, hi].
-func bedReynolds(x, sd []float64, l [][]float64, names []string, lo, hi float64) (Dual, Dual, *Warning, error) {
+// bedReynolds is the bed Reynolds number and its warning against [lo, hi].
+func bedReynolds(x, sd []float64, l [][]float64, names []string, lo, hi float64) (re, m Dual, w *Warning, err error) {
 	v := DualVars(x)
 	d, e, vel, rf, mu := v[0], v[1], v[2], v[3], v[4]
-	m := e.K(-1).Plus(1)
-	re := vel.Mul(d).Mul(rf).Div(mu).Div(m)
+	m = e.K(-1).Plus(1)
+	re = vel.Mul(d).Mul(rf).Div(mu).Div(m)
 	spread, err := stdOf(sd, re.D, l, names)
 	if err != nil {
 		return Dual{}, Dual{}, nil, err

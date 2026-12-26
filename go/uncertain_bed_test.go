@@ -202,11 +202,17 @@ func TestBedCorrelatedMatrix(t *testing.T) {
 		h := 1e-6 * v[i]
 		a, b := append([]float64(nil), v...), append([]float64(nil), v...)
 		a[i], b[i] = v[i]+h, v[i]-h
-		fa, _ := ErgunPressureGradient(a[0], a[1], a[2], a[3], a[4])
-		fb, _ := ErgunPressureGradient(b[0], b[1], b[2], b[3], b[4])
+		fa, errA := ErgunPressureGradient(a[0], a[1], a[2], a[3], a[4])
+		fb, errB := ErgunPressureGradient(b[0], b[1], b[2], b[3], b[4])
+		if errA != nil || errB != nil {
+			t.Fatalf("fd gradient: %v %v", errA, errB)
+		}
 		refClose(t, "fd gradient", p.Gradient[i], (fa-fb)/(2*h))
 	}
-	id, _ := ErgunPressureGradientPropagate(v, s, nil)
+	id, idErr := ErgunPressureGradientPropagate(v, s, nil)
+	if idErr != nil {
+		t.Fatal(idErr)
+	}
 	if id.Output.StdDev == p.Output.StdDev {
 		t.Fatal("correlation had no effect")
 	}
