@@ -72,7 +72,7 @@ package body Docs_Tests is
          begin
             Assert
               (Number <= Natural (Doc.Length)
-               and then Doc (Number) = Expected (I),
+               and then Doc.Element (Number) = Expected.Element (I),
                Page
                & " line"
                & Shown
