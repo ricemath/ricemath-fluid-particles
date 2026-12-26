@@ -7,7 +7,9 @@ use ricemath_fluid_particles_capi::uncertain::{RmMeasured, RmMeasuredOut};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod exported_names;
 mod tool_present;
+use exported_names::exported_names;
 use tool_present::tool_present;
 
 fn root() -> PathBuf {
@@ -264,10 +266,7 @@ fn measured_symbols_are_declared_and_exported() {
         );
     }
     let symbols = String::from_utf8_lossy(&out.stdout).into_owned();
-    let exported: std::collections::BTreeSet<&str> = symbols
-        .lines()
-        .filter_map(|l| l.split_whitespace().last())
-        .collect();
+    let exported = exported_names(&symbols, cfg!(target_vendor = "apple"));
     let mut declared = 0;
     for name in header
         .split(|c: char| !(c.is_alphanumeric() || c == '_'))
