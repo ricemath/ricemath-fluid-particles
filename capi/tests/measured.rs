@@ -248,7 +248,22 @@ fn measured_symbols_are_declared_and_exported() {
     run(Command::new("python3")
         .args(["-I", "tools/gen_capi_uncertain.py", "--check"])
         .current_dir(&root));
-    let symbols = run(Command::new("nm").arg("-g").arg("--defined-only").arg(&lib));
+    // The nm of Xcode (macOS) cannot read some members of the Rust standard library and exits with
+    // an error. Its printed lines are still read; each wanted symbol below must be among them.
+    let out = Command::new("nm")
+        .arg("-g")
+        .arg("--defined-only")
+        .arg(&lib)
+        .output();
+    assert!(out.is_ok(), "nm did not start");
+    let Ok(out) = out else { return };
+    if !out.status.success() {
+        eprintln!(
+            "nm exited with an error; reading the lines it printed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    let symbols = String::from_utf8_lossy(&out.stdout).into_owned();
     let exported: std::collections::BTreeSet<&str> = symbols
         .lines()
         .filter_map(|l| l.split_whitespace().last())

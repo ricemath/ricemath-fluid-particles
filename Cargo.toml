@@ -15,7 +15,7 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     # Left out: tests of the repository, not of the crate (docs/release-checklist-0.1.md).
     "!/tests/sverif.rs", "!/tests/doc_examples.rs", "!/tests/fn_docs.rs",
-    "!/tests/lint_standard.rs", "!/examples/validation_report.rs",
+    "!/tests/lint_standard.rs", "!/examples/validation_report.rs", "!/tests/release_ci_unpack.rs",
     # Also left out: tests that read a file outside the package or start python3, node, git or a compiler.
     # They run in tools/gate.sh (cargo test in the repository). Support files that only they use go too.
     "!/tests/ada_coverage.rs",
