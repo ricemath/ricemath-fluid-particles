@@ -20,8 +20,8 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 }
 
 fn replay<T: Float>(file: &str) {
-    let text = std::fs::read_to_string(format!("{}/tests/data/{file}", env!("CARGO_MANIFEST_DIR")))
-        .unwrap();
+    let root = std::env::var("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR");
+    let text = std::fs::read_to_string(format!("{root}/tests/data/{file}")).unwrap();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
         let n = match f[0] {
