@@ -1,11 +1,7 @@
-stokes_drag_coefficient_batch	same as `stokes_drag_coefficient`; source not yet in the register; no source text was read
 oseen_drag_coefficient_batch	same as `oseen_drag_coefficient`; source not yet in the register; no source text was read
 rouse_drag_coefficient_batch	same as `rouse_drag_coefficient`; the cited work was not read (read: none, locator missing)
-stokes_drag_coefficient	source not yet in the register; no source text was read
 oseen_drag_coefficient	source not yet in the register; no source text was read
 schiller_naumann_drag_coefficient	source not yet in the register; no source text was read
-stokes_drag_coefficient_u	same as `stokes_drag_coefficient`; source not yet in the register; no source text was read
-stokes_drag_coefficient_propagate	same as `stokes_drag_coefficient`; source not yet in the register; no source text was read
 oseen_drag_coefficient_u	same as `oseen_drag_coefficient`; source not yet in the register; no source text was read
 oseen_drag_coefficient_propagate	same as `oseen_drag_coefficient`; source not yet in the register; no source text was read
 schiller_naumann_drag_coefficient_u	same as `schiller_naumann_drag_coefficient`; source not yet in the register; no source text was read
@@ -25,19 +21,10 @@ almedeij_drag_coefficient_u	same as `almedeij_drag_coefficient`; source not yet 
 almedeij_drag_coefficient_propagate	same as `almedeij_drag_coefficient`; source not yet in the register; no source text was read
 ceylan_drag_coefficient_u	same as `ceylan_drag_coefficient`; source not yet in the register; no source text was read
 ceylan_drag_coefficient_propagate	same as `ceylan_drag_coefficient`; source not yet in the register; no source text was read
-hadamard_rybczynski_factor	the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_drag_coefficient	the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_terminal_velocity	the cited work was not read (read: none, locator missing)
 haider_levenspiel_shape_drag_coefficient	the cited work was not read (read: none, locator missing)
 ganser_drag_coefficient	the cited work was not read (read: none, locator missing)
 holzer_sommerfeld_drag_coefficient	the cited work was not read (read: none, locator missing)
 tran_cong_drag_coefficient	the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_factor_u	same as `hadamard_rybczynski_factor`; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_factor_propagate	same as `hadamard_rybczynski_factor`; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_drag_coefficient_u	same as `hadamard_rybczynski_drag_coefficient`; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_drag_coefficient_propagate	same as `hadamard_rybczynski_drag_coefficient`; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_terminal_velocity_u	same as `hadamard_rybczynski_terminal_velocity`; the cited work was not read (read: none, locator missing)
-hadamard_rybczynski_terminal_velocity_propagate	same as `hadamard_rybczynski_terminal_velocity`; the cited work was not read (read: none, locator missing)
 haider_levenspiel_shape_drag_coefficient_u	same as `haider_levenspiel_shape_drag_coefficient`; the cited work was not read (read: none, locator missing)
 haider_levenspiel_shape_drag_coefficient_propagate	same as `haider_levenspiel_shape_drag_coefficient`; the cited work was not read (read: none, locator missing)
 ganser_drag_coefficient_u	same as `ganser_drag_coefficient`; the cited work was not read (read: none, locator missing)
@@ -67,16 +54,10 @@ graf_drag_coefficient_u	same as `graf_drag_coefficient`; source not yet in the r
 graf_drag_coefficient_propagate	same as `graf_drag_coefficient`; source not yet in the register; no source text was read
 mikhailov_freire_drag_coefficient_u	same as `mikhailov_freire_drag_coefficient`; source not yet in the register; no source text was read
 mikhailov_freire_drag_coefficient_propagate	same as `mikhailov_freire_drag_coefficient`; source not yet in the register; no source text was read
-mendelson_bubble_velocity	source not yet in the register; no source text was read
-davies_taylor_bubble_velocity	source not yet in the register; no source text was read
 bubble_drag_coefficient_tomiyama_clean	source not yet in the register; no source text was read
 bubble_drag_coefficient_tomiyama_contaminated	source not yet in the register; no source text was read
 distorted_drag_coefficient_ishii_zuber	source not yet in the register; no source text was read
 grace_terminal_velocity	source not yet in the register; no source text was read
-mendelson_bubble_velocity_u	same as `mendelson_bubble_velocity`; source not yet in the register; no source text was read
-mendelson_bubble_velocity_propagate	same as `mendelson_bubble_velocity`; source not yet in the register; no source text was read
-davies_taylor_bubble_velocity_u	same as `davies_taylor_bubble_velocity`; source not yet in the register; no source text was read
-davies_taylor_bubble_velocity_propagate	same as `davies_taylor_bubble_velocity`; source not yet in the register; no source text was read
 bubble_drag_coefficient_tomiyama_clean_u	same as `bubble_drag_coefficient_tomiyama_clean`; source not yet in the register; no source text was read
 bubble_drag_coefficient_tomiyama_clean_propagate	same as `bubble_drag_coefficient_tomiyama_clean`; source not yet in the register; no source text was read
 bubble_drag_coefficient_tomiyama_contaminated_u	same as `bubble_drag_coefficient_tomiyama_contaminated`; source not yet in the register; no source text was read
@@ -164,7 +145,6 @@ kta_pressure_gradient_propagate	same as `kta_pressure_gradient`; source not yet 
 kozeny_carman_pressure_gradient_u	same as `kozeny_carman_pressure_gradient`; source not yet in the register; no source text was read
 kozeny_carman_pressure_gradient_propagate	same as `kozeny_carman_pressure_gradient`; source not yet in the register; no source text was read
 basset_history_force	source not yet in the register; no source text was read
-particle_trajectory_step	source not yet in the register; no source text was read
 random_bed_voidage_jeschar	source not yet in the register; no source text was read
 random_bed_voidage_dixon	source not yet in the register; no source text was read
 random_bed_voidage_jeschar_u	same as `random_bed_voidage_jeschar`; source not yet in the register; no source text was read

@@ -159,9 +159,9 @@ kind = "definition"
 method = "docs/methods/batch.md#batch_kernel"
 
 ["stokes_drag_coefficient"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/drag_basic.md#stokes_drag_coefficient"
-note = "No work of the register is named for this function yet."
+note = "Derived in the method section; the first paper is named as see-also only and was not read."
 
 ["oseen_drag_coefficient"]
 kind = "published"
@@ -201,31 +201,31 @@ method = "docs/methods/drag_curve.md#ceylan_drag_coefficient"
 note = "No work of the register is named for this function yet."
 
 ["hadamard_rybczynski_factor"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/drag_shape.md#hadamard_rybczynski_factor"
 refs = [
-  { work = "hadamard1911", locator = "missing", read = "none", role = "formula" },
-  { work = "rybczynski1911", locator = "missing", read = "none", role = "formula" },
+  { work = "hadamard1911", locator = "missing", read = "none", role = "see-also" },
+  { work = "rybczynski1911", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+note = "Derived in the method section; the first paper is named as see-also only and was not read."
 
 ["hadamard_rybczynski_drag_coefficient"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/drag_shape.md#hadamard_rybczynski_drag_coefficient"
 refs = [
-  { work = "hadamard1911", locator = "missing", read = "none", role = "formula" },
-  { work = "rybczynski1911", locator = "missing", read = "none", role = "formula" },
+  { work = "hadamard1911", locator = "missing", read = "none", role = "see-also" },
+  { work = "rybczynski1911", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+note = "Derived in the method section; the first paper is named as see-also only and was not read."
 
 ["hadamard_rybczynski_terminal_velocity"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/drag_shape.md#hadamard_rybczynski_terminal_velocity"
 refs = [
-  { work = "hadamard1911", locator = "missing", read = "none", role = "formula" },
-  { work = "rybczynski1911", locator = "missing", read = "none", role = "formula" },
+  { work = "hadamard1911", locator = "missing", read = "none", role = "see-also" },
+  { work = "rybczynski1911", locator = "missing", read = "none", role = "see-also" },
 ]
-note = "Not read: the formula is the commonly quoted form; the work gives its publication data only."
+note = "Derived in the method section; the first paper is named as see-also only and was not read."
 
 ["haider_levenspiel_shape_drag_coefficient"]
 kind = "published"
@@ -299,14 +299,14 @@ kind = "definition"
 method = "docs/methods/fluid_particle.md#morton_number"
 
 ["mendelson_bubble_velocity"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/fluid_particle.md#mendelson_bubble_velocity"
-note = "No work of the register is named for this function yet."
+note = "Derived from linear wave theory; taking the wave length as the circumference is an assumption of the model."
 
 ["davies_taylor_bubble_velocity"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/fluid_particle.md#davies_taylor_bubble_velocity"
-note = "No work of the register is named for this function yet."
+note = "Derived in the method section; the first paper is named as see-also only and was not read."
 
 ["bubble_drag_coefficient_tomiyama_clean"]
 kind = "published"
@@ -542,9 +542,9 @@ method = "docs/methods/particle_motion.md#basset_history_force"
 note = "No work of the register is named for this function yet; no source text was read."
 
 ["particle_trajectory_step"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/particle_motion.md#particle_trajectory_step"
-note = "No work of the register is named for this function yet; no source text was read."
+note = "Derived from Newton's law with added mass; the step is the classical fourth-order rule."
 
 ["random_bed_voidage_jeschar"]
 kind = "published"
