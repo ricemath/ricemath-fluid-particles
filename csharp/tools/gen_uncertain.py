@@ -55,7 +55,7 @@ def plain_inputs() -> dict[str, list[str]]:
             for k, _, n in params
             if k not in ("double", "rm_fluidparticles_error_detail")
         ]
-        found[name] = None if other else list(real)
+        found[name] = None if other else real.copy()
         assert pointers or other, name
     return found
 
