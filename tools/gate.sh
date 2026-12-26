@@ -70,7 +70,7 @@ ADA_TEST_PROJECT
         timeout 50s "$ADA_BUILD_ROOT/tests/bin/run_tests" "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)" > "$out" 2>&1 || status=$?
         cat "$out"
         [ "$status" -eq 0 ] || fail "Ada tests failed (exit status $status)"
-        grep -q 'Total Tests Run: [1-9]' "$out" || fail "Ada tests: no test count in the output" ;;
+        grep -Eq 'Total Tests Run: +[1-9]' "$out" || fail "Ada tests: no test count in the output" ;;
     esac
   done
   after=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
@@ -594,10 +594,10 @@ for field in "<id>RiceMath.FluidParticles</id>" "<version>$cargo_version</versio
   "<projectUrl>https://ricemath.com/</projectUrl>"; do
   grep -qF "$field" target/nuget/package.nuspec || { echo "GATE: nuspec lacks $field" >&2; exit 1; }
 done
-if grep -q "<dependency " target/nuget/package.nuspec; then echo "GATE: the package has a dependency" >&2; exit 1; fi
+if grep -Eq "<dependency " target/nuget/package.nuspec; then echo "GATE: the package has a dependency" >&2; exit 1; fi
 unzip -l "$nupkg" > target/nuget/list.txt
-grep -q "runtimes/$nuget_rid/native/libricemath_fluid_particles_capi.so" target/nuget/list.txt
-grep -q "lib/net10.0/RiceMath.FluidParticles.xml" target/nuget/list.txt
+grep -Eq "runtimes/$nuget_rid/native/libricemath_fluid_particles_capi.so" target/nuget/list.txt
+grep -Eq "lib/net10.0/RiceMath.FluidParticles.xml" target/nuget/list.txt
 # A private package cache: a cached older package of the same version must not hide the new one.
 export NUGET_PACKAGES="$PWD/target/nuget/cache-$$"
 dotnet build csharp/package-test/RiceMath.FluidParticles.PackageTests.csproj --nologo -v q -c Release \
@@ -697,7 +697,7 @@ cargo test --offline --locked $J --test go_uncertain_coverage
 python3 tools/gen_go_uncertain_docs.py --check
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
-! grep -q '^require' go/go.mod
+! grep -Eq '^require' go/go.mod
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)
 for f in go/testdata/fixtures/*; do
   cmp -s "$f" "tests/fixtures/$(basename "$f")" || fail "fixture copy differs: $f and tests/fixtures/$(basename "$f")"
