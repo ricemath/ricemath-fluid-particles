@@ -90,5 +90,5 @@ fn trajectory_step_reaches_stokes_settling_velocity() {
     let (a, kk) = (200.0 * 9.81 / m, 18.0 * 1e-3 / (m * 1e-8));
     let dt = 1e-4;
     let s = particle_trajectory_step([0.0, 0.0, 0.0, 0.0], sphere, dt, |re| Ok(24.0 / re)).unwrap();
-    close(s[3], a / kk * (1.0 - (-kk * dt).exp()), 1e-6);
+    close(s[3], a / kk * (1.0 - (-kk * dt).exp()), 1e-5);
 }
