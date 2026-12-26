@@ -135,11 +135,11 @@ macro_rules! suite {
                 assert_eq!(status, 257);
                 assert_eq!(out, -17.0);
                 assert_eq!(detail.code, 257);
-                assert_eq!(
-                    &detail.field[..17],
-                    b"relative_velocity"
-                        .map(|b| i8::from_ne_bytes([b]))
-                        .as_slice()
+                assert!(
+                    detail.field[..17]
+                        .iter()
+                        .map(|c| c.to_ne_bytes()[0])
+                        .eq(b"relative_velocity".iter().copied())
                 );
                 // SAFETY: a null sample pointer is an error, not a read.
                 let status = unsafe {
