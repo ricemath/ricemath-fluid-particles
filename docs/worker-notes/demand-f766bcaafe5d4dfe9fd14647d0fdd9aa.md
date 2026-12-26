@@ -8,3 +8,4 @@ Plan: gate.sh Ada: GPR_PROJECT_PATH, fail (not skip) on missing gprbuild/AUnit, 
 Done: gate.sh edit + node test passes; docs_tests.adb compiler crash worked around (Element) and specs added for -gnaty.
 Ada tests now run: 16/17 pass; 'Ada page and index' fails: docs/ada.md lacks 4 sections (Ganser, Haider_Levenspiel_Shape, Holzer_Sommerfeld, Tran_Cong). Next: add sections, CHANGELOG.
 - 2026-12-26T09:10:22Z launcher: no commit for 60 s; 520 s elapsed. Files changed so far: ada/tests/docs_tests.adb, docs/ada.md, docs/worker-notes/demand-f766bcaafe5d4dfe9fd14647d0fdd9aa.md, tools/gate.sh.
+- 2026-12-26T09:11:53Z launcher: no commit for 60 s; 611 s elapsed. Files changed so far: CHANGELOG.md, ada/tests/docs_tests.adb, docs/ada.md, docs/worker-notes/demand-f766bcaafe5d4dfe9fd14647d0fdd9aa.md, tools/gate.sh.
