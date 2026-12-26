@@ -31,10 +31,16 @@ fn each_job_tests_the_unpacked_package() {
     let wf = workflow();
     for name in ["native", "musl", "emulated"] {
         let text = job(&wf, name);
-        assert!(text.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+        assert!(
+            text.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
         assert!(text.contains("tar -xzf"), "{name}");
         assert!(text.contains("unpacked"), "{name}");
-        assert!(text.contains("\"$LIB_CRATE\"-"), "{name} does not use LIB_CRATE");
+        assert!(
+            text.contains("\"$LIB_CRATE\"-"),
+            "{name} does not use LIB_CRATE"
+        );
     }
     assert!(job(&wf, "native").contains("cargo test --release --config"));
     assert!(job(&wf, "musl").contains("cargo test --release --config"));
@@ -57,7 +63,9 @@ fn windows_path_goes_through_cygpath() {
     // Given the native job, when read, then the unpack folder is converted with cygpath on Windows.
     let wf = workflow();
     let native = job(&wf, "native");
-    assert!(native.contains("if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"));
+    assert!(native.contains(
+        "if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"
+    ));
 }
 
 #[test]
