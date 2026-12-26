@@ -28,7 +28,7 @@ ada_checks() {
   export GPR_PROJECT_PATH
   before=$(find ada -type f -exec sha256sum {} + | LC_ALL=C sort)
   export ADA_BUILD_ROOT="$PWD/target/ada"
-  mkdir -p "$ADA_BUILD_ROOT"
+  mkdir -p "$ADA_BUILD_ROOT/tests/obj" "$ADA_BUILD_ROOT/tests/bin"
   cat > "$ADA_BUILD_ROOT/tests.gpr" <<ADA_TEST_PROJECT
 with "aunit";
 with "$PWD/ada/ricemath_fluid_particles.gpr";
