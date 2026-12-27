@@ -2371,13 +2371,21 @@ Each row gives one plain call and one call with an uncertainty. In the measured 
 
 ### 0.1.1
 
-The first Ada release. It has 48 functions. The gate checks it with AUnit tests, `gnatcheck` and `gnatprove`.
+The first Ada release. It has 48 functions.
 
 Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch
 
 ## Licence
 
 MIT OR Apache-2.0, at your option.
+
+## Under another name
+
+The Ganser, Holzer-Sommerfeld, Haider-Levenspiel shape and Tran-Cong drag coefficients (`ganser_drag_coefficient`, `holzer_sommerfeld_drag_coefficient`, `haider_levenspiel_shape_drag_coefficient`, `tran_cong_drag_coefficient`) are the kinds of `Drag_Law` in package `Law`. They also have a subprogram of their own in package `Drag_Simple`.
+
+## Technical notes
+
+The gate checks the Ada package with AUnit tests, `gnatcheck` and `gnatprove`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
