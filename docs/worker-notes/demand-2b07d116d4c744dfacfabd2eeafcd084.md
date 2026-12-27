@@ -37,3 +37,4 @@ Octave package tests passed. The gate is continuing toward Excel validation.
 Excel Node tests and the add-in build passed, including documentation checks. R package validation is running.
 R validation passed. Windows XLL and harness builds are running.
 XLL cross-build and lint checks passed. The Wine harness is running its UDF and page-example checks.
+Complete: the full gate exited 0 and ended with GATE GREEN using writable cache environment paths. XLL reported 77 UDFs and zero failures; final diff checks and protected-content comparison passed.
