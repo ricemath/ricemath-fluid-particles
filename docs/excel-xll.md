@@ -1,10 +1,46 @@
 # Excel XLL
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not published and is
-not signed. Under owner decision D55, the add-in is never code-signed.
+not signed. The add-in is never code-signed.
 It calls the Rust C library in double precision; it has no formulas of its own.
+
+### Build
+
+Run from the repository root. The XLL steps require `x86_64-w64-mingw32-gcc`
+and the Rust `x86_64-pc-windows-gnu` target.
+
+Build the C static library offline, with the lockfile and two jobs:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-fluid-particles-capi
+```
+
+It uses `cargo rustc` with `--print native-static-libs` to obtain the native link
+libraries (falling back to `kernel32`, `advapi32`, `ntdll`, `userenv`, `ws2_32`,
+`bcrypt`), then links `excel-xll/src/xll.c` with
+`target/x86_64-pc-windows-gnu/release/libricemath_fluid_particles_capi.a` using
+`-shared`. The output is **`target/xll/ricemath_fluidparticles.xll`**.
+There is no signing step or certificate placeholder.
+
+### Install and unblock
+
+1. Obtain the built XLL and copy it to a trusted folder that you control on the
+   Windows computer with 64-bit Excel.
+2. Before adding a downloaded file, right-click the XLL in File Explorer, select
+   **Properties**, tick **Unblock**, then select **Apply** and **OK**. If Windows
+   has not marked the file as downloaded, the Unblock box may be absent.
+3. In Excel, select **File > Options > Add-ins**. In **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Select
+   `ricemath_fluidparticles.xll` in that folder and enable its checkbox.
+4. Enter a formula from the example below. To unload, clear the add-in checkbox.
+
+The add-in is never signed. Windows SmartScreen or Excel may warn about an
+unsigned add-in; unblocking does not sign it. Verify its origin before loading.
+An organization may block unsigned XLLs through policy; ask its administrator
+about approved use. These are installation steps that you do by hand, not actions
+run by the build.
 
 ## Which route
 

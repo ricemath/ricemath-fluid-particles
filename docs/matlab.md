@@ -12,7 +12,7 @@ The package is not in a package registry. You build it from a checkout of this r
 
 - **Supported versions:** Octave 8.0.0 or newer, or MATLAB (the build uses the `-R2018a` API).
 - **You need:** a C compiler, Rust with Cargo, Python 3, and `mkoctfile` (Octave) or `mex` (MATLAB).
-- **Tests:** the gate tests Octave. MATLAB needs a MATLAB licence that the gate does not have, so the MATLAB build and `checkcode` are steps for the owner.
+- **Tests:** the Octave build is tested. The MATLAB build and `checkcode` need a MATLAB licence and are not tested.
 
 Build the MEX file with Octave, from the repository root:
 
