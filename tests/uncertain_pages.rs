@@ -80,7 +80,8 @@ fn user_text_has_no_build_work_terms() {
                     "(d55)",
                 ] {
                     let found = lower.match_indices(term).any(|(at, word)| {
-                        !lower[at + word.len()..].starts_with(char::is_alphabetic)
+                        word != "the gate"
+                            || !lower[at + word.len()..].starts_with(char::is_alphabetic)
                     });
                     assert!(!found, "{name}: {term} in {line}");
                 }
@@ -132,10 +133,11 @@ fn technical_notes_and_footer_finish_each_page() {
         );
         let copyright = text[footer..].find("Copyright (c)").expect(name) + footer;
         let (_, tail) = text[copyright..].split_once("\n\n").unwrap_or(("", ""));
-        let tail = tail.trim();
-        assert!(
-            tail.is_empty() || (tail.starts_with("<!--") && tail.ends_with("-->")),
-            "{name}: text after footer"
-        );
+        let mut tail = tail.trim();
+        while let Some(comment) = tail.strip_prefix("<!--") {
+            let (_, rest) = comment.split_once("-->").expect("closed footer comment");
+            tail = rest.trim();
+        }
+        assert!(tail.is_empty(), "{name}: text after footer");
     }
 }
