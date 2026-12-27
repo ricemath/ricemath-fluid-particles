@@ -27,3 +27,4 @@ Java replay passed again. C# package validation is repeating before the Go cache
 C# checks passed again; package validation continues. Documentation and tests remain unchanged.
 Packaged C#, C API, and WebAssembly checks passed again. Python package tests are running.
 Python tests passed again. Its source-archive rebuild is finishing before Go validation resumes.
+Writable caches resolved the blocker: Go staticcheck and golangci-lint passed with zero issues. Go race tests and remaining bindings are running.
