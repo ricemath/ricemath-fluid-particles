@@ -23,3 +23,4 @@ The gate rerun is progressing with writable cache paths. Documentation and test 
 The rerun passed page validation and Rust linting and is repeating C validation with writable caches.
 C validation passed again. Workspace tests are passing on the rerun.
 Repeated Rust and SIMD tests passed. The gate continues toward language package checks.
+Java replay passed again. C# package validation is repeating before the Go cache-sensitive step.
