@@ -23,16 +23,11 @@ plan( skip_all => 'repository checkout required' ) if !-e "$FindBin::Bin/../../.
     open my $in, q{<}, $licence or croak "Cannot read $licence: $!";
     my $text = do { local $/ = undef; <$in> };
     close $in or croak "Cannot close $licence: $!";
-    like(
-        $text,
-        qr/^\s*TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\s*$/ms,
-        'LICENSE holds the full Apache License 2.0 text'
-    );
-    like(
-        $text,
-        qr/^Permission is hereby granted, free of charge,/ms,
-        'LICENSE holds the full MIT License text'
-    );
+    my @lines = map { s/\A\s+|\s+\z//gr } split /\n/xms, $text;
+    my $apache_heading = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION';
+    my $mit_opening    = 'Permission is hereby granted, free of charge,';
+    ok( ( grep { $_ eq $apache_heading } @lines ), 'LICENSE holds the full Apache License 2.0 text' );
+    ok( ( grep { index( $_, $mit_opening ) == 0 } @lines ), 'LICENSE holds the full MIT License text' );
 }
 
 my $make = $Config{make} || 'make';
