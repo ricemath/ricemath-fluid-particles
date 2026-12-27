@@ -1,1 +1,2 @@
 - Plan: add tools/third_party_notices.py from the row text, run --write, add gate step --check, fix libm licence in NOTICE, copy NOTICE/LICENSE into python/ and keep out of git, check npm/C copies.
+- Done: notices tool, NOTICE written and checked, gate step, wheel copies and check, workflows, CHANGELOG. Next: commit.
