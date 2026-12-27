@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library: the shared library now names itself by its short name (a Linux SONAME, a macOS install name `@rpath/...`), so a program that links with it finds it where it is installed, not in the build folder. The release workflow checks the name and runs the staged library from a folder with no build folder.
 - Licences: `NOTICE` now holds the licence texts of the crates that compiled packages contain (written by `tools/third_party_notices.py --write`, checked by the gate). `libm` is listed as MIT only. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the copies in `python/` are git-ignored build copies.
 - Tests: both symbol tests (`plain_header_unchanged_and_symbols_exported` in `capi/tests/propagate.rs` and `measured_symbols_are_declared_and_exported` in `capi/tests/measured.rs`) call `nm` through one helper, `capi/tests/nm_listing/mod.rs`, which reads the printed lines also after an error exit (macOS `nm` of Xcode stops on some Rust standard library members). A missing symbol and an empty listing still fail the test; the helper's own tests prove both on a text. No result, check or count changed.
 - Tests: the exported-names check in `capi/tests/measured.rs` and `capi/tests/propagate.rs` reads the names of `nm` through `capi/tests/exported_names/mod.rs`, which removes one leading underscore on Apple targets (macOS C symbols have it). The check still fails for a missing name; the number of names and no result changed.

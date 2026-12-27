@@ -27,6 +27,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_fluid_particles_
 LD_LIBRARY_PATH=target/release ./prog-shared
 ```
 
+The shared library names itself by its short name (`libricemath_fluid_particles_capi.so` on Linux, `@rpath/libricemath_fluid_particles_capi.dylib` on macOS), so a program finds it through an rpath or a folder of the standard search path, not through the build folder.
+
 - **Import** the header in your C file (or your C++ file):
 
 ```c
