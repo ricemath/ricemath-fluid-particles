@@ -12,3 +12,4 @@ Workspace tests are progressing without failures through language-binding checks
 The main Rust workspace suite passed. The gate is now testing the no-default-features configuration.
 The no-default-features suite and 236 documentation examples passed. SIMD and scalar fallback checks are running.
 SIMD checks and generated Rust documentation passed. The embedded no_std build is running before language binding validation.
+Embedded and Java checks passed, including 4,822 replay rows. C# validation is running.
