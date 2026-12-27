@@ -25,12 +25,12 @@ plan( skip_all => 'repository checkout required' ) if !-e "$FindBin::Bin/../../.
     close $in or croak "Cannot close $licence: $!";
     like(
         $text,
-        qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/xms,
+        qr/^\s*TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\s*$/ms,
         'LICENSE holds the full Apache License 2.0 text'
     );
     like(
         $text,
-        qr/^Permission is hereby granted, free of charge,/xms,
+        qr/^Permission is hereby granted, free of charge,/ms,
         'LICENSE holds the full MIT License text'
     );
 }
