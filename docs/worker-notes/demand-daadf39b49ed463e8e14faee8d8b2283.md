@@ -1,1 +1,2 @@
 - start: task = pyright verifytypes gate step + fix 8 incomplete public names in python/pyrmathfluidparticles; no behaviour change
+- fixed _errors.py annotations (100% verifytypes); added gate step before pytest; running gate
