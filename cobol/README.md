@@ -742,13 +742,6 @@ Newest first.
 
 The source files are in the folder [cobol](https://github.com/ricemath/ricemath-fluid-particles/tree/main/cobol).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Optional uncertainty
 
 See also the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/guide/numbers-with-an-uncertainty.md).
@@ -837,3 +830,10 @@ CALL RM-STOKES-NUMBER-U
 ```
 
 With the standard deviations 0.0001, 0.000001, 2.65, 0.000001 and 0.00001 the value is about 1.4722 and `RM-OUT-STD-DEV` is about 0.004164.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

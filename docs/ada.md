@@ -2393,7 +2393,3 @@ The gate checks the Ada package with AUnit tests, `gnatcheck` and `gnatprove`.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Under another name
-
-The Ganser, Holzer-Sommerfeld, Haider-Levenspiel shape and Tran-Cong drag coefficients (`ganser_drag_coefficient`, `holzer_sommerfeld_drag_coefficient`, `haider_levenspiel_shape_drag_coefficient`, `tran_cong_drag_coefficient`) are the kinds of `Drag_Law` in package `Law`. They also have a subprogram of their own in package `Drag_Simple`.
