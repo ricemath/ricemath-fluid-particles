@@ -16,3 +16,4 @@ Embedded and Java checks passed, including 4,822 replay rows. C# validation is r
 C# source checks passed, including the page example. The gate is validating the packaged C# binding.
 Packaged C# and C API examples passed. WebAssembly is building for Node and Excel tests.
 WebAssembly checks passed; the Python native module passed 33 tests. Package validation continues.
+The gate is rebuilding Python from its source archive without failures. No source changes were needed during validation.
