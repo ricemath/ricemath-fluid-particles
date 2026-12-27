@@ -25,3 +25,4 @@ C validation passed again. Workspace tests are passing on the rerun.
 Repeated Rust and SIMD tests passed. The gate continues toward language package checks.
 Java replay passed again. C# package validation is repeating before the Go cache-sensitive step.
 C# checks passed again; package validation continues. Documentation and tests remain unchanged.
+Packaged C#, C API, and WebAssembly checks passed again. Python package tests are running.
