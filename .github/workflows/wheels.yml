@@ -63,6 +63,7 @@ jobs:
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
           # The C library of capi/ goes into the wheel ($LIB_PYTHON_PACKAGE/_lib/), built here for the same glibc floor.
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           mkdir -p python/"$LIB_PYTHON_PACKAGE"/_lib
           cp "target/release/lib${LIB_CAPI_FILE}.so" python/"$LIB_PYTHON_PACKAGE"/_lib/
           mkdir -p target/python
@@ -102,6 +103,7 @@ jobs:
         run: |
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           if [ "$RUNNER_OS" = "Windows" ]; then lib="${LIB_CAPI_FILE}.dll"; elif [ "$RUNNER_OS" = "macOS" ]; then lib="lib${LIB_CAPI_FILE}.dylib"; else lib="lib${LIB_CAPI_FILE}.so"; fi
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           mkdir -p python/"$LIB_PYTHON_PACKAGE"/_lib
           cp "target/release/$lib" python/"$LIB_PYTHON_PACKAGE"/_lib/
           python -m pip install "maturin>=1.7,<2" pytest
@@ -190,6 +192,7 @@ jobs:
         run: |
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           if [ "$RUNNER_OS" = "Windows" ]; then lib="${LIB_CAPI_FILE}.dll"; elif [ "$RUNNER_OS" = "macOS" ]; then lib="lib${LIB_CAPI_FILE}.dylib"; else lib="lib${LIB_CAPI_FILE}.so"; fi
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           mkdir -p python/"$LIB_PYTHON_PACKAGE"/_lib
           cp "target/release/$lib" python/"$LIB_PYTHON_PACKAGE"/_lib/
           python -m pip install "maturin>=1.7,<2" pytest

@@ -19,6 +19,8 @@ fi
 # The ctypes layer loads the C library from pyrmathfluidparticles/_lib/ (git-ignored build copy).
 cargo build --offline --locked --release --quiet -p ricemath-fluid-particles-capi
 mkdir -p python/pyrmathfluidparticles/_lib target/wheels
+# The wheel carries the licence files and NOTICE (git-ignored copies in python/).
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$f" "python/$f"; done
 cp target/release/libricemath_fluid_particles_capi.so python/pyrmathfluidparticles/_lib/
 # maturin writes the wheel again under the same name; drop old wheels so exactly one remains.
 python3 -I -c 'import pathlib, sys; [p.unlink() for p in pathlib.Path(sys.argv[1]).glob("*.whl")]' target/wheels
@@ -35,7 +37,12 @@ wheels = sorted(folder.glob("pyrmathfluidparticles-0.1.2-cp311-abi3-*.whl"))
 others = sorted(p.name for p in folder.iterdir())
 if len(wheels) != 1 or len(others) != 1:
     sys.exit(f"wheel: expected exactly one pyrmathfluidparticles-0.1.2-cp311-abi3-*.whl, found {others}")
-names = set(zipfile.ZipFile(wheels[0]).namelist())
+archive = zipfile.ZipFile(wheels[0])
+names = set(archive.namelist())
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    inside = [n for n in names if n.endswith("/" + name)]
+    if len(inside) != 1 or archive.read(inside[0]) != pathlib.Path(name).read_bytes():
+        sys.exit(f"wheel: {wheels[0].name} must hold {name} equal to the root file")
 need = {
     "pyrmathfluidparticles/__init__.py",
     "pyrmathfluidparticles/_native.py",
