@@ -28,3 +28,4 @@ C# checks passed again; package validation continues. Documentation and tests re
 Packaged C#, C API, and WebAssembly checks passed again. Python package tests are running.
 Python tests passed again. Its source-archive rebuild is finishing before Go validation resumes.
 Writable caches resolved the blocker: Go staticcheck and golangci-lint passed with zero issues. Go race tests and remaining bindings are running.
+Go race tests and benchmarks passed. Cross-platform Go builds are running.
