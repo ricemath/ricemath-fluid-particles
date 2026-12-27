@@ -16,6 +16,25 @@ use Test2::V0;
 
 plan( skip_all => 'repository checkout required' ) if !-e "$FindBin::Bin/../../.git";
 
+# Given the distribution licence file, when it is read, then it holds the full Apache 2.0 text
+# and the full MIT text, not a link to them.
+{
+    my $licence = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, 'LICENSE' );
+    open my $in, q{<}, $licence or croak "Cannot read $licence: $!";
+    my $text = do { local $/ = undef; <$in> };
+    close $in or croak "Cannot close $licence: $!";
+    like(
+        $text,
+        qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/xms,
+        'LICENSE holds the full Apache License 2.0 text'
+    );
+    like(
+        $text,
+        qr/^Permission is hereby granted, free of charge,/xms,
+        'LICENSE holds the full MIT License text'
+    );
+}
+
 my $make = $Config{make} || 'make';
 my @path = File::Spec->path;
 plan skip_all => 'make is not installed'
