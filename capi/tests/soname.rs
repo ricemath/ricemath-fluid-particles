@@ -26,8 +26,11 @@ fn built_library() -> PathBuf {
         .current_dir(root())
         .args(["build", "--offline", "-p", "ricemath-fluid-particles-capi"])
         .status()
-        .unwrap_or_else(|e| panic!("cargo starts: {e}"));
-    assert!(status.success(), "cargo build of the C library failed");
+        .ok();
+    assert!(
+        status.is_some_and(|s| s.success()),
+        "cargo build of the C library failed"
+    );
     let file = target_dir().join("debug").join(SHORT);
     assert!(file.is_file(), "missing {}", file.display());
     file
@@ -35,13 +38,12 @@ fn built_library() -> PathBuf {
 
 /// The text of `readelf -d` for `file`.
 fn dynamic_section(file: &Path) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(file)
-        .output()
-        .unwrap_or_else(|e| panic!("readelf starts: {e}"));
-    assert!(out.status.success(), "readelf failed on {}", file.display());
-    String::from_utf8_lossy(&out.stdout).into_owned()
+    let out = Command::new("readelf").arg("-d").arg(file).output().ok();
+    let text = out
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    assert!(text.is_some(), "readelf failed on {}", file.display());
+    text.unwrap_or_default()
 }
 
 /// The names between brackets on the lines that contain `label`.
@@ -85,8 +87,11 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
         .arg("-o")
         .arg(&program)
         .status()
-        .unwrap_or_else(|e| panic!("cc starts: {e}"));
-    assert!(status.success(), "link by full path failed");
+        .ok();
+    assert!(
+        status.is_some_and(|s| s.success()),
+        "link by full path failed"
+    );
     let needed = bracketed(&dynamic_section(&program), "Shared library:");
     assert!(needed.iter().any(|n| n == SHORT), "NEEDED is {needed:?}");
     assert!(
