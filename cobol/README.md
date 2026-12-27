@@ -831,6 +831,10 @@ CALL RM-STOKES-NUMBER-U
 
 With the standard deviations 0.0001, 0.000001, 2.65, 0.000001 and 0.00001 the value is about 1.4722 and `RM-OUT-STD-DEV` is about 0.004164.
 
+## Technical notes
+
+The examples call the C library through the copybooks in `cobol/`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

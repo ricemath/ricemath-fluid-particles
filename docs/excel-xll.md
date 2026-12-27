@@ -432,3 +432,8 @@ and exact f64 result bits against fixture replay. The document check in
 fails with the first differing line and its line number. It also requires each
 registered Excel name once in the function table. A missing document fails.
 This harness does not automate Excel itself or test Windows installation prompts.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.

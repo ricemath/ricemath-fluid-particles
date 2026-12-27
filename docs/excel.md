@@ -40,7 +40,7 @@ packages or targets, sideload or publish the add-in.
 3. In Excel, select **Insert > Add-ins > Upload My Add-in**, upload
    `target/excel/dist/manifest.xml`, wait for initialization and enter a formula.
    The upload UI depends on the host and tenant.
-4. With a separately installed validator, run the online check that you can run
+4. With a separately installed validator, run the online check:
    `office-addin-manifest validate target/excel/dist/manifest.xml`.
    The offline build uses only the local manifest check of the repository.
 
