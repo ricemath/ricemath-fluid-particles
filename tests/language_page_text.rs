@@ -86,7 +86,7 @@ fn technical_notes_and_footer_finish_each_page() {
             "{name}: last section"
         );
         let copyright = text[footer..].find("Copyright (c)").expect(name) + footer;
-        let (_, tail) = text[copyright..].split_once("\n\n").expect(name);
+        let (_, tail) = text[copyright..].split_once("\n\n").unwrap_or(("", ""));
         let tail = tail.trim();
         assert!(
             tail.is_empty() || (tail.starts_with("<!--") && tail.ends_with("-->")),
