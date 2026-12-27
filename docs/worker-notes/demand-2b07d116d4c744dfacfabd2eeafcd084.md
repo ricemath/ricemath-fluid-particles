@@ -20,3 +20,4 @@ The gate is rebuilding Python from its source archive without failures. No sourc
 Python package validation passed. Go API coverage checks passed and the Go build is running.
 The gate stopped at Go staticcheck because its default home cache is read-only. I will rerun with writable cache environment paths under target, without changing the gate or project settings.
 The gate rerun is progressing with writable cache paths. Documentation and test sources remain unchanged.
+The rerun passed page validation and Rust linting and is repeating C validation with writable caches.
