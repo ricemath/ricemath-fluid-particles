@@ -465,6 +465,30 @@ step "user pages: plain words, Languages line, footer, banned text (standard-lib
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "third-party licence texts: NOTICE is current (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+python3 -I - <<'PYNOTICE'
+import json
+import pathlib
+import re
+
+root = pathlib.Path(".")
+# The npm package and the C archive copy NOTICE with the licence files (same bytes as the root).
+pack = json.loads((root / "wasm/js/package.json").read_text(encoding="utf-8"))
+if "NOTICE" not in pack.get("files", []):
+    raise SystemExit("notice: wasm/js/package.json files list does not name NOTICE")
+if not re.search(r"for f in .*\bNOTICE\b", (root / "wasm/build-npm.sh").read_text(encoding="utf-8")):
+    raise SystemExit("notice: wasm/build-npm.sh does not copy NOTICE")
+if not re.search(r"cp LICENSE-MIT LICENSE-APACHE NOTICE ", (root / ".github/workflows/c-release.yml").read_text(encoding="utf-8")):
+    raise SystemExit("notice: c-release.yml does not copy NOTICE into the C archive")
+# The python package: the copies in python/ are git-ignored and must equal the root files.
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    copy = root / "python" / name
+    if copy.exists() and copy.read_bytes() != (root / name).read_bytes():
+        raise SystemExit(f"notice: python/{name} differs from the root {name}")
+print("notice: npm, C archive and python copies name NOTICE")
+PYNOTICE
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
