@@ -1,0 +1,1 @@
+- start: task = pyright verifytypes gate step + fix 8 incomplete public names in python/pyrmathfluidparticles; no behaviour change
