@@ -35,3 +35,5 @@ Ada tests passed. Perl linting and tests are running.
 Perl checks passed. MATLAB/Octave documentation tests passed, and the remaining Octave tests are running.
 Octave package tests passed. The gate is continuing toward Excel validation.
 Excel Node tests and the add-in build passed, including documentation checks. R package validation is running.
+R validation passed. Windows XLL and harness builds are running.
+XLL cross-build and lint checks passed. The Wine harness is running its UDF and page-example checks.
