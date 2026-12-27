@@ -75,7 +75,6 @@ pub const SCHILLER_NAUMANN_RE_MAX: f64 = 1000.0;
 /// # References
 ///
 /// Method: `docs/methods/drag_basic.md`, section `stokes_drag_coefficient`.
-/// - Gap: source not yet in the register; no source text was read.
 pub fn stokes_drag_coefficient<T: Float>(re: T) -> Result<T, Error> {
     check_reynolds(re, STOKES_RE_MAX)?;
     value(T::from_f64(24.0) / re)
@@ -203,7 +202,6 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError};
 /// # References
 ///
 /// Same method as `stokes_drag_coefficient`; its sources are listed there.
-/// - Gap: same as `stokes_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn stokes_drag_coefficient_u<T: Float>(
     re: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -233,7 +231,6 @@ pub fn stokes_drag_coefficient_u<T: Float>(
 /// # References
 ///
 /// Same method as `stokes_drag_coefficient`; its sources are listed there.
-/// - Gap: same as `stokes_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn stokes_drag_coefficient_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],

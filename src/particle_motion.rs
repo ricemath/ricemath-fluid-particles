@@ -163,7 +163,6 @@ fn add_scaled<T: Float>(a: [T; 4], b: [T; 4], h: T) -> [T; 4] {
 /// # References
 ///
 /// Method: `docs/methods/particle_motion.md`, section `particle_trajectory_step`.
-/// - Gap: source not yet in the register; no source text was read.
 pub fn particle_trajectory_step<T: Float>(
     state: [T; 4],
     sphere: SphereInFluid<T>,

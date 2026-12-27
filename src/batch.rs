@@ -111,7 +111,6 @@ impl Law {
 /// # References
 ///
 /// Same method as `stokes_drag_coefficient`; its sources are listed there.
-/// - Gap: same as `stokes_drag_coefficient`; source not yet in the register; no source text was read.
 pub fn stokes_drag_coefficient_batch<T: Float>(
     re: &[T],
     out: &mut [Result<T, Error>],

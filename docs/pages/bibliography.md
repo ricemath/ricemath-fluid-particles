@@ -1,8 +1,8 @@
 # Bibliography
 
 Each work that a public function cites, its functions and whether it was read.
-60 of 233 public functions have a complete source record;
-173 are in the gap list (docs/missing-citations.txt).
+80 of 233 public functions have a complete source record;
+153 are in the gap list (docs/missing-citations.txt).
 
 ## cheng2009
 

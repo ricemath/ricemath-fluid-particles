@@ -39,7 +39,7 @@ v = sqrt(2 sigma / (rho_fluid d) + g d / 2)
 1. Check `diameter`, `rho_fluid`, `surface_tension`, `g` (positive).
 2. Compute the square root of 2 sigma / rho / d + g d / 2, through `value`.
 **Valid range and errors.** Inputs that are not finite and positive give `InvalidInput`; a result that is not finite gives `NoValue`.
-**Source.** No work of the register is named for this function yet. No source text was read.
+**Derivation.** Start from the dispersion relation of a gravity and capillary wave on deep water of linear wave theory: w^2 = g q + sigma q^3 / rho_fluid, where q = 2 pi / L is the wave number and L the wave length (the density of the gas is neglected). The phase speed is c = w / q, so c^2 = g / q + sigma q / rho_fluid. Put q = 2 pi / L: c^2 = g L / (2 pi) + 2 pi sigma / (rho_fluid L). The model of the code is an assumption: the rise speed of a large bubble equals the wave speed with the wave length taken as the circumference of the bubble, L = pi d. This is an analogy, not a result of the theory. Then c^2 = g d / 2 + 2 sigma / (rho_fluid d), and v = c = sqrt(2 sigma / (rho_fluid d) + g d / 2), the formula of the code.
 
 ## davies_taylor_bubble_velocity
 **What it calculates.** The rise speed of a spherical-cap bubble.
@@ -51,7 +51,7 @@ v = (2/3) sqrt(g R)   (R = the radius of curvature of the nose)
 1. Check `curvature_radius` and `g` (positive).
 2. Compute 2 sqrt(g R) / 3, through `value`.
 **Valid range and errors.** Inputs that are not finite and positive give `InvalidInput`.
-**Source.** No work of the register is named for this function yet. No source text was read.
+**Derivation.** Start from two stated equations. (1) Seen from the bubble, a fluid stream of speed U meets the nose; near the nose the flow is the potential flow round a sphere of radius R, whose speed on the surface is q = (3/2) U sin t (t is the angle from the stagnation point at the nose). (2) The pressure inside the bubble is constant, so on the free surface Bernoulli's equation gives (1/2) rho q^2 = rho g z, where z = R (1 - cos t) is the depth below the nose. Put (1) in (2): (9/8) U^2 sin^2 t = g R (1 - cos t), that is (9/4) U^2 sin^2 t = 2 g R (1 - cos t). For t -> 0 use sin^2 t = t^2 and 1 - cos t = t^2/2 (leading terms): (9/4) U^2 t^2 = g R t^2, so U^2 = 4 g R / 9 and U = (2/3) sqrt(g R), the formula of the code. The relation holds near the nose only; the code takes it as the rise speed of the cap.
 
 ## bubble_drag_coefficient_tomiyama_clean
 **What it calculates.** The drag coefficient of a bubble in a pure system.

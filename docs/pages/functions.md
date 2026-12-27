@@ -285,7 +285,7 @@ The drag coefficient says how hard the fluid pushes against a particle that move
 
 **Method:** It divides 24 by the Reynolds number.
 
-**Sources:** no source is named yet. Gap: source not yet in the register; no source text was read. Method: docs/methods/drag_basic.md#stokes_drag_coefficient.
+**Sources:** written out in docs/methods/drag_basic.md#stokes_drag_coefficient (derived in this repository).
 
 **More detail:** [Stokes' law](https://en.wikipedia.org/wiki/Stokes%27_law) gives the drag on a sphere in very slow, smooth flow: `Cd = 24 / Re`. The drag force is then `Cd * (pi * d^2 / 4) * (rho_fluid * v^2 / 2)`. The function accepts `Re` up to 1 (`STOKES_RE_MAX`) and gives `OutOfRange` above it. Example: `Re = 0.5` gives `Cd = 48`.
 
@@ -556,7 +556,7 @@ Real grains are not round. These functions use the sphericity, which tells how c
 
 **Method:** It computes `(2/3 + k) / (1 + k)` for the viscosity ratio `k`.
 
-**Sources:** Hadamard, J. (1911), Mouvement permanent lent d'une sphère liquide et visqueuse dans un liquide visqueux; Rybczynski, W. (1911), Über die fortschreitende Bewegung einer flüssigen Kugel in einem zähen Medium. Gap: the cited work was not read (read: none, locator missing). Method: docs/methods/drag_shape.md#hadamard_rybczynski_factor.
+**Sources:** written out in docs/methods/drag_shape.md#hadamard_rybczynski_factor (derived in this repository).
 
 **More detail:** The Hadamard-Rybczynski factor multiplies the Stokes drag of a sphere. A large ratio gives 1: the drop acts like a solid sphere.
 
