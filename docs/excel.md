@@ -19,7 +19,7 @@ Supported: Excel with custom functions and a shared runtime (Office add-in) or 6
 
 ### Build and sideload the Office add-in
 
-These are **owner steps**. Use Node 22, TypeScript and the Rust wasm target. The gate does not install
+Do these steps by hand on your computer. Use Node 22, TypeScript and the Rust wasm target. The build does not install
 packages or targets, sideload or publish the add-in.
 
 1. Build and stage the module from the repository root:
@@ -32,7 +32,7 @@ packages or targets, sideload or publish the add-in.
    ```
 
 2. Serve the complete `target/excel/dist` tree over HTTPS on `localhost:3000`.
-   Manifest URLs are local placeholders. The owner supplies a trusted certificate
+   Manifest URLs are local placeholders. You supply a trusted certificate
    and Office access with `CustomFunctionsRuntime` and `SharedRuntime` support.
    Keep resource paths relative to the server root: `excel/src/functions.html`,
    `excel/src/register.js`, `excel/src/ricemath_fluid_particles_wasm.wasm`,
@@ -40,9 +40,9 @@ packages or targets, sideload or publish the add-in.
 3. In Excel, select **Insert > Add-ins > Upload My Add-in**, upload
    `target/excel/dist/manifest.xml`, wait for initialization and enter a formula.
    The upload UI depends on the host and tenant.
-4. With a separately installed validator, run the online owner check
+4. With a separately installed validator, run the online check:
    `office-addin-manifest validate target/excel/dist/manifest.xml`.
-   The offline gate uses only the repository's local manifest check.
+   The offline build uses only the local manifest check of the repository.
 
 ## Quick start
 

@@ -60,7 +60,8 @@ def render(text: str) -> str:
     block = f"{START}\n{INTRO}" + "\n".join(rows()) + f"\n\n{END}\n"
     if START in text:
         head, rest = text.split(START, 1)
-        return head + block + rest.split(END, 1)[1].lstrip("\n")
+        tail = rest.split(END, 1)[1].lstrip("\n")
+        return head + block + ("\n" + tail if tail else "")
     return text.rstrip("\n") + "\n\n" + block
 
 

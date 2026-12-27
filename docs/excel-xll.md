@@ -1,10 +1,46 @@
 # Excel XLL
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not published and is
-not signed. Under owner decision D55, the add-in is never code-signed.
+not signed. The add-in is never code-signed.
 It calls the Rust C library in double precision; it has no formulas of its own.
+
+### Build
+
+Run from the repository root. The XLL steps require `x86_64-w64-mingw32-gcc`
+and the Rust `x86_64-pc-windows-gnu` target.
+
+Build the C static library offline, with the lockfile and two jobs:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-fluid-particles-capi
+```
+
+It uses `cargo rustc` with `--print native-static-libs` to obtain the native link
+libraries (falling back to `kernel32`, `advapi32`, `ntdll`, `userenv`, `ws2_32`,
+`bcrypt`), then links `excel-xll/src/xll.c` with
+`target/x86_64-pc-windows-gnu/release/libricemath_fluid_particles_capi.a` using
+`-shared`. The output is **`target/xll/ricemath_fluidparticles.xll`**.
+There is no signing step or certificate placeholder.
+
+### Install and unblock
+
+1. Obtain the built XLL and copy it to a trusted folder that you control on the
+   Windows computer with 64-bit Excel.
+2. Before adding a downloaded file, right-click the XLL in File Explorer, select
+   **Properties**, tick **Unblock**, then select **Apply** and **OK**. If Windows
+   has not marked the file as downloaded, the Unblock box may be absent.
+3. In Excel, select **File > Options > Add-ins**. In **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Select
+   `ricemath_fluidparticles.xll` in that folder and enable its checkbox.
+4. Enter a formula from the example below. To unload, clear the add-in checkbox.
+
+The add-in is never signed. Windows SmartScreen or Excel may warn about an
+unsigned add-in; unblocking does not sign it. Verify its origin before loading.
+An organization may block unsigned XLLs through policy; ask its administrator
+about approved use. These are installation steps that you do by hand, not actions
+run by the build.
 
 ## Which route
 
@@ -149,52 +185,6 @@ For example, Stokes drag at zero gives `#NUM!`, while a positive Reynolds number
 above its upper range gives `#VALUE!`. No caller-owned C detail is exposed in a
 worksheet cell.
 
-## Build
-
-Run from the repository root. The project gate checks and builds all available
-bindings, including the XLL:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL steps require `x86_64-w64-mingw32-gcc`, the Rust
-`x86_64-pc-windows-gnu` target and Wine for execution. Missing optional tools or
-targets are reported as skipped; a skipped Wine step does not validate the XLL
-runtime. The successful gate ends with `GATE GREEN`.
-
-The gate builds the C static library offline, with the lockfile and two jobs:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-fluid-particles-capi
-```
-
-It uses `cargo rustc` with `--print native-static-libs` to obtain the native link
-libraries (falling back to `kernel32`, `advapi32`, `ntdll`, `userenv`, `ws2_32`,
-`bcrypt`), then links `excel-xll/src/xll.c` with
-`target/x86_64-pc-windows-gnu/release/libricemath_fluid_particles_capi.a` using
-`-shared`. The output is **`target/xll/ricemath_fluidparticles.xll`**.
-The same flags and archive build `excel-xll/tests/harness.c` as
-`target/xll/harness.exe`. There is no signing step or certificate placeholder.
-
-## Install and unblock (owner steps)
-
-1. Obtain the built XLL and copy it to a trusted folder that you control on the
-   Windows computer with 64-bit Excel.
-2. Before adding a downloaded file, right-click the XLL in File Explorer, select
-   **Properties**, tick **Unblock**, then select **Apply** and **OK**. If Windows
-   has not marked the file as downloaded, the Unblock box may be absent.
-3. In Excel, select **File > Options > Add-ins**. In **Manage**, select
-   **Excel Add-ins**, then **Go > Browse**. Select
-   `ricemath_fluidparticles.xll` in that folder and enable its checkbox.
-4. Enter a formula from the example below. To unload, clear the add-in checkbox.
-
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about an
-unsigned add-in; unblocking does not sign it. Verify its origin before loading.
-An organization may block unsigned XLLs through policy; ask its administrator
-about approved use. These are owner installation steps, not actions run by the
-build or gate.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains this project's own declarations, written from
@@ -209,42 +199,6 @@ the tag at offset 24. The union reserves 24 bytes and has 8-byte alignment.
 These checks pin the supported layout; they do not add support for 32-bit Excel
 or Mac. Registration uses Excel's callback entry point, and the harness supplies
 a substitute callback to check registration and lifecycle behavior.
-
-## Lint and tests
-
-The gate compiles the XLL and harness with MinGW GCC, `-std=c11 -O2
--static-libgcc`, both include directories (`capi/include`, `excel-xll/src`) and:
-
-```text
--Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
--Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2
--Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
-```
-
-It runs `clang-tidy` with `excel-xll/.clang-tidy`, warnings as errors and
-`--target=x86_64-w64-mingw32`, using the MinGW system include directory. It also
-runs `cppcheck --platform=win64 --enable=warning,style,performance,portability
---error-exitcode=1 --inline-suppr --std=c11` on the XLL and harness.
-The included `replay.h` and `docs.h` are checked through the harness translation
-unit. Lint exceptions use only `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`, on the smallest applicable item.
-
-The gate generates native fixture results and runs the harness from the repository
-root with the Wine prefix in `target/xll/wine` and DLL overrides disabling
-`mscoree` and `mshtml`:
-
-```sh
-cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidparticles.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The harness checks registration of every UDF, lifecycle callbacks, error mapping
-and exact f64 result bits against fixture replay. The document check in
-`excel-xll/tests/docs.h` calls exported UDFs, prints the following example with
-12 significant digits and compares its lines to this document. A changed line
-fails with the first differing line and its line number. It also requires each
-registered Excel name once in the function table. A missing document fails.
-This harness does not automate Excel itself or test Windows installation prompts.
 
 ## Example
 
@@ -423,3 +377,63 @@ Each row shows a plain call and an uncertain call. The cells `A1`, `B1` and so o
 | `=FLUIDPARTICLES.WEN_YU_VOIDAGE_VISCOUS(A1)` | `=FLUIDPARTICLES.WEN_YU_VOIDAGE_VISCOUS_U(A1,B1)` |
 
 <!-- xll-uncertain:end -->
+
+## Technical notes
+
+### Build by the gate
+
+Run from the repository root. The project gate checks and builds all available
+bindings, including the XLL:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps require `x86_64-w64-mingw32-gcc`, the Rust
+`x86_64-pc-windows-gnu` target and Wine for execution. Missing optional tools or
+targets are reported as skipped; a skipped Wine step does not validate the XLL
+runtime. The successful gate ends with `GATE GREEN`.
+
+The same flags and archive build `excel-xll/tests/harness.c` as
+`target/xll/harness.exe`.
+
+### Lint and tests
+
+The gate compiles the XLL and harness with MinGW GCC, `-std=c11 -O2
+-static-libgcc`, both include directories (`capi/include`, `excel-xll/src`) and:
+
+```text
+-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
+-Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2
+-Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+```
+
+It runs `clang-tidy` with `excel-xll/.clang-tidy`, warnings as errors and
+`--target=x86_64-w64-mingw32`, using the MinGW system include directory. It also
+runs `cppcheck --platform=win64 --enable=warning,style,performance,portability
+--error-exitcode=1 --inline-suppr --std=c11` on the XLL and harness.
+The included `replay.h` and `docs.h` are checked through the harness translation
+unit. Lint exceptions use only `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`, on the smallest applicable item.
+
+The gate generates native fixture results and runs the harness from the repository
+root with the Wine prefix in `target/xll/wine` and DLL overrides disabling
+`mscoree` and `mshtml`:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidparticles.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The harness checks registration of every UDF, lifecycle callbacks, error mapping
+and exact f64 result bits against fixture replay. The document check in
+`excel-xll/tests/docs.h` calls exported UDFs, prints the following example with
+12 significant digits and compares its lines to this document. A changed line
+fails with the first differing line and its line number. It also requires each
+registered Excel name once in the function table. A missing document fails.
+This harness does not automate Excel itself or test Windows installation prompts.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-particles/blob/main/LICENSE-APACHE), at your option.

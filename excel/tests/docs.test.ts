@@ -88,7 +88,7 @@ await test("Given the document, when checked, then every function id and require
   assert.match(document, /existing formula gives the same value/);
   assert.match(document, /cannot also return an uncertainty/);
   assert.match(document, /not in Excel today/);
-  assert.match(document, /owner steps/i);
+  assert.match(document, /by hand on your computer/i);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
 });
