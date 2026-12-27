@@ -19,3 +19,4 @@ Add test in perl/t/21-dist.t reading only distribution files; check tools/ write
 - 2026-12-27T17:20:49Z launcher: no commit for 60 s; 977 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-9398a0d7403e43abb6b4bbbc0e11ca05.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:21:50Z launcher: no commit for 60 s; 1037 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-9398a0d7403e43abb6b4bbbc0e11ca05.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:22:51Z launcher: no commit for 60 s; 1098 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-9398a0d7403e43abb6b4bbbc0e11ca05.md, perl/LICENSE, perl/t/21-dist.t.
+- 2026-12-27T17:23:53Z launcher: no commit for 60 s; 1160 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-9398a0d7403e43abb6b4bbbc0e11ca05.md, perl/LICENSE, perl/t/21-dist.t.
