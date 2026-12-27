@@ -30,3 +30,4 @@ Python tests passed again. Its source-archive rebuild is finishing before Go val
 Writable caches resolved the blocker: Go staticcheck and golangci-lint passed with zero issues. Go race tests and remaining bindings are running.
 Go race tests and benchmarks passed. Cross-platform Go builds are running.
 Go cross-builds and Ada proof checks passed. Ada AUnit tests are running.
+Ada AUnit compilation continues without errors. No further changes are required in the documentation.
