@@ -15,3 +15,4 @@ SIMD checks and generated Rust documentation passed. The embedded no_std build i
 Embedded and Java checks passed, including 4,822 replay rows. C# validation is running.
 C# source checks passed, including the page example. The gate is validating the packaged C# binding.
 Packaged C# and C API examples passed. WebAssembly is building for Node and Excel tests.
+WebAssembly checks passed; the Python native module passed 33 tests. Package validation continues.
