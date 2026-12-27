@@ -10,3 +10,4 @@ Add test in perl/t/21-dist.t reading only distribution files; check tools/ write
 - 2026-12-27T17:12:41Z launcher: no commit for 60 s; 489 s elapsed. Files changed so far: docs/worker-notes/demand-9398a0d7403e43abb6b4bbbc0e11ca05.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:13:42Z launcher: no commit for 60 s; 550 s elapsed. Files changed so far: docs/worker-notes/demand-9398a0d7403e43abb6b4bbbc0e11ca05.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:14:44Z launcher: no commit for 60 s; 611 s elapsed. Files changed so far: docs/worker-notes/demand-9398a0d7403e43abb6b4bbbc0e11ca05.md, perl/LICENSE, perl/t/21-dist.t.
+- 2026-12-27T17:15:45Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: docs/worker-notes/demand-9398a0d7403e43abb6b4bbbc0e11ca05.md, perl/LICENSE, perl/t/21-dist.t.
