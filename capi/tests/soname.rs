@@ -26,7 +26,7 @@ fn built_library() -> PathBuf {
         .current_dir(root())
         .args(["build", "--offline", "-p", "ricemath-fluid-particles-capi"])
         .status()
-        .expect("cargo starts");
+        .unwrap_or_else(|e| panic!("cargo starts: {e}"));
     assert!(status.success(), "cargo build of the C library failed");
     let file = target_dir().join("debug").join(SHORT);
     assert!(file.is_file(), "missing {}", file.display());
@@ -39,7 +39,7 @@ fn dynamic_section(file: &Path) -> String {
         .arg("-d")
         .arg(file)
         .output()
-        .expect("readelf starts");
+        .unwrap_or_else(|e| panic!("readelf starts: {e}"));
     assert!(out.status.success(), "readelf failed on {}", file.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -71,9 +71,10 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
     }
     let file = built_library();
     let dir = target_dir().join("soname-test");
-    std::fs::create_dir_all(&dir).expect("test folder");
+    std::fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("test folder: {e}"));
     let source = dir.join("main.c");
-    std::fs::write(&source, "int main(void) { return 0; }\n").expect("source");
+    std::fs::write(&source, "int main(void) { return 0; }\n")
+        .unwrap_or_else(|e| panic!("source: {e}"));
     let program = dir.join("linked-by-path");
     // The program uses no symbol of the library, so --no-as-needed keeps the NEEDED entry.
     let status = Command::new("cc")
@@ -84,7 +85,7 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
         .arg("-o")
         .arg(&program)
         .status()
-        .expect("cc starts");
+        .unwrap_or_else(|e| panic!("cc starts: {e}"));
     assert!(status.success(), "link by full path failed");
     let needed = bracketed(&dynamic_section(&program), "Shared library:");
     assert!(needed.iter().any(|n| n == SHORT), "NEEDED is {needed:?}");
