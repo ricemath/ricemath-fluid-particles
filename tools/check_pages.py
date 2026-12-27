@@ -10,21 +10,20 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://github.com/ricemath/ricemath-fluid-particles/blob/main/"
-_U = BASE + "docs/pages/under-construction.md#"
 _LANGS = re.split(
     r"\|",
     "Rust|README.md|Go|go/README.md|Python|python/README.md|"
     "JavaScript and TypeScript|wasm/js/README.md|C|docs/c-api.md|R|r/README.md|Perl|docs/perl.md|"
-    "Java|java/README.md|Ada|docs/ada.md|COBOL|cobol/README.md|Kotlin|#kotlin|Fortran|fortran/README.md|"
+    "Java|java/README.md|Ada|docs/ada.md|COBOL|cobol/README.md|Kotlin|kotlin/README.md|"
+    "Fortran|fortran/README.md|"
     "MATLAB and Octave|docs/matlab.md|"
-    "C# and .NET|csharp/README.md|Excel|docs/excel.md|PHP|#php|Swift|#swift|Visual Basic|#vb",
+    "C# and .NET|csharp/README.md|Excel|docs/excel.md|PHP|php/README.md|Swift|swift/README.md|"
+    "Visual Basic|vb/README.md",
 )
 
 
 def _link(name: str, tail: str) -> str:
     """Return one Markdown link of the Languages line."""
-    if tail[0] == "#":
-        return f"[{name} (under construction)]({_U}{tail[1:]})"
     return f"[{name}]({BASE}{tail})"
 
 
@@ -38,6 +37,7 @@ FOOT = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 BANNED = re.split(
     r"\|",
     "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
@@ -52,6 +52,10 @@ NAMES = (
     "r/README.md",
     "cobol/README.md",
     "csharp/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
 )
 SPECIAL = ("functions.md", "under-construction.md")
 GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
@@ -150,7 +154,7 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | No
     if not special and "## Release notes" not in text:
         faults.append("## Release notes is missing")
     faults += check_words(text)
-    return faults if special else faults + check_docs(text, funcs, plain)
+    return faults if special or PREP in text else faults + check_docs(text, funcs, plain)
 
 
 def check_guide(text: str) -> list[str]:
@@ -224,6 +228,9 @@ def self_test() -> None:
     assert bad(good.replace("Not in this language: slope", ""))
     assert not bad(good + "\n" + TECH + "\nPLAN.md\n")
     assert bad(good.replace(FOOT, TECH + "\nPLAN.md\n\n## More\n" + FOOT))
+    prep = good.replace("Not in this language: slope", "").replace("### RafterLength", PREP)
+    assert not bad(prep.replace(PLAIN + " Tells you the length.", "x"))
+    assert bad(prep.replace(PREP, "x").replace(PLAIN + " Tells you the length.", "x"))
     assert not check_page("functions.md", good.replace("## Release notes\n", ""), funcs, plain)
     lib = "pub use a::{X_MAX, f_one, G};\npub use b::{h_two};\npub use c::{DragLaw, k};"
     assert public_functions(lib) == ["f_one", "h_two", "k"]
