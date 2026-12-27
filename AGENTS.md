@@ -118,6 +118,8 @@ or the lint tables.
 
 12. Fortran rows edit only `fortran/` (this foundation row also edits this file, `PLAN.md`, `tools/gate.sh`, `tools/check_pages.py` and the Languages line of the user pages). The package is an `iso_c_binding` module over `capi/` with `fpm` and no other dependency. Keep the Fortran steps of `tools/gate.sh` green. Link the C library; do not copy its code.
 
+13. Kotlin, PHP, Swift and Visual Basic: `kotlin/`, `php/`, `swift/` and `vb/` each have a package, tests, a page and their own `gate.sh`; a task of one language changes only its folder and its generator in `tools/`.
+
 ## 7. Where things are
 
 | Path | Content |

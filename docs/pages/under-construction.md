@@ -4,8 +4,6 @@
 
 ## Languages under construction
 
-This page has no open section.
-
 Each language has its own page.
 
 ---
