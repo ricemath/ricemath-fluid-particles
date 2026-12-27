@@ -171,7 +171,8 @@ fn gate_requires_gfortran_without_guard() {
     assert!(!gate.contains("have_gfortran"));
     assert!(gate.contains("fpm test --compiler gfortran"));
     assert!(read(".github/workflows/gate-prerequisites.mjs").contains("\"gfortran\","));
-    assert!(read(".github/workflows/gate-setup.sh").contains(" gfortran "));
+    // The shared gate image provides gfortran; the setup installs no tool.
+    assert!(!read(".github/workflows/gate-setup.sh").contains("gfortran"));
 }
 
 // Fortran page passes the page checks and is no longer under construction.
