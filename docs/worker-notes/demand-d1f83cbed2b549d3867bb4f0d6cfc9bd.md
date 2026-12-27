@@ -1,0 +1,1 @@
+- Plan: add tools/third_party_notices.py from the row text, run --write, add gate step --check, fix libm licence in NOTICE, copy NOTICE/LICENSE into python/ and keep out of git, check npm/C copies.
