@@ -3,3 +3,4 @@ I will preserve commands, examples, values, and function names while fixing rema
 I will run the page checker, relevant documentation tests, and the declared project gate.
 The new layout test failed on missing COBOL technical notes; XLL also lacked a footer. Added both, clarified the Excel validator instruction, and corrected the term test to distinguish gateway from gate.
 All three Rust regression tests pass and check_pages reports no faults. The full gate is running; I am checking protected page content against the declared base.
+The gate found that the new test file was included in the crate archive while its documentation inputs are not. Moved the tests into the existing repository-only uncertain_pages test module; no package settings changed.
