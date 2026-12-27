@@ -698,6 +698,11 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff-python.toml python && ruff format --config tools/lint/ruff-python.toml --check python
+step "Python: pyright verifytypes reports 100 percent type completeness of pyrmathfluidparticles"
+require_tool pyright
+mkdir -p target/python
+PYTHONPATH=python pyright --verifytypes pyrmathfluidparticles --ignoreexternal | tee target/python/verifytypes.txt
+grep -q 'Type completeness score: 100%' target/python/verifytypes.txt || fail "pyright verifytypes: type completeness is below 100 percent"
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-particles-wasm --example fixture_results > target/python/fixture_results.tsv

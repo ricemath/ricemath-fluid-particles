@@ -11,9 +11,9 @@ class FluidParticlesError(Exception):
         self.status = status
         self.kind: int = LIB.rm_fluidparticles_error_kind(status)
         self.status_name: str = LIB.rm_fluidparticles_error_kind_name(status).decode("utf-8")
-        self.position = (status >> 8) - 1
-        self.name = detail.field.decode("utf-8")
-        self.reason = detail.reason.decode("utf-8")
+        self.position: int = (status >> 8) - 1
+        self.name: str = detail.field.decode("utf-8")
+        self.reason: str = detail.reason.decode("utf-8")
         super().__init__(f"{self.status_name}: {self.name}: {self.reason}")
 
 
