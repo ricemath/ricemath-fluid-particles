@@ -32,3 +32,4 @@ Go race tests and benchmarks passed. Cross-platform Go builds are running.
 Go cross-builds and Ada proof checks passed. Ada AUnit tests are running.
 Ada AUnit compilation continues without errors. No further changes are required in the documentation.
 Ada tests passed. Perl linting and tests are running.
+Perl checks passed. MATLAB/Octave documentation tests passed, and the remaining Octave tests are running.
