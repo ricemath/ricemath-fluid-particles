@@ -56,7 +56,12 @@ fn bracketed(text: &str, label: &str) -> Vec<String> {
 fn soname_is_the_short_name() {
     let file = built_library();
     let names = bracketed(&dynamic_section(&file), "Library soname:");
-    assert_eq!(names, vec![SHORT.to_owned()], "SONAME of {}", file.display());
+    assert_eq!(
+        names,
+        vec![SHORT.to_owned()],
+        "SONAME of {}",
+        file.display()
+    );
 }
 
 #[test]
