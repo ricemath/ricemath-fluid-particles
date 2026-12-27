@@ -6,3 +6,4 @@ All three Rust regression tests pass and check_pages reports no faults. The full
 The gate found that the new test file was included in the crate archive while its documentation inputs are not. Moved the tests into the existing repository-only uncertain_pages test module; no package settings changed.
 Protected-content comparison against the full declared base passed for all five pages. The existing repository-only module now passes all five tests; strengthened footer checking to allow only complete trailing comments.
 The gate passed archive tests and both page checks and has reached workspace linting. The XLL documentation generator was rerun and its output is current.
+Workspace lint checks passed; the gate is validating C bindings. No further documentation changes are needed.
