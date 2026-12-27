@@ -8,3 +8,4 @@ Protected-content comparison against the full declared base passed for all five 
 The gate passed archive tests and both page checks and has reached workspace linting. The XLL documentation generator was rerun and its output is current.
 Workspace lint checks passed; the gate is validating C bindings. No further documentation changes are needed.
 C checks and shell lint passed. The gate has reached the full Rust workspace test suite.
+Workspace tests are progressing without failures through language-binding checks. The focused page tests remain green.
