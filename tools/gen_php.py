@@ -139,7 +139,8 @@ def plain_method(func: Func) -> str:
             args.append(f"${pname}")
     out_len = OUT_LEN.get(func.base, 0)
     ret = "array" if out_len else "float"
-    return render(func, sig, ret, f"Call::scalar('{func.cname}', '{elem}', [{', '.join(args)}], {out_len})")
+    body = f"Call::scalar('{func.cname}', '{elem}', [{', '.join(args)}], {out_len})"
+    return render(func, sig, ret, body)
 
 
 def measured_method(func: Func) -> str:
@@ -153,7 +154,12 @@ def measured_method(func: Func) -> str:
 
 def propagate_method(func: Func, arity: int) -> str:
     """Return the PHP source of a propagation call."""
-    sig = ["array $values", "array $stdDevs", "?array $correlation = null", "bool $gradient = false"]
+    sig = [
+        "array $values",
+        "array $stdDevs",
+        "?array $correlation = null",
+        "bool $gradient = false",
+    ]
     body = (
         f"Call::propagate('{func.cname}', {str(func.f32).lower()}, {arity}, "
         "$values, $stdDevs, $correlation, $gradient)"
@@ -221,7 +227,8 @@ def make_wrapper(funcs: list[Func]) -> str:
         "namespace RiceMath\\FluidParticles;\n\n"
         "/** All functions of the C library as static methods. */\n"
         "final class FluidParticles\n{\n"
-        "    private static function text(string $name, ?int $code, bool $string = true): string|int\n"
+        "    private static function text(string $name, ?int $code, bool $string = true)"
+        ": string|int\n"
         "    {\n        return Call::text($name, $code, $string);\n    }\n\n"
     )
     return head + "\n".join(parts) + "}\n"
@@ -250,7 +257,7 @@ def make_table(funcs: list[Func]) -> str:
         groups.setdefault(func.base, []).append(func)
     rows = ["| Function | Inputs (unit) | Result (unit) | Forms |", "|---|---|---|---|"]
     for base, items in groups.items():
-        first = next(f for f in items if f.kind == "plain" and not f.f32 or f.utility)
+        first = next(f for f in items if (f.kind == "plain" and not f.f32) or f.utility)
         if first.utility:
             ins = ", ".join(f"`{n}`" for t, n in first.params if t == "int32_t") or "none"
             rows.append(f"| `{camel(base)}` | {ins} | text | one form |")
