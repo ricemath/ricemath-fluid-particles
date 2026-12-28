@@ -1,0 +1,4 @@
+batch_kernel	The Rust batch helper has no C entry point. Call the scalar function in a loop.
+stokes_drag_coefficient_batch	The Rust batch helper has no C entry point. Call the scalar function in a loop.
+oseen_drag_coefficient_batch	The Rust batch helper has no C entry point. Call the scalar function in a loop.
+rouse_drag_coefficient_batch	The Rust batch helper has no C entry point. Call the scalar function in a loop.

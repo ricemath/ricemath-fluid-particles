@@ -126,6 +126,7 @@ def plain_body(func: Func, prec: str, call: list[str]) -> list[str]:
     has_drag = any(p.ctype.startswith("rm_fluidparticles_drag_fn") for p in func.params)
     out_array = func.name.startswith("particle_trajectory_step")
     suffix = "F32" if prec == "Float" else ""
+    array = "Array" if out_array else ""
     start = f"[{prec}](repeating: 0, count: 4)" if out_array else f"{prec}(0)"
     invoke = "invokeArray" if out_array else "invoke"
     args = ", ".join(call)
@@ -134,7 +135,7 @@ def plain_body(func: Func, prec: str, call: list[str]) -> list[str]:
         label = camel(param.name)
         if param.name in FIXED_ARRAYS:
             lines.append(
-                f'    try requireCount({label}.count, {FIXED_ARRAYS[param.name]}, "{param.name}")'
+                f'  try requireCount({label}.count, {FIXED_ARRAYS[param.name]}, "{param.name}")'
             )
     inner = f"{c_name}({args}, out, detail)"
     for param in reversed(arrays):
@@ -142,14 +143,11 @@ def plain_body(func: Func, prec: str, call: list[str]) -> list[str]:
         inner = f"{label}.withUnsafeBufferPointer {{ {label}Pointer in {inner} }}"
     if has_drag:
         lines.append(
-            f"    return try invokeDrag{suffix}(drag, {start}) "
+            f"  return try invokeDrag{array}{suffix}(drag, {start}) "
             f"{{ callback, context, out, detail in {inner} }}"
         )
     else:
-        lines.append(
-            f"    return try {invoke}({start}) "
-            f"{{ out, detail in {inner} }}"
-        )
+        lines.append(f"  return try {invoke}({start}) {{ out, detail in {inner} }}")
     return lines
 
 
