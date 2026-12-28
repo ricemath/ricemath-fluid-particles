@@ -3,3 +3,4 @@ Plan: write tools/gen_kotlin.py (wrappers+page table), kotlin/gate.sh, TestMain.
 - 2026-12-28T01:03:47Z launcher: no commit for 60 s; 161 s elapsed. Files changed so far: docs/worker-notes/demand-e8098e0eda1d4fef9b935c0c7e7179a2.md.
 - 2026-12-28T01:04:49Z launcher: no commit for 60 s; 223 s elapsed. Files changed so far: docs/worker-notes/demand-e8098e0eda1d4fef9b935c0c7e7179a2.md.
 - tools/gen_kotlin.py written (Types.kt, Functions.kt, tsv, page tables from java/README.md sections). Next: README skeleton with markers, run generator, kotlinc compile, tests, gate.sh.
+- generator + wrappers compile with -Werror; building capi; next TestMain.kt, gate.sh
