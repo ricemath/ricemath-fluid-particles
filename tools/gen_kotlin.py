@@ -30,7 +30,8 @@ TABLE_MARK = ("<!-- function-table:begin -->", "<!-- function-table:end -->")
 SECTION_MARK = ("<!-- function-sections:begin -->", "<!-- function-sections:end -->")
 HEADER_FN = re.compile(r"(?m)^(?:int32_t\s+|const char \*)rm_fluidparticles_(\w+)\(")
 METHOD = re.compile(
-    r"/\*\*((?:(?!\*/).)*)\*/(?:\s*//[^\n]*|\s*@\w+(?:\([^)]*\))?)*\s*public static (\S+) (\w+)\(([^)]*)\) \{",
+    r"/\*\*((?:(?!\*/).)*)\*/(?:\s*//[^\n]*|\s*@\w+(?:\([^)]*\))?)*"
+    r"\s*public static (\S+) (\w+)\(([^)]*)\) \{",
     re.DOTALL,
 )
 PROPAGATE = re.compile(
