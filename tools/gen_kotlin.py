@@ -102,13 +102,13 @@ class Method:
         self.body = match.group(5)
 
     def kind(self) -> str:
-        """Return `float`, `double`, `measured` or `callback` for the precision of the call."""
+        """Return `float`, `double`, `plain` or `measured` for the precision of the call."""
         types = {ptype for ptype, _ in self.params}
         if "Measured" in types:
             return "measured"
         if "DragFunctionF32" in types or "float" in types:
             return "float"
-        return "double"
+        return "double" if "double" in types else "plain"
 
 
 def read_methods() -> list[Method]:
@@ -172,7 +172,7 @@ def render_function(method: Method) -> list[str]:
     for ptype, pname in method.params:
         default = ""
         if (method.name, pname) in DEFAULTS:
-            default = " = Double.NaN" if kind == "double" else " = Float.NaN"
+            default = " = Float.NaN" if kind == "float" else " = Double.NaN"
         params.append(f"{kname(pname)}: {ktype(ptype)}{default}")
         if ptype.startswith("DragFunction"):
             args.append(f"FluidParticles.{ptype} {{ {pname}(it) }}")
@@ -294,26 +294,24 @@ internal fun MeasuredResult.toKotlin(): UncertainResult =
 """
 
 
+def tsv_reason(name: str, scalar: set[tuple[str, str]], propagate: set[str]) -> str | None:
+    """Return why the Java package lacks a C function, or None when it has it."""
+    for suffix, reason in REASONS.items():
+        if name.endswith(suffix):
+            return reason
+    if name.endswith("_propagate"):
+        return None if name[: -len("_propagate")] in propagate else NOT_JAVA
+    single = name.endswith("_f32")
+    key = (camel(re.sub(r"_f32$", "", name)), "float" if single else "double")
+    return None if key in scalar else NOT_JAVA
+
+
 def tsv_rows() -> list[tuple[str, str]]:
     """Return one (function, reason) row for each C function that the Java package lacks."""
-    methods = read_methods()
-    scalar = {(m.name, m.kind()) for m in methods}
+    scalar = {(m.name, "float" if m.kind() == "float" else "double") for m in read_methods()}
     propagate = {c for _, c, _ in read_propagate()}
-    rows = []
-    for name in header_names():
-        reason = next((r for s, r in REASONS.items() if name.endswith(s) or name == s), None)
-        base = re.sub(r"_f32$", "", name)
-        single = name.endswith("_f32")
-        found = (camel(base), "float" if single else "double") in scalar
-        if reason is None and name.endswith("_propagate"):
-            found = base[: -len("_propagate")] in propagate
-        elif reason is None and not found:
-            reason = NOT_JAVA
-        if not found and reason is None:
-            reason = NOT_JAVA
-        if reason is not None and not (found and not reason):
-            rows.append((name, reason))
-    return rows
+    rows = [(n, tsv_reason(n, scalar, propagate)) for n in header_names()]
+    return [(name, reason) for name, reason in rows if reason is not None]
 
 
 def render_tsv() -> str:
@@ -352,7 +350,9 @@ def render_table() -> str:
     sections = java_sections()
     kinds: dict[str, list[str]] = {}
     for method in read_methods():
-        label = {"double": "Double", "float": "Float", "measured": "Measured"}[method.kind()]
+        label = {"plain": "plain", "double": "Double", "float": "Float", "measured": "Measured"}[
+            method.kind()
+        ]
         kinds.setdefault(method.name, [])
         if label not in kinds[method.name]:
             kinds[method.name].append(label)
