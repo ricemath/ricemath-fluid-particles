@@ -43,7 +43,7 @@ final class ReplayTests: XCTestCase {
     let covered = Set(seen.map { String($0.dropFirst(4)) })
     let names = try CoverageTests.headerNames().map { String($0.dropFirst("rm_fluidparticles_".count)) }
     let plain = names.filter { !$0.hasSuffix("_f32") && !$0.hasSuffix("_u") && !$0.hasSuffix("_propagate") }
-    for name in plain where !covered.contains(name) && !name.hasPrefix("error_") {
+    for name in plain where !covered.contains(name) && !name.hasPrefix("error_") && name != "version" && name != "note_text" {
       print("no replay data: \(name): the reference stream has no row for this function")
     }
     print("replay: \(count) rows, \(seen.count) function and precision pairs")

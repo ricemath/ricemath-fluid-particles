@@ -49,8 +49,11 @@ public struct FluidParticlesError: Error, Sendable, CustomStringConvertible {
     self.detail = detail
   }
 
+  /// The name of the kind that the C library gives, for example `invalid_input`.
+  public var kindName: String { String(cString: rm_fluidparticles_error_kind_name(detail.code)) }
+
   public var description: String {
-    "\(kind) at argument \(position), field '\(detail.field)': \(detail.reason)"
+    "\(kindName) at argument \(position), field '\(detail.field)': \(detail.reason)"
   }
 }
 
@@ -76,6 +79,7 @@ func makeError(_ status: Int32, _ raw: rm_fluidparticles_error_detail) -> FluidP
 func requireCount(_ found: Int, _ expected: Int, _ field: String) throws {
   guard found != expected else { return }
   var detail = ErrorDetail()
+  detail.code = 1
   detail.set = 3
   detail.expected = UInt64(expected)
   detail.found = UInt64(found)

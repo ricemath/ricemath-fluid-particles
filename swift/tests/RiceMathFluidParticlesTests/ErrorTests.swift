@@ -12,6 +12,7 @@ final class ErrorTests: XCTestCase {
       XCTAssertEqual(found?.detail.field, "re")
       XCTAssertFalse(found?.detail.reason.isEmpty ?? true)
       XCTAssertEqual(found?.detail.set, 0)
+      XCTAssertEqual(found?.kindName, "invalid_input")
     }
   }
 
