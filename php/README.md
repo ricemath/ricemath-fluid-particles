@@ -2,6 +2,134 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-particles/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-particles/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-particles/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-particles/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-particles/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-particles/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/ada.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-particles/blob/main/cobol/README.md) | [Kotlin](https://github.com/ricemath/ricemath-fluid-particles/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-fluid-particles/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-particles/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-fluid-particles/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-fluid-particles/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-fluid-particles/blob/main/vb/README.md)
 
+## What it does
+
+This package lets a PHP program call the fluid particle functions of the ricemath-fluid-particles
+C library. It gives you drag coefficients, Reynolds numbers, settling and terminal velocities,
+bed fluidization and pressure drop, bubble and power-law fluid functions. Each function works in
+`double` form and in `float` form (`F32` in the method name). Most functions also work with
+inputs that have a standard deviation, and then they give a result with a standard deviation.
+
+The package has PHP 8.2 or later, the `ffi` extension and no other package.
+
+## Install
+
+This package is not in a package index. Copy the `php/` folder of this repository into your project.
+Then do these steps:
+
+1. Build the C library: `cargo build --release -p ricemath-fluid-particles-capi`. The file is
+   `target/release/libricemath_fluid_particles_capi.so` (`.dylib` on macOS, `.dll` on Windows).
+2. Put the file in `php/lib/`, or set the variable `RICEMATH_FLUID_PARTICLES_LIB` to its full path.
+   The package looks in this order: the variable, then `php/lib/`, then the search of the system.
+   When none works, the exception names each place that it tried.
+3. Use a Composer path repository in the `composer.json` of your project:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "../fluidparticles/php"}],
+    "require": {"ricemath/fluid-particles": "*"}
+}
+```
+
+   Then run `composer update` and load `vendor/autoload.php`. Without Composer, load
+   `src/autoload.php` of the package.
+
+### Enable FFI
+
+PHP gives the `ffi` extension only a limited use by default. The command line needs the setting
+`ffi.enable=1`: run `php -d ffi.enable=1 example.php`.
+
+A web server does not accept `ffi.enable=1` for your own scripts, for safety. Use preloading.
+Set `ffi.enable=preload` and `opcache.preload` in `php.ini`. Write a preload file that does
+`require '/path/to/php/src/autoload.php';` and calls `RiceMath\FluidParticles\FluidParticles::version();`
+one time. The extension then works in all scripts of the server, and a script cannot start
+the FFI by itself.
+
+## Complete example
+
+Save this program as `php/example.php` and run it with
+`RICEMATH_FLUID_PARTICLES_LIB=/path/to/libricemath_fluid_particles_capi.so php -d ffi.enable=1 php/example.php`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/src/autoload.php';
+
+use RiceMath\FluidParticles\FluidParticles;
+use RiceMath\FluidParticles\FluidParticlesException;
+use RiceMath\FluidParticles\Measured;
+
+// A plain call: the drag coefficient of a sphere at Reynolds number 0.5.
+$cd = FluidParticles::stokesDragCoefficient(0.5);
+echo "Drag coefficient at Re 0.5: {$cd}\n";
+
+// A call with a standard deviation on the input.
+$m = FluidParticles::stokesDragCoefficientMeasured(new Measured(0.5, 0.01));
+printf("With a standard deviation: %.2f +/- %.2f (note %d)\n", $m->value, $m->stdDev, $m->note);
+
+// A bad input gives one exception with the C error detail.
+try {
+    FluidParticles::stokesDragCoefficient(-1.0);
+} catch (FluidParticlesException $error) {
+    echo "Error kind: {$error->kind->name}, input: {$error->field}\n";
+    echo "Reason: {$error->reason}\n";
+}
+```
+
+The program prints this:
+
+```text
+Drag coefficient at Re 0.5: 48
+With a standard deviation: 48.00 +/- 0.96 (note 0)
+Error kind: InvalidInput, input: re
+Reason: must be at least 0
+```
+
+## How to read an error
+
+A call that cannot give a result throws `FluidParticlesException`. It is the only exception
+class of the package. These fields come from the C error detail:
+
+- `kind`: an `ErrorKind` value, for example `InvalidInput`, `OutOfRange`, `NoValue`,
+  `NoConvergence`, `BadStdDev`, `BadCorrelation` or `Unavailable`. The value `Load` means
+  that the C library did not load.
+- `status`: the status number of the C library.
+- `position`: the zero-based position of the input that is wrong, or -1 when no input is meant.
+- `field`: the name of that input. `reason`: a short text that tells what is wrong.
+- `set`, `expected`, `found`, `index`, `expectedValue`, `foundValue`: more numbers of the
+  C error detail. They are 0 when the library does not set them.
+
+A function that gets a callback (`Closure`) runs it on the same thread. When your callback
+throws an exception, the call stops and the same exception object comes out of the call.
+
+## How to read a result with a standard deviation
+
+A method with the name end `Measured` takes one `Measured` object for each input
+(`new Measured($value, $stdDev)`) and returns a `MeasuredResult` with `value`, `stdDev`,
+`note` and `noteText`. A method with the name end `Propagate` takes the array of values,
+the array of standard deviations, an optional correlation matrix (`null` means that the inputs are
+independent) and `true` when you want the gradient. It returns a `Propagation` with the same
+fields and `gradient`.
+
+The `note` is 0 when all is normal. A note 1 (`near_limit`) tells you that the interval of the
+input reaches a limit of the function, so the standard deviation is less certain. A note 2
+(`unavailable`) tells you that value and standard deviation are NaN. `noteText` has the words
+of the note. Always read `note` before you use `stdDev`. Error kinds `BadStdDev` and
+`BadCorrelation` mean that a standard deviation or the correlation matrix is not valid.
+
+## Functions
+
+All methods are static members of `RiceMath\FluidParticles\FluidParticles`. Use SI units: m, kg/m^3,
+Pa s, m/s^2, m/s, s and Pa/m. A unit `1` means a number with no unit. The `law` input of
+`dragCoefficient` and `settlingVelocity` is an `int`: 0 Stokes, 1 Oseen, 2 Schiller-Naumann,
+3 Clift-Gauvin, 4 Haider-Levenspiel, 5 Morrison, 6 Cheng, 7 Khan-Richardson, 8 Swamee-Ojha,
+9 Rouse, 10 Haider-Levenspiel shape and 11 Ganser. Only codes 10 and 11 use `sphericity`.
+Every input must be finite and inside the limits of the function. The `F32` forms take and
+return `float` values; the table gives one line for each function, and each line covers the
+`double`, `F32`, `Measured` and `Propagate` forms.
+
 <!-- functions:begin -->
 | Function | Inputs (unit) | Result (unit) | Forms |
 |---|---|---|---|
@@ -1156,7 +1284,8 @@ These Rust helpers have no C entry point. Call the scalar methods in a loop.
 
 ## Release notes
 
-No release yet.
+Version 0.1.2 adds the PHP package: all functions of the C library with FFI, the `double` and
+`float` forms, results with a standard deviation, copied error details and library loading.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
