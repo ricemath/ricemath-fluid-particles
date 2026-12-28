@@ -15,6 +15,15 @@ fun version(): String =
     FluidParticles.version()
 
 /**
+ * Decode an encoded native status.
+ * C function: `rm_fluidparticles_error_kind`.
+ * @param code native status
+ * @return category enum
+ */
+fun errorKind(code: Int): ErrorKind =
+    FluidParticles.errorKind(code)
+
+/**
  * Name a native error category.
  * C function: `rm_fluidparticles_error_kind_name`.
  * @param code native status
@@ -1005,6 +1014,18 @@ fun terminalReynoldsNumber(drag: (Double) -> Double, ar: Double, reMax: Double):
     FluidParticles.terminalReynoldsNumber(FluidParticles.DragFunction { drag(it) }, ar, reMax)
 
 /**
+ * Compute terminal reynolds number in single precision.
+ * C function: `rm_fluidparticles_terminal_reynolds_number_f32`.
+ * @param drag drag coefficient callback
+ * @param ar ar input; see the user page for units and limits
+ * @param reMax reMax input; see the user page for units and limits
+ * @return calculated float value
+ */
+@JvmName("terminalReynoldsNumberF32")
+fun terminalReynoldsNumber(drag: (Float) -> Float, ar: Float, reMax: Float): Float =
+    FluidParticles.terminalReynoldsNumber(FluidParticles.DragFunctionF32 { drag(it) }, ar, reMax)
+
+/**
  * Compute terminal velocity in double precision.
  * C function: `rm_fluidparticles_terminal_velocity`.
  * @param drag drag coefficient callback
@@ -1018,6 +1039,22 @@ fun terminalReynoldsNumber(drag: (Double) -> Double, ar: Double, reMax: Double):
  */
 fun terminalVelocity(drag: (Double) -> Double, diameter: Double, rhoParticle: Double, rhoFluid: Double, mu: Double, g: Double, reMax: Double): Double =
     FluidParticles.terminalVelocity(FluidParticles.DragFunction { drag(it) }, diameter, rhoParticle, rhoFluid, mu, g, reMax)
+
+/**
+ * Compute terminal velocity in single precision.
+ * C function: `rm_fluidparticles_terminal_velocity_f32`.
+ * @param drag drag coefficient callback
+ * @param diameter diameter input; see the user page for units and limits
+ * @param rhoParticle rhoParticle input; see the user page for units and limits
+ * @param rhoFluid rhoFluid input; see the user page for units and limits
+ * @param mu mu input; see the user page for units and limits
+ * @param g g input; see the user page for units and limits
+ * @param reMax reMax input; see the user page for units and limits
+ * @return calculated float value
+ */
+@JvmName("terminalVelocityF32")
+fun terminalVelocity(drag: (Float) -> Float, diameter: Float, rhoParticle: Float, rhoFluid: Float, mu: Float, g: Float, reMax: Float): Float =
+    FluidParticles.terminalVelocity(FluidParticles.DragFunctionF32 { drag(it) }, diameter, rhoParticle, rhoFluid, mu, g, reMax)
 
 /**
  * Compute francis wall factor in double precision.

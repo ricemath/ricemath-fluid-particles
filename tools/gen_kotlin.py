@@ -30,11 +30,11 @@ TABLE_MARK = ("<!-- function-table:begin -->", "<!-- function-table:end -->")
 SECTION_MARK = ("<!-- function-sections:begin -->", "<!-- function-sections:end -->")
 HEADER_FN = re.compile(r"(?m)^(?:int32_t\s+|const char \*)rm_fluidparticles_(\w+)\(")
 METHOD = re.compile(
-    r"/\*\*((?:(?!\*/).)*)\*/\s*public static (\S+) (\w+)\(([^)]*)\) \{(.*?)\n    \}",
+    r"/\*\*((?:(?!\*/).)*)\*/(?:\s*//[^\n]*|\s*@\w+(?:\([^)]*\))?)*\s*public static (\S+) (\w+)\(([^)]*)\) \{",
     re.DOTALL,
 )
 PROPAGATE = re.compile(
-    r'public static MeasuredResult (\w+)Propagate\([^)]*\)\s*\{\s*return Native\.propagate'
+    r"public static MeasuredResult (\w+)Propagate\([^)]*\)\s*\{\s*return Native\.propagate"
     r'\("(\w+)", new String\[\] \{([^}]*)\}',
     re.DOTALL,
 )
@@ -52,6 +52,12 @@ RESULTS = {
     "MeasuredResult": "UncertainResult",
     "FluidParticlesException.Kind": "ErrorKind",
 }
+BATCH = (
+    "batch_kernel",
+    "stokes_drag_coefficient_batch",
+    "oseen_drag_coefficient_batch",
+    "rouse_drag_coefficient_batch",
+)
 NOT_JAVA = "the Java package has no method for this function"
 REASONS = {
     "_propagate_f32": "the Java package has only the double precision propagate call",
@@ -99,7 +105,6 @@ class Method:
         self.returns = match.group(2)
         self.name = match.group(3)
         self.params = [tuple(p.strip().rsplit(" ", 1)) for p in match.group(4).split(",") if p]
-        self.body = match.group(5)
 
     def kind(self) -> str:
         """Return `float`, `double`, `plain` or `measured` for the precision of the call."""
@@ -338,7 +343,7 @@ def unit_of(line: str) -> str:
 
 def table_row(name: str, section: str, kinds: list[str]) -> str:
     """Build one line of the function table."""
-    inputs = re.findall(r"(?m)^- `(\w+)`: (.*)$", section.split("**Result:**")[0])
+    inputs = re.findall(r"(?m)^- `(\w+)`: (.*)$", section.split("**Result:**", maxsplit=1)[0])
     parts = [f"`{n}` ({unit_of(text)})" for n, text in inputs]
     result = re.search(r"\*\*Result:\*\* (.*)", section)
     text = result.group(1) if result else "see the section below"
@@ -359,9 +364,9 @@ def render_table() -> str:
     lines = ["| Function | Forms | Inputs with units | Result with unit |", "|---|---|---|---|"]
     for name, forms in kinds.items():
         lines.append(table_row(name, sections.get(name, ""), [f"`{f}`" for f in forms]))
-    for name in ("batch_kernel", *(f"{n}_batch" for n in ("stokes_drag_coefficient",
-                 "oseen_drag_coefficient", "rouse_drag_coefficient"))):
-        lines.append(f"| `{name}` | none | none | not in this package: no C function |")
+    lines.extend(
+        f"| `{name}` | none | none | not in this package: no C function |" for name in BATCH
+    )
     return "\n".join(lines)
 
 

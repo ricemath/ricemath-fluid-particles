@@ -97,6 +97,7 @@ that the Kotlin package does not have are in the file `kotlin/not-in-this-packag
 | Function | Forms | Inputs with units | Result with unit |
 |---|---|---|---|
 | `version` | `plain` | none | see the section below |
+| `errorKind` | `plain` | none | see the section below |
 | `errorKindName` | `plain` | none | see the section below |
 | `particleReynoldsNumber` | `Double`, `Float`, `Measured` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s) | The Reynolds number `Re` (no unit). |
 | `packedBedReynoldsNumber` | `Double`, `Float`, `Measured` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s), `voidage` (no unit) | The bed Reynolds number `Re'` (no unit). |
@@ -145,8 +146,8 @@ that the Kotlin package does not have are in the file `kotlin/not-in-this-packag
 | `thonglimpMinimumFluidizationReynolds` | `Double`, `Float`, `Measured` | none | A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`. |
 | `dragCoefficient` | `Double`, `Float` | `law` (no unit), `sphericity` (no unit), `re` (no unit) | The drag coefficient `Cd` (no unit). |
 | `settlingVelocity` | `Double`, `Float` | `law` (no unit), `sphericity` (no unit), `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | The steady speed, in m/s. |
-| `terminalReynoldsNumber` | `Double` | `ar` (no unit), `reMax` (no unit), `drag` (no unit) | The Reynolds number at the steady speed (no unit). |
-| `terminalVelocity` | `Double` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2), `reMax` (no unit), `drag` (no unit) | The steady speed, in m/s. |
+| `terminalReynoldsNumber` | `Double`, `Float` | `ar` (no unit), `reMax` (no unit), `drag` (no unit) | The Reynolds number at the steady speed (no unit). |
+| `terminalVelocity` | `Double`, `Float` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2), `reMax` (no unit), `drag` (no unit) | The steady speed, in m/s. |
 | `francisWallFactor` | `Double`, `Float`, `Measured` | none | A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`. |
 | `habermanSayreWallFactor` | `Double`, `Float`, `Measured` | none | A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`. |
 | `munroeWallFactor` | `Double`, `Float`, `Measured` | none | A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`. |
@@ -1034,6 +1035,10 @@ that the Kotlin package does not have are in the file `kotlin/not-in-this-packag
 ### `version`
 
 Returns the C library version as a string. It has no inputs.
+
+### `errorKind`
+
+Takes an encoded C error code (`int`) and returns `FluidParticlesException.Kind`.
 
 ### `errorKindName`
 

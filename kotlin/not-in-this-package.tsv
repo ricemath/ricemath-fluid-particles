@@ -1,6 +1,3 @@
-error_kind	the Java package has no method for this function
-terminal_reynolds_number_f32	the Java package has no method for this function
-terminal_velocity_f32	the Java package has no method for this function
 basset_history_force	the Java package has no method for this function
 basset_history_force_f32	the Java package has no method for this function
 particle_trajectory_step	the Java package has no method for this function
