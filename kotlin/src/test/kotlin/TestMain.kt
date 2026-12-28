@@ -187,7 +187,7 @@ fun page() {
     val block = Regex("```kotlin\\n(.*?)```", RegexOption.DOT_MATCHES_ALL).find(text)
     check(block != null && block.groupValues[1] == Files.readString(Path.of("kotlin/examples/Example.kt")), "example differs")
     check(Regex("Output:\\s*```text\\n(.*?)```", RegexOption.DOT_MATCHES_ALL).find(text) != null, "output missing")
-    val names = FUNCTIONS.methods.filter { it.declaringClass == FUNCTIONS }
+    val names = FUNCTIONS.methods.filter { it.declaringClass == FUNCTIONS && !it.isSynthetic }
         .map { it.name.removeSuffix("F32") }.toSortedSet()
     check(names.size > 50, "too few Kotlin functions")
     for (name in names) {
