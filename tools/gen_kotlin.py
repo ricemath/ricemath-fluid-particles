@@ -347,7 +347,7 @@ def table_row(name: str, section: str, kinds: list[str]) -> str:
     inputs = re.findall(r"(?m)^- `(\w+)`: (.*)$", section.split("**Result:**", maxsplit=1)[0])
     parts = [f"`{n}` ({unit_of(text)})" for n, text in inputs]
     result = re.search(r"\*\*Result:\*\* (.*)", section)
-    text = result.group(1) if result else "see the section below"
+    text = result.group(1) if result else section.split("\n", maxsplit=1)[0]
     return f"| `{name}` | {', '.join(kinds)} | {', '.join(parts) or 'none'} | {text} |"
 
 

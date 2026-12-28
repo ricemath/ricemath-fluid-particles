@@ -47,7 +47,10 @@ Compile it with `kotlinc -cp out/kotlin:out/java Example.kt -d out/example`, the
 Output:
 
 ```text
-@@OUT@@```
+48.0
+INVALID_INPUT: re
+48.0 +/- 24.0, warnings: [UncertainWarning(kind=near_limit, at=re)]
+```
 
 ## Errors
 
@@ -70,6 +73,7 @@ same order. The call gives an `UncertainResult` with these fields: `name`, `valu
 The inputs are independent. For correlated inputs, call the function with the name ending in
 `Propagate`, and give `values`, `stdDevs` and a correlation matrix (`null` for independent inputs).
 
+The call writes one `near_limit` line to the Java logger, as the example shows on the error output.
 A `warnings` entry is a note. The note `near_limit` says that an input is near the end of the range
 of the method, and its `at` field names the input. When `reason` is not null, the output has no
 value: `value` and `stdDev` are NaN, and `isAvailable` is false.
@@ -96,9 +100,9 @@ that the Kotlin package does not have are in the file `kotlin/not-in-this-packag
 
 | Function | Forms | Inputs with units | Result with unit |
 |---|---|---|---|
-| `version` | `plain` | none | see the section below |
-| `errorKind` | `plain` | none | see the section below |
-| `errorKindName` | `plain` | none | see the section below |
+| `version` | `plain` | none | Returns the C library version as a string. It has no inputs. |
+| `errorKind` | `plain` | none | Takes an encoded C error code (`int`) and returns `FluidParticlesException.Kind`. |
+| `errorKindName` | `plain` | none | Takes an encoded C error code (`int`) and returns its category name as a string. |
 | `particleReynoldsNumber` | `Double`, `Float`, `Measured` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s) | The Reynolds number `Re` (no unit). |
 | `packedBedReynoldsNumber` | `Double`, `Float`, `Measured` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s), `voidage` (no unit) | The bed Reynolds number `Re'` (no unit). |
 | `archimedesNumber` | `Double`, `Float`, `Measured` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | The Archimedes number `Ar` (no unit). |
