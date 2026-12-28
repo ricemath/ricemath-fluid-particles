@@ -1,0 +1,12 @@
+<Project>
+
+  <PropertyGroup>
+    <VbBuildRoot>$(MSBuildThisFileDirectory)../target/vb/$(MSBuildProjectName)/</VbBuildRoot>
+    <BaseIntermediateOutputPath>$(VbBuildRoot)obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(VbBuildRoot)bin/</BaseOutputPath>
+    <OptionStrict>On</OptionStrict>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionInfer>On</OptionInfer>
+  </PropertyGroup>
+
+</Project>
