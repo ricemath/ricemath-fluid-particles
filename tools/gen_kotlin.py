@@ -348,6 +348,9 @@ def table_row(name: str, section: str, kinds: list[str]) -> str:
     parts = [f"`{n}` ({unit_of(text)})" for n, text in inputs]
     result = re.search(r"\*\*Result:\*\* (.*)", section)
     text = result.group(1) if result else section.split("\n", maxsplit=1)[0]
+    inline = re.search(r"\*\*Inputs:\*\* (.+)", section)
+    if not parts and inline:
+        parts = [inline.group(1).rstrip(".")]
     return f"| `{name}` | {', '.join(kinds)} | {', '.join(parts) or 'none'} | {text} |"
 
 
@@ -365,6 +368,14 @@ def render_table() -> str:
     lines = ["| Function | Forms | Inputs with units | Result with unit |", "|---|---|---|---|"]
     for name, forms in kinds.items():
         lines.append(table_row(name, sections.get(name, ""), [f"`{f}`" for f in forms]))
+    sections_by_c = {camel(c): sections.get(camel(c), "") for _, c, _ in read_propagate()}
+    for jname, c_name, _ in read_propagate():
+        section = sections_by_c[camel(c_name)]
+        row = table_row(f"{jname}Propagate", section, ["`DoubleArray`"])
+        cells = row.split(" | ")
+        cells[2] = "arrays `values` and `stdDevs` in this order: " + cells[2]
+        cells[3] = "an `UncertainResult` with the unit of the plain result |"
+        lines.append(" | ".join(cells))
     lines.extend(
         f"| `{name}` | none | none | not in this package: no C function |" for name in BATCH
     )

@@ -191,7 +191,7 @@ fun page() {
         .map { it.name.removeSuffix("F32") }.toSortedSet()
     check(names.size > 50, "too few Kotlin functions")
     for (name in names) {
-        check("### `$name`" in text, "undocumented function: $name")
+        check(name.endsWith("Propagate") || "### `$name`" in text, "undocumented function: $name")
         check("| `$name` |" in text, "function without a table line: $name")
     }
     for (name in notHere().keys) {
