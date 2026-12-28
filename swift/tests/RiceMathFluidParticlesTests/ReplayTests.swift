@@ -1,6 +1,8 @@
 import Foundation
 import XCTest
 
+@testable import RiceMathFluidParticles
+
 final class ReplayTests: XCTestCase {
   // Given the native reference rows of the Java tests, when Swift replays them,
   // then the bits of each result and the status and field of each error agree.

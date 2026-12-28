@@ -1,6 +1,8 @@
 import Dispatch
 import XCTest
 
+@testable import RiceMathFluidParticles
+
 final class ThreadTests: XCTestCase {
   // Given four threads, when calls and failures overlap, then the state of each call stays separate.
   func testFourThreads() {
