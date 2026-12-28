@@ -11,7 +11,7 @@
     <RootNamespace>RiceMath.FluidParticles</RootNamespace>
     <PackageId>RiceMath.FluidParticles</PackageId>
     <Version>0.1.2</Version>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <Description>Particle drag, settling speed and pressure loss in packed beds, over the C library.</Description>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ricemath/ricemath-fluid-particles</RepositoryUrl>
@@ -29,6 +29,10 @@
   <!-- NativeStage is a folder that holds runtimes/<rid>/native/<C library file>; the package copies it. -->
   <ItemGroup Condition="'$(NativeStage)' != ''">
     <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes" Visible="false" />
+  </ItemGroup>
+  <!-- NativeDir is a folder that holds <rid>/native/<C library file>; the package copies it to runtimes/. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes" Visible="false" />
   </ItemGroup>
 
 </Project>
