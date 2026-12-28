@@ -1885,890 +1885,890 @@ final class FluidParticles
     }
 
     /** Computes the measured form of the dimensionless particle Reynolds number. (C: rm_fluidparticles_particle_reynolds_number_u) */
-    public static function particleReynoldsNumberMeasured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function particleReynoldsNumberMeasured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('particle_reynolds_number_u', false, [$velocity, $diameter, $rhoFluid, $mu, $out]);
+        return Call::measured('particle_reynolds_number_u', false, [$velocity, $diameter, $rhoFluid, $mu]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_particle_reynolds_number_f32_u) */
-    public static function particleReynoldsNumberF32Measured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function particleReynoldsNumberF32Measured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('particle_reynolds_number_f32_u', true, [$velocity, $diameter, $rhoFluid, $mu, $out]);
+        return Call::measured('particle_reynolds_number_f32_u', true, [$velocity, $diameter, $rhoFluid, $mu]);
     }
 
     /** Computes the measured form of the dimensionless packed bed Reynolds number. (C: rm_fluidparticles_packed_bed_reynolds_number_u) */
-    public static function packedBedReynoldsNumberMeasured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $mu, Measured $voidage, Measured $out): MeasuredResult
+    public static function packedBedReynoldsNumberMeasured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $mu, Measured $voidage): MeasuredResult
     {
-        return Call::measured('packed_bed_reynolds_number_u', false, [$velocity, $diameter, $rhoFluid, $mu, $voidage, $out]);
+        return Call::measured('packed_bed_reynolds_number_u', false, [$velocity, $diameter, $rhoFluid, $mu, $voidage]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_packed_bed_reynolds_number_f32_u) */
-    public static function packedBedReynoldsNumberF32Measured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $mu, Measured $voidage, Measured $out): MeasuredResult
+    public static function packedBedReynoldsNumberF32Measured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $mu, Measured $voidage): MeasuredResult
     {
-        return Call::measured('packed_bed_reynolds_number_f32_u', true, [$velocity, $diameter, $rhoFluid, $mu, $voidage, $out]);
+        return Call::measured('packed_bed_reynolds_number_f32_u', true, [$velocity, $diameter, $rhoFluid, $mu, $voidage]);
     }
 
     /** Computes the measured form of the dimensionless Archimedes number. (C: rm_fluidparticles_archimedes_number_u) */
-    public static function archimedesNumberMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g, Measured $out): MeasuredResult
+    public static function archimedesNumberMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g): MeasuredResult
     {
-        return Call::measured('archimedes_number_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $g, $out]);
+        return Call::measured('archimedes_number_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_archimedes_number_f32_u) */
-    public static function archimedesNumberF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g, Measured $out): MeasuredResult
+    public static function archimedesNumberF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g): MeasuredResult
     {
-        return Call::measured('archimedes_number_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $g, $out]);
+        return Call::measured('archimedes_number_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $g]);
     }
 
     /** Computes the measured form of the dimensionless Stokes drag coefficient. (C: rm_fluidparticles_stokes_drag_coefficient_u) */
-    public static function stokesDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function stokesDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('stokes_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('stokes_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_stokes_drag_coefficient_f32_u) */
-    public static function stokesDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function stokesDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('stokes_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('stokes_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Oseen drag coefficient. (C: rm_fluidparticles_oseen_drag_coefficient_u) */
-    public static function oseenDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function oseenDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('oseen_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('oseen_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_oseen_drag_coefficient_f32_u) */
-    public static function oseenDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function oseenDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('oseen_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('oseen_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Schiller-Naumann drag coefficient. (C: rm_fluidparticles_schiller_naumann_drag_coefficient_u) */
-    public static function schillerNaumannDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function schillerNaumannDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('schiller_naumann_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('schiller_naumann_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_schiller_naumann_drag_coefficient_f32_u) */
-    public static function schillerNaumannDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function schillerNaumannDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('schiller_naumann_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('schiller_naumann_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Clift-Gauvin drag coefficient. (C: rm_fluidparticles_clift_gauvin_drag_coefficient_u) */
-    public static function cliftGauvinDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function cliftGauvinDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('clift_gauvin_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('clift_gauvin_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_clift_gauvin_drag_coefficient_f32_u) */
-    public static function cliftGauvinDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function cliftGauvinDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('clift_gauvin_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('clift_gauvin_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Haider-Levenspiel drag coefficient. (C: rm_fluidparticles_haider_levenspiel_drag_coefficient_u) */
-    public static function haiderLevenspielDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function haiderLevenspielDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('haider_levenspiel_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('haider_levenspiel_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_haider_levenspiel_drag_coefficient_f32_u) */
-    public static function haiderLevenspielDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function haiderLevenspielDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('haider_levenspiel_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('haider_levenspiel_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Morrison drag coefficient. (C: rm_fluidparticles_morrison_drag_coefficient_u) */
-    public static function morrisonDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function morrisonDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('morrison_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('morrison_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_morrison_drag_coefficient_f32_u) */
-    public static function morrisonDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function morrisonDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('morrison_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('morrison_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the Almedeij dimensionless result (1). (C: rm_fluidparticles_almedeij_drag_coefficient_u) */
-    public static function almedeijDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function almedeijDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('almedeij_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('almedeij_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_almedeij_drag_coefficient_f32_u) */
-    public static function almedeijDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function almedeijDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('almedeij_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('almedeij_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the Ceylan dimensionless result (1). (C: rm_fluidparticles_ceylan_drag_coefficient_u) */
-    public static function ceylanDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function ceylanDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('ceylan_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('ceylan_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_ceylan_drag_coefficient_f32_u) */
-    public static function ceylanDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function ceylanDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('ceylan_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('ceylan_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Cheng drag coefficient. (C: rm_fluidparticles_cheng_drag_coefficient_u) */
-    public static function chengDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function chengDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('cheng_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('cheng_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_cheng_drag_coefficient_f32_u) */
-    public static function chengDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function chengDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('cheng_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('cheng_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Khan-Richardson drag coefficient. (C: rm_fluidparticles_khan_richardson_drag_coefficient_u) */
-    public static function khanRichardsonDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function khanRichardsonDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('khan_richardson_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('khan_richardson_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_khan_richardson_drag_coefficient_f32_u) */
-    public static function khanRichardsonDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function khanRichardsonDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('khan_richardson_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('khan_richardson_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Swamee-Ojha drag coefficient. (C: rm_fluidparticles_swamee_ojha_drag_coefficient_u) */
-    public static function swameeOjhaDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function swameeOjhaDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('swamee_ojha_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('swamee_ojha_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_swamee_ojha_drag_coefficient_f32_u) */
-    public static function swameeOjhaDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function swameeOjhaDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('swamee_ojha_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('swamee_ojha_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Rouse drag coefficient. (C: rm_fluidparticles_rouse_drag_coefficient_u) */
-    public static function rouseDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function rouseDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('rouse_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('rouse_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_rouse_drag_coefficient_f32_u) */
-    public static function rouseDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function rouseDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('rouse_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('rouse_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the Engelund hansen dimensionless result (1). (C: rm_fluidparticles_engelund_hansen_drag_coefficient_u) */
-    public static function engelundHansenDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function engelundHansenDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('engelund_hansen_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('engelund_hansen_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_engelund_hansen_drag_coefficient_f32_u) */
-    public static function engelundHansenDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function engelundHansenDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('engelund_hansen_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('engelund_hansen_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the Graf dimensionless result (1). (C: rm_fluidparticles_graf_drag_coefficient_u) */
-    public static function grafDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function grafDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('graf_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('graf_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_graf_drag_coefficient_f32_u) */
-    public static function grafDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function grafDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('graf_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('graf_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the Mikhailov freire dimensionless result (1). (C: rm_fluidparticles_mikhailov_freire_drag_coefficient_u) */
-    public static function mikhailovFreireDragCoefficientMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function mikhailovFreireDragCoefficientMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('mikhailov_freire_drag_coefficient_u', false, [$re, $out]);
+        return Call::measured('mikhailov_freire_drag_coefficient_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_mikhailov_freire_drag_coefficient_f32_u) */
-    public static function mikhailovFreireDragCoefficientF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function mikhailovFreireDragCoefficientF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('mikhailov_freire_drag_coefficient_f32_u', true, [$re, $out]);
+        return Call::measured('mikhailov_freire_drag_coefficient_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of the dimensionless Haider-Levenspiel shape drag coefficient. (C: rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_u) */
-    public static function haiderLevenspielShapeDragCoefficientMeasured(Measured $re, Measured $sphericity, Measured $out): MeasuredResult
+    public static function haiderLevenspielShapeDragCoefficientMeasured(Measured $re, Measured $sphericity): MeasuredResult
     {
-        return Call::measured('haider_levenspiel_shape_drag_coefficient_u', false, [$re, $sphericity, $out]);
+        return Call::measured('haider_levenspiel_shape_drag_coefficient_u', false, [$re, $sphericity]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_f32_u) */
-    public static function haiderLevenspielShapeDragCoefficientF32Measured(Measured $re, Measured $sphericity, Measured $out): MeasuredResult
+    public static function haiderLevenspielShapeDragCoefficientF32Measured(Measured $re, Measured $sphericity): MeasuredResult
     {
-        return Call::measured('haider_levenspiel_shape_drag_coefficient_f32_u', true, [$re, $sphericity, $out]);
+        return Call::measured('haider_levenspiel_shape_drag_coefficient_f32_u', true, [$re, $sphericity]);
     }
 
     /** Computes the measured form of the dimensionless Ganser drag coefficient. (C: rm_fluidparticles_ganser_drag_coefficient_u) */
-    public static function ganserDragCoefficientMeasured(Measured $re, Measured $sphericity, Measured $out): MeasuredResult
+    public static function ganserDragCoefficientMeasured(Measured $re, Measured $sphericity): MeasuredResult
     {
-        return Call::measured('ganser_drag_coefficient_u', false, [$re, $sphericity, $out]);
+        return Call::measured('ganser_drag_coefficient_u', false, [$re, $sphericity]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_ganser_drag_coefficient_f32_u) */
-    public static function ganserDragCoefficientF32Measured(Measured $re, Measured $sphericity, Measured $out): MeasuredResult
+    public static function ganserDragCoefficientF32Measured(Measured $re, Measured $sphericity): MeasuredResult
     {
-        return Call::measured('ganser_drag_coefficient_f32_u', true, [$re, $sphericity, $out]);
+        return Call::measured('ganser_drag_coefficient_f32_u', true, [$re, $sphericity]);
     }
 
     /** Computes the measured form of ergun minimum fluidization reynolds (1). (C: rm_fluidparticles_ergun_minimum_fluidization_reynolds_u) */
-    public static function ergunMinimumFluidizationReynoldsMeasured(Measured $ar, Measured $voidage, Measured $sphericity, Measured $out): MeasuredResult
+    public static function ergunMinimumFluidizationReynoldsMeasured(Measured $ar, Measured $voidage, Measured $sphericity): MeasuredResult
     {
-        return Call::measured('ergun_minimum_fluidization_reynolds_u', false, [$ar, $voidage, $sphericity, $out]);
+        return Call::measured('ergun_minimum_fluidization_reynolds_u', false, [$ar, $voidage, $sphericity]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_ergun_minimum_fluidization_reynolds_f32_u) */
-    public static function ergunMinimumFluidizationReynoldsF32Measured(Measured $ar, Measured $voidage, Measured $sphericity, Measured $out): MeasuredResult
+    public static function ergunMinimumFluidizationReynoldsF32Measured(Measured $ar, Measured $voidage, Measured $sphericity): MeasuredResult
     {
-        return Call::measured('ergun_minimum_fluidization_reynolds_f32_u', true, [$ar, $voidage, $sphericity, $out]);
+        return Call::measured('ergun_minimum_fluidization_reynolds_f32_u', true, [$ar, $voidage, $sphericity]);
     }
 
     /** Computes the measured form of wen yu minimum fluidization reynolds (1). (C: rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_u) */
-    public static function wenYuMinimumFluidizationReynoldsMeasured(Measured $ar, Measured $out): MeasuredResult
+    public static function wenYuMinimumFluidizationReynoldsMeasured(Measured $ar): MeasuredResult
     {
-        return Call::measured('wen_yu_minimum_fluidization_reynolds_u', false, [$ar, $out]);
+        return Call::measured('wen_yu_minimum_fluidization_reynolds_u', false, [$ar]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_f32_u) */
-    public static function wenYuMinimumFluidizationReynoldsF32Measured(Measured $ar, Measured $out): MeasuredResult
+    public static function wenYuMinimumFluidizationReynoldsF32Measured(Measured $ar): MeasuredResult
     {
-        return Call::measured('wen_yu_minimum_fluidization_reynolds_f32_u', true, [$ar, $out]);
+        return Call::measured('wen_yu_minimum_fluidization_reynolds_f32_u', true, [$ar]);
     }
 
     /** Computes the measured form of chitester minimum fluidization reynolds (1). (C: rm_fluidparticles_chitester_minimum_fluidization_reynolds_u) */
-    public static function chitesterMinimumFluidizationReynoldsMeasured(Measured $ar, Measured $out): MeasuredResult
+    public static function chitesterMinimumFluidizationReynoldsMeasured(Measured $ar): MeasuredResult
     {
-        return Call::measured('chitester_minimum_fluidization_reynolds_u', false, [$ar, $out]);
+        return Call::measured('chitester_minimum_fluidization_reynolds_u', false, [$ar]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_chitester_minimum_fluidization_reynolds_f32_u) */
-    public static function chitesterMinimumFluidizationReynoldsF32Measured(Measured $ar, Measured $out): MeasuredResult
+    public static function chitesterMinimumFluidizationReynoldsF32Measured(Measured $ar): MeasuredResult
     {
-        return Call::measured('chitester_minimum_fluidization_reynolds_f32_u', true, [$ar, $out]);
+        return Call::measured('chitester_minimum_fluidization_reynolds_f32_u', true, [$ar]);
     }
 
     /** Computes the measured form of grace minimum fluidization reynolds (1). (C: rm_fluidparticles_grace_minimum_fluidization_reynolds_u) */
-    public static function graceMinimumFluidizationReynoldsMeasured(Measured $ar, Measured $out): MeasuredResult
+    public static function graceMinimumFluidizationReynoldsMeasured(Measured $ar): MeasuredResult
     {
-        return Call::measured('grace_minimum_fluidization_reynolds_u', false, [$ar, $out]);
+        return Call::measured('grace_minimum_fluidization_reynolds_u', false, [$ar]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_grace_minimum_fluidization_reynolds_f32_u) */
-    public static function graceMinimumFluidizationReynoldsF32Measured(Measured $ar, Measured $out): MeasuredResult
+    public static function graceMinimumFluidizationReynoldsF32Measured(Measured $ar): MeasuredResult
     {
-        return Call::measured('grace_minimum_fluidization_reynolds_f32_u', true, [$ar, $out]);
+        return Call::measured('grace_minimum_fluidization_reynolds_f32_u', true, [$ar]);
     }
 
     /** Computes the measured form of the Wen yu voidage inertial dimensionless result (1). (C: rm_fluidparticles_wen_yu_voidage_inertial_u) */
-    public static function wenYuVoidageInertialMeasured(Measured $sphericity, Measured $out): MeasuredResult
+    public static function wenYuVoidageInertialMeasured(Measured $sphericity): MeasuredResult
     {
-        return Call::measured('wen_yu_voidage_inertial_u', false, [$sphericity, $out]);
+        return Call::measured('wen_yu_voidage_inertial_u', false, [$sphericity]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_wen_yu_voidage_inertial_f32_u) */
-    public static function wenYuVoidageInertialF32Measured(Measured $sphericity, Measured $out): MeasuredResult
+    public static function wenYuVoidageInertialF32Measured(Measured $sphericity): MeasuredResult
     {
-        return Call::measured('wen_yu_voidage_inertial_f32_u', true, [$sphericity, $out]);
+        return Call::measured('wen_yu_voidage_inertial_f32_u', true, [$sphericity]);
     }
 
     /** Computes the measured form of the Wen yu voidage viscous dimensionless result (1). (C: rm_fluidparticles_wen_yu_voidage_viscous_u) */
-    public static function wenYuVoidageViscousMeasured(Measured $sphericity, Measured $out): MeasuredResult
+    public static function wenYuVoidageViscousMeasured(Measured $sphericity): MeasuredResult
     {
-        return Call::measured('wen_yu_voidage_viscous_u', false, [$sphericity, $out]);
+        return Call::measured('wen_yu_voidage_viscous_u', false, [$sphericity]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_wen_yu_voidage_viscous_f32_u) */
-    public static function wenYuVoidageViscousF32Measured(Measured $sphericity, Measured $out): MeasuredResult
+    public static function wenYuVoidageViscousF32Measured(Measured $sphericity): MeasuredResult
     {
-        return Call::measured('wen_yu_voidage_viscous_f32_u', true, [$sphericity, $out]);
+        return Call::measured('wen_yu_voidage_viscous_f32_u', true, [$sphericity]);
     }
 
     /** Computes the measured form of richardson zaki exponent (1). (C: rm_fluidparticles_richardson_zaki_exponent_u) */
-    public static function richardsonZakiExponentMeasured(Measured $re, Measured $wallRatio, Measured $out): MeasuredResult
+    public static function richardsonZakiExponentMeasured(Measured $re, Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('richardson_zaki_exponent_u', false, [$re, $wallRatio, $out]);
+        return Call::measured('richardson_zaki_exponent_u', false, [$re, $wallRatio]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_richardson_zaki_exponent_f32_u) */
-    public static function richardsonZakiExponentF32Measured(Measured $re, Measured $wallRatio, Measured $out): MeasuredResult
+    public static function richardsonZakiExponentF32Measured(Measured $re, Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('richardson_zaki_exponent_f32_u', true, [$re, $wallRatio, $out]);
+        return Call::measured('richardson_zaki_exponent_f32_u', true, [$re, $wallRatio]);
     }
 
     /** Computes the measured form of garside al dibouni exponent (1). (C: rm_fluidparticles_garside_al_dibouni_exponent_u) */
-    public static function garsideAlDibouniExponentMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function garsideAlDibouniExponentMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('garside_al_dibouni_exponent_u', false, [$re, $out]);
+        return Call::measured('garside_al_dibouni_exponent_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_garside_al_dibouni_exponent_f32_u) */
-    public static function garsideAlDibouniExponentF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function garsideAlDibouniExponentF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('garside_al_dibouni_exponent_f32_u', true, [$re, $out]);
+        return Call::measured('garside_al_dibouni_exponent_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of rowe exponent (1). (C: rm_fluidparticles_rowe_exponent_u) */
-    public static function roweExponentMeasured(Measured $re, Measured $out): MeasuredResult
+    public static function roweExponentMeasured(Measured $re): MeasuredResult
     {
-        return Call::measured('rowe_exponent_u', false, [$re, $out]);
+        return Call::measured('rowe_exponent_u', false, [$re]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_rowe_exponent_f32_u) */
-    public static function roweExponentF32Measured(Measured $re, Measured $out): MeasuredResult
+    public static function roweExponentF32Measured(Measured $re): MeasuredResult
     {
-        return Call::measured('rowe_exponent_f32_u', true, [$re, $out]);
+        return Call::measured('rowe_exponent_f32_u', true, [$re]);
     }
 
     /** Computes the measured form of hindered settling velocity (m/s). (C: rm_fluidparticles_hindered_settling_velocity_u) */
-    public static function hinderedSettlingVelocityMeasured(Measured $vTerminal, Measured $voidage, Measured $n, Measured $out): MeasuredResult
+    public static function hinderedSettlingVelocityMeasured(Measured $vTerminal, Measured $voidage, Measured $n): MeasuredResult
     {
-        return Call::measured('hindered_settling_velocity_u', false, [$vTerminal, $voidage, $n, $out]);
+        return Call::measured('hindered_settling_velocity_u', false, [$vTerminal, $voidage, $n]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_hindered_settling_velocity_f32_u) */
-    public static function hinderedSettlingVelocityF32Measured(Measured $vTerminal, Measured $voidage, Measured $n, Measured $out): MeasuredResult
+    public static function hinderedSettlingVelocityF32Measured(Measured $vTerminal, Measured $voidage, Measured $n): MeasuredResult
     {
-        return Call::measured('hindered_settling_velocity_f32_u', true, [$vTerminal, $voidage, $n, $out]);
+        return Call::measured('hindered_settling_velocity_f32_u', true, [$vTerminal, $voidage, $n]);
     }
 
     /** Computes the measured form of expanded bed voidage (1). (C: rm_fluidparticles_expanded_bed_voidage_u) */
-    public static function expandedBedVoidageMeasured(Measured $velocity, Measured $vTerminal, Measured $n, Measured $out): MeasuredResult
+    public static function expandedBedVoidageMeasured(Measured $velocity, Measured $vTerminal, Measured $n): MeasuredResult
     {
-        return Call::measured('expanded_bed_voidage_u', false, [$velocity, $vTerminal, $n, $out]);
+        return Call::measured('expanded_bed_voidage_u', false, [$velocity, $vTerminal, $n]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_expanded_bed_voidage_f32_u) */
-    public static function expandedBedVoidageF32Measured(Measured $velocity, Measured $vTerminal, Measured $n, Measured $out): MeasuredResult
+    public static function expandedBedVoidageF32Measured(Measured $velocity, Measured $vTerminal, Measured $n): MeasuredResult
     {
-        return Call::measured('expanded_bed_voidage_f32_u', true, [$velocity, $vTerminal, $n, $out]);
+        return Call::measured('expanded_bed_voidage_f32_u', true, [$velocity, $vTerminal, $n]);
     }
 
     /** Computes the measured form of ergun pressure gradient (Pa/m). (C: rm_fluidparticles_ergun_pressure_gradient_u) */
-    public static function ergunPressureGradientMeasured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function ergunPressureGradientMeasured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('ergun_pressure_gradient_u', false, [$diameter, $voidage, $velocity, $rhoFluid, $mu, $out]);
+        return Call::measured('ergun_pressure_gradient_u', false, [$diameter, $voidage, $velocity, $rhoFluid, $mu]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_ergun_pressure_gradient_f32_u) */
-    public static function ergunPressureGradientF32Measured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function ergunPressureGradientF32Measured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('ergun_pressure_gradient_f32_u', true, [$diameter, $voidage, $velocity, $rhoFluid, $mu, $out]);
+        return Call::measured('ergun_pressure_gradient_f32_u', true, [$diameter, $voidage, $velocity, $rhoFluid, $mu]);
     }
 
     /** Computes the measured form of kta pressure gradient (Pa/m). (C: rm_fluidparticles_kta_pressure_gradient_u) */
-    public static function ktaPressureGradientMeasured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function ktaPressureGradientMeasured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('kta_pressure_gradient_u', false, [$diameter, $voidage, $velocity, $rhoFluid, $mu, $out]);
+        return Call::measured('kta_pressure_gradient_u', false, [$diameter, $voidage, $velocity, $rhoFluid, $mu]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_kta_pressure_gradient_f32_u) */
-    public static function ktaPressureGradientF32Measured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function ktaPressureGradientF32Measured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('kta_pressure_gradient_f32_u', true, [$diameter, $voidage, $velocity, $rhoFluid, $mu, $out]);
+        return Call::measured('kta_pressure_gradient_f32_u', true, [$diameter, $voidage, $velocity, $rhoFluid, $mu]);
     }
 
     /** Computes the measured form of kozeny carman pressure gradient (Pa/m). (C: rm_fluidparticles_kozeny_carman_pressure_gradient_u) */
-    public static function kozenyCarmanPressureGradientMeasured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function kozenyCarmanPressureGradientMeasured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('kozeny_carman_pressure_gradient_u', false, [$diameter, $voidage, $velocity, $rhoFluid, $mu, $out]);
+        return Call::measured('kozeny_carman_pressure_gradient_u', false, [$diameter, $voidage, $velocity, $rhoFluid, $mu]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_kozeny_carman_pressure_gradient_f32_u) */
-    public static function kozenyCarmanPressureGradientF32Measured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function kozenyCarmanPressureGradientF32Measured(Measured $diameter, Measured $voidage, Measured $velocity, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('kozeny_carman_pressure_gradient_f32_u', true, [$diameter, $voidage, $velocity, $rhoFluid, $mu, $out]);
+        return Call::measured('kozeny_carman_pressure_gradient_f32_u', true, [$diameter, $voidage, $velocity, $rhoFluid, $mu]);
     }
 
     /** Computes the measured form of ergun superficial velocity (m/s). (C: rm_fluidparticles_ergun_superficial_velocity_u) */
-    public static function ergunSuperficialVelocityMeasured(Measured $diameter, Measured $voidage, Measured $gradient, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function ergunSuperficialVelocityMeasured(Measured $diameter, Measured $voidage, Measured $gradient, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('ergun_superficial_velocity_u', false, [$diameter, $voidage, $gradient, $rhoFluid, $mu, $out]);
+        return Call::measured('ergun_superficial_velocity_u', false, [$diameter, $voidage, $gradient, $rhoFluid, $mu]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_ergun_superficial_velocity_f32_u) */
-    public static function ergunSuperficialVelocityF32Measured(Measured $diameter, Measured $voidage, Measured $gradient, Measured $rhoFluid, Measured $mu, Measured $out): MeasuredResult
+    public static function ergunSuperficialVelocityF32Measured(Measured $diameter, Measured $voidage, Measured $gradient, Measured $rhoFluid, Measured $mu): MeasuredResult
     {
-        return Call::measured('ergun_superficial_velocity_f32_u', true, [$diameter, $voidage, $gradient, $rhoFluid, $mu, $out]);
+        return Call::measured('ergun_superficial_velocity_f32_u', true, [$diameter, $voidage, $gradient, $rhoFluid, $mu]);
     }
 
     /** Computes the measured form of stokes relaxation time (s). (C: rm_fluidparticles_stokes_relaxation_time_u) */
-    public static function stokesRelaxationTimeMeasured(Measured $diameter, Measured $rhoParticle, Measured $mu, Measured $out): MeasuredResult
+    public static function stokesRelaxationTimeMeasured(Measured $diameter, Measured $rhoParticle, Measured $mu): MeasuredResult
     {
-        return Call::measured('stokes_relaxation_time_u', false, [$diameter, $rhoParticle, $mu, $out]);
+        return Call::measured('stokes_relaxation_time_u', false, [$diameter, $rhoParticle, $mu]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_stokes_relaxation_time_f32_u) */
-    public static function stokesRelaxationTimeF32Measured(Measured $diameter, Measured $rhoParticle, Measured $mu, Measured $out): MeasuredResult
+    public static function stokesRelaxationTimeF32Measured(Measured $diameter, Measured $rhoParticle, Measured $mu): MeasuredResult
     {
-        return Call::measured('stokes_relaxation_time_f32_u', true, [$diameter, $rhoParticle, $mu, $out]);
+        return Call::measured('stokes_relaxation_time_f32_u', true, [$diameter, $rhoParticle, $mu]);
     }
 
     /** Computes the measured form of stokes transient velocity (m/s). (C: rm_fluidparticles_stokes_transient_velocity_u) */
-    public static function stokesTransientVelocityMeasured(Measured $time, Measured $tau, Measured $v0, Measured $vTerminal, Measured $out): MeasuredResult
+    public static function stokesTransientVelocityMeasured(Measured $time, Measured $tau, Measured $v0, Measured $vTerminal): MeasuredResult
     {
-        return Call::measured('stokes_transient_velocity_u', false, [$time, $tau, $v0, $vTerminal, $out]);
+        return Call::measured('stokes_transient_velocity_u', false, [$time, $tau, $v0, $vTerminal]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_stokes_transient_velocity_f32_u) */
-    public static function stokesTransientVelocityF32Measured(Measured $time, Measured $tau, Measured $v0, Measured $vTerminal, Measured $out): MeasuredResult
+    public static function stokesTransientVelocityF32Measured(Measured $time, Measured $tau, Measured $v0, Measured $vTerminal): MeasuredResult
     {
-        return Call::measured('stokes_transient_velocity_f32_u', true, [$time, $tau, $v0, $vTerminal, $out]);
+        return Call::measured('stokes_transient_velocity_f32_u', true, [$time, $tau, $v0, $vTerminal]);
     }
 
     /** Computes the measured form of stokes transient distance (m). (C: rm_fluidparticles_stokes_transient_distance_u) */
-    public static function stokesTransientDistanceMeasured(Measured $time, Measured $tau, Measured $v0, Measured $vTerminal, Measured $out): MeasuredResult
+    public static function stokesTransientDistanceMeasured(Measured $time, Measured $tau, Measured $v0, Measured $vTerminal): MeasuredResult
     {
-        return Call::measured('stokes_transient_distance_u', false, [$time, $tau, $v0, $vTerminal, $out]);
+        return Call::measured('stokes_transient_distance_u', false, [$time, $tau, $v0, $vTerminal]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_stokes_transient_distance_f32_u) */
-    public static function stokesTransientDistanceF32Measured(Measured $time, Measured $tau, Measured $v0, Measured $vTerminal, Measured $out): MeasuredResult
+    public static function stokesTransientDistanceF32Measured(Measured $time, Measured $tau, Measured $v0, Measured $vTerminal): MeasuredResult
     {
-        return Call::measured('stokes_transient_distance_f32_u', true, [$time, $tau, $v0, $vTerminal, $out]);
+        return Call::measured('stokes_transient_distance_f32_u', true, [$time, $tau, $v0, $vTerminal]);
     }
 
     /** Computes the measured form of stokes terminal velocity (m/s). (C: rm_fluidparticles_stokes_terminal_velocity_u) */
-    public static function stokesTerminalVelocityMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g, Measured $out): MeasuredResult
+    public static function stokesTerminalVelocityMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g): MeasuredResult
     {
-        return Call::measured('stokes_terminal_velocity_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $g, $out]);
+        return Call::measured('stokes_terminal_velocity_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_stokes_terminal_velocity_f32_u) */
-    public static function stokesTerminalVelocityF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g, Measured $out): MeasuredResult
+    public static function stokesTerminalVelocityF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g): MeasuredResult
     {
-        return Call::measured('stokes_terminal_velocity_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $g, $out]);
+        return Call::measured('stokes_terminal_velocity_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $g]);
     }
 
     /** Computes the measured form of the pressure drop across a fluidized bed. (C: rm_fluidparticles_fluidized_bed_pressure_drop_u) */
-    public static function fluidizedBedPressureDropMeasured(Measured $height, Measured $voidage, Measured $rhoParticle, Measured $rhoFluid, Measured $g, Measured $out): MeasuredResult
+    public static function fluidizedBedPressureDropMeasured(Measured $height, Measured $voidage, Measured $rhoParticle, Measured $rhoFluid, Measured $g): MeasuredResult
     {
-        return Call::measured('fluidized_bed_pressure_drop_u', false, [$height, $voidage, $rhoParticle, $rhoFluid, $g, $out]);
+        return Call::measured('fluidized_bed_pressure_drop_u', false, [$height, $voidage, $rhoParticle, $rhoFluid, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_fluidized_bed_pressure_drop_f32_u) */
-    public static function fluidizedBedPressureDropF32Measured(Measured $height, Measured $voidage, Measured $rhoParticle, Measured $rhoFluid, Measured $g, Measured $out): MeasuredResult
+    public static function fluidizedBedPressureDropF32Measured(Measured $height, Measured $voidage, Measured $rhoParticle, Measured $rhoFluid, Measured $g): MeasuredResult
     {
-        return Call::measured('fluidized_bed_pressure_drop_f32_u', true, [$height, $voidage, $rhoParticle, $rhoFluid, $g, $out]);
+        return Call::measured('fluidized_bed_pressure_drop_f32_u', true, [$height, $voidage, $rhoParticle, $rhoFluid, $g]);
     }
 
     /** Computes the measured form of the bed height after expansion. (C: rm_fluidparticles_bed_height_at_voidage_u) */
-    public static function bedHeightAtVoidageMeasured(Measured $height0, Measured $voidage0, Measured $voidage, Measured $out): MeasuredResult
+    public static function bedHeightAtVoidageMeasured(Measured $height0, Measured $voidage0, Measured $voidage): MeasuredResult
     {
-        return Call::measured('bed_height_at_voidage_u', false, [$height0, $voidage0, $voidage, $out]);
+        return Call::measured('bed_height_at_voidage_u', false, [$height0, $voidage0, $voidage]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_bed_height_at_voidage_f32_u) */
-    public static function bedHeightAtVoidageF32Measured(Measured $height0, Measured $voidage0, Measured $voidage, Measured $out): MeasuredResult
+    public static function bedHeightAtVoidageF32Measured(Measured $height0, Measured $voidage0, Measured $voidage): MeasuredResult
     {
-        return Call::measured('bed_height_at_voidage_f32_u', true, [$height0, $voidage0, $voidage, $out]);
+        return Call::measured('bed_height_at_voidage_f32_u', true, [$height0, $voidage0, $voidage]);
     }
 
     /** Computes the measured form of the Richardson dimensionless minimum fluidization Reynolds number. (C: rm_fluidparticles_richardson_minimum_fluidization_reynolds_u) */
-    public static function richardsonMinimumFluidizationReynoldsMeasured(Measured $ar, Measured $out): MeasuredResult
+    public static function richardsonMinimumFluidizationReynoldsMeasured(Measured $ar): MeasuredResult
     {
-        return Call::measured('richardson_minimum_fluidization_reynolds_u', false, [$ar, $out]);
+        return Call::measured('richardson_minimum_fluidization_reynolds_u', false, [$ar]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_richardson_minimum_fluidization_reynolds_f32_u) */
-    public static function richardsonMinimumFluidizationReynoldsF32Measured(Measured $ar, Measured $out): MeasuredResult
+    public static function richardsonMinimumFluidizationReynoldsF32Measured(Measured $ar): MeasuredResult
     {
-        return Call::measured('richardson_minimum_fluidization_reynolds_f32_u', true, [$ar, $out]);
+        return Call::measured('richardson_minimum_fluidization_reynolds_f32_u', true, [$ar]);
     }
 
     /** Computes the measured form of the Saxena Vogel dimensionless minimum fluidization Reynolds number. (C: rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_u) */
-    public static function saxenaVogelMinimumFluidizationReynoldsMeasured(Measured $ar, Measured $out): MeasuredResult
+    public static function saxenaVogelMinimumFluidizationReynoldsMeasured(Measured $ar): MeasuredResult
     {
-        return Call::measured('saxena_vogel_minimum_fluidization_reynolds_u', false, [$ar, $out]);
+        return Call::measured('saxena_vogel_minimum_fluidization_reynolds_u', false, [$ar]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_f32_u) */
-    public static function saxenaVogelMinimumFluidizationReynoldsF32Measured(Measured $ar, Measured $out): MeasuredResult
+    public static function saxenaVogelMinimumFluidizationReynoldsF32Measured(Measured $ar): MeasuredResult
     {
-        return Call::measured('saxena_vogel_minimum_fluidization_reynolds_f32_u', true, [$ar, $out]);
+        return Call::measured('saxena_vogel_minimum_fluidization_reynolds_f32_u', true, [$ar]);
     }
 
     /** Computes the measured form of the Babu dimensionless minimum fluidization Reynolds number. (C: rm_fluidparticles_babu_minimum_fluidization_reynolds_u) */
-    public static function babuMinimumFluidizationReynoldsMeasured(Measured $ar, Measured $out): MeasuredResult
+    public static function babuMinimumFluidizationReynoldsMeasured(Measured $ar): MeasuredResult
     {
-        return Call::measured('babu_minimum_fluidization_reynolds_u', false, [$ar, $out]);
+        return Call::measured('babu_minimum_fluidization_reynolds_u', false, [$ar]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_babu_minimum_fluidization_reynolds_f32_u) */
-    public static function babuMinimumFluidizationReynoldsF32Measured(Measured $ar, Measured $out): MeasuredResult
+    public static function babuMinimumFluidizationReynoldsF32Measured(Measured $ar): MeasuredResult
     {
-        return Call::measured('babu_minimum_fluidization_reynolds_f32_u', true, [$ar, $out]);
+        return Call::measured('babu_minimum_fluidization_reynolds_f32_u', true, [$ar]);
     }
 
     /** Computes the measured form of the Thonglimp dimensionless minimum fluidization Reynolds number. (C: rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_u) */
-    public static function thonglimpMinimumFluidizationReynoldsMeasured(Measured $ar, Measured $out): MeasuredResult
+    public static function thonglimpMinimumFluidizationReynoldsMeasured(Measured $ar): MeasuredResult
     {
-        return Call::measured('thonglimp_minimum_fluidization_reynolds_u', false, [$ar, $out]);
+        return Call::measured('thonglimp_minimum_fluidization_reynolds_u', false, [$ar]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_f32_u) */
-    public static function thonglimpMinimumFluidizationReynoldsF32Measured(Measured $ar, Measured $out): MeasuredResult
+    public static function thonglimpMinimumFluidizationReynoldsF32Measured(Measured $ar): MeasuredResult
     {
-        return Call::measured('thonglimp_minimum_fluidization_reynolds_f32_u', true, [$ar, $out]);
+        return Call::measured('thonglimp_minimum_fluidization_reynolds_f32_u', true, [$ar]);
     }
 
     /** Computes the measured form of the Francis wall factor (1). (C: rm_fluidparticles_francis_wall_factor_u) */
-    public static function francisWallFactorMeasured(Measured $wallRatio, Measured $out): MeasuredResult
+    public static function francisWallFactorMeasured(Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('francis_wall_factor_u', false, [$wallRatio, $out]);
+        return Call::measured('francis_wall_factor_u', false, [$wallRatio]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_francis_wall_factor_f32_u) */
-    public static function francisWallFactorF32Measured(Measured $wallRatio, Measured $out): MeasuredResult
+    public static function francisWallFactorF32Measured(Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('francis_wall_factor_f32_u', true, [$wallRatio, $out]);
+        return Call::measured('francis_wall_factor_f32_u', true, [$wallRatio]);
     }
 
     /** Computes the measured form of the Haberman-Sayre wall factor (1). (C: rm_fluidparticles_haberman_sayre_wall_factor_u) */
-    public static function habermanSayreWallFactorMeasured(Measured $wallRatio, Measured $out): MeasuredResult
+    public static function habermanSayreWallFactorMeasured(Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('haberman_sayre_wall_factor_u', false, [$wallRatio, $out]);
+        return Call::measured('haberman_sayre_wall_factor_u', false, [$wallRatio]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_haberman_sayre_wall_factor_f32_u) */
-    public static function habermanSayreWallFactorF32Measured(Measured $wallRatio, Measured $out): MeasuredResult
+    public static function habermanSayreWallFactorF32Measured(Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('haberman_sayre_wall_factor_f32_u', true, [$wallRatio, $out]);
+        return Call::measured('haberman_sayre_wall_factor_f32_u', true, [$wallRatio]);
     }
 
     /** Computes the measured form of the Munroe wall factor (1). (C: rm_fluidparticles_munroe_wall_factor_u) */
-    public static function munroeWallFactorMeasured(Measured $wallRatio, Measured $out): MeasuredResult
+    public static function munroeWallFactorMeasured(Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('munroe_wall_factor_u', false, [$wallRatio, $out]);
+        return Call::measured('munroe_wall_factor_u', false, [$wallRatio]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_munroe_wall_factor_f32_u) */
-    public static function munroeWallFactorF32Measured(Measured $wallRatio, Measured $out): MeasuredResult
+    public static function munroeWallFactorF32Measured(Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('munroe_wall_factor_f32_u', true, [$wallRatio, $out]);
+        return Call::measured('munroe_wall_factor_f32_u', true, [$wallRatio]);
     }
 
     /** Computes the measured form of the Di Felice wall factor (1). (C: rm_fluidparticles_di_felice_wall_factor_u) */
-    public static function diFeliceWallFactorMeasured(Measured $re, Measured $wallRatio, Measured $out): MeasuredResult
+    public static function diFeliceWallFactorMeasured(Measured $re, Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('di_felice_wall_factor_u', false, [$re, $wallRatio, $out]);
+        return Call::measured('di_felice_wall_factor_u', false, [$re, $wallRatio]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_di_felice_wall_factor_f32_u) */
-    public static function diFeliceWallFactorF32Measured(Measured $re, Measured $wallRatio, Measured $out): MeasuredResult
+    public static function diFeliceWallFactorF32Measured(Measured $re, Measured $wallRatio): MeasuredResult
     {
-        return Call::measured('di_felice_wall_factor_f32_u', true, [$re, $wallRatio, $out]);
+        return Call::measured('di_felice_wall_factor_f32_u', true, [$re, $wallRatio]);
     }
 
     /** Computes the measured form of the dimensionless diameter (1). (C: rm_fluidparticles_dimensionless_diameter_u) */
-    public static function dimensionlessDiameterMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g, Measured $out): MeasuredResult
+    public static function dimensionlessDiameterMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g): MeasuredResult
     {
-        return Call::measured('dimensionless_diameter_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $g, $out]);
+        return Call::measured('dimensionless_diameter_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_dimensionless_diameter_f32_u) */
-    public static function dimensionlessDiameterF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g, Measured $out): MeasuredResult
+    public static function dimensionlessDiameterF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g): MeasuredResult
     {
-        return Call::measured('dimensionless_diameter_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $g, $out]);
+        return Call::measured('dimensionless_diameter_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $g]);
     }
 
     /** Computes the measured form of the dimensionless velocity (1). (C: rm_fluidparticles_dimensionless_velocity_u) */
-    public static function dimensionlessVelocityMeasured(Measured $velocity, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g, Measured $out): MeasuredResult
+    public static function dimensionlessVelocityMeasured(Measured $velocity, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g): MeasuredResult
     {
-        return Call::measured('dimensionless_velocity_u', false, [$velocity, $rhoParticle, $rhoFluid, $mu, $g, $out]);
+        return Call::measured('dimensionless_velocity_u', false, [$velocity, $rhoParticle, $rhoFluid, $mu, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_dimensionless_velocity_f32_u) */
-    public static function dimensionlessVelocityF32Measured(Measured $velocity, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g, Measured $out): MeasuredResult
+    public static function dimensionlessVelocityF32Measured(Measured $velocity, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $g): MeasuredResult
     {
-        return Call::measured('dimensionless_velocity_f32_u', true, [$velocity, $rhoParticle, $rhoFluid, $mu, $g, $out]);
+        return Call::measured('dimensionless_velocity_f32_u', true, [$velocity, $rhoParticle, $rhoFluid, $mu, $g]);
     }
 
     /** Computes the measured form of the Stokes number (1). (C: rm_fluidparticles_stokes_number_u) */
-    public static function stokesNumberMeasured(Measured $velocity, Measured $diameter, Measured $rhoParticle, Measured $mu, Measured $length, Measured $out): MeasuredResult
+    public static function stokesNumberMeasured(Measured $velocity, Measured $diameter, Measured $rhoParticle, Measured $mu, Measured $length): MeasuredResult
     {
-        return Call::measured('stokes_number_u', false, [$velocity, $diameter, $rhoParticle, $mu, $length, $out]);
+        return Call::measured('stokes_number_u', false, [$velocity, $diameter, $rhoParticle, $mu, $length]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_stokes_number_f32_u) */
-    public static function stokesNumberF32Measured(Measured $velocity, Measured $diameter, Measured $rhoParticle, Measured $mu, Measured $length, Measured $out): MeasuredResult
+    public static function stokesNumberF32Measured(Measured $velocity, Measured $diameter, Measured $rhoParticle, Measured $mu, Measured $length): MeasuredResult
     {
-        return Call::measured('stokes_number_f32_u', true, [$velocity, $diameter, $rhoParticle, $mu, $length, $out]);
+        return Call::measured('stokes_number_f32_u', true, [$velocity, $diameter, $rhoParticle, $mu, $length]);
     }
 
     /** Computes the measured form of the Ferguson-Church dimensionless velocity (1). (C: rm_fluidparticles_ferguson_church_dimensionless_velocity_u) */
-    public static function fergusonChurchDimensionlessVelocityMeasured(Measured $dStar, Measured $c1, Measured $c2, Measured $out): MeasuredResult
+    public static function fergusonChurchDimensionlessVelocityMeasured(Measured $dStar, Measured $c1, Measured $c2): MeasuredResult
     {
-        return Call::measured('ferguson_church_dimensionless_velocity_u', false, [$dStar, $c1, $c2, $out]);
+        return Call::measured('ferguson_church_dimensionless_velocity_u', false, [$dStar, $c1, $c2]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_ferguson_church_dimensionless_velocity_f32_u) */
-    public static function fergusonChurchDimensionlessVelocityF32Measured(Measured $dStar, Measured $c1, Measured $c2, Measured $out): MeasuredResult
+    public static function fergusonChurchDimensionlessVelocityF32Measured(Measured $dStar, Measured $c1, Measured $c2): MeasuredResult
     {
-        return Call::measured('ferguson_church_dimensionless_velocity_f32_u', true, [$dStar, $c1, $c2, $out]);
+        return Call::measured('ferguson_church_dimensionless_velocity_f32_u', true, [$dStar, $c1, $c2]);
     }
 
     /** Computes the measured form of the Hadamard-Rybczynski factor (1). (C: rm_fluidparticles_hadamard_rybczynski_factor_u) */
-    public static function hadamardRybczynskiFactorMeasured(Measured $viscosityRatio, Measured $out): MeasuredResult
+    public static function hadamardRybczynskiFactorMeasured(Measured $viscosityRatio): MeasuredResult
     {
-        return Call::measured('hadamard_rybczynski_factor_u', false, [$viscosityRatio, $out]);
+        return Call::measured('hadamard_rybczynski_factor_u', false, [$viscosityRatio]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_hadamard_rybczynski_factor_f32_u) */
-    public static function hadamardRybczynskiFactorF32Measured(Measured $viscosityRatio, Measured $out): MeasuredResult
+    public static function hadamardRybczynskiFactorF32Measured(Measured $viscosityRatio): MeasuredResult
     {
-        return Call::measured('hadamard_rybczynski_factor_f32_u', true, [$viscosityRatio, $out]);
+        return Call::measured('hadamard_rybczynski_factor_f32_u', true, [$viscosityRatio]);
     }
 
     /** Computes the measured form of the Hadamard-Rybczynski drag coefficient (1). (C: rm_fluidparticles_hadamard_rybczynski_drag_coefficient_u) */
-    public static function hadamardRybczynskiDragCoefficientMeasured(Measured $re, Measured $viscosityRatio, Measured $out): MeasuredResult
+    public static function hadamardRybczynskiDragCoefficientMeasured(Measured $re, Measured $viscosityRatio): MeasuredResult
     {
-        return Call::measured('hadamard_rybczynski_drag_coefficient_u', false, [$re, $viscosityRatio, $out]);
+        return Call::measured('hadamard_rybczynski_drag_coefficient_u', false, [$re, $viscosityRatio]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_hadamard_rybczynski_drag_coefficient_f32_u) */
-    public static function hadamardRybczynskiDragCoefficientF32Measured(Measured $re, Measured $viscosityRatio, Measured $out): MeasuredResult
+    public static function hadamardRybczynskiDragCoefficientF32Measured(Measured $re, Measured $viscosityRatio): MeasuredResult
     {
-        return Call::measured('hadamard_rybczynski_drag_coefficient_f32_u', true, [$re, $viscosityRatio, $out]);
+        return Call::measured('hadamard_rybczynski_drag_coefficient_f32_u', true, [$re, $viscosityRatio]);
     }
 
     /** Computes the measured form of the Hadamard-Rybczynski terminal velocity (m/s). (C: rm_fluidparticles_hadamard_rybczynski_terminal_velocity_u) */
-    public static function hadamardRybczynskiTerminalVelocityMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $muParticle, Measured $g, Measured $out): MeasuredResult
+    public static function hadamardRybczynskiTerminalVelocityMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $muParticle, Measured $g): MeasuredResult
     {
-        return Call::measured('hadamard_rybczynski_terminal_velocity_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $muParticle, $g, $out]);
+        return Call::measured('hadamard_rybczynski_terminal_velocity_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $muParticle, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_hadamard_rybczynski_terminal_velocity_f32_u) */
-    public static function hadamardRybczynskiTerminalVelocityF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $muParticle, Measured $g, Measured $out): MeasuredResult
+    public static function hadamardRybczynskiTerminalVelocityF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $muParticle, Measured $g): MeasuredResult
     {
-        return Call::measured('hadamard_rybczynski_terminal_velocity_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $muParticle, $g, $out]);
+        return Call::measured('hadamard_rybczynski_terminal_velocity_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $muParticle, $g]);
     }
 
     /** Computes the measured form of the Holzer-Sommerfeld drag coefficient (1). (C: rm_fluidparticles_holzer_sommerfeld_drag_coefficient_u) */
-    public static function holzerSommerfeldDragCoefficientMeasured(Measured $re, Measured $sphericity, Measured $crosswiseSphericity, Measured $out): MeasuredResult
+    public static function holzerSommerfeldDragCoefficientMeasured(Measured $re, Measured $sphericity, Measured $crosswiseSphericity): MeasuredResult
     {
-        return Call::measured('holzer_sommerfeld_drag_coefficient_u', false, [$re, $sphericity, $crosswiseSphericity, $out]);
+        return Call::measured('holzer_sommerfeld_drag_coefficient_u', false, [$re, $sphericity, $crosswiseSphericity]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_holzer_sommerfeld_drag_coefficient_f32_u) */
-    public static function holzerSommerfeldDragCoefficientF32Measured(Measured $re, Measured $sphericity, Measured $crosswiseSphericity, Measured $out): MeasuredResult
+    public static function holzerSommerfeldDragCoefficientF32Measured(Measured $re, Measured $sphericity, Measured $crosswiseSphericity): MeasuredResult
     {
-        return Call::measured('holzer_sommerfeld_drag_coefficient_f32_u', true, [$re, $sphericity, $crosswiseSphericity, $out]);
+        return Call::measured('holzer_sommerfeld_drag_coefficient_f32_u', true, [$re, $sphericity, $crosswiseSphericity]);
     }
 
     /** Computes the measured form of the Tran-Cong drag coefficient (1). (C: rm_fluidparticles_tran_cong_drag_coefficient_u) */
-    public static function tranCongDragCoefficientMeasured(Measured $re, Measured $diameterRatio, Measured $circularity, Measured $out): MeasuredResult
+    public static function tranCongDragCoefficientMeasured(Measured $re, Measured $diameterRatio, Measured $circularity): MeasuredResult
     {
-        return Call::measured('tran_cong_drag_coefficient_u', false, [$re, $diameterRatio, $circularity, $out]);
+        return Call::measured('tran_cong_drag_coefficient_u', false, [$re, $diameterRatio, $circularity]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_tran_cong_drag_coefficient_f32_u) */
-    public static function tranCongDragCoefficientF32Measured(Measured $re, Measured $diameterRatio, Measured $circularity, Measured $out): MeasuredResult
+    public static function tranCongDragCoefficientF32Measured(Measured $re, Measured $diameterRatio, Measured $circularity): MeasuredResult
     {
-        return Call::measured('tran_cong_drag_coefficient_f32_u', true, [$re, $diameterRatio, $circularity, $out]);
+        return Call::measured('tran_cong_drag_coefficient_f32_u', true, [$re, $diameterRatio, $circularity]);
     }
 
     /** Computes the measured form of the power-law particle Reynolds number. (C: rm_fluidparticles_power_law_particle_reynolds_number_u) */
-    public static function powerLawParticleReynoldsNumberMeasured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $out): MeasuredResult
+    public static function powerLawParticleReynoldsNumberMeasured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $consistency, Measured $flowIndex): MeasuredResult
     {
-        return Call::measured('power_law_particle_reynolds_number_u', false, [$velocity, $diameter, $rhoFluid, $consistency, $flowIndex, $out]);
+        return Call::measured('power_law_particle_reynolds_number_u', false, [$velocity, $diameter, $rhoFluid, $consistency, $flowIndex]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_power_law_particle_reynolds_number_f32_u) */
-    public static function powerLawParticleReynoldsNumberF32Measured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $out): MeasuredResult
+    public static function powerLawParticleReynoldsNumberF32Measured(Measured $velocity, Measured $diameter, Measured $rhoFluid, Measured $consistency, Measured $flowIndex): MeasuredResult
     {
-        return Call::measured('power_law_particle_reynolds_number_f32_u', true, [$velocity, $diameter, $rhoFluid, $consistency, $flowIndex, $out]);
+        return Call::measured('power_law_particle_reynolds_number_f32_u', true, [$velocity, $diameter, $rhoFluid, $consistency, $flowIndex]);
     }
 
     /** Computes the measured form of the power-law drag coefficient (AMU form). (C: rm_fluidparticles_power_law_drag_coefficient_amu_u) */
-    public static function powerLawDragCoefficientAmuMeasured(Measured $re, Measured $flowIndex, Measured $out): MeasuredResult
+    public static function powerLawDragCoefficientAmuMeasured(Measured $re, Measured $flowIndex): MeasuredResult
     {
-        return Call::measured('power_law_drag_coefficient_amu_u', false, [$re, $flowIndex, $out]);
+        return Call::measured('power_law_drag_coefficient_amu_u', false, [$re, $flowIndex]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_power_law_drag_coefficient_amu_f32_u) */
-    public static function powerLawDragCoefficientAmuF32Measured(Measured $re, Measured $flowIndex, Measured $out): MeasuredResult
+    public static function powerLawDragCoefficientAmuF32Measured(Measured $re, Measured $flowIndex): MeasuredResult
     {
-        return Call::measured('power_law_drag_coefficient_amu_f32_u', true, [$re, $flowIndex, $out]);
+        return Call::measured('power_law_drag_coefficient_amu_f32_u', true, [$re, $flowIndex]);
     }
 
     /** Computes the measured form of the power-law drag coefficient (KMY form). (C: rm_fluidparticles_power_law_drag_coefficient_kmy_u) */
-    public static function powerLawDragCoefficientKmyMeasured(Measured $re, Measured $flowIndex, Measured $out): MeasuredResult
+    public static function powerLawDragCoefficientKmyMeasured(Measured $re, Measured $flowIndex): MeasuredResult
     {
-        return Call::measured('power_law_drag_coefficient_kmy_u', false, [$re, $flowIndex, $out]);
+        return Call::measured('power_law_drag_coefficient_kmy_u', false, [$re, $flowIndex]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_power_law_drag_coefficient_kmy_f32_u) */
-    public static function powerLawDragCoefficientKmyF32Measured(Measured $re, Measured $flowIndex, Measured $out): MeasuredResult
+    public static function powerLawDragCoefficientKmyF32Measured(Measured $re, Measured $flowIndex): MeasuredResult
     {
-        return Call::measured('power_law_drag_coefficient_kmy_f32_u', true, [$re, $flowIndex, $out]);
+        return Call::measured('power_law_drag_coefficient_kmy_f32_u', true, [$re, $flowIndex]);
     }
 
     /** Computes the measured form of the power-law terminal velocity (AMU form). (C: rm_fluidparticles_power_law_terminal_velocity_amu_u) */
-    public static function powerLawTerminalVelocityAmuMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $g, Measured $out): MeasuredResult
+    public static function powerLawTerminalVelocityAmuMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $g): MeasuredResult
     {
-        return Call::measured('power_law_terminal_velocity_amu_u', false, [$diameter, $rhoParticle, $rhoFluid, $consistency, $flowIndex, $g, $out]);
+        return Call::measured('power_law_terminal_velocity_amu_u', false, [$diameter, $rhoParticle, $rhoFluid, $consistency, $flowIndex, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_power_law_terminal_velocity_amu_f32_u) */
-    public static function powerLawTerminalVelocityAmuF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $g, Measured $out): MeasuredResult
+    public static function powerLawTerminalVelocityAmuF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $g): MeasuredResult
     {
-        return Call::measured('power_law_terminal_velocity_amu_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $consistency, $flowIndex, $g, $out]);
+        return Call::measured('power_law_terminal_velocity_amu_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $consistency, $flowIndex, $g]);
     }
 
     /** Computes the measured form of the power-law terminal velocity (KMY form). (C: rm_fluidparticles_power_law_terminal_velocity_kmy_u) */
-    public static function powerLawTerminalVelocityKmyMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $g, Measured $out): MeasuredResult
+    public static function powerLawTerminalVelocityKmyMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $g): MeasuredResult
     {
-        return Call::measured('power_law_terminal_velocity_kmy_u', false, [$diameter, $rhoParticle, $rhoFluid, $consistency, $flowIndex, $g, $out]);
+        return Call::measured('power_law_terminal_velocity_kmy_u', false, [$diameter, $rhoParticle, $rhoFluid, $consistency, $flowIndex, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_power_law_terminal_velocity_kmy_f32_u) */
-    public static function powerLawTerminalVelocityKmyF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $g, Measured $out): MeasuredResult
+    public static function powerLawTerminalVelocityKmyF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $consistency, Measured $flowIndex, Measured $g): MeasuredResult
     {
-        return Call::measured('power_law_terminal_velocity_kmy_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $consistency, $flowIndex, $g, $out]);
+        return Call::measured('power_law_terminal_velocity_kmy_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $consistency, $flowIndex, $g]);
     }
 
     /** Computes the measured form of the dimensionless gravity yield number. (C: rm_fluidparticles_gravity_yield_number_u) */
-    public static function gravityYieldNumberMeasured(Measured $yieldStress, Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $g, Measured $out): MeasuredResult
+    public static function gravityYieldNumberMeasured(Measured $yieldStress, Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $g): MeasuredResult
     {
-        return Call::measured('gravity_yield_number_u', false, [$yieldStress, $diameter, $rhoParticle, $rhoFluid, $g, $out]);
+        return Call::measured('gravity_yield_number_u', false, [$yieldStress, $diameter, $rhoParticle, $rhoFluid, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_gravity_yield_number_f32_u) */
-    public static function gravityYieldNumberF32Measured(Measured $yieldStress, Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $g, Measured $out): MeasuredResult
+    public static function gravityYieldNumberF32Measured(Measured $yieldStress, Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $g): MeasuredResult
     {
-        return Call::measured('gravity_yield_number_f32_u', true, [$yieldStress, $diameter, $rhoParticle, $rhoFluid, $g, $out]);
+        return Call::measured('gravity_yield_number_f32_u', true, [$yieldStress, $diameter, $rhoParticle, $rhoFluid, $g]);
     }
 
     /** Computes the measured form of the dimensionless Eotvos number. (C: rm_fluidparticles_eotvos_number_u) */
-    public static function eotvosNumberMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $surfaceTension, Measured $g, Measured $out): MeasuredResult
+    public static function eotvosNumberMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $surfaceTension, Measured $g): MeasuredResult
     {
-        return Call::measured('eotvos_number_u', false, [$diameter, $rhoParticle, $rhoFluid, $surfaceTension, $g, $out]);
+        return Call::measured('eotvos_number_u', false, [$diameter, $rhoParticle, $rhoFluid, $surfaceTension, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_eotvos_number_f32_u) */
-    public static function eotvosNumberF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $surfaceTension, Measured $g, Measured $out): MeasuredResult
+    public static function eotvosNumberF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $surfaceTension, Measured $g): MeasuredResult
     {
-        return Call::measured('eotvos_number_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $surfaceTension, $g, $out]);
+        return Call::measured('eotvos_number_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $surfaceTension, $g]);
     }
 
     /** Computes the measured form of the dimensionless Morton number. (C: rm_fluidparticles_morton_number_u) */
-    public static function mortonNumberMeasured(Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $surfaceTension, Measured $g, Measured $out): MeasuredResult
+    public static function mortonNumberMeasured(Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $surfaceTension, Measured $g): MeasuredResult
     {
-        return Call::measured('morton_number_u', false, [$rhoParticle, $rhoFluid, $mu, $surfaceTension, $g, $out]);
+        return Call::measured('morton_number_u', false, [$rhoParticle, $rhoFluid, $mu, $surfaceTension, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_morton_number_f32_u) */
-    public static function mortonNumberF32Measured(Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $surfaceTension, Measured $g, Measured $out): MeasuredResult
+    public static function mortonNumberF32Measured(Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $surfaceTension, Measured $g): MeasuredResult
     {
-        return Call::measured('morton_number_f32_u', true, [$rhoParticle, $rhoFluid, $mu, $surfaceTension, $g, $out]);
+        return Call::measured('morton_number_f32_u', true, [$rhoParticle, $rhoFluid, $mu, $surfaceTension, $g]);
     }
 
     /** Computes the measured form of the Mendelson bubble rise velocity. (C: rm_fluidparticles_mendelson_bubble_velocity_u) */
-    public static function mendelsonBubbleVelocityMeasured(Measured $diameter, Measured $rhoFluid, Measured $surfaceTension, Measured $g, Measured $out): MeasuredResult
+    public static function mendelsonBubbleVelocityMeasured(Measured $diameter, Measured $rhoFluid, Measured $surfaceTension, Measured $g): MeasuredResult
     {
-        return Call::measured('mendelson_bubble_velocity_u', false, [$diameter, $rhoFluid, $surfaceTension, $g, $out]);
+        return Call::measured('mendelson_bubble_velocity_u', false, [$diameter, $rhoFluid, $surfaceTension, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_mendelson_bubble_velocity_f32_u) */
-    public static function mendelsonBubbleVelocityF32Measured(Measured $diameter, Measured $rhoFluid, Measured $surfaceTension, Measured $g, Measured $out): MeasuredResult
+    public static function mendelsonBubbleVelocityF32Measured(Measured $diameter, Measured $rhoFluid, Measured $surfaceTension, Measured $g): MeasuredResult
     {
-        return Call::measured('mendelson_bubble_velocity_f32_u', true, [$diameter, $rhoFluid, $surfaceTension, $g, $out]);
+        return Call::measured('mendelson_bubble_velocity_f32_u', true, [$diameter, $rhoFluid, $surfaceTension, $g]);
     }
 
     /** Computes the measured form of the Davies-Taylor bubble rise velocity. (C: rm_fluidparticles_davies_taylor_bubble_velocity_u) */
-    public static function daviesTaylorBubbleVelocityMeasured(Measured $curvatureRadius, Measured $g, Measured $out): MeasuredResult
+    public static function daviesTaylorBubbleVelocityMeasured(Measured $curvatureRadius, Measured $g): MeasuredResult
     {
-        return Call::measured('davies_taylor_bubble_velocity_u', false, [$curvatureRadius, $g, $out]);
+        return Call::measured('davies_taylor_bubble_velocity_u', false, [$curvatureRadius, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_davies_taylor_bubble_velocity_f32_u) */
-    public static function daviesTaylorBubbleVelocityF32Measured(Measured $curvatureRadius, Measured $g, Measured $out): MeasuredResult
+    public static function daviesTaylorBubbleVelocityF32Measured(Measured $curvatureRadius, Measured $g): MeasuredResult
     {
-        return Call::measured('davies_taylor_bubble_velocity_f32_u', true, [$curvatureRadius, $g, $out]);
+        return Call::measured('davies_taylor_bubble_velocity_f32_u', true, [$curvatureRadius, $g]);
     }
 
     /** Computes the measured form of the Tomiyama bubble drag coefficient, clean liquid. (C: rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_u) */
-    public static function bubbleDragCoefficientTomiyamaCleanMeasured(Measured $re, Measured $eotvos, Measured $out): MeasuredResult
+    public static function bubbleDragCoefficientTomiyamaCleanMeasured(Measured $re, Measured $eotvos): MeasuredResult
     {
-        return Call::measured('bubble_drag_coefficient_tomiyama_clean_u', false, [$re, $eotvos, $out]);
+        return Call::measured('bubble_drag_coefficient_tomiyama_clean_u', false, [$re, $eotvos]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_f32_u) */
-    public static function bubbleDragCoefficientTomiyamaCleanF32Measured(Measured $re, Measured $eotvos, Measured $out): MeasuredResult
+    public static function bubbleDragCoefficientTomiyamaCleanF32Measured(Measured $re, Measured $eotvos): MeasuredResult
     {
-        return Call::measured('bubble_drag_coefficient_tomiyama_clean_f32_u', true, [$re, $eotvos, $out]);
+        return Call::measured('bubble_drag_coefficient_tomiyama_clean_f32_u', true, [$re, $eotvos]);
     }
 
     /** Computes the measured form of the Tomiyama bubble drag coefficient, contaminated liquid. (C: rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_u) */
-    public static function bubbleDragCoefficientTomiyamaContaminatedMeasured(Measured $re, Measured $eotvos, Measured $out): MeasuredResult
+    public static function bubbleDragCoefficientTomiyamaContaminatedMeasured(Measured $re, Measured $eotvos): MeasuredResult
     {
-        return Call::measured('bubble_drag_coefficient_tomiyama_contaminated_u', false, [$re, $eotvos, $out]);
+        return Call::measured('bubble_drag_coefficient_tomiyama_contaminated_u', false, [$re, $eotvos]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_f32_u) */
-    public static function bubbleDragCoefficientTomiyamaContaminatedF32Measured(Measured $re, Measured $eotvos, Measured $out): MeasuredResult
+    public static function bubbleDragCoefficientTomiyamaContaminatedF32Measured(Measured $re, Measured $eotvos): MeasuredResult
     {
-        return Call::measured('bubble_drag_coefficient_tomiyama_contaminated_f32_u', true, [$re, $eotvos, $out]);
+        return Call::measured('bubble_drag_coefficient_tomiyama_contaminated_f32_u', true, [$re, $eotvos]);
     }
 
     /** Computes the measured form of the Ishii-Zuber distorted-bubble drag coefficient. (C: rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_u) */
-    public static function distortedDragCoefficientIshiiZuberMeasured(Measured $eotvos, Measured $out): MeasuredResult
+    public static function distortedDragCoefficientIshiiZuberMeasured(Measured $eotvos): MeasuredResult
     {
-        return Call::measured('distorted_drag_coefficient_ishii_zuber_u', false, [$eotvos, $out]);
+        return Call::measured('distorted_drag_coefficient_ishii_zuber_u', false, [$eotvos]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_f32_u) */
-    public static function distortedDragCoefficientIshiiZuberF32Measured(Measured $eotvos, Measured $out): MeasuredResult
+    public static function distortedDragCoefficientIshiiZuberF32Measured(Measured $eotvos): MeasuredResult
     {
-        return Call::measured('distorted_drag_coefficient_ishii_zuber_f32_u', true, [$eotvos, $out]);
+        return Call::measured('distorted_drag_coefficient_ishii_zuber_f32_u', true, [$eotvos]);
     }
 
     /** Computes the measured form of the Grace terminal velocity of a bubble or drop. (C: rm_fluidparticles_grace_terminal_velocity_u) */
-    public static function graceTerminalVelocityMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $surfaceTension, Measured $g, Measured $out): MeasuredResult
+    public static function graceTerminalVelocityMeasured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $surfaceTension, Measured $g): MeasuredResult
     {
-        return Call::measured('grace_terminal_velocity_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $surfaceTension, $g, $out]);
+        return Call::measured('grace_terminal_velocity_u', false, [$diameter, $rhoParticle, $rhoFluid, $mu, $surfaceTension, $g]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_grace_terminal_velocity_f32_u) */
-    public static function graceTerminalVelocityF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $surfaceTension, Measured $g, Measured $out): MeasuredResult
+    public static function graceTerminalVelocityF32Measured(Measured $diameter, Measured $rhoParticle, Measured $rhoFluid, Measured $mu, Measured $surfaceTension, Measured $g): MeasuredResult
     {
-        return Call::measured('grace_terminal_velocity_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $surfaceTension, $g, $out]);
+        return Call::measured('grace_terminal_velocity_f32_u', true, [$diameter, $rhoParticle, $rhoFluid, $mu, $surfaceTension, $g]);
     }
 
     /** Computes the measured form of the Jeschar random-bed voidage. (C: rm_fluidparticles_random_bed_voidage_jeschar_u) */
-    public static function randomBedVoidageJescharMeasured(Measured $diameterRatio, Measured $out): MeasuredResult
+    public static function randomBedVoidageJescharMeasured(Measured $diameterRatio): MeasuredResult
     {
-        return Call::measured('random_bed_voidage_jeschar_u', false, [$diameterRatio, $out]);
+        return Call::measured('random_bed_voidage_jeschar_u', false, [$diameterRatio]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_random_bed_voidage_jeschar_f32_u) */
-    public static function randomBedVoidageJescharF32Measured(Measured $diameterRatio, Measured $out): MeasuredResult
+    public static function randomBedVoidageJescharF32Measured(Measured $diameterRatio): MeasuredResult
     {
-        return Call::measured('random_bed_voidage_jeschar_f32_u', true, [$diameterRatio, $out]);
+        return Call::measured('random_bed_voidage_jeschar_f32_u', true, [$diameterRatio]);
     }
 
     /** Computes the measured form of the Dixon random-bed voidage. (C: rm_fluidparticles_random_bed_voidage_dixon_u) */
-    public static function randomBedVoidageDixonMeasured(Measured $diameterRatio, Measured $out): MeasuredResult
+    public static function randomBedVoidageDixonMeasured(Measured $diameterRatio): MeasuredResult
     {
-        return Call::measured('random_bed_voidage_dixon_u', false, [$diameterRatio, $out]);
+        return Call::measured('random_bed_voidage_dixon_u', false, [$diameterRatio]);
     }
 
     /** Call the C function of the same name. (C: rm_fluidparticles_random_bed_voidage_dixon_f32_u) */
-    public static function randomBedVoidageDixonF32Measured(Measured $diameterRatio, Measured $out): MeasuredResult
+    public static function randomBedVoidageDixonF32Measured(Measured $diameterRatio): MeasuredResult
     {
-        return Call::measured('random_bed_voidage_dixon_f32_u', true, [$diameterRatio, $out]);
+        return Call::measured('random_bed_voidage_dixon_f32_u', true, [$diameterRatio]);
     }
 }

@@ -141,7 +141,7 @@ final class Call
         $ffi = Library::ffi();
         $function = 'rm_fluidparticles_' . $name;
         $value = $code === null ? $ffi->{$function}() : $ffi->{$function}($code);
-        return $string ? \FFI::string($value) : $value;
+        return $string ? (string) $value : (int) $value;
     }
 
     /** @param list<mixed> $items */

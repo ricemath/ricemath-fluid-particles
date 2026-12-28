@@ -24,15 +24,35 @@ PROTO = re.compile(r"^(int32_t|const char \*)\s*(rm_fluidparticles_\w+)\((.*)\);
 NAME = re.compile(r"^(?P<base>.*?)(?P<f32>_f32)?(?P<kind>_u|_propagate)?(?P<f32b>_f32)?$")
 OUT_LEN = {"particle_trajectory_step": 4}
 UNITS = {
-    "diameter": "m", "height": "m", "height0": "m", "length": "m", "curvature_radius": "m",
-    "rho_particle": "kg/m^3", "rho_fluid": "kg/m^3", "mu": "Pa s", "mu_particle": "Pa s",
-    "g": "m/s^2", "velocity": "m/s", "v0": "m/s", "v_terminal": "m/s",
-    "relative_velocity": "m/s", "fluid_velocity": "m/s", "time": "s", "tau": "s", "dt": "s",
-    "gradient": "Pa/m", "surface_tension": "N/m", "yield_stress": "Pa",
-    "consistency": "Pa s^n", "state": "m, m, m/s, m/s", "law": "law code",
+    "diameter": "m",
+    "height": "m",
+    "height0": "m",
+    "length": "m",
+    "curvature_radius": "m",
+    "rho_particle": "kg/m^3",
+    "rho_fluid": "kg/m^3",
+    "mu": "Pa s",
+    "mu_particle": "Pa s",
+    "g": "m/s^2",
+    "velocity": "m/s",
+    "v0": "m/s",
+    "v_terminal": "m/s",
+    "relative_velocity": "m/s",
+    "fluid_velocity": "m/s",
+    "time": "s",
+    "tau": "s",
+    "dt": "s",
+    "gradient": "Pa/m",
+    "surface_tension": "N/m",
+    "yield_stress": "Pa",
+    "consistency": "Pa s^n",
+    "state": "m, m, m/s, m/s",
+    "law": "law code",
 }
 RESULT_UNITS = {
-    "settling_velocity": "m/s", "terminal_velocity": "m/s", "basset_history_force": "N",
+    "settling_velocity": "m/s",
+    "terminal_velocity": "m/s",
+    "basset_history_force": "N",
     "particle_trajectory_step": "m, m, m/s, m/s",
 }
 UTILITY = {
@@ -85,7 +105,7 @@ def read_headers() -> tuple[list[str], list[Func]]:
             found = PROTO.match(line)
             if found:
                 params = [split_param(p) for p in found.group(3).split(", ") if p != "void"]
-                funcs.append(Func(found.group(2)[len(PREFIX):], found.group(1), params, doc))
+                funcs.append(Func(found.group(2)[len(PREFIX) :], found.group(1), params, doc))
                 doc = ""
             elif line.startswith("/* ") and line.endswith(" */") and "\n" not in line:
                 doc = line[3:-3]
@@ -145,7 +165,7 @@ def plain_method(func: Func) -> str:
 
 def measured_method(func: Func) -> str:
     """Return the PHP source of a call with uncertain inputs."""
-    names = [camel(n) for t, n in func.params if t.startswith("rm_measured")]
+    names = [camel(n) for t, n in func.params if t.startswith("rm_measured") and n != "out"]
     sig = [f"Measured ${n}" for n in names]
     args = ", ".join(f"${n}" for n in names)
     body = f"Call::measured('{func.cname}', {str(func.f32).lower()}, [{args}])"
@@ -262,11 +282,14 @@ def make_table(funcs: list[Func]) -> str:
             ins = ", ".join(f"`{n}`" for t, n in first.params if t == "int32_t") or "none"
             rows.append(f"| `{camel(base)}` | {ins} | text | one form |")
             continue
-        ins = ", ".join(
-            f"`{camel(n)}` ({unit_of(n)})"
-            for t, n in first.params
-            if n not in ("out", "detail", "ctx") and t != "size_t"
-        ) or "none"
+        ins = (
+            ", ".join(
+                f"`{camel(n)}` ({unit_of(n)})"
+                for t, n in first.params
+                if n not in ("out", "detail", "ctx") and t != "size_t"
+            )
+            or "none"
+        )
         ins = ins.replace("`drag` (1)", "`drag` (callback)")
         res = result_unit(base, [f.doc for f in items])
         forms = ", ".join(f"`{method_name(f)}`" for f in items)
