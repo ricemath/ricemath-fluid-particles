@@ -15,8 +15,8 @@ final class ThreadTests: XCTestCase {
           switch which {
           case 0: _ = try FluidParticles.stokesDragCoefficient(re: -1.0)
           case 1: _ = try FluidParticles.ganserDragCoefficient(re: 1.0, sphericity: 1.5)
-          case 2: _ = try FluidParticles.archimedesNumber(diameter: 1, rhoParticle: 2, rhoFluid: 1, mu: 0, g: 9.81)
-          default: _ = try FluidParticles.particleReynoldsNumber(velocity: 1, diameter: 0, rhoFluid: 1, mu: 1)
+          case 2: _ = try FluidParticles.archimedesNumber(diameter: 1.0, rhoParticle: 2.0, rhoFluid: 1.0, mu: 0.0, g: 9.81)
+          default: _ = try FluidParticles.particleReynoldsNumber(velocity: 1.0, diameter: 0.0, rhoFluid: 1.0, mu: 1.0)
           }
           failures.add("no error in thread \(which)")
         } catch let error as FluidParticlesError {
