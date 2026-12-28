@@ -13,6 +13,7 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("ricemath_fluidparticles.h", "ricemath_fluid_particles_uncertain.h")
 OUT = ROOT / "swift" / "Sources" / "RiceMathFluidParticles"
+TEST_OUT = ROOT / "swift" / "tests" / "RiceMathFluidParticlesTests"
 PAGE = ROOT / "swift" / "README.md"
 TSV = ROOT / "swift" / "not-in-this-package.tsv"
 FUNCTIONS_MD = ROOT / "docs" / "pages" / "functions.md"
@@ -236,6 +237,49 @@ def render_files(funcs: list[Func]) -> dict[str, str]:
     return files
 
 
+def dispatch_args(func: Func, prec: str) -> str:
+    """Return the Swift arguments of one dispatch call, read from the array x."""
+    args: list[str] = []
+    index = 0
+    skip = False
+    for param in func.params[:-2]:
+        label = camel(param.name)
+        if skip:
+            skip = False
+        elif param.ctype.startswith("rm_fluidparticles_drag_fn"):
+            conv = "Float" if prec == "Float" else ""
+            law, shape = "Int32(x[0])", f"{conv}(x[1])"
+            call = f"FluidParticles.dragCoefficient(law: {law}, sphericity: {shape}, re: $0)"
+            args.append(f"drag: {{ try {call} }}")
+            index = 2
+            skip = True
+        else:
+            word = "Int32" if param.ctype == "int32_t" else ("Float" if prec == "Float" else "")
+            args.append(f"{label}: {word}(x[{index}])")
+            index += 1
+    return ", ".join(args)
+
+
+def render_dispatch(funcs: list[Func]) -> str:
+    """Return the Swift test file that calls each scalar function by its C name."""
+    parts = [f"{BANNER}// Call each scalar function by name, for the replay test.\n"]
+    parts.append("import RiceMathFluidParticles\n")
+    for prec, word in (("Double", "F64"), ("Float", "F32")):
+        lines = [f"func dispatch{word}(_ name: String, _ x: [Double]) throws -> Double? {{"]
+        lines.append("  switch name {")
+        for func in funcs:
+            plain = kind_of(func) == "plain"
+            if not plain or precision(func) != prec or func.name.startswith("basset"):
+                continue
+            if func.name.startswith("particle_trajectory"):
+                continue
+            call = f"FluidParticles.{camel(base_name(func.name))}({dispatch_args(func, prec)})"
+            lines.append(f'  case "{base_name(func.name)}": return Double(try {call})')
+        lines += ["  default: return nil", "  }", "}", ""]
+        parts.append("\n".join(lines))
+    return "\n".join(parts)
+
+
 def read_sections(text: str) -> dict[str, str]:
     """Return the text of each ### section of functions.md, by snake case name."""
     found: dict[str, str] = {}
@@ -322,6 +366,7 @@ def expected_outputs(root: Path) -> dict[Path, str]:
     """Return the text that each generated file must have."""
     funcs = read_functions(root)
     outputs = {OUT / name: text for name, text in render_files(funcs).items()}
+    outputs[TEST_OUT / "GeneratedDispatch.swift"] = render_dispatch(funcs)
     page = PAGE.read_text(encoding="utf-8")
     if BEGIN in page and END in page:
         outputs[PAGE] = replace_block(page, page_block(root, funcs))
