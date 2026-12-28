@@ -36,7 +36,7 @@ fun main() {
     } catch (error: FluidParticlesException) {
         println("${error.kind()}: ${error.detail().field()}")
     }
-    val result = stokesDragCoefficient(re = Measured(0.5, 0.05))
+    val result = stokesDragCoefficient(re = Measured(0.5, 0.25))
     println("${result.value} +/- ${result.stdDev}, warnings: ${result.warnings}")
 }
 ```
