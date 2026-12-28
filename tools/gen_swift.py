@@ -15,7 +15,6 @@ HEADERS = ("ricemath_fluidparticles.h", "ricemath_fluid_particles_uncertain.h")
 OUT = ROOT / "swift" / "Sources" / "RiceMathFluidParticles"
 TEST_OUT = ROOT / "swift" / "tests" / "RiceMathFluidParticlesTests"
 PAGE = ROOT / "swift" / "README.md"
-TSV = ROOT / "swift" / "not-in-this-package.tsv"
 FUNCTIONS_MD = ROOT / "docs" / "pages" / "functions.md"
 BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
