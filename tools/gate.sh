@@ -674,6 +674,10 @@ dotnet build csharp/package-test/RiceMath.FluidParticles.PackageTests.csproj --n
 env -u RICEMATH_FLUID_PARTICLES_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
   timeout 50s dotnet run --no-build -c Release --project csharp/package-test/RiceMath.FluidParticles.PackageTests.csproj -- target/java/fixture_results.tsv
 
+step "C#: csharp/pack.sh builds the package, checks it, replays the fixtures against it"
+unset NUGET_PACKAGES
+bash csharp/pack.sh
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_particles_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
