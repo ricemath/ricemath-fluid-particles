@@ -1,0 +1,6 @@
+module CRiceMathFluidParticles [system] {
+  header "../../../capi/include/ricemath_fluidparticles.h"
+  header "../../../capi/include/ricemath_fluid_particles_uncertain.h"
+  link "ricemath_fluid_particles_capi"
+  export *
+}
