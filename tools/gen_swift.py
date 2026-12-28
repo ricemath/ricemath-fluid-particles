@@ -22,7 +22,7 @@ PREFIX = "rm_fluidparticles_"
 BANNER = "// DO NOT EDIT. Written by python3 -I tools/gen_swift.py from the C headers.\n"
 FIXED_ARRAYS = {"state": 4, "fluid_velocity": 2}
 UTILITY = {"error_kind", "error_kind_name", "version", "note_text"}
-DECL = re.compile(r"^(?:int32_t|const char \*)\s*(rm_fluidparticles_\w+)\(([^;]*)\);", re.M)
+DECL = re.compile(r"^(?:int32_t|const char \*)\s*(rm_fluidparticles_\w+)\(([^;]*)\);", re.MULTILINE)
 
 
 class Param(NamedTuple):
@@ -74,9 +74,7 @@ def precision(func: Func) -> str:
 
 def base_name(short: str) -> str:
     """Return the name of a function without its f32 and measured marks."""
-    short = re.sub(r"_f32(?=_u$|$)", "", short)
-    short = re.sub(r"_f32_propagate$", "_propagate", short)
-    return short
+    return short.removesuffix("_f32").removesuffix("_u").removesuffix("_f32")
 
 
 def kind_of(func: Func) -> str:
@@ -85,7 +83,7 @@ def kind_of(func: Func) -> str:
         return "utility"
     if func.name.endswith(("_propagate", "_propagate_f32")):
         return "propagate"
-    if any(p.ctype == "rm_measured" or p.ctype == "rm_measured_f32" for p in func.params):
+    if any(p.ctype in {"rm_measured", "rm_measured_f32"} for p in func.params):
         return "measured"
     return "plain"
 
@@ -102,7 +100,7 @@ def plain_args(func: Func, prec: str) -> tuple[list[str], list[str]]:
     skip = False
     for param in func.params[:-2]:
         label = camel(param.name)
-        if skip:
+        if skip or param.ctype == "size_t":
             skip = False
             continue
         if param.ctype.startswith("rm_fluidparticles_drag_fn"):
@@ -112,7 +110,7 @@ def plain_args(func: Func, prec: str) -> tuple[list[str], list[str]]:
         elif param.ctype.startswith("const"):
             fixed = FIXED_ARRAYS.get(param.name)
             decl.append(f"{label}: [{prec}]")
-            call.append(f"{label}Pointer")
+            call.append(f"{label}Pointer.baseAddress")
             if fixed is None:
                 call.append(f"{label}.count")
         else:
@@ -128,7 +126,7 @@ def plain_body(func: Func, prec: str, call: list[str]) -> list[str]:
     has_drag = any(p.ctype.startswith("rm_fluidparticles_drag_fn") for p in func.params)
     out_array = func.name.startswith("particle_trajectory_step")
     suffix = "F32" if prec == "Float" else ""
-    start = "[\(prec)](repeating: 0, count: 4)" if out_array else f"{prec}(0)"
+    start = f"[{prec}](repeating: 0, count: 4)" if out_array else f"{prec}(0)"
     invoke = "invokeArray" if out_array else "invoke"
     args = ", ".join(call)
     lines: list[str] = []
@@ -142,15 +140,14 @@ def plain_body(func: Func, prec: str, call: list[str]) -> list[str]:
     for param in reversed(arrays):
         label = camel(param.name)
         inner = f"{label}.withUnsafeBufferPointer {{ {label}Pointer in {inner} }}"
-        inner = inner.replace("in rm_", "in return rm_", 1) if False else inner
     if has_drag:
         lines.append(
-            f"    return try invokeDrag{suffix}(drag, {start.replace('\\(prec)', prec)}) "
+            f"    return try invokeDrag{suffix}(drag, {start}) "
             f"{{ callback, context, out, detail in {inner} }}"
         )
     else:
         lines.append(
-            f"    return try {invoke}({start.replace('\\(prec)', prec)}) "
+            f"    return try {invoke}({start}) "
             f"{{ out, detail in {inner} }}"
         )
     return lines
@@ -244,9 +241,9 @@ def render_files(funcs: list[Func]) -> dict[str, str]:
 def read_sections(text: str) -> dict[str, str]:
     """Return the text of each ### section of functions.md, by snake case name."""
     found: dict[str, str] = {}
-    for part in re.split(r"^### ", text, flags=re.M)[1:]:
+    for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         head, _, body = part.partition("\n")
-        body = re.split(r"^## ", body, flags=re.M)[0].rstrip()
+        body = re.split(r"^## ", body, flags=re.MULTILINE)[0].rstrip()
         found[head.strip().strip("`")] = f"### {head}\n{body}\n"
     return found
 
@@ -264,25 +261,27 @@ def table_row(name: str, section: str | None) -> str:
     swift = camel(name)
     if section is None:
         return f"| `{swift}` | see the C header | see the C header |"
-    items = re.findall(r"^- `(\w+)`: (.*)$", section, re.M)
+    items = re.findall(r"^- `(\w+)`: (.*)$", section, re.MULTILINE)
     inputs = ", ".join(f"`{camel(i)}` ({unit_of(t)})" for i, t in items) or "none"
-    result = re.search(r"^\*\*Result:\*\* (.*)$", section, re.M)
+    result = re.search(r"^\*\*Result:\*\* (.*)$", section, re.MULTILINE)
     out_unit = unit_of(result.group(1)) if result else "no unit"
     return f"| `{swift}` | {inputs} | {out_unit} |"
 
 
+def rename_line(line: str) -> str:
+    """Return one line of functions.md with Swift names."""
+    head = re.match(r"^### `(\w+)`$", line)
+    item = re.match(r"^- `(\w+)`: (.*)$", line)
+    if head:
+        return f"### `{camel(head.group(1))}`"
+    if item:
+        return f"- `{camel(item.group(1))}`: {item.group(2)}"
+    return line
+
+
 def rename_section(section: str) -> str:
     """Return a section of functions.md with Swift names in its headers and input lists."""
-    lines = []
-    for line in section.splitlines():
-        head = re.match(r"^### `(\w+)`$", line)
-        item = re.match(r"^- `(\w+)`: (.*)$", line)
-        if head:
-            line = f"### `{camel(head.group(1))}`"
-        elif item:
-            line = f"- `{camel(item.group(1))}`: {item.group(2)}"
-        lines.append(line)
-    return "\n".join(lines)
+    return "\n".join(rename_line(line) for line in section.splitlines())
 
 
 def read_left_out(root: Path) -> list[tuple[str, str]]:
