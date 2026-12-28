@@ -14,6 +14,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from gen_java_propagate import camel
+
 ROOT = Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/fluidparticles"
 HEADERS = (
@@ -66,12 +70,6 @@ REASONS = {
     "_u": "the Java package calls the propagate function for a Measured input",
     "note_text": "the Java package reads the note in the propagate result",
 }
-
-
-def camel(name: str) -> str:
-    """Turn snake_case into lowerCamelCase."""
-    head, *tail = name.split("_")
-    return head + "".join(part.capitalize() for part in tail)
 
 
 def clean_doc(text: str) -> str:
@@ -191,8 +189,7 @@ def render_function(method: Method) -> list[str]:
     lines = kdoc(method.summary, pairs, method.result_doc, c_name_of(method))
     if any(ptype == "DragFunctionF32" for ptype, _ in method.params):
         lines.append(f'@JvmName("{method.name}F32")')
-    lines.append(f"fun {method.name}({', '.join(params)}): {result} =")
-    lines.append(f"    {call}")
+    lines.extend((f"fun {method.name}({', '.join(params)}): {result} =", f"    {call}"))
     return [*lines, ""]
 
 
@@ -385,10 +382,11 @@ def render_table() -> str:
 def render_sections() -> str:
     """Build the function sections of the page, copied from the Java page."""
     kotlin_names = {m.name for m in read_methods()}
-    parts = []
-    for name, rest in java_sections().items():
-        if name in kotlin_names:
-            parts.append(f"### `{name}`\n\n{rest}\n")
+    parts = [
+        f"### `{name}`\n\n{rest}\n"
+        for name, rest in java_sections().items()
+        if name in kotlin_names
+    ]
     return "\n".join(parts)
 
 
