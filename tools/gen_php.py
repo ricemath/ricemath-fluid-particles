@@ -297,12 +297,68 @@ def make_table(funcs: list[Func]) -> str:
     return "\n".join(rows)
 
 
+def norm(name: str) -> str:
+    """Compare names without case, backticks and underscores."""
+    return name.replace("`", "").replace("_", "").lower()
+
+
+def read_plain_words() -> dict[str, tuple[str, str | None]]:
+    """Map each name of docs/pages/functions.md to its first word and its plain-words text."""
+    text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
+    found: dict[str, tuple[str, str | None]] = {}
+    for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
+        head, _, body = part.partition("\n")
+        word = re.split(r"[\s(]", head.replace("`", "").strip())[0]
+        body = re.split(r"^#{1,3} ", body, flags=re.MULTILINE)[0]
+        plain = re.search(r"\*\*In plain words:\*\*[ \t]*(.*?)(?:\n\s*\n|\Z)", body, re.DOTALL)
+        found[norm(word)] = (word, plain.group(1).strip() if plain else None)
+    return found
+
+
+def make_sections(groups: dict[str, list[Func]]) -> str:
+    """Return one section for each function, with the plain words of functions.md."""
+    words = read_plain_words()
+    parts = []
+    for base, items in groups.items():
+        first = items[0]
+        plain = words.get(norm(base), ("", None))[1]
+        lines = [f"### `{camel(base)}`", ""]
+        lines += [f"**In plain words:** {plain or first.doc or 'Returns text.'}", ""]
+        shown = [(t, n) for t, n in first.params if n not in ("out", "detail", "ctx")]
+        shown = [(t, n) for t, n in shown if t != "size_t"]
+        if shown and not first.utility:
+            lines += ["**Inputs:**"]
+            lines += [f"- `{camel(n)}`: {unit_of(n)}" for _, n in shown]
+            lines += [""]
+        forms = ", ".join(f"`{method_name(f)}`" for f in items)
+        lines += [f"**Result:** {result_unit(base, [f.doc for f in items])}.", ""]
+        lines += [f"**Methods:** {forms}.", ""]
+        parts.append("\n".join(lines))
+    return "\n".join(parts)
+
+
+def make_block(funcs: list[Func]) -> str:
+    """Return the table, the left-out line and the sections of the page."""
+    groups: dict[str, list[Func]] = {}
+    for func in funcs:
+        groups.setdefault(func.base, []).append(func)
+    have = {norm(base) for base in groups}
+    left = [word for key, (word, _) in read_plain_words().items() if key not in have]
+    note = (
+        f"Not in this language: {', '.join(left)}.\n\n"
+        "These Rust helpers have no C entry point. Call the scalar methods in a loop.\n"
+        if left
+        else "All functions of the C headers have PHP methods. There are no excluded functions.\n"
+    )
+    return "\n".join((make_table(funcs), "", note, make_sections(groups)))
+
+
 def build() -> dict[str, str]:
     """Return the new text of each generated file."""
     typedefs, funcs = read_headers()
     classify(funcs)
     page = (ROOT / PAGE).read_text()
-    table = make_table(funcs)
+    table = make_block(funcs)
     head, _, rest = page.partition(BEGIN)
     _, _, tail = rest.partition(END)
     if not rest:
