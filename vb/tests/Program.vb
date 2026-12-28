@@ -117,7 +117,7 @@ Module Checks
         For Each line As String In File.ReadLines(path)
             If Not line.StartsWith("#", StringComparison.Ordinal) Then
                 Dim cell As String() = line.Split(ControlChars.Tab)
-                If cell(0).EndsWith(suffix, StringComparison.Ordinal) Then
+                If cell(0) = suffix Then
                     found.Add(cell)
                 End If
             End If
@@ -129,9 +129,6 @@ Module Checks
     Private Sub ArrayForm(path As String)
         Dim count As Integer = 0
         For Each cell As String() In ReferenceRows(path, "particle_reynolds_number_propagate")
-            If cell(0) <> "particle_reynolds_number_propagate" Then
-                Continue For
-            End If
             Dim result As MeasuredResult = FluidParticles.ParticleReynoldsNumberPropagate(Numbers(cell(1)), Numbers(cell(2)), Nothing)
             Near(result.Value, Double.Parse(cell(3), CultureInfo.InvariantCulture), "value")
             Near(result.StdDev, Double.Parse(cell(5), CultureInfo.InvariantCulture), "std dev")
