@@ -1,0 +1,227 @@
+basset_history_force	the Java package has no method for this function
+basset_history_force_f32	the Java package has no method for this function
+particle_trajectory_step	the Java package has no method for this function
+particle_trajectory_step_f32	the Java package has no method for this function
+note_text	the Java package reads the note in the propagate result
+particle_reynolds_number_propagate_f32	the Java package has only the double precision propagate call
+packed_bed_reynolds_number_propagate_f32	the Java package has only the double precision propagate call
+archimedes_number_propagate_f32	the Java package has only the double precision propagate call
+stokes_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+oseen_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+schiller_naumann_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+clift_gauvin_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+haider_levenspiel_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+morrison_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+almedeij_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+ceylan_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+cheng_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+khan_richardson_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+swamee_ojha_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+rouse_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+engelund_hansen_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+graf_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+mikhailov_freire_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+haider_levenspiel_shape_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+ganser_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+ergun_minimum_fluidization_reynolds_propagate_f32	the Java package has only the double precision propagate call
+wen_yu_minimum_fluidization_reynolds_propagate_f32	the Java package has only the double precision propagate call
+chitester_minimum_fluidization_reynolds_propagate_f32	the Java package has only the double precision propagate call
+grace_minimum_fluidization_reynolds_propagate_f32	the Java package has only the double precision propagate call
+wen_yu_voidage_inertial_propagate_f32	the Java package has only the double precision propagate call
+wen_yu_voidage_viscous_propagate_f32	the Java package has only the double precision propagate call
+richardson_zaki_exponent_propagate_f32	the Java package has only the double precision propagate call
+garside_al_dibouni_exponent_propagate_f32	the Java package has only the double precision propagate call
+rowe_exponent_propagate_f32	the Java package has only the double precision propagate call
+hindered_settling_velocity_propagate_f32	the Java package has only the double precision propagate call
+expanded_bed_voidage_propagate_f32	the Java package has only the double precision propagate call
+ergun_pressure_gradient_propagate_f32	the Java package has only the double precision propagate call
+kta_pressure_gradient_propagate_f32	the Java package has only the double precision propagate call
+kozeny_carman_pressure_gradient_propagate_f32	the Java package has only the double precision propagate call
+ergun_superficial_velocity_propagate_f32	the Java package has only the double precision propagate call
+stokes_relaxation_time_propagate_f32	the Java package has only the double precision propagate call
+stokes_transient_velocity_propagate_f32	the Java package has only the double precision propagate call
+stokes_transient_distance_propagate_f32	the Java package has only the double precision propagate call
+stokes_terminal_velocity_propagate_f32	the Java package has only the double precision propagate call
+fluidized_bed_pressure_drop_propagate_f32	the Java package has only the double precision propagate call
+bed_height_at_voidage_propagate_f32	the Java package has only the double precision propagate call
+richardson_minimum_fluidization_reynolds_propagate_f32	the Java package has only the double precision propagate call
+saxena_vogel_minimum_fluidization_reynolds_propagate_f32	the Java package has only the double precision propagate call
+babu_minimum_fluidization_reynolds_propagate_f32	the Java package has only the double precision propagate call
+thonglimp_minimum_fluidization_reynolds_propagate_f32	the Java package has only the double precision propagate call
+francis_wall_factor_propagate_f32	the Java package has only the double precision propagate call
+haberman_sayre_wall_factor_propagate_f32	the Java package has only the double precision propagate call
+munroe_wall_factor_propagate_f32	the Java package has only the double precision propagate call
+di_felice_wall_factor_propagate_f32	the Java package has only the double precision propagate call
+dimensionless_diameter_propagate_f32	the Java package has only the double precision propagate call
+dimensionless_velocity_propagate_f32	the Java package has only the double precision propagate call
+stokes_number_propagate_f32	the Java package has only the double precision propagate call
+ferguson_church_dimensionless_velocity_propagate_f32	the Java package has only the double precision propagate call
+hadamard_rybczynski_factor_propagate_f32	the Java package has only the double precision propagate call
+hadamard_rybczynski_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+hadamard_rybczynski_terminal_velocity_propagate_f32	the Java package has only the double precision propagate call
+holzer_sommerfeld_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+tran_cong_drag_coefficient_propagate_f32	the Java package has only the double precision propagate call
+power_law_particle_reynolds_number_propagate_f32	the Java package has only the double precision propagate call
+power_law_drag_coefficient_amu_propagate_f32	the Java package has only the double precision propagate call
+power_law_drag_coefficient_kmy_propagate_f32	the Java package has only the double precision propagate call
+power_law_terminal_velocity_amu_propagate_f32	the Java package has only the double precision propagate call
+power_law_terminal_velocity_kmy_propagate_f32	the Java package has only the double precision propagate call
+gravity_yield_number_propagate_f32	the Java package has only the double precision propagate call
+eotvos_number_propagate_f32	the Java package has only the double precision propagate call
+morton_number_propagate_f32	the Java package has only the double precision propagate call
+mendelson_bubble_velocity_propagate_f32	the Java package has only the double precision propagate call
+davies_taylor_bubble_velocity_propagate_f32	the Java package has only the double precision propagate call
+bubble_drag_coefficient_tomiyama_clean_propagate_f32	the Java package has only the double precision propagate call
+bubble_drag_coefficient_tomiyama_contaminated_propagate_f32	the Java package has only the double precision propagate call
+distorted_drag_coefficient_ishii_zuber_propagate_f32	the Java package has only the double precision propagate call
+grace_terminal_velocity_propagate_f32	the Java package has only the double precision propagate call
+random_bed_voidage_jeschar_propagate_f32	the Java package has only the double precision propagate call
+random_bed_voidage_dixon_propagate_f32	the Java package has only the double precision propagate call
+particle_reynolds_number_u	the Java package calls the propagate function for a Measured input
+particle_reynolds_number_f32_u	the Java package calls the propagate function for a Measured input
+packed_bed_reynolds_number_u	the Java package calls the propagate function for a Measured input
+packed_bed_reynolds_number_f32_u	the Java package calls the propagate function for a Measured input
+archimedes_number_u	the Java package calls the propagate function for a Measured input
+archimedes_number_f32_u	the Java package calls the propagate function for a Measured input
+stokes_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+stokes_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+oseen_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+oseen_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+schiller_naumann_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+schiller_naumann_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+clift_gauvin_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+clift_gauvin_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+haider_levenspiel_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+haider_levenspiel_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+morrison_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+morrison_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+almedeij_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+almedeij_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+ceylan_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+ceylan_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+cheng_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+cheng_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+khan_richardson_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+khan_richardson_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+swamee_ojha_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+swamee_ojha_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+rouse_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+rouse_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+engelund_hansen_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+engelund_hansen_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+graf_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+graf_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+mikhailov_freire_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+mikhailov_freire_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+haider_levenspiel_shape_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+haider_levenspiel_shape_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+ganser_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+ganser_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+ergun_minimum_fluidization_reynolds_u	the Java package calls the propagate function for a Measured input
+ergun_minimum_fluidization_reynolds_f32_u	the Java package calls the propagate function for a Measured input
+wen_yu_minimum_fluidization_reynolds_u	the Java package calls the propagate function for a Measured input
+wen_yu_minimum_fluidization_reynolds_f32_u	the Java package calls the propagate function for a Measured input
+chitester_minimum_fluidization_reynolds_u	the Java package calls the propagate function for a Measured input
+chitester_minimum_fluidization_reynolds_f32_u	the Java package calls the propagate function for a Measured input
+grace_minimum_fluidization_reynolds_u	the Java package calls the propagate function for a Measured input
+grace_minimum_fluidization_reynolds_f32_u	the Java package calls the propagate function for a Measured input
+wen_yu_voidage_inertial_u	the Java package calls the propagate function for a Measured input
+wen_yu_voidage_inertial_f32_u	the Java package calls the propagate function for a Measured input
+wen_yu_voidage_viscous_u	the Java package calls the propagate function for a Measured input
+wen_yu_voidage_viscous_f32_u	the Java package calls the propagate function for a Measured input
+richardson_zaki_exponent_u	the Java package calls the propagate function for a Measured input
+richardson_zaki_exponent_f32_u	the Java package calls the propagate function for a Measured input
+garside_al_dibouni_exponent_u	the Java package calls the propagate function for a Measured input
+garside_al_dibouni_exponent_f32_u	the Java package calls the propagate function for a Measured input
+rowe_exponent_u	the Java package calls the propagate function for a Measured input
+rowe_exponent_f32_u	the Java package calls the propagate function for a Measured input
+hindered_settling_velocity_u	the Java package calls the propagate function for a Measured input
+hindered_settling_velocity_f32_u	the Java package calls the propagate function for a Measured input
+expanded_bed_voidage_u	the Java package calls the propagate function for a Measured input
+expanded_bed_voidage_f32_u	the Java package calls the propagate function for a Measured input
+ergun_pressure_gradient_u	the Java package calls the propagate function for a Measured input
+ergun_pressure_gradient_f32_u	the Java package calls the propagate function for a Measured input
+kta_pressure_gradient_u	the Java package calls the propagate function for a Measured input
+kta_pressure_gradient_f32_u	the Java package calls the propagate function for a Measured input
+kozeny_carman_pressure_gradient_u	the Java package calls the propagate function for a Measured input
+kozeny_carman_pressure_gradient_f32_u	the Java package calls the propagate function for a Measured input
+ergun_superficial_velocity_u	the Java package calls the propagate function for a Measured input
+ergun_superficial_velocity_f32_u	the Java package calls the propagate function for a Measured input
+stokes_relaxation_time_u	the Java package calls the propagate function for a Measured input
+stokes_relaxation_time_f32_u	the Java package calls the propagate function for a Measured input
+stokes_transient_velocity_u	the Java package calls the propagate function for a Measured input
+stokes_transient_velocity_f32_u	the Java package calls the propagate function for a Measured input
+stokes_transient_distance_u	the Java package calls the propagate function for a Measured input
+stokes_transient_distance_f32_u	the Java package calls the propagate function for a Measured input
+stokes_terminal_velocity_u	the Java package calls the propagate function for a Measured input
+stokes_terminal_velocity_f32_u	the Java package calls the propagate function for a Measured input
+fluidized_bed_pressure_drop_u	the Java package calls the propagate function for a Measured input
+fluidized_bed_pressure_drop_f32_u	the Java package calls the propagate function for a Measured input
+bed_height_at_voidage_u	the Java package calls the propagate function for a Measured input
+bed_height_at_voidage_f32_u	the Java package calls the propagate function for a Measured input
+richardson_minimum_fluidization_reynolds_u	the Java package calls the propagate function for a Measured input
+richardson_minimum_fluidization_reynolds_f32_u	the Java package calls the propagate function for a Measured input
+saxena_vogel_minimum_fluidization_reynolds_u	the Java package calls the propagate function for a Measured input
+saxena_vogel_minimum_fluidization_reynolds_f32_u	the Java package calls the propagate function for a Measured input
+babu_minimum_fluidization_reynolds_u	the Java package calls the propagate function for a Measured input
+babu_minimum_fluidization_reynolds_f32_u	the Java package calls the propagate function for a Measured input
+thonglimp_minimum_fluidization_reynolds_u	the Java package calls the propagate function for a Measured input
+thonglimp_minimum_fluidization_reynolds_f32_u	the Java package calls the propagate function for a Measured input
+francis_wall_factor_u	the Java package calls the propagate function for a Measured input
+francis_wall_factor_f32_u	the Java package calls the propagate function for a Measured input
+haberman_sayre_wall_factor_u	the Java package calls the propagate function for a Measured input
+haberman_sayre_wall_factor_f32_u	the Java package calls the propagate function for a Measured input
+munroe_wall_factor_u	the Java package calls the propagate function for a Measured input
+munroe_wall_factor_f32_u	the Java package calls the propagate function for a Measured input
+di_felice_wall_factor_u	the Java package calls the propagate function for a Measured input
+di_felice_wall_factor_f32_u	the Java package calls the propagate function for a Measured input
+dimensionless_diameter_u	the Java package calls the propagate function for a Measured input
+dimensionless_diameter_f32_u	the Java package calls the propagate function for a Measured input
+dimensionless_velocity_u	the Java package calls the propagate function for a Measured input
+dimensionless_velocity_f32_u	the Java package calls the propagate function for a Measured input
+stokes_number_u	the Java package calls the propagate function for a Measured input
+stokes_number_f32_u	the Java package calls the propagate function for a Measured input
+ferguson_church_dimensionless_velocity_u	the Java package calls the propagate function for a Measured input
+ferguson_church_dimensionless_velocity_f32_u	the Java package calls the propagate function for a Measured input
+hadamard_rybczynski_factor_u	the Java package calls the propagate function for a Measured input
+hadamard_rybczynski_factor_f32_u	the Java package calls the propagate function for a Measured input
+hadamard_rybczynski_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+hadamard_rybczynski_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+hadamard_rybczynski_terminal_velocity_u	the Java package calls the propagate function for a Measured input
+hadamard_rybczynski_terminal_velocity_f32_u	the Java package calls the propagate function for a Measured input
+holzer_sommerfeld_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+holzer_sommerfeld_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+tran_cong_drag_coefficient_u	the Java package calls the propagate function for a Measured input
+tran_cong_drag_coefficient_f32_u	the Java package calls the propagate function for a Measured input
+power_law_particle_reynolds_number_u	the Java package calls the propagate function for a Measured input
+power_law_particle_reynolds_number_f32_u	the Java package calls the propagate function for a Measured input
+power_law_drag_coefficient_amu_u	the Java package calls the propagate function for a Measured input
+power_law_drag_coefficient_amu_f32_u	the Java package calls the propagate function for a Measured input
+power_law_drag_coefficient_kmy_u	the Java package calls the propagate function for a Measured input
+power_law_drag_coefficient_kmy_f32_u	the Java package calls the propagate function for a Measured input
+power_law_terminal_velocity_amu_u	the Java package calls the propagate function for a Measured input
+power_law_terminal_velocity_amu_f32_u	the Java package calls the propagate function for a Measured input
+power_law_terminal_velocity_kmy_u	the Java package calls the propagate function for a Measured input
+power_law_terminal_velocity_kmy_f32_u	the Java package calls the propagate function for a Measured input
+gravity_yield_number_u	the Java package calls the propagate function for a Measured input
+gravity_yield_number_f32_u	the Java package calls the propagate function for a Measured input
+eotvos_number_u	the Java package calls the propagate function for a Measured input
+eotvos_number_f32_u	the Java package calls the propagate function for a Measured input
+morton_number_u	the Java package calls the propagate function for a Measured input
+morton_number_f32_u	the Java package calls the propagate function for a Measured input
+mendelson_bubble_velocity_u	the Java package calls the propagate function for a Measured input
+mendelson_bubble_velocity_f32_u	the Java package calls the propagate function for a Measured input
+davies_taylor_bubble_velocity_u	the Java package calls the propagate function for a Measured input
+davies_taylor_bubble_velocity_f32_u	the Java package calls the propagate function for a Measured input
+bubble_drag_coefficient_tomiyama_clean_u	the Java package calls the propagate function for a Measured input
+bubble_drag_coefficient_tomiyama_clean_f32_u	the Java package calls the propagate function for a Measured input
+bubble_drag_coefficient_tomiyama_contaminated_u	the Java package calls the propagate function for a Measured input
+bubble_drag_coefficient_tomiyama_contaminated_f32_u	the Java package calls the propagate function for a Measured input
+distorted_drag_coefficient_ishii_zuber_u	the Java package calls the propagate function for a Measured input
+distorted_drag_coefficient_ishii_zuber_f32_u	the Java package calls the propagate function for a Measured input
+grace_terminal_velocity_u	the Java package calls the propagate function for a Measured input
+grace_terminal_velocity_f32_u	the Java package calls the propagate function for a Measured input
+random_bed_voidage_jeschar_u	the Java package calls the propagate function for a Measured input
+random_bed_voidage_jeschar_f32_u	the Java package calls the propagate function for a Measured input
+random_bed_voidage_dixon_u	the Java package calls the propagate function for a Measured input
+random_bed_voidage_dixon_f32_u	the Java package calls the propagate function for a Measured input
