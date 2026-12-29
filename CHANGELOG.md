@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: run gnatcheck from `ada` so it resolves `gnatcheck.rules` beside the project file.
 - Pages: new pages `kotlin/README.md`, `php/README.md`, `swift/README.md` and `vb/README.md` (package in preparation); the Languages line of every page links to them; the gate has a step for each language.
 - Perl: `perl/LICENSE` holds the full Apache License 2.0 text in place of the link sentence (MIT text unchanged), and `perl/t/21-dist.t` checks that both full texts are there.
 - C library: the shared library now names itself by its short name (a Linux SONAME, a macOS install name `@rpath/...`), so a program that links with it finds it where it is installed, not in the build folder. The release workflow checks the name and runs the staged library from a folder with no build folder.
