@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the GitHub check runs with corrected tool versions in the updated shared gate image.
 - Ada: run gnatcheck from `ada` so it resolves `gnatcheck.rules` beside the project file.
 - Pages: new pages `kotlin/README.md`, `php/README.md`, `swift/README.md` and `vb/README.md` (package in preparation); the Languages line of every page links to them; the gate has a step for each language.
 - Perl: `perl/LICENSE` holds the full Apache License 2.0 text in place of the link sentence (MIT text unchanged), and `perl/t/21-dist.t` checks that both full texts are there.
