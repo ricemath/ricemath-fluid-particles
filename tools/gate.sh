@@ -57,9 +57,9 @@ ADA_TEST_PROJECT
     case "$tool" in
       gprbuild) nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_particles.gpr ;;
       gnatformat) gnatformat --check --no-project ada/src/*.ad? ada/tests/*.ad? ;;
-      gnatcheck) nice -n 10 gnatcheck -P ada/ricemath_fluid_particles.gpr -U \
+      gnatcheck) (cd ada && nice -n 10 gnatcheck -P ricemath_fluid_particles.gpr -U \
           -o "$ADA_BUILD_ROOT/gnatcheck.out" \
-          -rules -from=ada/gnatcheck.rules ;;
+          -rules -from=gnatcheck.rules) ;;
       gnatprove) nice -n 10 gnatprove -P ada/ricemath_fluid_particles.gpr -j2 \
           --level=2 --mode=silver --checks-as-errors=on --warnings=error \
           --timeout=5 ;;
@@ -119,6 +119,8 @@ assert.match(helper, /\/usr\/share\/gpr \/usr\/local\/share\/gpr/);
 assert.ok(gate.lastIndexOf("\nada_checks\n") > gate.lastIndexOf('step "Go:'));
 assert.match(helper, /\[ "\$before" = "\$after" \]/);
 assert.match(helper, /--level=2 --mode=silver --checks-as-errors=on/);
+assert.match(helper, /cd ada && nice -n 10 gnatcheck -P ricemath_fluid_particles\.gpr/);
+assert.match(helper, /-rules -from=gnatcheck\.rules/);
 // Given Rust metadata and constants, when Ada is read, then all values match.
 const version = readFileSync("Cargo.toml", "utf8").match(/^version = "([^"]+)"/m)[1];
 const ada = readFileSync("ada/src/ricemath_fluid_particles.ads", "utf8");
