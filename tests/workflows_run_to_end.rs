@@ -43,7 +43,9 @@ fn is_comment(line: &str) -> bool {
 }
 
 fn calls(line: &str, program: &str) -> bool {
-    !is_comment(line) && !line.trim_start().starts_with("- name:") && line.split_whitespace().any(|w| w == program)
+    !is_comment(line)
+        && !line.trim_start().starts_with("- name:")
+        && line.split_whitespace().any(|w| w == program)
 }
 
 fn calls_pytest(line: &str) -> bool {
@@ -70,7 +72,9 @@ fn check(name: &str, text: &str) -> Vec<String> {
                 .find(|c: char| !(c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
                 .unwrap_or(tail.len());
             let var = &tail[..len];
-            let defined = text.lines().any(|l| l.trim_start().starts_with(&format!("{var}:")));
+            let defined = text
+                .lines()
+                .any(|l| l.trim_start().starts_with(&format!("{var}:")));
             if !defined {
                 faults.push(format!("{name}: {var} is used and not defined"));
             }
@@ -84,17 +88,27 @@ fn check(name: &str, text: &str) -> Vec<String> {
                 let ok = has(&|x| x.contains("install -y cpanminus"), i)
                     && has(&|x| x.contains("PERL5LIB=") && x.contains("GITHUB_ENV"), i);
                 if !ok {
-                    faults.push(format!("{name}/{job}: cpanm is called without an earlier install with PERL5LIB"));
+                    faults.push(format!(
+                        "{name}/{job}: cpanm is called without an earlier install with PERL5LIB"
+                    ));
                 }
             }
             if calls_pytest(l) && !has(&installs_pytest, i + 1) {
-                faults.push(format!("{name}/{job}: pytest is called without an earlier install"));
+                faults.push(format!(
+                    "{name}/{job}: pytest is called without an earlier install"
+                ));
             }
-            if ["javac", "java", "mvn"].iter().any(|p| calls(l, p)) && !has(&|x| x.contains(SETUP_JAVA), i) {
-                faults.push(format!("{name}/{job}: Java is used without an earlier setup-java step"));
+            if ["javac", "java", "mvn"].iter().any(|p| calls(l, p))
+                && !has(&|x| x.contains(SETUP_JAVA), i)
+            {
+                faults.push(format!(
+                    "{name}/{job}: Java is used without an earlier setup-java step"
+                ));
             }
             if !is_comment(l) && l.contains("JAVA_HOME_") {
-                faults.push(format!("{name}/{job}: a JAVA_HOME_ name is used; use the setup-java step"));
+                faults.push(format!(
+                    "{name}/{job}: a JAVA_HOME_ name is used; use the setup-java step"
+                ));
             }
         }
     }
@@ -117,9 +131,13 @@ fn every_workflow_is_complete() {
 
 #[test]
 fn an_undefined_lib_name_fails_and_is_named() {
-    let bad = "env:\n  LIB_A: x\njobs:\n  t:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
+    let bad =
+        "env:\n  LIB_A: x\njobs:\n  t:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
     let faults = check("bad.yml", bad);
-    assert_eq!(faults, vec!["bad.yml: LIB_MISSING is used and not defined".to_string()]);
+    assert_eq!(
+        faults,
+        vec!["bad.yml: LIB_MISSING is used and not defined".to_string()]
+    );
 }
 
 #[test]
