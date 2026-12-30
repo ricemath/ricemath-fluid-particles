@@ -466,10 +466,6 @@ cargo test --offline --locked $J --test bibliography
 step "public functions have Usage, Examples, See also, and Result Errors sections"
 python3 -I tools/lint/check_fn_docs.py
 
-step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "third-party licence texts: NOTICE is current (standard-library check)"
 python3 -I tools/third_party_notices.py --check
 python3 -I - <<'PYNOTICE'
@@ -991,4 +987,9 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+
+step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 printf '\nGATE GREEN\n'
