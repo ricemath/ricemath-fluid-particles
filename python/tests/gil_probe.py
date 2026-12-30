@@ -13,14 +13,14 @@ def compare(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
     """Return True when the two values are right for this Python."""
     before, after = pair
     if free_threaded:
-        return before is False and after is False
-    return before == after
+        return not (before or after)
+    return before is after
 
 
 def main() -> None:
     """Read the state, import the package, read the state again, print both."""
     before = gil_state()
-    import pyrmathfluidparticles  # noqa: F401, PLC0415
+    import pyrmathfluidparticles  # noqa: F401
 
     print(before, gil_state())
 
