@@ -1,5 +1,6 @@
 """Print the state of the GIL before and after the import of the package, in a fresh process."""
 
+import importlib
 import sys
 
 
@@ -20,7 +21,7 @@ def compare(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the state, import the package, read the state again, print both."""
     before = gil_state()
-    import pyrmathfluidparticles  # noqa: F401
+    importlib.import_module("pyrmathfluidparticles")
 
     print(before, gil_state())
 
