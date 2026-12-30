@@ -1772,7 +1772,7 @@ end program page
 def fpm_toml() -> str:
     """Return fpm.toml."""
     return """name = "ricemath_fluidparticles"
-version = "0.1.1"
+version = "0.1.2"
 license = "MIT"
 author = "Kevin J. Rice"
 copyright = "Copyright (c) 2026 Kevin J. Rice"
