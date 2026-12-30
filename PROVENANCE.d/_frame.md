@@ -9,6 +9,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | scipy (`scipy.optimize.brentq`) | 1.18.1 | BSD-3-Clause | documentation | route X values of the terminal velocity; source not read |
 | fluids (`drag_sphere`, `v_terminal`, `Ergun`, `KTA`) | 1.3.1 | MIT | documentation only | route X values: the functions were CALLED from the owner's oracle environment; the source was NOT read |
 | The papers and books cited in `spec/*.yaml` | as published | papers and books (cite, no text copied) | text | named as the sources of the correlations; not read for the seed (`read: none`) |
+<!-- parts -->
 
 The Rust code is written new from the mathematical relations (the drag correlations as they are commonly
 quoted, the force balance of a settling particle, the linear drag equation, the Richardson-Zaki relation,

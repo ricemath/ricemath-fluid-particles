@@ -66,6 +66,13 @@ fn scope_doc_and_script_both_have_no_exemption() {
 
 #[test]
 fn changelog_has_an_entry() {
-    let log = fs::read_to_string("CHANGELOG.md").expect("changelog");
+    // CHANGELOG.md is a joined file: ask tools/parts.py for its text.
+    let shown = Command::new("python3")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["-I", "tools/parts.py", "--show", "CHANGELOG.md"])
+        .output()
+        .expect("python3 runs");
+    assert!(shown.status.success(), "parts.py --show failed");
+    let log = String::from_utf8_lossy(&shown.stdout).into_owned();
     assert!(log.contains("Ada docs: `docs/ada.md` has a table"));
 }

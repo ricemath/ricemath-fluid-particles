@@ -1,5 +1,6 @@
 # One table for each work. `checked` says where the publication data were checked and the date.
 # A work that nobody read has read: none in functions.toml; this file proves only the publication data.
+
 [haider1989]
 kind = "paper"
 authors = ["Haider, A.", "Levenspiel, O."]
@@ -118,6 +119,7 @@ doi = "10.1002/aic.690120343"
 checked = "Crossref register, 2026-12-25"
 
 # The next works come from the citation text of the spec files only; their publication data are not checked.
+
 [hadamard1911]
 kind = "paper"
 authors = ["Hadamard, J."]

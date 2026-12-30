@@ -153,10 +153,13 @@ fn given_a_missing_heading_when_checked_then_it_fails() {
 }
 
 #[test]
-fn given_a_hand_edited_generated_file_when_checked_then_it_asks_for_write() {
+fn given_a_hand_edited_generated_file_when_checked_then_it_is_written_again() {
     let root = good("handedit");
     write(&root, "docs/bibliography/works.bib", "edited\n");
-    fails(&root, &["works.bib: differs from what --write gives"]);
+    let (ok, err) = run(&root, "--check");
+    assert!(ok, "{err}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).expect("bib");
+    assert!(bib.contains("smith2000"), "{bib}");
 }
 
 #[test]
