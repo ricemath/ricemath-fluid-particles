@@ -31,7 +31,6 @@ import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -268,17 +267,23 @@ def rule3_and_counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
     return faults, counts
 
 
+async def join_text(root: pathlib.Path, tool: pathlib.Path) -> str:
+    """Return the joined baseline.txt that tools/parts.py makes; empty when it fails."""
+    pipe = asyncio.subprocess.PIPE
+    proc = await asyncio.create_subprocess_exec(
+        sys.executable, "-I", str(tool), "--show", "tools/lint/baseline.txt",
+        cwd=root, stdout=pipe, stderr=pipe)
+    out, _ = await proc.communicate()
+    return out.decode() if proc.returncode == 0 else ""
+
+
 def baseline_text(root: pathlib.Path, path: pathlib.Path) -> str:
     """Return the text of baseline.txt; a fresh clone joins tools/lint/baseline.d/ first."""
     if path.is_file():
         return path.read_text(encoding="utf-8")
     tool = root / "tools" / "parts.py"
     if tool.is_file() and (root / "tools" / "lint" / "baseline.d").is_dir():
-        done = subprocess.run(  # noqa: S603
-            [sys.executable, "-I", str(tool), "--show", "tools/lint/baseline.txt"],
-            capture_output=True, check=False, cwd=root,
-        )
-        return done.stdout.decode() if done.returncode == 0 else ""
+        return asyncio.run(join_text(root, tool))
     return ""
 
 
