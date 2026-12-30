@@ -9,9 +9,10 @@
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_fluid_particles::{
-    BatchError, DragLaw, Error, batch::*, drag_basic::*, drag_coefficient, drag_curve::*, drag_shape::*,
-    drag_simple::*, fluid_particle::*, fluidization::*, hindered::*, non_newtonian::*, numbers::*,
-    packed_bed::*, particle_motion::*, random_bed::*, settling_velocity, terminal::*, transient::*,
+    BatchError, DragLaw, Error, batch::*, drag_basic::*, drag_coefficient, drag_curve::*,
+    drag_shape::*, drag_simple::*, fluid_particle::*, fluidization::*, hindered::*,
+    non_newtonian::*, numbers::*, packed_bed::*, particle_motion::*, random_bed::*,
+    settling_velocity, terminal::*, transient::*,
 };
 use std::panic::catch_unwind;
 
@@ -212,7 +213,9 @@ fn batch_values(
     out: [Result<f64, Error>; 2],
 ) -> Result<Vec<f64>, String> {
     call.map_err(|e| format!("{e:?}"))?;
-    out.into_iter().map(|r| r.map_err(|e| format!("{e:?}"))).collect()
+    out.into_iter()
+        .map(|r| r.map_err(|e| format!("{e:?}")))
+        .collect()
 }
 
 #[test]
