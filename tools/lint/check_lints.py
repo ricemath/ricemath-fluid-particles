@@ -31,6 +31,7 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -267,11 +268,25 @@ def rule3_and_counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
     return faults, counts
 
 
+def baseline_text(root: pathlib.Path, path: pathlib.Path) -> str:
+    """Return the text of baseline.txt; a fresh clone joins tools/lint/baseline.d/ first."""
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+    tool = root / "tools" / "parts.py"
+    if tool.is_file() and (root / "tools" / "lint" / "baseline.d").is_dir():
+        done = subprocess.run(  # noqa: S603
+            [sys.executable, "-I", str(tool), "--show", "tools/lint/baseline.txt"],
+            capture_output=True, check=False, cwd=root,
+        )
+        return done.stdout.decode() if done.returncode == 0 else ""
+    return ""
+
+
 def rule4(root: pathlib.Path, counts: dict[str, int]) -> list[str]:
     """R4: the counted exceptions equal tools/lint/baseline.txt."""
     base: dict[str, int] = {}
     path = root / "tools" / "lint" / "baseline.txt"
-    for line in meaningful(path.read_text(encoding="utf-8") if path.is_file() else ""):
+    for line in meaningful(baseline_text(root, path)):
         rel, _, n = line.rpartition(" ")
         base[rel] = int(n) if n.isdigit() else -1
     faults = [f"{rel}: {n} lint exceptions, tools/lint/baseline.txt says {base.get(rel, 0)}"
