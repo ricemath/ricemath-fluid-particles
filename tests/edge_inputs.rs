@@ -255,3 +255,16 @@ fn empty_lists_and_lists_of_a_wrong_length_give_an_error() {
         basset_history_force(&[1.0], 0.01, 1e-4, 1000.0, 1e-3)
     });
 }
+
+#[test]
+fn re_max_of_a_law_is_a_number() {
+    for law in [
+        DragLaw::<f64>::Stokes,
+        DragLaw::Oseen,
+        DragLaw::SchillerNaumann,
+        DragLaw::CliftGauvin,
+        DragLaw::Morrison,
+    ] {
+        assert!(!law.re_max().is_nan(), "re_max of {law:?} is NaN");
+    }
+}

@@ -1,0 +1,44 @@
+# Functions that are not in docs/validation-report.json: function<TAB>reason (tests/api_names.rs reads this file)
+almedeij_drag_coefficient	compared with the oracle rows of tests/data/drag_more_curve.tsv in a test; the report generator does not read that file yet
+babu_minimum_fluidization_reynolds	compared with the oracle rows of tests/data/fluidization_more.tsv in a test; the report generator does not read that file yet
+basset_history_force	takes a list of velocities and has no reference rows; its laws are in tests/properties.rs
+batch_kernel	gives a text: the name of the batch kernel
+bed_height_at_voidage	compared with the oracle rows of tests/data/bed_voidage.tsv in a test; the report generator does not read that file yet
+bubble_drag_coefficient_tomiyama_clean	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+bubble_drag_coefficient_tomiyama_contaminated	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+ceylan_drag_coefficient	compared with the oracle rows of tests/data/drag_more_curve.tsv in a test; the report generator does not read that file yet
+davies_taylor_bubble_velocity	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+di_felice_wall_factor	compared with the oracle rows of tests/data/wall_factor.tsv in a test; the report generator does not read that file yet
+distorted_drag_coefficient_ishii_zuber	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+engelund_hansen_drag_coefficient	compared with the oracle rows of tests/data/drag_more_simple.tsv in a test; the report generator does not read that file yet
+eotvos_number	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+error_kind	exact whole numbers: gives a whole number code kind
+error_kind_name	gives a text
+fluidized_bed_pressure_drop	compared with the oracle rows of tests/data/bed_voidage.tsv in a test; the report generator does not read that file yet
+francis_wall_factor	compared with the oracle rows of tests/data/wall_factor.tsv in a test; the report generator does not read that file yet
+grace_terminal_velocity	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+graf_drag_coefficient	compared with the oracle rows of tests/data/drag_more_simple.tsv in a test; the report generator does not read that file yet
+gravity_yield_number	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+haberman_sayre_wall_factor	compared with the oracle rows of tests/data/wall_factor.tsv in a test; the report generator does not read that file yet
+holzer_sommerfeld_drag_coefficient	compared with the oracle rows of tests/data/drag_more_shape.tsv in a test; the report generator does not read that file yet
+mendelson_bubble_velocity	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+mikhailov_freire_drag_coefficient	compared with the oracle rows of tests/data/drag_more_simple.tsv in a test; the report generator does not read that file yet
+morton_number	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+munroe_wall_factor	compared with the oracle rows of tests/data/wall_factor.tsv in a test; the report generator does not read that file yet
+note_text	gives a text
+particle_trajectory_step	takes a state and a stream and has no reference rows; its law is in tests/properties.rs
+power_law_drag_coefficient_amu	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+power_law_drag_coefficient_kmy	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+power_law_particle_reynolds_number	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+power_law_terminal_velocity_amu	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+power_law_terminal_velocity_kmy	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+random_bed_voidage_dixon	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+random_bed_voidage_jeschar	pinned bit for bit in tests/data/plain_api.txt; it has no oracle rows yet
+re_max	gives a range limit of a law, not a computed value: it has no reference rows
+richardson_minimum_fluidization_reynolds	compared with the oracle rows of tests/data/fluidization_more.tsv in a test; the report generator does not read that file yet
+saxena_vogel_minimum_fluidization_reynolds	compared with the oracle rows of tests/data/fluidization_more.tsv in a test; the report generator does not read that file yet
+thonglimp_minimum_fluidization_reynolds	compared with the oracle rows of tests/data/fluidization_more.tsv in a test; the report generator does not read that file yet
+tran_cong_drag_coefficient	compared with the oracle rows of tests/data/drag_more_shape.tsv in a test; the report generator does not read that file yet
+version	gives a text
+wen_yu_voidage_inertial	compared with the oracle rows of tests/data/bed_voidage.tsv in a test; the report generator does not read that file yet
+wen_yu_voidage_viscous	compared with the oracle rows of tests/data/bed_voidage.tsv in a test; the report generator does not read that file yet
