@@ -1,6 +1,11 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
 
+// not here: error_kind: whole numbers only; the C layer test checks each code in tests/x34_bindings.rs
+// not here: error_kind_name: gives a text from a whole number, so it has no number argument
+// not here: note_text: gives a text from a whole number, so it has no number argument
+// not here: version: no argument, gives a text
+
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_fluid_particles::{

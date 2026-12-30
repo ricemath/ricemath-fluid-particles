@@ -8,6 +8,11 @@
 //!
 //! A new function is allowed: the test checks only the lines of the data file.
 
+// not here: error_kind: whole numbers only; the C layer test checks each code in tests/x34_bindings.rs
+// not here: error_kind_name: gives a text from a whole number, so it has no number argument
+// not here: note_text: gives a text from a whole number, so it has no number argument
+// not here: version: no argument, gives a text
+
 use core::fmt::Write as _;
 use ricemath_fluid_particles::{
     DragLaw, Error, drag_basic::*, drag_coefficient, drag_curve::*, drag_shape::*, drag_simple::*,
@@ -348,4 +353,19 @@ fn result_bits_are_unchanged() {
     for (name, n) in normal {
         assert!(n >= 6, "{name}: fewer than 3 normal points");
     }
+}
+
+#[test]
+fn libm_version_is_exact_in_each_manifest() {
+    // Given each Cargo.toml that names libm, when it is read, then the version is `=0.2.16`.
+    // All ricemath libraries use one version of libm; another one makes two libraries unusable together.
+    let manifest = std::fs::read_to_string("Cargo.toml").unwrap();
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .expect("Cargo.toml names libm");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to `=0.2.16`: {line}"
+    );
 }
