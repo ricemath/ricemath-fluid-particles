@@ -1,0 +1,1 @@
+- Repository: `tools/check_basics.py` checks files, versions, workflow pins, links, words and the crate file in the gate; `.gitattributes`, an exact Rust version and the Fortran version are corrected. Release workflows add a parts list (SBOM) and a build proof, the C archives get a pkg-config file, and a probe checks the GIL state of the Python module.
