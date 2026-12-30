@@ -71,7 +71,8 @@ fn each_function_has_a_pin_an_edge_test_and_a_place_in_the_report() {
     for (what, text) in [
         (
             "the plain-call pins",
-            read("tests/plain_api_unchanged.rs") + &read("tests/data/plain_api.txt"),
+            read("tests/plain_api_unchanged.rs")
+                + &read(&["tests", "data", "plain_api.txt"].join("/")),
         ),
         ("tests/edge_inputs.rs", read("tests/edge_inputs.rs")),
         ("the validation report", report),
