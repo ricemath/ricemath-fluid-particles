@@ -147,5 +147,5 @@ fn missing_installs_are_found() {
     let good = format!(
         "jobs:\n  t:\n    steps:\n      - run: |\n          sudo apt-get install -y cpanminus\n          echo \"PERL5LIB=x\" >> \"$GITHUB_ENV\"\n      - run: cpanm X\n      - run: pip install pytest\n      - run: python -m pytest\n      - uses: {SETUP_JAVA} # v5\n      - run: mvn package\n"
     );
-    assert!(check("good.yml", &good).is_empty());
+    assert_eq!(check("good.yml", &good).len(), 0);
 }
