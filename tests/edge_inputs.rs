@@ -178,7 +178,7 @@ fn functions_with_laws_closures_and_lists() {
             terminal_reynolds_number(a, b, schiller_naumann_drag_coefficient);
         terminal_velocity(a = 1e-4, b = 2500.0, c = 1000.0, d = 1e-3, e = 9.81, f = 1000.0) =>
             terminal_velocity(a, b, c, d, e, f, schiller_naumann_drag_coefficient);
-        stokes_terminal_velocity_law(a = 1e-4, b = 2500.0, c = 1000.0, d = 1e-3, e = 9.81) =>
+        stokes_terminal_velocity(a = 1e-4, b = 2500.0, c = 1000.0, d = 1e-3, e = 9.81) =>
             stokes_terminal_velocity(a, b, c, d, e);
         basset_history_force(a = 0.1, b = 0.2, c = 0.3, d = 0.01, e = 1e-4, f = 1000.0, g = 1e-3) =>
             basset_history_force(&[a, b, c], d, e, f, g);
