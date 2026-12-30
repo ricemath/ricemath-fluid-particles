@@ -11,9 +11,7 @@ This library calculates how small particles move through a fluid. A fluid is a g
 - Same bits on every platform: all transcendental math goes through `libm`. (A transcendental function is, for example, `exp` or `ln`.)
 - No extrapolation: a correlation outside its stated range returns an error. (A correlation is a formula that was fitted to measured data.)
 
-<!-- bibliography:begin -->
-Sources: 80 of 233 public functions have a complete source record and 153 are listed as gaps. See the [bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Install
 

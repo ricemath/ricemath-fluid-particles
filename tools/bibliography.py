@@ -5,8 +5,9 @@ docs/bibliography/functions.toml (one table for each public function) and the me
 docs/methods/<module>.md. docs/missing-citations.txt lists each function that is not complete;
 docs/bibliography/first-gaps.txt holds the names at the start and only gets shorter.
 --write makes works.bib, docs/pages/bibliography.md, the "# References" part of each rustdoc,
-a "Sources" line in docs/pages/functions.md and one README line. --check prints each fault with
-the name and what to write, and exits 1 when there is one.
+and a "Sources" line in each function section of docs/pages/functions.md. works.bib and
+docs/pages/bibliography.md are not in git: --check writes them and does not compare them. --check
+prints each fault with the name and what to write, and exits 1 when there is one.
 """
 
 from __future__ import annotations
@@ -28,8 +29,8 @@ READ_WORDS = {
     "none": "not read; the text was not available",
 }
 PROOF_MARK = {"derived": "**Derivation.**", "definition": "**Definition.**"}
-BEGIN, END = "<!-- bibliography:begin -->", "<!-- bibliography:end -->"
 PUB_FN = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
+MADE = {"docs/bibliography/works.bib", "docs/pages/bibliography.md"}
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*\{")
 
 
@@ -420,19 +421,6 @@ class Register:
             return f"written out in {entry['method']} ({entry['kind']} in this repository)."
         return "; ".join(self.cite(r["work"]) for r in entry.get("refs", [])) + "."
 
-    def readme(self, text: str) -> str:
-        """Set the README line with the true counts."""
-        total, done, gaps = self.counts()
-        line = (
-            f"Sources: {done} of {total} public functions have a complete source record and "
-            f"{gaps} are listed as gaps. See the [bibliography](docs/pages/bibliography.md)."
-        )
-        block = f"{BEGIN}\n{line}\n{END}\n\n"
-        pattern = re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n\n"
-        return re.sub(pattern, "", text, flags=re.DOTALL).replace(
-            "## Install\n", block + "## Install\n", 1
-        )
-
     def outputs(self) -> dict[pathlib.Path, str]:
         """Return every generated file with its text."""
         r = self.root
@@ -444,10 +432,14 @@ class Register:
         page = r / "docs/pages/functions.md"
         if page.exists():
             out[page] = self.functions_page(page.read_text(encoding="utf-8"))
-        readme = r / "README.md"
-        if readme.exists():
-            out[readme] = self.readme(readme.read_text(encoding="utf-8"))
         return out
+
+
+def save(path: pathlib.Path, text: str) -> None:
+    """Write a file when its text is not the same."""
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
 
 
 def main(argv: list[str]) -> int:
@@ -465,12 +457,12 @@ def main(argv: list[str]) -> int:
             print("\n".join("bibliography: " + f for f in faults), file=sys.stderr)
             return 1
         for path, text in reg.outputs().items():
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+            save(path, text)
         return 0
     for path, text in reg.outputs().items():
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
+        if path.relative_to(reg.root).as_posix() in MADE:
+            save(path, text)
+        elif not path.exists() or path.read_text(encoding="utf-8") != text:
             faults.append(
                 f"{path.relative_to(reg.root)}: differs from what --write gives; run --write"
             )
