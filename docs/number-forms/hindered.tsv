@@ -1,5 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-richardson_zaki_exponent	yes	native	-	-	-		1.0, 0.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-garside_al_dibouni_exponent	yes	native	-	-	-		1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-rowe_exponent	yes	native	-	-	-		1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-hindered_settling_velocity	yes	native	-	-	-		1.0, 0.5, 4.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+richardson_zaki_exponent	yes	native	yes	-	-		1.0, 0.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+garside_al_dibouni_exponent	yes	native	yes	-	-		1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+rowe_exponent	yes	native	yes	-	-		1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+hindered_settling_velocity	yes	native	yes	-	-		1.0, 0.5, 4.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+expanded_bed_voidage	yes	native	yes	rounded	yes		?	
+francis_wall_factor	yes	native	yes	-	-			?
+haberman_sayre_wall_factor	yes	native	yes	-	-			?
+munroe_wall_factor	yes	native	yes	-	-			?
+di_felice_wall_factor	yes	native	yes	rounded	yes		?	
