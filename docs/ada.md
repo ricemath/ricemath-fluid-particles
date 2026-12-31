@@ -10,7 +10,7 @@ The Ada package is a native port. It has no C code and no other library. It give
 
 ## Install
 
-The crate is not in the Alire index yet. Make a copy of this repository, then add the crate from the copy:
+Install the crate from a repository copy:
 
 ```sh
 alr with ricemath_fluid_particles --use=<path of the copy>/ada

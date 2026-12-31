@@ -2335,7 +2335,7 @@ Newest first. This list holds only what a Perl user can see. The [full CHANGELOG
 
 ### 0.1.0 (2026-12-08)
 
-- First release of the Rust crate on crates.io. The Perl module did not exist yet.
+- First release of the Rust crate on crates.io. The Perl module was first released with version 0.1.2.
 
 ## Help
 

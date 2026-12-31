@@ -38,6 +38,10 @@ FOOT = (
 )
 MARK = "<!-- user-page -->"
 PREP = "<!-- package: in preparation -->"
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 BANNED = re.split(
     r"\|",
     "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
@@ -150,6 +154,11 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | No
         )
         if not ok
     ]
+    faults += [
+        f"{name}: registry absence claim on line {number}: {line.strip()}"
+        for number, line in enumerate(text.splitlines(), start=1)
+        if not line.lstrip().startswith("|") and REGISTRY_ABSENCE.search(line)
+    ]
     special = pathlib.PurePath(name).name in SPECIAL
     if not special and "## Release notes" not in text:
         faults.append("## Release notes is missing")
@@ -218,6 +227,12 @@ def self_test() -> None:
     assert check_functions(fn.replace("### `slope`", "### `other`"), funcs)
     assert check_functions(fn.replace(PLAIN + " Gives the slope.", "x"), funcs)
     assert not bad(good)
+    faults = check_page(
+        "csharp/README.md", good + "\nThe package is not on NuGet yet.\n", funcs, plain
+    )
+    assert any("csharp/README.md: registry absence claim" in fault for fault in faults)
+    table = good + "\n| Other platforms | source | not on PyPI yet |\n"
+    assert not check_page("python/README.md", table, funcs, plain)
     assert not bad("no marker here fixture")
     assert bad(good.replace("### RafterLength", "### Other"))
     assert bad(good.replace("Tells you the length.", "Tells the length."))
