@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-eotvos_number	yes	native	yes	-	-		0.5_f64, 1.0, 9.0, 4.0, 2.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-morton_number	yes	native	yes	-	-		1.0_f64, 3.0, 1.0, 1.0, 9.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-mendelson_bubble_velocity	yes	native	yes	-	-		2.0_f64, 1.0, 3.0, 1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-davies_taylor_bubble_velocity	yes	native	yes	-	-		1.0_f64, 9.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-bubble_drag_coefficient_tomiyama_clean	yes	native	yes	-	-		1e4_f64, 4.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-bubble_drag_coefficient_tomiyama_contaminated	yes	native	yes	-	-		1.0_f64, 0.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-distorted_drag_coefficient_ishii_zuber	yes	native	yes	-	-		9.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-grace_terminal_velocity	yes	native	yes	-	-		5e-3_f64, 1.2, 998.0, 1e-3, 0.072, 9.81	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+eotvos_number	yes	native	-	-	-		0.5_f64, 1.0, 9.0, 4.0, 2.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+morton_number	yes	native	-	-	-		1.0_f64, 3.0, 1.0, 1.0, 9.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+mendelson_bubble_velocity	yes	native	-	-	-		2.0_f64, 1.0, 3.0, 1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+davies_taylor_bubble_velocity	yes	native	-	-	-		1.0_f64, 9.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+bubble_drag_coefficient_tomiyama_clean	yes	native	-	-	-		1e4_f64, 4.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+bubble_drag_coefficient_tomiyama_contaminated	yes	native	-	-	-		1.0_f64, 0.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+distorted_drag_coefficient_ishii_zuber	yes	native	-	-	-		9.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+grace_terminal_velocity	yes	native	-	-	-		5e-3_f64, 1.2, 998.0, 1e-3, 0.072, 9.81	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust

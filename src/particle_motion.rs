@@ -214,4 +214,3 @@ pub fn particle_trajectory_step<T: Float>(
     }
     Ok(next)
 }
-

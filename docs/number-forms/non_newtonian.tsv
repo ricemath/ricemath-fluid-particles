@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-power_law_particle_reynolds_number	yes	native	yes	-	-			ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-power_law_drag_coefficient_amu	yes	native	yes	-	-		0.5_f64, 1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-power_law_drag_coefficient_kmy	yes	native	yes	-	-		0.5_f64, 1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-power_law_terminal_velocity_amu	yes	native	yes	-	-		1e-3_f64, 2500.0, 1000.0, 1.0, 0.8, 9.81	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-power_law_terminal_velocity_kmy	yes	native	yes	-	-		1e-3_f64, 2500.0, 1000.0, 1.0, 0.8, 9.81	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-gravity_yield_number	yes	native	yes	-	-		5.0_f64, 0.5, 2000.0, 1000.0, 10.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+power_law_particle_reynolds_number	yes	native	-	-	-		0.1, 0.001, 1000.0, 1.0, 0.8	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+power_law_drag_coefficient_amu	yes	native	-	-	-		0.5_f64, 1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+power_law_drag_coefficient_kmy	yes	native	-	-	-		0.5_f64, 1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+power_law_terminal_velocity_amu	yes	native	-	-	-		1e-3_f64, 2500.0, 1000.0, 1.0, 0.8, 9.81	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+power_law_terminal_velocity_kmy	yes	native	-	-	-		1e-3_f64, 2500.0, 1000.0, 1.0, 0.8, 9.81	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+gravity_yield_number	yes	native	-	-	-		5.0_f64, 0.5, 2000.0, 1000.0, 10.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust

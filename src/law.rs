@@ -270,4 +270,3 @@ pub fn settling_velocity<T: Float>(
         |re| drag_coefficient(law, re),
     )
 }
-

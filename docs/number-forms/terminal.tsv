@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-stokes_terminal_velocity	yes	native	yes	-	-		1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+stokes_terminal_velocity	yes	native	-	-	-		1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
