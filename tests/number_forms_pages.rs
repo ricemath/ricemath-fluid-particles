@@ -5,7 +5,7 @@ use std::process::Command;
 #[test]
 fn public_page_reader_skips_only_declared_generated_forms() {
     // Given generated forms, when a page reader runs, then handwritten names still require pages.
-    let script = r#"
+    let script = r"
 import importlib.util
 import pathlib
 import tempfile
@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as folder:
     lib = 'pub use sample::{sample, sample_ratio, sample_f32, handwritten_ratio, handwritten_f32};'
     assert pages.public_functions(lib, root) == [
         'sample', 'handwritten_ratio', 'handwritten_f32']
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
