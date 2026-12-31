@@ -1,2 +1,2 @@
-- Record number-form formulas, examples and generator exclusions for the assigned particle modules; exclude generated wrappers from citation and function-documentation scans while retaining checks for handwritten forms.
-- Keep generated number-form signatures out of plain API pins while checking handwritten forms; keep the citation regression in the repository-only documentation suite so packaged tests need no Python tool.
+- Add 77 ratio/integer forms across fifteen particle modules, with six exact formulas, native generic f32 coverage and root exports alongside the existing plain exports. Record three unsupported callback ratio forms with reasons.
+- Correct number-form parsing of callback bounds and opening brackets. Keep generated declarations with their plain functions for citations, documentation, language coverage and API pins, while retaining checks for handwritten forms.
