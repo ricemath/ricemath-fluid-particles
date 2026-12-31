@@ -1,1 +1,2 @@
 - Add the number-forms generator and its gate check.
+- Fix bracket matching in the number-forms generator and run its regression self-test before the gate check.
