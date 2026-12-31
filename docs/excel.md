@@ -8,7 +8,7 @@ In Excel, you use the library as worksheet functions. You type a formula such as
 
 ## Install
 
-Nothing is published for Excel. There is no package registry and no AppSource entry. You build the add-in from a checkout of this repository. Two add-ins exist. They have the same function names, `FLUIDPARTICLES.<NAME>`. Choose one:
+Build the add-in from a checkout of this repository. Two add-ins exist. They have the same function names, `FLUIDPARTICLES.<NAME>`. Choose one:
 
 - **Office add-in (Office.js):** works in Excel on the web, on Mac and on Windows. It needs a small local web server (HTTPS, `localhost:3000`). It runs the library as a WebAssembly module (a compact program that runs inside the add-in). It has all 65 functions of this page. Steps are below.
 - **XLL add-in:** works in 64-bit Excel for Windows only. It needs no web server. An XLL is a native Excel add-in file that Excel loads directly. It is not signed. The install steps are in [the XLL page](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/excel-xll.md).
@@ -2366,7 +2366,7 @@ Every function of the library that is in the uncertainty scope has a `_U` form h
 
 Only what a user of Excel can see:
 
-- **0.1.1 (2026-12-13):** the Excel add-ins are in this repository, in no package registry. Build them from a checkout, as shown under Install. The Office add-in and the XLL use the same function names.
+- **0.1.1 (2026-12-13):** the Excel add-ins are in this repository. Build them from a checkout, as shown under Install. The Office add-in and the XLL use the same function names.
 - **0.1.0 (2026-12-08):** the Rust core has the 36 functions that the add-ins give as worksheet formulas: drag, dimensionless numbers, terminal velocity, settling over time, hindered settling, packed beds and minimum fluidization. A function outside the range of its method gives an error. It never extrapolates.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-particles/blob/main/CHANGELOG.md).
