@@ -1,0 +1,2 @@
+- Added docs/pages/examples.md with four worked examples from daily work, each with Rust and Python code and a printed result.
+- Added tests/examples_page.rs: it runs the Rust examples and fails when a printed result on the page is wrong.
