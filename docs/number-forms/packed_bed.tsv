@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 ergun_pressure_gradient	yes	native	yes	-	-		1.0 / 512.0, 0.5, 1.0 / 64.0, 1024.0, 1.0 / 1024.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
 kta_pressure_gradient	yes	native	yes	-	-		1.0_f64 / 512.0, 0.375, 5.0 / 16_384.0, 1024.0, 1.0 / 1024.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-kozeny_carman_pressure_gradient	yes	native	yes	rounded	yes		?	
-ergun_superficial_velocity	yes	native	yes	rounded	yes		?	
+kozeny_carman_pressure_gradient	yes	native	yes	-	-		1.0 / 512.0, 0.5, 1.0 / 512.0, 1024.0, 1.0 / 1024.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+ergun_superficial_velocity	yes	native	yes	-	-		1.0_f64 / 512.0, 0.5, 2096.0, 1024.0, 1.0 / 1024.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust

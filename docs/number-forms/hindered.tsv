@@ -3,8 +3,8 @@ richardson_zaki_exponent	yes	native	yes	-	-		1.0, 0.0	ratio/integer: generator c
 garside_al_dibouni_exponent	yes	native	yes	-	-		1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
 rowe_exponent	yes	native	yes	-	-		1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
 hindered_settling_velocity	yes	native	yes	-	-		1.0, 0.5, 4.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-expanded_bed_voidage	yes	native	yes	rounded	yes		?	
-francis_wall_factor	yes	native	yes	-	-			?
-haberman_sayre_wall_factor	yes	native	yes	-	-			?
-munroe_wall_factor	yes	native	yes	-	-			?
-di_felice_wall_factor	yes	native	yes	rounded	yes		?	
+expanded_bed_voidage	yes	native	yes	-	-		0.5, 1.0, 4.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+francis_wall_factor	yes	native	yes	-	-		0.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+haberman_sayre_wall_factor	yes	native	yes	-	-		0.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+munroe_wall_factor	yes	native	yes	-	-		0.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+di_felice_wall_factor	yes	native	yes	-	-		1.0_f64, 0.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust

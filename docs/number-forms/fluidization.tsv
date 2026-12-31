@@ -4,10 +4,10 @@ wen_yu_voidage_viscous	yes	native	yes	-	-		1.0_f64	ratio/integer: generator coun
 fluidized_bed_pressure_drop	yes	native	yes	-	-	height * (1 - voidage) * (rho_particle - rho_fluid) * g	1.0_f64, 0.5, 2000.0, 1000.0, 10.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
 bed_height_at_voidage	yes	native	yes	-	-	height0 * (1 - voidage0) / (1 - voidage)	2.0_f64, 0.4, 0.4	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
 ergun_minimum_fluidization_reynolds	yes	native	yes	-	-		1.0, 0.4, 1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-wen_yu_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		?	
-chitester_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		?	
-grace_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		?	
-richardson_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		?	
-saxena_vogel_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		?	
-babu_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		?	
-thonglimp_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		?	
+wen_yu_minimum_fluidization_reynolds	yes	native	yes	-	-		1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+chitester_minimum_fluidization_reynolds	yes	native	yes	-	-		1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+grace_minimum_fluidization_reynolds	yes	native	yes	-	-		1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+richardson_minimum_fluidization_reynolds	yes	native	yes	-	-		1.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+saxena_vogel_minimum_fluidization_reynolds	yes	native	yes	-	-		1.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+babu_minimum_fluidization_reynolds	yes	native	yes	-	-		1.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+thonglimp_minimum_fluidization_reynolds	yes	native	yes	-	-		1.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust

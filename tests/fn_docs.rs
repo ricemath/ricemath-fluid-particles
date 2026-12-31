@@ -119,7 +119,7 @@ fn given_crate_when_checked_then_all_public_functions_pass() {
 
 #[test]
 fn given_generated_forms_when_audited_then_handwritten_forms_still_need_docs() {
-    let script = r#"
+    let script = r"
 import pathlib
 import runpy
 import tempfile
@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory(dir='target') as directory:
     assert main() == 0
     (root / 'src/manual.rs').write_text('pub fn manual_ratio() {}\n')
     assert main() == 1
-"#;
+";
     // Given generated forms, when audited, then only handwritten functions require their own docs.
     let output = Command::new("python3")
         .current_dir(env!("CARGO_MANIFEST_DIR"))

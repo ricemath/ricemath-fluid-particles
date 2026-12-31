@@ -1707,8 +1707,3 @@ fn thonglimp_minimum_fluidization_reynolds_propagation<T: Float>(
         x,
     )
 }
-
-#[rustfmt::skip]
-#[path = "generated/fluidization.rs"]
-mod forms;
-pub use forms::*;

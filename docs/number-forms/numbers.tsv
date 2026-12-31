@@ -4,5 +4,5 @@ packed_bed_reynolds_number	yes	native	yes	-	-		0.01_f64, 2e-3, 1000.0, 1e-3, 0.5
 archimedes_number	yes	native	yes	-	-		1e-4_f64, 2650.0, 1000.0, 1e-3, 9.80665	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
 dimensionless_diameter	yes	native	yes	-	-		1e-3_f64, 2650.0, 1000.0, 1e-3, 9.81	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
 dimensionless_velocity	yes	native	yes	-	-		-0.1_f64, 2650.0, 1000.0, 1e-3, 9.81	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-stokes_number	yes	native	yes	rounded	yes		?	
-ferguson_church_dimensionless_velocity	yes	native	yes	rounded	yes		?	
+stokes_number	yes	native	yes	-	-		0.1_f64, 1e-3, 2650.0, 1e-3, 0.01	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+ferguson_church_dimensionless_velocity	yes	native	yes	-	-		1.0_f64, 18.0, 1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
