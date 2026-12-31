@@ -127,31 +127,60 @@ pub use number::{ExactNumber, Fraction};
 // Root-level re-exports of the public items of the function modules (design point C5).
 pub use drag_basic::{
     OSEEN_RE_MAX, SCHILLER_NAUMANN_RE_MAX, STOKES_RE_MAX, oseen_drag_coefficient,
-    schiller_naumann_drag_coefficient, stokes_drag_coefficient, oseen_drag_coefficient_ratio, schiller_naumann_drag_coefficient_ratio, stokes_drag_coefficient_ratio};
+    oseen_drag_coefficient_ratio, schiller_naumann_drag_coefficient,
+    schiller_naumann_drag_coefficient_ratio, stokes_drag_coefficient,
+    stokes_drag_coefficient_ratio,
+};
 pub use drag_curve::{
     CLIFT_GAUVIN_RE_MAX, HAIDER_LEVENSPIEL_RE_MAX, MORRISON_RE_MAX, clift_gauvin_drag_coefficient,
-    haider_levenspiel_drag_coefficient, morrison_drag_coefficient, clift_gauvin_drag_coefficient_ratio, haider_levenspiel_drag_coefficient_ratio, morrison_drag_coefficient_ratio};
+    clift_gauvin_drag_coefficient_ratio, haider_levenspiel_drag_coefficient,
+    haider_levenspiel_drag_coefficient_ratio, morrison_drag_coefficient,
+    morrison_drag_coefficient_ratio,
+};
 pub use drag_shape::{
     GANSER_RE_MAX, GANSER_SPHERICITY_MIN, HAIDER_LEVENSPIEL_SHAPE_RE_MAX,
-    HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN, ganser_drag_coefficient,
-    haider_levenspiel_shape_drag_coefficient, ganser_drag_coefficient_ratio, haider_levenspiel_shape_drag_coefficient_ratio};
+    HAIDER_LEVENSPIEL_SHAPE_SPHERICITY_MIN, ganser_drag_coefficient, ganser_drag_coefficient_ratio,
+    haider_levenspiel_shape_drag_coefficient, haider_levenspiel_shape_drag_coefficient_ratio,
+};
 pub use drag_simple::{
     CHENG_RE_MAX, KHAN_RICHARDSON_RE_MAX, ROUSE_RE_MAX, SWAMEE_OJHA_RE_MAX, cheng_drag_coefficient,
-    khan_richardson_drag_coefficient, rouse_drag_coefficient, swamee_ojha_drag_coefficient, cheng_drag_coefficient_ratio, khan_richardson_drag_coefficient_ratio, rouse_drag_coefficient_ratio, swamee_ojha_drag_coefficient_ratio};
+    cheng_drag_coefficient_ratio, khan_richardson_drag_coefficient,
+    khan_richardson_drag_coefficient_ratio, rouse_drag_coefficient, rouse_drag_coefficient_ratio,
+    swamee_ojha_drag_coefficient, swamee_ojha_drag_coefficient_ratio,
+};
 pub use fluidization::{
-    chitester_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds,
-    grace_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds, chitester_minimum_fluidization_reynolds_ratio, ergun_minimum_fluidization_reynolds_ratio, grace_minimum_fluidization_reynolds_ratio, wen_yu_minimum_fluidization_reynolds_ratio};
+    chitester_minimum_fluidization_reynolds, chitester_minimum_fluidization_reynolds_ratio,
+    ergun_minimum_fluidization_reynolds, ergun_minimum_fluidization_reynolds_ratio,
+    grace_minimum_fluidization_reynolds, grace_minimum_fluidization_reynolds_ratio,
+    wen_yu_minimum_fluidization_reynolds, wen_yu_minimum_fluidization_reynolds_ratio,
+};
 pub use hindered::{
-    expanded_bed_voidage, garside_al_dibouni_exponent, hindered_settling_velocity,
-    richardson_zaki_exponent, rowe_exponent, expanded_bed_voidage_ratio, garside_al_dibouni_exponent_ratio, hindered_settling_velocity_ratio, richardson_zaki_exponent_ratio, rowe_exponent_ratio};
-pub use law::{DragLaw, drag_coefficient, settling_velocity, drag_coefficient_ratio, settling_velocity_ratio};
-pub use numbers::{archimedes_number, packed_bed_reynolds_number, particle_reynolds_number, archimedes_number_ratio, packed_bed_reynolds_number_ratio, particle_reynolds_number_ratio};
+    expanded_bed_voidage, expanded_bed_voidage_ratio, garside_al_dibouni_exponent,
+    garside_al_dibouni_exponent_ratio, hindered_settling_velocity,
+    hindered_settling_velocity_ratio, richardson_zaki_exponent, richardson_zaki_exponent_ratio,
+    rowe_exponent, rowe_exponent_ratio,
+};
+pub use law::{
+    DragLaw, drag_coefficient, drag_coefficient_ratio, settling_velocity, settling_velocity_ratio,
+};
+pub use numbers::{
+    archimedes_number, archimedes_number_ratio, packed_bed_reynolds_number,
+    packed_bed_reynolds_number_ratio, particle_reynolds_number, particle_reynolds_number_ratio,
+};
 pub use packed_bed::{
     KOZENY_CARMAN_RE_MAX, KTA_RE_MAX, KTA_RE_MIN, KTA_VOIDAGE_MAX, KTA_VOIDAGE_MIN,
-    ergun_pressure_gradient, ergun_superficial_velocity, kozeny_carman_pressure_gradient,
-    kta_pressure_gradient, ergun_pressure_gradient_ratio, ergun_superficial_velocity_ratio, kozeny_carman_pressure_gradient_ratio, kta_pressure_gradient_ratio};
-pub use terminal::{stokes_terminal_velocity, terminal_reynolds_number, terminal_velocity, stokes_terminal_velocity_ratio};
-pub use transient::{stokes_relaxation_time, stokes_transient_distance, stokes_transient_velocity, stokes_relaxation_time_ratio, stokes_transient_distance_ratio, stokes_transient_velocity_ratio};
+    ergun_pressure_gradient, ergun_pressure_gradient_ratio, ergun_superficial_velocity,
+    ergun_superficial_velocity_ratio, kozeny_carman_pressure_gradient,
+    kozeny_carman_pressure_gradient_ratio, kta_pressure_gradient, kta_pressure_gradient_ratio,
+};
+pub use terminal::{
+    stokes_terminal_velocity, stokes_terminal_velocity_ratio, terminal_reynolds_number,
+    terminal_velocity,
+};
+pub use transient::{
+    stokes_relaxation_time, stokes_relaxation_time_ratio, stokes_transient_distance,
+    stokes_transient_distance_ratio, stokes_transient_velocity, stokes_transient_velocity_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
