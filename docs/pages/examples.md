@@ -78,7 +78,10 @@ fn example_3(out: &mut Vec<u8>) -> std::io::Result<()> {
     let voidage = 0.7; // fluid volume fraction, dimensionless
     let velocity = hindered_settling_velocity(terminal, voidage, n).unwrap();
     let recovered = expanded_bed_voidage(velocity, terminal, n).unwrap();
-    writeln!(out, "n = {n}; velocity = {velocity} m/s; voidage = {recovered}")
+    writeln!(
+        out,
+        "n = {n}; velocity = {velocity} m/s; voidage = {recovered}"
+    )
 }
 ```
 

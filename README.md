@@ -54,6 +54,8 @@ Import the functions that you need from the crate root:
 use ricemath_fluid_particles::{DragLaw, Error, settling_velocity};
 ```
 
+For worked calculations from daily work, read the [worked examples](docs/pages/examples.md).
+
 ## Quick start
 
 The first program calculates the settling velocity of a sand grain in water.

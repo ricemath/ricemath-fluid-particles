@@ -3,6 +3,8 @@
 use std::io::Write as _;
 use std::path::Path;
 
+type Example = fn(&mut Vec<u8>) -> std::io::Result<()>;
+
 fn example_1(out: &mut Vec<u8>) -> std::io::Result<()> {
     use ricemath_fluid_particles::{DragLaw, settling_velocity};
     let speed = settling_velocity(
@@ -80,8 +82,7 @@ fn examples_page_rust_blocks_match_the_test_file() {
 fn examples_page_printed_results_match_the_code() {
     // Given each example, when its code runs, then its printed line is the page's printed block.
     let Some(page) = read_page() else { return };
-    let examples: [fn(&mut Vec<u8>) -> std::io::Result<()>; 4] =
-        [example_1, example_2, example_3, example_4];
+    let examples: [Example; 4] = [example_1, example_2, example_3, example_4];
     for (index, run) in examples.iter().enumerate() {
         let mut out = Vec::new();
         run(&mut out).unwrap();
