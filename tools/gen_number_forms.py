@@ -105,9 +105,17 @@ def closing(text: str, start: int) -> int:
     """Return the place after the bracket that closes the bracket before `start`."""
     depth = 1
     while depth and start < len(text):
-        depth += (text[start] in "([{ ") - (text[start] in ")]}")
+        depth += (text[start] in "([{") - (text[start] in ")]}")
         start += 1
     return start
+
+
+def self_test() -> None:
+    """Check bracket matching on a signature with a slice parameter."""
+    text = "pub fn f(a: f64, b: &[f64]) -> Result<f64, Error> { body }"
+    if closing(text, 9) != 27:
+        sys.exit("self-test FAILED: closing did not return 27")
+    print("self-test ok: closing returns 27")
 
 
 def kind_of(type_: str) -> str:
@@ -752,7 +760,9 @@ def check(*, complete: bool) -> None:
 def main() -> None:
     """Run the command."""
     args = sys.argv[1:]
-    if args[:1] == ["--write"] and args[1:]:
+    if args == ["--self-test"]:
+        self_test()
+    elif args[:1] == ["--write"] and args[1:]:
         for m in args[1:]:
             for path, text in files_of(m).items():
                 path.parent.mkdir(parents=True, exist_ok=True)
