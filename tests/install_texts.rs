@@ -14,14 +14,22 @@ fn package_install_pages_use_versioned_commands_before_source_steps() {
     }
 
     let csharp = read("csharp/README.md");
-    let csharp_command = csharp.find("dotnet add package RiceMath.FluidParticles --version 0.1.2").unwrap();
-    let csharp_fallback = csharp.find("If the registry does not have this version").unwrap();
+    let csharp_command = csharp
+        .find("dotnet add package RiceMath.FluidParticles --version 0.1.2")
+        .unwrap();
+    let csharp_fallback = csharp
+        .find("If the registry does not have this version")
+        .unwrap();
     assert!(csharp_command < csharp_fallback);
 
     let java = read("java/README.md");
     let java_maven = java.find("<version>0.1.2</version>").unwrap();
-    let java_gradle = java.find("implementation 'com.ricemath:ricemath-fluid-particles:0.1.2'").unwrap();
-    let java_fallback = java.find("If the registry does not have this version").unwrap();
+    let java_gradle = java
+        .find("implementation 'com.ricemath:ricemath-fluid-particles:0.1.2'")
+        .unwrap();
+    let java_fallback = java
+        .find("If the registry does not have this version")
+        .unwrap();
     assert!(java_maven < java_fallback);
     assert!(java_gradle < java_fallback);
 

@@ -155,7 +155,7 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str | No
         if not ok
     ]
     faults += [
-        f"registry absence claim on line {number}: {line.strip()}"
+        f"{name}: registry absence claim on line {number}: {line.strip()}"
         for number, line in enumerate(text.splitlines(), start=1)
         if not line.lstrip().startswith("|") and REGISTRY_ABSENCE.search(line)
     ]
