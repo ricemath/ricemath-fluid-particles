@@ -7152,7 +7152,7 @@ function holzer_sommerfeld_drag_coefficient_measured(re, sphericity, crosswise_s
   real(c_double), intent(in), optional :: correlation(:,:)
   type(rm_measured_result) :: res
   real(c_double) :: values(3), std_devs(3), grad(3)
-  character(len=16), parameter :: names(3) = [character(len=16) :: "re", "sphericity", &
+  character(len=20), parameter :: names(3) = [character(len=20) :: "re", "sphericity", &
     "crosswise_sphericity"]
   real(c_double), target :: corr(9)
   type(c_ptr) :: corr_ptr

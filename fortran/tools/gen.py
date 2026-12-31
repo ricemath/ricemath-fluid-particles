@@ -362,6 +362,7 @@ def measured_wrapper(fn: dict[str, Any]) -> str:
     head = f"function {name}_measured({', '.join(args)}, correlation) result(res)"
     if len(head) > 100:
         head = wrap_call(f"function {name}_measured(", [*args, "correlation"], ") result(res)", 0)
+    width = max(16, *(len(a) for a in args))
     lines = [head]
     lines.append(f"  type(rm_measured), intent(in) :: {', '.join(args)}")
     lines.extend(
@@ -370,7 +371,7 @@ def measured_wrapper(fn: dict[str, Any]) -> str:
             "  type(rm_measured_result) :: res",
             f"  real(c_double) :: values({n}), std_devs({n}), grad({n})",
             wrap_call(
-                "character(len=16), parameter :: names(" + str(n) + ") = [character(len=16) :: ",
+                f"character(len={width}), parameter :: names({n}) = [character(len={width}) :: ",
                 [f'"{a}"' for a in args],
                 "]",
                 indent=2,
