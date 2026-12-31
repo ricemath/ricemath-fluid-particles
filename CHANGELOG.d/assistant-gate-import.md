@@ -1,0 +1,1 @@
+- Run the assistant checks with the checkout's Python import path so both checks can load the package.

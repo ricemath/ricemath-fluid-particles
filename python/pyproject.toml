@@ -50,4 +50,7 @@ module-name = "pyrmathfluidparticles._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 locked = true
-include = [{ path = "pyrmathfluidparticles/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathfluidparticles/_lib/*", format = "wheel" },
+    { path = "pyrmathfluidparticles/assistant.json", format = "wheel" },
+]
