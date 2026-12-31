@@ -11,7 +11,7 @@ This page is for VB.NET with .NET 10 or newer. VBA in Office is not covered: for
 
 ## Install
 
-The package is not on a package index. Build it from the source folder:
+Build the Visual Basic example from the source folder:
 
 1. Build the C library: `cargo build --release -p ricemath-fluid-particles-capi`.
 2. In your project file, add a project reference to the assembly:
@@ -981,7 +981,7 @@ Returns the C library version as a string. It has no inputs.
 
 ## Release notes
 
-No release yet. The Visual Basic package is the C# assembly with this page, an example and tests.
+The Visual Basic example uses the C# assembly described above, with this page and its own tests.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

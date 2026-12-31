@@ -8,19 +8,17 @@ Use .NET 10 or newer. No third-party package is needed.
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source:
+```sh
+dotnet add package RiceMath.FluidParticles --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library: `cargo build --release -p ricemath-fluid-particles-capi`.
 2. Build the project: `dotnet build csharp/src/RiceMath.FluidParticles.csproj`.
 3. In your project, run `dotnet add reference csharp/src/RiceMath.FluidParticles.csproj`.
 4. Set the environment variable `RICEMATH_FLUID_PARTICLES_LIB` to the full path of the C library
    (from `target/release/`).
-
-When the package is on NuGet, this command installs it:
-
-```
-dotnet add package RiceMath.FluidParticles
-```
 
 The NuGet package holds the C library, so you install nothing else.
 
