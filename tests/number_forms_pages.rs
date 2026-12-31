@@ -28,7 +28,11 @@ with tempfile.TemporaryDirectory() as folder:
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("run the page reader regression");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 #[test]
@@ -39,5 +43,9 @@ fn r_documentation_matches_its_generator() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("check the R generated files");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
