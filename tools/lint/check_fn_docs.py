@@ -128,7 +128,7 @@ def main() -> int:
     faults = []
     for path in sorted((root / "src").rglob("*.rs")):
         # Generated number forms receive documentation from the plain functions.
-        if "generated" in path.relative_to(root / "src").parts:
+        if path.is_relative_to(root / "src" / "generated"):
             continue
         faults.extend(check_source(path.relative_to(root), path.read_text(encoding="utf-8")))
     for fault in faults:

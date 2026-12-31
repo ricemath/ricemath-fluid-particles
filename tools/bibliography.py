@@ -63,7 +63,7 @@ def public_functions(root: pathlib.Path) -> dict[str, tuple[pathlib.Path, str]]:
     found: dict[str, tuple[pathlib.Path, str]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
         # Generated number forms inherit the sources of their plain functions.
-        if "generated" in path.relative_to(root / "src").parts:
+        if path.is_relative_to(root / "src" / "generated"):
             continue
         owner = None
         for line in path.read_text(encoding="utf-8").splitlines():
