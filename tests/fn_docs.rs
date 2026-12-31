@@ -116,3 +116,33 @@ fn given_crate_when_checked_then_all_public_functions_pass() {
     };
     assert!(output.status.success(), "{output:?}");
 }
+
+#[test]
+fn given_generated_forms_when_audited_then_handwritten_forms_still_need_docs() {
+    let script = r#"
+import pathlib
+import runpy
+import tempfile
+
+source = pathlib.Path('tools/lint/check_fn_docs.py').read_text()
+with tempfile.TemporaryDirectory(dir='target') as directory:
+    root = pathlib.Path(directory)
+    (root / 'tools/lint').mkdir(parents=True)
+    (root / 'src/generated/nested').mkdir(parents=True)
+    tool = root / 'tools/lint/check_fn_docs.py'
+    tool.write_text(source)
+    (root / 'src/generated/forms.rs').write_text('pub fn auto_ratio() {}\n')
+    (root / 'src/generated/nested/forms.rs').write_text('pub fn nested_f32() {}\n')
+    main = runpy.run_path(str(tool))['main']
+    assert main() == 0
+    (root / 'src/manual.rs').write_text('pub fn manual_ratio() {}\n')
+    assert main() == 1
+"#;
+    // Given generated forms, when audited, then only handwritten functions require their own docs.
+    let output = Command::new("python3")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["-I", "-c", script])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}

@@ -1,0 +1,1 @@
+- Record number-form formulas, examples and generator exclusions for the assigned particle modules; exclude generated wrappers from citation and function-documentation scans while retaining checks for handwritten forms.
