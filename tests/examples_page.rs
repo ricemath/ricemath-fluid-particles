@@ -32,7 +32,10 @@ fn example_3(out: &mut Vec<u8>) -> std::io::Result<()> {
     let voidage = 0.7; // fluid volume fraction, dimensionless
     let velocity = hindered_settling_velocity(terminal, voidage, n).unwrap();
     let recovered = expanded_bed_voidage(velocity, terminal, n).unwrap();
-    writeln!(out, "n = {n}; velocity = {velocity} m/s; voidage = {recovered}")
+    writeln!(
+        out,
+        "n = {n}; velocity = {velocity} m/s; voidage = {recovered}"
+    )
 }
 
 fn example_4(out: &mut Vec<u8>) -> std::io::Result<()> {
@@ -65,7 +68,10 @@ fn examples_page_rust_blocks_match_the_test_file() {
     for block in page.split("```rust\n").skip(1) {
         blocks += 1;
         let body = block.split_once("```").unwrap().0.trim_end();
-        assert!(source.contains(body), "Rust block {blocks} must match the test file");
+        assert!(
+            source.contains(body),
+            "Rust block {blocks} must match the test file"
+        );
     }
     assert!(blocks >= 3, "the page needs at least three Rust examples");
 }
