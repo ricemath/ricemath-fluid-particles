@@ -1,2 +1,3 @@
 - Add 77 ratio/integer forms across fifteen particle modules, with seven exact formulas, native generic f32 coverage and root exports alongside the existing plain exports. Record three unsupported callback ratio forms with reasons.
 - Correct number-form parsing of callback bounds and opening brackets. Keep generated declarations with their plain functions for citations, documentation, language coverage and API pins, while retaining checks for handwritten forms.
+- Keep number-form documentation regression checks in the repository: require their source files and a successful Python probe so the unpacked crate also passes with unavailable-tool stubs.
