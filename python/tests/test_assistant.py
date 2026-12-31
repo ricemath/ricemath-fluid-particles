@@ -8,11 +8,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_assistant_json_is_in_the_package() -> None:
-    """Given the package, when assistant.json is opened, then it equals docs/assistant/functions.json."""
+    """Given the package, when assistant.json is opened, then it equals the docs copy."""
     text = (importlib.resources.files("pyrmathfluidparticles") / "assistant.json").read_text(
         encoding="utf-8"
     )
     assert text == (ROOT / "docs/assistant/functions.json").read_text(encoding="utf-8")
     data = json.loads(text)
     assert data["library"] == "ricemath-fluid-particles"
-    assert [e["function"] for e in data["functions"]] == sorted(e["function"] for e in data["functions"])
+    assert [e["function"] for e in data["functions"]] == sorted(
+        e["function"] for e in data["functions"]
+    )
