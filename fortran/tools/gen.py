@@ -1144,42 +1144,40 @@ contains
     integer, intent(inout) :: rows, faults
     real(c_double) :: args(8), oracle, scale, kval
     integer :: i, n
-    logical :: ok
     character(len=64) :: name, variant
     if (nfields < 12) then
-      call fault(line, "short row", rows, faults)
+      call fault(line, "short row", faults)
       return
     end if
-    name = fields(1)
-    variant = fields(2)
+    name = fields(1)(1:len(name))
+    variant = fields(2)(1:len(variant))
     n = 0
     args = 0.0_c_double
     do i = 3, 7
       if (trim(fields(i)) == "-") cycle
       n = n + 1
       if (.not. parse_real(fields(i), args(n))) then
-        call fault(line, "bad number", rows, faults)
+        call fault(line, "bad number", faults)
         return
       end if
     end do
     if (trim(fields(8)) == "-") then
       if (.not. parse_real(fields(9), oracle)) then
-        call fault(line, "bad oracle", rows, faults)
+        call fault(line, "bad oracle", faults)
         return
       end if
       if (.not. parse_real(fields(11), scale)) then
-        call fault(line, "bad scale", rows, faults)
+        call fault(line, "bad scale", faults)
         return
       end if
       if (.not. parse_real(fields(12), kval)) then
-        call fault(line, "bad k", rows, faults)
+        call fault(line, "bad k", faults)
         return
       end if
       call check_value(name, prec, variant, args, oracle, scale, kval, .false., line, rows, faults)
     else
       call check_error(name, prec, variant, args, fields(8), line, rows, faults)
     end if
-    ok = .true.
   end subroutine play_standard
 
   subroutine play_arity(fields, nfields, prec, line, rows, faults)
@@ -1190,26 +1188,26 @@ contains
     real(c_double) :: args(8), oracle, kval
     integer :: n, i
     character(len=64) :: name
-    name = fields(1)
+    name = fields(1)(1:len(name))
     n = arity_of(name)
     if (n < 0 .or. nfields < n + 4) then
-      call fault(line, "arity row", rows, faults)
+      call fault(line, "arity row", faults)
       return
     end if
     args = 0.0_c_double
     do i = 1, n
       if (.not. parse_real(fields(i + 1), args(i))) then
-        call fault(line, "bad number", rows, faults)
+        call fault(line, "bad number", faults)
         return
       end if
     end do
     if (trim(fields(n + 2)) == "-") then
       if (.not. parse_real(fields(n + 3), oracle)) then
-        call fault(line, "bad oracle", rows, faults)
+        call fault(line, "bad oracle", faults)
         return
       end if
       if (.not. parse_real(fields(n + 4), kval)) then
-        call fault(line, "bad k", rows, faults)
+        call fault(line, "bad k", faults)
         return
       end if
       call check_value(name, prec, "-", args, oracle, abs(oracle), kval, .false., @LRF@
@@ -1226,19 +1224,19 @@ contains
     real(c_double) :: args(8), oracle, kval
     integer :: i
     if (nfields < 9) then
-      call fault(line, "five row", rows, faults)
+      call fault(line, "five row", faults)
       return
     end if
     args = 0.0_c_double
     do i = 1, 5
       if (.not. parse_real(fields(i + 1), args(i))) then
-        call fault(line, "bad number", rows, faults)
+        call fault(line, "bad number", faults)
         return
       end if
     end do
     if (trim(fields(7)) == "-") then
       if (.not. parse_real(fields(8), oracle) .or. .not. parse_real(fields(9), kval)) then
-        call fault(line, "bad oracle", rows, faults)
+        call fault(line, "bad oracle", faults)
         return
       end if
       call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., @LRF@
@@ -1255,11 +1253,11 @@ contains
     real(c_double) :: args(8), re, wall, oracle, kval
     integer :: n
     if (nfields < 6) then
-      call fault(line, "wall row", rows, faults)
+      call fault(line, "wall row", faults)
       return
     end if
     if (.not. parse_real(fields(2), re) .or. .not. parse_real(fields(3), wall)) then
-      call fault(line, "bad number", rows, faults)
+      call fault(line, "bad number", faults)
       return
     end if
     n = arity_of(fields(1))
@@ -1272,7 +1270,7 @@ contains
     end if
     if (trim(fields(4)) == "-") then
       if (.not. parse_real(fields(5), oracle) .or. .not. parse_real(fields(6), kval)) then
-        call fault(line, "bad oracle", rows, faults)
+        call fault(line, "bad oracle", faults)
         return
       end if
       call check_value(fields(1), prec, "-", args, oracle, abs(oracle), kval, .false., @LRF@
@@ -1290,18 +1288,18 @@ contains
     integer :: n, i
     n = arity_of(fields(1))
     if (n < 0 .or. nfields < n + 3) then
-      call fault(line, "bed row", rows, faults)
+      call fault(line, "bed row", faults)
       return
     end if
     args = 0.0_c_double
     do i = 1, n
       if (.not. parse_real(fields(i + 1), args(i))) then
-        call fault(line, "bad number", rows, faults)
+        call fault(line, "bad number", faults)
         return
       end if
     end do
     if (.not. parse_real(fields(n + 2), oracle) .or. .not. parse_real(fields(n + 3), kval)) then
-      call fault(line, "bad oracle", rows, faults)
+      call fault(line, "bad oracle", faults)
       return
     end if
     scale = max(abs(oracle), 1.0_c_double)
@@ -1316,26 +1314,26 @@ contains
     real(c_double) :: args(8), oracle, kval, scale, rp, rf
     integer :: i
     character(len=64) :: name
-    name = fields(1)
+    name = fields(1)(1:len(name))
     args = 0.0_c_double
     if (trim(name) == "hadamard_rybczynski_terminal_velocity") then
       if (nfields < 9) then
-        call fault(line, "terminal row", rows, faults)
+        call fault(line, "terminal row", faults)
         return
       end if
       do i = 1, 6
         if (.not. parse_real(fields(i + 1), args(i))) then
-          call fault(line, "bad number", rows, faults)
+          call fault(line, "bad number", faults)
           return
         end if
       end do
       if (.not. parse_real(fields(8), oracle) .or. .not. parse_real(fields(9), kval)) then
-        call fault(line, "bad oracle", rows, faults)
+        call fault(line, "bad oracle", faults)
         return
       end if
       rp = args(2)
       rf = args(3)
-      if (abs(rp - rf) == 0.0_c_double) then
+      if (abs(rp - rf) <= 0.0_c_double) then
         scale = max(abs(oracle), 1.0_c_double)
       else
         scale = abs(oracle) + abs(oracle) * (abs(rp) + abs(rf)) / abs(rp - rf)
@@ -1344,24 +1342,24 @@ contains
       return
     end if
     if (nfields < 7) then
-      call fault(line, "sphere row", rows, faults)
+      call fault(line, "sphere row", faults)
       return
     end if
     if (trim(fields(4)) == "X") return
     if (trim(name) == "hadamard_rybczynski_factor") then
       if (.not. parse_real(fields(2), args(1))) then
-        call fault(line, "bad number", rows, faults)
+        call fault(line, "bad number", faults)
         return
       end if
     else
       if (.not. parse_real(fields(2), args(1)) .or. .not. parse_real(fields(3), args(2))) then
-        call fault(line, "bad number", rows, faults)
+        call fault(line, "bad number", faults)
         return
       end if
     end if
     if (trim(fields(5)) == "-") then
       if (.not. parse_real(fields(6), oracle) .or. .not. parse_real(fields(7), kval)) then
-        call fault(line, "bad oracle", rows, faults)
+        call fault(line, "bad oracle", faults)
         return
       end if
       call check_value(name, prec, "-", args, oracle, abs(oracle), kval, .false., @LRF@
@@ -1385,18 +1383,18 @@ contains
     if (k == 0) return
     call split_on(fields(2), ",", parts, nparts)
     if (nparts > 8) then
-      call fault(line, "too many args", rows, faults)
+      call fault(line, "too many args", faults)
       return
     end if
     args = 0.0_c_double
     do i = 1, nparts
       if (.not. parse_real(parts(i), args(i))) then
-        call fault(line, "bad number", rows, faults)
+        call fault(line, "bad number", faults)
         return
       end if
     end do
     if (.not. parse_real(fields(3), want)) then
-      call fault(line, "bad oracle", rows, faults)
+      call fault(line, "bad oracle", faults)
       return
     end if
     if (prec == 64) then
@@ -1422,7 +1420,7 @@ contains
     call call_named(name, prec, variant, args, res64, res32, known)
     rows = rows + 1
     if (.not. known) then
-      call fault(line, "unknown function", rows, faults)
+      call fault(line, "unknown function", faults)
       return
     end if
     if (prec == 64) then
@@ -1435,18 +1433,18 @@ contains
       eps = real(epsilon(1.0_c_float), c_double)
     end if
     if (status /= 0) then
-      call fault(line, "unexpected status", rows, faults)
+      call fault(line, "unexpected status", faults)
       return
     end if
     if (direct) then
       bound = kval * scale
-    else if (scale == 0.0_c_double) then
-      if (got /= oracle) call fault(line, "not exact", rows, faults)
+    else if (scale <= 0.0_c_double) then
+      if (.not. (got <= oracle .and. got >= oracle)) call fault(line, "not exact", faults)
       return
     else
       bound = kval * eps * scale
     end if
-    if (abs(got - oracle) > bound) call fault(line, "outside bound", rows, faults)
+    if (abs(got - oracle) > bound) call fault(line, "outside bound", faults)
     kind = status
   end subroutine check_value
 
@@ -1463,7 +1461,7 @@ contains
     call call_named(name, prec, variant, args, res64, res32, known)
     rows = rows + 1
     if (.not. known) then
-      call fault(line, "unknown function", rows, faults)
+      call fault(line, "unknown function", faults)
       return
     end if
     if (prec == 64) then
@@ -1476,7 +1474,7 @@ contains
       got_field = res32%field
     end if
     if (status == 0) then
-      call fault(line, "missing error", rows, faults)
+      call fault(line, "missing error", faults)
       return
     end if
     slash = index(expect, ":")
@@ -1492,11 +1490,11 @@ contains
       field = expect(slash + 1:)
     end if
     if (kind_label(kind) /= trim(label)) then
-      call fault(line, "wrong kind", rows, faults)
+      call fault(line, "wrong kind", faults)
       return
     end if
     if (field /= "" .and. trim(got_field) /= trim(field)) then
-      call fault(line, "wrong field "//trim(got_field), rows, faults)
+      call fault(line, "wrong field "//trim(got_field), faults)
     end if
   end subroutine check_error
 
@@ -1528,9 +1526,9 @@ contains
     end do
   end subroutine require_seen
 
-  subroutine fault(line, why, rows, faults)
+  subroutine fault(line, why, faults)
     character(len=*), intent(in) :: line, why
-    integer, intent(inout) :: rows, faults
+    integer, intent(inout) :: faults
     faults = faults + 1
     if (faults <= 8) write(error_unit, "(a)") trim(why)//": "//line(1:min(len_trim(line), 240))
   end subroutine fault
