@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-stokes_relaxation_time	yes	native	yes	-	-	rho_particle * diameter**2 / (18 * mu)	1e-4_f64, 2650.0, 1e-3	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-stokes_transient_velocity	yes	native	yes	-	-		0.0_f64, 0.01, -0.5, 0.02	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-stokes_transient_distance	yes	native	yes	-	-		0.0_f64, 0.01, -0.5, 0.02	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+stokes_relaxation_time	yes	native	yes	exact	yes	rho_particle * diameter**2 / (18 * mu)	1e-4_f64, 2650.0, 1e-3	
+stokes_transient_velocity	yes	native	yes	rounded	yes		0.0_f64, 0.01, -0.5, 0.02	
+stokes_transient_distance	yes	native	yes	rounded	yes		0.0_f64, 0.01, -0.5, 0.02	

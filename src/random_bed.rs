@@ -256,3 +256,8 @@ fn random_bed_voidage_dixon_dual(x: [f64; 1]) -> Dual<1> {
     let [r] = Dual::vars(x);
     (r.k(0.412).plus(0.05) * r).plus(0.4)
 }
+
+#[rustfmt::skip]
+#[path = "generated/random_bed.rs"]
+mod forms;
+pub use forms::*;

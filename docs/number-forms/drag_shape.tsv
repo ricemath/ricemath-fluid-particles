@@ -1,8 +1,8 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-hadamard_rybczynski_factor	yes	native	yes	-	-	(2 / 3 + viscosity_ratio) / (1 + viscosity_ratio)	0.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-hadamard_rybczynski_drag_coefficient	yes	native	yes	-	-	24 / re * (2 / 3 + viscosity_ratio) / (1 + viscosity_ratio)	0.5_f64, 0.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-hadamard_rybczynski_terminal_velocity	yes	native	yes	-	-		1e-4_f64, 1000.01, 1000.0, 1e-3, 0.0, 9.81	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-haider_levenspiel_shape_drag_coefficient	yes	native	yes	-	-		1.0, 0.7	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-ganser_drag_coefficient	yes	native	yes	-	-		1.0, 0.7	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-holzer_sommerfeld_drag_coefficient	yes	native	yes	-	-		100.0_f64, 0.7, 0.6	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-tran_cong_drag_coefficient	yes	native	yes	-	-		100.0_f64, 1.0, 1.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+hadamard_rybczynski_factor	yes	native	yes	exact	yes	(2 / 3 + viscosity_ratio) / (1 + viscosity_ratio)	0.0_f64	
+hadamard_rybczynski_drag_coefficient	yes	native	yes	exact	yes	24 / re * (2 / 3 + viscosity_ratio) / (1 + viscosity_ratio)	0.5_f64, 0.0	
+hadamard_rybczynski_terminal_velocity	yes	native	yes	rounded	yes		1e-4_f64, 1000.01, 1000.0, 1e-3, 0.0, 9.81	
+haider_levenspiel_shape_drag_coefficient	yes	native	yes	rounded	yes		1.0, 0.7	
+ganser_drag_coefficient	yes	native	yes	rounded	yes		1.0, 0.7	
+holzer_sommerfeld_drag_coefficient	yes	native	yes	rounded	yes		100.0_f64, 0.7, 0.6	
+tran_cong_drag_coefficient	yes	native	yes	rounded	yes		100.0_f64, 1.0, 1.0	

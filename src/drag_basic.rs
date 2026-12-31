@@ -411,6 +411,11 @@ pub fn schiller_naumann_drag_coefficient_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/drag_basic.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{
