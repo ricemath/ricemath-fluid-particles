@@ -180,3 +180,35 @@ with tempfile.TemporaryDirectory(dir='target') as directory:
         String::from_utf8_lossy(&output.stderr),
     );
 }
+
+#[test]
+fn generated_exports_follow_plain_pages_but_manual_forms_need_sections() {
+    // Given generated and manual exports, when pages are checked, then only generated forms inherit sections.
+    let script = r"
+import pathlib
+import runpy
+import tempfile
+
+check = runpy.run_path('tools/check_pages.py')['run']
+with tempfile.TemporaryDirectory(dir='target') as directory:
+    root = pathlib.Path(directory)
+    (root / 'src/generated/nested').mkdir(parents=True)
+    (root / 'docs/pages').mkdir(parents=True)
+    (root / 'src/lib.rs').write_text(
+        'pub use plain::{auto_ratio, auto_f32, manual_ratio, manual_f32};\n'
+    )
+    (root / 'src/generated/forms.rs').write_text('pub fn auto_ratio() {}\n')
+    (root / 'src/generated/nested/forms.rs').write_text('pub fn auto_f32() {}\n')
+    (root / 'docs/pages/functions.md').write_text('')
+    faults = check(root)
+    assert not any('auto_ratio' in f or 'auto_f32' in f for f in faults), faults
+    assert any('no ### header for manual_ratio' in f for f in faults), faults
+    assert any('no ### header for manual_f32' in f for f in faults), faults
+";
+    let output = Command::new("python3")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["-I", "-c", script])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}
