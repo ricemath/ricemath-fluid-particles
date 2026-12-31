@@ -751,9 +751,8 @@ fn morton_number_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, f64::INFINITY),
@@ -848,9 +847,8 @@ fn mendelson_bubble_velocity_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, f64::INFINITY),
@@ -942,9 +940,8 @@ fn davies_taylor_bubble_velocity_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
         names,
         full,
@@ -1033,9 +1030,8 @@ fn bubble_drag_coefficient_tomiyama_clean_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
         names,
         full,
@@ -1124,9 +1120,8 @@ fn bubble_drag_coefficient_tomiyama_contaminated_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
         names,
         full,
@@ -1214,9 +1209,8 @@ fn distorted_drag_coefficient_ishii_zuber_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
@@ -1316,9 +1310,8 @@ fn grace_terminal_velocity_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, f64::INFINITY),

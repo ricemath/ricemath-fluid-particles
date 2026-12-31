@@ -476,9 +476,8 @@ fn particle_reynolds_number_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (f64::NEG_INFINITY, f64::INFINITY),
             (0.0, f64::INFINITY),
@@ -587,9 +586,8 @@ fn packed_bed_reynolds_number_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (f64::NEG_INFINITY, f64::INFINITY),
             (0.0, f64::INFINITY),
@@ -698,9 +696,8 @@ fn archimedes_number_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, f64::INFINITY),
@@ -810,9 +807,8 @@ fn dimensionless_diameter_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, f64::INFINITY),
@@ -922,9 +918,8 @@ fn dimensionless_velocity_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (f64::NEG_INFINITY, f64::INFINITY),
             (0.0, f64::INFINITY),
@@ -1035,9 +1030,8 @@ fn stokes_number_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (f64::NEG_INFINITY, f64::INFINITY),
             (0.0, f64::INFINITY),
@@ -1146,9 +1140,8 @@ fn ferguson_church_dimensionless_velocity_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, f64::INFINITY),

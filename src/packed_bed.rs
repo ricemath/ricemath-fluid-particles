@@ -457,9 +457,8 @@ fn ergun_pressure_gradient_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, 1.0),
@@ -565,9 +564,8 @@ fn kta_pressure_gradient_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.36, 0.42),
@@ -684,9 +682,8 @@ fn kozeny_carman_pressure_gradient_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, 1.0),
@@ -799,9 +796,8 @@ fn ergun_superficial_velocity_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, 1.0),

@@ -362,9 +362,8 @@ fn stokes_terminal_velocity_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, f64::INFINITY),
