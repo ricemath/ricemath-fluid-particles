@@ -503,17 +503,12 @@ pub(crate) fn guard_difference<const N: usize>(
     Ok(())
 }
 
-/// Finish a calculation from a dual result: exact inputs lose their derivative unless `full`.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "stays: about 50 calls in 8 modules pass value, gradient, warnings and ranges together; a parameter struct would change every call site and the shared helper signature"
-)]
+/// Finish a dual result and its warning: exact inputs lose their derivative unless `full`.
 pub(crate) fn assemble<T: Float, const N: usize>(
     value: T,
     sd: [T; N],
-    out: Dual<N>,
+    (out, extra): (Dual<N>, Option<Warning>),
     lower: [[f64; N]; N],
-    extra: Option<Warning>,
     ranges: [(f64, f64); N],
     names: [&'static str; N],
     full: bool,
@@ -657,5 +652,5 @@ pub(crate) fn run<T: Float, const N: usize>(
     let lower = factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = core(x, sd.map(Float::to_f64), &lower)?;
-    assemble(value, sd, dual, lower, extra, ranges, names, full, x)
+    assemble(value, sd, (dual, extra), lower, ranges, names, full, x)
 }

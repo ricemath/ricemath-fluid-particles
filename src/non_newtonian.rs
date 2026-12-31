@@ -447,9 +447,8 @@ fn power_law_particle_reynolds_number_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (f64::NEG_INFINITY, f64::INFINITY),
             (0.0, f64::INFINITY),
@@ -561,9 +560,8 @@ fn power_law_drag_coefficient_amu_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, 1.0), (0.1, 1.0)],
         names,
         full,
@@ -657,9 +655,8 @@ fn power_law_drag_coefficient_kmy_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, 1.0), (0.1, 1.0)],
         names,
         full,
@@ -786,9 +783,8 @@ fn power_law_terminal_velocity_amu_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (p2, f64::INFINITY),
@@ -925,9 +921,8 @@ fn power_law_terminal_velocity_kmy_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (p2, f64::INFINITY),
@@ -1032,9 +1027,8 @@ fn gravity_yield_number_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, f64::INFINITY),
