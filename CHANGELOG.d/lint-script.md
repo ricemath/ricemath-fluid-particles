@@ -1,1 +1,2 @@
 - Repository: `tools/lint.sh` lints the languages other than Rust and Python in one script; the gate runs it with `--all` and `tests/lint_script/run.sh` tests it.
+- Fortran: point the settling illustration at its existing location under `docs/images/` so the repository link check passes.
