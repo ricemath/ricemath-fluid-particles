@@ -214,3 +214,8 @@ pub fn particle_trajectory_step<T: Float>(
     }
     Ok(next)
 }
+
+#[rustfmt::skip]
+#[path = "generated/particle_motion.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ergun_pressure_gradient	yes	native	yes	rounded	yes		?	
+kta_pressure_gradient	yes	native	yes	rounded	yes		?	
+kozeny_carman_pressure_gradient	yes	native	yes	rounded	yes		?	
+ergun_superficial_velocity	yes	native	yes	rounded	yes		?	

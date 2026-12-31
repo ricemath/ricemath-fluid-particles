@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+richardson_zaki_exponent	yes	native	yes	rounded	yes		?	
+garside_al_dibouni_exponent	yes	native	yes	-	-			?
+rowe_exponent	yes	native	yes	-	-			?
+hindered_settling_velocity	yes	native	yes	rounded	yes		?	
+expanded_bed_voidage	yes	native	yes	rounded	yes		?	
+francis_wall_factor	yes	native	yes	-	-			?
+haberman_sayre_wall_factor	yes	native	yes	-	-			?
+munroe_wall_factor	yes	native	yes	-	-			?
+di_felice_wall_factor	yes	native	yes	rounded	yes		?	

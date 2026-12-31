@@ -393,3 +393,8 @@ fn stokes_terminal_velocity_dual(
     let warning = uncertain::near(re.v, spread, 0.0, STOKES_RE_MAX, "diameter");
     Ok((v, warning))
 }
+
+#[rustfmt::skip]
+#[path = "generated/terminal.rs"]
+mod forms;
+pub use forms::*;

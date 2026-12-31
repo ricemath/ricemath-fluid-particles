@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+power_law_particle_reynolds_number	yes	native	yes	rounded	yes		?	
+power_law_drag_coefficient_amu	yes	native	yes	rounded	yes		?	
+power_law_drag_coefficient_kmy	yes	native	yes	rounded	yes		?	
+power_law_terminal_velocity_amu	yes	native	yes	rounded	yes		?	
+power_law_terminal_velocity_kmy	yes	native	yes	rounded	yes		?	
+gravity_yield_number	yes	native	yes	rounded	yes		?	

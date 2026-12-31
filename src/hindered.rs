@@ -1343,3 +1343,8 @@ fn di_felice_wall_factor_dual(x: [f64; 2]) -> Pair<2> {
     let base = w.k(-1.0).plus(1.0) / w.k(-0.33).plus(1.0);
     (base.pw(exponent), None)
 }
+
+#[rustfmt::skip]
+#[path = "generated/hindered.rs"]
+mod forms;
+pub use forms::*;

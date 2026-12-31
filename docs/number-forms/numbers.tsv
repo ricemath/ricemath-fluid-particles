@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+particle_reynolds_number	yes	native	yes	rounded	yes		?	
+packed_bed_reynolds_number	yes	native	yes	rounded	yes		?	
+archimedes_number	yes	native	yes	rounded	yes		?	
+dimensionless_diameter	yes	native	yes	rounded	yes		?	
+dimensionless_velocity	yes	native	yes	rounded	yes		?	
+stokes_number	yes	native	yes	rounded	yes		?	
+ferguson_church_dimensionless_velocity	yes	native	yes	rounded	yes		?	
