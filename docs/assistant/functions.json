@@ -57,11 +57,12 @@
  "functions": [
   {
    "function": "archimedes_number",
-   "summary": "Archimedes number of a particle falling in a fluid",
+   "summary": "Archimedes number: how strongly gravity pushes a particle against the drag of a fluid",
    "other_names": [
     "Ar",
     "Galileo number",
-    "Archimedes number"
+    "gravity against drag",
+    "gravity push on particle"
    ],
    "group": "dimensionless-numbers",
    "whole_task": false,
@@ -110,7 +111,7 @@
      "mu": 0.001,
      "g": 9.81
     },
-    "result": null
+    "result": 16186.5
    },
    "source": "definition"
   },
@@ -152,7 +153,7 @@
      "re": 100.0,
      "eotvos": 1.0
     },
-    "result": null
+    "result": 0.5333333333333333
    },
    "source": "none"
   },
@@ -194,7 +195,7 @@
      "re": 100.0,
      "eotvos": 1.0
     },
-    "result": null
+    "result": 1.091731091094873
    },
    "source": "none"
   },
@@ -229,7 +230,7 @@
     "arguments": {
      "re": 100.0
     },
-    "result": null
+    "result": 1.102382956188921
    },
    "source": "cheng2009"
   },
@@ -265,7 +266,7 @@
     "arguments": {
      "ar": 100000.0
     },
-    "result": null
+    "result": 47.21896996140029
    },
    "source": "chitester1984"
   },
@@ -301,7 +302,7 @@
     "arguments": {
      "re": 1000.0
     },
-    "result": null
+    "result": 0.4638673986291454
    },
    "source": "none"
   },
@@ -343,7 +344,7 @@
      "curvature_radius": 0.05,
      "g": 9.81
     },
-    "result": null
+    "result": 0.4669047011971501
    },
    "source": "derivation"
   },
@@ -385,7 +386,7 @@
      "re": 10.0,
      "wall_ratio": 0.1
     },
-    "result": null
+    "result": 0.8615753663227014
    },
    "source": "none"
   },
@@ -445,7 +446,7 @@
      "mu": 0.001,
      "g": 9.81
     },
-    "result": null
+    "result": 25.29594940021348
    },
    "source": "definition"
   },
@@ -504,7 +505,7 @@
      "mu": 0.001,
      "g": 9.81
     },
-    "result": null
+    "result": 3.9532020885192027
    },
    "source": "definition"
   },
@@ -540,7 +541,7 @@
     "arguments": {
      "eotvos": 4.0
     },
-    "result": null
+    "result": 1.3333333333333333
    },
    "source": "none"
   },
@@ -588,7 +589,7 @@
      "sphericity": 1.0,
      "re": 100.0
     },
-    "result": null
+    "result": 1.091731091094873
    },
    "source": "definition"
   },
@@ -630,7 +631,7 @@
      "law": 2,
      "sphericity": 1.0
     },
-    "result": null
+    "result": "function"
    },
    "source": "definition"
   },
@@ -690,17 +691,17 @@
      "surface_tension": 0.072,
      "g": 9.81
     },
-    "result": null
+    "result": 3.4021624999999998
    },
    "source": "definition"
   },
   {
    "function": "ergun_minimum_fluidization_reynolds",
-   "summary": "Reynolds number where a bed starts to float, from voidage and grain shape",
+   "summary": "Flow, as a Reynolds number, where a bed of grains starts to float; uses voidage and shape",
    "other_names": [
     "Ergun fluidization",
     "minimum fluidization",
-    "onset of fluidization",
+    "bed of grains starts to float",
     "incipient fluidization"
    ],
    "group": "fluidization",
@@ -738,7 +739,7 @@
      "voidage": 0.4,
      "sphericity": 0.8
     },
-    "result": null
+    "result": 30.77675467270009
    },
    "source": "ergun1952"
   },
@@ -798,7 +799,7 @@
      "rho_fluid": 1000,
      "mu": 0.001
     },
-    "result": null
+    "result": 18359.374999999996
    },
    "source": "ergun1952"
   },
@@ -858,7 +859,7 @@
      "rho_fluid": 1000,
      "mu": 0.001
     },
-    "result": null
+    "result": 0.022857142857142864
    },
    "source": "derivation"
   },
@@ -906,7 +907,7 @@
      "v_terminal": 0.1,
      "n": 4.0
     },
-    "result": null
+    "result": 0.5623413251903491
    },
    "source": "derivation"
   },
@@ -954,7 +955,7 @@
      "c1": 18.0,
      "c2": 1.0
     },
-    "result": null
+    "result": 2.2033164026427947
    },
    "source": "none"
   },
@@ -990,7 +991,7 @@
     "arguments": {
      "wall_ratio": 0.1
     },
-    "result": null
+    "result": 0.797095028376925
    },
    "source": "none"
   },
@@ -1032,7 +1033,7 @@
      "re": 100.0,
      "sphericity": 0.8
     },
-    "result": null
+    "result": 1.5204032305456965
    },
    "source": "ganser1993"
   },
@@ -1068,7 +1069,7 @@
     "arguments": {
      "re": 10.0
     },
-    "result": null
+    "result": 4.037547921029502
    },
    "source": "garside1977"
   },
@@ -1104,7 +1105,7 @@
     "arguments": {
      "ar": 100000.0
     },
-    "result": null
+    "result": 42.225067518872464
    },
    "source": "grace1982"
   },
@@ -1170,7 +1171,7 @@
      "surface_tension": 0.072,
      "g": 9.81
     },
-    "result": null
+    "result": 0.24107021768837897
    },
    "source": "none"
   },
@@ -1230,7 +1231,7 @@
      "rho_fluid": 1000,
      "g": 9.81
     },
-    "result": null
+    "result": 0.1544496957340994
    },
    "source": "definition"
   },
@@ -1266,7 +1267,7 @@
     "arguments": {
      "wall_ratio": 0.1
     },
-    "result": null
+    "result": 0.7915761626892973
    },
    "source": "none"
   },
@@ -1308,7 +1309,7 @@
      "re": 0.5,
      "viscosity_ratio": 1.0
     },
-    "result": null
+    "result": 40.0
    },
    "source": "derivation"
   },
@@ -1344,7 +1345,7 @@
     "arguments": {
      "viscosity_ratio": 1.0
     },
-    "result": null
+    "result": 0.8333333333333333
    },
    "source": "derivation"
   },
@@ -1406,11 +1407,11 @@
      "diameter": 0.0005,
      "rho_particle": 900,
      "rho_fluid": 1000,
-     "mu": 0.001,
-     "mu_particle": 0.05,
+     "mu": 0.1,
+     "mu_particle": 0.5,
      "g": 9.81
     },
-    "result": null
+    "result": 0.00014426470588235294
    },
    "source": "derivation"
   },
@@ -1445,7 +1446,7 @@
     "arguments": {
      "re": 100.0
     },
-    "result": null
+    "result": 1.0947401562678791
    },
    "source": "haider1989"
   },
@@ -1487,7 +1488,7 @@
      "re": 100.0,
      "sphericity": 0.8
     },
-    "result": null
+    "result": 1.301697090940992
    },
    "source": "haider1989"
   },
@@ -1535,7 +1536,7 @@
      "voidage": 0.7,
      "n": 4.0
     },
-    "result": null
+    "result": 0.024009999999999993
    },
    "source": "richardson1954"
   },
@@ -1583,7 +1584,7 @@
      "sphericity": 0.8,
      "crosswise_sphericity": 0.7
     },
-    "result": null
+    "result": 1.6981005125103081
    },
    "source": "holzer2008"
   },
@@ -1618,7 +1619,7 @@
     "arguments": {
      "re": 100.0
     },
-    "result": null
+    "result": 1.0408967705818644
    },
    "source": "khan1987"
   },
@@ -1678,7 +1679,7 @@
      "rho_fluid": 1000,
      "mu": 0.001
     },
-    "result": null
+    "result": 11249.999999999998
    },
    "source": "none"
   },
@@ -1738,7 +1739,7 @@
      "rho_fluid": 5.0,
      "mu": 3e-05
     },
-    "result": null
+    "result": 982.4760709873163
    },
    "source": "none"
   },
@@ -1792,7 +1793,7 @@
      "surface_tension": 0.072,
      "g": 9.81
     },
-    "result": null
+    "result": 0.32449961479175904
    },
    "source": "derivation"
   },
@@ -1828,7 +1829,7 @@
     "arguments": {
      "re": 1000.0
     },
-    "result": null
+    "result": 0.4840563078307073
    },
    "source": "morrison2013"
   },
@@ -1888,7 +1889,7 @@
      "surface_tension": 0.072,
      "g": 9.81
     },
-    "result": null
+    "result": 2.6251253858024694e-11
    },
    "source": "definition"
   },
@@ -1924,7 +1925,7 @@
     "arguments": {
      "wall_ratio": 0.1
     },
-    "result": null
+    "result": 0.9683772233983162
    },
    "source": "none"
   },
@@ -1959,7 +1960,7 @@
     "arguments": {
      "re": 1.0
     },
-    "result": null
+    "result": 28.5
    },
    "source": "none"
   },
@@ -2019,7 +2020,7 @@
      "mu": 0.001,
      "voidage": 0.4
     },
-    "result": null
+    "result": 250.0
    },
    "source": "definition"
   },
@@ -2073,7 +2074,7 @@
      "rho_fluid": 1000,
      "mu": 0.001
     },
-    "result": null
+    "result": 100.0
    },
    "source": "definition"
   },
@@ -2115,7 +2116,7 @@
      "re": 0.5,
      "flow_index": 0.7
     },
-    "result": null
+    "result": 61.53079833912433
    },
    "source": "none"
   },
@@ -2157,7 +2158,7 @@
      "re": 0.5,
      "flow_index": 0.7
     },
-    "result": null
+    "result": 74.35601493103118
    },
    "source": "none"
   },
@@ -2217,7 +2218,7 @@
      "consistency": 0.5,
      "flow_index": 0.7
     },
-    "result": null
+    "result": 0.0648262638677105
    },
    "source": "definition"
   },
@@ -2283,7 +2284,7 @@
      "flow_index": 0.7,
      "g": 9.81
     },
-    "result": null
+    "result": 0.001622125572252712
    },
    "source": "none"
   },
@@ -2349,7 +2350,7 @@
      "flow_index": 0.7,
      "g": 9.81
     },
-    "result": null
+    "result": 0.0012377195420531877
    },
    "source": "none"
   },
@@ -2385,7 +2386,7 @@
     "arguments": {
      "diameter_ratio": 0.1
     },
-    "result": null
+    "result": 0.40912000000000004
    },
    "source": "none"
   },
@@ -2421,7 +2422,7 @@
     "arguments": {
      "diameter_ratio": 0.1
     },
-    "result": null
+    "result": 0.40900000000000003
    },
    "source": "none"
   },
@@ -2463,7 +2464,7 @@
      "re": 10.0,
      "wall_ratio": 0.01
     },
-    "result": null
+    "result": 3.677739726773423
    },
    "source": "richardson1954"
   },
@@ -2498,7 +2499,7 @@
     "arguments": {
      "re": 100.0
     },
-    "result": null
+    "result": 0.8800000000000001
    },
    "source": "rouse1938"
   },
@@ -2534,7 +2535,7 @@
     "arguments": {
      "re": 10.0
     },
-    "result": null
+    "result": 3.530874905127059
    },
    "source": "rowe1987"
   },
@@ -2570,7 +2571,7 @@
     "arguments": {
      "re": 100.0
     },
-    "result": null
+    "result": 1.091731091094873
    },
    "source": "none"
   },
@@ -2642,13 +2643,13 @@
      "mu": 0.001,
      "g": 9.81
     },
-    "result": null
+    "result": 0.15510134231318196
    },
    "source": "definition"
   },
   {
    "function": "stokes_drag_coefficient",
-   "summary": "Drag coefficient of a sphere in very slow smooth flow",
+   "summary": "Drag coefficient of a very small sphere in thick, slow, smooth flow such as syrup",
    "other_names": [
     "Stokes drag",
     "creeping flow drag",
@@ -2678,7 +2679,7 @@
     "arguments": {
      "re": 0.1
     },
-    "result": null
+    "result": 240.0
    },
    "source": "derivation"
   },
@@ -2738,7 +2739,7 @@
      "mu": 1.8e-05,
      "length": 0.01
     },
-    "result": null
+    "result": 0.030864197530864196
    },
    "source": "definition"
   },
@@ -2786,7 +2787,7 @@
      "rho_particle": 1000,
      "mu": 1.8e-05
     },
-    "result": null
+    "result": 0.00030864197530864197
    },
    "source": "definition"
   },
@@ -2846,7 +2847,7 @@
      "mu": 1.8e-05,
      "g": 9.81
     },
-    "result": null
+    "result": 0.008019977777777779
    },
    "source": "derivation"
   },
@@ -2900,7 +2901,7 @@
      "v0": 0.0,
      "v_terminal": 0.1
     },
-    "result": null
+    "result": 0.0005676676416183064
    },
    "source": "derivation"
   },
@@ -2954,7 +2955,7 @@
      "v0": 0.0,
      "v_terminal": 0.1
     },
-    "result": null
+    "result": 0.08646647167633874
    },
    "source": "derivation"
   },
@@ -2989,7 +2990,7 @@
     "arguments": {
      "re": 100.0
     },
-    "result": null
+    "result": 1.1842365927802527
    },
    "source": "swamee1991"
   },
@@ -3040,7 +3041,7 @@
      "ar": 1000.0,
      "re_max": 1000.0
     },
-    "result": null
+    "result": 23.87750136974763
    },
    "source": "derivation"
   },
@@ -3115,7 +3116,7 @@
      "g": 9.81,
      "re_max": 1000.0
     },
-    "result": null
+    "result": 0.15510134231318196
    },
    "source": "derivation"
   },
@@ -3163,7 +3164,7 @@
      "diameter_ratio": 1.0,
      "circularity": 0.8
     },
-    "result": null
+    "result": 1.1945614393103012
    },
    "source": "trancong2004"
   },
@@ -3199,7 +3200,7 @@
     "arguments": {
      "ar": 100000.0
     },
-    "result": null
+    "result": 38.51973414517669
    },
    "source": "wen1966"
   }
