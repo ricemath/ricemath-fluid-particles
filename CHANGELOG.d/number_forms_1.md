@@ -1,1 +1,2 @@
 - Record number-form formulas, examples and generator exclusions for the assigned particle modules; exclude generated wrappers from citation and function-documentation scans while retaining checks for handwritten forms.
+- Keep generated number-form signatures out of plain API pins while checking handwritten forms; keep the citation regression in the repository-only documentation suite so packaged tests need no Python tool.
