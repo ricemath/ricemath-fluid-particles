@@ -1,0 +1,1 @@
+- New gate step: `tools/check_exact_numbers.py` stops the gate on a rounded decimal literal in the files of `tools/exact_scope.txt`.
