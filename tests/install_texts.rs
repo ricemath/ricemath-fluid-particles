@@ -33,6 +33,12 @@ fn package_install_pages_use_versioned_commands_before_source_steps() {
     assert!(java_maven < java_fallback);
     assert!(java_gradle < java_fallback);
 
+    let vb = read("vb/README.md");
+    assert!(vb.contains("Build the Visual Basic example from the source folder"));
+    assert!(!vb.contains("No release yet"));
+    let perl = read("docs/perl.md");
+    assert!(!perl.contains("did not exist yet"));
+
     let self_test = Command::new("python3")
         .args(["-I", "tools/check_pages.py", "--self-test"])
         .output()

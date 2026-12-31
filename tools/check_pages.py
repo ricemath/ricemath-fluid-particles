@@ -227,8 +227,12 @@ def self_test() -> None:
     assert check_functions(fn.replace("### `slope`", "### `other`"), funcs)
     assert check_functions(fn.replace(PLAIN + " Gives the slope.", "x"), funcs)
     assert not bad(good)
-    assert check_page("csharp/README.md", good + "\nThe package is not on NuGet yet.\n", funcs, plain)
-    assert not check_page("python/README.md", good + "\n| Other platforms | source | not on PyPI yet |\n", funcs, plain)
+    faults = check_page(
+        "csharp/README.md", good + "\nThe package is not on NuGet yet.\n", funcs, plain
+    )
+    assert any("csharp/README.md: registry absence claim" in fault for fault in faults)
+    table = good + "\n| Other platforms | source | not on PyPI yet |\n"
+    assert not check_page("python/README.md", table, funcs, plain)
     assert not bad("no marker here fixture")
     assert bad(good.replace("### RafterLength", "### Other"))
     assert bad(good.replace("Tells you the length.", "Tells the length."))

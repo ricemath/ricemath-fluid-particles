@@ -981,7 +981,7 @@ Returns the C library version as a string. It has no inputs.
 
 ## Release notes
 
-No release yet. The Visual Basic package is the C# assembly with this page, an example and tests.
+The Visual Basic example uses the C# assembly described above, with this page and its own tests.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
