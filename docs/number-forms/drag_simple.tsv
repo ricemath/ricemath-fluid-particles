@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+cheng_drag_coefficient	yes	native	yes	-	-			?
+khan_richardson_drag_coefficient	yes	native	yes	-	-			?
+swamee_ojha_drag_coefficient	yes	native	yes	-	-			?
+rouse_drag_coefficient	yes	native	yes	-	-			?
+engelund_hansen_drag_coefficient	yes	native	yes	-	-			?
+graf_drag_coefficient	yes	native	yes	-	-			?
+mikhailov_freire_drag_coefficient	yes	native	yes	-	-			?

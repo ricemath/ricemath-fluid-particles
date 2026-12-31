@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hadamard_rybczynski_factor	yes	native	yes	rounded	yes		?	
+hadamard_rybczynski_drag_coefficient	yes	native	yes	rounded	yes		?	
+hadamard_rybczynski_terminal_velocity	yes	native	yes	rounded	yes		?	
+haider_levenspiel_shape_drag_coefficient	yes	native	yes	rounded	yes		?	
+ganser_drag_coefficient	yes	native	yes	rounded	yes		?	
+holzer_sommerfeld_drag_coefficient	yes	native	yes	rounded	yes		?	
+tran_cong_drag_coefficient	yes	native	yes	rounded	yes		?	
