@@ -2,8 +2,16 @@
 
 use std::process::Command;
 
+/// The unpacked package has no python3; these checks then run only in the repository.
+fn has_python() -> bool {
+    Command::new("python3").arg("-V").output().is_ok()
+}
+
 #[test]
 fn public_page_reader_skips_only_declared_generated_forms() {
+    if !has_python() {
+        return;
+    }
     // Given generated forms, when a page reader runs, then handwritten names still require pages.
     let script = r"
 import importlib.util
@@ -37,6 +45,9 @@ with tempfile.TemporaryDirectory() as folder:
 
 #[test]
 fn r_documentation_matches_its_generator() {
+    if !has_python() || !std::path::Path::new("r/tools/gen.py").exists() {
+        return;
+    }
     // Given the Rust exports, when the R generator checks its pages, then no file is stale.
     let output = Command::new("python3")
         .args(["-I", "r/tools/gen.py", "--check"])
