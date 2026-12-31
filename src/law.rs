@@ -271,7 +271,3 @@ pub fn settling_velocity<T: Float>(
     )
 }
 
-#[rustfmt::skip]
-#[path = "generated/law.rs"]
-mod forms;
-pub use forms::*;

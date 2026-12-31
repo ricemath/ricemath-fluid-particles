@@ -394,7 +394,3 @@ fn stokes_terminal_velocity_dual(
     Ok((v, warning))
 }
 
-#[rustfmt::skip]
-#[path = "generated/terminal.rs"]
-mod forms;
-pub use forms::*;

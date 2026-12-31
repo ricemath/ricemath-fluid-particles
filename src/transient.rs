@@ -448,7 +448,3 @@ pub fn stokes_transient_distance_propagate<T: Float>(
     uncertain_part::stokes_transient_distance_propagate(values, std_dev, correlation)
 }
 
-#[rustfmt::skip]
-#[path = "generated/transient.rs"]
-mod forms;
-pub use forms::*;

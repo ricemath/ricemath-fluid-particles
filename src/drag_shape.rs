@@ -1048,7 +1048,3 @@ pub fn tran_cong_drag_coefficient_propagate<T: Float>(
     uncertain_part::tran_cong_drag_coefficient_propagate(values, std_dev, correlation)
 }
 
-#[rustfmt::skip]
-#[path = "generated/drag_shape.rs"]
-mod forms;
-pub use forms::*;

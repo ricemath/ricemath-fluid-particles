@@ -1060,7 +1060,3 @@ fn gravity_yield_number_dual(
     Ok((ys / (g * d * (rp - rf).abs()), None))
 }
 
-#[rustfmt::skip]
-#[path = "generated/non_newtonian.rs"]
-mod forms;
-pub use forms::*;

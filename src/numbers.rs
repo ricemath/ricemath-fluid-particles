@@ -1168,10 +1168,6 @@ fn ferguson_church_dimensionless_velocity_dual(x: [f64; 3]) -> Dual<3> {
     (d * d) / (c1 + (c2.k(0.75) * d * d * d).sqrt())
 }
 
-#[rustfmt::skip]
-#[path = "generated/numbers.rs"]
-mod forms;
-pub use forms::*;
 
 #[cfg(test)]
 mod tests {

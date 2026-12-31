@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-drag_coefficient	yes	native	-	-	-			?
-settling_velocity	yes	native	-	rounded	yes		?	?
+drag_coefficient	yes	native	-	-	-		crate::law::DragLaw::Stokes, 0.5	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust; uncertain: to do
+settling_velocity	yes	native	-	-	-		crate::law::DragLaw::Stokes, 0.5, 3.0, 1.0, 0.5, 18.0	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust; uncertain: to do
