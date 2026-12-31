@@ -85,6 +85,7 @@
 
 mod error;
 mod float;
+mod number;
 
 #[cfg(feature = "simd")]
 #[cfg_attr(
