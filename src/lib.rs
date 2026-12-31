@@ -12,6 +12,7 @@
 //! Wen and Yu, Chitester and others, Grace). Every function returns a value or an
 //! [`Error`]; a correlation outside its stated range gives [`Error::OutOfRange`], never an
 //! extrapolated value. The functions are generic over the sealed trait [`Float`].
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! The crate is unit-neutral: give the inputs of one call in one consistent set of units
 //! (for example SI: m, m/s, kg/m^3, Pa s, m/s^2, s, Pa/m). Reynolds numbers, the Archimedes
@@ -121,6 +122,7 @@ pub use batch::{
 };
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the public items of the function modules (design point C5).
 pub use drag_basic::{
