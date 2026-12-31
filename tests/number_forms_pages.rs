@@ -2,14 +2,19 @@
 
 use std::process::Command;
 
-/// The unpacked package has no python3; these checks then run only in the repository.
-fn has_python() -> bool {
-    Command::new("python3").arg("-V").output().is_ok()
+/// Repository checks need their source files and a working Python interpreter.
+fn has_repository_python(source: &str) -> bool {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    root.join(source).is_file()
+        && Command::new("python3")
+            .arg("-V")
+            .output()
+            .is_ok_and(|output| output.status.success())
 }
 
 #[test]
 fn public_page_reader_skips_only_declared_generated_forms() {
-    if !has_python() {
+    if !has_repository_python("tools/check_pages.py") {
         return;
     }
     // Given generated forms, when a page reader runs, then handwritten names still require pages.
@@ -45,7 +50,7 @@ with tempfile.TemporaryDirectory() as folder:
 
 #[test]
 fn r_documentation_matches_its_generator() {
-    if !has_python() || !std::path::Path::new("r/tools/gen.py").exists() {
+    if !has_repository_python("r/tools/gen.py") {
         return;
     }
     // Given the Rust exports, when the R generator checks its pages, then no file is stale.
