@@ -4,7 +4,8 @@ use std::path::Path;
 use std::process::Command;
 
 // Given gap lists in temporary trees, when the checker self-test runs, then updates only
-// shrink the affected language file, invalid registers fail, and independent edits merge.
+// shrink grouped or single-name lines, preserve other bytes, reject invalid registers,
+// and merge independent language edits without a conflict.
 #[test]
 fn language_gap_files_shrink_and_merge_independently() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

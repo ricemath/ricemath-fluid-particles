@@ -224,7 +224,8 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
                 for name in sorted(new):
                     groups.setdefault(name.split("_", 1)[0], []).append(name)
                 text = GAP_HEADER + "".join(
-                    " ".join(group) + "\n" for _, group in sorted(groups.items())
+                    line + "\n"
+                    for line in sorted(" ".join(group) for group in groups.values())
                 )
             file.write_bytes(text.encode("utf-8"))
 
@@ -316,6 +317,11 @@ def grouped_gaps_self_test(path: Path) -> None:
         GAP_HEADER + "alpha_one alpha_two\nbeta_one beta_two\ngamma\n"
     )
     assert read_gaps(path) == original
+    ordered = path / "ordered"
+    write_gaps(ordered, {("go", n) for n in ("a_z", "a1_x", "a_a")}, [])
+    assert (ordered / "go.txt").read_text() == GAP_HEADER + "a1_x\na_a a_z\n"
+    ordered.joinpath("go.txt").unlink()
+    ordered.rmdir()
     file = path / "go.txt"
     file.write_bytes(
         b"# retain this comment\r\nalpha_one alpha_two\r\n"
@@ -330,6 +336,9 @@ def grouped_gaps_self_test(path: Path) -> None:
         b"# retain this comment\r\nalpha_two\r\nbeta_one  beta_two\r\ngamma\r\n"
     )
     assert read_gaps(path) == lost
+    assert check(lost | {("go", "alpha_new")}, [], read_gaps(path)) == [
+        "go: alpha_new is absent"
+    ]
     assert other.read_bytes() == before
     assert other.stat().st_mtime_ns == stamp
     write_gaps(path, lost - {("go", "alpha_two")}, [])
@@ -387,19 +396,23 @@ def merge_gaps_self_test(root: Path) -> None:
         )
 
     path = root / "tools/language_gaps"
-    original = {(x, n) for x in ("go", "java") for n in ("alpha", "beta")}
+    original = {
+        (x, n) for x in ("go", "java") for n in ("alpha_one", "alpha_two", "beta")
+    }
     write_gaps(path, original, [])
     run("init", "--initial-branch=case-one")
     run("add", ".")
     run("commit", "-m", "Initial test register")
     run("branch", "case-two")
-    write_gaps(path, original - {("go", "alpha")}, [])
+    write_gaps(path, original - {("go", "alpha_one")}, [])
     run("commit", "-am", "Complete one language")
     run("checkout", "case-two")
-    write_gaps(path, original - {("java", "alpha")}, [])
+    write_gaps(path, original - {("java", "alpha_one")}, [])
     run("commit", "-am", "Complete another language")
     run("merge", "--no-edit", "case-one")
-    assert read_gaps(path) == {(x, "beta") for x in ("go", "java")}
+    assert read_gaps(path) == {
+        (x, n) for x in ("go", "java") for n in ("alpha_two", "beta")
+    }
 
 
 def exports(root: Path, library: str) -> list[str]:
