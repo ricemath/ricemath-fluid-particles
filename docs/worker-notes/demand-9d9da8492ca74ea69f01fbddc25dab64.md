@@ -1,8 +1,0 @@
-I will remove correctable lint exceptions in whole files from the top of the baseline.
-I will preserve public APIs and numerical operations, and lower counts through a dedicated baseline part.
-I will run focused tests, formatting, clippy, and lint checks; the factory owns the full gate run.
-The baseline contains four exceptions; three are necessary rounding/SIMD cases. I removed the helper suppression first to verify clippy rejects its nine arguments, then will pass its dual result and warning as one pair.
-Confirmed clippy fails with too_many_arguments (9/8) after suppression removal. Grouped each dual result with its warning, removed the baseline entry through a part, and retained the three justified rounding/SIMD exceptions. Baseline uncertainty/plain-API/lint tests passed before edits.
-Workspace all-target clippy and formatting passed; lint self-test rejected all seven mutations. mw-test failed because its Rust command includes unsupported --collect-only; running the same named Rust targets directly with cargo.
-Focused validation passed: 146 tests across uncertainty, pinned plain bits/API, lint standard, numbers, packed bed, terminal, hindered, fluidization, x34, number types, parts and fixtures. Baseline comparison against the task base is 4 to 3, with no increases and reasons present. Fixture hashes match.
-Finished: no-default-features uncertainty and plain-API targets also passed (90 tests); fmt, workspace all-target clippy, check_lints and its self-test passed. Retained exceptions are src/float.rs and src/number.rs for deliberate f64-to-f32 rounding, and src/lib.rs for SIMD intrinsics. Full gate remains for factory validation as required by the session.
