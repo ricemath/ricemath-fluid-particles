@@ -1,0 +1,419 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+almedeij_drag_coefficient: cobol
+almedeij_drag_coefficient_f32: ada cobol excel excel-xll go matlab
+almedeij_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+almedeij_drag_coefficient_propagate: ada excel excel-xll matlab perl
+almedeij_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+almedeij_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+archimedes_number_f32: ada cobol excel excel-xll matlab
+archimedes_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+archimedes_number_propagate: ada excel excel-xll matlab perl
+archimedes_number_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+archimedes_number_u: ada cobol csharp excel-xll java matlab perl r wasm
+babu_minimum_fluidization_reynolds: cobol
+babu_minimum_fluidization_reynolds_f32: ada cobol excel excel-xll go matlab
+babu_minimum_fluidization_reynolds_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+babu_minimum_fluidization_reynolds_propagate: ada excel excel-xll matlab perl
+babu_minimum_fluidization_reynolds_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+babu_minimum_fluidization_reynolds_u: ada cobol csharp excel-xll java matlab perl r wasm
+basset_history_force: cobol excel excel-xll fortran java matlab r wasm
+basset_history_force_f32: ada cobol excel excel-xll fortran go java matlab r wasm
+bed_height_at_voidage: cobol
+bed_height_at_voidage_f32: ada cobol excel excel-xll go matlab
+bed_height_at_voidage_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bed_height_at_voidage_propagate: ada excel excel-xll matlab perl
+bed_height_at_voidage_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+bed_height_at_voidage_u: ada cobol csharp excel-xll java matlab perl r wasm
+bubble_drag_coefficient_tomiyama_clean: cobol
+bubble_drag_coefficient_tomiyama_clean_f32: ada cobol excel excel-xll go matlab
+bubble_drag_coefficient_tomiyama_clean_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bubble_drag_coefficient_tomiyama_clean_propagate: ada excel excel-xll matlab perl
+bubble_drag_coefficient_tomiyama_clean_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+bubble_drag_coefficient_tomiyama_clean_u: ada cobol csharp excel-xll java matlab perl r wasm
+bubble_drag_coefficient_tomiyama_contaminated: cobol
+bubble_drag_coefficient_tomiyama_contaminated_f32: ada cobol excel excel-xll go matlab
+bubble_drag_coefficient_tomiyama_contaminated_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+bubble_drag_coefficient_tomiyama_contaminated_propagate: ada excel excel-xll matlab perl
+bubble_drag_coefficient_tomiyama_contaminated_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+bubble_drag_coefficient_tomiyama_contaminated_u: ada cobol csharp excel-xll java matlab perl r wasm
+ceylan_drag_coefficient: cobol
+ceylan_drag_coefficient_f32: ada cobol excel excel-xll go matlab
+ceylan_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ceylan_drag_coefficient_propagate: ada excel excel-xll matlab perl
+ceylan_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+ceylan_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+cheng_drag_coefficient_f32: ada cobol excel excel-xll matlab
+cheng_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cheng_drag_coefficient_propagate: ada excel excel-xll matlab perl
+cheng_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+cheng_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+chitester_minimum_fluidization_reynolds_f32: ada cobol excel excel-xll matlab
+chitester_minimum_fluidization_reynolds_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+chitester_minimum_fluidization_reynolds_propagate: ada excel excel-xll matlab perl
+chitester_minimum_fluidization_reynolds_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+chitester_minimum_fluidization_reynolds_u: ada cobol csharp excel-xll java matlab perl r wasm
+clift_gauvin_drag_coefficient_f32: ada cobol excel excel-xll matlab
+clift_gauvin_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+clift_gauvin_drag_coefficient_propagate: ada excel excel-xll matlab perl
+clift_gauvin_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+clift_gauvin_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+davies_taylor_bubble_velocity: cobol
+davies_taylor_bubble_velocity_f32: ada cobol excel excel-xll go matlab
+davies_taylor_bubble_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+davies_taylor_bubble_velocity_propagate: ada excel excel-xll matlab perl
+davies_taylor_bubble_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+davies_taylor_bubble_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+di_felice_wall_factor: cobol
+di_felice_wall_factor_f32: ada cobol excel excel-xll go matlab
+di_felice_wall_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+di_felice_wall_factor_propagate: ada excel excel-xll matlab perl
+di_felice_wall_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+di_felice_wall_factor_u: ada cobol csharp excel-xll java matlab perl r wasm
+dimensionless_diameter: cobol
+dimensionless_diameter_f32: ada cobol excel excel-xll go matlab
+dimensionless_diameter_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+dimensionless_diameter_propagate: ada excel excel-xll matlab perl
+dimensionless_diameter_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+dimensionless_diameter_u: ada cobol csharp excel-xll java matlab perl r wasm
+dimensionless_velocity: cobol
+dimensionless_velocity_f32: ada cobol excel excel-xll go matlab
+dimensionless_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+dimensionless_velocity_propagate: ada excel excel-xll matlab perl
+dimensionless_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+dimensionless_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+distorted_drag_coefficient_ishii_zuber: cobol
+distorted_drag_coefficient_ishii_zuber_f32: ada cobol excel excel-xll go matlab
+distorted_drag_coefficient_ishii_zuber_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+distorted_drag_coefficient_ishii_zuber_propagate: ada excel excel-xll matlab perl
+distorted_drag_coefficient_ishii_zuber_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+distorted_drag_coefficient_ishii_zuber_u: ada cobol csharp excel-xll java matlab perl r wasm
+drag_coefficient_f32: ada cobol excel excel-xll matlab
+engelund_hansen_drag_coefficient: cobol
+engelund_hansen_drag_coefficient_f32: ada cobol excel excel-xll go matlab
+engelund_hansen_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+engelund_hansen_drag_coefficient_propagate: ada excel excel-xll matlab perl
+engelund_hansen_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+engelund_hansen_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+eotvos_number_f32: ada cobol excel excel-xll go matlab
+eotvos_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+eotvos_number_propagate: ada excel excel-xll matlab perl
+eotvos_number_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+eotvos_number_u: ada cobol csharp excel-xll java matlab perl r wasm
+ergun_minimum_fluidization_reynolds_f32: ada cobol excel excel-xll matlab
+ergun_minimum_fluidization_reynolds_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ergun_minimum_fluidization_reynolds_propagate: ada excel excel-xll matlab perl
+ergun_minimum_fluidization_reynolds_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+ergun_minimum_fluidization_reynolds_u: ada cobol csharp excel-xll java matlab perl r wasm
+ergun_pressure_gradient_f32: ada cobol excel excel-xll matlab
+ergun_pressure_gradient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ergun_pressure_gradient_propagate: ada excel excel-xll matlab perl
+ergun_pressure_gradient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+ergun_pressure_gradient_u: ada cobol csharp excel-xll java matlab perl r wasm
+ergun_superficial_velocity_f32: ada cobol excel excel-xll matlab
+ergun_superficial_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ergun_superficial_velocity_propagate: ada excel excel-xll matlab perl
+ergun_superficial_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+ergun_superficial_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+expanded_bed_voidage_f32: ada cobol excel excel-xll matlab
+expanded_bed_voidage_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+expanded_bed_voidage_propagate: ada excel excel-xll matlab perl
+expanded_bed_voidage_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+expanded_bed_voidage_u: ada cobol csharp excel-xll java matlab perl r wasm
+ferguson_church_dimensionless_velocity: cobol
+ferguson_church_dimensionless_velocity_f32: ada cobol excel excel-xll go matlab
+ferguson_church_dimensionless_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ferguson_church_dimensionless_velocity_propagate: ada excel excel-xll matlab perl
+ferguson_church_dimensionless_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+ferguson_church_dimensionless_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+fluidized_bed_pressure_drop: cobol
+fluidized_bed_pressure_drop_f32: ada cobol excel excel-xll go matlab
+fluidized_bed_pressure_drop_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+fluidized_bed_pressure_drop_propagate: ada excel excel-xll matlab perl
+fluidized_bed_pressure_drop_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+fluidized_bed_pressure_drop_u: ada cobol csharp excel-xll java matlab perl r wasm
+francis_wall_factor: cobol
+francis_wall_factor_f32: ada cobol excel excel-xll go matlab
+francis_wall_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+francis_wall_factor_propagate: ada excel excel-xll matlab perl
+francis_wall_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+francis_wall_factor_u: ada cobol csharp excel-xll java matlab perl r wasm
+ganser_drag_coefficient_f32: ada cobol excel excel-xll matlab
+ganser_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ganser_drag_coefficient_propagate: ada excel excel-xll matlab perl
+ganser_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+ganser_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+garside_al_dibouni_exponent_f32: ada cobol excel excel-xll matlab
+garside_al_dibouni_exponent_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+garside_al_dibouni_exponent_propagate: ada excel excel-xll matlab perl
+garside_al_dibouni_exponent_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+garside_al_dibouni_exponent_u: ada cobol csharp excel-xll java matlab perl r wasm
+grace_minimum_fluidization_reynolds_f32: ada cobol excel excel-xll matlab
+grace_minimum_fluidization_reynolds_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+grace_minimum_fluidization_reynolds_propagate: ada excel excel-xll matlab perl
+grace_minimum_fluidization_reynolds_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+grace_minimum_fluidization_reynolds_u: ada cobol csharp excel-xll java matlab perl r wasm
+grace_terminal_velocity: cobol
+grace_terminal_velocity_f32: ada cobol excel excel-xll go matlab
+grace_terminal_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+grace_terminal_velocity_propagate: ada excel excel-xll matlab perl
+grace_terminal_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+grace_terminal_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+graf_drag_coefficient: cobol
+graf_drag_coefficient_f32: ada cobol excel excel-xll go matlab
+graf_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+graf_drag_coefficient_propagate: ada excel excel-xll matlab perl
+graf_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+graf_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+gravity_yield_number: cobol
+gravity_yield_number_f32: ada cobol excel excel-xll go matlab
+gravity_yield_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gravity_yield_number_propagate: ada excel excel-xll matlab perl
+gravity_yield_number_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+gravity_yield_number_u: ada cobol csharp excel-xll java matlab perl r wasm
+haberman_sayre_wall_factor: cobol
+haberman_sayre_wall_factor_f32: ada cobol excel excel-xll go matlab
+haberman_sayre_wall_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+haberman_sayre_wall_factor_propagate: ada excel excel-xll matlab perl
+haberman_sayre_wall_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+haberman_sayre_wall_factor_u: ada cobol csharp excel-xll java matlab perl r wasm
+hadamard_rybczynski_drag_coefficient: cobol
+hadamard_rybczynski_drag_coefficient_f32: ada cobol excel excel-xll go matlab
+hadamard_rybczynski_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hadamard_rybczynski_drag_coefficient_propagate: ada excel excel-xll matlab perl
+hadamard_rybczynski_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+hadamard_rybczynski_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+hadamard_rybczynski_factor: cobol
+hadamard_rybczynski_factor_f32: ada cobol excel excel-xll go matlab
+hadamard_rybczynski_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hadamard_rybczynski_factor_propagate: ada excel excel-xll matlab perl
+hadamard_rybczynski_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+hadamard_rybczynski_factor_u: ada cobol csharp excel-xll java matlab perl r wasm
+hadamard_rybczynski_terminal_velocity: cobol
+hadamard_rybczynski_terminal_velocity_f32: ada cobol excel excel-xll go matlab
+hadamard_rybczynski_terminal_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hadamard_rybczynski_terminal_velocity_propagate: ada excel excel-xll matlab perl
+hadamard_rybczynski_terminal_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+hadamard_rybczynski_terminal_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+haider_levenspiel_drag_coefficient_f32: ada cobol excel excel-xll matlab
+haider_levenspiel_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+haider_levenspiel_drag_coefficient_propagate: ada excel excel-xll matlab perl
+haider_levenspiel_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+haider_levenspiel_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+haider_levenspiel_shape_drag_coefficient_f32: ada cobol excel excel-xll matlab
+haider_levenspiel_shape_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+haider_levenspiel_shape_drag_coefficient_propagate: ada excel excel-xll matlab perl
+haider_levenspiel_shape_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+haider_levenspiel_shape_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+hindered_settling_velocity_f32: ada cobol excel excel-xll matlab
+hindered_settling_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hindered_settling_velocity_propagate: ada excel excel-xll matlab perl
+hindered_settling_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+hindered_settling_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+holzer_sommerfeld_drag_coefficient: cobol
+holzer_sommerfeld_drag_coefficient_f32: ada cobol excel excel-xll go matlab
+holzer_sommerfeld_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+holzer_sommerfeld_drag_coefficient_propagate: ada excel excel-xll matlab perl
+holzer_sommerfeld_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+holzer_sommerfeld_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+khan_richardson_drag_coefficient_f32: ada cobol excel excel-xll matlab
+khan_richardson_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+khan_richardson_drag_coefficient_propagate: ada excel excel-xll matlab perl
+khan_richardson_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+khan_richardson_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+kozeny_carman_pressure_gradient_f32: ada cobol excel excel-xll matlab
+kozeny_carman_pressure_gradient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+kozeny_carman_pressure_gradient_propagate: ada excel excel-xll matlab perl
+kozeny_carman_pressure_gradient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+kozeny_carman_pressure_gradient_u: ada cobol csharp excel-xll java matlab perl r wasm
+kta_pressure_gradient_f32: ada cobol excel excel-xll matlab
+kta_pressure_gradient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+kta_pressure_gradient_propagate: ada excel excel-xll matlab perl
+kta_pressure_gradient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+kta_pressure_gradient_u: ada cobol csharp excel-xll java matlab perl r wasm
+mendelson_bubble_velocity: cobol
+mendelson_bubble_velocity_f32: ada cobol excel excel-xll go matlab
+mendelson_bubble_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mendelson_bubble_velocity_propagate: ada excel excel-xll matlab perl
+mendelson_bubble_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+mendelson_bubble_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+mikhailov_freire_drag_coefficient: cobol
+mikhailov_freire_drag_coefficient_f32: ada cobol excel excel-xll go matlab
+mikhailov_freire_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mikhailov_freire_drag_coefficient_propagate: ada excel excel-xll matlab perl
+mikhailov_freire_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+mikhailov_freire_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+morrison_drag_coefficient_f32: ada cobol excel excel-xll matlab
+morrison_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+morrison_drag_coefficient_propagate: ada excel excel-xll matlab perl
+morrison_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+morrison_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+morton_number_f32: ada cobol excel excel-xll go matlab
+morton_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+morton_number_propagate: ada excel excel-xll matlab perl
+morton_number_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+morton_number_u: ada cobol csharp excel-xll java matlab perl r wasm
+munroe_wall_factor: cobol
+munroe_wall_factor_f32: ada cobol excel excel-xll go matlab
+munroe_wall_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+munroe_wall_factor_propagate: ada excel excel-xll matlab perl
+munroe_wall_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+munroe_wall_factor_u: ada cobol csharp excel-xll java matlab perl r wasm
+oseen_drag_coefficient_f32: ada cobol excel excel-xll matlab
+oseen_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+oseen_drag_coefficient_propagate: ada excel excel-xll matlab perl
+oseen_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+oseen_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+packed_bed_reynolds_number_f32: ada cobol excel excel-xll matlab
+packed_bed_reynolds_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+packed_bed_reynolds_number_propagate: ada excel excel-xll matlab perl
+packed_bed_reynolds_number_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+packed_bed_reynolds_number_u: ada cobol csharp excel-xll java matlab perl r wasm
+particle_reynolds_number_f32: ada cobol excel excel-xll matlab
+particle_reynolds_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+particle_reynolds_number_propagate: ada excel excel-xll matlab perl
+particle_reynolds_number_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+particle_reynolds_number_u: ada cobol csharp excel-xll java matlab perl r wasm
+particle_trajectory_step: cobol excel excel-xll fortran java matlab r wasm
+particle_trajectory_step_f32: ada cobol excel excel-xll fortran go java matlab r wasm
+power_law_drag_coefficient_amu: cobol
+power_law_drag_coefficient_amu_f32: ada cobol excel excel-xll go matlab
+power_law_drag_coefficient_amu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+power_law_drag_coefficient_amu_propagate: ada excel excel-xll matlab perl
+power_law_drag_coefficient_amu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+power_law_drag_coefficient_amu_u: ada cobol csharp excel-xll java matlab perl r wasm
+power_law_drag_coefficient_kmy: cobol
+power_law_drag_coefficient_kmy_f32: ada cobol excel excel-xll go matlab
+power_law_drag_coefficient_kmy_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+power_law_drag_coefficient_kmy_propagate: ada excel excel-xll matlab perl
+power_law_drag_coefficient_kmy_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+power_law_drag_coefficient_kmy_u: ada cobol csharp excel-xll java matlab perl r wasm
+power_law_particle_reynolds_number: cobol
+power_law_particle_reynolds_number_f32: ada cobol excel excel-xll go matlab
+power_law_particle_reynolds_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+power_law_particle_reynolds_number_propagate: ada excel excel-xll matlab perl
+power_law_particle_reynolds_number_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+power_law_particle_reynolds_number_u: ada cobol csharp excel-xll java matlab perl r wasm
+power_law_terminal_velocity_amu: cobol
+power_law_terminal_velocity_amu_f32: ada cobol excel excel-xll go matlab
+power_law_terminal_velocity_amu_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+power_law_terminal_velocity_amu_propagate: ada excel excel-xll matlab perl
+power_law_terminal_velocity_amu_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+power_law_terminal_velocity_amu_u: ada cobol csharp excel-xll java matlab perl r wasm
+power_law_terminal_velocity_kmy: cobol
+power_law_terminal_velocity_kmy_f32: ada cobol excel excel-xll go matlab
+power_law_terminal_velocity_kmy_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+power_law_terminal_velocity_kmy_propagate: ada excel excel-xll matlab perl
+power_law_terminal_velocity_kmy_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+power_law_terminal_velocity_kmy_u: ada cobol csharp excel-xll java matlab perl r wasm
+random_bed_voidage_dixon: cobol
+random_bed_voidage_dixon_f32: ada cobol excel excel-xll go matlab
+random_bed_voidage_dixon_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+random_bed_voidage_dixon_propagate: ada excel excel-xll matlab perl
+random_bed_voidage_dixon_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+random_bed_voidage_dixon_u: ada cobol csharp excel-xll java matlab perl r wasm
+random_bed_voidage_jeschar: cobol
+random_bed_voidage_jeschar_f32: ada cobol excel excel-xll go matlab
+random_bed_voidage_jeschar_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+random_bed_voidage_jeschar_propagate: ada excel excel-xll matlab perl
+random_bed_voidage_jeschar_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+random_bed_voidage_jeschar_u: ada cobol csharp excel-xll java matlab perl r wasm
+richardson_minimum_fluidization_reynolds: cobol
+richardson_minimum_fluidization_reynolds_f32: ada cobol excel excel-xll go matlab
+richardson_minimum_fluidization_reynolds_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+richardson_minimum_fluidization_reynolds_propagate: ada excel excel-xll matlab perl
+richardson_minimum_fluidization_reynolds_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+richardson_minimum_fluidization_reynolds_u: ada cobol csharp excel-xll java matlab perl r wasm
+richardson_zaki_exponent_f32: ada cobol excel excel-xll matlab
+richardson_zaki_exponent_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+richardson_zaki_exponent_propagate: ada excel excel-xll matlab perl
+richardson_zaki_exponent_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+richardson_zaki_exponent_u: ada cobol csharp excel-xll java matlab perl r wasm
+rouse_drag_coefficient_f32: ada cobol excel excel-xll matlab
+rouse_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rouse_drag_coefficient_propagate: ada excel excel-xll matlab perl
+rouse_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+rouse_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+rowe_exponent_f32: ada cobol excel excel-xll matlab
+rowe_exponent_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rowe_exponent_propagate: ada excel excel-xll matlab perl
+rowe_exponent_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+rowe_exponent_u: ada cobol csharp excel-xll java matlab perl r wasm
+saxena_vogel_minimum_fluidization_reynolds: cobol
+saxena_vogel_minimum_fluidization_reynolds_f32: ada cobol excel excel-xll go matlab
+saxena_vogel_minimum_fluidization_reynolds_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+saxena_vogel_minimum_fluidization_reynolds_propagate: ada excel excel-xll matlab perl
+saxena_vogel_minimum_fluidization_reynolds_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+saxena_vogel_minimum_fluidization_reynolds_u: ada cobol csharp excel-xll java matlab perl r wasm
+schiller_naumann_drag_coefficient_f32: ada cobol excel excel-xll matlab
+schiller_naumann_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+schiller_naumann_drag_coefficient_propagate: ada excel excel-xll matlab perl
+schiller_naumann_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+schiller_naumann_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+settling_velocity_f32: ada cobol excel excel-xll matlab
+stokes_drag_coefficient_f32: ada cobol excel excel-xll matlab
+stokes_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stokes_drag_coefficient_propagate: ada excel excel-xll matlab perl
+stokes_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+stokes_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+stokes_number_f32: ada cobol excel excel-xll go matlab
+stokes_number_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stokes_number_propagate: ada excel excel-xll matlab perl
+stokes_number_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+stokes_number_u: ada cobol csharp excel-xll java matlab perl r wasm
+stokes_relaxation_time_f32: ada cobol excel excel-xll matlab
+stokes_relaxation_time_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stokes_relaxation_time_propagate: ada excel excel-xll matlab perl
+stokes_relaxation_time_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+stokes_relaxation_time_u: ada cobol csharp excel-xll java matlab perl r wasm
+stokes_terminal_velocity_f32: ada cobol excel excel-xll matlab
+stokes_terminal_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stokes_terminal_velocity_propagate: ada excel excel-xll matlab perl
+stokes_terminal_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+stokes_terminal_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+stokes_transient_distance_f32: ada cobol excel excel-xll matlab
+stokes_transient_distance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stokes_transient_distance_propagate: ada excel excel-xll matlab perl
+stokes_transient_distance_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+stokes_transient_distance_u: ada cobol csharp excel-xll java matlab perl r wasm
+stokes_transient_velocity_f32: ada cobol excel excel-xll matlab
+stokes_transient_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stokes_transient_velocity_propagate: ada excel excel-xll matlab perl
+stokes_transient_velocity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+stokes_transient_velocity_u: ada cobol csharp excel-xll java matlab perl r wasm
+swamee_ojha_drag_coefficient_f32: ada cobol excel excel-xll matlab
+swamee_ojha_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+swamee_ojha_drag_coefficient_propagate: ada excel excel-xll matlab perl
+swamee_ojha_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+swamee_ojha_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+terminal_reynolds_number_f32: ada cobol excel excel-xll matlab
+terminal_velocity_f32: ada cobol excel excel-xll matlab
+thonglimp_minimum_fluidization_reynolds: cobol
+thonglimp_minimum_fluidization_reynolds_f32: ada cobol excel excel-xll go matlab
+thonglimp_minimum_fluidization_reynolds_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+thonglimp_minimum_fluidization_reynolds_propagate: ada excel excel-xll matlab perl
+thonglimp_minimum_fluidization_reynolds_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+thonglimp_minimum_fluidization_reynolds_u: ada cobol csharp excel-xll java matlab perl r wasm
+tran_cong_drag_coefficient: cobol
+tran_cong_drag_coefficient_f32: ada cobol excel excel-xll go matlab
+tran_cong_drag_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+tran_cong_drag_coefficient_propagate: ada excel excel-xll matlab perl
+tran_cong_drag_coefficient_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+tran_cong_drag_coefficient_u: ada cobol csharp excel-xll java matlab perl r wasm
+version: excel-xll
+wen_yu_minimum_fluidization_reynolds_f32: ada cobol excel excel-xll matlab
+wen_yu_minimum_fluidization_reynolds_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+wen_yu_minimum_fluidization_reynolds_propagate: ada excel excel-xll matlab perl
+wen_yu_minimum_fluidization_reynolds_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+wen_yu_minimum_fluidization_reynolds_u: ada cobol csharp excel-xll java matlab perl r wasm
+wen_yu_voidage_inertial: cobol
+wen_yu_voidage_inertial_f32: ada cobol excel excel-xll go matlab
+wen_yu_voidage_inertial_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+wen_yu_voidage_inertial_propagate: ada excel excel-xll matlab perl
+wen_yu_voidage_inertial_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+wen_yu_voidage_inertial_u: ada cobol csharp excel-xll java matlab perl r wasm
+wen_yu_voidage_viscous: cobol
+wen_yu_voidage_viscous_f32: ada cobol excel excel-xll go matlab
+wen_yu_voidage_viscous_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+wen_yu_voidage_viscous_propagate: ada excel excel-xll matlab perl
+wen_yu_voidage_viscous_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl
+wen_yu_voidage_viscous_u: ada cobol csharp excel-xll java matlab perl r wasm
