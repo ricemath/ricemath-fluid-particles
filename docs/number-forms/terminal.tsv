@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-terminal_reynolds_number	yes	native	-	rounded	yes		9.0_f64, 1.0, stokes_drag_coefficient::<f64>	?
-terminal_velocity	yes	native	-	rounded	yes		1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0, 1.0, stokes_drag_coefficient::<f64>	?
+terminal_reynolds_number	yes	native	-	-	-		9.0_f64, 1.0, crate::drag_basic::stokes_drag_coefficient::<f64>	ratio/integer: generator cannot preserve the callback type; uncertain: to do
+terminal_velocity	yes	native	-	-	-		1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0, 1.0, crate::drag_basic::stokes_drag_coefficient::<f64>	ratio/integer: generator cannot preserve the callback type; uncertain: to do
 stokes_terminal_velocity	yes	native	yes	rounded	yes		1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0	

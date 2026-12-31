@@ -33,15 +33,15 @@ mod tests {
 
     #[test]
     fn drag_coefficient_forms() {
-        assert_eq!(drag_coefficient_ratio(crate::law::DragLaw::Stokes, (1, 2)), super::super::drag_coefficient(crate::law::DragLaw::Stokes, 0.5));
-        let big = drag_coefficient_ratio(crate::law::DragLaw::Stokes, 9_007_199_254_740_993_i64);
+        assert_eq!(drag_coefficient_ratio(DragLaw::Stokes, (1, 2)), super::super::drag_coefficient(DragLaw::Stokes, 0.5));
+        let big = drag_coefficient_ratio(DragLaw::Stokes, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("re")));
     }
 
     #[test]
     fn settling_velocity_forms() {
-        assert_eq!(settling_velocity_ratio(crate::law::DragLaw::Stokes, (1, 2), 3_i64, 1_i64, (1, 2), 18_i64), super::super::settling_velocity(crate::law::DragLaw::Stokes, 0.5, 3.0, 1.0, 0.5, 18.0));
-        let big = settling_velocity_ratio(crate::law::DragLaw::Stokes, 9_007_199_254_740_993_i64, 3_i64, 1_i64, (1, 2), 18_i64);
+        assert_eq!(settling_velocity_ratio(DragLaw::Stokes, (1, 2), 3_i64, 1_i64, (1, 2), 18_i64), super::super::settling_velocity(DragLaw::Stokes, 0.5, 3.0, 1.0, 0.5, 18.0));
+        let big = settling_velocity_ratio(DragLaw::Stokes, 9_007_199_254_740_993_i64, 3_i64, 1_i64, (1, 2), 18_i64);
         assert_eq!(big.err(), Some(number::refused("diameter")));
     }
 }

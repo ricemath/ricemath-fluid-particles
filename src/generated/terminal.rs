@@ -3,34 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`terminal_reynolds_number`](super::terminal_reynolds_number) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn terminal_reynolds_number_ratio(
-    ar: impl ExactNumber,
-    re_max: impl ExactNumber,
-    drag: F,
-) -> Result<f64, Error> {
-    super::terminal_reynolds_number(number::real(ar, "ar")?, number::real(re_max, "re_max")?, drag)
-}
-
-/// [`terminal_velocity`](super::terminal_velocity) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn terminal_velocity_ratio(
-    diameter: impl ExactNumber,
-    rho_particle: impl ExactNumber,
-    rho_fluid: impl ExactNumber,
-    mu: impl ExactNumber,
-    g: impl ExactNumber,
-    re_max: impl ExactNumber,
-    drag: F,
-) -> Result<f64, Error> {
-    super::terminal_velocity(number::real(diameter, "diameter")?, number::real(rho_particle, "rho_particle")?, number::real(rho_fluid, "rho_fluid")?, number::real(mu, "mu")?, number::real(g, "g")?, number::real(re_max, "re_max")?, drag)
-}
-
 /// [`stokes_terminal_velocity`](super::stokes_terminal_velocity) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -48,20 +20,6 @@ pub fn stokes_terminal_velocity_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn terminal_reynolds_number_forms() {
-        assert_eq!(terminal_reynolds_number_ratio(9_i64, 1_i64, stokes_drag_coefficient::<f64>), super::super::terminal_reynolds_number(9.0, 1.0, stokes_drag_coefficient::<f64>));
-        let big = terminal_reynolds_number_ratio(9_007_199_254_740_993_i64, 1_i64, stokes_drag_coefficient::<f64>);
-        assert_eq!(big.err(), Some(number::refused("ar")));
-    }
-
-    #[test]
-    fn terminal_velocity_forms() {
-        assert_eq!(terminal_velocity_ratio((1, 2_048), 2_048_i64, 1_024_i64, (1, 64), 9_i64, 1_i64, stokes_drag_coefficient::<f64>), super::super::terminal_velocity(0.000_488_281_25, 2_048.0, 1_024.0, 0.015_625, 9.0, 1.0, stokes_drag_coefficient::<f64>));
-        let big = terminal_velocity_ratio(9_007_199_254_740_993_i64, 2_048_i64, 1_024_i64, (1, 64), 9_i64, 1_i64, stokes_drag_coefficient::<f64>);
-        assert_eq!(big.err(), Some(number::refused("diameter")));
-    }
 
     #[test]
     fn stokes_terminal_velocity_forms() {
