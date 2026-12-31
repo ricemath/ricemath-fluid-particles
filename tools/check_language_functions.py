@@ -295,19 +295,24 @@ def merge_gaps_self_test(root: Path) -> None:
         {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "TEST_GIT": git}
     )
 
-    def run(*args: str) -> None:
+    def run(command: str, first: str = "", second: str = "") -> None:
         subprocess.run(
             [
                 "/bin/sh",
                 "-c",
-                'exec "$TEST_GIT" -c user.name=Test '
-                "-c user.email=test@example.invalid -c commit.gpgsign=false "
-                '-c core.hooksPath=/dev/null "$@"',
-                "gap-test",
-                *args,
+                'set -- "$TEST_COMMAND"; '
+                'if [ -n "$TEST_FIRST" ]; then set -- "$@" "$TEST_FIRST"; fi; '
+                'if [ -n "$TEST_SECOND" ]; then set -- "$@" "$TEST_SECOND"; fi; '
+                'exec "$TEST_GIT" -c user.name=Test -c user.email=test@example.invalid '
+                '-c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"',
             ],
             cwd=root,
-            env=env,
+            env={
+                **env,
+                "TEST_COMMAND": command,
+                "TEST_FIRST": first,
+                "TEST_SECOND": second,
+            },
             capture_output=True,
             text=True,
             check=True,
