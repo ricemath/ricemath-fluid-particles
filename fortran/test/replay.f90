@@ -46,7 +46,6 @@ contains
     character(len=*), intent(out) :: root
     character(len=512) :: env
     integer :: n
-    logical :: ok
     call get_environment_variable("RICEMATH_FLUIDPARTICLES_ROOT", env, length=n)
     if (n > 0) then
       root = env(1:n)
