@@ -1,8 +1,9 @@
 //! Exact-number forms preserve the plain API and its domain checks.
 
 use ricemath_fluid_particles::{
-    Error, Fraction, fluidization::bed_height_at_voidage_ratio, schiller_naumann_drag_coefficient_ratio,
-    stokes_drag_coefficient, stokes_drag_coefficient_ratio, stokes_relaxation_time_ratio,
+    Error, Fraction, fluidization::bed_height_at_voidage_ratio,
+    schiller_naumann_drag_coefficient_ratio, stokes_drag_coefficient,
+    stokes_drag_coefficient_ratio, stokes_relaxation_time_ratio,
 };
 
 #[test]

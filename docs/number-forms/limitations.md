@@ -1,6 +1,6 @@
 # Number-form generation limitations
 
-The fifteen assigned modules list 80 plain numerical functions. Their generic plain functions accept both `f32` and `f64`; 77 generated ratio forms accept exact ratios and integers of 32 or 64 bits. The lists record existing measured forms and explain each missing form. Six formulas use exact arithmetic and return `Fraction`; the other enabled ratio forms round each input once to `f64` and return the plain result.
+The fifteen assigned modules list 80 plain numerical functions. Their generic plain functions accept both `f32` and `f64`; 77 generated ratio forms accept exact ratios and integers of 32 or 64 bits. The lists record existing measured forms and explain each missing form. Seven formulas use exact arithmetic and return `Fraction`; the other enabled ratio forms round each input once to `f64` and return the plain result.
 
 The signature parser now recognizes callback bounds and counts opening brackets without counting spaces. These are the two parser corrections authorized for this task. Generated code remains unchanged by hand.
 
