@@ -1,0 +1,1 @@
+- Group language gap names by their first word, preserving all 3,172 current pairs, and retain unaffected lines byte for byte when gaps shrink.
