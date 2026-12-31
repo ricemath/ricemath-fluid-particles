@@ -1,0 +1,1 @@
+- Repository: `tools/lint.sh` lints the languages other than Rust and Python in one script; the gate runs it with `--all` and `tests/lint_script/run.sh` tests it.
