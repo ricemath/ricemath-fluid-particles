@@ -251,8 +251,8 @@ WebAssembly does not offer these two functions. The module takes a fixed count o
 - Units are those of the caller: use one consistent set per call, for example
   SI, as in [PLAN.md](../PLAN.md), design point C2.
 - A Rust panic is a `WebAssembly.RuntimeError`.
-- `@ricemath/fluid-particles` is published only by `.github/workflows/npm.yml`
-  (tags `npm-v*`, npm trusted publishing); no version is published yet.
+- Install `@ricemath/fluid-particles` with the npm command above. If the registry
+  does not have the requested version, use the source build steps above.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal bits

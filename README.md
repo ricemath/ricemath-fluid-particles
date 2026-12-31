@@ -17,7 +17,7 @@ The [bibliography](https://github.com/ricemath/ricemath-fluid-particles/blob/mai
 
 For Perl, install the binding with [`cpanm Math::RiceMath::FluidParticles`](https://metacpan.org/pod/Math::RiceMath::FluidParticles). Read [the Perl install guide](docs/perl.md) to install its C library.
 
-For Ada, the package is not on the Alire index yet. Read [the Ada page](docs/ada.md) for the steps to build it from the source.
+For Ada, read [the Ada page](docs/ada.md) for install and source build steps.
 
 Run this command in your project folder:
 

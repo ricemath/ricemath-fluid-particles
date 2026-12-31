@@ -9,7 +9,7 @@ field names. It runs on the desktop and server JVM with Java 22 or later. It doe
 
 ## Install
 
-The package is not on a package index. Build it from the source folder with `javac` and `kotlinc`:
+Build the Kotlin wrapper from the source folder with `javac` and `kotlinc`:
 
 1. Build the C library: `cargo build --release -p ricemath-fluid-particles-capi`.
 2. Compile the Java files: `javac --release 22 -d out/java $(find java/src/main/java -name '*.java')`.

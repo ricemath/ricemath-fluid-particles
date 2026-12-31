@@ -8,7 +8,7 @@ This page is for MATLAB and Octave. The functions are in the package `ricemath.f
 
 ## Install
 
-The package is not in a package registry. You build it from a checkout of this repository. These steps are for Linux. MATLAB on other platforms needs its own linker flags.
+Build the package from a checkout of this repository. These steps are for Linux. MATLAB on other platforms needs its own linker flags.
 
 - **Supported versions:** Octave 8.0.0 or newer, or MATLAB (the build uses the `-R2018a` API).
 - **You need:** a C compiler, Rust with Cargo, Python 3, and `mkoctfile` (Octave) or `mex` (MATLAB).
@@ -2098,7 +2098,7 @@ Newest first. This list holds what a MATLAB or Octave user can see. The full lis
 
 ### 0.1.1 (2026-12-13)
 
-- The package `ricemath.fluidparticles` builds the archive `ricemath-fluidparticles-0.1.1.tar.gz`. You build it from a checkout. It is not in a package registry.
+- The package `ricemath.fluidparticles` builds the archive `ricemath-fluidparticles-0.1.1.tar.gz` from a checkout.
 - The C library has a static and a shared build. Each function exists in `f64` and in `f32`. The package uses them through one MEX gateway.
 
 ### 0.1.0 (2026-12-08)

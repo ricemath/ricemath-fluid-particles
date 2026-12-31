@@ -2,8 +2,8 @@
 
 ## Install
 
-The XLL supports **64-bit Excel for Windows only**. It is not published and is
-not signed. The add-in is never code-signed.
+The XLL supports **64-bit Excel for Windows only**. It is not signed. The add-in
+is never code-signed.
 It calls the Rust C library in double precision; it has no formulas of its own.
 
 ### Build

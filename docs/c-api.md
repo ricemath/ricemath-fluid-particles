@@ -8,7 +8,7 @@ The C library has 62 functions. Each function exists for `double` and for `float
 
 ## Install
 
-The library is in this repository. It is in no package registry, so you build it from a checkout.
+Build the library from a checkout of this repository.
 
 - **You need:** Rust 1.85 or newer (`cargo`), a C compiler (`cc`) and `git`. The gate of this repository builds and tests the library on Linux. The no_std static library also builds for the `thumbv7em-none-eabihf` target.
 - **Build** the static and the shared library from the root of a checkout:
