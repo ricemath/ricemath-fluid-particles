@@ -269,5 +269,201 @@ pub fn stokes_drag_coefficient_propagate<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_fluid_particles::{drag_basic::oseen_drag_coefficient_u, uncertain::Measured};
-/// let result = oseen_drag_coeff
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 7404 bytes)
+/// let result = oseen_drag_coefficient_u(Measured::new(0.5_f64, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`oseen_drag_coefficient_propagate`]
+///
+/// # References
+///
+/// Same method as `oseen_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `oseen_drag_coefficient`; source not yet in the register; no source text was read.
+pub fn oseen_drag_coefficient_u<T: Float>(re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let value = oseen_drag_coefficient(re.value())?;
+    uncertain::measured_drag(value, re, "oseen", 0.0, OSEEN_RE_MAX)
+}
+
+/// First-order uncertainty for [`oseen_drag_coefficient`] with its full derivative.
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_basic::oseen_drag_coefficient_propagate, uncertain::Measured};
+/// let result = oseen_drag_coefficient_propagate([0.5_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// # let _ = Measured::exact(1.0_f64);
+/// ```
+/// # See also
+/// [`oseen_drag_coefficient_u`]
+///
+/// # References
+///
+/// Same method as `oseen_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `oseen_drag_coefficient`; source not yet in the register; no source text was read.
+pub fn oseen_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let [sd] = std_dev;
+    let value = oseen_drag_coefficient(re)?;
+    let lower = uncertain::factor(correlation)?;
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(OSEEN_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("oseen", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
+}
+
+/// First-order uncertainty for [`schiller_naumann_drag_coefficient`].
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_basic::schiller_naumann_drag_coefficient_u, uncertain::Measured};
+/// let result = schiller_naumann_drag_coefficient_u(Measured::new(0.5_f64, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`schiller_naumann_drag_coefficient_propagate`]
+///
+/// # References
+///
+/// Same method as `schiller_naumann_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `schiller_naumann_drag_coefficient`; source not yet in the register; no source text was read.
+pub fn schiller_naumann_drag_coefficient_u<T: Float>(
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = schiller_naumann_drag_coefficient(re.value())?;
+    uncertain::measured_drag(value, re, "schiller_naumann", 0.0, SCHILLER_NAUMANN_RE_MAX)
+}
+
+/// First-order uncertainty for [`schiller_naumann_drag_coefficient`] with its full derivative.
+///
+/// # Usage
+/// Same units and nominal range as the plain function. The value has identical bits.
+/// A two-standard-deviation interval leaving the range warns about `re`.
+/// Precision: derivative and uncertainty arithmetic use f64, rounded once for f32 results.
+/// # Errors
+/// Nominal errors are wrapped in `Plain`; invalid standard deviations or correlation
+/// matrices are rejected. Nonfinite derivatives or uncertainties are unavailable.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{drag_basic::schiller_naumann_drag_coefficient_propagate, uncertain::Measured};
+/// let result = schiller_naumann_drag_coefficient_propagate([0.5_f64], [0.001], None).unwrap();
+/// assert!(result.output.std_dev > 0.0);
+/// # let _ = Measured::exact(1.0_f64);
+/// ```
+/// # See also
+/// [`schiller_naumann_drag_coefficient_u`]
+///
+/// # References
+///
+/// Same method as `schiller_naumann_drag_coefficient`; its sources are listed there.
+/// - Gap: same as `schiller_naumann_drag_coefficient`; source not yet in the register; no source text was read.
+pub fn schiller_naumann_drag_coefficient_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let [re] = values;
+    let [sd] = std_dev;
+    let value = schiller_naumann_drag_coefficient(re)?;
+    let lower = uncertain::factor(correlation)?;
+    let warning = uncertain::near(
+        re.to_f64(),
+        sd.to_f64(),
+        0.0,
+        T::from_f64(SCHILLER_NAUMANN_RE_MAX).to_f64(),
+        "re",
+    );
+    uncertain::finish(
+        value,
+        std_dev,
+        [uncertain::drag_gradient("schiller_naumann", re.to_f64())],
+        lower,
+        warning,
+        ["re"],
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        OSEEN_RE_MAX, SCHILLER_NAUMANN_RE_MAX, STOKES_RE_MAX, oseen_drag_coefficient,
+        schiller_naumann_drag_coefficient, stokes_drag_coefficient,
+    };
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn small_re_limit_is_stokes() {
+        for re in [1e-12_f64, 1e-9, 1e-6] {
+            let s = stokes_drag_coefficient(re).unwrap();
+            let o = oseen_drag_coefficient(re).unwrap();
+            let n = schiller_naumann_drag_coefficient(re).unwrap();
+            assert!(Float::abs(o / s - 1.0) <= re, "re={re}");
+            assert!(
+                Float::abs(n / s - 1.0) <= 0.2 * Float::powf(re, 0.687),
+                "re={re}"
+            );
+        }
+    }
+
+    #[test]
+    fn ends_of_the_ranges() {
+        assert!(stokes_drag_coefficient(STOKES_RE_MAX).is_ok());
+        assert!(oseen_drag_coefficient(<f32 as Float>::from_f64(OSEEN_RE_MAX)).is_ok());
+        assert!(schiller_naumann_drag_coefficient(SCHILLER_NAUMANN_RE_MAX).is_ok());
+        assert!(matches!(
+            schiller_naumann_drag_coefficient(1000.5_f64),
+            Err(Error::OutOfRange { name: "re", .. })
+        ));
+        assert!(matches!(
+            oseen_drag_coefficient(5.5_f32),
+            Err(Error::OutOfRange { name: "re", .. })
+        ));
+        assert!(matches!(
+            stokes_drag_coefficient(-1.0_f64),
+            Err(Error::InvalidInput { name: "re", .. })
+        ));
+        assert!(matches!(
+            stokes_drag_coefficient(1e-40_f32),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    #[test]
+    fn drag_falls_with_re() {
+        let mut last = f64::MAX;
+        for re in [1e-3_f64, 0.1, 1.0, 10.0, 100.0, 1000.0] {
+            let cd = schiller_naumann_drag_coefficient(re).unwrap();
+            assert!(cd < last, "re={re}");
+            last = cd;
+        }
+    }
+}

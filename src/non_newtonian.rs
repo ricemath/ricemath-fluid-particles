@@ -365,5 +365,697 @@ fn correction_dual<const N: usize>(n: Dual<N>, method: Factor) -> Dual<N> {
 /// deviations reaches a limit or a corner.
 /// # Errors
 /// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
-/// names its input. An outp
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 25341 bytes)
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{non_newtonian::power_law_particle_reynolds_number_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = power_law_particle_reynolds_number_u(m(0.1), m(0.01), m(1000.0), m(10.0), m(0.8)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_particle_reynolds_number_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_particle_reynolds_number`; its sources are listed there.
+pub fn power_law_particle_reynolds_number_u<T: Float>(
+    velocity: Measured<T>,
+    diameter: Measured<T>,
+    rho_fluid: Measured<T>,
+    consistency: Measured<T>,
+    flow_index: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [velocity, diameter, rho_fluid, consistency, flow_index];
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
+    Ok(power_law_particle_reynolds_number_propagation(values, sd, None, false)?.output)
+}
+
+/// The power law particle reynolds number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::non_newtonian::power_law_particle_reynolds_number_propagate;
+/// let p = power_law_particle_reynolds_number_propagate([0.1, 0.01, 1000.0, 10.0, 0.8], [0.001, 0.0001, 10.0, 0.1, 0.008], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_particle_reynolds_number_u`]
+///
+/// # References
+///
+/// Same method as `power_law_particle_reynolds_number`; its sources are listed there.
+pub fn power_law_particle_reynolds_number_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    power_law_particle_reynolds_number_propagation(values, std_dev, correlation, true)
+}
+
+fn power_law_particle_reynolds_number_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [velocity, diameter, rho_fluid, consistency, flow_index] = values;
+    let value =
+        power_law_particle_reynolds_number(velocity, diameter, rho_fluid, consistency, flow_index)?;
+    let names = [
+        "velocity",
+        "diameter",
+        "rho_fluid",
+        "consistency",
+        "flow_index",
+    ];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) =
+        power_law_particle_reynolds_number_dual(x, sd.map(Float::to_f64), lower, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (f64::NEG_INFINITY, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn power_law_particle_reynolds_number_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    _l: [[f64; 5]; 5],
+    full: bool,
+) -> Core<5> {
+    let [v, d, rho, k, n] = Dual::vars(x);
+    let [sv, ..] = sd;
+    let p = n.k(-1.0).plus(2.0);
+    if p.v <= 1.0 && ((sv > 0.0 && v.v.abs() <= 2.0 * sv) || (v.v == 0.0 && full)) {
+        return Err(uncertain::unavailable(
+            "velocity: |velocity|^(2 - flow_index) has no single slope near zero",
+        ));
+    }
+    Ok((rho / k * v.abs().pw(p) * d.pw(n), None))
+}
+
+/// The power law drag coefficient amu with measured inputs, in the order of [`power_law_drag_coefficient_amu`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{non_newtonian::power_law_drag_coefficient_amu_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = power_law_drag_coefficient_amu_u(m(0.1), m(0.8)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_drag_coefficient_amu_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_drag_coefficient_amu`; its sources are listed there.
+/// - Gap: same as `power_law_drag_coefficient_amu`; source not yet in the register; no source text was read.
+pub fn power_law_drag_coefficient_amu_u<T: Float>(
+    re: Measured<T>,
+    flow_index: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [re, flow_index];
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
+    Ok(power_law_drag_coefficient_amu_propagation(values, sd, None, false)?.output)
+}
+
+/// The power law drag coefficient amu with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_amu_propagate;
+/// let p = power_law_drag_coefficient_amu_propagate([0.1, 0.8], [0.001, 0.008], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_drag_coefficient_amu_u`]
+///
+/// # References
+///
+/// Same method as `power_law_drag_coefficient_amu`; its sources are listed there.
+/// - Gap: same as `power_law_drag_coefficient_amu`; source not yet in the register; no source text was read.
+pub fn power_law_drag_coefficient_amu_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    power_law_drag_coefficient_amu_propagation(values, std_dev, correlation, true)
+}
+
+fn power_law_drag_coefficient_amu_propagation<T: Float>(
+    values: [T; 2],
+    sd: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [re, flow_index] = values;
+    let value = power_law_drag_coefficient_amu(re, flow_index)?;
+    let names = ["re", "flow_index"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = power_law_drag_coefficient_amu_dual(x);
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, 1.0), (0.1, 1.0)],
+        names,
+        full,
+        x,
+    )
+}
+
+fn power_law_drag_coefficient_amu_dual(x: [f64; 2]) -> Pair<2> {
+    let [re, n] = Dual::vars(x);
+    (correction_dual(n, Factor::Amu).k(24.0) / re, None)
+}
+
+/// The power law drag coefficient kmy with measured inputs, in the order of [`power_law_drag_coefficient_kmy`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{non_newtonian::power_law_drag_coefficient_kmy_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = power_law_drag_coefficient_kmy_u(m(0.1), m(0.8)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_drag_coefficient_kmy_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_drag_coefficient_kmy`; its sources are listed there.
+/// - Gap: same as `power_law_drag_coefficient_kmy`; source not yet in the register; no source text was read.
+pub fn power_law_drag_coefficient_kmy_u<T: Float>(
+    re: Measured<T>,
+    flow_index: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [re, flow_index];
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
+    Ok(power_law_drag_coefficient_kmy_propagation(values, sd, None, false)?.output)
+}
+
+/// The power law drag coefficient kmy with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_kmy_propagate;
+/// let p = power_law_drag_coefficient_kmy_propagate([0.1, 0.8], [0.001, 0.008], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_drag_coefficient_kmy_u`]
+///
+/// # References
+///
+/// Same method as `power_law_drag_coefficient_kmy`; its sources are listed there.
+/// - Gap: same as `power_law_drag_coefficient_kmy`; source not yet in the register; no source text was read.
+pub fn power_law_drag_coefficient_kmy_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    power_law_drag_coefficient_kmy_propagation(values, std_dev, correlation, true)
+}
+
+fn power_law_drag_coefficient_kmy_propagation<T: Float>(
+    values: [T; 2],
+    sd: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let [re, flow_index] = values;
+    let value = power_law_drag_coefficient_kmy(re, flow_index)?;
+    let names = ["re", "flow_index"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = power_law_drag_coefficient_kmy_dual(x);
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [(0.0, 1.0), (0.1, 1.0)],
+        names,
+        full,
+        x,
+    )
+}
+
+fn power_law_drag_coefficient_kmy_dual(x: [f64; 2]) -> Pair<2> {
+    let [re, n] = Dual::vars(x);
+    (correction_dual(n, Factor::Kmy).k(24.0) / re, None)
+}
+
+/// The power law terminal velocity amu with measured inputs, in the order of [`power_law_terminal_velocity_amu`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{non_newtonian::power_law_terminal_velocity_amu_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = power_law_terminal_velocity_amu_u(m(0.001), m(2500.0), m(1000.0), m(10.0), m(0.8), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_terminal_velocity_amu_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_terminal_velocity_amu`; its sources are listed there.
+/// - Gap: same as `power_law_terminal_velocity_amu`; source not yet in the register; no source text was read.
+pub fn power_law_terminal_velocity_amu_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    consistency: Measured<T>,
+    flow_index: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [
+        diameter,
+        rho_particle,
+        rho_fluid,
+        consistency,
+        flow_index,
+        g,
+    ];
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
+    Ok(power_law_terminal_velocity_amu_propagation(values, sd, None, false)?.output)
+}
+
+/// The power law terminal velocity amu with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_amu_propagate;
+/// let p = power_law_terminal_velocity_amu_propagate([0.001, 2500.0, 1000.0, 10.0, 0.8, 9.81], [1e-05, 25.0, 10.0, 0.1, 0.008, 0.0981], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_terminal_velocity_amu_u`]
+///
+/// # References
+///
+/// Same method as `power_law_terminal_velocity_amu`; its sources are listed there.
+/// - Gap: same as `power_law_terminal_velocity_amu`; source not yet in the register; no source text was read.
+pub fn power_law_terminal_velocity_amu_propagate<T: Float>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    power_law_terminal_velocity_amu_propagation(values, std_dev, correlation, true)
+}
+
+fn power_law_terminal_velocity_amu_propagation<T: Float>(
+    values: [T; 6],
+    sd: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+    full: bool,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let [
+        diameter,
+        rho_particle,
+        rho_fluid,
+        consistency,
+        flow_index,
+        g,
+    ] = values;
+    let value = power_law_terminal_velocity_amu(
+        diameter,
+        rho_particle,
+        rho_fluid,
+        consistency,
+        flow_index,
+        g,
+    )?;
+    let names = [
+        "diameter",
+        "rho_particle",
+        "rho_fluid",
+        "consistency",
+        "flow_index",
+        "g",
+    ];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let [_, p1, p2, ..] = x;
+    let (dual, extra) = power_law_terminal_velocity_amu_dual(x);
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (p2, f64::INFINITY),
+            (0.0, p1),
+            (0.0, f64::INFINITY),
+            (0.1, 1.0),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn power_law_terminal_velocity_amu_dual(x: [f64; 6]) -> Pair<6> {
+    let [d, rp, rf, k, n, g] = Dual::vars(x);
+    let c = correction_dual(n, Factor::Amu);
+    let base = g * (rp - rf) / k * d.pw(n.plus(1.0)) / c.k(18.0);
+    (base.pw(Dual::cst(1.0) / n), None)
+}
+
+/// The power law terminal velocity kmy with measured inputs, in the order of [`power_law_terminal_velocity_kmy`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{non_newtonian::power_law_terminal_velocity_kmy_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = power_law_terminal_velocity_kmy_u(m(1e-3), m(2500.0), m(1000.0), m(1.0), m(0.8), m(9.81)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_terminal_velocity_kmy_propagate`]
+///
+/// # References
+///
+/// Same method as `power_law_terminal_velocity_kmy`; its sources are listed there.
+/// - Gap: same as `power_law_terminal_velocity_kmy`; source not yet in the register; no source text was read.
+pub fn power_law_terminal_velocity_kmy_u<T: Float>(
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    consistency: Measured<T>,
+    flow_index: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [
+        diameter,
+        rho_particle,
+        rho_fluid,
+        consistency,
+        flow_index,
+        g,
+    ];
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
+    Ok(power_law_terminal_velocity_kmy_propagation(values, sd, None, false)?.output)
+}
+
+/// The power law terminal velocity kmy with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_kmy_propagate;
+/// let v: [f64; 6] = [1e-3, 2500.0, 1000.0, 1.0, 0.8, 9.81];
+/// let p = power_law_terminal_velocity_kmy_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`power_law_terminal_velocity_kmy_u`]
+///
+/// # References
+///
+/// Same method as `power_law_terminal_velocity_kmy`; its sources are listed there.
+/// - Gap: same as `power_law_terminal_velocity_kmy`; source not yet in the register; no source text was read.
+pub fn power_law_terminal_velocity_kmy_propagate<T: Float>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    power_law_terminal_velocity_kmy_propagation(values, std_dev, correlation, true)
+}
+
+fn power_law_terminal_velocity_kmy_propagation<T: Float>(
+    values: [T; 6],
+    sd: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+    full: bool,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let [
+        diameter,
+        rho_particle,
+        rho_fluid,
+        consistency,
+        flow_index,
+        g,
+    ] = values;
+    let value = power_law_terminal_velocity_kmy(
+        diameter,
+        rho_particle,
+        rho_fluid,
+        consistency,
+        flow_index,
+        g,
+    )?;
+    let names = [
+        "diameter",
+        "rho_particle",
+        "rho_fluid",
+        "consistency",
+        "flow_index",
+        "g",
+    ];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let [_, p1, p2, ..] = x;
+    let (dual, extra) = (power_law_terminal_velocity_kmy_dual(x), None);
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (p2, f64::INFINITY),
+            (0.0, p1),
+            (0.0, f64::INFINITY),
+            (0.1, 1.0),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn power_law_terminal_velocity_kmy_dual(x: [f64; 6]) -> Dual<6> {
+    let [d, rp, rf, k, n, g] = Dual::vars(x);
+    let c = correction_dual(n, Factor::Kmy);
+    let base = g * (rp - rf) / k * d.pw(n.plus(1.0)) / c.k(18.0);
+    base.pw(Dual::cst(1.0) / n)
+}
+
+/// The gravity yield number with measured inputs, in the order of [`gravity_yield_number`].
+///
+/// # Usage
+/// The value has the bits of the plain result; the standard deviation is first order, in
+/// the unit of the result. Warns `near_limit` when an input interval of two standard
+/// deviations reaches a limit or a corner.
+/// # Errors
+/// Wraps nominal errors in `Plain`; a standard deviation that is negative or nonfinite
+/// names its input. An output without a single finite derivative is unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{non_newtonian::gravity_yield_number_u, uncertain::Measured};
+/// let m = |v: f64| Measured::new(v, v * 0.01).unwrap();
+/// let r = gravity_yield_number_u(m(5.0), m(0.5), m(2000.0), m(1000.0), m(10.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`gravity_yield_number_propagate`]
+///
+/// # References
+///
+/// Same method as `gravity_yield_number`; its sources are listed there.
+pub fn gravity_yield_number_u<T: Float>(
+    yield_stress: Measured<T>,
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    g: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let inputs = [yield_stress, diameter, rho_particle, rho_fluid, g];
+    let values = inputs.map(|x| x.value());
+    let sd = inputs.map(|x| x.std_dev());
+    Ok(gravity_yield_number_propagation(values, sd, None, false)?.output)
+}
+
+/// The gravity yield number with the full gradient and optional correlations in plain-input order.
+///
+/// # Usage
+/// `values` and `std_dev` follow the plain argument order. The correlation matrix defaults
+/// to the identity and must be symmetric, with unit diagonal and positive semidefinite.
+/// The gradient holds the partial derivative of every input, also of an exact one.
+/// # Errors
+/// Wraps nominal errors in `Plain`; rejects invalid standard deviations and correlations.
+/// Nonfinite gradients or uncertainty are unavailable.
+/// Precision: derivatives use f64, rounded once for f32 results.
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::non_newtonian::gravity_yield_number_propagate;
+/// let v: [f64; 5] = [5.0, 0.5, 2000.0, 1000.0, 10.0];
+/// let p = gravity_yield_number_propagate(v, v.map(|x| x * 0.01), None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// ```
+/// # See also
+/// [`gravity_yield_number_u`]
+///
+/// # References
+///
+/// Same method as `gravity_yield_number`; its sources are listed there.
+pub fn gravity_yield_number_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    gravity_yield_number_propagation(values, std_dev, correlation, true)
+}
+
+fn gravity_yield_number_propagation<T: Float>(
+    values: [T; 5],
+    sd: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let [yield_stress, diameter, rho_particle, rho_fluid, g] = values;
+    let value = gravity_yield_number(yield_stress, diameter, rho_particle, rho_fluid, g)?;
+    let names = ["yield_stress", "diameter", "rho_particle", "rho_fluid", "g"];
+    uncertain::check_sd(sd, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let x = values.map(Float::to_f64);
+    let (dual, extra) = gravity_yield_number_dual(x, sd.map(Float::to_f64), &lower, names, full)?;
+    uncertain::assemble(
+        value,
+        sd,
+        dual,
+        lower,
+        extra,
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+        names,
+        full,
+        x,
+    )
+}
+
+fn gravity_yield_number_dual(
+    x: [f64; 5],
+    sd: [f64; 5],
+    l: &[[f64; 5]; 5],
+    names: [&'static str; 5],
+    full: bool,
+) -> Core<5> {
+    uncertain::guard_difference(x, sd, *l, names, (2, 3), full)?;
+    let [ys, d, rp, rf, g] = Dual::vars(x);
+    Ok((ys / (g * d * (rp - rf).abs()), None))
+}

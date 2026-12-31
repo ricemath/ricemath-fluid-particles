@@ -1,4 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-clift_gauvin_drag_coefficient	yes	native	-	-	-		1000.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-haider_levenspiel_drag_coefficient	yes	native	-	-	-		1000.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
-morrison_drag_coefficient	yes	native	-	-	-		1000.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+clift_gauvin_drag_coefficient	yes	native	yes	-	-		1000.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+haider_levenspiel_drag_coefficient	yes	native	yes	-	-		1000.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+morrison_drag_coefficient	yes	native	yes	-	-		1000.0_f64	ratio/integer: generator counts spaces as opening brackets and emits invalid Rust
+almedeij_drag_coefficient	yes	native	yes	-	-			?
+ceylan_drag_coefficient	yes	native	yes	-	-			?
