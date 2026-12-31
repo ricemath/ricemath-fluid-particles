@@ -41,6 +41,7 @@ COMMON = frozenset(
 )
 SUMMARY, FIRST, WORD_START, PHRASE = 100, 3, 4, 20.0
 OTHER_NAMES, QUESTION_COUNT = range(2, 9), range(20, 51)
+PACKAGE: list[str] = [""]
 Entry = dict[str, typing.Any]
 Function = Callable[..., object]
 
@@ -60,6 +61,8 @@ def public(package: ModuleType) -> dict[str, Function]:
 
 def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
+    if isinstance(value, dict) and typing.get_origin(kind) is Callable:
+        return sys.modules[PACKAGE[0]].drag_law(**value)  # a drag function: arguments of drag_law
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
     if isinstance(value, list) and typing.get_args(kind):
@@ -73,6 +76,8 @@ def simple(value: object) -> object:
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
+    if callable(value):
+        return "function"
     return value if isinstance(value, bool | int | float | str | None) else str(value)
 
 
@@ -182,6 +187,7 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
+    PACKAGE[0] = sys.argv[1]
     functions, mode = public(package), sys.argv[2] if sys.argv[2:] else ""
     source, target = ROOT / DATA, ROOT / "python" / sys.argv[1] / "assistant.json"
     data = json.loads(source.read_text(encoding="utf-8"))

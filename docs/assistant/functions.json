@@ -99,7 +99,9 @@
      "meaning": "Archimedes number"
     }
    ],
-   "forms": [],
+   "forms": [
+    "archimedes_number_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.001,
@@ -142,7 +144,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "bubble_drag_coefficient_tomiyama_clean_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0,
@@ -182,7 +186,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "bubble_drag_coefficient_tomiyama_contaminated_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0,
@@ -216,7 +222,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "cheng_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0
@@ -250,7 +258,9 @@
      "meaning": "Reynolds number at minimum fluidization"
     }
    ],
-   "forms": [],
+   "forms": [
+    "chitester_minimum_fluidization_reynolds_f32"
+   ],
    "example": {
     "arguments": {
      "ar": 100000.0
@@ -284,7 +294,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "clift_gauvin_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 1000.0
@@ -323,7 +335,9 @@
      "meaning": "rise speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "davies_taylor_bubble_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "curvature_radius": 0.05,
@@ -363,7 +377,9 @@
      "meaning": "speed in the tube divided by speed in unbounded fluid"
     }
    ],
-   "forms": [],
+   "forms": [
+    "di_felice_wall_factor_f32"
+   ],
    "example": {
     "arguments": {
      "re": 10.0,
@@ -418,7 +434,9 @@
      "meaning": "dimensionless diameter"
     }
    ],
-   "forms": [],
+   "forms": [
+    "dimensionless_diameter_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.001,
@@ -475,7 +493,9 @@
      "meaning": "dimensionless velocity"
     }
    ],
-   "forms": [],
+   "forms": [
+    "dimensionless_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "velocity": 0.1,
@@ -513,7 +533,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "distorted_drag_coefficient_ishii_zuber_f32"
+   ],
    "example": {
     "arguments": {
      "eotvos": 4.0
@@ -557,7 +579,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "law": 2,
@@ -598,7 +622,9 @@
      "meaning": "function that takes Re and gives Cd"
     }
    ],
-   "forms": [],
+   "forms": [
+    "drag_law_f32"
+   ],
    "example": {
     "arguments": {
      "law": 2,
@@ -653,7 +679,9 @@
      "meaning": "Eotvos number"
     }
    ],
-   "forms": [],
+   "forms": [
+    "eotvos_number_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.005,
@@ -701,7 +729,9 @@
      "meaning": "Reynolds number at minimum fluidization"
     }
    ],
-   "forms": [],
+   "forms": [
+    "ergun_minimum_fluidization_reynolds_f32"
+   ],
    "example": {
     "arguments": {
      "ar": 100000.0,
@@ -757,7 +787,9 @@
      "meaning": "pressure drop for each metre of bed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "ergun_pressure_gradient_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.003,
@@ -815,7 +847,9 @@
      "meaning": "speed of the fluid if the bed were empty"
     }
    ],
-   "forms": [],
+   "forms": [
+    "ergun_superficial_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.003,
@@ -863,7 +897,9 @@
      "meaning": "empty part of the bed volume"
     }
    ],
-   "forms": [],
+   "forms": [
+    "expanded_bed_voidage_f32"
+   ],
    "example": {
     "arguments": {
      "velocity": 0.01,
@@ -909,7 +945,9 @@
      "meaning": "dimensionless settling velocity"
     }
    ],
-   "forms": [],
+   "forms": [
+    "ferguson_church_dimensionless_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "d_star": 10.0,
@@ -945,7 +983,9 @@
      "meaning": "speed in the tube divided by speed in unbounded fluid"
     }
    ],
-   "forms": [],
+   "forms": [
+    "francis_wall_factor_f32"
+   ],
    "example": {
     "arguments": {
      "wall_ratio": 0.1
@@ -984,7 +1024,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "ganser_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0,
@@ -1019,7 +1061,9 @@
      "meaning": "exponent"
     }
    ],
-   "forms": [],
+   "forms": [
+    "garside_al_dibouni_exponent_f32"
+   ],
    "example": {
     "arguments": {
      "re": 10.0
@@ -1053,7 +1097,9 @@
      "meaning": "Reynolds number at minimum fluidization"
     }
    ],
-   "forms": [],
+   "forms": [
+    "grace_minimum_fluidization_reynolds_f32"
+   ],
    "example": {
     "arguments": {
      "ar": 100000.0
@@ -1112,7 +1158,9 @@
      "meaning": "terminal speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "grace_terminal_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.005,
@@ -1171,7 +1219,9 @@
      "meaning": "gravity yield number"
     }
    ],
-   "forms": [],
+   "forms": [
+    "gravity_yield_number_f32"
+   ],
    "example": {
     "arguments": {
      "yield_stress": 5.0,
@@ -1209,7 +1259,9 @@
      "meaning": "speed in the tube divided by speed in unbounded fluid"
     }
    ],
-   "forms": [],
+   "forms": [
+    "haberman_sayre_wall_factor_f32"
+   ],
    "example": {
     "arguments": {
      "wall_ratio": 0.1
@@ -1248,7 +1300,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "hadamard_rybczynski_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 0.5,
@@ -1283,7 +1337,9 @@
      "meaning": "drag factor, 2/3 for a bubble and 1 for a solid sphere"
     }
    ],
-   "forms": [],
+   "forms": [
+    "hadamard_rybczynski_factor_f32"
+   ],
    "example": {
     "arguments": {
      "viscosity_ratio": 1.0
@@ -1342,7 +1398,9 @@
      "meaning": "terminal speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "hadamard_rybczynski_terminal_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.0005,
@@ -1380,7 +1438,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "haider_levenspiel_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0
@@ -1419,7 +1479,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "haider_levenspiel_shape_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0,
@@ -1464,7 +1526,9 @@
      "meaning": "hindered settling speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "hindered_settling_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "v_terminal": 0.1,
@@ -1510,7 +1574,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "holzer_sommerfeld_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0,
@@ -1545,7 +1611,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "khan_richardson_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0
@@ -1599,7 +1667,9 @@
      "meaning": "pressure drop for each metre of bed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "kozeny_carman_pressure_gradient_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.0003,
@@ -1657,7 +1727,9 @@
      "meaning": "pressure drop for each metre of bed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "kta_pressure_gradient_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.06,
@@ -1710,7 +1782,9 @@
      "meaning": "rise speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "mendelson_bubble_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.02,
@@ -1747,7 +1821,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "morrison_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 1000.0
@@ -1801,7 +1877,9 @@
      "meaning": "Morton number"
     }
    ],
-   "forms": [],
+   "forms": [
+    "morton_number_f32"
+   ],
    "example": {
     "arguments": {
      "rho_particle": 1.2,
@@ -1839,7 +1917,9 @@
      "meaning": "speed in the tube divided by speed in unbounded fluid"
     }
    ],
-   "forms": [],
+   "forms": [
+    "munroe_wall_factor_f32"
+   ],
    "example": {
     "arguments": {
      "wall_ratio": 0.1
@@ -1872,7 +1952,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "oseen_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 1.0
@@ -1926,7 +2008,9 @@
      "meaning": "bed Reynolds number"
     }
    ],
-   "forms": [],
+   "forms": [
+    "packed_bed_reynolds_number_f32"
+   ],
    "example": {
     "arguments": {
      "velocity": 0.05,
@@ -1979,7 +2063,9 @@
      "meaning": "particle Reynolds number"
     }
    ],
-   "forms": [],
+   "forms": [
+    "particle_reynolds_number_f32"
+   ],
    "example": {
     "arguments": {
      "velocity": 0.1,
@@ -2021,7 +2107,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "power_law_drag_coefficient_amu_f32"
+   ],
    "example": {
     "arguments": {
      "re": 0.5,
@@ -2061,7 +2149,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "power_law_drag_coefficient_kmy_f32"
+   ],
    "example": {
     "arguments": {
      "re": 0.5,
@@ -2116,7 +2206,9 @@
      "meaning": "power-law Reynolds number"
     }
    ],
-   "forms": [],
+   "forms": [
+    "power_law_particle_reynolds_number_f32"
+   ],
    "example": {
     "arguments": {
      "velocity": 0.01,
@@ -2179,7 +2271,9 @@
      "meaning": "terminal speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "power_law_terminal_velocity_amu_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.001,
@@ -2243,7 +2337,9 @@
      "meaning": "terminal speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "power_law_terminal_velocity_kmy_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 0.001,
@@ -2282,7 +2378,9 @@
      "meaning": "mean empty part of the bed volume"
     }
    ],
-   "forms": [],
+   "forms": [
+    "random_bed_voidage_dixon_f32"
+   ],
    "example": {
     "arguments": {
      "diameter_ratio": 0.1
@@ -2316,7 +2414,9 @@
      "meaning": "mean empty part of the bed volume"
     }
    ],
-   "forms": [],
+   "forms": [
+    "random_bed_voidage_jeschar_f32"
+   ],
    "example": {
     "arguments": {
      "diameter_ratio": 0.1
@@ -2355,7 +2455,9 @@
      "meaning": "exponent"
     }
    ],
-   "forms": [],
+   "forms": [
+    "richardson_zaki_exponent_f32"
+   ],
    "example": {
     "arguments": {
      "re": 10.0,
@@ -2389,7 +2491,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "rouse_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0
@@ -2423,7 +2527,9 @@
      "meaning": "exponent"
     }
    ],
-   "forms": [],
+   "forms": [
+    "rowe_exponent_f32"
+   ],
    "example": {
     "arguments": {
      "re": 10.0
@@ -2457,7 +2563,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "schiller_naumann_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0
@@ -2521,7 +2629,9 @@
      "meaning": "steady fall speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "settling_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "law": 2,
@@ -2561,7 +2671,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "stokes_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 0.1
@@ -2615,7 +2727,9 @@
      "meaning": "Stokes number"
     }
    ],
-   "forms": [],
+   "forms": [
+    "stokes_number_f32"
+   ],
    "example": {
     "arguments": {
      "velocity": 1.0,
@@ -2663,7 +2777,9 @@
      "meaning": "relaxation time"
     }
    ],
-   "forms": [],
+   "forms": [
+    "stokes_relaxation_time_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 1e-05,
@@ -2719,7 +2835,9 @@
      "meaning": "steady fall speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "stokes_terminal_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "diameter": 1e-05,
@@ -2772,7 +2890,9 @@
      "meaning": "distance moved"
     }
    ],
-   "forms": [],
+   "forms": [
+    "stokes_transient_distance_f32"
+   ],
    "example": {
     "arguments": {
      "time": 0.01,
@@ -2824,7 +2944,9 @@
      "meaning": "speed at the given time"
     }
    ],
-   "forms": [],
+   "forms": [
+    "stokes_transient_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "time": 0.01,
@@ -2860,7 +2982,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "swamee_ojha_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0
@@ -2904,7 +3028,9 @@
      "meaning": "Reynolds number at steady speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "terminal_reynolds_number_f32"
+   ],
    "example": {
     "arguments": {
      "drag": {
@@ -2973,7 +3099,9 @@
      "meaning": "steady fall speed"
     }
    ],
-   "forms": [],
+   "forms": [
+    "terminal_velocity_f32"
+   ],
    "example": {
     "arguments": {
      "drag": {
@@ -3026,7 +3154,9 @@
      "meaning": "drag coefficient"
     }
    ],
-   "forms": [],
+   "forms": [
+    "tran_cong_drag_coefficient_f32"
+   ],
    "example": {
     "arguments": {
      "re": 100.0,
@@ -3062,7 +3192,9 @@
      "meaning": "Reynolds number at minimum fluidization"
     }
    ],
-   "forms": [],
+   "forms": [
+    "wen_yu_minimum_fluidization_reynolds_f32"
+   ],
    "example": {
     "arguments": {
      "ar": 100000.0
