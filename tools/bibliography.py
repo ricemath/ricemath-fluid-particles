@@ -62,6 +62,9 @@ def public_functions(root: pathlib.Path) -> dict[str, tuple[pathlib.Path, str]]:
     """Map each public function name (or Type::method) to its file and module name."""
     found: dict[str, tuple[pathlib.Path, str]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated number forms inherit the sources of their plain functions.
+        if path.is_relative_to(root / "src" / "generated"):
+            continue
         owner = None
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line.startswith(" ") and line.strip():

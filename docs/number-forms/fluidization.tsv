@@ -1,0 +1,13 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+wen_yu_voidage_inertial	yes	native	yes	rounded	yes		1.0_f64	
+wen_yu_voidage_viscous	yes	native	yes	rounded	yes		1.0_f64	
+fluidized_bed_pressure_drop	yes	native	yes	exact	yes	height * (1 - voidage) * (rho_particle - rho_fluid) * g	1.0_f64, 0.5, 2000.0, 1000.0, 10.0	
+bed_height_at_voidage	yes	native	yes	exact	yes	height0 * (1 - voidage0) / (1 - voidage)	2.0_f64, 0.4, 0.4	
+ergun_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0, 0.4, 1.0	
+wen_yu_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0	
+chitester_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0	
+grace_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0	
+richardson_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0_f64	
+saxena_vogel_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0_f64	
+babu_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0_f64	
+thonglimp_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0_f64	

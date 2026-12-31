@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+clift_gauvin_drag_coefficient	yes	native	yes	rounded	yes		1000.0_f64	
+haider_levenspiel_drag_coefficient	yes	native	yes	rounded	yes		1000.0_f64	
+morrison_drag_coefficient	yes	native	yes	rounded	yes		1000.0_f64	
+almedeij_drag_coefficient	yes	native	yes	rounded	yes		1e-6_f64	
+ceylan_drag_coefficient	yes	native	yes	rounded	yes		0.1_f64	

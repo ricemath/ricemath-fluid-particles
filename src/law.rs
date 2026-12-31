@@ -270,3 +270,8 @@ pub fn settling_velocity<T: Float>(
         |re| drag_coefficient(law, re),
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/law.rs"]
+mod forms;
+pub use forms::*;

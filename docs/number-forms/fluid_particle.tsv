@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+eotvos_number	yes	native	yes	rounded	yes		0.5_f64, 1.0, 9.0, 4.0, 2.0	
+morton_number	yes	native	yes	rounded	yes		1.0_f64, 3.0, 1.0, 1.0, 9.0	
+mendelson_bubble_velocity	yes	native	yes	rounded	yes		2.0_f64, 1.0, 3.0, 1.0	
+davies_taylor_bubble_velocity	yes	native	yes	rounded	yes		1.0_f64, 9.0	
+bubble_drag_coefficient_tomiyama_clean	yes	native	yes	rounded	yes		1e4_f64, 4.0	
+bubble_drag_coefficient_tomiyama_contaminated	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+distorted_drag_coefficient_ishii_zuber	yes	native	yes	rounded	yes		9.0_f64	
+grace_terminal_velocity	yes	native	yes	rounded	yes		5e-3_f64, 1.2, 998.0, 1e-3, 0.072, 9.81	

@@ -938,3 +938,8 @@ pub fn mikhailov_freire_drag_coefficient_propagate<T: Float>(
         ["re"],
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/drag_simple.rs"]
+mod forms;
+pub use forms::*;

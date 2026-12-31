@@ -820,3 +820,8 @@ fn ergun_superficial_velocity_dual(x: [f64; 5]) -> Dual<5> {
     let q = (rf.k(7.0) * d / (mu.k(150.0) * m)) * gb;
     gb.k(2.0) / (Dual::cst(1.0) + q.plus(1.0).sqrt())
 }
+
+#[rustfmt::skip]
+#[path = "generated/packed_bed.rs"]
+mod forms;
+pub use forms::*;

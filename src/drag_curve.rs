@@ -749,3 +749,8 @@ pub fn ceylan_drag_coefficient_propagate<T: Float>(
         ["re"],
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/drag_curve.rs"]
+mod forms;
+pub use forms::*;

@@ -26,12 +26,17 @@ const DATA: &str = concat!("tests/da", "ta/plain_api.txt");
 const HEADER: &str = "capi/include/ricemath_fluidparticles.h";
 
 /// Collects `pub fn` signatures of `src/` as `file::name<TAB>normalized signature` lines.
-fn rust_signatures() -> Vec<String> {
+fn rust_signatures(folder: PathBuf) -> Vec<String> {
     let mut files = Vec::new();
-    let mut stack = vec![PathBuf::from("src")];
+    let generated = folder.join("generated");
+    let mut stack = vec![folder];
     while let Some(dir) = stack.pop() {
         for entry in std::fs::read_dir(&dir).unwrap() {
             let path = entry.unwrap().path();
+            // Generated number forms follow their plain functions' API pins.
+            if path.starts_with(&generated) {
+                continue;
+            }
             if path.is_dir() {
                 stack.push(path);
             } else if path.extension().is_some_and(|e| e == "rs") {
@@ -266,7 +271,7 @@ fn render() -> String {
     let mut s = String::new();
     s.push_str("# Plain API pin. Written by: cargo test --offline --locked --test plain_api_unchanged -- --ignored write_plain_api_data\n");
     s.push_str("# Lines: rust<TAB>file::name<TAB>signature | c<TAB>name<TAB>declaration | bits<TAB>name<TAB>type<TAB>point<TAB>args<TAB>result\n");
-    for l in rust_signatures() {
+    for l in rust_signatures(PathBuf::from("src")) {
         writeln!(s, "rust\t{l}").unwrap();
     }
     for l in c_functions() {
@@ -300,7 +305,7 @@ fn data_lines(kind: &str) -> Vec<Vec<String>> {
 #[test]
 fn rust_signatures_are_unchanged() {
     // Given the pinned signatures, when src/ is scanned, then each pinned one is present.
-    let now = rust_signatures();
+    let now = rust_signatures(PathBuf::from("src"));
     let pinned = data_lines("rust");
     assert!(pinned.len() >= 80, "data file is too short");
     for row in pinned {
@@ -309,6 +314,35 @@ fn rust_signatures_are_unchanged() {
             now.contains(&line),
             "signature changed or missing: {}",
             row[0]
+        );
+    }
+}
+
+#[test]
+fn generated_signatures_are_excluded_but_handwritten_forms_remain() {
+    // Given both forms, when scanned, then only the generated subtree is excluded.
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-form-signatures");
+    std::fs::create_dir_all(root.join("generated/nested")).unwrap();
+    std::fs::create_dir_all(root.join("nested")).unwrap();
+    for (file, source) in [
+        (
+            "plain.rs",
+            "pub fn plain() {\n}\npub fn manual_f32() {\n}\n",
+        ),
+        ("nested/manual.rs", "pub fn manual_ratio() {\n}\n"),
+        ("generated/forms.rs", "pub fn plain_ratio() {\n}\n"),
+        ("generated/nested/forms.rs", "pub fn plain_f32() {\n}\n"),
+    ] {
+        std::fs::write(root.join(file), source).unwrap();
+    }
+    let signatures = rust_signatures(root);
+    assert_eq!(signatures.len(), 3, "{signatures:?}");
+    for name in ["plain", "manual_f32", "manual_ratio"] {
+        assert!(
+            signatures
+                .iter()
+                .any(|line| line.contains(&format!("::{name}\t"))),
+            "missing {name}: {signatures:?}"
         );
     }
 }

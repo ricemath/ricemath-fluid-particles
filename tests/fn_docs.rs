@@ -116,3 +116,99 @@ fn given_crate_when_checked_then_all_public_functions_pass() {
     };
     assert!(output.status.success(), "{output:?}");
 }
+
+#[test]
+fn given_generated_forms_when_audited_then_handwritten_forms_still_need_docs() {
+    let script = r"
+import pathlib
+import runpy
+import tempfile
+
+source = pathlib.Path('tools/lint/check_fn_docs.py').read_text()
+with tempfile.TemporaryDirectory(dir='target') as directory:
+    root = pathlib.Path(directory)
+    (root / 'tools/lint').mkdir(parents=True)
+    (root / 'src/generated/nested').mkdir(parents=True)
+    tool = root / 'tools/lint/check_fn_docs.py'
+    tool.write_text(source)
+    (root / 'src/generated/forms.rs').write_text('pub fn auto_ratio() {}\n')
+    (root / 'src/generated/nested/forms.rs').write_text('pub fn nested_f32() {}\n')
+    main = runpy.run_path(str(tool))['main']
+    assert main() == 0
+    (root / 'src/manual.rs').write_text('pub fn manual_ratio() {}\n')
+    assert main() == 1
+";
+    // Given generated forms, when audited, then only handwritten functions require their own docs.
+    let output = Command::new("python3")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["-I", "-c", script])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn generated_forms_inherit_citations_without_hiding_handwritten_functions() {
+    // Given generated and handwritten forms, when scanned, then only generated files are excluded.
+    let script = r"
+import pathlib
+import runpy
+import tempfile
+
+scan = runpy.run_path('tools/bibliography.py')['public_functions']
+with tempfile.TemporaryDirectory(dir='target') as directory:
+    root = pathlib.Path(directory)
+    (root / 'src/generated/nested').mkdir(parents=True)
+    (root / 'src/plain.rs').write_text(
+        'pub fn plain() {}\npub fn manual_f32() {}\npub fn manual_ratio() {}\n'
+    )
+    (root / 'src/generated/forms.rs').write_text(
+        'pub fn plain_f32() {}\npub fn plain_ratio() {}\n'
+    )
+    (root / 'src/generated/nested/forms.rs').write_text('pub fn nested_ratio() {}\n')
+    assert set(scan(root)) == {'plain', 'manual_f32', 'manual_ratio'}, scan(root)
+";
+    let output = Command::new("python3")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["-I", "-c", script])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr),
+    );
+}
+
+#[test]
+fn generated_exports_follow_plain_pages_but_manual_forms_need_sections() {
+    // Given generated and manual exports, when pages are checked, then only generated forms inherit sections.
+    let script = r"
+import pathlib
+import runpy
+import tempfile
+
+check = runpy.run_path('tools/check_pages.py')['run']
+with tempfile.TemporaryDirectory(dir='target') as directory:
+    root = pathlib.Path(directory)
+    (root / 'src/generated/nested').mkdir(parents=True)
+    (root / 'docs/pages').mkdir(parents=True)
+    (root / 'src/lib.rs').write_text(
+        'pub use plain::{auto_ratio, auto_f32, manual_ratio, manual_f32};\n'
+    )
+    (root / 'src/generated/forms.rs').write_text('pub fn auto_ratio() {}\n')
+    (root / 'src/generated/nested/forms.rs').write_text('pub fn auto_f32() {}\n')
+    (root / 'docs/pages/functions.md').write_text('')
+    faults = check(root)
+    assert not any('auto_ratio' in f or 'auto_f32' in f for f in faults), faults
+    assert any('no ### header for manual_ratio' in f for f in faults), faults
+    assert any('no ### header for manual_f32' in f for f in faults), faults
+";
+    let output = Command::new("python3")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["-I", "-c", script])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}
