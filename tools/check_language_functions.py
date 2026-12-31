@@ -303,11 +303,13 @@ def merge_gaps_self_test(root: Path) -> None:
             [
                 "/bin/sh",
                 "-c",
-                ('set -- "$TEST_COMMAND"; '
-                'if [ -n "$TEST_FIRST" ]; then set -- "$@" "$TEST_FIRST"; fi; '
-                'if [ -n "$TEST_SECOND" ]; then set -- "$@" "$TEST_SECOND"; fi; '
-                'exec "$TEST_GIT" -c user.name=Test -c user.email=test@example.invalid '
-                '-c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"'),
+                (
+                    'set -- "$TEST_COMMAND"; '
+                    'if [ -n "$TEST_FIRST" ]; then set -- "$@" "$TEST_FIRST"; fi; '
+                    'if [ -n "$TEST_SECOND" ]; then set -- "$@" "$TEST_SECOND"; fi; '
+                    'exec "$TEST_GIT" -c user.name=Test -c user.email=test@example.invalid '
+                    '-c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"'
+                ),
             ],
             cwd=root,
             env=env
@@ -338,7 +340,7 @@ def merge_gaps_self_test(root: Path) -> None:
 
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    env = {**os.environ, "LIBRARY": library}
+    env = os.environ | {"LIBRARY": library}
     done = subprocess.run(
         ["/bin/sh", "-c", 'exec nm --dynamic --defined-only --format=posix "$LIBRARY"'],
         capture_output=True,
