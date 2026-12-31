@@ -12,6 +12,8 @@ import os
 import re
 import subprocess
 import sys
+import shutil
+import tempfile
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
@@ -169,6 +171,88 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+def gap_files_self_test() -> None:
+    """Given temporary registers, verify independent files and strictly shrinking lists."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        path = root / "language_gaps"
+        original = {("go", "alpha"), ("java", "alpha"), ("go", "beta")}
+        write_gaps(path, original, [])
+        assert read_gaps(path) == original
+        assert sorted(p.name for p in path.iterdir()) == ["go.txt", "java.txt"]
+        other = path / "java.txt"
+        other.write_bytes(b"# preserve this comment\nalpha\n")
+        before, stamp = other.read_bytes(), other.stat().st_mtime_ns
+        lost = original - {("go", "alpha")}
+        assert check(lost, [], original) == ["go: alpha is there: run --write"]
+        write_gaps(path, lost | {("go", "new"), ("python", "new")}, [])
+        assert read_gaps(path) == lost
+        assert other.read_bytes() == before
+        assert other.stat().st_mtime_ns == stamp
+        assert (path / "go.txt").read_text() == GAP_HEADER + "beta\n"
+        write_gaps(path, lost, [("go", "beta", "available by another name")])
+        assert not (path / "go.txt").exists()
+        write_gaps(path, original, [])
+        assert read_gaps(path) == {("java", "alpha")}
+        (path / "unknown.txt").write_text("alpha\n")
+        gap_error_self_test(path, "unknown.txt")
+        (path / "unknown.txt").unlink()
+        (path / "go.md").write_text("alpha\n")
+        gap_error_self_test(path, "go.md")
+        (path / "go.md").unlink()
+        legacy = root / "language_gaps.txt"
+        legacy.write_text("alpha: go\n")
+        gap_error_self_test(path, "git rm tools/language_gaps.txt")
+        legacy.unlink()
+        write_gaps(path, set(), [])
+        assert not list(path.iterdir())
+        merge_gaps_self_test(root / "merge")
+
+
+def gap_error_self_test(path: Path, message: str) -> None:
+    """Given an invalid register, both reading and writing must reject it."""
+    for operation in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+        try:
+            operation()
+        except ValueError as error:
+            assert message in str(error)
+        else:
+            raise AssertionError(message)
+
+
+def merge_gaps_self_test(root: Path) -> None:
+    """Given two language edits, a real Git merge keeps both removals without conflicts."""
+    git = shutil.which("git")
+    if git is None:
+        print("language gap merge self-test: skipped (git is absent)")
+        return
+    root.mkdir()
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull})
+
+    def run(*args: str) -> None:
+        subprocess.run(
+            [git, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+            cwd=root, env=env, capture_output=True, text=True, check=True, timeout=10,
+        )
+
+    path = root / "tools/language_gaps"
+    original = {(x, n) for x in ("go", "java") for n in ("alpha", "beta")}
+    write_gaps(path, original, [])
+    run("init", "--initial-branch=case-one")
+    run("add", ".")
+    run("commit", "-m", "Initial test register")
+    run("branch", "case-two")
+    write_gaps(path, original - {("go", "alpha")}, [])
+    run("commit", "-am", "Complete one language")
+    run("checkout", "case-two")
+    write_gaps(path, original - {("java", "alpha")}, [])
+    run("commit", "-am", "Complete another language")
+    run("merge", "--no-edit", "case-one")
+    assert read_gaps(path) == {(x, "beta") for x in ("go", "java")}
+
+
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
     env = {**os.environ, "LIBRARY": library}
@@ -195,6 +279,7 @@ def main() -> None:
     if mode == "--exports":
         errors = exports(ROOT, sys.argv[2])
     elif mode == "--self-test":
+        gap_files_self_test()
         errors = self_test(all_names, have)
     else:
         lost = absent(all_names, have)
