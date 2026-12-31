@@ -3,7 +3,8 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps/LANGUAGE.txt lists one missing function per line for that language.
+tools/language_gaps/LANGUAGE.txt groups missing names by the word before the first `_`.
+Names on each line and lines are sorted; single-name lines are also accepted.
 Lists only become shorter: --write changes only affected files and removes empty ones.
 When the folder does not exist, --write creates it from the missing functions.
 --exports compares the header with the names in the compiled C library.
@@ -24,7 +25,7 @@ TABLE = "docs/language-coverage.md"
 GAPS = "tools/language_gaps"
 GAP_HEADER = (
     "# Functions of the C header that this language does not have yet. "
-    "Write them; add no line.\n"
+    "Write them; add no line; names with the same first word are on one line.\n"
 )
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
@@ -194,7 +195,8 @@ def read_gaps(path: Path) -> set[tuple[str, str]]:
         found |= {
             (file.stem, name)
             for line in file.read_text(encoding="utf-8").splitlines()
-            if (name := line.strip()) and not name.startswith("#")
+            if line.strip() and not line.lstrip().startswith("#")
+            for name in line.split()
         }
     return found
 
@@ -215,9 +217,33 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
         if not new:
             file.unlink(missing_ok=True)
         elif old != new:
-            file.write_text(
-                GAP_HEADER + "".join(n + "\n" for n in sorted(new)), encoding="utf-8"
-            )
+            if file.exists():
+                text = shrink_gap_lines(file.read_bytes().decode("utf-8"), new)
+            else:
+                groups: dict[str, list[str]] = {}
+                for name in sorted(new):
+                    groups.setdefault(name.split("_", 1)[0], []).append(name)
+                text = GAP_HEADER + "".join(
+                    " ".join(group) + "\n" for _, group in sorted(groups.items())
+                )
+            file.write_bytes(text.encode("utf-8"))
+
+
+def shrink_gap_lines(text: str, keep: set[str]) -> str:
+    """Remove completed names while preserving every unaffected line byte for byte."""
+    lines = []
+    for line in text.splitlines(keepends=True):
+        if not line.strip() or line.lstrip().startswith("#"):
+            lines.append(line)
+            continue
+        names = line.split()
+        remaining = [name for name in names if name in keep]
+        if names == remaining:
+            lines.append(line)
+        elif remaining:
+            ending = line[len(line.rstrip("\r\n")):]
+            lines.append(" ".join(remaining) + ending)
+    return "".join(lines)
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
