@@ -1,0 +1,3075 @@
+{
+ "library": "ricemath-fluid-particles",
+ "groups": [
+  {
+   "id": "dimensionless-numbers",
+   "title": "Dimensionless numbers"
+  },
+  {
+   "id": "sphere-drag",
+   "title": "Drag of a sphere"
+  },
+  {
+   "id": "shape-drag",
+   "title": "Drag of a non-spherical particle"
+  },
+  {
+   "id": "terminal-velocity",
+   "title": "Terminal velocity"
+  },
+  {
+   "id": "transient-motion",
+   "title": "Settling over time"
+  },
+  {
+   "id": "hindered-settling",
+   "title": "Hindered settling and bed expansion"
+  },
+  {
+   "id": "packed-bed",
+   "title": "Packed bed pressure drop"
+  },
+  {
+   "id": "fluidization",
+   "title": "Minimum fluidization"
+  },
+  {
+   "id": "drag-law-choice",
+   "title": "Choose the drag law"
+  },
+  {
+   "id": "power-law-fluids",
+   "title": "Fluids with a yield stress or power law"
+  },
+  {
+   "id": "bubbles-and-drops",
+   "title": "Bubbles and drops"
+  },
+  {
+   "id": "wall-factors",
+   "title": "Tube wall factors"
+  },
+  {
+   "id": "random-bed",
+   "title": "Voidage of a random bed"
+  }
+ ],
+ "functions": [
+  {
+   "function": "archimedes_number",
+   "summary": "Archimedes number of a particle falling in a fluid",
+   "other_names": [
+    "Ar",
+    "Galileo number",
+    "Archimedes number"
+   ],
+   "group": "dimensionless-numbers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Ar",
+     "unit": "1",
+     "meaning": "Archimedes number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.001,
+     "rho_particle": 2650,
+     "rho_fluid": 1000,
+     "mu": 0.001,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "bubble_drag_coefficient_tomiyama_clean",
+   "summary": "Drag coefficient of a bubble in clean (pure) liquid",
+   "other_names": [
+    "bubble drag",
+    "Tomiyama clean",
+    "bubble Cd",
+    "drag of air bubble in pure water"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "eotvos",
+     "unit": "1",
+     "meaning": "Eotvos number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0,
+     "eotvos": 1.0
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "bubble_drag_coefficient_tomiyama_contaminated",
+   "summary": "Drag coefficient of a bubble in dirty (contaminated) liquid",
+   "other_names": [
+    "bubble drag contaminated",
+    "Tomiyama contaminated",
+    "bubble Cd dirty water",
+    "drag of bubble with surfactant"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "eotvos",
+     "unit": "1",
+     "meaning": "Eotvos number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0,
+     "eotvos": 1.0
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "cheng_drag_coefficient",
+   "summary": "Drag coefficient of a sphere by the short formula of Cheng",
+   "other_names": [
+    "Cheng drag",
+    "sphere Cd",
+    "explicit drag sphere"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0
+    },
+    "result": null
+   },
+   "source": "cheng2009"
+  },
+  {
+   "function": "chitester_minimum_fluidization_reynolds",
+   "summary": "Reynolds number where a bed starts to float, Chitester fit",
+   "other_names": [
+    "Chitester",
+    "minimum fluidization Re",
+    "onset of fluidization",
+    "high pressure fluidization"
+   ],
+   "group": "fluidization",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "ar",
+     "unit": "1",
+     "meaning": "Archimedes number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Re_mf",
+     "unit": "1",
+     "meaning": "Reynolds number at minimum fluidization"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "ar": 100000.0
+    },
+    "result": null
+   },
+   "source": "chitester1984"
+  },
+  {
+   "function": "clift_gauvin_drag_coefficient",
+   "summary": "Drag coefficient of a sphere over a very wide range of flow speed",
+   "other_names": [
+    "Clift Gauvin",
+    "sphere Cd",
+    "standard drag curve",
+    "drag curve"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 1000.0
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "davies_taylor_bubble_velocity",
+   "summary": "Rise speed of a large spherical-cap bubble",
+   "other_names": [
+    "Davies Taylor",
+    "spherical cap bubble",
+    "bubble rise speed",
+    "slug bubble velocity"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "curvature_radius",
+     "unit": "m",
+     "meaning": "radius of curvature of the bubble nose"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "rise speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "curvature_radius": 0.05,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "di_felice_wall_factor",
+   "summary": "Slowdown of a falling sphere by the tube wall, with the Reynolds number",
+   "other_names": [
+    "Di Felice",
+    "wall effect",
+    "wall correction",
+    "tube wall factor"
+   ],
+   "group": "wall-factors",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "wall_ratio",
+     "unit": "1",
+     "meaning": "particle diameter divided by tube diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "speed in the tube divided by speed in unbounded fluid"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 10.0,
+     "wall_ratio": 0.1
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "dimensionless_diameter",
+   "summary": "Dimensionless grain diameter d* for settling laws",
+   "other_names": [
+    "d*",
+    "Bonneau diameter",
+    "dimensionless grain size",
+    "sedimentation diameter"
+   ],
+   "group": "dimensionless-numbers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "d_star",
+     "unit": "1",
+     "meaning": "dimensionless diameter"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.001,
+     "rho_particle": 2650,
+     "rho_fluid": 1000,
+     "mu": 0.001,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "dimensionless_velocity",
+   "summary": "Dimensionless settling speed v* for settling laws",
+   "other_names": [
+    "v*",
+    "dimensionless fall speed",
+    "sedimentation velocity scale"
+   ],
+   "group": "dimensionless-numbers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "speed"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v_star",
+     "unit": "1",
+     "meaning": "dimensionless velocity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "velocity": 0.1,
+     "rho_particle": 2650,
+     "rho_fluid": 1000,
+     "mu": 0.001,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "distorted_drag_coefficient_ishii_zuber",
+   "summary": "Drag coefficient of a distorted (wobbling) bubble",
+   "other_names": [
+    "Ishii Zuber",
+    "distorted bubble drag",
+    "deformed bubble",
+    "wobbling bubble Cd"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "eotvos",
+     "unit": "1",
+     "meaning": "Eotvos number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "eotvos": 4.0
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "drag_coefficient",
+   "summary": "Drag coefficient with a drag law chosen by a code",
+   "other_names": [
+    "Cd by law",
+    "drag law switch",
+    "choose drag correlation",
+    "drag coefficient any law"
+   ],
+   "group": "drag-law-choice",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "law",
+     "unit": "1",
+     "meaning": "drag law code (DragLaw)"
+    },
+    {
+     "name": "sphericity",
+     "unit": "1",
+     "meaning": "how close the particle is to a sphere (1 is a sphere)"
+    },
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "law": 2,
+     "sphericity": 1.0,
+     "re": 100.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "drag_law",
+   "summary": "Drag-coefficient function for a drag law chosen by a code",
+   "other_names": [
+    "drag law selector",
+    "make drag function",
+    "drag correlation handle",
+    "law object"
+   ],
+   "group": "drag-law-choice",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "law",
+     "unit": "1",
+     "meaning": "drag law code (DragLaw)"
+    },
+    {
+     "name": "sphericity",
+     "unit": "1",
+     "meaning": "how close the particle is to a sphere (1 is a sphere)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "drag",
+     "unit": "1",
+     "meaning": "function that takes Re and gives Cd"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "law": 2,
+     "sphericity": 1.0
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "eotvos_number",
+   "summary": "Eotvos (Bond) number of a bubble or drop: weight against surface tension",
+   "other_names": [
+    "Eo",
+    "Bond number",
+    "Eotvos",
+    "capillary number of weight"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "surface_tension",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Eo",
+     "unit": "1",
+     "meaning": "Eotvos number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.005,
+     "rho_particle": 1000,
+     "rho_fluid": 1.2,
+     "surface_tension": 0.072,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ergun_minimum_fluidization_reynolds",
+   "summary": "Reynolds number where a bed starts to float, from voidage and grain shape",
+   "other_names": [
+    "Ergun fluidization",
+    "minimum fluidization",
+    "onset of fluidization",
+    "incipient fluidization"
+   ],
+   "group": "fluidization",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "ar",
+     "unit": "1",
+     "meaning": "Archimedes number"
+    },
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "empty part of the bed volume"
+    },
+    {
+     "name": "sphericity",
+     "unit": "1",
+     "meaning": "how close the particle is to a sphere (1 is a sphere)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Re_mf",
+     "unit": "1",
+     "meaning": "Reynolds number at minimum fluidization"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "ar": 100000.0,
+     "voidage": 0.4,
+     "sphericity": 0.8
+    },
+    "result": null
+   },
+   "source": "ergun1952"
+  },
+  {
+   "function": "ergun_pressure_gradient",
+   "summary": "Pressure drop for each metre of a packed bed of grains",
+   "other_names": [
+    "Ergun equation",
+    "packed bed pressure drop",
+    "column pressure loss",
+    "pressure drop per metre"
+   ],
+   "group": "packed-bed",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "empty part of the bed volume"
+    },
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "speed of the fluid if the bed were empty"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "dp_dz",
+     "unit": "Pa/m",
+     "meaning": "pressure drop for each metre of bed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.003,
+     "voidage": 0.4,
+     "velocity": 0.05,
+     "rho_fluid": 1000,
+     "mu": 0.001
+    },
+    "result": null
+   },
+   "source": "ergun1952"
+  },
+  {
+   "function": "ergun_superficial_velocity",
+   "summary": "Fluid speed through a packed bed for an allowed pressure drop",
+   "other_names": [
+    "Ergun velocity",
+    "superficial velocity",
+    "flow through bed",
+    "allowed flow for pressure drop"
+   ],
+   "group": "packed-bed",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "empty part of the bed volume"
+    },
+    {
+     "name": "gradient",
+     "unit": "Pa/m",
+     "meaning": "allowed pressure drop for each metre of bed"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "speed of the fluid if the bed were empty"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.003,
+     "voidage": 0.4,
+     "gradient": 5000.0,
+     "rho_fluid": 1000,
+     "mu": 0.001
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "expanded_bed_voidage",
+   "summary": "Voidage of a bed that expands under an upward fluid flow",
+   "other_names": [
+    "bed expansion",
+    "fluidized bed voidage",
+    "expanded bed porosity",
+    "bed porosity at velocity"
+   ],
+   "group": "hindered-settling",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "upward fluid speed"
+    },
+    {
+     "name": "v_terminal",
+     "unit": "m/s",
+     "meaning": "steady (terminal) speed of one particle alone"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "hindered-settling exponent"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "empty part of the bed volume"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "velocity": 0.01,
+     "v_terminal": 0.1,
+     "n": 4.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ferguson_church_dimensionless_velocity",
+   "summary": "Dimensionless settling speed of a grain from its dimensionless diameter",
+   "other_names": [
+    "Ferguson Church",
+    "universal settling law",
+    "sediment fall speed law",
+    "w*"
+   ],
+   "group": "dimensionless-numbers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "d_star",
+     "unit": "1",
+     "meaning": "dimensionless diameter"
+    },
+    {
+     "name": "c1",
+     "unit": "1",
+     "meaning": "viscous constant (usually 18)"
+    },
+    {
+     "name": "c2",
+     "unit": "1",
+     "meaning": "shape constant (0.4 smooth spheres)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "w_star",
+     "unit": "1",
+     "meaning": "dimensionless settling velocity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "d_star": 10.0,
+     "c1": 18.0,
+     "c2": 1.0
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "francis_wall_factor",
+   "summary": "Slowdown of a falling sphere by the tube wall, Francis form",
+   "other_names": [
+    "Francis wall",
+    "wall effect",
+    "wall correction",
+    "tube wall factor"
+   ],
+   "group": "wall-factors",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "wall_ratio",
+     "unit": "1",
+     "meaning": "particle diameter divided by tube diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "speed in the tube divided by speed in unbounded fluid"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "wall_ratio": 0.1
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "ganser_drag_coefficient",
+   "summary": "Drag coefficient of a rounded or cubic grain from its sphericity (Ganser)",
+   "other_names": [
+    "Ganser",
+    "non-spherical drag",
+    "grain drag",
+    "irregular particle Cd"
+   ],
+   "group": "shape-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "sphericity",
+     "unit": "1",
+     "meaning": "how close the particle is to a sphere (1 is a sphere)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0,
+     "sphericity": 0.8
+    },
+    "result": null
+   },
+   "source": "ganser1993"
+  },
+  {
+   "function": "garside_al_dibouni_exponent",
+   "summary": "Hindered-settling exponent n from the Reynolds number (Garside, Al-Dibouni)",
+   "other_names": [
+    "Garside Al-Dibouni",
+    "Richardson-Zaki exponent",
+    "settling exponent",
+    "crowded settling exponent"
+   ],
+   "group": "hindered-settling",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "exponent"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 10.0
+    },
+    "result": null
+   },
+   "source": "garside1977"
+  },
+  {
+   "function": "grace_minimum_fluidization_reynolds",
+   "summary": "Reynolds number where a bed starts to float, Grace fit",
+   "other_names": [
+    "Grace",
+    "minimum fluidization Re",
+    "onset of fluidization",
+    "fluidization threshold"
+   ],
+   "group": "fluidization",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "ar",
+     "unit": "1",
+     "meaning": "Archimedes number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Re_mf",
+     "unit": "1",
+     "meaning": "Reynolds number at minimum fluidization"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "ar": 100000.0
+    },
+    "result": null
+   },
+   "source": "grace1982"
+  },
+  {
+   "function": "grace_terminal_velocity",
+   "summary": "Rise or fall speed of a bubble or drop from the Grace correlation",
+   "other_names": [
+    "Grace bubble velocity",
+    "bubble terminal velocity",
+    "drop terminal velocity",
+    "rise speed of bubble in liquid"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "surface_tension",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "terminal speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.005,
+     "rho_particle": 1.2,
+     "rho_fluid": 1000,
+     "mu": 0.001,
+     "surface_tension": 0.072,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "gravity_yield_number",
+   "summary": "Yield stress against gravity stress on a sphere in a yield-stress fluid",
+   "other_names": [
+    "yield gravity number",
+    "Y_g",
+    "particle suspension in Bingham fluid",
+    "yield number"
+   ],
+   "group": "power-law-fluids",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "yield_stress",
+     "unit": "Pa",
+     "meaning": "yield stress of the fluid"
+    },
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Y_g",
+     "unit": "1",
+     "meaning": "gravity yield number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "yield_stress": 5.0,
+     "diameter": 0.002,
+     "rho_particle": 2650,
+     "rho_fluid": 1000,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "haberman_sayre_wall_factor",
+   "summary": "Slowdown of a falling sphere by the tube wall, Haberman-Sayre form",
+   "other_names": [
+    "Haberman Sayre",
+    "wall effect",
+    "wall correction",
+    "tube wall factor"
+   ],
+   "group": "wall-factors",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "wall_ratio",
+     "unit": "1",
+     "meaning": "particle diameter divided by tube diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "speed in the tube divided by speed in unbounded fluid"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "wall_ratio": 0.1
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "hadamard_rybczynski_drag_coefficient",
+   "summary": "Drag coefficient of a drop or bubble in slow flow",
+   "other_names": [
+    "Hadamard Rybczynski",
+    "drop drag",
+    "fluid sphere Cd",
+    "bubble drag creeping flow"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "viscosity_ratio",
+     "unit": "1",
+     "meaning": "inner viscosity divided by outer viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 0.5,
+     "viscosity_ratio": 1.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "hadamard_rybczynski_factor",
+   "summary": "Drag reduction factor of a drop or bubble against a solid sphere",
+   "other_names": [
+    "Hadamard factor",
+    "drop drag factor",
+    "fluid sphere factor",
+    "internal circulation factor"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "viscosity_ratio",
+     "unit": "1",
+     "meaning": "inner viscosity divided by outer viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "factor",
+     "unit": "1",
+     "meaning": "drag factor, 2/3 for a bubble and 1 for a solid sphere"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "viscosity_ratio": 1.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "hadamard_rybczynski_terminal_velocity",
+   "summary": "Steady rise or fall speed of a drop or bubble in slow flow",
+   "other_names": [
+    "Hadamard Rybczynski velocity",
+    "drop terminal velocity",
+    "bubble rise creeping flow",
+    "oil drop in water"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "mu_particle",
+     "unit": "Pa s",
+     "meaning": "viscosity inside the drop"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "terminal speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.0005,
+     "rho_particle": 900,
+     "rho_fluid": 1000,
+     "mu": 0.001,
+     "mu_particle": 0.05,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "haider_levenspiel_drag_coefficient",
+   "summary": "Drag coefficient of a sphere with the Haider and Levenspiel fit",
+   "other_names": [
+    "Haider Levenspiel sphere",
+    "sphere Cd",
+    "drag fit"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0
+    },
+    "result": null
+   },
+   "source": "haider1989"
+  },
+  {
+   "function": "haider_levenspiel_shape_drag_coefficient",
+   "summary": "Drag coefficient of a grain that is not round, from its sphericity",
+   "other_names": [
+    "Haider Levenspiel shape",
+    "non-spherical drag",
+    "irregular grain Cd",
+    "sphericity drag"
+   ],
+   "group": "shape-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "sphericity",
+     "unit": "1",
+     "meaning": "how close the particle is to a sphere (1 is a sphere)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0,
+     "sphericity": 0.8
+    },
+    "result": null
+   },
+   "source": "haider1989"
+  },
+  {
+   "function": "hindered_settling_velocity",
+   "summary": "Settling speed of a particle in a crowd of particles",
+   "other_names": [
+    "hindered settling",
+    "Richardson Zaki velocity",
+    "crowded settling",
+    "sedimentation of suspension"
+   ],
+   "group": "hindered-settling",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v_terminal",
+     "unit": "m/s",
+     "meaning": "steady (terminal) speed of one particle alone"
+    },
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "fluid part of the volume"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "hindered-settling exponent"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "hindered settling speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "v_terminal": 0.1,
+     "voidage": 0.7,
+     "n": 4.0
+    },
+    "result": null
+   },
+   "source": "richardson1954"
+  },
+  {
+   "function": "holzer_sommerfeld_drag_coefficient",
+   "summary": "Drag coefficient of a non-round grain from two sphericities",
+   "other_names": [
+    "Holzer Sommerfeld",
+    "non-spherical drag",
+    "irregular particle Cd",
+    "grain drag two shape factors"
+   ],
+   "group": "shape-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "sphericity",
+     "unit": "1",
+     "meaning": "how close the particle is to a sphere (1 is a sphere)"
+    },
+    {
+     "name": "crosswise_sphericity",
+     "unit": "1",
+     "meaning": "crosswise sphericity of the particle"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0,
+     "sphericity": 0.8,
+     "crosswise_sphericity": 0.7
+    },
+    "result": null
+   },
+   "source": "holzer2008"
+  },
+  {
+   "function": "khan_richardson_drag_coefficient",
+   "summary": "Drag coefficient of a sphere by the short formula of Khan and Richardson",
+   "other_names": [
+    "Khan Richardson",
+    "sphere Cd",
+    "explicit drag sphere"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0
+    },
+    "result": null
+   },
+   "source": "khan1987"
+  },
+  {
+   "function": "kozeny_carman_pressure_gradient",
+   "summary": "Pressure drop for each metre of a packed bed in slow flow",
+   "other_names": [
+    "Kozeny Carman",
+    "laminar bed pressure loss",
+    "porous medium pressure drop",
+    "filter bed pressure drop"
+   ],
+   "group": "packed-bed",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "empty part of the bed volume"
+    },
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "speed of the fluid if the bed were empty"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "dp_dz",
+     "unit": "Pa/m",
+     "meaning": "pressure drop for each metre of bed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.0003,
+     "voidage": 0.4,
+     "velocity": 0.001,
+     "rho_fluid": 1000,
+     "mu": 0.001
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "kta_pressure_gradient",
+   "summary": "Pressure drop for each metre of a pebble bed by the KTA rule",
+   "other_names": [
+    "KTA",
+    "pebble bed pressure drop",
+    "reactor bed pressure loss",
+    "packed bed pressure drop"
+   ],
+   "group": "packed-bed",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "empty part of the bed volume"
+    },
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "speed of the fluid if the bed were empty"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "dp_dz",
+     "unit": "Pa/m",
+     "meaning": "pressure drop for each metre of bed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.06,
+     "voidage": 0.39,
+     "velocity": 1.0,
+     "rho_fluid": 5.0,
+     "mu": 3e-05
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "mendelson_bubble_velocity",
+   "summary": "Rise speed of a large bubble from the wave formula of Mendelson",
+   "other_names": [
+    "Mendelson",
+    "bubble wave velocity",
+    "large bubble rise speed",
+    "capillary gravity wave bubble"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "surface_tension",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "rise speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.02,
+     "rho_fluid": 1000,
+     "surface_tension": 0.072,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "morrison_drag_coefficient",
+   "summary": "Drag coefficient of a sphere for the widest range of Reynolds number",
+   "other_names": [
+    "Morrison",
+    "sphere Cd",
+    "wide range drag",
+    "drag curve"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 1000.0
+    },
+    "result": null
+   },
+   "source": "morrison2013"
+  },
+  {
+   "function": "morton_number",
+   "summary": "Morton number of a bubble or drop in a fluid",
+   "other_names": [
+    "Mo",
+    "bubble shape number",
+    "fluid property group",
+    "Morton"
+   ],
+   "group": "bubbles-and-drops",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "surface_tension",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Mo",
+     "unit": "1",
+     "meaning": "Morton number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "rho_particle": 1.2,
+     "rho_fluid": 1000,
+     "mu": 0.001,
+     "surface_tension": 0.072,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "munroe_wall_factor",
+   "summary": "Slowdown of a falling sphere by the tube wall, Munroe form",
+   "other_names": [
+    "Munroe",
+    "wall effect",
+    "wall correction",
+    "tube wall factor"
+   ],
+   "group": "wall-factors",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "wall_ratio",
+     "unit": "1",
+     "meaning": "particle diameter divided by tube diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "speed in the tube divided by speed in unbounded fluid"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "wall_ratio": 0.1
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "oseen_drag_coefficient",
+   "summary": "Drag coefficient of a sphere in slow flow, a bit better than Stokes",
+   "other_names": [
+    "Oseen",
+    "creeping flow drag",
+    "low Reynolds drag"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 1.0
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "packed_bed_reynolds_number",
+   "summary": "Reynolds number of the flow between the grains of a packed bed",
+   "other_names": [
+    "bed Reynolds number",
+    "Re prime",
+    "porous bed Re",
+    "packed column Re"
+   ],
+   "group": "dimensionless-numbers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "speed of the fluid if the bed were empty"
+    },
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "empty part of the bed volume"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Re_bed",
+     "unit": "1",
+     "meaning": "bed Reynolds number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "velocity": 0.05,
+     "diameter": 0.003,
+     "rho_fluid": 1000,
+     "mu": 0.001,
+     "voidage": 0.4
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "particle_reynolds_number",
+   "summary": "Reynolds number of a particle moving in a fluid",
+   "other_names": [
+    "Re",
+    "Reynolds number",
+    "flow regime",
+    "particle Re"
+   ],
+   "group": "dimensionless-numbers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "speed of the particle against the fluid"
+    },
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Re",
+     "unit": "1",
+     "meaning": "particle Reynolds number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "velocity": 0.1,
+     "diameter": 0.001,
+     "rho_fluid": 1000,
+     "mu": 0.001
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "power_law_drag_coefficient_amu",
+   "summary": "Drag coefficient of a sphere in a shear-thinning fluid, first form",
+   "other_names": [
+    "power law drag",
+    "shear thinning drag",
+    "non-Newtonian sphere Cd",
+    "polymer solution drag"
+   ],
+   "group": "power-law-fluids",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "flow_index",
+     "unit": "1",
+     "meaning": "flow index n of the power-law fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 0.5,
+     "flow_index": 0.7
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "power_law_drag_coefficient_kmy",
+   "summary": "Drag coefficient of a sphere in a shear-thinning fluid, second form",
+   "other_names": [
+    "power law drag",
+    "shear thinning drag",
+    "non-Newtonian sphere Cd",
+    "polymer solution drag"
+   ],
+   "group": "power-law-fluids",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "flow_index",
+     "unit": "1",
+     "meaning": "flow index n of the power-law fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 0.5,
+     "flow_index": 0.7
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "power_law_particle_reynolds_number",
+   "summary": "Reynolds number of a sphere in a power-law (shear-thinning) fluid",
+   "other_names": [
+    "power law Reynolds number",
+    "non-Newtonian Re",
+    "polymer Reynolds number",
+    "generalized Reynolds number"
+   ],
+   "group": "power-law-fluids",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "speed"
+    },
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "consistency",
+     "unit": "Pa s^n",
+     "meaning": "consistency K of the power-law fluid"
+    },
+    {
+     "name": "flow_index",
+     "unit": "1",
+     "meaning": "flow index n of the power-law fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Re",
+     "unit": "1",
+     "meaning": "power-law Reynolds number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "velocity": 0.01,
+     "diameter": 0.002,
+     "rho_fluid": 1000,
+     "consistency": 0.5,
+     "flow_index": 0.7
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "power_law_terminal_velocity_amu",
+   "summary": "Settling speed of a sphere in a shear-thinning fluid, first form",
+   "other_names": [
+    "power law settling",
+    "non-Newtonian settling",
+    "settling in polymer solution",
+    "terminal velocity power law fluid"
+   ],
+   "group": "power-law-fluids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "consistency",
+     "unit": "Pa s^n",
+     "meaning": "consistency K of the power-law fluid"
+    },
+    {
+     "name": "flow_index",
+     "unit": "1",
+     "meaning": "flow index n of the power-law fluid"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "terminal speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.001,
+     "rho_particle": 2650,
+     "rho_fluid": 1000,
+     "consistency": 0.5,
+     "flow_index": 0.7,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "power_law_terminal_velocity_kmy",
+   "summary": "Settling speed of a sphere in a shear-thinning fluid, second form",
+   "other_names": [
+    "power law settling",
+    "non-Newtonian settling",
+    "settling in polymer solution",
+    "terminal velocity power law fluid"
+   ],
+   "group": "power-law-fluids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "consistency",
+     "unit": "Pa s^n",
+     "meaning": "consistency K of the power-law fluid"
+    },
+    {
+     "name": "flow_index",
+     "unit": "1",
+     "meaning": "flow index n of the power-law fluid"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "terminal speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 0.001,
+     "rho_particle": 2650,
+     "rho_fluid": 1000,
+     "consistency": 0.5,
+     "flow_index": 0.7,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "random_bed_voidage_dixon",
+   "summary": "Voidage of a random bed of spheres in a tube, Dixon form",
+   "other_names": [
+    "Dixon",
+    "bed porosity in tube",
+    "random packing voidage",
+    "wall effect on porosity"
+   ],
+   "group": "random-bed",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter_ratio",
+     "unit": "1",
+     "meaning": "particle diameter divided by cylinder diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "mean empty part of the bed volume"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter_ratio": 0.1
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "random_bed_voidage_jeschar",
+   "summary": "Voidage of a random bed of spheres in a tube, Jeschar form",
+   "other_names": [
+    "Jeschar",
+    "bed porosity in tube",
+    "random packing voidage",
+    "wall effect on porosity"
+   ],
+   "group": "random-bed",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter_ratio",
+     "unit": "1",
+     "meaning": "particle diameter divided by cylinder diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "voidage",
+     "unit": "1",
+     "meaning": "mean empty part of the bed volume"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter_ratio": 0.1
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "richardson_zaki_exponent",
+   "summary": "Hindered-settling exponent n of Richardson and Zaki, with tube wall",
+   "other_names": [
+    "Richardson Zaki",
+    "settling exponent",
+    "bed expansion exponent",
+    "crowded settling exponent"
+   ],
+   "group": "hindered-settling",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "wall_ratio",
+     "unit": "1",
+     "meaning": "particle diameter divided by tube diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "exponent"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 10.0,
+     "wall_ratio": 0.01
+    },
+    "result": null
+   },
+   "source": "richardson1954"
+  },
+  {
+   "function": "rouse_drag_coefficient",
+   "summary": "Drag coefficient of a sphere by the simple formula of Rouse",
+   "other_names": [
+    "Rouse",
+    "sphere Cd",
+    "simple drag"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0
+    },
+    "result": null
+   },
+   "source": "rouse1938"
+  },
+  {
+   "function": "rowe_exponent",
+   "summary": "Hindered-settling exponent n from the Reynolds number (Rowe)",
+   "other_names": [
+    "Rowe",
+    "Richardson-Zaki exponent",
+    "settling exponent",
+    "crowded settling exponent"
+   ],
+   "group": "hindered-settling",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "exponent"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 10.0
+    },
+    "result": null
+   },
+   "source": "rowe1987"
+  },
+  {
+   "function": "schiller_naumann_drag_coefficient",
+   "summary": "Drag coefficient of a sphere from slow to fast but smooth flow",
+   "other_names": [
+    "Schiller Naumann",
+    "sphere Cd",
+    "default drag",
+    "sand and droplet drag"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0
+    },
+    "result": null
+   },
+   "source": "none"
+  },
+  {
+   "function": "settling_velocity",
+   "summary": "Steady fall speed of a particle in a fluid for a drag law chosen by a code",
+   "other_names": [
+    "settling speed",
+    "terminal velocity",
+    "sedimentation velocity",
+    "fall speed of grain"
+   ],
+   "group": "terminal-velocity",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "law",
+     "unit": "1",
+     "meaning": "drag law code (DragLaw)"
+    },
+    {
+     "name": "sphericity",
+     "unit": "1",
+     "meaning": "how close the particle is to a sphere (1 is a sphere)"
+    },
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "steady fall speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "law": 2,
+     "sphericity": 1.0,
+     "diameter": 0.001,
+     "rho_particle": 2650,
+     "rho_fluid": 1000,
+     "mu": 0.001,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stokes_drag_coefficient",
+   "summary": "Drag coefficient of a sphere in very slow smooth flow",
+   "other_names": [
+    "Stokes drag",
+    "creeping flow drag",
+    "Cd = 24/Re",
+    "low Reynolds drag"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 0.1
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stokes_number",
+   "summary": "Stokes number: how well a particle follows the flow",
+   "other_names": [
+    "Stk",
+    "particle response number",
+    "inertia number",
+    "flow following"
+   ],
+   "group": "dimensionless-numbers",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "length",
+     "unit": "m",
+     "meaning": "length of the flow"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Stk",
+     "unit": "1",
+     "meaning": "Stokes number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "velocity": 1.0,
+     "diameter": 1e-05,
+     "rho_particle": 1000,
+     "mu": 1.8e-05,
+     "length": 0.01
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stokes_relaxation_time",
+   "summary": "Time a particle needs to adjust to a new fluid speed",
+   "other_names": [
+    "relaxation time",
+    "particle response time",
+    "momentum response time",
+    "aerosol relaxation time"
+   ],
+   "group": "transient-motion",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "tau",
+     "unit": "s",
+     "meaning": "relaxation time"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 1e-05,
+     "rho_particle": 1000,
+     "mu": 1.8e-05
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stokes_terminal_velocity",
+   "summary": "Fall speed of a small particle in a thick fluid from the closed Stokes formula",
+   "other_names": [
+    "Stokes law",
+    "Stokes settling velocity",
+    "fall speed of fine particle",
+    "dust settling in air"
+   ],
+   "group": "terminal-velocity",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "steady fall speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "diameter": 1e-05,
+     "rho_particle": 2650,
+     "rho_fluid": 1.2,
+     "mu": 1.8e-05,
+     "g": 9.81
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stokes_transient_distance",
+   "summary": "Distance a particle has moved some time after it starts to fall or slow down",
+   "other_names": [
+    "fall distance versus time",
+    "transient travel distance",
+    "stopping distance",
+    "particle displacement"
+   ],
+   "group": "transient-motion",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "time",
+     "unit": "s",
+     "meaning": "time since the start"
+    },
+    {
+     "name": "tau",
+     "unit": "s",
+     "meaning": "relaxation time"
+    },
+    {
+     "name": "v0",
+     "unit": "m/s",
+     "meaning": "speed at the start"
+    },
+    {
+     "name": "v_terminal",
+     "unit": "m/s",
+     "meaning": "steady (terminal) speed of one particle alone"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "distance",
+     "unit": "m",
+     "meaning": "distance moved"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "time": 0.01,
+     "tau": 0.005,
+     "v0": 0.0,
+     "v_terminal": 0.1
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stokes_transient_velocity",
+   "summary": "Speed of a particle some time after it starts to fall or slow down",
+   "other_names": [
+    "speed versus time",
+    "transient velocity",
+    "acceleration to terminal speed",
+    "particle speed up"
+   ],
+   "group": "transient-motion",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "time",
+     "unit": "s",
+     "meaning": "time since the start"
+    },
+    {
+     "name": "tau",
+     "unit": "s",
+     "meaning": "relaxation time"
+    },
+    {
+     "name": "v0",
+     "unit": "m/s",
+     "meaning": "speed at the start"
+    },
+    {
+     "name": "v_terminal",
+     "unit": "m/s",
+     "meaning": "steady (terminal) speed of one particle alone"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "speed at the given time"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "time": 0.01,
+     "tau": 0.005,
+     "v0": 0.0,
+     "v_terminal": 0.1
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "swamee_ojha_drag_coefficient",
+   "summary": "Drag coefficient of a sphere by the short formula of Swamee and Ojha",
+   "other_names": [
+    "Swamee Ojha",
+    "sphere Cd",
+    "explicit drag sphere"
+   ],
+   "group": "sphere-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0
+    },
+    "result": null
+   },
+   "source": "swamee1991"
+  },
+  {
+   "function": "terminal_reynolds_number",
+   "summary": "Reynolds number of a particle falling at steady speed, with your drag law",
+   "other_names": [
+    "terminal Re",
+    "Reynolds at steady fall",
+    "fall Reynolds number",
+    "settling Re from Ar"
+   ],
+   "group": "terminal-velocity",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "drag",
+     "unit": "1",
+     "meaning": "drag function that takes Re and gives Cd"
+    },
+    {
+     "name": "ar",
+     "unit": "1",
+     "meaning": "Archimedes number"
+    },
+    {
+     "name": "re_max",
+     "unit": "1",
+     "meaning": "largest Reynolds number the drag law accepts"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Re",
+     "unit": "1",
+     "meaning": "Reynolds number at steady speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "drag": {
+      "law": 2,
+      "sphericity": 1.0
+     },
+     "ar": 1000.0,
+     "re_max": 1000.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "terminal_velocity",
+   "summary": "Steady fall speed of a particle in a fluid, with your drag law",
+   "other_names": [
+    "terminal settling velocity",
+    "sedimentation velocity",
+    "sand in water speed",
+    "dust in air fall speed"
+   ],
+   "group": "terminal-velocity",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "drag",
+     "unit": "1",
+     "meaning": "drag function that takes Re and gives Cd"
+    },
+    {
+     "name": "diameter",
+     "unit": "m",
+     "meaning": "diameter"
+    },
+    {
+     "name": "rho_particle",
+     "unit": "kg/m^3",
+     "meaning": "particle density"
+    },
+    {
+     "name": "rho_fluid",
+     "unit": "kg/m^3",
+     "meaning": "fluid density"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "fluid dynamic viscosity"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "gravity"
+    },
+    {
+     "name": "re_max",
+     "unit": "1",
+     "meaning": "largest Reynolds number the drag law accepts"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "steady fall speed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "drag": {
+      "law": 2,
+      "sphericity": 1.0
+     },
+     "diameter": 0.001,
+     "rho_particle": 2650,
+     "rho_fluid": 1000,
+     "mu": 0.001,
+     "g": 9.81,
+     "re_max": 1000.0
+    },
+    "result": null
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "tran_cong_drag_coefficient",
+   "summary": "Drag coefficient of an irregular grain from area diameter and circularity",
+   "other_names": [
+    "Tran-Cong",
+    "irregular particle drag",
+    "non-spherical Cd",
+    "area diameter drag"
+   ],
+   "group": "shape-drag",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "re",
+     "unit": "1",
+     "meaning": "Reynolds number"
+    },
+    {
+     "name": "diameter_ratio",
+     "unit": "1",
+     "meaning": "particle diameter divided by cylinder diameter"
+    },
+    {
+     "name": "circularity",
+     "unit": "1",
+     "meaning": "circularity of the particle"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Cd",
+     "unit": "1",
+     "meaning": "drag coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "re": 100.0,
+     "diameter_ratio": 1.0,
+     "circularity": 0.8
+    },
+    "result": null
+   },
+   "source": "trancong2004"
+  },
+  {
+   "function": "wen_yu_minimum_fluidization_reynolds",
+   "summary": "Reynolds number where a bed starts to float, Wen and Yu fit",
+   "other_names": [
+    "Wen Yu",
+    "minimum fluidization velocity",
+    "onset of fluidization",
+    "incipient fluidization"
+   ],
+   "group": "fluidization",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "ar",
+     "unit": "1",
+     "meaning": "Archimedes number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Re_mf",
+     "unit": "1",
+     "meaning": "Reynolds number at minimum fluidization"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "ar": 100000.0
+    },
+    "result": null
+   },
+   "source": "wen1966"
+  }
+ ]
+}
