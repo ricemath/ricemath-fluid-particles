@@ -272,6 +272,42 @@ def gap_files_self_test() -> None:
         write_gaps(path, set(), [])
         assert not list(path.iterdir())
         merge_gaps_self_test(root / "merge")
+        grouped_gaps_self_test(root / "grouped")
+
+
+
+def grouped_gaps_self_test(path: Path) -> None:
+    """Given grouped or single names, remove only completed names and preserve other lines."""
+    original = {
+        ("go", "alpha_one"), ("go", "alpha_two"), ("go", "beta_one"),
+        ("go", "beta_two"), ("go", "gamma"), ("java", "alpha_one"),
+    }
+    write_gaps(path, original, [])
+    assert (path / "go.txt").read_text() == (
+        GAP_HEADER + "alpha_one alpha_two\nbeta_one beta_two\ngamma\n"
+    )
+    assert read_gaps(path) == original
+    file = path / "go.txt"
+    file.write_bytes(
+        b"# retain this comment\r\nalpha_one alpha_two\r\n"
+        b"beta_one  beta_two\r\ngamma\r\n"
+    )
+    other = path / "java.txt"
+    before, stamp = other.read_bytes(), other.stat().st_mtime_ns
+    lost = original - {("go", "alpha_one")}
+    assert check(lost, [], read_gaps(path)) == ["go: alpha_one is there: run --write"]
+    write_gaps(path, lost | {("go", "alpha_new")}, [])
+    assert file.read_bytes() == (
+        b"# retain this comment\r\nalpha_two\r\n"
+        b"beta_one  beta_two\r\ngamma\r\n"
+    )
+    assert read_gaps(path) == lost
+    assert other.read_bytes() == before
+    assert other.stat().st_mtime_ns == stamp
+    write_gaps(path, lost - {("go", "alpha_two")}, [])
+    assert file.read_bytes() == (
+        b"# retain this comment\r\nbeta_one  beta_two\r\ngamma\r\n"
+    )
 
 
 def gap_error_self_test(path: Path, message: str) -> None:
