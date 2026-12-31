@@ -310,12 +310,10 @@ def merge_gaps_self_test(root: Path) -> None:
                 '-c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"'),
             ],
             cwd=root,
-            env={
-                **env,
-                "TEST_COMMAND": command,
-                "TEST_FIRST": first,
-                "TEST_SECOND": second,
-            },
+            env=env
+            | {"TEST_COMMAND": command}
+            | {"TEST_FIRST": first}
+            | {"TEST_SECOND": second},
             capture_output=True,
             text=True,
             check=True,
