@@ -1,0 +1,30 @@
+is the flow around my particle smooth or turbulent	particle_reynolds_number
+how fast does sand fall through water	terminal_velocity
+how fast does fine dust settle in still air	stokes_terminal_velocity
+pressure drop through a column filled with pebbles	ergun_pressure_gradient
+pressure loss per metre of a packed bed	ergun_pressure_gradient
+how much flow can I push through a packed bed for a given pressure drop	ergun_superficial_velocity
+at what flow does a bed of grains start to float	ergun_minimum_fluidization_reynolds
+drag on a very small sphere in thick syrup	stokes_drag_coefficient
+how long does a particle need to follow a change in fluid speed	stokes_relaxation_time
+how fast is a particle moving some time after it starts to fall	stokes_transient_velocity
+how far has a particle fallen after a short time	stokes_transient_distance
+how fast does a particle settle in a crowded suspension	hindered_settling_velocity
+how open does a bed become when fluid flows up through it	expanded_bed_voidage
+does a particle follow the gas flow around a bend	stokes_number
+how much does the tube wall slow a falling ball	francis_wall_factor
+how fast does a large air bubble rise in water	mendelson_bubble_velocity
+ratio of weight to surface tension for a bubble	eotvos_number
+voidage of spheres randomly packed in a tube	random_bed_voidage_jeschar
+how fast does a sphere settle in a polymer solution	power_law_terminal_velocity_amu
+drag on a sphere in shear thinning fluid	power_law_drag_coefficient_amu
+drag of a bubble in clean water	bubble_drag_coefficient_tomiyama_clean
+drag of a bubble in water with surfactant	bubble_drag_coefficient_tomiyama_contaminated
+drag of a rock that is not round when I know its sphericity	ganser_drag_coefficient
+which drag law do I pick when the law is a setting in my program	drag_coefficient
+how fast does an oil drop rise in thick liquid	hadamard_rybczynski_terminal_velocity
+drag of a cube shaped grain	holzer_sommerfeld_drag_coefficient
+how strongly does gravity push a particle against drag of the fluid	archimedes_number
+Reynolds number of the flow between grains of a bed	packed_bed_reynolds_number
+will a particle stay suspended in a fluid with a yield stress	gravity_yield_number
+pressure drop in a pebble bed reactor	kta_pressure_gradient

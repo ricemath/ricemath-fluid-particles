@@ -1,0 +1,1 @@
+- Add docs/assistant/ (one entry for each Python function, example questions), its check and the copy in the Python package.
