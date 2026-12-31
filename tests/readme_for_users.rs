@@ -71,12 +71,21 @@ fn readme_install_has_cargo_add() {
 fn readme_has_a_section_for_each_function() {
     // Given the crate root, when each public function is searched, then it has a section with all its parts.
     let lib = include_str!("../src/lib.rs");
+    // Generated forms follow the README section of their plain function.
+    let generated: String = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/generated"))
+        .unwrap()
+        .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+        .collect();
+    let generated_names: Vec<_> = generated
+        .lines()
+        .filter_map(|line| line.strip_prefix("pub fn ")?.split_once('(').map(|(name, _)| name))
+        .collect();
     let mut names = Vec::new();
     for statement in lib.split("pub use ").skip(1) {
         let statement = statement.split(';').next().unwrap();
         let items = statement.split_once("::").unwrap().1;
         for item in items.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
-            if item.starts_with(|c: char| c.is_ascii_lowercase()) {
+            if item.starts_with(|c: char| c.is_ascii_lowercase()) && !generated_names.contains(&item) {
                 names.push(item);
             }
         }

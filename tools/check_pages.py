@@ -181,6 +181,13 @@ def check_guide(text: str) -> list[str]:
 def run(root: pathlib.Path) -> list[str]:
     """Check functions.md and every user page; return the faults with the page names."""
     funcs = public_functions((root / "src/lib.rs").read_text(encoding="utf-8"))
+    # Generated forms follow their plain function's page and language coverage.
+    generated = {
+        name
+        for path in (root / "src/generated").rglob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), MULTI)
+    }
+    funcs = [name for name in funcs if name not in generated]
     fn_text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     faults = ["docs/pages/functions.md: " + x for x in check_functions(fn_text, funcs)]
     plain = sections(fn_text)
