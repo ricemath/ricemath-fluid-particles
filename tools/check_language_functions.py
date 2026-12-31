@@ -241,7 +241,7 @@ def shrink_gap_lines(text: str, keep: set[str]) -> str:
         if names == remaining:
             lines.append(line)
         elif remaining:
-            ending = line[len(line.rstrip("\r\n")):]
+            ending = line[len(line.rstrip("\r\n")) :]
             lines.append(" ".join(remaining) + ending)
     return "".join(lines)
 
@@ -301,12 +301,15 @@ def gap_files_self_test() -> None:
         grouped_gaps_self_test(root / "grouped")
 
 
-
 def grouped_gaps_self_test(path: Path) -> None:
     """Given grouped or single names, remove only completed names and preserve other lines."""
     original = {
-        ("go", "alpha_one"), ("go", "alpha_two"), ("go", "beta_one"),
-        ("go", "beta_two"), ("go", "gamma"), ("java", "alpha_one"),
+        ("go", "alpha_one"),
+        ("go", "alpha_two"),
+        ("go", "beta_one"),
+        ("go", "beta_two"),
+        ("go", "gamma"),
+        ("java", "alpha_one"),
     }
     write_gaps(path, original, [])
     assert (path / "go.txt").read_text() == (
@@ -324,8 +327,7 @@ def grouped_gaps_self_test(path: Path) -> None:
     assert check(lost, [], read_gaps(path)) == ["go: alpha_one is there: run --write"]
     write_gaps(path, lost | {("go", "alpha_new")}, [])
     assert file.read_bytes() == (
-        b"# retain this comment\r\nalpha_two\r\n"
-        b"beta_one  beta_two\r\ngamma\r\n"
+        b"# retain this comment\r\nalpha_two\r\nbeta_one  beta_two\r\ngamma\r\n"
     )
     assert read_gaps(path) == lost
     assert other.read_bytes() == before
