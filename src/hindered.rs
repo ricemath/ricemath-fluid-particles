@@ -558,9 +558,8 @@ fn richardson_zaki_exponent_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY), (0.0, 1.0)],
         names,
         full,
@@ -678,9 +677,8 @@ fn garside_al_dibouni_exponent_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
@@ -772,9 +770,8 @@ fn rowe_exponent_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
@@ -870,9 +867,8 @@ fn hindered_settling_velocity_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (f64::NEG_INFINITY, f64::INFINITY),
             (0.0, 1.0),
@@ -970,9 +966,8 @@ fn expanded_bed_voidage_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, p1), (p0, f64::INFINITY), (0.0, f64::INFINITY)],
         names,
         full,
@@ -1062,7 +1057,16 @@ fn francis_wall_factor_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = francis_wall_factor_dual(x);
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        (dual, extra),
+        lower,
+        [(0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
 }
 
 fn francis_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
@@ -1149,7 +1153,16 @@ fn haberman_sayre_wall_factor_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = haberman_sayre_wall_factor_dual(x);
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        (dual, extra),
+        lower,
+        [(0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
 }
 
 fn haberman_sayre_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
@@ -1238,7 +1251,16 @@ fn munroe_wall_factor_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = munroe_wall_factor_dual(x);
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        (dual, extra),
+        lower,
+        [(0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
 }
 
 fn munroe_wall_factor_dual(x: [f64; 1]) -> Pair<1> {
@@ -1327,9 +1349,8 @@ fn di_felice_wall_factor_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY), (0.0, 1.0)],
         names,
         full,

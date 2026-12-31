@@ -1,0 +1,1 @@
+- Remove the uncertainty assembly argument-count lint exception by passing the dual result and its warning together; public APIs and numerical operations are unchanged.

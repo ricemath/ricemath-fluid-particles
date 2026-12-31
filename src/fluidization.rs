@@ -708,9 +708,8 @@ fn wen_yu_voidage_inertial_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0714, 1.0)],
         names,
         full,
@@ -795,7 +794,16 @@ fn wen_yu_voidage_viscous_propagation<T: Float>(
     let lower = uncertain::factor(correlation)?;
     let x = values.map(Float::to_f64);
     let (dual, extra) = viscous_dual(x, sd.map(Float::to_f64), lower, full)?;
-    uncertain::assemble(value, sd, dual, lower, extra, [(0.0, 1.0)], names, full, x)
+    uncertain::assemble(
+        value,
+        sd,
+        (dual, extra),
+        lower,
+        [(0.0, 1.0)],
+        names,
+        full,
+        x,
+    )
 }
 
 /// The fluidized bed pressure drop with measured inputs, in the order of [`fluidized_bed_pressure_drop`].
@@ -880,9 +888,8 @@ fn fluidized_bed_pressure_drop_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [
             (0.0, f64::INFINITY),
             (0.0, 1.0),
@@ -976,9 +983,8 @@ fn bed_height_at_voidage_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY), (0.0, 1.0), (0.0, 1.0)],
         names,
         full,
@@ -1068,9 +1074,8 @@ fn ergun_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY), (0.0, 1.0), (0.0, 1.0)],
         names,
         full,
@@ -1158,9 +1163,8 @@ fn wen_yu_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
@@ -1248,9 +1252,8 @@ fn chitester_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
@@ -1338,9 +1341,8 @@ fn grace_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
@@ -1428,9 +1430,8 @@ fn richardson_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
@@ -1518,9 +1519,8 @@ fn saxena_vogel_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
@@ -1608,9 +1608,8 @@ fn babu_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
@@ -1698,9 +1697,8 @@ fn thonglimp_minimum_fluidization_reynolds_propagation<T: Float>(
     uncertain::assemble(
         value,
         sd,
-        dual,
+        (dual, extra),
         lower,
-        extra,
         [(0.0, f64::INFINITY)],
         names,
         full,
