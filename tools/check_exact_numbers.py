@@ -14,6 +14,7 @@ Usage: python3 -I tools/check_exact_numbers.py [--self-test]
 
 from __future__ import annotations
 
+import string
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -21,7 +22,7 @@ from pathlib import Path
 SCOPE = Path("tools/exact_scope.txt")
 MARKS = ("cited-begin:", "cited:", "exact-ok-begin:", "exact-ok:")
 IDENT = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
-DIGITS = "0123456789"
+DIGITS = string.digits
 Literal = tuple[int, str]
 
 
