@@ -1,0 +1,1 @@
+- Split the language gap register into one file per language, preserve all 3,172 gaps, and test independent Git merges and shrink-only updates.

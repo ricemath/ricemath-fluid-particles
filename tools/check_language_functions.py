@@ -22,7 +22,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
 GAPS = "tools/language_gaps"
-GAP_HEADER = "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
+GAP_HEADER = (
+    "# Functions of the C header that this language does not have yet. "
+    "Write them; add no line.\n"
+)
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
     "python": (".py", ".pyi", ".rs"),
@@ -300,11 +303,11 @@ def merge_gaps_self_test(root: Path) -> None:
             [
                 "/bin/sh",
                 "-c",
-                'set -- "$TEST_COMMAND"; '
+                ('set -- "$TEST_COMMAND"; '
                 'if [ -n "$TEST_FIRST" ]; then set -- "$@" "$TEST_FIRST"; fi; '
                 'if [ -n "$TEST_SECOND" ]; then set -- "$@" "$TEST_SECOND"; fi; '
                 'exec "$TEST_GIT" -c user.name=Test -c user.email=test@example.invalid '
-                '-c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"',
+                '-c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"'),
             ],
             cwd=root,
             env={
