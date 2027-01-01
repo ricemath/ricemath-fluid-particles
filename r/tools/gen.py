@@ -165,7 +165,7 @@ def c_motion() -> str:
     """Return the .Call wrappers of the two functions that take an array."""
     out = []
     for suffix, real in (("", "double"), ("_f32", "float")):
-        out.append(f"""static SEXP w_basset_history_force{suffix}(SEXP a_relative_velocity, SEXP a_dt, SEXP a_diameter, SEXP a_rho_fluid, SEXP a_mu) {{
+        out.extend((f"""static SEXP w_basset_history_force{suffix}(SEXP a_relative_velocity, SEXP a_dt, SEXP a_diameter, SEXP a_rho_fluid, SEXP a_mu) {{
   {real} out = 0;
   const R_xlen_t n = Rf_xlength(a_relative_velocity);
   {real} *samples = ({real} *)R_alloc((size_t)(n > 0 ? n : 1), sizeof({real}));
@@ -174,8 +174,8 @@ def c_motion() -> str:
   memset(&detail, 0, sizeof detail);
   int32_t status = {PREFIX}basset_history_force{suffix}(samples, (size_t)n, ({real})Rf_asReal(a_dt), ({real})Rf_asReal(a_diameter), ({real})Rf_asReal(a_rho_fluid), ({real})Rf_asReal(a_mu), &out, &detail);
   return rm_r_result(status, (double)out, &detail);
-}}""")
-        out.append(f"""static SEXP w_particle_trajectory_step{suffix}(SEXP a_drag, SEXP a_state, SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_mu, SEXP a_g, SEXP a_fluid_velocity, SEXP a_dt) {{
+}}""",
+        f"""static SEXP w_particle_trajectory_step{suffix}(SEXP a_drag, SEXP a_state, SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_mu, SEXP a_g, SEXP a_fluid_velocity, SEXP a_dt) {{
   {real} state[4], flow[2], out[4] = {{0, 0, 0, 0}};
   if (Rf_xlength(a_state) != 4 || Rf_xlength(a_fluid_velocity) != 2) Rf_error("bad vector length");
   for (int i = 0; i < 4; i++) state[i] = ({real})REAL(a_state)[i];
@@ -188,7 +188,7 @@ def c_motion() -> str:
   for (int i = 0; i < 4; i++) REAL(result)[i] = (double)out[i];
   UNPROTECT(1);
   return result;
-}}""")
+}}"""))
     return "\n\n".join(out)
 
 
@@ -196,7 +196,7 @@ def r_motion() -> str:
     """Return the R functions of the two functions that take an array."""
     out = []
     for suffix in ("", "_f32"):
-        out.append(f"""basset_history_force{suffix} <- function({", ".join(BASSET_ARGS)}) {{
+        out.extend((f"""basset_history_force{suffix} <- function({", ".join(BASSET_ARGS)}) {{
   rm_check(.Call(w_basset_history_force{suffix},
     rm_vector(relative_velocity, "relative_velocity", NA),
     rm_number(dt, "dt"),
@@ -204,8 +204,8 @@ def r_motion() -> str:
     rm_number(rho_fluid, "rho_fluid"),
     rm_number(mu, "mu")))
 }}
-""")
-        out.append(f"""particle_trajectory_step{suffix} <- function({", ".join(STEP_ARGS)}) {{
+""",
+        f"""particle_trajectory_step{suffix} <- function({", ".join(STEP_ARGS)}) {{
   state <- rm_vector(state, "state", 4L)
   fluid_velocity <- rm_vector(fluid_velocity, "fluid_velocity", 2L)
   rm_callback(drag, function(safe) .Call(w_particle_trajectory_step{suffix},
@@ -219,7 +219,7 @@ def r_motion() -> str:
     fluid_velocity,
     rm_number(dt, "dt")))
 }}
-""")
+"""))
     return "\n".join(out)
 
 
@@ -330,14 +330,14 @@ def wrappers(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
     """Return r/src/wrappers.c."""
     parts = [C_HEAD.replace("NOTE", NOTE)]
     parts += [c_wrapper(n, i) for n, i in funcs]
-    parts.append(c_motion())
-    parts.append(c_propagate(propagating()))
+    parts.extend((c_motion(), c_propagate(propagating())))
     rows = ['    {"w_version", (DL_FUNC)&w_version, 0},',
             '    {"w_propagate", (DL_FUNC)&w_propagate, 5},']
     rows += [f'    {{"w_{n}", (DL_FUNC)&w_{n}, {len(i)}}},' for n, i in funcs]
     for suffix in ("", "_f32"):
-        rows.append(f'    {{"w_basset_history_force{suffix}", (DL_FUNC)&w_basset_history_force{suffix}, 5}},')
-        rows.append(f'    {{"w_particle_trajectory_step{suffix}", (DL_FUNC)&w_particle_trajectory_step{suffix}, 9}},')
+        rows.extend((
+            f'    {{"w_basset_history_force{suffix}", (DL_FUNC)&w_basset_history_force{suffix}, 5}},',
+            f'    {{"w_particle_trajectory_step{suffix}", (DL_FUNC)&w_particle_trajectory_step{suffix}, 9}},'))
     parts.append("static const R_CallMethodDef calls[] = {\n" + "\n".join(rows)
                  + "\n    {NULL, NULL, 0}};")
     parts.append(f"void R_init_{PKG}(DllInfo *dll) {{\n"
