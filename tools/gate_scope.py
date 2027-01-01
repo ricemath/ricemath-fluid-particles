@@ -58,7 +58,6 @@ NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
 REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
-SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
@@ -148,12 +147,23 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while at > 1 and SETUP.match(lines[at - 1]):
+    while at > 1 and setup_line(lines[at - 1]):
         at -= 1
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
         return [(title, step), ("", setup)]
     return [(title, body)]
+
+
+def setup_line(line: str) -> bool:
+    """Recognize assignments and exports, excluding assignments followed by a command."""
+    try:
+        words = shlex.split(line, comments=True)
+    except ValueError:
+        return False
+    if words and words[0] == "export":
+        return all(re.fullmatch(r"[A-Za-z_]\w*(=.*)?", word) for word in words[1:])
+    return all(re.match(r"[A-Za-z_]\w*=", word) for word in words)
 
 
 def names(body: str) -> set[str]:
@@ -283,6 +293,9 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step or a dependency is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+        unexpected = {language(title) for title, _ in sections(short)} - {None, *langs}
+        if unexpected:
+            errors.append(f"{lang}: unrelated languages remain: {unexpected}")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
@@ -317,6 +330,9 @@ step "WebAssembly: module builds"
 true
 step "Excel: custom functions"
 true
+step "MATLAB: Octave tests"
+mkdir -p target/matlab
+RESULTS="$PWD/target/matlab/results.tsv" octave --eval "run_tests()"
 step "Python lint v1"
 true
 step "Python: package name prefix is pyrmath"
