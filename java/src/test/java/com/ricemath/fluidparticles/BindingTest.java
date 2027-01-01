@@ -34,6 +34,9 @@ public final class BindingTest {
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(1);
+            // The forms of this language come with its own task: skip the ratio and integer forms.
+            if (name.endsWith("_ratio") || name.endsWith("_i64") || matcher.group(2).contains("rm_ratio")
+                || matcher.group(2).contains("int64_t")) continue;
             if (name.startsWith("basset_history_force") || name.startsWith("particle_trajectory_step")) {
                 boolean singleMotion = name.endsWith("_f32");
                 Class<?> number = singleMotion ? float.class : double.class;

@@ -48,8 +48,8 @@ def functions() -> list[tuple[str, list[tuple[str, str]]]]:
     pattern = r"^int32_t " + PREFIX + r"(\w+)\((.*)\);$"
     for name, params in re.findall(pattern, header(), re.MULTILINE):
         parts = [p.strip() for p in params.split(",")]
-        if parts[-1] != DETAIL:
-            continue
+        if parts[-1] != DETAIL or name.endswith(("_ratio", "_i64")):
+            continue  # the forms of this language come with its own task
         inputs = [(k, a) for k, _, a in (p.rpartition(" ") for p in parts[:-2]) if a != "*ctx"]
         found.append((name, inputs))
     return found

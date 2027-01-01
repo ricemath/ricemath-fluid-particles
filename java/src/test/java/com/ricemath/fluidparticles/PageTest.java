@@ -49,6 +49,8 @@ public final class PageTest {
         String header = Files.readString(Path.of("capi/include/ricemath_fluidparticles.h"));
         var functions = Pattern.compile("(?m)^(?:int32_t\\s+|const char \\*)rm_fluidparticles_(\\w+)\\(").matcher(header);
         while (functions.find()) {
+            // The forms of this language come with its own task: skip the ratio and integer forms.
+            if (functions.group(1).endsWith("_ratio") || functions.group(1).endsWith("_i64")) continue;
             String name = BindingTest.camel(functions.group(1).replaceFirst("_f32$", ""));
             BindingTest.check(page.contains("### `" + name + "`"), "undocumented method: " + name);
         }

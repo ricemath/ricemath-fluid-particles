@@ -208,6 +208,154 @@ ONE-ROW.
         WHEN "grace_terminal_velocity" PERFORM CALL-073
         WHEN "random_bed_voidage_jeschar" PERFORM CALL-074
         WHEN "random_bed_voidage_dixon" PERFORM CALL-075
+        WHEN "particle_reynolds_number_ratio" PERFORM CALL-076
+        WHEN "particle_reynolds_number_i64" PERFORM CALL-077
+        WHEN "packed_bed_reynolds_number_ratio" PERFORM CALL-078
+        WHEN "packed_bed_reynolds_number_i64" PERFORM CALL-079
+        WHEN "archimedes_number_ratio" PERFORM CALL-080
+        WHEN "archimedes_number_i64" PERFORM CALL-081
+        WHEN "stokes_drag_coefficient_ratio" PERFORM CALL-082
+        WHEN "stokes_drag_coefficient_i64" PERFORM CALL-083
+        WHEN "oseen_drag_coefficient_ratio" PERFORM CALL-084
+        WHEN "oseen_drag_coefficient_i64" PERFORM CALL-085
+        WHEN "schiller_naumann_drag_coefficient_ratio" PERFORM CALL-086
+        WHEN "schiller_naumann_drag_coefficient_i64" PERFORM CALL-087
+        WHEN "clift_gauvin_drag_coefficient_ratio" PERFORM CALL-088
+        WHEN "clift_gauvin_drag_coefficient_i64" PERFORM CALL-089
+        WHEN "haider_levenspiel_drag_coefficient_ratio" PERFORM CALL-090
+        WHEN "haider_levenspiel_drag_coefficient_i64" PERFORM CALL-091
+        WHEN "morrison_drag_coefficient_ratio" PERFORM CALL-092
+        WHEN "morrison_drag_coefficient_i64" PERFORM CALL-093
+        WHEN "almedeij_drag_coefficient_ratio" PERFORM CALL-094
+        WHEN "almedeij_drag_coefficient_i64" PERFORM CALL-095
+        WHEN "ceylan_drag_coefficient_ratio" PERFORM CALL-096
+        WHEN "ceylan_drag_coefficient_i64" PERFORM CALL-097
+        WHEN "cheng_drag_coefficient_ratio" PERFORM CALL-098
+        WHEN "cheng_drag_coefficient_i64" PERFORM CALL-099
+        WHEN "khan_richardson_drag_coefficient_ratio" PERFORM CALL-100
+        WHEN "khan_richardson_drag_coefficient_i64" PERFORM CALL-101
+        WHEN "swamee_ojha_drag_coefficient_ratio" PERFORM CALL-102
+        WHEN "swamee_ojha_drag_coefficient_i64" PERFORM CALL-103
+        WHEN "rouse_drag_coefficient_ratio" PERFORM CALL-104
+        WHEN "rouse_drag_coefficient_i64" PERFORM CALL-105
+        WHEN "engelund_hansen_drag_coefficient_ratio" PERFORM CALL-106
+        WHEN "engelund_hansen_drag_coefficient_i64" PERFORM CALL-107
+        WHEN "graf_drag_coefficient_ratio" PERFORM CALL-108
+        WHEN "graf_drag_coefficient_i64" PERFORM CALL-109
+        WHEN "mikhailov_freire_drag_coefficient_ratio" PERFORM CALL-110
+        WHEN "mikhailov_freire_drag_coefficient_i64" PERFORM CALL-111
+        WHEN "haider_levenspiel_shape_drag_coefficient_ratio" PERFORM CALL-112
+        WHEN "haider_levenspiel_shape_drag_coefficient_i64" PERFORM CALL-113
+        WHEN "ganser_drag_coefficient_ratio" PERFORM CALL-114
+        WHEN "ganser_drag_coefficient_i64" PERFORM CALL-115
+        WHEN "ergun_minimum_fluidization_reynolds_ratio" PERFORM CALL-116
+        WHEN "ergun_minimum_fluidization_reynolds_i64" PERFORM CALL-117
+        WHEN "wen_yu_minimum_fluidization_reynolds_ratio" PERFORM CALL-118
+        WHEN "wen_yu_minimum_fluidization_reynolds_i64" PERFORM CALL-119
+        WHEN "chitester_minimum_fluidization_reynolds_ratio" PERFORM CALL-120
+        WHEN "chitester_minimum_fluidization_reynolds_i64" PERFORM CALL-121
+        WHEN "grace_minimum_fluidization_reynolds_ratio" PERFORM CALL-122
+        WHEN "grace_minimum_fluidization_reynolds_i64" PERFORM CALL-123
+        WHEN "wen_yu_voidage_inertial_ratio" PERFORM CALL-124
+        WHEN "wen_yu_voidage_inertial_i64" PERFORM CALL-125
+        WHEN "wen_yu_voidage_viscous_ratio" PERFORM CALL-126
+        WHEN "wen_yu_voidage_viscous_i64" PERFORM CALL-127
+        WHEN "richardson_zaki_exponent_ratio" PERFORM CALL-128
+        WHEN "richardson_zaki_exponent_i64" PERFORM CALL-129
+        WHEN "garside_al_dibouni_exponent_ratio" PERFORM CALL-130
+        WHEN "garside_al_dibouni_exponent_i64" PERFORM CALL-131
+        WHEN "rowe_exponent_ratio" PERFORM CALL-132
+        WHEN "rowe_exponent_i64" PERFORM CALL-133
+        WHEN "hindered_settling_velocity_ratio" PERFORM CALL-134
+        WHEN "hindered_settling_velocity_i64" PERFORM CALL-135
+        WHEN "expanded_bed_voidage_ratio" PERFORM CALL-136
+        WHEN "expanded_bed_voidage_i64" PERFORM CALL-137
+        WHEN "ergun_pressure_gradient_ratio" PERFORM CALL-138
+        WHEN "ergun_pressure_gradient_i64" PERFORM CALL-139
+        WHEN "kta_pressure_gradient_ratio" PERFORM CALL-140
+        WHEN "kta_pressure_gradient_i64" PERFORM CALL-141
+        WHEN "kozeny_carman_pressure_gradient_ratio" PERFORM CALL-142
+        WHEN "kozeny_carman_pressure_gradient_i64" PERFORM CALL-143
+        WHEN "ergun_superficial_velocity_ratio" PERFORM CALL-144
+        WHEN "ergun_superficial_velocity_i64" PERFORM CALL-145
+        WHEN "stokes_relaxation_time_ratio" PERFORM CALL-146
+        WHEN "stokes_relaxation_time_i64" PERFORM CALL-147
+        WHEN "stokes_transient_velocity_ratio" PERFORM CALL-148
+        WHEN "stokes_transient_velocity_i64" PERFORM CALL-149
+        WHEN "stokes_transient_distance_ratio" PERFORM CALL-150
+        WHEN "stokes_transient_distance_i64" PERFORM CALL-151
+        WHEN "stokes_terminal_velocity_ratio" PERFORM CALL-152
+        WHEN "stokes_terminal_velocity_i64" PERFORM CALL-153
+        WHEN "fluidized_bed_pressure_drop_ratio" PERFORM CALL-154
+        WHEN "fluidized_bed_pressure_drop_i64" PERFORM CALL-155
+        WHEN "bed_height_at_voidage_ratio" PERFORM CALL-156
+        WHEN "bed_height_at_voidage_i64" PERFORM CALL-157
+        WHEN "richardson_minimum_fluidization_reynolds_ratio" PERFORM CALL-158
+        WHEN "richardson_minimum_fluidization_reynolds_i64" PERFORM CALL-159
+        WHEN "saxena_vogel_minimum_fluidization_reynolds_ratio" PERFORM CALL-160
+        WHEN "saxena_vogel_minimum_fluidization_reynolds_i64" PERFORM CALL-161
+        WHEN "babu_minimum_fluidization_reynolds_ratio" PERFORM CALL-162
+        WHEN "babu_minimum_fluidization_reynolds_i64" PERFORM CALL-163
+        WHEN "thonglimp_minimum_fluidization_reynolds_ratio" PERFORM CALL-164
+        WHEN "thonglimp_minimum_fluidization_reynolds_i64" PERFORM CALL-165
+        WHEN "francis_wall_factor_ratio" PERFORM CALL-166
+        WHEN "francis_wall_factor_i64" PERFORM CALL-167
+        WHEN "haberman_sayre_wall_factor_ratio" PERFORM CALL-168
+        WHEN "haberman_sayre_wall_factor_i64" PERFORM CALL-169
+        WHEN "munroe_wall_factor_ratio" PERFORM CALL-170
+        WHEN "munroe_wall_factor_i64" PERFORM CALL-171
+        WHEN "di_felice_wall_factor_ratio" PERFORM CALL-172
+        WHEN "di_felice_wall_factor_i64" PERFORM CALL-173
+        WHEN "dimensionless_diameter_ratio" PERFORM CALL-174
+        WHEN "dimensionless_diameter_i64" PERFORM CALL-175
+        WHEN "dimensionless_velocity_ratio" PERFORM CALL-176
+        WHEN "dimensionless_velocity_i64" PERFORM CALL-177
+        WHEN "stokes_number_ratio" PERFORM CALL-178
+        WHEN "stokes_number_i64" PERFORM CALL-179
+        WHEN "ferguson_church_dimensionless_velocity_ratio" PERFORM CALL-180
+        WHEN "ferguson_church_dimensionless_velocity_i64" PERFORM CALL-181
+        WHEN "hadamard_rybczynski_factor_ratio" PERFORM CALL-182
+        WHEN "hadamard_rybczynski_factor_i64" PERFORM CALL-183
+        WHEN "hadamard_rybczynski_drag_coefficient_ratio" PERFORM CALL-184
+        WHEN "hadamard_rybczynski_drag_coefficient_i64" PERFORM CALL-185
+        WHEN "hadamard_rybczynski_terminal_velocity_ratio" PERFORM CALL-186
+        WHEN "hadamard_rybczynski_terminal_velocity_i64" PERFORM CALL-187
+        WHEN "holzer_sommerfeld_drag_coefficient_ratio" PERFORM CALL-188
+        WHEN "holzer_sommerfeld_drag_coefficient_i64" PERFORM CALL-189
+        WHEN "tran_cong_drag_coefficient_ratio" PERFORM CALL-190
+        WHEN "tran_cong_drag_coefficient_i64" PERFORM CALL-191
+        WHEN "power_law_particle_reynolds_number_ratio" PERFORM CALL-192
+        WHEN "power_law_particle_reynolds_number_i64" PERFORM CALL-193
+        WHEN "power_law_drag_coefficient_amu_ratio" PERFORM CALL-194
+        WHEN "power_law_drag_coefficient_amu_i64" PERFORM CALL-195
+        WHEN "power_law_drag_coefficient_kmy_ratio" PERFORM CALL-196
+        WHEN "power_law_drag_coefficient_kmy_i64" PERFORM CALL-197
+        WHEN "power_law_terminal_velocity_amu_ratio" PERFORM CALL-198
+        WHEN "power_law_terminal_velocity_amu_i64" PERFORM CALL-199
+        WHEN "power_law_terminal_velocity_kmy_ratio" PERFORM CALL-200
+        WHEN "power_law_terminal_velocity_kmy_i64" PERFORM CALL-201
+        WHEN "gravity_yield_number_ratio" PERFORM CALL-202
+        WHEN "gravity_yield_number_i64" PERFORM CALL-203
+        WHEN "eotvos_number_ratio" PERFORM CALL-204
+        WHEN "eotvos_number_i64" PERFORM CALL-205
+        WHEN "morton_number_ratio" PERFORM CALL-206
+        WHEN "morton_number_i64" PERFORM CALL-207
+        WHEN "mendelson_bubble_velocity_ratio" PERFORM CALL-208
+        WHEN "mendelson_bubble_velocity_i64" PERFORM CALL-209
+        WHEN "davies_taylor_bubble_velocity_ratio" PERFORM CALL-210
+        WHEN "davies_taylor_bubble_velocity_i64" PERFORM CALL-211
+        WHEN "bubble_drag_coefficient_tomiyama_clean_ratio" PERFORM CALL-212
+        WHEN "bubble_drag_coefficient_tomiyama_clean_i64" PERFORM CALL-213
+        WHEN "bubble_drag_coefficient_tomiyama_contaminated_ratio" PERFORM CALL-214
+        WHEN "bubble_drag_coefficient_tomiyama_contaminated_i64" PERFORM CALL-215
+        WHEN "distorted_drag_coefficient_ishii_zuber_ratio" PERFORM CALL-216
+        WHEN "distorted_drag_coefficient_ishii_zuber_i64" PERFORM CALL-217
+        WHEN "grace_terminal_velocity_ratio" PERFORM CALL-218
+        WHEN "grace_terminal_velocity_i64" PERFORM CALL-219
+        WHEN "random_bed_voidage_jeschar_ratio" PERFORM CALL-220
+        WHEN "random_bed_voidage_jeschar_i64" PERFORM CALL-221
+        WHEN "random_bed_voidage_dixon_ratio" PERFORM CALL-222
+        WHEN "random_bed_voidage_dixon_i64" PERFORM CALL-223
         WHEN OTHER MOVE "N" TO WS-KNOWN
     END-EVALUATE
     IF WS-KNOWN = "N"
@@ -991,6 +1139,1190 @@ CALL-074.
 CALL-075.
     CALL "rm_fluidparticles_random_bed_voidage_dixon"
         USING BY VALUE AD(1)
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-076.
+    CALL "rm_fluidparticles_particle_reynolds_number_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-077.
+    CALL "rm_fluidparticles_particle_reynolds_number_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-078.
+    CALL "rm_fluidparticles_packed_bed_reynolds_number_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-079.
+    CALL "rm_fluidparticles_packed_bed_reynolds_number_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-080.
+    CALL "rm_fluidparticles_archimedes_number_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-081.
+    CALL "rm_fluidparticles_archimedes_number_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-082.
+    CALL "rm_fluidparticles_stokes_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-083.
+    CALL "rm_fluidparticles_stokes_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-084.
+    CALL "rm_fluidparticles_oseen_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-085.
+    CALL "rm_fluidparticles_oseen_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-086.
+    CALL "rm_fluidparticles_schiller_naumann_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-087.
+    CALL "rm_fluidparticles_schiller_naumann_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-088.
+    CALL "rm_fluidparticles_clift_gauvin_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-089.
+    CALL "rm_fluidparticles_clift_gauvin_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-090.
+    CALL "rm_fluidparticles_haider_levenspiel_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-091.
+    CALL "rm_fluidparticles_haider_levenspiel_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-092.
+    CALL "rm_fluidparticles_morrison_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-093.
+    CALL "rm_fluidparticles_morrison_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-094.
+    CALL "rm_fluidparticles_almedeij_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-095.
+    CALL "rm_fluidparticles_almedeij_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-096.
+    CALL "rm_fluidparticles_ceylan_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-097.
+    CALL "rm_fluidparticles_ceylan_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-098.
+    CALL "rm_fluidparticles_cheng_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-099.
+    CALL "rm_fluidparticles_cheng_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-100.
+    CALL "rm_fluidparticles_khan_richardson_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-101.
+    CALL "rm_fluidparticles_khan_richardson_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-102.
+    CALL "rm_fluidparticles_swamee_ojha_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-103.
+    CALL "rm_fluidparticles_swamee_ojha_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-104.
+    CALL "rm_fluidparticles_rouse_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-105.
+    CALL "rm_fluidparticles_rouse_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-106.
+    CALL "rm_fluidparticles_engelund_hansen_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-107.
+    CALL "rm_fluidparticles_engelund_hansen_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-108.
+    CALL "rm_fluidparticles_graf_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-109.
+    CALL "rm_fluidparticles_graf_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-110.
+    CALL "rm_fluidparticles_mikhailov_freire_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-111.
+    CALL "rm_fluidparticles_mikhailov_freire_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-112.
+    CALL "rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-113.
+    CALL "rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-114.
+    CALL "rm_fluidparticles_ganser_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-115.
+    CALL "rm_fluidparticles_ganser_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-116.
+    CALL "rm_fluidparticles_ergun_minimum_fluidization_reynolds_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-117.
+    CALL "rm_fluidparticles_ergun_minimum_fluidization_reynolds_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-118.
+    CALL "rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-119.
+    CALL "rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-120.
+    CALL "rm_fluidparticles_chitester_minimum_fluidization_reynolds_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-121.
+    CALL "rm_fluidparticles_chitester_minimum_fluidization_reynolds_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-122.
+    CALL "rm_fluidparticles_grace_minimum_fluidization_reynolds_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-123.
+    CALL "rm_fluidparticles_grace_minimum_fluidization_reynolds_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-124.
+    CALL "rm_fluidparticles_wen_yu_voidage_inertial_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-125.
+    CALL "rm_fluidparticles_wen_yu_voidage_inertial_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-126.
+    CALL "rm_fluidparticles_wen_yu_voidage_viscous_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-127.
+    CALL "rm_fluidparticles_wen_yu_voidage_viscous_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-128.
+    CALL "rm_fluidparticles_richardson_zaki_exponent_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-129.
+    CALL "rm_fluidparticles_richardson_zaki_exponent_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-130.
+    CALL "rm_fluidparticles_garside_al_dibouni_exponent_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-131.
+    CALL "rm_fluidparticles_garside_al_dibouni_exponent_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-132.
+    CALL "rm_fluidparticles_rowe_exponent_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-133.
+    CALL "rm_fluidparticles_rowe_exponent_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-134.
+    CALL "rm_fluidparticles_hindered_settling_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-135.
+    CALL "rm_fluidparticles_hindered_settling_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-136.
+    CALL "rm_fluidparticles_expanded_bed_voidage_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-137.
+    CALL "rm_fluidparticles_expanded_bed_voidage_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-138.
+    CALL "rm_fluidparticles_ergun_pressure_gradient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-139.
+    CALL "rm_fluidparticles_ergun_pressure_gradient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-140.
+    CALL "rm_fluidparticles_kta_pressure_gradient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-141.
+    CALL "rm_fluidparticles_kta_pressure_gradient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-142.
+    CALL "rm_fluidparticles_kozeny_carman_pressure_gradient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-143.
+    CALL "rm_fluidparticles_kozeny_carman_pressure_gradient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-144.
+    CALL "rm_fluidparticles_ergun_superficial_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-145.
+    CALL "rm_fluidparticles_ergun_superficial_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-146.
+    CALL "rm_fluidparticles_stokes_relaxation_time_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-147.
+    CALL "rm_fluidparticles_stokes_relaxation_time_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-148.
+    CALL "rm_fluidparticles_stokes_transient_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-149.
+    CALL "rm_fluidparticles_stokes_transient_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-150.
+    CALL "rm_fluidparticles_stokes_transient_distance_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-151.
+    CALL "rm_fluidparticles_stokes_transient_distance_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-152.
+    CALL "rm_fluidparticles_stokes_terminal_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-153.
+    CALL "rm_fluidparticles_stokes_terminal_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-154.
+    CALL "rm_fluidparticles_fluidized_bed_pressure_drop_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-155.
+    CALL "rm_fluidparticles_fluidized_bed_pressure_drop_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-156.
+    CALL "rm_fluidparticles_bed_height_at_voidage_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-157.
+    CALL "rm_fluidparticles_bed_height_at_voidage_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-158.
+    CALL "rm_fluidparticles_richardson_minimum_fluidization_reynolds_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-159.
+    CALL "rm_fluidparticles_richardson_minimum_fluidization_reynolds_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-160.
+    CALL "rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-161.
+    CALL "rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-162.
+    CALL "rm_fluidparticles_babu_minimum_fluidization_reynolds_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-163.
+    CALL "rm_fluidparticles_babu_minimum_fluidization_reynolds_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-164.
+    CALL "rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-165.
+    CALL "rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-166.
+    CALL "rm_fluidparticles_francis_wall_factor_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-167.
+    CALL "rm_fluidparticles_francis_wall_factor_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-168.
+    CALL "rm_fluidparticles_haberman_sayre_wall_factor_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-169.
+    CALL "rm_fluidparticles_haberman_sayre_wall_factor_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-170.
+    CALL "rm_fluidparticles_munroe_wall_factor_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-171.
+    CALL "rm_fluidparticles_munroe_wall_factor_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-172.
+    CALL "rm_fluidparticles_di_felice_wall_factor_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-173.
+    CALL "rm_fluidparticles_di_felice_wall_factor_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-174.
+    CALL "rm_fluidparticles_dimensionless_diameter_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-175.
+    CALL "rm_fluidparticles_dimensionless_diameter_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-176.
+    CALL "rm_fluidparticles_dimensionless_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-177.
+    CALL "rm_fluidparticles_dimensionless_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-178.
+    CALL "rm_fluidparticles_stokes_number_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-179.
+    CALL "rm_fluidparticles_stokes_number_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-180.
+    CALL "rm_fluidparticles_ferguson_church_dimensionless_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-181.
+    CALL "rm_fluidparticles_ferguson_church_dimensionless_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-182.
+    CALL "rm_fluidparticles_hadamard_rybczynski_factor_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-183.
+    CALL "rm_fluidparticles_hadamard_rybczynski_factor_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-184.
+    CALL "rm_fluidparticles_hadamard_rybczynski_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-185.
+    CALL "rm_fluidparticles_hadamard_rybczynski_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-186.
+    CALL "rm_fluidparticles_hadamard_rybczynski_terminal_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-187.
+    CALL "rm_fluidparticles_hadamard_rybczynski_terminal_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-188.
+    CALL "rm_fluidparticles_holzer_sommerfeld_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-189.
+    CALL "rm_fluidparticles_holzer_sommerfeld_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-190.
+    CALL "rm_fluidparticles_tran_cong_drag_coefficient_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-191.
+    CALL "rm_fluidparticles_tran_cong_drag_coefficient_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-192.
+    CALL "rm_fluidparticles_power_law_particle_reynolds_number_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-193.
+    CALL "rm_fluidparticles_power_law_particle_reynolds_number_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-194.
+    CALL "rm_fluidparticles_power_law_drag_coefficient_amu_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-195.
+    CALL "rm_fluidparticles_power_law_drag_coefficient_amu_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-196.
+    CALL "rm_fluidparticles_power_law_drag_coefficient_kmy_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-197.
+    CALL "rm_fluidparticles_power_law_drag_coefficient_kmy_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-198.
+    CALL "rm_fluidparticles_power_law_terminal_velocity_amu_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-199.
+    CALL "rm_fluidparticles_power_law_terminal_velocity_amu_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-200.
+    CALL "rm_fluidparticles_power_law_terminal_velocity_kmy_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-201.
+    CALL "rm_fluidparticles_power_law_terminal_velocity_kmy_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-202.
+    CALL "rm_fluidparticles_gravity_yield_number_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-203.
+    CALL "rm_fluidparticles_gravity_yield_number_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-204.
+    CALL "rm_fluidparticles_eotvos_number_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-205.
+    CALL "rm_fluidparticles_eotvos_number_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-206.
+    CALL "rm_fluidparticles_morton_number_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-207.
+    CALL "rm_fluidparticles_morton_number_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-208.
+    CALL "rm_fluidparticles_mendelson_bubble_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-209.
+    CALL "rm_fluidparticles_mendelson_bubble_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-210.
+    CALL "rm_fluidparticles_davies_taylor_bubble_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-211.
+    CALL "rm_fluidparticles_davies_taylor_bubble_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-212.
+    CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-213.
+    CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-214.
+    CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-215.
+    CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-216.
+    CALL "rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-217.
+    CALL "rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-218.
+    CALL "rm_fluidparticles_grace_terminal_velocity_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-219.
+    CALL "rm_fluidparticles_grace_terminal_velocity_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-220.
+    CALL "rm_fluidparticles_random_bed_voidage_jeschar_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-221.
+    CALL "rm_fluidparticles_random_bed_voidage_jeschar_i64"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-222.
+    CALL "rm_fluidparticles_random_bed_voidage_dixon_ratio"
+        USING 
+              BY REFERENCE WS-OUT
+              BY REFERENCE RM-ERROR-DETAIL
+        RETURNING WS-STATUS
+    .
+
+CALL-223.
+    CALL "rm_fluidparticles_random_bed_voidage_dixon_i64"
+        USING 
               BY REFERENCE WS-OUT
               BY REFERENCE RM-ERROR-DETAIL
         RETURNING WS-STATUS

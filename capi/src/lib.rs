@@ -8,7 +8,35 @@
 use core::ffi::{c_char, c_void};
 use ricemath_fluid_particles::{DragLaw, Error, Float};
 
+#[rustfmt::skip]
+pub mod forms;
+pub use forms::*;
 pub mod uncertain;
+
+/// An exact ratio `num / den` for the `_ratio` and `_i64` forms of the C library.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmRatio {
+    /// The numerator.
+    pub num: i64,
+    /// The denominator; 0 is an error for an input.
+    pub den: i64,
+}
+
+/// The pair that the core crate takes for a ratio input.
+pub(crate) const fn pair(x: RmRatio) -> (i64, i64) {
+    (x.num, x.den)
+}
+
+/// Converts an exact result; a result that does not fit in 64 bits is an error.
+pub(crate) fn ratio_out(x: ricemath_fluid_particles::Fraction) -> Result<RmRatio, Error> {
+    match (i64::try_from(x.numer()), i64::try_from(x.denom())) {
+        (Ok(num), Ok(den)) => Ok(RmRatio { num, den }),
+        _ => Err(Error::NoValue {
+            reason: "the exact result does not fit in an `rm_ratio`; use the plain form",
+        }),
+    }
+}
 
 // The core functions return errors and do not panic. A no_std static library must supply the final panic handler.
 #[cfg(all(not(feature = "std"), not(test)))]

@@ -84,6 +84,41 @@ kind=out_of_range position=0 field=re
 reason=above the upper end of the stated range of the correlation
 ```
 
+## Number types
+
+Each function has the plain form, which takes `double`. Most functions also have three more forms. Add the ending to the name.
+
+- `_f32` takes and gives `float`. A result that is too big for `float` is an error.
+- `_ratio` takes the struct `rm_ratio { int64_t num; int64_t den; }` for each real parameter. A denominator of 0 is an error. A function with an exact result gives an `rm_ratio`. A result that does not fit in an `rm_ratio` is an error. The other functions give a `double`.
+- `_i64` takes `int64_t` for each real parameter and gives what `_ratio` gives. It is necessary because C changes an `int64_t` to `double` with no message, also above 2^53. The `_i64` form gives an error for an integer that `double` cannot hold, for example 2^53 + 1. An `int32_t` goes into `_i64` with no loss.
+
+The list in `docs/number-forms.tsv` says which function has which form. The functions `drag_coefficient`, `settling_velocity`, `terminal_reynolds_number`, `terminal_velocity`, `basset_history_force` and `particle_trajectory_step` have no `_ratio` and no `_i64` form: their laws, callbacks and lists cannot go through these forms without an allocation by the library.
+
+<!-- program -->
+```c
+#include "ricemath_fluidparticles.h"
+#include <stdio.h>
+
+int main(void) {
+    float single = 0.0f;
+    rm_ratio exact = {0, 1};
+    rm_ratio whole = {0, 1};
+    rm_ratio half = {1, 2};
+    (void)rm_fluidparticles_stokes_drag_coefficient_f32(0.5f, &single, NULL);
+    (void)rm_fluidparticles_stokes_drag_coefficient_ratio(half, &exact, NULL);
+    (void)rm_fluidparticles_stokes_drag_coefficient_i64(1, &whole, NULL);
+    (void)printf("f32 %g\nratio %lld/%lld\ni64 %lld/%lld\n", (double)single,
+                 (long long)exact.num, (long long)exact.den, (long long)whole.num,
+                 (long long)whole.den);
+    return 0;
+}
+```
+```text
+f32 48
+ratio 48/1
+i64 24/1
+```
+
 ## Functions
 
 Each call returns an `int32_t` status and writes the result through `out`. Use one consistent unit system per call. In the tables, `-` means that there is no limit to state, and a unit of `1` means no unit (the number is dimensionless).

@@ -26,6 +26,29 @@ close $in or croak "Cannot close $header: $!";
 my %except
     = ( error_kind => 'it reads the code of an error, so Error.pm gives it as the kind method', );
 
+sub deferred_number_form {
+    my ( $name, $names ) = @_;
+    return $name =~ /\A(.+)_(?:ratio|i64)\z/xms && exists $names->{$1};
+}
+
+# Given a form suffix, when coverage classifies it, then only a form with a plain C name is deferred.
+for my $suffix (qw(ratio i64)) {
+    ok( deferred_number_form( "stokes_drag_coefficient_$suffix", \%c_name ),
+        "$suffix form with a plain C function is deferred" );
+    ok( !deferred_number_form( "missing_plain_$suffix", \%c_name ),
+        "$suffix suffix without a plain C function stays in coverage"
+    );
+}
+ok( !deferred_number_form( 'stokes_drag_coefficient', \%c_name ),
+    'plain functions stay in coverage' );
+ok( !deferred_number_form( 'stokes_drag_coefficient_unknown', \%c_name ),
+    'other suffixes stay in coverage' );
+
+for my $name ( keys %c_name ) {
+    next if !deferred_number_form( $name, \%c_name );
+    $except{$name} = 'the forms of this language come with its own task';
+}
+
 # Given the C header, when each plain function is looked up, then Perl has it and its f32 twin.
 ok( scalar keys %c_name > 60, 'the header has more than 60 functions' );
 my @missing = grep {

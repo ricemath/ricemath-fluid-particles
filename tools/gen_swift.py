@@ -61,6 +61,8 @@ def read_functions(root: Path) -> list[Func]:
         text = (root / "capi" / "include" / header).read_text(encoding="utf-8")
         for found in DECL.finditer(text):
             short = found.group(1)[len(PREFIX) :]
+            if short.endswith(("_ratio", "_i64")):
+                continue  # the forms of this language come with its own task
             params = tuple(parse_param(p) for p in found.group(2).split(","))
             funcs.append(Func(short, params))
     return funcs
