@@ -1251,10 +1251,9 @@ fn row_suite_scan_is_complete() {
     }
 }
 /// D7.3: given each later suite, when it replays rows, then it calls `common::replay`.
-/// Fails: nine later suites keep a local replay over `tests/data/` (this row may not edit
-/// them, and `common::replay` reads only `tests/fixtures/`). Follow-up: docs/sverif/report.md.
+/// Supplemental schemas delegate their numerical O replay to `common::replay_value`;
+/// their independent X/P checks and error decoders stay in the schema adapters.
 #[test]
-#[ignore = "D7.3 open: later suites keep a local replay; see docs/sverif/report.md"]
 fn later_suites_call_common_replay() {
     let local = local_replay_suites();
     assert!(local.is_empty(), "local replay in: {local:?}");

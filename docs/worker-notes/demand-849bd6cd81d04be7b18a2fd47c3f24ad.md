@@ -5,3 +5,4 @@ The full gate is reserved for the factory; this session will run checks for the 
 Initial inspection found F3 edge-oracle, binding-error, Go coverage, and shared-replay gaps; catalog and task-state checks require unavailable external facts. I will record those limits without inventing evidence.
 Expanded the Go fresh-point dispatch from 36 to all 62 scoped functions. Removed the obsolete skipped expectation of NoConvergence on exhaustion; the enabled NoValue exhaustion test matches the documented core contract.
 - 2027-01-01T06:28:41Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-849bd6cd81d04be7b18a2fd47c3f24ad.md, go/terminal_test.go.
+The ignored shared-replay test failed on all eleven supplemental suites, including two added since the report. Their O-bound comparisons now delegate to a common helper with unchanged scales; adapters preserve error/X/P assertions. The regression is enabled.

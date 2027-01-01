@@ -60,7 +60,7 @@ fn replay<T: Float>(data: &str) -> Vec<f64> {
             let (o, k, x) = (common::num(f[10]), common::num(f[11]), common::num(f[12]));
             let y = got.unwrap().to_f64();
             let bound = k * common::eps::<T>() * o.abs();
-            assert!((y - o).abs() <= bound, "{line}: {y}");
+            common::replay_value(y, o, bound, line);
             assert!((x - o).abs() <= 1e-6 * o.abs(), "{line}");
             assert!((y - x).abs() <= bound + (x - o).abs(), "{line}");
             values.push(y);

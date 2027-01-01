@@ -1,5 +1,6 @@
 //! Almedeij and Ceylan drag curves: generated rows (routes O, X) and properties (route P).
 
+mod common;
 use ricemath_fluid_particles::drag_curve::{
     ALMEDEIJ_RE_MAX, CEYLAN_RE_MAX, CEYLAN_RE_MIN, almedeij_drag_coefficient as almedeij,
     ceylan_drag_coefficient as ceylan,
@@ -28,9 +29,9 @@ fn replay<T: Float>(data: &str) -> usize {
         }
         let oracle: f64 = fields[3].parse().unwrap();
         let factor: f64 = fields[4].parse().unwrap();
-        let error = (actual.unwrap().to_f64() - oracle).abs();
+        let actual = actual.unwrap().to_f64();
         let bound = factor * T::EPSILON.to_f64() * oracle.abs();
-        assert!(error <= bound, "{line}");
+        common::replay_value(actual, oracle, bound, line);
         if fields[5] != "-" {
             let external: f64 = fields[5].parse().unwrap();
             assert!((external - oracle).abs() <= 1e-6 * oracle.abs(), "{line}");

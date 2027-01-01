@@ -1,6 +1,7 @@
 //! X34: non-Newtonian fluids, bubbles and drops, random-bed voidage, Basset force and
 //! trajectory, against `tests/data/x34.tsv` (mpmath and scipy, `tools/oracle/gen_x34.py`).
 
+mod common;
 use ricemath_fluid_particles::fluid_particle as fp;
 use ricemath_fluid_particles::non_newtonian as nn;
 use ricemath_fluid_particles::particle_motion::{
@@ -33,11 +34,7 @@ fn scalar<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 }
 
 fn close<T: Float>(got: T, want: f64, tolerance: f64, line: &str) {
-    let error = (got.to_f64() - want).abs();
-    assert!(
-        error <= tolerance * want.abs().max(1e-12),
-        "{line}: got {got}"
-    );
+    common::replay_value(got.to_f64(), want, tolerance * want.abs().max(1e-12), line);
 }
 
 fn trajectory<T: Float>(a: &[f64]) -> [T; 4] {

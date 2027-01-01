@@ -1,5 +1,6 @@
 //! Holzer-Sommerfeld and Tran-Cong drag laws: generated rows (routes O, X) and properties (route P).
 
+mod common;
 use ricemath_fluid_particles::drag_shape::{
     HOLZER_SOMMERFELD_RE_MAX, TRAN_CONG_RE_MAX, holzer_sommerfeld_drag_coefficient as holzer,
     tran_cong_drag_coefficient as tran,
@@ -28,11 +29,8 @@ fn replay<T: Float>(data: &str) -> usize {
         }
         let oracle: f64 = fields[5].parse().unwrap();
         let factor: f64 = fields[6].parse().unwrap();
-        let error = (actual.unwrap().to_f64() - oracle).abs();
-        assert!(
-            error <= factor * T::EPSILON.to_f64() * oracle.abs(),
-            "{line}"
-        );
+        let actual = actual.unwrap().to_f64();
+        common::replay_value(actual, oracle, factor * T::EPSILON.to_f64() * oracle.abs(), line);
         let external: f64 = fields[7].parse().unwrap();
         assert!((external - oracle).abs() <= 1e-5 * oracle.abs(), "{line}");
     })

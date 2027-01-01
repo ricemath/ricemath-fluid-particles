@@ -39,7 +39,7 @@ def value(name: str, a: list[float]) -> object:
         aa, bb = c("1.75") * rho * (1 - e) / (e**3 * d), 150 * mu * (1 - e)**2 / (e**3 * d**2)
         return (mp.sqrt(bb**2 + 4 * aa * grad) - bb) / (2 * aa)
     if name.startswith("stokes_transient"):
-        time, initial, terminal, tau = v
+        time, tau, initial, terminal = v
         if name.endswith("velocity"):
             return terminal + (initial - terminal) * mp.exp(-time / tau)
         return terminal * time + (initial - terminal) * tau * (1 - mp.exp(-time / tau))
@@ -72,7 +72,7 @@ def cases(dtype: type) -> list[tuple[str, list[float]]]:
     for name in ("stokes_transient_velocity", "stokes_transient_distance"):
         for x in (1.137e-20, float(np.nextafter(dtype(0.5), dtype(0))), 0.5,
                   float(np.nextafter(dtype(0.5), dtype(1))), 1371):
-            rows.append((name, [x, 0, 1.731, 1]))
+            rows.append((name, [x, 1, 0, 1.731]))
     for shape in (1.137e-12, 0.99997):
         rows.append(("holzer_sommerfeld_drag_coefficient", [0.371, shape, shape]))
         rows.append(("tran_cong_drag_coefficient", [0.371, shape, shape]))

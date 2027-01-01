@@ -1,4 +1,5 @@
 //! Replay and property checks for the additional sphere drag fits.
+mod common;
 use ricemath_fluid_particles::drag_simple::{
     engelund_hansen_drag_coefficient, graf_drag_coefficient, mikhailov_freire_drag_coefficient,
 };
@@ -35,10 +36,7 @@ fn replay<T: Float>(data: &str, errors: usize) {
             let k: f64 = factor.parse().unwrap();
             let x: f64 = external.parse().unwrap();
             let y = result.unwrap().to_f64();
-            assert!(
-                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
-                "{line}: {y}"
-            );
+            common::replay_value(y, o, k * T::EPSILON.to_f64() * o.abs(), line);
             assert!((x - o).abs() <= 1e-6 * o.abs(), "{line}");
         } else {
             error_count += 1;

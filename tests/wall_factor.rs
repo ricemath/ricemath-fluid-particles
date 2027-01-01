@@ -1,5 +1,6 @@
 //! Wall factors: independent oracle replay and physical limit properties.
 
+mod common;
 use ricemath_fluid_particles::hindered::{
     di_felice_wall_factor, francis_wall_factor, haberman_sayre_wall_factor, munroe_wall_factor,
 };
@@ -44,10 +45,7 @@ fn replay<T: Float>(data: &str) {
         let oracle: f64 = oracle.parse().unwrap();
         let factor: f64 = factor.parse().unwrap();
         let actual = actual.unwrap().to_f64();
-        assert!(
-            (actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(),
-            "{line}: {actual}"
-        );
+        common::replay_value(actual, oracle, factor * T::EPSILON.to_f64() * oracle.abs(), line);
         let external: f64 = external.parse().unwrap();
         assert!((external - oracle).abs() <= 1e-9 * oracle.abs(), "{line}");
     }

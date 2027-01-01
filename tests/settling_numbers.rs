@@ -1,4 +1,5 @@
 //! Generated O/X replay and route P checks for settling numbers.
+mod common;
 use ricemath_fluid_particles::numbers::{
     FERGUSON_CHURCH_C1, FERGUSON_CHURCH_C2_ANGULAR, FERGUSON_CHURCH_C2_NATURAL,
     FERGUSON_CHURCH_C2_SMOOTH, archimedes_number, dimensionless_diameter, dimensionless_velocity,
@@ -29,10 +30,7 @@ fn replay<T: Float>(data: &str) {
             let k: f64 = factor.parse().unwrap();
             let x: f64 = external.parse().unwrap();
             let y = result.unwrap().to_f64();
-            assert!(
-                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
-                "{line}: {y}"
-            );
+            common::replay_value(y, o, k * T::EPSILON.to_f64() * o.abs(), line);
             assert!((x - o).abs() <= 1e-6 * o.abs(), "{line}: X={x}");
         } else if error == "NoValue" {
             assert!(

@@ -1,4 +1,5 @@
 //! Uncertainty contracts, independent derivative replay and propagation properties.
+mod common;
 use ricemath_fluid_particles::{drag_basic::*, uncertain::*};
 
 #[test]
@@ -25,10 +26,7 @@ fn measured_contract_and_plain_bits() {
 use ricemath_fluid_particles::{drag_curve::*, drag_simple::*, fluid_particle::*};
 
 fn close(actual: f64, expected: f64, tolerance: f64) {
-    assert!(
-        (actual - expected).abs() <= tolerance * expected.abs().max(1e-290),
-        "actual={actual:e}, expected={expected:e}"
-    );
+    common::replay_value(actual, expected, tolerance * expected.abs().max(1e-290), "uncertainty reference");
 }
 
 type Plain64 = fn(f64) -> Result<f64, ricemath_fluid_particles::Error>;
