@@ -44,9 +44,26 @@ final class CoverageTests: XCTestCase {
 
   // Given a function that no wrapper calls, when the check runs, then it names the function.
   func testAMissingFunctionIsNamed() throws {
-    let names = try Self.headerNames() + ["rm_fluidparticles_made_up_function"]
-    let missing = Self.missing(names: names, source: try Self.wrapperSource(), reasons: "")
-    XCTAssertEqual(missing, ["rm_fluidparticles_made_up_function"])
+    let unknown = [
+      "rm_fluidparticles_made_up_function",
+      "rm_fluidparticles_made_up_function_f32",
+      "rm_fluidparticles_made_up_function_ratio",
+      "rm_fluidparticles_made_up_function_i64",
+    ]
+    let names = try Self.headerNames() + unknown
+    // The number forms of this language come with their own task; keep their explicit reasons.
+    let reasons = try readText("swift/not-in-this-package.tsv")
+    let missing = Self.missing(names: names, source: try Self.wrapperSource(), reasons: reasons)
+    XCTAssertEqual(missing, unknown)
+  }
+
+  // Given a missing plain wrapper, when reasons cover deferred forms, then the plain name still fails.
+  func testAMissingPlainWrapperIsNamed() throws {
+    let name = "rm_fluidparticles_particle_reynolds_number"
+    let source = try Self.wrapperSource().replacingOccurrences(of: "\(name)(", with: "missing(")
+    let reasons = try readText("swift/not-in-this-package.tsv")
+    let missing = Self.missing(names: try Self.headerNames(), source: source, reasons: reasons)
+    XCTAssertEqual(missing, [name])
   }
 
   // Given the file of reasons, when a function has a line, then it is not named.
