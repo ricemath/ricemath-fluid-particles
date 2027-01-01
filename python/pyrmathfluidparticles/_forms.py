@@ -21,6 +21,7 @@ import inspect
 import sys
 from collections.abc import Callable, Mapping
 from fractions import Fraction
+from itertools import starmap
 from typing import Any
 
 from ._forms_table import FORMS_TEXT, NO_C_FORM
@@ -97,7 +98,7 @@ def _native(name: str, *, integer: bool, exact: bool) -> Function:
 
 
 def _raise(status: int, detail: object) -> None:
-    package = sys.modules[str(__package__)]  # the classes of the layer in use
+    package = sys.modules[__package__]  # the classes of the layer in use
     classes = {
         1: package.InvalidInputError,
         2: package.OutOfRangeError,
@@ -125,7 +126,7 @@ def call_ratio(name: str, pairs: list[tuple[int, int]], *, integer: bool = False
             raise OverflowError(text)
     ratio, number = _Ratio(), ct.c_double()
     detail = native.ERROR_DETAIL()
-    arguments = [n for n, _ in pairs] if integer else [_Ratio(n, d) for n, d in pairs]
+    arguments = [n for n, _ in pairs] if integer else list(starmap(_Ratio, pairs))
     status = int(function(*arguments, ct.byref(ratio if exact else number), ct.byref(detail)))  # type: ignore[call-overload]
     if status:
         _raise(status, detail)
