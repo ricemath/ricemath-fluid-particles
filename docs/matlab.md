@@ -1940,6 +1940,19 @@ fprintf('%.12g\n', ricemath.fluidparticles.wen_yu_voidage_viscous(0.8));
 
 - **Method:** It solves 150 (1 - e) 0.0408 = 2 * 33.7 * sphericity^2 * e^3 for the voidage e.
 
+### Motion buffers
+
+`ricemath.fluidparticles.basset_history_force(relative_velocity, dt, diameter, rho_fluid, mu)`
+returns a history force in newtons. `relative_velocity` is one vector of at least two
+uniformly spaced samples in m/s, and `dt` is the sample interval in seconds.
+
+`ricemath.fluidparticles.particle_trajectory_step(drag, state, diameter, rho_particle,
+rho_fluid, mu, g, fluid_velocity, dt)` returns a new `[x, y, vx, vy]` row after one RK4
+step. The input state has four entries and fluid velocity has two. Other numerical
+inputs are scalars. Both calls support `single` inputs and the usual `[out, err]` form;
+they do not broadcast. Callback failures are rethrown after the C call returns.
+There are no measured motion forms in the C header.
+
 ### `version`
 
 - **In plain words:** Tells you which version of the library you use.

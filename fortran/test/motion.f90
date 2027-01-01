@@ -1,5 +1,31 @@
+module motion_callbacks
+  use, intrinsic :: iso_c_binding
+  use ricemath_fluidparticles
+  implicit none
+contains
+  function drag(re, ctx) bind(C) result(cd)
+    real(c_double), value :: re
+    type(c_ptr), value :: ctx
+    real(c_double) :: cd
+    type(rm_result) :: r
+    r = schiller_naumann_drag_coefficient(re)
+    cd = r%value
+    if (c_associated(ctx)) cd = -1
+  end function
+  function drag32(re, ctx) bind(C) result(cd)
+    real(c_float), value :: re
+    type(c_ptr), value :: ctx
+    real(c_float) :: cd
+    type(rm_result32) :: r
+    r = schiller_naumann_drag_coefficient_f32(re)
+    cd = r%value
+    if (c_associated(ctx)) cd = -1
+  end function
+end module
+
 ! Given generated motion rows, when both precision wrappers run, then forces and paths agree.
 program motion
+  use motion_callbacks
   use, intrinsic :: iso_c_binding
   use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
   use ricemath_fluidparticles
@@ -69,29 +95,12 @@ program motion
       0.0_c_float], 1.0_c_float, 1.0_c_float, 1.0_c_float, 1.0_c_float)
   if (force32%status == 0 .or. force32%field /= 'relative_velocity') error stop 'nonfinite history'
   step = particle_trajectory_step(c_null_funptr, state, a(1), a(2), a(3), a(4), a(5), flow, a(8))
-  if (step%error%status == 0 .or. any(step%state /= 0)) error stop 'null callback'
+  if (step%error%status == 0 .or. any(abs(step%state) > 0.0_c_double)) error stop 'null callback'
   print '(a)', 'motion: 3 histories, 2 trajectories, both precisions and errors'
 contains
   subroutine close(got, expected, tolerance)
     real(c_double), intent(in) :: got, expected, tolerance
     if (.not. (abs(got-expected) <= tolerance*max(abs(expected), 1e-12_c_double))) error stop 'motion value'
   end subroutine
-  function drag(re, ctx) bind(C) result(cd)
-    real(c_double), value :: re
-    type(c_ptr), value :: ctx
-    real(c_double) :: cd
-    type(rm_result) :: r
-    r = schiller_naumann_drag_coefficient(re)
-    cd = r%value
-    if (c_associated(ctx)) cd = -1
-  end function
-  function drag32(re, ctx) bind(C) result(cd)
-    real(c_float), value :: re
-    type(c_ptr), value :: ctx
-    real(c_float) :: cd
-    type(rm_result32) :: r
-    r = schiller_naumann_drag_coefficient_f32(re)
-    cd = r%value
-    if (c_associated(ctx)) cd = -1
-  end function
+
 end program

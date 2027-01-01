@@ -12,8 +12,8 @@ function [out, err] = ricemath_fluidparticles_call(name, varargin)
     %   identifier ricemath:fluidparticles:<kind> of the C status.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    callback = strcmp(name, 'terminal_reynolds_number') || strcmp(name, 'terminal_velocity') ...
-               || strcmp(name, 'particle_trajectory_step');
+    callback = strcmp(name, 'terminal_reynolds_number') || strcmp(name, 'terminal_velocity') || ...
+               strcmp(name, 'particle_trajectory_step');
     if callback
         if isempty(varargin) || ~isa(varargin{1}, 'function_handle')
             error('ricemath:fluidparticles:invalid_argument', 'drag must be a function handle');

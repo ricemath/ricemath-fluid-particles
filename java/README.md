@@ -1020,8 +1020,7 @@ Use `double[]` and doubles, or `float[]` and floats. Inputs are unchanged.
 
 `particleTrajectoryStep(drag, state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt)`
 returns a new four-entry array `[x, y, vx, vy]` after one RK4 step. `state` has four
-entries and `fluidVelocity` has two, in SI units. Material inputs and `dt` must be
-positive. Both precisions are supported. Wrong array lengths raise
+entries and `fluidVelocity` has two, in SI units. Diameter, densities, viscosity and `dt` must be positive; gravity may have either sign. Both precisions are supported. Wrong array lengths raise
 `IllegalArgumentException`; native errors raise `FluidParticlesException`.
 Callback exceptions return to Java after the native call, as for terminal velocity.
 
