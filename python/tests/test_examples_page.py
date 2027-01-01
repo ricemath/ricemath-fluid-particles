@@ -6,17 +6,12 @@ import re
 import runpy
 from pathlib import Path
 
+from test_readme import _dedent
+
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 PAGE = DOCS / "pages" / "examples.md"
 FENCE = re.compile(r"^ *```(\w+)\n(.*?)^ *```", re.DOTALL | re.MULTILINE)
-
-
-def _dedent(text: str) -> str:
-    """Remove the indent of a block that sits inside a list item."""
-    lines = text.splitlines()
-    indent = min((len(x) - len(x.lstrip()) for x in lines if x.strip()), default=0)
-    return "".join(x[indent:] + "\n" for x in lines)
 
 
 def _examples(text: str) -> list[tuple[str, str]]:
