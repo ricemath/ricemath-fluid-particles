@@ -1,8 +1,8 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	stokes_drag_coefficient_batch	yes	native	-	rounded	yes		&[0.5_f64, 0.0], &mut out	no uncertain or exact forms for output slices
-batch	oseen_drag_coefficient_batch	yes	native	-	rounded	yes		&[0.5_f64], &mut out	no uncertain or exact forms for output slices
-batch	rouse_drag_coefficient_batch	yes	native	-	rounded	yes		&[1.0_f64], &mut out	no uncertain or exact forms for output slices
+batch	stokes_drag_coefficient_batch	yes	native	-	-	-		&[0.5_f64, 0.0], &mut out	no ratio form for output slices
+batch	oseen_drag_coefficient_batch	yes	native	-	-	-		&[0.5_f64], &mut out	no ratio form for output slices
+batch	rouse_drag_coefficient_batch	yes	native	-	-	-		&[1.0_f64], &mut out	no ratio form for output slices
 drag_basic	stokes_drag_coefficient	yes	native	yes	exact	yes	24 / re	0.5_f64	
 drag_basic	oseen_drag_coefficient	yes	native	yes	exact	yes	24 / re + 9 / 2	4.0_f64	
 drag_basic	schiller_naumann_drag_coefficient	yes	native	yes	rounded	yes		100.0_f64	
