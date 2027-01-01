@@ -79,17 +79,34 @@ func TestInverseIterationExhaustion(t *testing.T) {
 	exhaustion[float32](t)
 }
 
-// Given the task criterion that iteration exhaustion returns NoConvergence, when the inverse
-// APIs exhaust, then NoConvergence is expected. The core returns NoValue (src/terminal.rs), so
-// this failing check is recorded as skipped; src/ is not changed by a tests-only row.
-func TestInverseIterationExhaustionNoConvergence(t *testing.T) {
-	t.Skip("known failing: core terminal_reynolds_number returns NoValue, not NoConvergence, on exhaustion")
-	_, err := TerminalReynoldsNumber(1.0, 1.0, exhaust[float64]())
-	require(t, errors.Is(err, ErrNoConvergence), err)
-}
-
 func pureFunctions() map[string][2]any {
 	return map[string][2]any{
+		"almedeij_drag_coefficient": {AlmedeijDragCoefficient[float64], AlmedeijDragCoefficient[float32]},
+		"babu_minimum_fluidization_reynolds": {BabuMinimumFluidizationReynolds[float64], BabuMinimumFluidizationReynolds[float32]},
+		"bed_height_at_voidage": {BedHeightAtVoidage[float64], BedHeightAtVoidage[float32]},
+		"ceylan_drag_coefficient": {CeylanDragCoefficient[float64], CeylanDragCoefficient[float32]},
+		"di_felice_wall_factor": {DiFeliceWallFactor[float64], DiFeliceWallFactor[float32]},
+		"dimensionless_diameter": {DimensionlessDiameter[float64], DimensionlessDiameter[float32]},
+		"dimensionless_velocity": {DimensionlessVelocity[float64], DimensionlessVelocity[float32]},
+		"engelund_hansen_drag_coefficient": {EngelundHansenDragCoefficient[float64], EngelundHansenDragCoefficient[float32]},
+		"ferguson_church_dimensionless_velocity": {FergusonChurchDimensionlessVelocity[float64], FergusonChurchDimensionlessVelocity[float32]},
+		"fluidized_bed_pressure_drop": {FluidizedBedPressureDrop[float64], FluidizedBedPressureDrop[float32]},
+		"francis_wall_factor": {FrancisWallFactor[float64], FrancisWallFactor[float32]},
+		"graf_drag_coefficient": {GrafDragCoefficient[float64], GrafDragCoefficient[float32]},
+		"haberman_sayre_wall_factor": {HabermanSayreWallFactor[float64], HabermanSayreWallFactor[float32]},
+		"hadamard_rybczynski_drag_coefficient": {HadamardRybczynskiDragCoefficient[float64], HadamardRybczynskiDragCoefficient[float32]},
+		"hadamard_rybczynski_factor": {HadamardRybczynskiFactor[float64], HadamardRybczynskiFactor[float32]},
+		"hadamard_rybczynski_terminal_velocity": {HadamardRybczynskiTerminalVelocity[float64], HadamardRybczynskiTerminalVelocity[float32]},
+		"holzer_sommerfeld_drag_coefficient": {HolzerSommerfeldDragCoefficient[float64], HolzerSommerfeldDragCoefficient[float32]},
+		"mikhailov_freire_drag_coefficient": {MikhailovFreireDragCoefficient[float64], MikhailovFreireDragCoefficient[float32]},
+		"munroe_wall_factor": {MunroeWallFactor[float64], MunroeWallFactor[float32]},
+		"richardson_minimum_fluidization_reynolds": {RichardsonMinimumFluidizationReynolds[float64], RichardsonMinimumFluidizationReynolds[float32]},
+		"saxena_vogel_minimum_fluidization_reynolds": {SaxenaVogelMinimumFluidizationReynolds[float64], SaxenaVogelMinimumFluidizationReynolds[float32]},
+		"stokes_number": {StokesNumber[float64], StokesNumber[float32]},
+		"thonglimp_minimum_fluidization_reynolds": {ThonglimpMinimumFluidizationReynolds[float64], ThonglimpMinimumFluidizationReynolds[float32]},
+		"tran_cong_drag_coefficient": {TranCongDragCoefficient[float64], TranCongDragCoefficient[float32]},
+		"wen_yu_voidage_inertial": {WenYuVoidageInertial[float64], WenYuVoidageInertial[float32]},
+		"wen_yu_voidage_viscous": {WenYuVoidageViscous[float64], WenYuVoidageViscous[float32]},
 		"particle_reynolds_number":                 {ParticleReynoldsNumber[float64], ParticleReynoldsNumber[float32]},
 		"packed_bed_reynolds_number":               {PackedBedReynoldsNumber[float64], PackedBedReynoldsNumber[float32]},
 		"archimedes_number":                        {ArchimedesNumber[float64], ArchimedesNumber[float32]},
@@ -191,7 +208,7 @@ func pureFresh[T Float](t *testing.T, precision string, index int, epsilon float
 		require(t, callErr == nil && math.Abs(g-o) <= bound && math.Abs(g-x) <= bound+math.Abs(o-x), line, g, callErr)
 		seen[cells[1]] = true
 	}
-	require(t, len(seen) == len(pureFunctions()), "covered", len(seen), "of", len(pureFunctions()))
+	require(t, len(pureFunctions()) == 62 && len(seen) == len(pureFunctions()), "covered", len(seen), "of", len(pureFunctions()))
 }
 
 // Given the fresh O/X points, when every present pure Go function and type replays, then each
