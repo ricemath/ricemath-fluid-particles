@@ -25,7 +25,7 @@ fn example_1(out: &mut Vec<u8>) -> std::io::Result<()> {
 ```python
 from pyrmathfluidparticles import DragLaw, settling_velocity
 
-speed = settling_velocity(DragLaw.SchillerNaumann, 1e-4, 2650.0, 1000.0, 1e-3, 9.80665)
+speed = settling_velocity(DragLaw.SCHILLER_NAUMANN, 1e-4, 2650.0, 1000.0, 1e-3, 9.80665)
 print(f"Terminal speed = {speed} m/s")
 ```
 
