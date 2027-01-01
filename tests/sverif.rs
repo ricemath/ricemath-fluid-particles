@@ -1465,9 +1465,9 @@ fn fluid_sphere_terminal_boundary_neighbors() {
             let at: $ty = 12.0;
             let below = <$ty>::from_bits(at.to_bits() - 1);
             let above = <$ty>::from_bits(at.to_bits() + 1);
-            let call = |g| {
-                drag_shape::hadamard_rybczynski_terminal_velocity(1.0 as $ty, 2.0, 1.0, 1.0, 0.0, g)
-            };
+            let one: $ty = 1.0;
+            let call =
+                |g| drag_shape::hadamard_rybczynski_terminal_velocity(one, 2.0, 1.0, 1.0, 0.0, g);
             assert_eq!(call(at), Ok(1.0));
             assert!(call(below).unwrap() <= 1.0);
             assert!(matches!(
