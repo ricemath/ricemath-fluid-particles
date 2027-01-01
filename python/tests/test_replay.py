@@ -223,7 +223,7 @@ def test_live_callback_no_convergence(suffix: str, name: str) -> None:
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize(
-    ("value", "kind", "position", "field", "reason", "exception", "base"),
+    "case",
     [
         (-1.0, 1, 0, "re", "must be at least 0", fp.InvalidInputError, ValueError),
         (
@@ -246,17 +246,9 @@ def test_live_callback_no_convergence(suffix: str, name: str) -> None:
         ),
     ],
 )
-def test_native_error_matrix_and_success(
-    suffix: str,
-    value: float,
-    kind: int,
-    position: int,
-    field: str,
-    reason: str,
-    exception: type[fp.FluidParticlesError],
-    base: type[Exception],
-) -> None:
+def test_native_error_matrix_and_success(suffix: str, case: tuple) -> None:
     """Given native failures, when followed by success, then typed details survive and clear."""
+    value, kind, position, field, reason, exception, base = case
     if kind == 3 and not suffix:
         value = 1e-310
     call = getattr(fp, "stokes_drag_coefficient" + suffix)

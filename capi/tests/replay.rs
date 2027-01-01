@@ -755,8 +755,12 @@ fn error_kind_matrix_and_clearing() {
                 assert_eq!(status, code);
                 assert_eq!(c::rm_fluidparticles_error_kind(status), kind);
                 let mut expected = detail(code);
-                expected.field[..field.len()].copy_from_slice(field.as_bytes());
-                expected.reason[..reason.len()].copy_from_slice(reason.as_bytes());
+                for (target, byte) in expected.field.iter_mut().zip(field.bytes()) {
+                    *target = core::ffi::c_char::try_from(byte).unwrap();
+                }
+                for (target, byte) in expected.reason.iter_mut().zip(reason.bytes()) {
+                    *target = core::ffi::c_char::try_from(byte).unwrap();
+                }
                 assert_eq!(actual, expected);
                 assert_eq!(out, 19.0);
                 // SAFETY: the same live storage may be reused; success clears every detail field.
