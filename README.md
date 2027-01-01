@@ -1741,6 +1741,10 @@ Ok(96.0) Ok(96.0)
 
 ## Accuracy
 
+The plain `name` form takes `f64`; `name_f32` takes `f32` and rounds once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. An exact ratio result stays exact; other ratio results round once. A 64-bit integer that `f64` cannot hold returns an error instead of rounding. The full list is in `docs/number-forms.tsv`.
+
+For example, `stokes_drag_coefficient(0.5_f64)` gives `Ok(48.0)`, `stokes_drag_coefficient_f32(0.5_f32)` gives `Ok(48.0)`, `drag_basic::stokes_drag_coefficient_u(Measured::new(0.5_f64, 0.001)?)` gives a measured result near `48.0`, and `stokes_drag_coefficient_ratio((1, 2))` gives the exact ratio `48/1`.
+
 The file [docs/validation-report.json](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) has 86 rows: 43 functions, each for `f64` and `f32`.
 It checks 4684 test rows. Of these, 1351 rows are error cases.
 3027 rows were compared with independent values: the Python package `fluids`, or numpy and scipy in float64.

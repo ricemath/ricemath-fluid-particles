@@ -56,6 +56,11 @@ mod tests {
     }
 
     #[test]
+    fn oseen_drag_coefficient_batch_forms() {
+        assert_eq!(oseen_drag_coefficient_batch_ratio(&[(1, 2)], &mut out, &mut [0.0; 64]), super::super::oseen_drag_coefficient_batch(&[0.5], &mut out));
+    }
+
+    #[test]
     fn rouse_drag_coefficient_batch_forms() {
         assert_eq!(rouse_drag_coefficient_batch_ratio(&[1_i64], &mut out, &mut [0.0; 64]), super::super::rouse_drag_coefficient_batch(&[1.0], &mut out));
         let big = rouse_drag_coefficient_batch_ratio(&[9_007_199_254_740_993_i64], &mut out, &mut [0.0; 64]);
