@@ -65,17 +65,17 @@ replay-row.
              argument-text(9) argument-text(10) argument-text(11) argument-text(12)
              argument-text(13) argument-text(14) argument-text(15) argument-text(16)
     end-unstring
-    compute time-step = function numval(argument-text(1))
-    compute diameter = function numval(argument-text(2))
-    compute density = function numval(argument-text(3))
-    compute viscosity = function numval(argument-text(4))
+    compute time-step = function numval-f(argument-text(1))
+    compute diameter = function numval-f(argument-text(2))
+    compute density = function numval-f(argument-text(3))
+    compute viscosity = function numval-f(argument-text(4))
     move 0 to sample-count
     perform varying index-value from 5 by 1 until index-value > 16
         or argument-text(index-value) = spaces
         add 1 to sample-count
-        compute velocity(sample-count) = function numval(argument-text(index-value))
+        compute velocity(sample-count) = function numval-f(argument-text(index-value))
     end-perform
-    compute expected-value = function numval(expected-text)
+    compute expected-value = function numval-f(expected-text)
     call RM-BASSET-HISTORY-FORCE
         using by reference samples by value sample-count
               by value time-step by value diameter by value density by value viscosity
@@ -86,7 +86,7 @@ replay-row.
         move 1 to return-code
         stop run
     end-if
-    if function abs(result-value - expected-value) > function abs(expected-value) * 1.0E-12
+    if function abs(result-value - expected-value) > function abs(expected-value) * 1.0E-13
         display "FAIL Basset reference result " result-value " expected " expected-value
         move 1 to return-code
         stop run
