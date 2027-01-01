@@ -8,6 +8,7 @@ from pathlib import Path
 
 import mpmath as mp
 import numpy as np
+from mpmath.ctx_mp_python import mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
@@ -15,7 +16,7 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 shape = importlib.import_module("gen_drag_more_shape")
 
 
-def value(name: str, a: list[float]) -> mp.mpf:
+def value(name: str, a: list[float]) -> mpf:
     """Evaluate the defining relation at 180 digits, including cancellation cases."""
     v = list(map(mp.mpf, a))
     c = mp.mpf
@@ -36,7 +37,7 @@ def value(name: str, a: list[float]) -> mp.mpf:
     return physical_value(name, v)
 
 
-def drag_value(name: str, a: list[float]) -> mp.mpf:
+def drag_value(name: str, a: list[float]) -> mpf:
     """Evaluate small-Re drag at arbitrary precision without stable library rewrites."""
     c = mp.mpf
     r = c(a[0])
@@ -61,7 +62,7 @@ def drag_value(name: str, a: list[float]) -> mp.mpf:
     raise ValueError(name)
 
 
-def physical_value(name: str, v: list[mp.mpf]) -> mp.mpf:
+def physical_value(name: str, v: list[mpf]) -> mpf:
     """Evaluate transient, fluid-sphere and settling-number relations."""
     c = mp.mpf
     r = v[0]
