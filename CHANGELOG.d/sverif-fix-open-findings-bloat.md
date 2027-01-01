@@ -1,0 +1,1 @@
+- Remove the unused edge-oracle comparison protocol; reuse SupportsFloat and mpmath magnitude comparison, preserving all 78 generated numerical rows.

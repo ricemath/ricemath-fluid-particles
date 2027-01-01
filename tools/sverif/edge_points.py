@@ -158,7 +158,9 @@ def main() -> None:
             for name, raw in cases(dtype):
                 a = [float(dtype(v)) for v in raw]
                 oracle = value(name, a)
-                error = "NoValue" if mp.fabs(oracle) > float(np.finfo(dtype).max) else "-"
+                error = (
+                    "NoValue" if mp.fabs(oracle) > float(np.finfo(dtype).max) else "-"
+                )
                 rows.append(
                     "\t".join(
                         [
