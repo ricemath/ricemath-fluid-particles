@@ -260,6 +260,9 @@ def self_test() -> int:
             (["tools/gate.d/64-language-gate-tools.sh"], None),
             (["unknown.file"], None),
             (["tools/lint/ruff.toml"], None),
+            (["tools/lint/go-python.toml"], None),
+            (["tools/language_gaps/unknown.txt"], None),
+            (["tools/gate.d/25-cargo.sh"], None),
             (["AGENTS.md", "README.md", "docs/precision-policy.md"], set()),
             (["docs/worker-notes/review.txt"], set()),
             (["excel/src/functions.ts"], {"excel", "wasm", "xll"}),
@@ -270,12 +273,14 @@ def self_test() -> int:
     ]
     errors.extend(tool_tests())
     errors.extend(selection_tests())
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    for lang, (_, directories, _) in LANGUAGES.items():
+        langs = kept([directories[0] + "example.txt"])
+        assert langs is not None
+        short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+        if any(language(title) in langs for title in left_out):
+            errors.append(f"{lang}: its own step or a dependency is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
@@ -325,17 +330,23 @@ done
 printf '\\nGATE GREEN\\n'
 """
     errors = []
-    for changed in (["php/a.php"], ["tests/a.rs"], ["README.md"], ["excel/a.ts"]):
+    shared = {
+        "Python lint v1",
+        "Python: package name prefix is pyrmath",
+        "user pages: all bindings",
+    }
+    for changed, wanted in (
+        (["php/a.php"], shared | {"PHP package tests"}),
+        (["tests/a.rs"], shared | {"cargo test"}),
+        (["README.md"], shared),
+        (["excel/a.ts"], shared | {"WebAssembly: module builds", "Excel: custom functions"}),
+    ):
         langs = kept(changed)
         assert langs is not None
         short, left_out = shorten(text, langs)
-        for title, _ in sections(text):
-            lang = language(title)
-            expected = lang not in {None, *langs} or (
-                bool(CORE.match(title)) and "rust" not in langs
-            )
-            if title and (title in left_out) != expected:
-                errors.append(f"{changed}: wrong selection for {title}")
+        actual = {title for title, _ in sections(text) if title and title not in left_out}
+        if actual != wanted:
+            errors.append(f"{changed}: wrong step selection: {actual ^ wanted}")
         if not valid(short):
             errors.append(f"{changed}: invalid shell")
         if "21-cobol-history.sh) continue" not in short:
