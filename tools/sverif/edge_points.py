@@ -5,7 +5,7 @@ import importlib
 import platform
 import sys
 from pathlib import Path
-from typing import Protocol, Self, SupportsFloat
+from typing import SupportsFloat
 
 import mpmath as mp
 import numpy as np
@@ -16,19 +16,7 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 shape = importlib.import_module("gen_drag_more_shape")
 
 
-class OracleValue(SupportsFloat, Protocol):
-    """Numeric operations required when classifying and serializing an oracle value."""
-
-    def __abs__(self) -> Self:
-        """Return the arbitrary-precision magnitude."""
-        ...
-
-    def __gt__(self, other: float, /) -> bool:
-        """Compare the result with a target-type representability limit."""
-        ...
-
-
-def value(name: str, a: list[float]) -> OracleValue:
+def value(name: str, a: list[float]) -> SupportsFloat:
     """Evaluate the defining relation at 180 digits, including cancellation cases."""
     v = list(map(mp.mpf, a))
     c = mp.mpf
@@ -52,7 +40,7 @@ def value(name: str, a: list[float]) -> OracleValue:
     return physical_value(name, v)
 
 
-def drag_value(name: str, a: list[float]) -> OracleValue:
+def drag_value(name: str, a: list[float]) -> SupportsFloat:
     """Evaluate small-Re drag at arbitrary precision without stable library rewrites."""
     c = mp.mpf
     r = c(a[0])
@@ -77,7 +65,7 @@ def drag_value(name: str, a: list[float]) -> OracleValue:
     raise ValueError(name)
 
 
-def physical_value(name: str, v: list) -> OracleValue:
+def physical_value(name: str, v: list) -> SupportsFloat:
     """Evaluate transient, fluid-sphere and settling-number relations."""
     c = mp.mpf
     r = v[0]
@@ -170,7 +158,7 @@ def main() -> None:
             for name, raw in cases(dtype):
                 a = [float(dtype(v)) for v in raw]
                 oracle = value(name, a)
-                error = "NoValue" if abs(oracle) > float(np.finfo(dtype).max) else "-"
+                error = "NoValue" if mp.fabs(oracle) > float(np.finfo(dtype).max) else "-"
                 rows.append(
                     "\t".join(
                         [
