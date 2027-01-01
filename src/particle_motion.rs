@@ -116,6 +116,10 @@ pub fn basset_history_force<T: Float>(
 ///
 /// # See also
 /// [`basset_history_force`] defines the piecewise-linear history integral.
+///
+/// # References
+///
+/// Method: `docs/methods/particle_motion.md`, section `basset_history_force_u`.
 pub fn basset_history_force_u<T: Float>(
     relative_velocity: &[crate::uncertain::Measured<T>],
     work: &mut [T],

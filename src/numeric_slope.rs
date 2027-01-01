@@ -2,8 +2,6 @@
 //!
 //! Left and right slopes and two step widths must agree; corners, steps and
 //! infinite slopes have no result.
-#[cfg(not(feature = "std"))]
-use crate::Float;
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
 const STEP: f64 = 1.0 / 1000.0;
@@ -104,34 +102,32 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 #[cfg(test)]
 mod tests {
     use super::slope;
-    #[cfg(not(feature = "std"))]
-    use crate::Float;
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
         let near = |a: Option<f64>, b: f64| {
             assert!(
-                a.is_some_and(|a| (a - b).abs() <= (1.0 / 100000000.0) * b.abs().max(1.0)),
+                a.is_some_and(|a| (a - b).abs() <= 1.0 / 100000000.0 * b.abs().max(1.0)),
                 "{a:?} {b}"
             );
         };
         near(
-            slope(&|x| Some(libm::sin(x)), (6.0 / 5.0), (1.0 / 100.0)),
-            libm::cos((6.0 / 5.0)),
+            slope(&|x| Some(libm::sin(x)), 6.0 / 5.0, 1.0 / 100.0),
+            libm::cos(6.0 / 5.0),
         );
-        near(slope(&|x| Some(x * x), 0.0, (1.0 / 2.0)), 0.0);
+        near(slope(&|x| Some(x * x), 0.0, 1.0 / 2.0), 0.0);
         near(
-            slope(&|x| Some(libm::exp(x)), 5.0, (1.0 / 1000000000.0)),
+            slope(&|x| Some(libm::exp(x)), 5.0, 1.0 / 1000000000.0),
             libm::exp(5.0),
         );
         near(
-            slope(&|x| (x >= 0.0).then(|| libm::pow(x, (3.0 / 2.0))), 4.0, 9.0),
+            slope(&|x| (x >= 0.0).then(|| libm::pow(x, 3.0 / 2.0)), 4.0, 9.0),
             3.0,
         );
         near(
             slope(
                 &|x: f64| Some((x - 1.0).abs()),
-                (10001.0 / 10000.0),
-                (1.0 / 10.0),
+                10001.0 / 10000.0,
+                1.0 / 10.0,
             ),
             1.0,
         );
@@ -139,39 +135,35 @@ mod tests {
     #[test]
     fn domain_edges_use_one_side() {
         assert!(
-            slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, (1.0 / 10.0))
-                .is_some_and(|s| (s - 1.0).abs() < (1.0 / 10000000.0))
+            slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 1.0 / 10.0)
+                .is_some_and(|s| (s - 1.0).abs() < 1.0 / 10000000.0)
         );
         assert!(
-            slope(&|x| (x <= 2.0).then_some(x * x), 2.0, (1.0 / 10.0))
-                .is_some_and(|s| (s - 4.0).abs() < (1.0 / 10000000.0))
+            slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 1.0 / 10.0)
+                .is_some_and(|s| (s - 4.0).abs() < 1.0 / 10000000.0)
         );
     }
     #[test]
     fn corners_steps_and_infinite_slopes_are_unavailable() {
-        assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, (1.0 / 10.0)), None);
+        assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, 1.0 / 10.0), None);
         assert_eq!(
             slope(
                 &|x| Some(if x < 1.0 {
                     x
                 } else {
-                    (101.0 / 100.0) * x - (1.0 / 100.0)
+                    101.0 / 100.0 * x - 1.0 / 100.0
                 }),
                 1.0,
-                (1.0 / 10.0)
+                1.0 / 10.0
             ),
             None
         );
         assert_eq!(
-            slope(
-                &|x| Some(if x < 3.0 { 0.0 } else { 1.0 }),
-                3.0,
-                (1.0 / 10.0)
-            ),
+            slope(&|x| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 1.0 / 10.0),
             None
         );
         assert_eq!(
-            slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, (1.0 / 10.0)),
+            slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 1.0 / 10.0),
             None
         );
     }

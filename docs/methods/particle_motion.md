@@ -46,3 +46,12 @@ the initial jump). Scalar derivatives are `-F/(2 dt)`, `2 F/d`, `F/(2 rho)`
 and `F/(2 mu)`. Independent contributions are combined with `hypot` in f64.
 The length must match the work slice; nominal domain errors are preserved.
 A two-standard-deviation crossing of a scalar's positive domain warns.
+
+**Derivation.** Conditional on the plain discrete force formula, each interval
+contributes `-2 C w_k (v_new-v_old)` and the initial jump contributes
+`-C v_first/sqrt(n-1)`. Differentiating this linear sum gives the three sample
+weights above. Since `C` is proportional to `d^2 rho^(1/2) mu^(1/2) dt^(-1/2)`,
+the four scalar derivatives follow by differentiating these powers. For independent
+input errors, the covariance terms vanish, leaving the sum of squared derivative
+weights times input variances. This derives the propagation algorithm only; the
+physical source gap of the plain Basset formula remains open.

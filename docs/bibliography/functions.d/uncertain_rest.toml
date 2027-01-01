@@ -7,6 +7,7 @@ kind = "same-as"
 of = "settling_velocity"
 
 ["basset_history_force_u"]
-kind = "same-as"
-of = "basset_history_force"
+kind = "derived"
+method = "docs/methods/particle_motion.md#basset_history_force_u"
+refs = []
 

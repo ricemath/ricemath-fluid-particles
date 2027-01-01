@@ -293,6 +293,10 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 ///
 /// # See also
 /// [`settling_velocity_u`] propagates physical and shape measurements.
+///
+/// # References
+///
+/// Same method as `drag_coefficient`; its sources are listed there.
 pub fn drag_coefficient_u<T: Float>(
     law: DragLaw<Measured<T>>,
     re: Measured<T>,
@@ -389,6 +393,10 @@ fn map_law<T, U>(law: DragLaw<T>, mut f: impl FnMut(T) -> U) -> DragLaw<U> {
 ///
 /// # See also
 /// [`drag_coefficient_u`] uses analytic propagation for the selected law.
+///
+/// # References
+///
+/// Same method as `settling_velocity`; its sources are listed there.
 pub fn settling_velocity_u<T: Float>(
     law: DragLaw<Measured<T>>,
     diameter: Measured<T>,
