@@ -26,6 +26,13 @@ static void make_string(excel_string *destination, const char *source) {
   destination->operand.xltype = xltypeStr;
   destination->operand.val.str = destination->text;
 }
+/* The version is a native string with per-thread Excel storage. */
+static _Thread_local excel_string version_result;
+__declspec(dllexport) XLOPER12 *WINAPI xll_version(void);
+XLOPER12 *WINAPI xll_version(void) {
+  make_string(&version_result, rm_fluidparticles_version());
+  return &version_result.operand;
+}
 static XLOPER12 *finish(int32_t status, double output) {
   const int32_t kind = rm_fluidparticles_error_kind(status);
   result.xltype = status == 0 ? xltypeNum : xltypeErr;
@@ -223,7 +230,8 @@ int WINAPI xlAutoOpen(void) {
   memcpy((void *)&callback, (const void *)&address, sizeof callback);
   XLOPER12 module = {0};
   if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
-  int success = 1;
+  const registration version_entry = {"xll_version", "FLUIDPARTICLES.VERSION", "Q$", "", "Version text of the C library."};
+  int success = register_udf(&module, &version_entry);
   for (uint64_t index = 0; index < sizeof registrations / sizeof registrations[0]; ++index) {
     if (!register_udf(&module, &registrations[index])) { success = 0; break; }
   }

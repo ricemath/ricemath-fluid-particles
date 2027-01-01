@@ -1,0 +1,1 @@
+- Add Java, Fortran and MATLAB motion bindings with history and trajectory replay; expose the native XLL version and document Excel motion ABI exclusions.
