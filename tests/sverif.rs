@@ -1378,3 +1378,42 @@ fn hindered_endpoints() {
     run!(f64);
     run!(f32);
 }
+
+/// Given independently generated edge inputs, when both types run, then O values or
+/// representability errors agree within the fixed bound, without fitting it to the crate.
+#[test]
+fn edge_oracle_values() {
+    fn run<T: Float>(precision: &str) {
+        let mut count = 0;
+        for line in include_str!("sverif/generated/edge_points.tsv").lines().skip(2) {
+            let f: Vec<_> = line.split('\t').collect();
+            if f[0] != precision { continue; }
+            let a: Vec<_> = f[2..8].iter().filter_map(|v| common::opt(v).map(T::from_f64)).collect();
+            let got = call::<T>(f[1], &a);
+            if f[8] == "NoValue" {
+                assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}");
+            } else {
+                let oracle = common::num(f[9]);
+                let bound = common::num(f[10]) * common::eps::<T>() * oracle.abs();
+                let actual = got.unwrap().to_f64();
+                assert!((actual - oracle).abs() <= bound, "{line}: {actual:e}, bound {bound:e}");
+            }
+            count += 1;
+        }
+        assert_eq!(count, 39);
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
+}
+
+/// Given the upper shape bound, when the typed neighbor above one is passed, then
+/// the error identifies crosswise_sphericity in both precisions.
+#[test]
+fn crosswise_upper_neighbor() {
+    for got in [
+        drag_shape::holzer_sommerfeld_drag_coefficient(1.0_f64, 0.7, f64::from_bits(1.0_f64.to_bits() + 1)).map(|_| ()),
+        drag_shape::holzer_sommerfeld_drag_coefficient(1.0_f32, 0.7, f32::from_bits(1.0_f32.to_bits() + 1)).map(|_| ()),
+    ] {
+        assert!(matches!(got, Err(Error::InvalidInput { name: "crosswise_sphericity", .. })), "{got:?}");
+    }
+}
