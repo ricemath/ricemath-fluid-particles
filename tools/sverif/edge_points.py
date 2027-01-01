@@ -19,9 +19,13 @@ shape = importlib.import_module("gen_drag_more_shape")
 class OracleValue(SupportsFloat, Protocol):
     """Numeric operations required when classifying and serializing an oracle value."""
 
-    def __abs__(self) -> Self: ...
+    def __abs__(self) -> Self:
+        """Return the arbitrary-precision magnitude."""
+        ...
 
-    def __gt__(self, other: float, /) -> bool: ...
+    def __gt__(self, other: float, /) -> bool:
+        """Compare the result with a target-type representability limit."""
+        ...
 
 
 def value(name: str, a: list[float]) -> OracleValue:
@@ -40,7 +44,10 @@ def value(name: str, a: list[float]) -> OracleValue:
         return mp.sqrt(c(first) ** 2 + c(second) * r) - c(first)
     if name == "ergun_superficial_velocity":
         d, e, grad, rho, mu = v
-        aa, bb = c("1.75") * rho * (1 - e) / (e**3 * d), 150 * mu * (1 - e) ** 2 / (e**3 * d**2)
+        aa, bb = (
+            c("1.75") * rho * (1 - e) / (e**3 * d),
+            150 * mu * (1 - e) ** 2 / (e**3 * d**2),
+        )
         return (mp.sqrt(bb**2 + 4 * aa * grad) - bb) / (2 * aa)
     return physical_value(name, v)
 

@@ -52,3 +52,18 @@ to the rigid-sphere limit of one; it is not a bare finiteness assertion.
 
 The full `tools/gate.sh` run is reserved for the factory by the session rule.
 It has not been run here; these focused results do not claim `GATE GREEN`.
+
+## Author post-check repairs
+
+- pyright `reportArgumentType` at oracle classification and serialization: repaired.
+  `OracleValue` states the float conversion, absolute-value and comparison
+  operations supplied by the arbitrary-precision result, instead of declaring
+  it as `object`. `pyright tools/sverif/edge_points.py` reports zero errors;
+  the original annotations reproduce both reported errors.
+- refurb `FURB113` at the shape and viscosity case pairs: repaired by grouping
+  each pair in `rows.extend`. `refurb tools/sverif/edge_points.py` passes;
+  the original adjacent appends reproduce both findings.
+- Regenerating into a temporary directory reproduces all 78 stored numerical
+  rows byte for byte (excluding the environment/date header). No fixture or
+  numerical bound changed. `cargo test --offline --locked -j 2 --test sverif`
+  passes all 33 tests, including `edge_oracle_values`, with none ignored.
