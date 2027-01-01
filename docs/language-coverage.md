@@ -28,10 +28,32 @@ reason. The gate runs `tools/check_language_functions.py` to keep this page and 
 | cobol | graf_drag_coefficient_u | the name is RM-GRAF-DRAG-COEFFICIENT-U (the array uncertainty call in RMUNCERTAIN) |
 | cobol | gravity_yield_number_u | the name is RM-GRAVITY-YIELD-NUMBER-U (the array uncertainty call in RMUNCERTAIN) |
 | cobol | haberman_sayre_wall_factor_u | the name is RM-HABERMAN-SAYRE-WALL-FACTOR-U (the array uncertainty call in RMUNCERTAIN) |
+<<<<<<< HEAD
 | excel | basset_history_force | The WebAssembly scalar call interface accepts a fixed count of numbers; it cannot pass a velocity history buffer and its length. See docs/excel.md, Particle motion. |
 | excel | particle_trajectory_step | A worksheet function cannot supply the native drag callback through the scalar WebAssembly interface, which returns one number rather than four state components. See docs/excel.md, Particle motion. |
 | excel-xll | basset_history_force | The XLL numeric argument ABI accepts double scalars, with no worksheet range or history-buffer input. The C function needs an array and its length. |
 | excel-xll | particle_trajectory_step | The XLL worksheet ABI accepts numeric arguments; it cannot accept the C drag callback and its context. The C function also needs state and fluid-velocity buffers. |
+=======
+| cobol | hadamard_rybczynski_drag_coefficient_u | the name is RM-HADAMARD-RYBCZYNSKI-DRAG-COEFFICIENT-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | hadamard_rybczynski_factor_u | the name is RM-HADAMARD-RYBCZYNSKI-FACTOR-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | hadamard_rybczynski_terminal_velocity_u | the name is RM-HADAMARD-RYBCZYNSKI-TERMINAL-VELOCITY-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | holzer_sommerfeld_drag_coefficient_u | the name is RM-HOLZER-SOMMERFELD-DRAG-COEFFICIENT-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | mendelson_bubble_velocity_u | the name is RM-MENDELSON-BUBBLE-VELOCITY-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | mikhailov_freire_drag_coefficient_u | the name is RM-MIKHAILOV-FREIRE-DRAG-COEFFICIENT-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | munroe_wall_factor_u | the name is RM-MUNROE-WALL-FACTOR-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | power_law_drag_coefficient_amu_u | the name is RM-POWER-LAW-DRAG-COEFFICIENT-AMU-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | power_law_drag_coefficient_kmy_u | the name is RM-POWER-LAW-DRAG-COEFFICIENT-KMY-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | power_law_particle_reynolds_number_u | the name is RM-POWER-LAW-PARTICLE-REYNOLDS-NUMBER-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | power_law_terminal_velocity_amu_u | the name is RM-POWER-LAW-TERMINAL-VELOCITY-AMU-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | power_law_terminal_velocity_kmy_u | the name is RM-POWER-LAW-TERMINAL-VELOCITY-KMY-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | random_bed_voidage_dixon_u | the name is RM-RANDOM-BED-VOIDAGE-DIXON-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | random_bed_voidage_jeschar_u | the name is RM-RANDOM-BED-VOIDAGE-JESCHAR-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | richardson_minimum_fluidization_reynolds_u | the name is RM-RICHARDSON-MINIMUM-FLUIDIZATION-REYNOLDS-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | saxena_vogel_minimum_fluidization_reynolds_u | the name is RM-SAXENA-VOGEL-MINIMUM-FLUIDIZATION-REYNOLDS-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | thonglimp_minimum_fluidization_reynolds_u | the name is RM-THONGLIMP-MINIMUM-FLUIDIZATION-REYNOLDS-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | tran_cong_drag_coefficient_u | the name is RM-TRAN-CONG-DRAG-COEFFICIENT-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | wen_yu_voidage_inertial_u | the name is RM-WEN-YU-VOIDAGE-INERTIAL-U (the array uncertainty call in RMUNCERTAIN) |
+>>>>>>> 72e5f03ab287a70412eb708d4411fe60d10a4b66
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

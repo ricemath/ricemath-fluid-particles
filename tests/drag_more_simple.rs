@@ -1,4 +1,5 @@
 //! Replay and property checks for the additional sphere drag fits.
+mod common;
 use ricemath_fluid_particles::drag_simple::{
     engelund_hansen_drag_coefficient, graf_drag_coefficient, mikhailov_freire_drag_coefficient,
 };
@@ -16,10 +17,7 @@ fn drag<T: Float>(name: &str, re: T) -> Result<T, Error> {
 fn replay<T: Float>(data: &str, errors: usize) {
     let mut counts = [0; 3];
     let mut error_count = 0;
-    let rows = data
-        .lines()
-        .filter(|s| !s.starts_with('#') && !s.is_empty());
-    for line in rows {
+    common::replay_data(data, |line| {
         let fields: Vec<_> = line.split('\t').collect();
         let [name, input, error, oracle, factor, external] = fields[..] else {
             panic!("invalid row {line}");
@@ -35,10 +33,7 @@ fn replay<T: Float>(data: &str, errors: usize) {
             let k: f64 = factor.parse().unwrap();
             let x: f64 = external.parse().unwrap();
             let y = result.unwrap().to_f64();
-            assert!(
-                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
-                "{line}: {y}"
-            );
+            common::replay_value(y, o, k * T::EPSILON.to_f64() * o.abs(), line);
             assert!((x - o).abs() <= 1e-6 * o.abs(), "{line}");
         } else {
             error_count += 1;
@@ -52,7 +47,7 @@ fn replay<T: Float>(data: &str, errors: usize) {
                 "{line}: {result:?}"
             );
         }
-    }
+    });
     assert_eq!(counts, [20; 3]);
     assert_eq!(error_count, errors);
 }

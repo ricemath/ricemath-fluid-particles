@@ -39,7 +39,7 @@ fn bits<T: Float>(value: Result<T, Error>) -> Result<u64, Error> {
 fn replay<T: Float>(data: &str) -> Vec<f64> {
     let mut values = Vec::new();
     assert_eq!(data.lines().filter(|l| !l.starts_with('#')).count(), 76);
-    for line in data.lines().filter(|l| !l.starts_with('#')) {
+    common::replay_data(data, |line| {
         let f: Vec<_> = line.split('\t').collect();
         let arg = |i: usize| T::from_f64(common::num(f[i]));
         let (a, b) = (arg(2), arg(3));
@@ -60,14 +60,14 @@ fn replay<T: Float>(data: &str) -> Vec<f64> {
             let (o, k, x) = (common::num(f[10]), common::num(f[11]), common::num(f[12]));
             let y = got.unwrap().to_f64();
             let bound = k * common::eps::<T>() * o.abs();
-            assert!((y - o).abs() <= bound, "{line}: {y}");
+            common::replay_value(y, o, bound, line);
             assert!((x - o).abs() <= 1e-6 * o.abs(), "{line}");
             assert!((y - x).abs() <= bound + (x - o).abs(), "{line}");
             values.push(y);
         } else {
             assert!(common::is_error(f[9], &got), "{line}: {got:?}");
         }
-    }
+    });
     values
 }
 /// Given both float types, when all rows run, then O/X bounds, errors and P identities hold.

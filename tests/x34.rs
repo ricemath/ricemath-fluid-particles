@@ -1,6 +1,7 @@
 //! X34: non-Newtonian fluids, bubbles and drops, random-bed voidage, Basset force and
 //! trajectory, against `tests/data/x34.tsv` (mpmath and scipy, `tools/oracle/gen_x34.py`).
 
+mod common;
 use ricemath_fluid_particles::fluid_particle as fp;
 use ricemath_fluid_particles::non_newtonian as nn;
 use ricemath_fluid_particles::particle_motion::{
@@ -33,11 +34,7 @@ fn scalar<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 }
 
 fn close<T: Float>(got: T, want: f64, tolerance: f64, line: &str) {
-    let error = (got.to_f64() - want).abs();
-    assert!(
-        error <= tolerance * want.abs().max(1e-12),
-        "{line}: got {got}"
-    );
+    common::replay_value(got.to_f64(), want, tolerance * want.abs().max(1e-12), line);
 }
 
 fn trajectory<T: Float>(a: &[f64]) -> [T; 4] {
@@ -62,9 +59,9 @@ fn trajectory<T: Float>(a: &[f64]) -> [T; 4] {
 
 fn replay<T: Float>(tolerance: f64, path_tolerance: f64) {
     let mut count = 0;
-    for line in include_str!("data/x34.tsv").lines() {
+    common::replay_data(include_str!("data/x34.tsv"), |line| {
         if line.starts_with('#') {
-            continue;
+            return;
         }
         let mut fields = line.split('\t');
         let name = fields.next().unwrap();
@@ -84,7 +81,7 @@ fn replay<T: Float>(tolerance: f64, path_tolerance: f64) {
             close(scalar(name, &args).unwrap(), want[0], tolerance, line);
         }
         count += 1;
-    }
+    });
     assert_eq!(count, 85);
 }
 

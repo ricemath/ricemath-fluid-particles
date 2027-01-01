@@ -218,4 +218,47 @@ def test_live_callback_no_convergence(suffix: str, name: str) -> None:
     with pytest.raises(fp.NoConvergenceError) as caught:
         getattr(fp, name + suffix)(fail, *args)
     assert caught.value is error
+    assert isinstance(error, fp.FluidParticlesError)
+    assert isinstance(error, ArithmeticError)
+    assert getattr(fp, "stokes_drag_coefficient" + suffix)(0.5) == 48.0
     assert (error.kind, error.position, error.name, error.reason) == (4, -1, "", reason)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        (-1.0, 1, 0, "re", "must be at least 0", fp.InvalidInputError, ValueError),
+        (
+            2.0,
+            2,
+            0,
+            "re",
+            "above the upper end of the stated range of the correlation",
+            fp.OutOfRangeError,
+            ValueError,
+        ),
+        (
+            1e-40,
+            3,
+            -1,
+            "",
+            "the result is not a finite value of the type",
+            fp.NoValueError,
+            ArithmeticError,
+        ),
+    ],
+)
+def test_native_error_matrix_and_success(suffix: str, case: tuple) -> None:
+    """Given native failures, when followed by success, then typed details survive and clear."""
+    value, kind, position, field, reason, exception, base = case
+    if kind == 3 and not suffix:
+        value = 1e-310
+    call = getattr(fp, "stokes_drag_coefficient" + suffix)
+    with pytest.raises(exception) as caught:
+        call(value)
+    error = caught.value
+    assert isinstance(error, (fp.FluidParticlesError, base))
+    assert isinstance(error, base)
+    assert (error.kind, error.position, error.name, error.reason) == (kind, position, field, reason)
+    assert call(0.5) == 48.0
