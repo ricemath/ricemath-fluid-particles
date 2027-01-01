@@ -3,6 +3,8 @@
 This project has no pytest-bdd, so each Given / When / Then criterion is a plain pytest test.
 """
 
+import ast
+import operator
 import re
 from fractions import Fraction
 from pathlib import Path
@@ -14,6 +16,24 @@ from pyrmathfluidparticles import _forms
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 PAGE = README.split("## Number types")[1].split("## Accuracy")[0]
+
+
+OPERATORS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
+
+
+def _evaluate(node: ast.expr, names: dict[str, Fraction]) -> Fraction:
+    """Evaluate a formula of the list with exact ratios (names, numbers, + - * /)."""
+    if isinstance(node, ast.BinOp):
+        return OPERATORS[type(node.op)](_evaluate(node.left, names), _evaluate(node.right, names))
+    if isinstance(node, ast.Name):
+        return names[node.id]
+    assert isinstance(node, ast.Constant)
+    return Fraction(node.value)
 
 
 def _rows() -> list[dict[str, str]]:
@@ -50,7 +70,8 @@ def test_coverage_every_form_of_the_list_is_here_or_named_on_the_page() -> None:
         name = row["function"]
         if name in _forms.FORMS:
             ratio, integer, _, _ = _forms.FORMS[name]
-            assert ratio == row["ratio"] and integer == (row["integer"] == "yes"), name
+            assert ratio == row["ratio"], name
+            assert integer == (row["integer"] == "yes"), name
             if not hasattr(fp, name):  # the plain function is not in this package yet
                 assert f"`{name}`" in PAGE, name
                 continue
@@ -59,12 +80,11 @@ def test_coverage_every_form_of_the_list_is_here_or_named_on_the_page() -> None:
             assert name in _forms.NO_C_FORM, name
             assert f"`{name}`" in PAGE, name
     for row in _rows():
-        if row["f32"] != "-" and hasattr(fp, row["function"]):
-            assert callable(getattr(fp, row["function"] + "_f32", None)) or row["module"] in {
-                "batch"
-            }, row["function"]
+        if row["f32"] != "-" and hasattr(fp, row["function"]) and row["module"] != "batch":
+            assert callable(getattr(fp, row["function"] + "_f32", None)), row["function"]
     for name in _forms.FORMS:
-        assert name + "_ratio" not in fp.__all__ and name + "_i64" not in fp.__all__
+        assert name + "_ratio" not in fp.__all__, name
+        assert name + "_i64" not in fp.__all__, name
 
 
 @pytest.mark.parametrize("row", HAS_C_FORM, ids=lambda r: r["function"])
@@ -87,9 +107,7 @@ def test_ratio_form_matches_the_plain_function_or_the_exact_ratio(
         formula = row["formula"].strip()
         if formula:
             names = dict(zip(_forms.FORMS[name][3], values, strict=True))
-            source = re.sub(r"\b(\d+)\b", r"Fraction(\1)", formula)
-            scope = {"__builtins__": {}, "Fraction": Fraction}
-            assert result == eval(source, scope, names), name
+            assert result == _evaluate(ast.parse(formula, mode="eval").body, names), name
     else:
         assert isinstance(result, float), name
         assert result == expected, name
@@ -97,7 +115,7 @@ def test_ratio_form_matches_the_plain_function_or_the_exact_ratio(
 
 @pytest.mark.parametrize("row", HAS_C_FORM, ids=lambda r: r["function"])
 def test_integer_form_matches_the_plain_function(row: dict[str, str]) -> None:
-    """Given whole numbers near the example, when the integer form runs, it equals the plain form."""
+    """Given whole numbers near the example, the integer form equals the plain form."""
     name = row["function"]
     values = [Fraction(max(1, round(x))) for x in _example(row)]
     expected = _plain(name, values)
@@ -159,7 +177,8 @@ def test_value_above_the_f32_range_is_an_error() -> None:
 
 def test_bool_is_refused_and_plain_floats_are_unchanged() -> None:
     """Given a bool, when a name gets it, then TypeError; given floats, the bits are the same."""
+    flag: object = True
     with pytest.raises(TypeError):
-        fp.stokes_drag_coefficient(True)
+        fp.stokes_drag_coefficient(flag)
     assert fp.stokes_drag_coefficient(0.5) == 48.0
     assert fp.stokes_drag_coefficient(0.5) == fp.stokes_drag_coefficient(re=0.5)
