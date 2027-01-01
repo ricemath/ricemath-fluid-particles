@@ -162,6 +162,19 @@ near_limit: an input interval reaches a limit or a corner: re
 
 The value of the measured call is bit for bit the value of the plain call. The plain calls do not change: their signatures, errors, results and speed are the same, and they need no new argument. Measured forms exist for all 74 functions of the in-scope list in `docs/uncertainty-scope.md`; the single precision forms follow.
 
+## Particle motion
+
+`basset_history_force(history, dt, diameter, rho_fluid, mu)` returns `rm_result`.
+The history is a vector of at least two uniformly spaced relative velocities.
+`particle_trajectory_step(drag, state, diameter, rho_particle, rho_fluid, mu, g,
+fluid_velocity, dt, ctx)` returns `rm_trajectory_result`: `state` holds the four
+components `[x, y, vx, vy]`, and `error` holds the usual status and detail fields.
+The callback is a C function pointer and `ctx` is optional, as for terminal velocity.
+The `_f32` forms use `rm_result32` and `rm_trajectory_result_f32`. All material
+inputs are scalars; `fluid_velocity` has two entries. Inputs are unchanged and
+failed trajectory results have zero state. Motion functions have no measured form
+in the C header. The replay test is `fortran/test/motion.f90`.
+
 ## Functions
 
 Each function below has a double precision form and a form whose name ends in `_f32`. Inputs and results use SI units: metre, kilogram, second and pascal. A velocity is in m/s. A density is in kg/m^3. A viscosity is in Pa s. Gravity is in m/s^2. A pressure gradient is in Pa/m. A time is in s. A number with no unit is a pure number.
