@@ -27,7 +27,8 @@ function archive = build_pkg(out_dir, mex_file)
     mkdir(package);
     inst = fullfile(package, 'inst');
     copyfile(fullfile(root, 'matlab', 'src'), inst);
-    copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), fullfile(inst, '+ricemath'));
+    copyfile(fullfile(root, 'matlab', 'generated', '+ricemath', '+fluidparticles', '*.m'), ...
+             fullfile(inst, '+ricemath', '+fluidparticles'));
     copyfile(mex_file, fullfile(inst, ['ricemath_fluidparticles_mex.' mexext()]));
     copyfile(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'), package);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
