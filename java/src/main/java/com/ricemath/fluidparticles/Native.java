@@ -140,6 +140,31 @@ final class Native {
         return out.get(JAVA_DOUBLE, 0);
     }
 
+    static Object motionIn(Arena arena, String name, boolean single, Object... inputs) {
+        var args = new ArrayList<Object>();
+        var layouts = new ArrayList<MemoryLayout>();
+        for (Object input : inputs) {
+            if (input instanceof double[] values) {
+                args.add(arena.allocateFrom(JAVA_DOUBLE, values)); layouts.add(ADDRESS);
+            } else if (input instanceof float[] values) {
+                args.add(arena.allocateFrom(JAVA_FLOAT, values)); layouts.add(ADDRESS);
+            } else {
+                args.add(input);
+                layouts.add(input instanceof Long ? JAVA_LONG : input instanceof Float ? JAVA_FLOAT
+                    : input instanceof Double ? JAVA_DOUBLE : ADDRESS);
+            }
+        }
+        boolean vector = name.startsWith("particle_trajectory_step");
+        MemorySegment out = arena.allocate(single ? JAVA_FLOAT : JAVA_DOUBLE, vector ? 4 : 1);
+        MemorySegment detail = arena.allocate(208, 8);
+        args.add(out); args.add(detail); layouts.add(ADDRESS); layouts.add(ADDRESS);
+        int status = (Integer) invoke(handle(name, JAVA_INT, layouts.toArray(MemoryLayout[]::new)), args);
+        if (status != 0) throw new FluidParticlesException(detail);
+        if (vector) return single ? out.toArray(JAVA_FLOAT) : out.toArray(JAVA_DOUBLE);
+        if (single) return out.get(JAVA_FLOAT, 0);
+        return out.get(JAVA_DOUBLE, 0);
+    }
+
     private static final System.Logger LOG = System.getLogger("com.ricemath.fluidparticles");
 
     /** Call one C `_propagate` function; one WARNING is logged when the result has a near_limit note. */

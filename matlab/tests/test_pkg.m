@@ -44,6 +44,13 @@ function test_pkg(folder)
     version = regexp(fileread(fullfile(root, 'Cargo.toml')), ...
                      '(?m)^version = "([^"]+)"', 'tokens', 'once');
     assert(ricemath.fluidparticles.version(), version{1});
+    for name = {'basset_history_force', 'particle_trajectory_step'}
+        wrapper = which(['ricemath.fluidparticles.' name{1}]);
+        assert(strncmp(wrapper, folder, numel(folder)), 'motion wrapper must be installed');
+        assert(~isempty(strfind(index, ['ricemath.fluidparticles.' name{1}])));
+    end
+    value = ricemath.fluidparticles.basset_history_force([0, 0], 1, 1, 1, 1);
+    assert(value, 0);
     pkg('unload', 'ricemath-fluidparticles');
     pkg('uninstall', '-local', 'ricemath-fluidparticles');
     assert(isempty(pkg('list', 'ricemath-fluidparticles')));

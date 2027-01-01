@@ -12,6 +12,7 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include "xll_abi.h"
+#include "ricemath_fluidparticles.h"
 
 #include "replay.h"
 #include "udf_u.h"
@@ -87,6 +88,11 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
       ++rows[index].seen;
       check(text_equal(args[3], rows[index].name) && text_equal(args[9], rows[index].help));
     }
+  }
+  if (text_equal(args[1], "xll_version")) {
+    check(text_equal(args[2], "Q$") && text_equal(args[3], "FLUIDPARTICLES.VERSION"));
+    check(text_equal(args[4], "") && text_equal(args[9], "Version text of the C library."));
+    ++matched;
   }
   matched += match_u(args);
   check(matched == 1);
@@ -263,7 +269,7 @@ int main(int argc, char **argv) {
   memcpy((void *)&info, (const void *)&address, sizeof info);
   if (open_addin != NULL) {
     check(open_addin() == 1);
-    check(registrations == sizeof rows / sizeof rows[0] + sizeof rows_u / sizeof rows_u[0] && frees == 1);
+    check(registrations == sizeof rows / sizeof rows[0] + sizeof rows_u / sizeof rows_u[0] + 1 && frees == 1);
     for (uint64_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check(rows[index].seen == 1); }
     for (uint64_t index = 0; index < sizeof rows_u / sizeof rows_u[0]; ++index) { check(rows_u[index].seen == 1); }
     reject_registration = 1;
@@ -278,6 +284,14 @@ int main(int argc, char **argv) {
     check(info(NULL)->xltype == xltypeErr);
   }
   for (uint64_t index = 0; index < sizeof rows / sizeof rows[0]; ++index) { check_udf(module, &rows[index]); }
+  /* Given a loaded XLL, VERSION preserves the native string on repeated calls. */
+  XLOPER12 *(WINAPI *get_version)(void) = NULL;
+  address = symbol(module, "xll_version");
+  memcpy((void *)&get_version, (const void *)&address, sizeof get_version);
+  if (get_version != NULL) {
+    check(text_equal(get_version(), rm_fluidparticles_version()));
+    check(text_equal(get_version(), rm_fluidparticles_version()));
+  }
   check_uncertain(module);
   failures += replay(module, argc > 2 ? argv[2] : NULL);
   failures += docs(module);

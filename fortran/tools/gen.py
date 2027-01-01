@@ -529,8 +529,79 @@ MEASURED_BODY = """
 """
 
 
+def motion_parts() -> tuple[str, str, str]:
+    """Generate array inputs and four-component results without changing scalar wrappers."""
+    types, interfaces, bodies = [], [], []
+    for suffix, real, result, pack in (("", "c_double", "rm_result", "pack64"),
+                                       ("_f32", "c_float", "rm_result32", "pack32")):
+        vector = "rm_trajectory_result" + suffix
+        basset = "basset_history_force" + suffix
+        step = "particle_trajectory_step" + suffix
+        types.append(f"""  public :: {basset}, {step}, {vector}
+  type :: {vector}
+    type({result}) :: error
+    real({real}) :: state(4) = 0
+  end type
+""")
+        interfaces.append(f"""    function c_{basset}(history, n, dt, diameter, rho_fluid, mu, out, detail) &
+        bind(C, name="rm_fluidparticles_{basset}") result(status)
+      import c_int32_t, c_size_t, {real}, rm_c_detail
+      real({real}), intent(in) :: history(*)
+      integer(c_size_t), value :: n
+      real({real}), value :: dt, diameter, rho_fluid, mu
+      real({real}), intent(out) :: out
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_{step}(drag, ctx, state, diameter, rho_particle, rho_fluid, mu, g, &
+        fluid_velocity, dt, out, detail) bind(C, name="rm_fluidparticles_{step}") result(status)
+      import c_int32_t, c_funptr, c_ptr, {real}, rm_c_detail
+      type(c_funptr), value :: drag
+      type(c_ptr), value :: ctx
+      real({real}), intent(in) :: state(4), fluid_velocity(2)
+      real({real}), value :: diameter, rho_particle, rho_fluid, mu, g, dt
+      real({real}), intent(out) :: out(4)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+""")
+        bodies.append(f"""  function {basset}(history, dt, diameter, rho_fluid, mu) result(res)
+    real({real}), intent(in) :: history(:), dt, diameter, rho_fluid, mu
+    type({result}) :: res
+    type(rm_c_detail) :: detail
+    real({real}) :: out
+    integer(c_int32_t) :: status
+    out = 0
+    call clear_detail(detail)
+    status = c_{basset}(history, size(history, kind=c_size_t), dt, diameter, rho_fluid, mu, out, detail)
+    res = {pack}(status, out, detail)
+  end function
+
+  function {step}(drag, state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt, ctx) result(res)
+    type(c_funptr), intent(in) :: drag
+    real({real}), intent(in) :: state(4), diameter, rho_particle, rho_fluid, mu, g, fluid_velocity(2), dt
+    type(c_ptr), intent(in), optional :: ctx
+    type({vector}) :: res
+    type(rm_c_detail) :: detail
+    type(c_ptr) :: context
+    real({real}) :: out(4)
+    integer(c_int32_t) :: status
+    context = c_null_ptr
+    if (present(ctx)) context = ctx
+    out = 0
+    call clear_detail(detail)
+    status = c_{step}(drag, context, state, diameter, rho_particle, rho_fluid, mu, g, &
+        fluid_velocity, dt, out, detail)
+    res%error = {pack}(status, out(1), detail)
+    if (status == 0) res%state = out
+  end function
+""")
+    return "\n".join(types), "\n".join(interfaces), "\n".join(bodies)
+
+
 def module_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) -> str:
     """Return the library module source."""
+    motion_types, motion_interfaces, motion_body = motion_parts()
     numeric = [fn for fn in functions if role(fn) != "special"]
     names = [fn["name"] for fn in numeric]
     law_params = "\n".join(
@@ -548,7 +619,7 @@ def module_text(laws: list[tuple[str, int]], functions: list[dict[str, Any]]) ->
 ! Do not edit by hand. The module calls the C library. It holds no error state.
 module ricemath_fluidparticles
   use, intrinsic :: iso_c_binding, only: c_int32_t, c_int64_t, c_double, c_float, &
-    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer, c_loc
+    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer, c_loc, c_size_t
   implicit none
   private
   public :: rm_result, rm_result32, rm_measured, rm_measured_result, note_text
@@ -605,6 +676,7 @@ module ricemath_fluidparticles
     character(len=128) :: reason = ""
   end type rm_result32
 
+{motion_types}
   abstract interface
     function rm_drag_fn(re, ctx) bind(C) result(cd)
       import c_double, c_ptr
@@ -639,6 +711,7 @@ module ricemath_fluidparticles
       implicit none
       type(c_ptr) :: ptr
     end function c_version
+{motion_interfaces}
 {indent_block(interfaces, 4)}
 {indent_block(MEASURED_HELPERS.strip("\n"), 4)}
 {indent_block(m_interfaces, 4)}
@@ -743,6 +816,7 @@ contains
     text = text_from_ptr(c_version(), 32)
   end function version
 
+{motion_body}
 {wrappers}
 
 {m_wrappers}
@@ -1997,6 +2071,19 @@ The value of the measured call is bit for bit the value of the plain call. The p
 change: their signatures, errors, results and speed are the same, and they need no new argument. \
 Measured forms exist for all 74 functions of the in-scope list in \
 `docs/uncertainty-scope.md`; the single precision forms follow.
+
+## Particle motion
+
+`basset_history_force(history, dt, diameter, rho_fluid, mu)` returns `rm_result`.
+The history is a vector of at least two uniformly spaced relative velocities.
+`particle_trajectory_step(drag, state, diameter, rho_particle, rho_fluid, mu, g,
+fluid_velocity, dt, ctx)` returns `rm_trajectory_result`: `state` holds the four
+components `[x, y, vx, vy]`, and `error` holds the usual status and detail fields.
+The callback is a C function pointer and `ctx` is optional, as for terminal velocity.
+The `_f32` forms use `rm_result32` and `rm_trajectory_result_f32`. All material
+inputs are scalars; `fluid_velocity` has two entries. Inputs are unchanged and
+failed trajectory results have zero state. Motion functions have no measured form
+in the C header. The replay test is `fortran/test/motion.f90`.
 
 ## Functions
 

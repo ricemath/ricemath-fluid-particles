@@ -49,10 +49,15 @@ HARD_KEYWORDS = {
     "true", "try", "typealias", "typeof", "val", "var", "when", "while",
 }  # fmt: skip
 DEFAULTS = {("dragCoefficient", "sphericity"), ("settlingVelocity", "sphericity")}
-SCALAR_TYPES = {"int": "Int", "double": "Double", "float": "Float"}
+SCALAR_TYPES = {
+    "int": "Int", "double": "Double", "float": "Float",
+    "double[]": "DoubleArray", "float[]": "FloatArray",
+}
 RESULTS = {
     "double": "Double",
     "float": "Float",
+    "double[]": "DoubleArray",
+    "float[]": "FloatArray",
     "String": "String",
     "MeasuredResult": "UncertainResult",
     "FluidParticlesException.Kind": "ErrorKind",
@@ -112,9 +117,9 @@ class Method:
         types = {ptype for ptype, _ in self.params}
         if "Measured" in types:
             return "measured"
-        if "DragFunctionF32" in types or "float" in types:
+        if "DragFunctionF32" in types or types.intersection({"float", "float[]"}):
             return "float"
-        return "double" if "double" in types else "plain"
+        return "double" if types.intersection({"double", "double[]"}) else "plain"
 
 
 def read_methods() -> list[Method]:

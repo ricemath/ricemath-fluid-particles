@@ -27,7 +27,8 @@ function archive = build_pkg(out_dir, mex_file)
     mkdir(package);
     inst = fullfile(package, 'inst');
     copyfile(fullfile(root, 'matlab', 'src'), inst);
-    copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), fullfile(inst, '+ricemath'));
+    copyfile(fullfile(root, 'matlab', 'generated', '+ricemath', '+fluidparticles', '*.m'), ...
+             fullfile(inst, '+ricemath', '+fluidparticles'));
     copyfile(mex_file, fullfile(inst, ['ricemath_fluidparticles_mex.' mexext()]));
     copyfile(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'), package);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
@@ -41,7 +42,9 @@ function archive = build_pkg(out_dir, mex_file)
     for entry = strsplit(strtrim(names), sprintf('\n'))
         index = [index sprintf(' ricemath.fluidparticles.%s\n', entry{1})];
     end
-    index = [index sprintf(' ricemath.fluidparticles.version\n')];
+    index = [index sprintf([' ricemath.fluidparticles.basset_history_force\n' ...
+                            ' ricemath.fluidparticles.particle_trajectory_step\n' ...
+                            ' ricemath.fluidparticles.version\n'])];
     file = fopen(fullfile(package, 'INDEX'), 'w');
     assert(file >= 0, 'cannot write INDEX');
     close_file = onCleanup(@() fclose(file));

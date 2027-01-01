@@ -79,7 +79,7 @@ public final class FluidParticles {
 
         // FFM upcalls are restricted by design; the stub and its arena live through the downcall.
         @SuppressWarnings("restricted")
-        Number solve(String name, boolean single, Object... inputs) {
+        Object solve(String name, boolean single, Object... inputs) {
             try (Arena arena = Arena.ofConfined()) {
                 Class<?> type = single ? float.class : double.class;
                 MemoryLayout layout = single ? JAVA_FLOAT : JAVA_DOUBLE;
@@ -92,7 +92,8 @@ public final class FluidParticles {
                 args[1] = MemorySegment.NULL;
                 System.arraycopy(inputs, 0, args, 2, inputs.length);
                 try {
-                    return Native.scalarIn(arena, name, single, args);
+                    return name.startsWith("particle_trajectory_step") ? Native.motionIn(arena, name, single, args)
+                        : Native.scalarIn(arena, name, single, args);
                 } finally {
                     if (failure instanceof RuntimeException exception) throw exception;
                     if (failure instanceof Error error) throw error;
@@ -987,7 +988,7 @@ public final class FluidParticles {
      * @return calculated double value
      */
     public static double terminalReynoldsNumber(DragFunction drag, double ar, double reMax) {
-        return new Callback(drag).solve("terminal_reynolds_number", false, ar, reMax).doubleValue();
+        return ((Number) new Callback(drag).solve("terminal_reynolds_number", false, ar, reMax)).doubleValue();
     }
 
     /** Compute terminal reynolds number in single precision.
@@ -999,7 +1000,7 @@ public final class FluidParticles {
     // The two precision-specific callback interfaces require an explicit lambda type when ambiguous.
     @SuppressWarnings("overloads")
     public static float terminalReynoldsNumber(DragFunctionF32 drag, float ar, float reMax) {
-        return new Callback(drag).solve("terminal_reynolds_number_f32", true, ar, reMax).floatValue();
+        return ((Number) new Callback(drag).solve("terminal_reynolds_number_f32", true, ar, reMax)).floatValue();
     }
 
     /** Compute terminal velocity in double precision.
@@ -1013,7 +1014,7 @@ public final class FluidParticles {
      * @return calculated double value
      */
     public static double terminalVelocity(DragFunction drag, double diameter, double rhoParticle, double rhoFluid, double mu, double g, double reMax) {
-        return new Callback(drag).solve("terminal_velocity", false, diameter, rhoParticle, rhoFluid, mu, g, reMax).doubleValue();
+        return ((Number) new Callback(drag).solve("terminal_velocity", false, diameter, rhoParticle, rhoFluid, mu, g, reMax)).doubleValue();
     }
 
     /** Compute terminal velocity in single precision.
@@ -1029,7 +1030,7 @@ public final class FluidParticles {
     // The two precision-specific callback interfaces require an explicit lambda type when ambiguous.
     @SuppressWarnings("overloads")
     public static float terminalVelocity(DragFunctionF32 drag, float diameter, float rhoParticle, float rhoFluid, float mu, float g, float reMax) {
-        return new Callback(drag).solve("terminal_velocity_f32", true, diameter, rhoParticle, rhoFluid, mu, g, reMax).floatValue();
+        return ((Number) new Callback(drag).solve("terminal_velocity_f32", true, diameter, rhoParticle, rhoFluid, mu, g, reMax)).floatValue();
     }
 
     /** Compute francis wall factor in double precision.
@@ -2485,4 +2486,76 @@ public final class FluidParticles {
             new double[] {diameterRatio.value()}, new double[] {diameterRatio.stdDev()}, null);
     }
     // END generated measured overloads
+    /** History force from uniformly spaced relative velocities.
+     * @param relativeVelocity history in m/s
+     * @param dt time interval in seconds
+     * @param diameter particle diameter
+     * @param rhoFluid fluid density
+     * @param mu dynamic viscosity
+     * @return force in newtons
+     */
+    public static double bassetHistoryForce(double[] relativeVelocity, double dt, double diameter, double rhoFluid, double mu) {
+        Objects.requireNonNull(relativeVelocity);
+        try (Arena arena = Arena.ofConfined()) {
+            return ((Number) Native.motionIn(arena, "basset_history_force", false, relativeVelocity,
+                (long) relativeVelocity.length, dt, diameter, rhoFluid, mu)).doubleValue();
+        }
+    }
+
+    /** Advance a two-dimensional particle state by one RK4 step.
+     * @param drag drag coefficient callback
+     * @param state four entries: x, y, vx, vy
+     * @param diameter particle diameter
+     * @param rhoParticle particle density
+     * @param rhoFluid fluid density
+     * @param mu dynamic viscosity
+     * @param g gravity
+     * @param fluidVelocity two velocity components
+     * @param dt time step
+     * @return new four-entry state; input arrays are unchanged
+     */
+    public static double[] particleTrajectoryStep(DragFunction drag, double[] state,
+            double diameter, double rhoParticle, double rhoFluid, double mu, double g, double[] fluidVelocity, double dt) {
+        Objects.requireNonNull(state); Objects.requireNonNull(fluidVelocity);
+        if (state.length != 4 || fluidVelocity.length != 2) throw new IllegalArgumentException("state needs 4 entries; fluidVelocity needs 2");
+        return (double[]) new Callback(drag).solve("particle_trajectory_step", false,
+            state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt);
+    }
+
+    /** History force from uniformly spaced relative velocities.
+     * @param relativeVelocity history in m/s
+     * @param dt time interval in seconds
+     * @param diameter particle diameter
+     * @param rhoFluid fluid density
+     * @param mu dynamic viscosity
+     * @return force in newtons
+     */
+    public static float bassetHistoryForce(float[] relativeVelocity, float dt, float diameter, float rhoFluid, float mu) {
+        Objects.requireNonNull(relativeVelocity);
+        try (Arena arena = Arena.ofConfined()) {
+            return ((Number) Native.motionIn(arena, "basset_history_force_f32", true, relativeVelocity,
+                (long) relativeVelocity.length, dt, diameter, rhoFluid, mu)).floatValue();
+        }
+    }
+
+    /** Advance a two-dimensional particle state by one RK4 step.
+     * @param drag drag coefficient callback
+     * @param state four entries: x, y, vx, vy
+     * @param diameter particle diameter
+     * @param rhoParticle particle density
+     * @param rhoFluid fluid density
+     * @param mu dynamic viscosity
+     * @param g gravity
+     * @param fluidVelocity two velocity components
+     * @param dt time step
+     * @return new four-entry state; input arrays are unchanged
+     */
+    public static float[] particleTrajectoryStep(DragFunctionF32 drag, float[] state,
+            float diameter, float rhoParticle, float rhoFluid, float mu, float g, float[] fluidVelocity, float dt) {
+        Objects.requireNonNull(state); Objects.requireNonNull(fluidVelocity);
+        if (state.length != 4 || fluidVelocity.length != 2) throw new IllegalArgumentException("state needs 4 entries; fluidVelocity needs 2");
+        return (float[]) new Callback(drag).solve("particle_trajectory_step_f32", true,
+            state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt);
+    }
+
 }
