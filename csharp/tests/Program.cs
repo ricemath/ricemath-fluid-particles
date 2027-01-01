@@ -94,6 +94,12 @@ internal static class Checks
                 continue;
             }
 
+            // The forms of this language come with its own task: skip the ratio and integer forms.
+            if (name.EndsWith("_ratio", StringComparison.Ordinal) || name.EndsWith("_i64", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             count++;
             if (NoMethod.Contains(name))
             {
