@@ -157,6 +157,11 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
 
 def setup_line(line: str) -> bool:
     """Recognize assignments and exports, excluding assignments followed by a command."""
+    # A command substitution is one shell word even when its command contains spaces.
+    previous = ""
+    while previous != line:
+        previous = line
+        line = re.sub(r"\$?\([^()]*\)", "substitution", line)
     try:
         words = shlex.split(line, comments=True)
     except ValueError:
@@ -168,7 +173,8 @@ def setup_line(line: str) -> bool:
 
 def names(body: str) -> set[str]:
     """Return the variables and functions that the lines set."""
-    variables = re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
+    assignments = "\n".join(line for line in body.splitlines() if setup_line(line))
+    variables = re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\+?=", assignments, re.MULTILINE)
     functions = re.findall(r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE)
     return {*variables, *functions}
 
@@ -367,6 +373,8 @@ printf '\\nGATE GREEN\\n'
             errors.append(f"{changed}: invalid shell")
         if "21-cobol-history.sh) continue" not in short:
             errors.append(f"{changed}: COBOL gate part not filtered")
+        if "octave --eval" in short:
+            errors.append(f"{changed}: environment-prefixed MATLAB command remains")
     return errors
 
 
