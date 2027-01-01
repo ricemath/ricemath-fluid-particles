@@ -98,8 +98,8 @@ try {
   // Given reachable native failures, when followed by success, then category and full details survive.
   for (const type of ['f64', 'f32']) {
     for (const [input, kind, field, reason] of [
-      [-1, STATUS.INVALID_INPUT, 're', 'must be greater than 0'],
-      [2, STATUS.OUT_OF_RANGE, 're', 'above the range of the drag law'],
+      [-1, STATUS.INVALID_INPUT, 're', 'must be at least 0'],
+      [2, STATUS.OUT_OF_RANGE, 're', 'above the upper end of the stated range of the correlation'],
       [type === 'f32' ? 1e-40 : 1e-310, STATUS.NO_VALUE, '', 'the result is not finite'],
     ]) {
       assert.throws(() => m[type].stokesDragCoefficient(input), error => {

@@ -225,8 +225,8 @@ def test_live_callback_no_convergence(suffix: str, name: str) -> None:
 @pytest.mark.parametrize(
     ("value", "kind", "position", "field", "reason", "exception", "base"),
     [
-        (-1.0, 1, 0, "re", "must be greater than 0", fp.InvalidInputError, ValueError),
-        (2.0, 2, 0, "re", "above the range of the drag law", fp.OutOfRangeError, ValueError),
+        (-1.0, 1, 0, "re", "must be at least 0", fp.InvalidInputError, ValueError),
+        (2.0, 2, 0, "re", "above the upper end of the stated range of the correlation", fp.OutOfRangeError, ValueError),
         (1e-40, 3, -1, "", "the result is not finite", fp.NoValueError, ArithmeticError),
     ],
 )

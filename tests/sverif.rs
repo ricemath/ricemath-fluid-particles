@@ -1393,7 +1393,10 @@ fn edge_oracle_values() {
                 assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}");
             } else {
                 let oracle = common::num(f[9]);
-                let bound = common::num(f[10]) * common::eps::<T>() * oracle.abs();
+                // Four elementary products/sums may each round in the subnormal range;
+                // the absolute allowance covers their half-ulp rounding there.
+                let subnormal = T::MIN_POSITIVE.to_f64() * common::eps::<T>();
+                let bound = common::num(f[10]) * common::eps::<T>() * oracle.abs() + 2.0 * subnormal;
                 let actual = got.unwrap().to_f64();
                 assert!((actual - oracle).abs() <= bound, "{line}: {actual:e}, bound {bound:e}");
             }

@@ -724,3 +724,49 @@ fn independent_all_exports() {
     run::<f64>("f64");
     run::<f32>("f32");
 }
+
+/// Given native failures followed by success, when the same detail storage is reused,
+/// then status, whole detail, kind name and unchanged output agree with the C contract.
+#[test]
+fn error_kind_matrix_and_clearing() {
+    use core::ffi::CStr;
+    macro_rules! run {
+        ($ty:ty, $stokes:ident) => {{
+            let mut out: $ty = 19.0;
+            let mut actual = dirty_detail();
+            for (input, kind, field, reason) in [
+                (-1.0, 1, "re", "must be at least 0"),
+                (2.0, 2, "re", "above the upper end of the stated range of the correlation"),
+                (<$ty>::MIN_POSITIVE * <$ty>::EPSILON, 3, "", "the result is not finite"),
+            ] {
+                // SAFETY: both pointers own aligned exclusive storage for the entire call.
+                let status = unsafe { c::$stokes(input, &raw mut out, &raw mut actual) };
+                let code = if field.is_empty() { kind } else { kind + 256 };
+                assert_eq!(status, code);
+                assert_eq!(c::rm_fluidparticles_error_kind(status), kind);
+                let mut expected = detail(code);
+                expected.field[..field.len()].copy_from_slice(field.as_bytes());
+                expected.reason[..reason.len()].copy_from_slice(reason.as_bytes());
+                assert_eq!(actual, expected);
+                assert_eq!(out, 19.0);
+                // SAFETY: the same live storage may be reused; success clears every detail field.
+                assert_eq!(unsafe { c::$stokes(0.5, &raw mut out, &raw mut actual) }, 0);
+                assert_eq!(actual, detail(0));
+                assert_eq!(out, 48.0);
+                out = 19.0;
+            }
+            // SAFETY: null output is rejected before dereferencing it; detail is valid.
+            let status = unsafe { c::$stokes(0.5, core::ptr::null_mut(), &raw mut actual) };
+            assert_eq!(c::rm_fluidparticles_error_kind(status), 5);
+            assert_eq!(actual.code, status);
+        }};
+    }
+    run!(f64, rm_fluidparticles_stokes_drag_coefficient);
+    run!(f32, rm_fluidparticles_stokes_drag_coefficient_f32);
+    for (kind, name) in [(0, c"ok"), (1, c"invalid_input"), (2, c"out_of_range"),
+        (3, c"no_value"), (4, c"no_convergence"), (5, c"null_pointer"),
+        (6, c"panic"), (7, c"unknown_error")] {
+        // SAFETY: every kind name is a static NUL-terminated C string.
+        assert_eq!(unsafe { CStr::from_ptr(c::rm_fluidparticles_error_kind_name(kind)) }, name);
+    }
+}
