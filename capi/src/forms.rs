@@ -9,9 +9,29 @@ use crate::{RmFluidparticlesErrorDetail, RmRatio, finish, scalar_result};
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_particle_reynolds_number_ratio(velocity: RmRatio, diameter: RmRatio, rho_fluid: RmRatio, mu: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_particle_reynolds_number_ratio(
+    velocity: RmRatio,
+    diameter: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "diameter", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::numbers::particle_reynolds_number_ratio(crate::pair(velocity), crate::pair(diameter), crate::pair(rho_fluid), crate::pair(mu))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["velocity", "diameter", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::numbers::particle_reynolds_number_ratio(
+                    crate::pair(velocity),
+                    crate::pair(diameter),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -22,9 +42,26 @@ pub unsafe extern "C" fn rm_fluidparticles_particle_reynolds_number_ratio(veloci
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_particle_reynolds_number_i64(velocity: i64, diameter: i64, rho_fluid: i64, mu: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_particle_reynolds_number_i64(
+    velocity: i64,
+    diameter: i64,
+    rho_fluid: i64,
+    mu: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "diameter", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::numbers::particle_reynolds_number_ratio(velocity, diameter, rho_fluid, mu)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["velocity", "diameter", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::numbers::particle_reynolds_number_ratio(
+                    velocity, diameter, rho_fluid, mu,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -35,9 +72,31 @@ pub unsafe extern "C" fn rm_fluidparticles_particle_reynolds_number_i64(velocity
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_packed_bed_reynolds_number_ratio(velocity: RmRatio, diameter: RmRatio, rho_fluid: RmRatio, mu: RmRatio, voidage: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_packed_bed_reynolds_number_ratio(
+    velocity: RmRatio,
+    diameter: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    voidage: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "diameter", "rho_fluid", "mu", "voidage", "out"], || ricemath_fluid_particles::numbers::packed_bed_reynolds_number_ratio(crate::pair(velocity), crate::pair(diameter), crate::pair(rho_fluid), crate::pair(mu), crate::pair(voidage))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["velocity", "diameter", "rho_fluid", "mu", "voidage", "out"],
+            || {
+                ricemath_fluid_particles::numbers::packed_bed_reynolds_number_ratio(
+                    crate::pair(velocity),
+                    crate::pair(diameter),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                    crate::pair(voidage),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -48,9 +107,27 @@ pub unsafe extern "C" fn rm_fluidparticles_packed_bed_reynolds_number_ratio(velo
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_packed_bed_reynolds_number_i64(velocity: i64, diameter: i64, rho_fluid: i64, mu: i64, voidage: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_packed_bed_reynolds_number_i64(
+    velocity: i64,
+    diameter: i64,
+    rho_fluid: i64,
+    mu: i64,
+    voidage: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "diameter", "rho_fluid", "mu", "voidage", "out"], || ricemath_fluid_particles::numbers::packed_bed_reynolds_number_ratio(velocity, diameter, rho_fluid, mu, voidage)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["velocity", "diameter", "rho_fluid", "mu", "voidage", "out"],
+            || {
+                ricemath_fluid_particles::numbers::packed_bed_reynolds_number_ratio(
+                    velocity, diameter, rho_fluid, mu, voidage,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -61,9 +138,31 @@ pub unsafe extern "C" fn rm_fluidparticles_packed_bed_reynolds_number_i64(veloci
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_archimedes_number_ratio(diameter: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, mu: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_archimedes_number_ratio(
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"], || ricemath_fluid_particles::numbers::archimedes_number_ratio(crate::pair(diameter), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(mu), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"],
+            || {
+                ricemath_fluid_particles::numbers::archimedes_number_ratio(
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -74,9 +173,31 @@ pub unsafe extern "C" fn rm_fluidparticles_archimedes_number_ratio(diameter: RmR
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_archimedes_number_i64(diameter: i64, rho_particle: i64, rho_fluid: i64, mu: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_archimedes_number_i64(
+    diameter: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    mu: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"], || ricemath_fluid_particles::numbers::archimedes_number_ratio(diameter, rho_particle, rho_fluid, mu, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"],
+            || {
+                ricemath_fluid_particles::numbers::archimedes_number_ratio(
+                    diameter,
+                    rho_particle,
+                    rho_fluid,
+                    mu,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -87,9 +208,18 @@ pub unsafe extern "C" fn rm_fluidparticles_archimedes_number_i64(diameter: i64, 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_drag_coefficient_ratio(re: RmRatio, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_basic::stokes_drag_coefficient_ratio(crate::pair(re)).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_basic::stokes_drag_coefficient_ratio(crate::pair(re))
+                .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -100,9 +230,18 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_drag_coefficient_ratio(re: RmR
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_drag_coefficient_i64(re: i64, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_drag_coefficient_i64(
+    re: i64,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_basic::stokes_drag_coefficient_ratio(re).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_basic::stokes_drag_coefficient_ratio(re)
+                .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -113,9 +252,18 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_drag_coefficient_i64(re: i64, 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_oseen_drag_coefficient_ratio(re: RmRatio, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_oseen_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_basic::oseen_drag_coefficient_ratio(crate::pair(re)).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_basic::oseen_drag_coefficient_ratio(crate::pair(re))
+                .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -126,9 +274,18 @@ pub unsafe extern "C" fn rm_fluidparticles_oseen_drag_coefficient_ratio(re: RmRa
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_oseen_drag_coefficient_i64(re: i64, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_oseen_drag_coefficient_i64(
+    re: i64,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_basic::oseen_drag_coefficient_ratio(re).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_basic::oseen_drag_coefficient_ratio(re)
+                .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -139,9 +296,19 @@ pub unsafe extern "C" fn rm_fluidparticles_oseen_drag_coefficient_i64(re: i64, o
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_schiller_naumann_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_schiller_naumann_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_basic::schiller_naumann_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_basic::schiller_naumann_drag_coefficient_ratio(
+                crate::pair(re),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -152,9 +319,17 @@ pub unsafe extern "C" fn rm_fluidparticles_schiller_naumann_drag_coefficient_rat
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_schiller_naumann_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_schiller_naumann_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_basic::schiller_naumann_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_basic::schiller_naumann_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -165,9 +340,19 @@ pub unsafe extern "C" fn rm_fluidparticles_schiller_naumann_drag_coefficient_i64
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_clift_gauvin_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_clift_gauvin_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::clift_gauvin_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::clift_gauvin_drag_coefficient_ratio(crate::pair(
+                re,
+            ))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -178,9 +363,17 @@ pub unsafe extern "C" fn rm_fluidparticles_clift_gauvin_drag_coefficient_ratio(r
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_clift_gauvin_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_clift_gauvin_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::clift_gauvin_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::clift_gauvin_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -191,9 +384,19 @@ pub unsafe extern "C" fn rm_fluidparticles_clift_gauvin_drag_coefficient_i64(re:
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::haider_levenspiel_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::haider_levenspiel_drag_coefficient_ratio(
+                crate::pair(re),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -204,9 +407,17 @@ pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_drag_coefficient_ra
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::haider_levenspiel_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::haider_levenspiel_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -217,9 +428,17 @@ pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_drag_coefficient_i6
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_morrison_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_morrison_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::morrison_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::morrison_drag_coefficient_ratio(crate::pair(re))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -230,9 +449,17 @@ pub unsafe extern "C" fn rm_fluidparticles_morrison_drag_coefficient_ratio(re: R
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_morrison_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_morrison_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::morrison_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::morrison_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -243,9 +470,17 @@ pub unsafe extern "C" fn rm_fluidparticles_morrison_drag_coefficient_i64(re: i64
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_almedeij_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_almedeij_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::almedeij_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::almedeij_drag_coefficient_ratio(crate::pair(re))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -256,9 +491,17 @@ pub unsafe extern "C" fn rm_fluidparticles_almedeij_drag_coefficient_ratio(re: R
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_almedeij_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_almedeij_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::almedeij_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::almedeij_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -269,9 +512,17 @@ pub unsafe extern "C" fn rm_fluidparticles_almedeij_drag_coefficient_i64(re: i64
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ceylan_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ceylan_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::ceylan_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::ceylan_drag_coefficient_ratio(crate::pair(re))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -282,9 +533,17 @@ pub unsafe extern "C" fn rm_fluidparticles_ceylan_drag_coefficient_ratio(re: RmR
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ceylan_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ceylan_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_curve::ceylan_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_curve::ceylan_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -295,9 +554,17 @@ pub unsafe extern "C" fn rm_fluidparticles_ceylan_drag_coefficient_i64(re: i64, 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_cheng_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_cheng_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::cheng_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::cheng_drag_coefficient_ratio(crate::pair(re))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -308,9 +575,17 @@ pub unsafe extern "C" fn rm_fluidparticles_cheng_drag_coefficient_ratio(re: RmRa
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_cheng_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_cheng_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::cheng_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::cheng_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -321,9 +596,19 @@ pub unsafe extern "C" fn rm_fluidparticles_cheng_drag_coefficient_i64(re: i64, o
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_khan_richardson_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_khan_richardson_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::khan_richardson_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::khan_richardson_drag_coefficient_ratio(
+                crate::pair(re),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -334,9 +619,17 @@ pub unsafe extern "C" fn rm_fluidparticles_khan_richardson_drag_coefficient_rati
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_khan_richardson_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_khan_richardson_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::khan_richardson_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::khan_richardson_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -347,9 +640,19 @@ pub unsafe extern "C" fn rm_fluidparticles_khan_richardson_drag_coefficient_i64(
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_swamee_ojha_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_swamee_ojha_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::swamee_ojha_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::swamee_ojha_drag_coefficient_ratio(crate::pair(
+                re,
+            ))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -360,9 +663,17 @@ pub unsafe extern "C" fn rm_fluidparticles_swamee_ojha_drag_coefficient_ratio(re
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_swamee_ojha_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_swamee_ojha_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::swamee_ojha_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::swamee_ojha_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -373,9 +684,17 @@ pub unsafe extern "C" fn rm_fluidparticles_swamee_ojha_drag_coefficient_i64(re: 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_rouse_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_rouse_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::rouse_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::rouse_drag_coefficient_ratio(crate::pair(re))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -386,9 +705,17 @@ pub unsafe extern "C" fn rm_fluidparticles_rouse_drag_coefficient_ratio(re: RmRa
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_rouse_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_rouse_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::rouse_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::rouse_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -399,9 +726,19 @@ pub unsafe extern "C" fn rm_fluidparticles_rouse_drag_coefficient_i64(re: i64, o
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_engelund_hansen_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_engelund_hansen_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::engelund_hansen_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::engelund_hansen_drag_coefficient_ratio(
+                crate::pair(re),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -412,9 +749,17 @@ pub unsafe extern "C" fn rm_fluidparticles_engelund_hansen_drag_coefficient_rati
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_engelund_hansen_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_engelund_hansen_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::engelund_hansen_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::engelund_hansen_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -425,9 +770,17 @@ pub unsafe extern "C" fn rm_fluidparticles_engelund_hansen_drag_coefficient_i64(
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_graf_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_graf_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::graf_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::graf_drag_coefficient_ratio(crate::pair(re))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -438,9 +791,17 @@ pub unsafe extern "C" fn rm_fluidparticles_graf_drag_coefficient_ratio(re: RmRat
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_graf_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_graf_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::graf_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::graf_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -451,9 +812,19 @@ pub unsafe extern "C" fn rm_fluidparticles_graf_drag_coefficient_i64(re: i64, ou
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_mikhailov_freire_drag_coefficient_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_mikhailov_freire_drag_coefficient_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::mikhailov_freire_drag_coefficient_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::mikhailov_freire_drag_coefficient_ratio(
+                crate::pair(re),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -464,9 +835,17 @@ pub unsafe extern "C" fn rm_fluidparticles_mikhailov_freire_drag_coefficient_rat
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_mikhailov_freire_drag_coefficient_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_mikhailov_freire_drag_coefficient_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::drag_simple::mikhailov_freire_drag_coefficient_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::drag_simple::mikhailov_freire_drag_coefficient_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -477,9 +856,21 @@ pub unsafe extern "C" fn rm_fluidparticles_mikhailov_freire_drag_coefficient_i64
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_ratio(re: RmRatio, sphericity: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_ratio(
+    re: RmRatio,
+    sphericity: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "sphericity", "out"], || ricemath_fluid_particles::drag_shape::haider_levenspiel_shape_drag_coefficient_ratio(crate::pair(re), crate::pair(sphericity))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "sphericity", "out"], || {
+            ricemath_fluid_particles::drag_shape::haider_levenspiel_shape_drag_coefficient_ratio(
+                crate::pair(re),
+                crate::pair(sphericity),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -490,9 +881,20 @@ pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_shape_drag_coeffici
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_i64(re: i64, sphericity: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_i64(
+    re: i64,
+    sphericity: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "sphericity", "out"], || ricemath_fluid_particles::drag_shape::haider_levenspiel_shape_drag_coefficient_ratio(re, sphericity)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "sphericity", "out"], || {
+            ricemath_fluid_particles::drag_shape::haider_levenspiel_shape_drag_coefficient_ratio(
+                re, sphericity,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -503,9 +905,21 @@ pub unsafe extern "C" fn rm_fluidparticles_haider_levenspiel_shape_drag_coeffici
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ganser_drag_coefficient_ratio(re: RmRatio, sphericity: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ganser_drag_coefficient_ratio(
+    re: RmRatio,
+    sphericity: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "sphericity", "out"], || ricemath_fluid_particles::drag_shape::ganser_drag_coefficient_ratio(crate::pair(re), crate::pair(sphericity))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "sphericity", "out"], || {
+            ricemath_fluid_particles::drag_shape::ganser_drag_coefficient_ratio(
+                crate::pair(re),
+                crate::pair(sphericity),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -516,9 +930,18 @@ pub unsafe extern "C" fn rm_fluidparticles_ganser_drag_coefficient_ratio(re: RmR
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ganser_drag_coefficient_i64(re: i64, sphericity: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ganser_drag_coefficient_i64(
+    re: i64,
+    sphericity: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "sphericity", "out"], || ricemath_fluid_particles::drag_shape::ganser_drag_coefficient_ratio(re, sphericity)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "sphericity", "out"], || {
+            ricemath_fluid_particles::drag_shape::ganser_drag_coefficient_ratio(re, sphericity)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -529,9 +952,23 @@ pub unsafe extern "C" fn rm_fluidparticles_ganser_drag_coefficient_i64(re: i64, 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ergun_minimum_fluidization_reynolds_ratio(ar: RmRatio, voidage: RmRatio, sphericity: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ergun_minimum_fluidization_reynolds_ratio(
+    ar: RmRatio,
+    voidage: RmRatio,
+    sphericity: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "voidage", "sphericity", "out"], || ricemath_fluid_particles::fluidization::ergun_minimum_fluidization_reynolds_ratio(crate::pair(ar), crate::pair(voidage), crate::pair(sphericity))) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "voidage", "sphericity", "out"], || {
+            ricemath_fluid_particles::fluidization::ergun_minimum_fluidization_reynolds_ratio(
+                crate::pair(ar),
+                crate::pair(voidage),
+                crate::pair(sphericity),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -542,9 +979,21 @@ pub unsafe extern "C" fn rm_fluidparticles_ergun_minimum_fluidization_reynolds_r
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ergun_minimum_fluidization_reynolds_i64(ar: i64, voidage: i64, sphericity: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ergun_minimum_fluidization_reynolds_i64(
+    ar: i64,
+    voidage: i64,
+    sphericity: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "voidage", "sphericity", "out"], || ricemath_fluid_particles::fluidization::ergun_minimum_fluidization_reynolds_ratio(ar, voidage, sphericity)) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "voidage", "sphericity", "out"], || {
+            ricemath_fluid_particles::fluidization::ergun_minimum_fluidization_reynolds_ratio(
+                ar, voidage, sphericity,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -555,9 +1004,19 @@ pub unsafe extern "C" fn rm_fluidparticles_ergun_minimum_fluidization_reynolds_i
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_ratio(ar: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_ratio(
+    ar: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::wen_yu_minimum_fluidization_reynolds_ratio(crate::pair(ar))) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::wen_yu_minimum_fluidization_reynolds_ratio(
+                crate::pair(ar),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -568,9 +1027,17 @@ pub unsafe extern "C" fn rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_i64(ar: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_i64(
+    ar: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::wen_yu_minimum_fluidization_reynolds_ratio(ar)) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::wen_yu_minimum_fluidization_reynolds_ratio(ar)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -581,9 +1048,19 @@ pub unsafe extern "C" fn rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_chitester_minimum_fluidization_reynolds_ratio(ar: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_chitester_minimum_fluidization_reynolds_ratio(
+    ar: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::chitester_minimum_fluidization_reynolds_ratio(crate::pair(ar))) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::chitester_minimum_fluidization_reynolds_ratio(
+                crate::pair(ar),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -594,9 +1071,19 @@ pub unsafe extern "C" fn rm_fluidparticles_chitester_minimum_fluidization_reynol
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_chitester_minimum_fluidization_reynolds_i64(ar: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_chitester_minimum_fluidization_reynolds_i64(
+    ar: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::chitester_minimum_fluidization_reynolds_ratio(ar)) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::chitester_minimum_fluidization_reynolds_ratio(
+                ar,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -607,9 +1094,19 @@ pub unsafe extern "C" fn rm_fluidparticles_chitester_minimum_fluidization_reynol
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_grace_minimum_fluidization_reynolds_ratio(ar: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_grace_minimum_fluidization_reynolds_ratio(
+    ar: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::grace_minimum_fluidization_reynolds_ratio(crate::pair(ar))) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::grace_minimum_fluidization_reynolds_ratio(
+                crate::pair(ar),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -620,9 +1117,17 @@ pub unsafe extern "C" fn rm_fluidparticles_grace_minimum_fluidization_reynolds_r
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_grace_minimum_fluidization_reynolds_i64(ar: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_grace_minimum_fluidization_reynolds_i64(
+    ar: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::grace_minimum_fluidization_reynolds_ratio(ar)) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::grace_minimum_fluidization_reynolds_ratio(ar)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -633,9 +1138,19 @@ pub unsafe extern "C" fn rm_fluidparticles_grace_minimum_fluidization_reynolds_i
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_inertial_ratio(sphericity: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_inertial_ratio(
+    sphericity: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["sphericity", "out"], || ricemath_fluid_particles::fluidization::wen_yu_voidage_inertial_ratio(crate::pair(sphericity))) };
+    let result = unsafe {
+        scalar_result(out, &["sphericity", "out"], || {
+            ricemath_fluid_particles::fluidization::wen_yu_voidage_inertial_ratio(crate::pair(
+                sphericity,
+            ))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -646,9 +1161,17 @@ pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_inertial_ratio(spheric
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_inertial_i64(sphericity: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_inertial_i64(
+    sphericity: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["sphericity", "out"], || ricemath_fluid_particles::fluidization::wen_yu_voidage_inertial_ratio(sphericity)) };
+    let result = unsafe {
+        scalar_result(out, &["sphericity", "out"], || {
+            ricemath_fluid_particles::fluidization::wen_yu_voidage_inertial_ratio(sphericity)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -659,9 +1182,19 @@ pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_inertial_i64(sphericit
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_viscous_ratio(sphericity: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_viscous_ratio(
+    sphericity: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["sphericity", "out"], || ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous_ratio(crate::pair(sphericity))) };
+    let result = unsafe {
+        scalar_result(out, &["sphericity", "out"], || {
+            ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous_ratio(crate::pair(
+                sphericity,
+            ))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -672,9 +1205,17 @@ pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_viscous_ratio(spherici
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_viscous_i64(sphericity: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_viscous_i64(
+    sphericity: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["sphericity", "out"], || ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous_ratio(sphericity)) };
+    let result = unsafe {
+        scalar_result(out, &["sphericity", "out"], || {
+            ricemath_fluid_particles::fluidization::wen_yu_voidage_viscous_ratio(sphericity)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -685,9 +1226,21 @@ pub unsafe extern "C" fn rm_fluidparticles_wen_yu_voidage_viscous_i64(sphericity
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_richardson_zaki_exponent_ratio(re: RmRatio, wall_ratio: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_richardson_zaki_exponent_ratio(
+    re: RmRatio,
+    wall_ratio: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "wall_ratio", "out"], || ricemath_fluid_particles::hindered::richardson_zaki_exponent_ratio(crate::pair(re), crate::pair(wall_ratio))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::richardson_zaki_exponent_ratio(
+                crate::pair(re),
+                crate::pair(wall_ratio),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -698,9 +1251,18 @@ pub unsafe extern "C" fn rm_fluidparticles_richardson_zaki_exponent_ratio(re: Rm
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_richardson_zaki_exponent_i64(re: i64, wall_ratio: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_richardson_zaki_exponent_i64(
+    re: i64,
+    wall_ratio: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "wall_ratio", "out"], || ricemath_fluid_particles::hindered::richardson_zaki_exponent_ratio(re, wall_ratio)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::richardson_zaki_exponent_ratio(re, wall_ratio)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -711,9 +1273,17 @@ pub unsafe extern "C" fn rm_fluidparticles_richardson_zaki_exponent_i64(re: i64,
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_garside_al_dibouni_exponent_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_garside_al_dibouni_exponent_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::hindered::garside_al_dibouni_exponent_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::hindered::garside_al_dibouni_exponent_ratio(crate::pair(re))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -724,9 +1294,17 @@ pub unsafe extern "C" fn rm_fluidparticles_garside_al_dibouni_exponent_ratio(re:
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_garside_al_dibouni_exponent_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_garside_al_dibouni_exponent_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::hindered::garside_al_dibouni_exponent_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::hindered::garside_al_dibouni_exponent_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -737,9 +1315,17 @@ pub unsafe extern "C" fn rm_fluidparticles_garside_al_dibouni_exponent_i64(re: i
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_rowe_exponent_ratio(re: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_rowe_exponent_ratio(
+    re: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::hindered::rowe_exponent_ratio(crate::pair(re))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::hindered::rowe_exponent_ratio(crate::pair(re))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -750,9 +1336,17 @@ pub unsafe extern "C" fn rm_fluidparticles_rowe_exponent_ratio(re: RmRatio, out:
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_rowe_exponent_i64(re: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_rowe_exponent_i64(
+    re: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "out"], || ricemath_fluid_particles::hindered::rowe_exponent_ratio(re)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "out"], || {
+            ricemath_fluid_particles::hindered::rowe_exponent_ratio(re)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -763,9 +1357,23 @@ pub unsafe extern "C" fn rm_fluidparticles_rowe_exponent_i64(re: i64, out: *mut 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_hindered_settling_velocity_ratio(v_terminal: RmRatio, voidage: RmRatio, n: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_hindered_settling_velocity_ratio(
+    v_terminal: RmRatio,
+    voidage: RmRatio,
+    n: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["v_terminal", "voidage", "n", "out"], || ricemath_fluid_particles::hindered::hindered_settling_velocity_ratio(crate::pair(v_terminal), crate::pair(voidage), crate::pair(n))) };
+    let result = unsafe {
+        scalar_result(out, &["v_terminal", "voidage", "n", "out"], || {
+            ricemath_fluid_particles::hindered::hindered_settling_velocity_ratio(
+                crate::pair(v_terminal),
+                crate::pair(voidage),
+                crate::pair(n),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -776,9 +1384,21 @@ pub unsafe extern "C" fn rm_fluidparticles_hindered_settling_velocity_ratio(v_te
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_hindered_settling_velocity_i64(v_terminal: i64, voidage: i64, n: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_hindered_settling_velocity_i64(
+    v_terminal: i64,
+    voidage: i64,
+    n: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["v_terminal", "voidage", "n", "out"], || ricemath_fluid_particles::hindered::hindered_settling_velocity_ratio(v_terminal, voidage, n)) };
+    let result = unsafe {
+        scalar_result(out, &["v_terminal", "voidage", "n", "out"], || {
+            ricemath_fluid_particles::hindered::hindered_settling_velocity_ratio(
+                v_terminal, voidage, n,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -789,9 +1409,23 @@ pub unsafe extern "C" fn rm_fluidparticles_hindered_settling_velocity_i64(v_term
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_expanded_bed_voidage_ratio(velocity: RmRatio, v_terminal: RmRatio, n: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_expanded_bed_voidage_ratio(
+    velocity: RmRatio,
+    v_terminal: RmRatio,
+    n: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "v_terminal", "n", "out"], || ricemath_fluid_particles::hindered::expanded_bed_voidage_ratio(crate::pair(velocity), crate::pair(v_terminal), crate::pair(n))) };
+    let result = unsafe {
+        scalar_result(out, &["velocity", "v_terminal", "n", "out"], || {
+            ricemath_fluid_particles::hindered::expanded_bed_voidage_ratio(
+                crate::pair(velocity),
+                crate::pair(v_terminal),
+                crate::pair(n),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -802,9 +1436,19 @@ pub unsafe extern "C" fn rm_fluidparticles_expanded_bed_voidage_ratio(velocity: 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_expanded_bed_voidage_i64(velocity: i64, v_terminal: i64, n: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_expanded_bed_voidage_i64(
+    velocity: i64,
+    v_terminal: i64,
+    n: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "v_terminal", "n", "out"], || ricemath_fluid_particles::hindered::expanded_bed_voidage_ratio(velocity, v_terminal, n)) };
+    let result = unsafe {
+        scalar_result(out, &["velocity", "v_terminal", "n", "out"], || {
+            ricemath_fluid_particles::hindered::expanded_bed_voidage_ratio(velocity, v_terminal, n)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -815,9 +1459,31 @@ pub unsafe extern "C" fn rm_fluidparticles_expanded_bed_voidage_i64(velocity: i6
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ergun_pressure_gradient_ratio(diameter: RmRatio, voidage: RmRatio, velocity: RmRatio, rho_fluid: RmRatio, mu: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ergun_pressure_gradient_ratio(
+    diameter: RmRatio,
+    voidage: RmRatio,
+    velocity: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::packed_bed::ergun_pressure_gradient_ratio(crate::pair(diameter), crate::pair(voidage), crate::pair(velocity), crate::pair(rho_fluid), crate::pair(mu))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::packed_bed::ergun_pressure_gradient_ratio(
+                    crate::pair(diameter),
+                    crate::pair(voidage),
+                    crate::pair(velocity),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -828,9 +1494,27 @@ pub unsafe extern "C" fn rm_fluidparticles_ergun_pressure_gradient_ratio(diamete
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ergun_pressure_gradient_i64(diameter: i64, voidage: i64, velocity: i64, rho_fluid: i64, mu: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ergun_pressure_gradient_i64(
+    diameter: i64,
+    voidage: i64,
+    velocity: i64,
+    rho_fluid: i64,
+    mu: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::packed_bed::ergun_pressure_gradient_ratio(diameter, voidage, velocity, rho_fluid, mu)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::packed_bed::ergun_pressure_gradient_ratio(
+                    diameter, voidage, velocity, rho_fluid, mu,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -841,9 +1525,31 @@ pub unsafe extern "C" fn rm_fluidparticles_ergun_pressure_gradient_i64(diameter:
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_kta_pressure_gradient_ratio(diameter: RmRatio, voidage: RmRatio, velocity: RmRatio, rho_fluid: RmRatio, mu: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_kta_pressure_gradient_ratio(
+    diameter: RmRatio,
+    voidage: RmRatio,
+    velocity: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::packed_bed::kta_pressure_gradient_ratio(crate::pair(diameter), crate::pair(voidage), crate::pair(velocity), crate::pair(rho_fluid), crate::pair(mu))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::packed_bed::kta_pressure_gradient_ratio(
+                    crate::pair(diameter),
+                    crate::pair(voidage),
+                    crate::pair(velocity),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -854,9 +1560,27 @@ pub unsafe extern "C" fn rm_fluidparticles_kta_pressure_gradient_ratio(diameter:
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_kta_pressure_gradient_i64(diameter: i64, voidage: i64, velocity: i64, rho_fluid: i64, mu: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_kta_pressure_gradient_i64(
+    diameter: i64,
+    voidage: i64,
+    velocity: i64,
+    rho_fluid: i64,
+    mu: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::packed_bed::kta_pressure_gradient_ratio(diameter, voidage, velocity, rho_fluid, mu)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::packed_bed::kta_pressure_gradient_ratio(
+                    diameter, voidage, velocity, rho_fluid, mu,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -867,9 +1591,31 @@ pub unsafe extern "C" fn rm_fluidparticles_kta_pressure_gradient_i64(diameter: i
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_kozeny_carman_pressure_gradient_ratio(diameter: RmRatio, voidage: RmRatio, velocity: RmRatio, rho_fluid: RmRatio, mu: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_kozeny_carman_pressure_gradient_ratio(
+    diameter: RmRatio,
+    voidage: RmRatio,
+    velocity: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::packed_bed::kozeny_carman_pressure_gradient_ratio(crate::pair(diameter), crate::pair(voidage), crate::pair(velocity), crate::pair(rho_fluid), crate::pair(mu))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::packed_bed::kozeny_carman_pressure_gradient_ratio(
+                    crate::pair(diameter),
+                    crate::pair(voidage),
+                    crate::pair(velocity),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -880,9 +1626,27 @@ pub unsafe extern "C" fn rm_fluidparticles_kozeny_carman_pressure_gradient_ratio
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_kozeny_carman_pressure_gradient_i64(diameter: i64, voidage: i64, velocity: i64, rho_fluid: i64, mu: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_kozeny_carman_pressure_gradient_i64(
+    diameter: i64,
+    voidage: i64,
+    velocity: i64,
+    rho_fluid: i64,
+    mu: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::packed_bed::kozeny_carman_pressure_gradient_ratio(diameter, voidage, velocity, rho_fluid, mu)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "voidage", "velocity", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::packed_bed::kozeny_carman_pressure_gradient_ratio(
+                    diameter, voidage, velocity, rho_fluid, mu,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -893,9 +1657,31 @@ pub unsafe extern "C" fn rm_fluidparticles_kozeny_carman_pressure_gradient_i64(d
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ergun_superficial_velocity_ratio(diameter: RmRatio, voidage: RmRatio, gradient: RmRatio, rho_fluid: RmRatio, mu: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ergun_superficial_velocity_ratio(
+    diameter: RmRatio,
+    voidage: RmRatio,
+    gradient: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "voidage", "gradient", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::packed_bed::ergun_superficial_velocity_ratio(crate::pair(diameter), crate::pair(voidage), crate::pair(gradient), crate::pair(rho_fluid), crate::pair(mu))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "voidage", "gradient", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::packed_bed::ergun_superficial_velocity_ratio(
+                    crate::pair(diameter),
+                    crate::pair(voidage),
+                    crate::pair(gradient),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -906,9 +1692,27 @@ pub unsafe extern "C" fn rm_fluidparticles_ergun_superficial_velocity_ratio(diam
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ergun_superficial_velocity_i64(diameter: i64, voidage: i64, gradient: i64, rho_fluid: i64, mu: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ergun_superficial_velocity_i64(
+    diameter: i64,
+    voidage: i64,
+    gradient: i64,
+    rho_fluid: i64,
+    mu: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "voidage", "gradient", "rho_fluid", "mu", "out"], || ricemath_fluid_particles::packed_bed::ergun_superficial_velocity_ratio(diameter, voidage, gradient, rho_fluid, mu)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "voidage", "gradient", "rho_fluid", "mu", "out"],
+            || {
+                ricemath_fluid_particles::packed_bed::ergun_superficial_velocity_ratio(
+                    diameter, voidage, gradient, rho_fluid, mu,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -919,9 +1723,24 @@ pub unsafe extern "C" fn rm_fluidparticles_ergun_superficial_velocity_i64(diamet
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_relaxation_time_ratio(diameter: RmRatio, rho_particle: RmRatio, mu: RmRatio, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_relaxation_time_ratio(
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    mu: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "mu", "out"], || ricemath_fluid_particles::transient::stokes_relaxation_time_ratio(crate::pair(diameter), crate::pair(rho_particle), crate::pair(mu)).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["diameter", "rho_particle", "mu", "out"], || {
+            ricemath_fluid_particles::transient::stokes_relaxation_time_ratio(
+                crate::pair(diameter),
+                crate::pair(rho_particle),
+                crate::pair(mu),
+            )
+            .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -932,9 +1751,24 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_relaxation_time_ratio(diameter
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_relaxation_time_i64(diameter: i64, rho_particle: i64, mu: i64, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_relaxation_time_i64(
+    diameter: i64,
+    rho_particle: i64,
+    mu: i64,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "mu", "out"], || ricemath_fluid_particles::transient::stokes_relaxation_time_ratio(diameter, rho_particle, mu).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["diameter", "rho_particle", "mu", "out"], || {
+            ricemath_fluid_particles::transient::stokes_relaxation_time_ratio(
+                diameter,
+                rho_particle,
+                mu,
+            )
+            .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -945,9 +1779,25 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_relaxation_time_i64(diameter: 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_velocity_ratio(time: RmRatio, tau: RmRatio, v0: RmRatio, v_terminal: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_velocity_ratio(
+    time: RmRatio,
+    tau: RmRatio,
+    v0: RmRatio,
+    v_terminal: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["time", "tau", "v0", "v_terminal", "out"], || ricemath_fluid_particles::transient::stokes_transient_velocity_ratio(crate::pair(time), crate::pair(tau), crate::pair(v0), crate::pair(v_terminal))) };
+    let result = unsafe {
+        scalar_result(out, &["time", "tau", "v0", "v_terminal", "out"], || {
+            ricemath_fluid_particles::transient::stokes_transient_velocity_ratio(
+                crate::pair(time),
+                crate::pair(tau),
+                crate::pair(v0),
+                crate::pair(v_terminal),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -958,9 +1808,22 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_velocity_ratio(time:
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_velocity_i64(time: i64, tau: i64, v0: i64, v_terminal: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_velocity_i64(
+    time: i64,
+    tau: i64,
+    v0: i64,
+    v_terminal: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["time", "tau", "v0", "v_terminal", "out"], || ricemath_fluid_particles::transient::stokes_transient_velocity_ratio(time, tau, v0, v_terminal)) };
+    let result = unsafe {
+        scalar_result(out, &["time", "tau", "v0", "v_terminal", "out"], || {
+            ricemath_fluid_particles::transient::stokes_transient_velocity_ratio(
+                time, tau, v0, v_terminal,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -971,9 +1834,25 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_velocity_i64(time: i
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_distance_ratio(time: RmRatio, tau: RmRatio, v0: RmRatio, v_terminal: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_distance_ratio(
+    time: RmRatio,
+    tau: RmRatio,
+    v0: RmRatio,
+    v_terminal: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["time", "tau", "v0", "v_terminal", "out"], || ricemath_fluid_particles::transient::stokes_transient_distance_ratio(crate::pair(time), crate::pair(tau), crate::pair(v0), crate::pair(v_terminal))) };
+    let result = unsafe {
+        scalar_result(out, &["time", "tau", "v0", "v_terminal", "out"], || {
+            ricemath_fluid_particles::transient::stokes_transient_distance_ratio(
+                crate::pair(time),
+                crate::pair(tau),
+                crate::pair(v0),
+                crate::pair(v_terminal),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -984,9 +1863,22 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_distance_ratio(time:
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_distance_i64(time: i64, tau: i64, v0: i64, v_terminal: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_distance_i64(
+    time: i64,
+    tau: i64,
+    v0: i64,
+    v_terminal: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["time", "tau", "v0", "v_terminal", "out"], || ricemath_fluid_particles::transient::stokes_transient_distance_ratio(time, tau, v0, v_terminal)) };
+    let result = unsafe {
+        scalar_result(out, &["time", "tau", "v0", "v_terminal", "out"], || {
+            ricemath_fluid_particles::transient::stokes_transient_distance_ratio(
+                time, tau, v0, v_terminal,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -997,9 +1889,31 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_transient_distance_i64(time: i
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_terminal_velocity_ratio(diameter: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, mu: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_terminal_velocity_ratio(
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"], || ricemath_fluid_particles::terminal::stokes_terminal_velocity_ratio(crate::pair(diameter), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(mu), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"],
+            || {
+                ricemath_fluid_particles::terminal::stokes_terminal_velocity_ratio(
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1010,9 +1924,31 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_terminal_velocity_ratio(diamet
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_terminal_velocity_i64(diameter: i64, rho_particle: i64, rho_fluid: i64, mu: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_terminal_velocity_i64(
+    diameter: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    mu: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"], || ricemath_fluid_particles::terminal::stokes_terminal_velocity_ratio(diameter, rho_particle, rho_fluid, mu, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"],
+            || {
+                ricemath_fluid_particles::terminal::stokes_terminal_velocity_ratio(
+                    diameter,
+                    rho_particle,
+                    rho_fluid,
+                    mu,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1023,9 +1959,32 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_terminal_velocity_i64(diameter
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_fluidized_bed_pressure_drop_ratio(height: RmRatio, voidage: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, g: RmRatio, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_fluidized_bed_pressure_drop_ratio(
+    height: RmRatio,
+    voidage: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    g: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["height", "voidage", "rho_particle", "rho_fluid", "g", "out"], || ricemath_fluid_particles::fluidization::fluidized_bed_pressure_drop_ratio(crate::pair(height), crate::pair(voidage), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(g)).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["height", "voidage", "rho_particle", "rho_fluid", "g", "out"],
+            || {
+                ricemath_fluid_particles::fluidization::fluidized_bed_pressure_drop_ratio(
+                    crate::pair(height),
+                    crate::pair(voidage),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(g),
+                )
+                .and_then(crate::ratio_out)
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1036,9 +1995,32 @@ pub unsafe extern "C" fn rm_fluidparticles_fluidized_bed_pressure_drop_ratio(hei
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_fluidized_bed_pressure_drop_i64(height: i64, voidage: i64, rho_particle: i64, rho_fluid: i64, g: i64, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_fluidized_bed_pressure_drop_i64(
+    height: i64,
+    voidage: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    g: i64,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["height", "voidage", "rho_particle", "rho_fluid", "g", "out"], || ricemath_fluid_particles::fluidization::fluidized_bed_pressure_drop_ratio(height, voidage, rho_particle, rho_fluid, g).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["height", "voidage", "rho_particle", "rho_fluid", "g", "out"],
+            || {
+                ricemath_fluid_particles::fluidization::fluidized_bed_pressure_drop_ratio(
+                    height,
+                    voidage,
+                    rho_particle,
+                    rho_fluid,
+                    g,
+                )
+                .and_then(crate::ratio_out)
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1049,9 +2031,24 @@ pub unsafe extern "C" fn rm_fluidparticles_fluidized_bed_pressure_drop_i64(heigh
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_bed_height_at_voidage_ratio(height0: RmRatio, voidage0: RmRatio, voidage: RmRatio, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_bed_height_at_voidage_ratio(
+    height0: RmRatio,
+    voidage0: RmRatio,
+    voidage: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["height0", "voidage0", "voidage", "out"], || ricemath_fluid_particles::fluidization::bed_height_at_voidage_ratio(crate::pair(height0), crate::pair(voidage0), crate::pair(voidage)).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["height0", "voidage0", "voidage", "out"], || {
+            ricemath_fluid_particles::fluidization::bed_height_at_voidage_ratio(
+                crate::pair(height0),
+                crate::pair(voidage0),
+                crate::pair(voidage),
+            )
+            .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1062,9 +2059,22 @@ pub unsafe extern "C" fn rm_fluidparticles_bed_height_at_voidage_ratio(height0: 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_bed_height_at_voidage_i64(height0: i64, voidage0: i64, voidage: i64, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_bed_height_at_voidage_i64(
+    height0: i64,
+    voidage0: i64,
+    voidage: i64,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["height0", "voidage0", "voidage", "out"], || ricemath_fluid_particles::fluidization::bed_height_at_voidage_ratio(height0, voidage0, voidage).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["height0", "voidage0", "voidage", "out"], || {
+            ricemath_fluid_particles::fluidization::bed_height_at_voidage_ratio(
+                height0, voidage0, voidage,
+            )
+            .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1075,9 +2085,19 @@ pub unsafe extern "C" fn rm_fluidparticles_bed_height_at_voidage_i64(height0: i6
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_richardson_minimum_fluidization_reynolds_ratio(ar: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_richardson_minimum_fluidization_reynolds_ratio(
+    ar: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::richardson_minimum_fluidization_reynolds_ratio(crate::pair(ar))) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::richardson_minimum_fluidization_reynolds_ratio(
+                crate::pair(ar),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1088,9 +2108,19 @@ pub unsafe extern "C" fn rm_fluidparticles_richardson_minimum_fluidization_reyno
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_richardson_minimum_fluidization_reynolds_i64(ar: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_richardson_minimum_fluidization_reynolds_i64(
+    ar: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::richardson_minimum_fluidization_reynolds_ratio(ar)) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::richardson_minimum_fluidization_reynolds_ratio(
+                ar,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1101,9 +2131,19 @@ pub unsafe extern "C" fn rm_fluidparticles_richardson_minimum_fluidization_reyno
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_ratio(ar: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_ratio(
+    ar: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::saxena_vogel_minimum_fluidization_reynolds_ratio(crate::pair(ar))) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::saxena_vogel_minimum_fluidization_reynolds_ratio(
+                crate::pair(ar),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1114,9 +2154,19 @@ pub unsafe extern "C" fn rm_fluidparticles_saxena_vogel_minimum_fluidization_rey
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_i64(ar: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_i64(
+    ar: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::saxena_vogel_minimum_fluidization_reynolds_ratio(ar)) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::saxena_vogel_minimum_fluidization_reynolds_ratio(
+                ar,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1127,9 +2177,19 @@ pub unsafe extern "C" fn rm_fluidparticles_saxena_vogel_minimum_fluidization_rey
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_babu_minimum_fluidization_reynolds_ratio(ar: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_babu_minimum_fluidization_reynolds_ratio(
+    ar: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds_ratio(crate::pair(ar))) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds_ratio(
+                crate::pair(ar),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1140,9 +2200,17 @@ pub unsafe extern "C" fn rm_fluidparticles_babu_minimum_fluidization_reynolds_ra
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_babu_minimum_fluidization_reynolds_i64(ar: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_babu_minimum_fluidization_reynolds_i64(
+    ar: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds_ratio(ar)) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::babu_minimum_fluidization_reynolds_ratio(ar)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1153,9 +2221,19 @@ pub unsafe extern "C" fn rm_fluidparticles_babu_minimum_fluidization_reynolds_i6
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_ratio(ar: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_ratio(
+    ar: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds_ratio(crate::pair(ar))) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds_ratio(
+                crate::pair(ar),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1166,9 +2244,19 @@ pub unsafe extern "C" fn rm_fluidparticles_thonglimp_minimum_fluidization_reynol
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_i64(ar: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_i64(
+    ar: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["ar", "out"], || ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds_ratio(ar)) };
+    let result = unsafe {
+        scalar_result(out, &["ar", "out"], || {
+            ricemath_fluid_particles::fluidization::thonglimp_minimum_fluidization_reynolds_ratio(
+                ar,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1179,9 +2267,17 @@ pub unsafe extern "C" fn rm_fluidparticles_thonglimp_minimum_fluidization_reynol
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_francis_wall_factor_ratio(wall_ratio: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_francis_wall_factor_ratio(
+    wall_ratio: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["wall_ratio", "out"], || ricemath_fluid_particles::hindered::francis_wall_factor_ratio(crate::pair(wall_ratio))) };
+    let result = unsafe {
+        scalar_result(out, &["wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::francis_wall_factor_ratio(crate::pair(wall_ratio))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1192,9 +2288,17 @@ pub unsafe extern "C" fn rm_fluidparticles_francis_wall_factor_ratio(wall_ratio:
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_francis_wall_factor_i64(wall_ratio: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_francis_wall_factor_i64(
+    wall_ratio: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["wall_ratio", "out"], || ricemath_fluid_particles::hindered::francis_wall_factor_ratio(wall_ratio)) };
+    let result = unsafe {
+        scalar_result(out, &["wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::francis_wall_factor_ratio(wall_ratio)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1205,9 +2309,19 @@ pub unsafe extern "C" fn rm_fluidparticles_francis_wall_factor_i64(wall_ratio: i
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_haberman_sayre_wall_factor_ratio(wall_ratio: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_haberman_sayre_wall_factor_ratio(
+    wall_ratio: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["wall_ratio", "out"], || ricemath_fluid_particles::hindered::haberman_sayre_wall_factor_ratio(crate::pair(wall_ratio))) };
+    let result = unsafe {
+        scalar_result(out, &["wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::haberman_sayre_wall_factor_ratio(crate::pair(
+                wall_ratio,
+            ))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1218,9 +2332,17 @@ pub unsafe extern "C" fn rm_fluidparticles_haberman_sayre_wall_factor_ratio(wall
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_haberman_sayre_wall_factor_i64(wall_ratio: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_haberman_sayre_wall_factor_i64(
+    wall_ratio: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["wall_ratio", "out"], || ricemath_fluid_particles::hindered::haberman_sayre_wall_factor_ratio(wall_ratio)) };
+    let result = unsafe {
+        scalar_result(out, &["wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::haberman_sayre_wall_factor_ratio(wall_ratio)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1231,9 +2353,17 @@ pub unsafe extern "C" fn rm_fluidparticles_haberman_sayre_wall_factor_i64(wall_r
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_munroe_wall_factor_ratio(wall_ratio: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_munroe_wall_factor_ratio(
+    wall_ratio: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["wall_ratio", "out"], || ricemath_fluid_particles::hindered::munroe_wall_factor_ratio(crate::pair(wall_ratio))) };
+    let result = unsafe {
+        scalar_result(out, &["wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::munroe_wall_factor_ratio(crate::pair(wall_ratio))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1244,9 +2374,17 @@ pub unsafe extern "C" fn rm_fluidparticles_munroe_wall_factor_ratio(wall_ratio: 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_munroe_wall_factor_i64(wall_ratio: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_munroe_wall_factor_i64(
+    wall_ratio: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["wall_ratio", "out"], || ricemath_fluid_particles::hindered::munroe_wall_factor_ratio(wall_ratio)) };
+    let result = unsafe {
+        scalar_result(out, &["wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::munroe_wall_factor_ratio(wall_ratio)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1257,9 +2395,21 @@ pub unsafe extern "C" fn rm_fluidparticles_munroe_wall_factor_i64(wall_ratio: i6
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_di_felice_wall_factor_ratio(re: RmRatio, wall_ratio: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_di_felice_wall_factor_ratio(
+    re: RmRatio,
+    wall_ratio: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "wall_ratio", "out"], || ricemath_fluid_particles::hindered::di_felice_wall_factor_ratio(crate::pair(re), crate::pair(wall_ratio))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::di_felice_wall_factor_ratio(
+                crate::pair(re),
+                crate::pair(wall_ratio),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1270,9 +2420,18 @@ pub unsafe extern "C" fn rm_fluidparticles_di_felice_wall_factor_ratio(re: RmRat
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_di_felice_wall_factor_i64(re: i64, wall_ratio: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_di_felice_wall_factor_i64(
+    re: i64,
+    wall_ratio: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "wall_ratio", "out"], || ricemath_fluid_particles::hindered::di_felice_wall_factor_ratio(re, wall_ratio)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "wall_ratio", "out"], || {
+            ricemath_fluid_particles::hindered::di_felice_wall_factor_ratio(re, wall_ratio)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1283,9 +2442,31 @@ pub unsafe extern "C" fn rm_fluidparticles_di_felice_wall_factor_i64(re: i64, wa
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_dimensionless_diameter_ratio(diameter: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, mu: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_dimensionless_diameter_ratio(
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"], || ricemath_fluid_particles::numbers::dimensionless_diameter_ratio(crate::pair(diameter), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(mu), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"],
+            || {
+                ricemath_fluid_particles::numbers::dimensionless_diameter_ratio(
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1296,9 +2477,31 @@ pub unsafe extern "C" fn rm_fluidparticles_dimensionless_diameter_ratio(diameter
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_dimensionless_diameter_i64(diameter: i64, rho_particle: i64, rho_fluid: i64, mu: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_dimensionless_diameter_i64(
+    diameter: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    mu: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"], || ricemath_fluid_particles::numbers::dimensionless_diameter_ratio(diameter, rho_particle, rho_fluid, mu, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "rho_particle", "rho_fluid", "mu", "g", "out"],
+            || {
+                ricemath_fluid_particles::numbers::dimensionless_diameter_ratio(
+                    diameter,
+                    rho_particle,
+                    rho_fluid,
+                    mu,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1309,9 +2512,31 @@ pub unsafe extern "C" fn rm_fluidparticles_dimensionless_diameter_i64(diameter: 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_dimensionless_velocity_ratio(velocity: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, mu: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_dimensionless_velocity_ratio(
+    velocity: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "rho_particle", "rho_fluid", "mu", "g", "out"], || ricemath_fluid_particles::numbers::dimensionless_velocity_ratio(crate::pair(velocity), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(mu), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["velocity", "rho_particle", "rho_fluid", "mu", "g", "out"],
+            || {
+                ricemath_fluid_particles::numbers::dimensionless_velocity_ratio(
+                    crate::pair(velocity),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1322,9 +2547,31 @@ pub unsafe extern "C" fn rm_fluidparticles_dimensionless_velocity_ratio(velocity
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_dimensionless_velocity_i64(velocity: i64, rho_particle: i64, rho_fluid: i64, mu: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_dimensionless_velocity_i64(
+    velocity: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    mu: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "rho_particle", "rho_fluid", "mu", "g", "out"], || ricemath_fluid_particles::numbers::dimensionless_velocity_ratio(velocity, rho_particle, rho_fluid, mu, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["velocity", "rho_particle", "rho_fluid", "mu", "g", "out"],
+            || {
+                ricemath_fluid_particles::numbers::dimensionless_velocity_ratio(
+                    velocity,
+                    rho_particle,
+                    rho_fluid,
+                    mu,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1335,9 +2582,38 @@ pub unsafe extern "C" fn rm_fluidparticles_dimensionless_velocity_i64(velocity: 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_number_ratio(velocity: RmRatio, diameter: RmRatio, rho_particle: RmRatio, mu: RmRatio, length: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_number_ratio(
+    velocity: RmRatio,
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    mu: RmRatio,
+    length: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "diameter", "rho_particle", "mu", "length", "out"], || ricemath_fluid_particles::numbers::stokes_number_ratio(crate::pair(velocity), crate::pair(diameter), crate::pair(rho_particle), crate::pair(mu), crate::pair(length))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "velocity",
+                "diameter",
+                "rho_particle",
+                "mu",
+                "length",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::numbers::stokes_number_ratio(
+                    crate::pair(velocity),
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(mu),
+                    crate::pair(length),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1348,9 +2624,38 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_number_ratio(velocity: RmRatio
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_stokes_number_i64(velocity: i64, diameter: i64, rho_particle: i64, mu: i64, length: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_stokes_number_i64(
+    velocity: i64,
+    diameter: i64,
+    rho_particle: i64,
+    mu: i64,
+    length: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "diameter", "rho_particle", "mu", "length", "out"], || ricemath_fluid_particles::numbers::stokes_number_ratio(velocity, diameter, rho_particle, mu, length)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "velocity",
+                "diameter",
+                "rho_particle",
+                "mu",
+                "length",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::numbers::stokes_number_ratio(
+                    velocity,
+                    diameter,
+                    rho_particle,
+                    mu,
+                    length,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1361,9 +2666,23 @@ pub unsafe extern "C" fn rm_fluidparticles_stokes_number_i64(velocity: i64, diam
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ferguson_church_dimensionless_velocity_ratio(d_star: RmRatio, c1: RmRatio, c2: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ferguson_church_dimensionless_velocity_ratio(
+    d_star: RmRatio,
+    c1: RmRatio,
+    c2: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["d_star", "c1", "c2", "out"], || ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity_ratio(crate::pair(d_star), crate::pair(c1), crate::pair(c2))) };
+    let result = unsafe {
+        scalar_result(out, &["d_star", "c1", "c2", "out"], || {
+            ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity_ratio(
+                crate::pair(d_star),
+                crate::pair(c1),
+                crate::pair(c2),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1374,9 +2693,21 @@ pub unsafe extern "C" fn rm_fluidparticles_ferguson_church_dimensionless_velocit
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_ferguson_church_dimensionless_velocity_i64(d_star: i64, c1: i64, c2: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_ferguson_church_dimensionless_velocity_i64(
+    d_star: i64,
+    c1: i64,
+    c2: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["d_star", "c1", "c2", "out"], || ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity_ratio(d_star, c1, c2)) };
+    let result = unsafe {
+        scalar_result(out, &["d_star", "c1", "c2", "out"], || {
+            ricemath_fluid_particles::numbers::ferguson_church_dimensionless_velocity_ratio(
+                d_star, c1, c2,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1387,9 +2718,20 @@ pub unsafe extern "C" fn rm_fluidparticles_ferguson_church_dimensionless_velocit
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_factor_ratio(viscosity_ratio: RmRatio, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_factor_ratio(
+    viscosity_ratio: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["viscosity_ratio", "out"], || ricemath_fluid_particles::drag_shape::hadamard_rybczynski_factor_ratio(crate::pair(viscosity_ratio)).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["viscosity_ratio", "out"], || {
+            ricemath_fluid_particles::drag_shape::hadamard_rybczynski_factor_ratio(crate::pair(
+                viscosity_ratio,
+            ))
+            .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1400,9 +2742,18 @@ pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_factor_ratio(visc
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_factor_i64(viscosity_ratio: i64, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_factor_i64(
+    viscosity_ratio: i64,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["viscosity_ratio", "out"], || ricemath_fluid_particles::drag_shape::hadamard_rybczynski_factor_ratio(viscosity_ratio).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["viscosity_ratio", "out"], || {
+            ricemath_fluid_particles::drag_shape::hadamard_rybczynski_factor_ratio(viscosity_ratio)
+                .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1413,9 +2764,22 @@ pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_factor_i64(viscos
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_drag_coefficient_ratio(re: RmRatio, viscosity_ratio: RmRatio, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_drag_coefficient_ratio(
+    re: RmRatio,
+    viscosity_ratio: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "viscosity_ratio", "out"], || ricemath_fluid_particles::drag_shape::hadamard_rybczynski_drag_coefficient_ratio(crate::pair(re), crate::pair(viscosity_ratio)).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "viscosity_ratio", "out"], || {
+            ricemath_fluid_particles::drag_shape::hadamard_rybczynski_drag_coefficient_ratio(
+                crate::pair(re),
+                crate::pair(viscosity_ratio),
+            )
+            .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1426,9 +2790,22 @@ pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_drag_coefficient_
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_drag_coefficient_i64(re: i64, viscosity_ratio: i64, out: *mut RmRatio, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_drag_coefficient_i64(
+    re: i64,
+    viscosity_ratio: i64,
+    out: *mut RmRatio,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "viscosity_ratio", "out"], || ricemath_fluid_particles::drag_shape::hadamard_rybczynski_drag_coefficient_ratio(re, viscosity_ratio).and_then(crate::ratio_out)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "viscosity_ratio", "out"], || {
+            ricemath_fluid_particles::drag_shape::hadamard_rybczynski_drag_coefficient_ratio(
+                re,
+                viscosity_ratio,
+            )
+            .and_then(crate::ratio_out)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1439,9 +2816,41 @@ pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_drag_coefficient_
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_terminal_velocity_ratio(diameter: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, mu: RmRatio, mu_particle: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_terminal_velocity_ratio(
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    mu_particle: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g", "out"], || ricemath_fluid_particles::drag_shape::hadamard_rybczynski_terminal_velocity_ratio(crate::pair(diameter), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(mu), crate::pair(mu_particle), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "mu",
+                "mu_particle",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::drag_shape::hadamard_rybczynski_terminal_velocity_ratio(
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                    crate::pair(mu_particle),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1452,9 +2861,41 @@ pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_terminal_velocity
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_terminal_velocity_i64(diameter: i64, rho_particle: i64, rho_fluid: i64, mu: i64, mu_particle: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_terminal_velocity_i64(
+    diameter: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    mu: i64,
+    mu_particle: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "mu_particle", "g", "out"], || ricemath_fluid_particles::drag_shape::hadamard_rybczynski_terminal_velocity_ratio(diameter, rho_particle, rho_fluid, mu, mu_particle, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "mu",
+                "mu_particle",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::drag_shape::hadamard_rybczynski_terminal_velocity_ratio(
+                    diameter,
+                    rho_particle,
+                    rho_fluid,
+                    mu,
+                    mu_particle,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1465,9 +2906,27 @@ pub unsafe extern "C" fn rm_fluidparticles_hadamard_rybczynski_terminal_velocity
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_holzer_sommerfeld_drag_coefficient_ratio(re: RmRatio, sphericity: RmRatio, crosswise_sphericity: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_holzer_sommerfeld_drag_coefficient_ratio(
+    re: RmRatio,
+    sphericity: RmRatio,
+    crosswise_sphericity: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "sphericity", "crosswise_sphericity", "out"], || ricemath_fluid_particles::drag_shape::holzer_sommerfeld_drag_coefficient_ratio(crate::pair(re), crate::pair(sphericity), crate::pair(crosswise_sphericity))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["re", "sphericity", "crosswise_sphericity", "out"],
+            || {
+                ricemath_fluid_particles::drag_shape::holzer_sommerfeld_drag_coefficient_ratio(
+                    crate::pair(re),
+                    crate::pair(sphericity),
+                    crate::pair(crosswise_sphericity),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1478,9 +2937,27 @@ pub unsafe extern "C" fn rm_fluidparticles_holzer_sommerfeld_drag_coefficient_ra
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_holzer_sommerfeld_drag_coefficient_i64(re: i64, sphericity: i64, crosswise_sphericity: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_holzer_sommerfeld_drag_coefficient_i64(
+    re: i64,
+    sphericity: i64,
+    crosswise_sphericity: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "sphericity", "crosswise_sphericity", "out"], || ricemath_fluid_particles::drag_shape::holzer_sommerfeld_drag_coefficient_ratio(re, sphericity, crosswise_sphericity)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["re", "sphericity", "crosswise_sphericity", "out"],
+            || {
+                ricemath_fluid_particles::drag_shape::holzer_sommerfeld_drag_coefficient_ratio(
+                    re,
+                    sphericity,
+                    crosswise_sphericity,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1491,9 +2968,23 @@ pub unsafe extern "C" fn rm_fluidparticles_holzer_sommerfeld_drag_coefficient_i6
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_tran_cong_drag_coefficient_ratio(re: RmRatio, diameter_ratio: RmRatio, circularity: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_tran_cong_drag_coefficient_ratio(
+    re: RmRatio,
+    diameter_ratio: RmRatio,
+    circularity: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "diameter_ratio", "circularity", "out"], || ricemath_fluid_particles::drag_shape::tran_cong_drag_coefficient_ratio(crate::pair(re), crate::pair(diameter_ratio), crate::pair(circularity))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "diameter_ratio", "circularity", "out"], || {
+            ricemath_fluid_particles::drag_shape::tran_cong_drag_coefficient_ratio(
+                crate::pair(re),
+                crate::pair(diameter_ratio),
+                crate::pair(circularity),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1504,9 +2995,23 @@ pub unsafe extern "C" fn rm_fluidparticles_tran_cong_drag_coefficient_ratio(re: 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_tran_cong_drag_coefficient_i64(re: i64, diameter_ratio: i64, circularity: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_tran_cong_drag_coefficient_i64(
+    re: i64,
+    diameter_ratio: i64,
+    circularity: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "diameter_ratio", "circularity", "out"], || ricemath_fluid_particles::drag_shape::tran_cong_drag_coefficient_ratio(re, diameter_ratio, circularity)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "diameter_ratio", "circularity", "out"], || {
+            ricemath_fluid_particles::drag_shape::tran_cong_drag_coefficient_ratio(
+                re,
+                diameter_ratio,
+                circularity,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1517,9 +3022,38 @@ pub unsafe extern "C" fn rm_fluidparticles_tran_cong_drag_coefficient_i64(re: i6
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_particle_reynolds_number_ratio(velocity: RmRatio, diameter: RmRatio, rho_fluid: RmRatio, consistency: RmRatio, flow_index: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_particle_reynolds_number_ratio(
+    velocity: RmRatio,
+    diameter: RmRatio,
+    rho_fluid: RmRatio,
+    consistency: RmRatio,
+    flow_index: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "diameter", "rho_fluid", "consistency", "flow_index", "out"], || ricemath_fluid_particles::non_newtonian::power_law_particle_reynolds_number_ratio(crate::pair(velocity), crate::pair(diameter), crate::pair(rho_fluid), crate::pair(consistency), crate::pair(flow_index))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "velocity",
+                "diameter",
+                "rho_fluid",
+                "consistency",
+                "flow_index",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::non_newtonian::power_law_particle_reynolds_number_ratio(
+                    crate::pair(velocity),
+                    crate::pair(diameter),
+                    crate::pair(rho_fluid),
+                    crate::pair(consistency),
+                    crate::pair(flow_index),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1530,9 +3064,38 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_particle_reynolds_number_ra
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_particle_reynolds_number_i64(velocity: i64, diameter: i64, rho_fluid: i64, consistency: i64, flow_index: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_particle_reynolds_number_i64(
+    velocity: i64,
+    diameter: i64,
+    rho_fluid: i64,
+    consistency: i64,
+    flow_index: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["velocity", "diameter", "rho_fluid", "consistency", "flow_index", "out"], || ricemath_fluid_particles::non_newtonian::power_law_particle_reynolds_number_ratio(velocity, diameter, rho_fluid, consistency, flow_index)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "velocity",
+                "diameter",
+                "rho_fluid",
+                "consistency",
+                "flow_index",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::non_newtonian::power_law_particle_reynolds_number_ratio(
+                    velocity,
+                    diameter,
+                    rho_fluid,
+                    consistency,
+                    flow_index,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1543,9 +3106,21 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_particle_reynolds_number_i6
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_amu_ratio(re: RmRatio, flow_index: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_amu_ratio(
+    re: RmRatio,
+    flow_index: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "flow_index", "out"], || ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_amu_ratio(crate::pair(re), crate::pair(flow_index))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "flow_index", "out"], || {
+            ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_amu_ratio(
+                crate::pair(re),
+                crate::pair(flow_index),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1556,9 +3131,20 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_amu_ratio(
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_amu_i64(re: i64, flow_index: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_amu_i64(
+    re: i64,
+    flow_index: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "flow_index", "out"], || ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_amu_ratio(re, flow_index)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "flow_index", "out"], || {
+            ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_amu_ratio(
+                re, flow_index,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1569,9 +3155,21 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_amu_i64(re
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_kmy_ratio(re: RmRatio, flow_index: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_kmy_ratio(
+    re: RmRatio,
+    flow_index: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "flow_index", "out"], || ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_kmy_ratio(crate::pair(re), crate::pair(flow_index))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "flow_index", "out"], || {
+            ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_kmy_ratio(
+                crate::pair(re),
+                crate::pair(flow_index),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1582,9 +3180,20 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_kmy_ratio(
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_kmy_i64(re: i64, flow_index: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_kmy_i64(
+    re: i64,
+    flow_index: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "flow_index", "out"], || ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_kmy_ratio(re, flow_index)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "flow_index", "out"], || {
+            ricemath_fluid_particles::non_newtonian::power_law_drag_coefficient_kmy_ratio(
+                re, flow_index,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1595,9 +3204,41 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_drag_coefficient_kmy_i64(re
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_amu_ratio(diameter: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, consistency: RmRatio, flow_index: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_amu_ratio(
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    consistency: RmRatio,
+    flow_index: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g", "out"], || ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_amu_ratio(crate::pair(diameter), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(consistency), crate::pair(flow_index), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "consistency",
+                "flow_index",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_amu_ratio(
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(consistency),
+                    crate::pair(flow_index),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1608,9 +3249,41 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_amu_ratio
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_amu_i64(diameter: i64, rho_particle: i64, rho_fluid: i64, consistency: i64, flow_index: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_amu_i64(
+    diameter: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    consistency: i64,
+    flow_index: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g", "out"], || ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_amu_ratio(diameter, rho_particle, rho_fluid, consistency, flow_index, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "consistency",
+                "flow_index",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_amu_ratio(
+                    diameter,
+                    rho_particle,
+                    rho_fluid,
+                    consistency,
+                    flow_index,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1621,9 +3294,41 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_amu_i64(d
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_kmy_ratio(diameter: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, consistency: RmRatio, flow_index: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_kmy_ratio(
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    consistency: RmRatio,
+    flow_index: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g", "out"], || ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_kmy_ratio(crate::pair(diameter), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(consistency), crate::pair(flow_index), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "consistency",
+                "flow_index",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_kmy_ratio(
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(consistency),
+                    crate::pair(flow_index),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1634,9 +3339,41 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_kmy_ratio
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_kmy_i64(diameter: i64, rho_particle: i64, rho_fluid: i64, consistency: i64, flow_index: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_kmy_i64(
+    diameter: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    consistency: i64,
+    flow_index: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "consistency", "flow_index", "g", "out"], || ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_kmy_ratio(diameter, rho_particle, rho_fluid, consistency, flow_index, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "consistency",
+                "flow_index",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::non_newtonian::power_law_terminal_velocity_kmy_ratio(
+                    diameter,
+                    rho_particle,
+                    rho_fluid,
+                    consistency,
+                    flow_index,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1647,9 +3384,38 @@ pub unsafe extern "C" fn rm_fluidparticles_power_law_terminal_velocity_kmy_i64(d
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_gravity_yield_number_ratio(yield_stress: RmRatio, diameter: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_gravity_yield_number_ratio(
+    yield_stress: RmRatio,
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["yield_stress", "diameter", "rho_particle", "rho_fluid", "g", "out"], || ricemath_fluid_particles::non_newtonian::gravity_yield_number_ratio(crate::pair(yield_stress), crate::pair(diameter), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "yield_stress",
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::non_newtonian::gravity_yield_number_ratio(
+                    crate::pair(yield_stress),
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1660,9 +3426,38 @@ pub unsafe extern "C" fn rm_fluidparticles_gravity_yield_number_ratio(yield_stre
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_gravity_yield_number_i64(yield_stress: i64, diameter: i64, rho_particle: i64, rho_fluid: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_gravity_yield_number_i64(
+    yield_stress: i64,
+    diameter: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["yield_stress", "diameter", "rho_particle", "rho_fluid", "g", "out"], || ricemath_fluid_particles::non_newtonian::gravity_yield_number_ratio(yield_stress, diameter, rho_particle, rho_fluid, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "yield_stress",
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::non_newtonian::gravity_yield_number_ratio(
+                    yield_stress,
+                    diameter,
+                    rho_particle,
+                    rho_fluid,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1673,9 +3468,38 @@ pub unsafe extern "C" fn rm_fluidparticles_gravity_yield_number_i64(yield_stress
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_eotvos_number_ratio(diameter: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, surface_tension: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_eotvos_number_ratio(
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    surface_tension: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "surface_tension", "g", "out"], || ricemath_fluid_particles::fluid_particle::eotvos_number_ratio(crate::pair(diameter), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(surface_tension), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "surface_tension",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::fluid_particle::eotvos_number_ratio(
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(surface_tension),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1686,9 +3510,38 @@ pub unsafe extern "C" fn rm_fluidparticles_eotvos_number_ratio(diameter: RmRatio
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_eotvos_number_i64(diameter: i64, rho_particle: i64, rho_fluid: i64, surface_tension: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_eotvos_number_i64(
+    diameter: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    surface_tension: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "surface_tension", "g", "out"], || ricemath_fluid_particles::fluid_particle::eotvos_number_ratio(diameter, rho_particle, rho_fluid, surface_tension, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "surface_tension",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::fluid_particle::eotvos_number_ratio(
+                    diameter,
+                    rho_particle,
+                    rho_fluid,
+                    surface_tension,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1699,9 +3552,38 @@ pub unsafe extern "C" fn rm_fluidparticles_eotvos_number_i64(diameter: i64, rho_
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_morton_number_ratio(rho_particle: RmRatio, rho_fluid: RmRatio, mu: RmRatio, surface_tension: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_morton_number_ratio(
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    surface_tension: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["rho_particle", "rho_fluid", "mu", "surface_tension", "g", "out"], || ricemath_fluid_particles::fluid_particle::morton_number_ratio(crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(mu), crate::pair(surface_tension), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "rho_particle",
+                "rho_fluid",
+                "mu",
+                "surface_tension",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::fluid_particle::morton_number_ratio(
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                    crate::pair(surface_tension),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1712,9 +3594,38 @@ pub unsafe extern "C" fn rm_fluidparticles_morton_number_ratio(rho_particle: RmR
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_morton_number_i64(rho_particle: i64, rho_fluid: i64, mu: i64, surface_tension: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_morton_number_i64(
+    rho_particle: i64,
+    rho_fluid: i64,
+    mu: i64,
+    surface_tension: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["rho_particle", "rho_fluid", "mu", "surface_tension", "g", "out"], || ricemath_fluid_particles::fluid_particle::morton_number_ratio(rho_particle, rho_fluid, mu, surface_tension, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "rho_particle",
+                "rho_fluid",
+                "mu",
+                "surface_tension",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::fluid_particle::morton_number_ratio(
+                    rho_particle,
+                    rho_fluid,
+                    mu,
+                    surface_tension,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1725,9 +3636,29 @@ pub unsafe extern "C" fn rm_fluidparticles_morton_number_i64(rho_particle: i64, 
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_mendelson_bubble_velocity_ratio(diameter: RmRatio, rho_fluid: RmRatio, surface_tension: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_mendelson_bubble_velocity_ratio(
+    diameter: RmRatio,
+    rho_fluid: RmRatio,
+    surface_tension: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_fluid", "surface_tension", "g", "out"], || ricemath_fluid_particles::fluid_particle::mendelson_bubble_velocity_ratio(crate::pair(diameter), crate::pair(rho_fluid), crate::pair(surface_tension), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "rho_fluid", "surface_tension", "g", "out"],
+            || {
+                ricemath_fluid_particles::fluid_particle::mendelson_bubble_velocity_ratio(
+                    crate::pair(diameter),
+                    crate::pair(rho_fluid),
+                    crate::pair(surface_tension),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1738,9 +3669,29 @@ pub unsafe extern "C" fn rm_fluidparticles_mendelson_bubble_velocity_ratio(diame
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_mendelson_bubble_velocity_i64(diameter: i64, rho_fluid: i64, surface_tension: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_mendelson_bubble_velocity_i64(
+    diameter: i64,
+    rho_fluid: i64,
+    surface_tension: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_fluid", "surface_tension", "g", "out"], || ricemath_fluid_particles::fluid_particle::mendelson_bubble_velocity_ratio(diameter, rho_fluid, surface_tension, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &["diameter", "rho_fluid", "surface_tension", "g", "out"],
+            || {
+                ricemath_fluid_particles::fluid_particle::mendelson_bubble_velocity_ratio(
+                    diameter,
+                    rho_fluid,
+                    surface_tension,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1751,9 +3702,21 @@ pub unsafe extern "C" fn rm_fluidparticles_mendelson_bubble_velocity_i64(diamete
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_davies_taylor_bubble_velocity_ratio(curvature_radius: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_davies_taylor_bubble_velocity_ratio(
+    curvature_radius: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["curvature_radius", "g", "out"], || ricemath_fluid_particles::fluid_particle::davies_taylor_bubble_velocity_ratio(crate::pair(curvature_radius), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(out, &["curvature_radius", "g", "out"], || {
+            ricemath_fluid_particles::fluid_particle::davies_taylor_bubble_velocity_ratio(
+                crate::pair(curvature_radius),
+                crate::pair(g),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1764,9 +3727,21 @@ pub unsafe extern "C" fn rm_fluidparticles_davies_taylor_bubble_velocity_ratio(c
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_davies_taylor_bubble_velocity_i64(curvature_radius: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_davies_taylor_bubble_velocity_i64(
+    curvature_radius: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["curvature_radius", "g", "out"], || ricemath_fluid_particles::fluid_particle::davies_taylor_bubble_velocity_ratio(curvature_radius, g)) };
+    let result = unsafe {
+        scalar_result(out, &["curvature_radius", "g", "out"], || {
+            ricemath_fluid_particles::fluid_particle::davies_taylor_bubble_velocity_ratio(
+                curvature_radius,
+                g,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1777,9 +3752,21 @@ pub unsafe extern "C" fn rm_fluidparticles_davies_taylor_bubble_velocity_i64(cur
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_ratio(re: RmRatio, eotvos: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_ratio(
+    re: RmRatio,
+    eotvos: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "eotvos", "out"], || ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_clean_ratio(crate::pair(re), crate::pair(eotvos))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "eotvos", "out"], || {
+            ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_clean_ratio(
+                crate::pair(re),
+                crate::pair(eotvos),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1790,9 +3777,20 @@ pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_clea
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_i64(re: i64, eotvos: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_i64(
+    re: i64,
+    eotvos: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "eotvos", "out"], || ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_clean_ratio(re, eotvos)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "eotvos", "out"], || {
+            ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_clean_ratio(
+                re, eotvos,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1803,9 +3801,18 @@ pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_clea
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_ratio(re: RmRatio, eotvos: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_ratio(
+    re: RmRatio,
+    eotvos: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "eotvos", "out"], || ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_contaminated_ratio(crate::pair(re), crate::pair(eotvos))) };
+    let result = unsafe {
+        scalar_result(out, &["re", "eotvos", "out"], || {
+            ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_contaminated_ratio(crate::pair(re), crate::pair(eotvos))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1816,9 +3823,18 @@ pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_cont
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_i64(re: i64, eotvos: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_i64(
+    re: i64,
+    eotvos: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["re", "eotvos", "out"], || ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_contaminated_ratio(re, eotvos)) };
+    let result = unsafe {
+        scalar_result(out, &["re", "eotvos", "out"], || {
+            ricemath_fluid_particles::fluid_particle::bubble_drag_coefficient_tomiyama_contaminated_ratio(re, eotvos)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1829,9 +3845,19 @@ pub unsafe extern "C" fn rm_fluidparticles_bubble_drag_coefficient_tomiyama_cont
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_ratio(eotvos: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_ratio(
+    eotvos: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["eotvos", "out"], || ricemath_fluid_particles::fluid_particle::distorted_drag_coefficient_ishii_zuber_ratio(crate::pair(eotvos))) };
+    let result = unsafe {
+        scalar_result(out, &["eotvos", "out"], || {
+            ricemath_fluid_particles::fluid_particle::distorted_drag_coefficient_ishii_zuber_ratio(
+                crate::pair(eotvos),
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1842,9 +3868,19 @@ pub unsafe extern "C" fn rm_fluidparticles_distorted_drag_coefficient_ishii_zube
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_i64(eotvos: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_i64(
+    eotvos: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["eotvos", "out"], || ricemath_fluid_particles::fluid_particle::distorted_drag_coefficient_ishii_zuber_ratio(eotvos)) };
+    let result = unsafe {
+        scalar_result(out, &["eotvos", "out"], || {
+            ricemath_fluid_particles::fluid_particle::distorted_drag_coefficient_ishii_zuber_ratio(
+                eotvos,
+            )
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1855,9 +3891,41 @@ pub unsafe extern "C" fn rm_fluidparticles_distorted_drag_coefficient_ishii_zube
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_grace_terminal_velocity_ratio(diameter: RmRatio, rho_particle: RmRatio, rho_fluid: RmRatio, mu: RmRatio, surface_tension: RmRatio, g: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_grace_terminal_velocity_ratio(
+    diameter: RmRatio,
+    rho_particle: RmRatio,
+    rho_fluid: RmRatio,
+    mu: RmRatio,
+    surface_tension: RmRatio,
+    g: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "surface_tension", "g", "out"], || ricemath_fluid_particles::fluid_particle::grace_terminal_velocity_ratio(crate::pair(diameter), crate::pair(rho_particle), crate::pair(rho_fluid), crate::pair(mu), crate::pair(surface_tension), crate::pair(g))) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "mu",
+                "surface_tension",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::fluid_particle::grace_terminal_velocity_ratio(
+                    crate::pair(diameter),
+                    crate::pair(rho_particle),
+                    crate::pair(rho_fluid),
+                    crate::pair(mu),
+                    crate::pair(surface_tension),
+                    crate::pair(g),
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1868,9 +3936,41 @@ pub unsafe extern "C" fn rm_fluidparticles_grace_terminal_velocity_ratio(diamete
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_grace_terminal_velocity_i64(diameter: i64, rho_particle: i64, rho_fluid: i64, mu: i64, surface_tension: i64, g: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_grace_terminal_velocity_i64(
+    diameter: i64,
+    rho_particle: i64,
+    rho_fluid: i64,
+    mu: i64,
+    surface_tension: i64,
+    g: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter", "rho_particle", "rho_fluid", "mu", "surface_tension", "g", "out"], || ricemath_fluid_particles::fluid_particle::grace_terminal_velocity_ratio(diameter, rho_particle, rho_fluid, mu, surface_tension, g)) };
+    let result = unsafe {
+        scalar_result(
+            out,
+            &[
+                "diameter",
+                "rho_particle",
+                "rho_fluid",
+                "mu",
+                "surface_tension",
+                "g",
+                "out",
+            ],
+            || {
+                ricemath_fluid_particles::fluid_particle::grace_terminal_velocity_ratio(
+                    diameter,
+                    rho_particle,
+                    rho_fluid,
+                    mu,
+                    surface_tension,
+                    g,
+                )
+            },
+        )
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1881,9 +3981,19 @@ pub unsafe extern "C" fn rm_fluidparticles_grace_terminal_velocity_i64(diameter:
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_jeschar_ratio(diameter_ratio: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_jeschar_ratio(
+    diameter_ratio: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter_ratio", "out"], || ricemath_fluid_particles::random_bed::random_bed_voidage_jeschar_ratio(crate::pair(diameter_ratio))) };
+    let result = unsafe {
+        scalar_result(out, &["diameter_ratio", "out"], || {
+            ricemath_fluid_particles::random_bed::random_bed_voidage_jeschar_ratio(crate::pair(
+                diameter_ratio,
+            ))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1894,9 +4004,17 @@ pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_jeschar_ratio(diam
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_jeschar_i64(diameter_ratio: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_jeschar_i64(
+    diameter_ratio: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter_ratio", "out"], || ricemath_fluid_particles::random_bed::random_bed_voidage_jeschar_ratio(diameter_ratio)) };
+    let result = unsafe {
+        scalar_result(out, &["diameter_ratio", "out"], || {
+            ricemath_fluid_particles::random_bed::random_bed_voidage_jeschar_ratio(diameter_ratio)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1907,9 +4025,19 @@ pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_jeschar_i64(diamet
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_dixon_ratio(diameter_ratio: RmRatio, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_dixon_ratio(
+    diameter_ratio: RmRatio,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter_ratio", "out"], || ricemath_fluid_particles::random_bed::random_bed_voidage_dixon_ratio(crate::pair(diameter_ratio))) };
+    let result = unsafe {
+        scalar_result(out, &["diameter_ratio", "out"], || {
+            ricemath_fluid_particles::random_bed::random_bed_voidage_dixon_ratio(crate::pair(
+                diameter_ratio,
+            ))
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
@@ -1920,9 +4048,17 @@ pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_dixon_ratio(diamet
 /// A non-null `out` must point to aligned, writable storage of the result type.
 /// `detail` must be null or valid for a write of one detail struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_dixon_i64(diameter_ratio: i64, out: *mut f64, detail: *mut RmFluidparticlesErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_fluidparticles_random_bed_voidage_dixon_i64(
+    diameter_ratio: i64,
+    out: *mut f64,
+    detail: *mut RmFluidparticlesErrorDetail,
+) -> i32 {
     // SAFETY: the caller guarantees valid output storage.
-    let result = unsafe { scalar_result(out, &["diameter_ratio", "out"], || ricemath_fluid_particles::random_bed::random_bed_voidage_dixon_ratio(diameter_ratio)) };
+    let result = unsafe {
+        scalar_result(out, &["diameter_ratio", "out"], || {
+            ricemath_fluid_particles::random_bed::random_bed_voidage_dixon_ratio(diameter_ratio)
+        })
+    };
     // SAFETY: the caller guarantees valid, separate detail storage.
     unsafe { finish(result, detail) }
 }
