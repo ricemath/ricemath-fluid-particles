@@ -725,7 +725,7 @@ def version() -> str:
 def outputs() -> dict[str, str]:
     """Map each generated path to its text."""
     funcs = functions()
-    names = ["version", "drag_law"] + [n for n, _ in funcs] + list(MOTION)
+    names = ["version", "drag_law"] + [n for n, _ in funcs] + [m + x for m in MOTION for x in ("", "_f32")]
     says = comments()
     found = {
         "r/DESCRIPTION": (
