@@ -305,6 +305,8 @@ static int measured_dispatch(const char *name, int nlhs, mxArray *plhs[], int nr
   return 0;
 }
 
+#include "motion.h"
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[96];
@@ -320,6 +322,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   }
   if (strcmp(name, "functions") == 0) {
     plhs[0] = function_names();
+    return;
+  }
+  if (strcmp(name, "basset_history_force") == 0 || strcmp(name, "particle_trajectory_step") == 0) {
+    run_motion(name, nlhs, plhs, nrhs, prhs);
     return;
   }
   const rm_entry *e = find_entry(name);
