@@ -1,0 +1,1 @@
+- Added python/tests/test_examples_page.py: it runs the Python block of each example on docs/pages/examples.md and fails when a printed text differs from the page result or an example has no Python block.

@@ -1,0 +1,1 @@
+- Language gates: the Kotlin, PHP, Swift and Visual Basic gate scripts stop with `MISSING TOOL: NAME` and status 1 when their tool is not installed. They no longer print a skipped check. A new gate step (`tools/gate.d/64-language-gate-tools.sh`) checks this.
