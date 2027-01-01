@@ -1712,6 +1712,11 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
 
 - **Method:** The speed moves from `v0` to `v_terminal` with an exponential decay.
 
+The Rust modules also provide `law::drag_coefficient_u` (dimensionless),
+`law::settling_velocity_u` (m/s) and `particle_motion::basset_history_force_u`
+(N) for independent measured inputs, including shape fields and history samples.
+Examples and input rules are in their Rust API documentation.
+
 ## Errors
 
 Each function returns `Result<T, Error>`. All inputs must be finite.

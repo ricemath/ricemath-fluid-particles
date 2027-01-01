@@ -6,7 +6,7 @@
 use crate::Float;
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
-const STEP: f64 = (1.0 / 1000.0);
+const STEP: f64 = 1.0 / 1000.0;
 const TRIES: usize = 8;
 const NO_SLOPE: UncertainError = UncertainError::Unavailable(Unavailable {
     reason: "no single finite slope at this input",
@@ -25,7 +25,9 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
     let narrow = (right2 - left2) / h;
     let slope = (4.0 * narrow - wide) / 3.0;
     let bend = (right1 - 2.0 * f0 + left1).abs() / h;
-    let limit = (1.0 / 10000.0) * (right.abs() + left.abs()) + (1.0 / 1000.0) * bend + noise(h, [f0, right1, left1]);
+    let limit = (1.0 / 10000.0) * (right.abs() + left.abs())
+        + (1.0 / 1000.0) * bend
+        + noise(h, [f0, right1, left1]);
     let agree = (right - left).abs() <= limit && (slope - narrow).abs() <= limit;
     (agree && slope.is_finite()).then_some(slope)
 }
@@ -103,7 +105,7 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 mod tests {
     use super::slope;
     #[cfg(not(feature = "std"))]
-use crate::Float;
+    use crate::Float;
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
         let near = |a: Option<f64>, b: f64| {
@@ -112,14 +114,27 @@ use crate::Float;
                 "{a:?} {b}"
             );
         };
-        near(slope(&|x| Some(libm::sin(x)), (6.0 / 5.0), (1.0 / 100.0)), libm::cos((6.0 / 5.0)));
+        near(
+            slope(&|x| Some(libm::sin(x)), (6.0 / 5.0), (1.0 / 100.0)),
+            libm::cos((6.0 / 5.0)),
+        );
         near(slope(&|x| Some(x * x), 0.0, (1.0 / 2.0)), 0.0);
-        near(slope(&|x| Some(libm::exp(x)), 5.0, (1.0 / 1000000000.0)), libm::exp(5.0));
+        near(
+            slope(&|x| Some(libm::exp(x)), 5.0, (1.0 / 1000000000.0)),
+            libm::exp(5.0),
+        );
         near(
             slope(&|x| (x >= 0.0).then(|| libm::pow(x, (3.0 / 2.0))), 4.0, 9.0),
             3.0,
         );
-        near(slope(&|x: f64| Some((x - 1.0).abs()), (10001.0 / 10000.0), (1.0 / 10.0)), 1.0);
+        near(
+            slope(
+                &|x: f64| Some((x - 1.0).abs()),
+                (10001.0 / 10000.0),
+                (1.0 / 10.0),
+            ),
+            1.0,
+        );
     }
     #[test]
     fn domain_edges_use_one_side() {
@@ -137,14 +152,22 @@ use crate::Float;
         assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, (1.0 / 10.0)), None);
         assert_eq!(
             slope(
-                &|x| Some(if x < 1.0 { x } else { (101.0 / 100.0) * x - (1.0 / 100.0) }),
+                &|x| Some(if x < 1.0 {
+                    x
+                } else {
+                    (101.0 / 100.0) * x - (1.0 / 100.0)
+                }),
                 1.0,
                 (1.0 / 10.0)
             ),
             None
         );
         assert_eq!(
-            slope(&|x| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, (1.0 / 10.0)),
+            slope(
+                &|x| Some(if x < 3.0 { 0.0 } else { 1.0 }),
+                3.0,
+                (1.0 / 10.0)
+            ),
             None
         );
         assert_eq!(

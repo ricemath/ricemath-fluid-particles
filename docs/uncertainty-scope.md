@@ -171,6 +171,8 @@ functions, and helpers.
 | `di_felice_wall_factor_propagate` | hindered | not in scope | uncertainty companion, not a plain function |
 | `drag_coefficient` | law | not in scope | takes a DragLaw choice, not only real numbers; the law functions carry the seams |
 | `settling_velocity` | law | not in scope | takes a DragLaw choice and solves by iteration; the law functions carry the seams |
+| `drag_coefficient_u` | law | not in scope | uncertainty companion, not a plain function |
+| `settling_velocity_u` | law | not in scope | uncertainty companion, not a plain function |
 | `power_law_particle_reynolds_number` | non_newtonian | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `power_law_drag_coefficient_amu` | non_newtonian | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `power_law_drag_coefficient_kmy` | non_newtonian | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
@@ -223,6 +225,7 @@ functions, and helpers.
 | `ergun_superficial_velocity_u` | packed_bed | not in scope | uncertainty companion, not a plain function |
 | `ergun_superficial_velocity_propagate` | packed_bed | not in scope | uncertainty companion, not a plain function |
 | `basset_history_force` | particle_motion | not in scope | takes an array (the velocity history) |
+| `basset_history_force_u` | particle_motion | not in scope | uncertainty companion, not a plain function |
 | `particle_trajectory_step` | particle_motion | not in scope | takes an array (the state) and a callback |
 | `random_bed_voidage_jeschar` | random_bed | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
 | `random_bed_voidage_dixon` | random_bed | in scope | finite real inputs; the Errors section of the rustdoc lists the range checks |
@@ -262,21 +265,21 @@ A jump makes the affected output unavailable.
 
 | Function | Source | Seam | Step | Slope left | Slope right | std_dev (typical) | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `richardson_zaki_exponent` | `src/hindered.rs:98` | re = 0.2, wall_ratio = 0.0 | -0.0848153 | 0.0 | -0.684778 | 0.00136956 | jump |
-| `richardson_zaki_exponent` | `src/hindered.rs:98` | re = 0.2, wall_ratio = 0.1 | -0.198247 | 0.0 | -0.960263 | 0.00192053 | jump |
-| `richardson_zaki_exponent` | `src/hindered.rs:100` | re = 1.0, wall_ratio = 0.0 | 0.1 | -0.1305 | -0.445 | 0.00445 | jump |
-| `richardson_zaki_exponent` | `src/hindered.rs:100` | re = 1.0, wall_ratio = 0.1 | 0.15 | -0.183 | -0.625 | 0.00625 | jump |
-| `richardson_zaki_exponent` | `src/hindered.rs:102` | re = 200.0, wall_ratio = 0.0 | -2.61973e-33 | -0.00130987 | -0.00130987 | 0.00261973 | corner |
-| `richardson_zaki_exponent` | `src/hindered.rs:102` | re = 200.0, wall_ratio = 0.1 | -1.05967 | -0.0018397 | -0.00130987 | 0.0036794 | jump |
-| `richardson_zaki_exponent` | `src/hindered.rs:104` | re = 500.0, wall_ratio = 0.0 | -0.000358337 | -0.000478072 | 0.0 | 0.00239036 | jump |
-| `richardson_zaki_exponent` | `src/hindered.rs:104` | re = 500.0, wall_ratio = 0.1 | -0.000358337 | -0.000478072 | 0.0 | 0.00239036 | jump |
-| `bubble_drag_coefficient_tomiyama_clean` | `src/fluid_particle.rs:172` | Eo = 1.0, re = 43.3976 (cap: min(...) switches at 16/Re (1 + 0.15 Re^0.687) = 48/Re) | -3.93002e-32 | -0.0138137 | -0.0254865 | 0.0110605 | corner |
-| `bubble_drag_coefficient_tomiyama_clean` | `src/fluid_particle.rs:172` | Eo = 1.0, re = 90.0 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -5.92593e-33 | -0.00592593 | 0.0 | 0.00533333 | corner |
-| `bubble_drag_coefficient_tomiyama_clean` | `src/fluid_particle.rs:172` | Eo = 10.0, re = 17.3483 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -7.08887e-32 | -0.0708887 | 0.0 | 0.012298 | corner |
-| `bubble_drag_coefficient_tomiyama_contaminated` | `src/fluid_particle.rs:172` | Eo = 1.0, re = 578.07 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -3.38118e-34 | -0.000338118 | 0.0 | 0.00195456 | corner |
-| `bubble_drag_coefficient_tomiyama_contaminated` | `src/fluid_particle.rs:172` | Eo = 10.0, re = 33.8422 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -3.2013e-32 | -0.032013 | 0.0 | 0.0108339 | corner |
-| `grace_terminal_velocity` | `src/fluid_particle.rs:323` | H = 59.3 (J changes from 0.94 H^0.757 to 3.42 H^0.441); air bubble in water, d = 0.00296538 m | 0.000371328 | 49.246 | -6.80046 | 0.00146033 | jump |
-| `stokes_transient_distance` | `src/transient.rs:185` | time / tau = 0.5 (series below, closed form above: one function, per v_terminal tau) | 7.86939e-31 | 0.393469 | 0.393469 | 0.00196735 | corner |
+| `richardson_zaki_exponent` | `src/hindered.rs:104` | re = 0.2, wall_ratio = 0.0 | -0.0848153 | 0.0 | -0.684778 | 0.00136956 | jump |
+| `richardson_zaki_exponent` | `src/hindered.rs:104` | re = 0.2, wall_ratio = 0.1 | -0.198247 | 0.0 | -0.960263 | 0.00192053 | jump |
+| `richardson_zaki_exponent` | `src/hindered.rs:106` | re = 1.0, wall_ratio = 0.0 | 0.1 | -0.1305 | -0.445 | 0.00445 | jump |
+| `richardson_zaki_exponent` | `src/hindered.rs:106` | re = 1.0, wall_ratio = 0.1 | 0.15 | -0.183 | -0.625 | 0.00625 | jump |
+| `richardson_zaki_exponent` | `src/hindered.rs:108` | re = 200.0, wall_ratio = 0.0 | -2.61973e-33 | -0.00130987 | -0.00130987 | 0.00261973 | corner |
+| `richardson_zaki_exponent` | `src/hindered.rs:108` | re = 200.0, wall_ratio = 0.1 | -1.05967 | -0.0018397 | -0.00130987 | 0.0036794 | jump |
+| `richardson_zaki_exponent` | `src/hindered.rs:110` | re = 500.0, wall_ratio = 0.0 | -0.000358337 | -0.000478072 | 0.0 | 0.00239036 | jump |
+| `richardson_zaki_exponent` | `src/hindered.rs:110` | re = 500.0, wall_ratio = 0.1 | -0.000358337 | -0.000478072 | 0.0 | 0.00239036 | jump |
+| `bubble_drag_coefficient_tomiyama_clean` | `src/fluid_particle.rs:188` | Eo = 1.0, re = 43.3976 (cap: min(...) switches at 16/Re (1 + 0.15 Re^0.687) = 48/Re) | -3.93002e-32 | -0.0138137 | -0.0254865 | 0.0110605 | corner |
+| `bubble_drag_coefficient_tomiyama_clean` | `src/fluid_particle.rs:188` | Eo = 1.0, re = 90.0 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -5.92593e-33 | -0.00592593 | 0.0 | 0.00533333 | corner |
+| `bubble_drag_coefficient_tomiyama_clean` | `src/fluid_particle.rs:188` | Eo = 10.0, re = 17.3483 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -7.08887e-32 | -0.0708887 | 0.0 | 0.012298 | corner |
+| `bubble_drag_coefficient_tomiyama_contaminated` | `src/fluid_particle.rs:188` | Eo = 1.0, re = 578.07 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -3.38118e-34 | -0.000338118 | 0.0 | 0.00195456 | corner |
+| `bubble_drag_coefficient_tomiyama_contaminated` | `src/fluid_particle.rs:188` | Eo = 10.0, re = 33.8422 (floor: max(...) switches at the floor 8/3 Eo/(Eo + 4)) | -3.2013e-32 | -0.032013 | 0.0 | 0.0108339 | corner |
+| `grace_terminal_velocity` | `src/fluid_particle.rs:359` | H = 59.3 (J changes from 0.94 H^0.757 to 3.42 H^0.441); air bubble in water, d = 0.00296538 m | 0.000371328 | 49.246 | -6.80046 | 0.00146033 | jump |
+| `stokes_transient_distance` | `src/transient.rs:197` | time / tau = 0.5 (series below, closed form above: one function, per v_terminal tau) | 7.86939e-31 | 0.393469 | 0.393469 | 0.00196735 | corner |
 
 Range limits (an error above or below a stated value, such as `STOKES_RE_MAX`) are not seams: the
 function returns an error there and no value. A function of the first table that is not in the
@@ -292,10 +295,6 @@ The fifteen drag functions in part 1 have no formula corners or jumps.
 Not seams, listed so that they are not mistaken for one: the minimum and maximum scaling in
 `almedeij_drag_coefficient` (a guard against overflow; the value is the same), and the bisection
 of `wen_yu_voidage_inertial` and `wen_yu_voidage_viscous` (a solver, with no change of formula).
-
-## Ada coverage gate
-
-`tools/check_ada_coverage.py` fails when a C function with a `_u` or `_propagate` form has no same-name Ada overload. The exemption list (`EXEMPT` in that file) is empty: no function is exempt, and each of the functions above has an Ada `Measured` overload. `docs/ada.md` lists them in a table that `tools/gen_ada_uncertain_docs.py` writes.
 
 Go: every function of the first table has a `U` and a `Propagate` form in `go/`; the table of
 `docs/go.md` lists them. `tests/go_uncertain_coverage.rs`, run by the gate, reads the C header and

@@ -54,8 +54,8 @@ hindered	francis_wall_factor	yes	native	yes	rounded	yes		0.0_f64
 hindered	haberman_sayre_wall_factor	yes	native	yes	rounded	yes		0.0_f64	
 hindered	munroe_wall_factor	yes	native	yes	rounded	yes		0.0_f64	
 hindered	di_felice_wall_factor	yes	native	yes	rounded	yes		1.0_f64, 0.0	
-law	drag_coefficient	yes	native	yes	rounded	yes		DragLaw::Stokes, 0.5	uncertain: to do
-law	settling_velocity	yes	native	yes	rounded	yes		DragLaw::Stokes, 0.5, 3.0, 1.0, 0.5, 18.0	uncertain: to do
+law	drag_coefficient	yes	native	yes	rounded	yes		DragLaw::Stokes, 0.5	
+law	settling_velocity	yes	native	yes	rounded	yes		DragLaw::Stokes, 0.5, 3.0, 1.0, 0.5, 18.0	
 non_newtonian	power_law_particle_reynolds_number	yes	native	yes	rounded	yes		0.1, 0.001, 1000.0, 1.0, 0.8	
 non_newtonian	power_law_drag_coefficient_amu	yes	native	yes	rounded	yes		0.5_f64, 1.0	
 non_newtonian	power_law_drag_coefficient_kmy	yes	native	yes	rounded	yes		0.5_f64, 1.0	
@@ -73,8 +73,8 @@ packed_bed	ergun_pressure_gradient	yes	native	yes	rounded	yes		1.0 / 512.0, 0.5,
 packed_bed	kta_pressure_gradient	yes	native	yes	rounded	yes		1.0_f64 / 512.0, 0.375, 5.0 / 16_384.0, 1024.0, 1.0 / 1024.0	
 packed_bed	kozeny_carman_pressure_gradient	yes	native	yes	rounded	yes		1.0 / 512.0, 0.5, 1.0 / 512.0, 1024.0, 1.0 / 1024.0	
 packed_bed	ergun_superficial_velocity	yes	native	yes	rounded	yes		1.0_f64 / 512.0, 0.5, 2096.0, 1024.0, 1.0 / 1024.0	
-particle_motion	basset_history_force	yes	native	yes	rounded	yes		&[0.0, 1.0], 0.1, 0.001, 1000.0, 0.001	uncertain: to do
-particle_motion	particle_trajectory_step	yes	native	-	-	-		[0.0; 4], crate::particle_motion::SphereInFluid { diameter: 0.001, rho_particle: 2650.0, rho_fluid: 1000.0, mu: 0.001, g: 9.81, fluid_velocity: [0.0; 2] }, 0.001, crate::drag_basic::stokes_drag_coefficient	ratio/integer: generator cannot preserve the callback type; uncertain: to do
+particle_motion	basset_history_force	yes	native	yes	rounded	yes		&[0.0, 1.0], 0.1, 0.001, 1000.0, 0.001	
+particle_motion	particle_trajectory_step	yes	native	-	-	-		[0.0; 4], crate::particle_motion::SphereInFluid { diameter: 0.001, rho_particle: 2650.0, rho_fluid: 1000.0, mu: 0.001, g: 9.81, fluid_velocity: [0.0; 2] }, 0.001, crate::drag_basic::stokes_drag_coefficient	ratio/integer: generator cannot preserve the callback type; 
 random_bed	random_bed_voidage_jeschar	yes	native	yes	rounded	yes		0.1_f64	
 random_bed	random_bed_voidage_dixon	yes	native	yes	rounded	yes		0.5_f64	
 terminal	terminal_reynolds_number	yes	native	-	-	-		9.0_f64, 1.0, crate::drag_basic::stokes_drag_coefficient::<f64>	ratio/integer: generator cannot preserve the callback type; uncertain: to do
