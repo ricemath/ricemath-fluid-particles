@@ -34,7 +34,7 @@ def _evaluate(node: ast.expr, names: dict[str, Fraction]) -> Fraction:
     if isinstance(node, ast.Name):
         return names[node.id]
     assert isinstance(node, ast.Constant)
-    return Fraction(node.value)
+    return Fraction(str(node.value))
 
 
 def _rows() -> list[dict[str, str]]:
@@ -84,11 +84,11 @@ def test_coverage_every_form_of_the_list_is_here_or_named_on_the_page() -> None:
         if row["f32"] != "-" and hasattr(fp, row["function"]) and row["module"] != "batch":
             assert callable(getattr(fp, row["function"] + "_f32", None)), row["function"]
     for name in _forms.FORMS:
-        assert name + "_ratio" not in fp.__all__, name
-        assert name + "_i64" not in fp.__all__, name
+        assert name + "_ratio" not in vars(fp)["__all__"], name
+        assert name + "_i64" not in vars(fp)["__all__"], name
 
 
-@pytest.mark.parametrize("row", HAS_C_FORM, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", HAS_C_FORM, ids=operator.itemgetter("function"))
 def test_ratio_form_matches_the_plain_function_or_the_exact_ratio(
     row: dict[str, str],
 ) -> None:
@@ -114,7 +114,7 @@ def test_ratio_form_matches_the_plain_function_or_the_exact_ratio(
         assert result == expected, name
 
 
-@pytest.mark.parametrize("row", HAS_C_FORM, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", HAS_C_FORM, ids=operator.itemgetter("function"))
 def test_integer_form_matches_the_plain_function(row: dict[str, str]) -> None:
     """Given whole numbers near the example, the integer form equals the plain form."""
     name = row["function"]
@@ -133,7 +133,7 @@ def test_integer_form_matches_the_plain_function(row: dict[str, str]) -> None:
         assert result == expected
 
 
-@pytest.mark.parametrize("row", HAS_C_FORM, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", HAS_C_FORM, ids=operator.itemgetter("function"))
 def test_f32_form_matches_the_f32_function(row: dict[str, str]) -> None:
     """Given numpy.float32 values, when the name runs, then it equals the _f32 function."""
     np = pytest.importorskip("numpy")
@@ -154,7 +154,7 @@ def test_two_to_the_53_plus_one_is_an_error() -> None:
     with pytest.raises(OverflowError):
         fp.schiller_naumann_drag_coefficient(big)
     with pytest.raises(OverflowError):
-        fp.schiller_naumann_drag_coefficient(Fraction(big, 2))
+        fp.schiller_naumann_drag_coefficient(Fraction(big, 2))  # type: ignore[arg-type]
     with pytest.raises(OverflowError):  # a float beside the int: the plain form checks the int
         fp.archimedes_number(1.0, 1.0, 1.0, big, 1.0)
 

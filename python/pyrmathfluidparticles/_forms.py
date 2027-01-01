@@ -19,8 +19,9 @@ import functools
 import importlib
 import inspect
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from fractions import Fraction
+from typing import Any
 
 from ._forms_table import FORMS_TEXT, NO_C_FORM
 
@@ -96,7 +97,7 @@ def _native(name: str, *, integer: bool, exact: bool) -> Function:
 
 
 def _raise(status: int, detail: object) -> None:
-    package = sys.modules[__package__ or ""]  # the classes of the layer in use
+    package = sys.modules[str(__package__)]  # the classes of the layer in use
     classes = {
         1: package.InvalidInputError,
         2: package.OutOfRangeError,
@@ -131,9 +132,9 @@ def call_ratio(name: str, pairs: list[tuple[int, int]], *, integer: bool = False
     return Fraction(ratio.num, ratio.den) if exact else number.value
 
 
-def wrap(table: dict[str, Function]) -> dict[str, Function]:
+def wrap(table: Mapping[str, Function]) -> dict[str, Function]:
     """Return the table with each function that has a form replaced by its type-looking name."""
-    result = dict(table)
+    result = {**table}
     for name, (_, has_integer, has_f32, _) in FORMS.items():
         plain = table.get(name)
         if plain is None:
@@ -141,6 +142,10 @@ def wrap(table: dict[str, Function]) -> dict[str, Function]:
         f32 = table.get(name + "_f32") if has_f32 else None
         result[name] = _make(name, plain, f32, has_integer=has_integer)
     return result
+
+
+def _pair(x: Any, kind: str) -> tuple[int, int]:
+    return (x, 1) if kind == "i" else (x.numerator, x.denominator)
 
 
 def _make(name: str, plain: Function, f32: Function | None, *, has_integer: bool) -> Function:
@@ -160,18 +165,15 @@ def _make(name: str, plain: Function, f32: Function | None, *, has_integer: bool
         if "o" in kinds or not args:
             return plain(*args)
         if set(kinds) == {"s"} and f32 is not None:
-            return f32(*[float(x) for x in args])  # type: ignore[call-overload]
+            return f32(*map(float, args))  # type: ignore[call-overload]
         if not ({"f", "s"} & set(kinds)):
-            pairs = [
-                (x, 1) if k == "i" else (x.numerator, x.denominator)  # type: ignore[attr-defined]
-                for x, k in zip(args, kinds, strict=True)
-            ]
+            pairs = list(map(_pair, args, kinds))
             integer = has_integer and set(kinds) == {"i"}
             if not integer and ratio_kind == "-":
                 text = f"{name} has no ratio form; use floats"
                 raise TypeError(text)
             return call_ratio(name, pairs, integer=integer)  # type: ignore[arg-type]
-        return plain(*[_as_float(x, k) for x, k in zip(args, kinds, strict=True)])
+        return plain(*map(_as_float, args, kinds))
 
     call.__dict__["__signature__"] = signature
     return call
