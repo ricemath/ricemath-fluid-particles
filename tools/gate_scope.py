@@ -63,7 +63,13 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL) or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}:
+    if (
+        name.startswith(NEUTRAL)
+        or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}
+        or (name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}
+            and not any(name.startswith(f"docs/{stem}") for _, _, stems in LANGUAGES.values()
+                        for stem in stems))
+    ):
         return ""
     if name.startswith("tests/"):
         return "rust"
@@ -76,8 +82,6 @@ def owner(name: str) -> str | None:
                 return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
         return tool_owner(name)
-    if name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}:
-        return ""
     return None
 
 
@@ -297,7 +301,7 @@ def tool_tests() -> list[str]:
 
 def selection_tests() -> list[str]:
     """Check repository checks, Rust scope, dependencies and sourced gate parts."""
-    text = '''#!/usr/bin/env bash
+    text = """#!/usr/bin/env bash
 step "cargo test"
 true
 step "PHP package tests"
@@ -319,7 +323,7 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     (. "./$part")
 done
 printf '\\nGATE GREEN\\n'
-'''
+"""
     errors = []
     for changed in (["php/a.php"], ["tests/a.rs"], ["README.md"], ["excel/a.ts"]):
         langs = kept(changed)
