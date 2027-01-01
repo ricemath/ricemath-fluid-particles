@@ -36,7 +36,8 @@ for my $suffix (qw(ratio i64)) {
     ok( deferred_number_form( "stokes_drag_coefficient_$suffix", \%c_name ),
         "$suffix form with a plain C function is deferred" );
     ok( !deferred_number_form( "missing_plain_$suffix", \%c_name ),
-        "$suffix suffix without a plain C function stays in coverage" );
+        "$suffix suffix without a plain C function stays in coverage"
+    );
 }
 ok( !deferred_number_form( 'stokes_drag_coefficient', \%c_name ),
     'plain functions stay in coverage' );

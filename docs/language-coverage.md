@@ -9,6 +9,10 @@ reason. The gate runs `tools/check_language_functions.py` to keep this page and 
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | *_i64 | the forms of this language come with its own task |
+| ada | *_ratio | the forms of this language come with its own task |
+| cobol | *_i64 | the forms of this language come with its own task |
+| cobol | *_ratio | the forms of this language come with its own task |
 | cobol | almedeij_drag_coefficient_u | the name is RM-ALMEDEIJ-DRAG-COEFFICIENT-U (the array uncertainty call in RMUNCERTAIN) |
 | cobol | babu_minimum_fluidization_reynolds_u | the name is RM-BABU-MINIMUM-FLUIDIZATION-REYNOLDS-U (the array uncertainty call in RMUNCERTAIN) |
 | cobol | bed_height_at_voidage_u | the name is RM-BED-HEIGHT-AT-VOIDAGE-U (the array uncertainty call in RMUNCERTAIN) |
@@ -48,6 +52,26 @@ reason. The gate runs `tools/check_language_functions.py` to keep this page and 
 | cobol | tran_cong_drag_coefficient_u | the name is RM-TRAN-CONG-DRAG-COEFFICIENT-U (the array uncertainty call in RMUNCERTAIN) |
 | cobol | wen_yu_voidage_inertial_u | the name is RM-WEN-YU-VOIDAGE-INERTIAL-U (the array uncertainty call in RMUNCERTAIN) |
 | cobol | wen_yu_voidage_viscous_u | the name is RM-WEN-YU-VOIDAGE-VISCOUS-U (the array uncertainty call in RMUNCERTAIN) |
+| csharp | *_i64 | the forms of this language come with its own task |
+| csharp | *_ratio | the forms of this language come with its own task |
+| excel | *_i64 | the forms of this language come with its own task |
+| excel | *_ratio | the forms of this language come with its own task |
+| excel-xll | *_i64 | the forms of this language come with its own task |
+| excel-xll | *_ratio | the forms of this language come with its own task |
+| fortran | *_i64 | the forms of this language come with its own task |
+| fortran | *_ratio | the forms of this language come with its own task |
+| go | *_i64 | the forms of this language come with its own task |
+| go | *_ratio | the forms of this language come with its own task |
+| java | *_i64 | the forms of this language come with its own task |
+| java | *_ratio | the forms of this language come with its own task |
+| matlab | *_i64 | the forms of this language come with its own task |
+| matlab | *_ratio | the forms of this language come with its own task |
+| perl | *_i64 | the forms of this language come with its own task |
+| perl | *_ratio | the forms of this language come with its own task |
+| r | *_i64 | the forms of this language come with its own task |
+| r | *_ratio | the forms of this language come with its own task |
+| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | *_ratio | the forms of this language come with its own task |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
