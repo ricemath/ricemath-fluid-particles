@@ -185,3 +185,8 @@ pub fn rouse_drag_coefficient_batch<T: Float>(
 ) -> Result<(), BatchError> {
     kernel::unary(re, out, Law::Rouse)
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
