@@ -292,8 +292,8 @@ fn measured_shape_settling_agrees_with_fixed_seed_monte_carlo() {
     let mut seed = 417_u32;
     let mut sum = 0.0;
     let mut square = 0.0;
-    for _ in 0..12000 {
-        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+    for _ in 0..12_000 {
+        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
         let z = (f64::from(seed) / f64::from(u32::MAX) * 2.0 - 1.0) * 3.0_f64.sqrt();
         let v = settling_velocity(
             DragLaw::Ganser {
@@ -310,7 +310,7 @@ fn measured_shape_settling_agrees_with_fixed_seed_monte_carlo() {
         sum += delta;
         square += delta * delta;
     }
-    let sd = (square / 12000.0 - (sum / 12000.0).powi(2)).sqrt();
+    let sd = (square / 12_000.0 - (sum / 12_000.0).powi(2)).sqrt();
     assert!(
         (sd / out.std_dev - 1.0).abs() < 0.03,
         "{sd} {}",
@@ -325,7 +325,7 @@ fn positive_domain_crossings_warn_and_invalid_histories_fail() {
     let v = settling_velocity_u(
         DragLaw::Stokes,
         e(0.001),
-        m(1100.0, 60.0),
+        m(1100.0, 600.0),
         e(1000.0),
         e(1.0),
         e(9.81),

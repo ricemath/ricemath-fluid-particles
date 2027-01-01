@@ -106,7 +106,7 @@ mod tests {
     fn smooth_functions_have_the_analytic_slope() {
         let near = |a: Option<f64>, b: f64| {
             assert!(
-                a.is_some_and(|a| (a - b).abs() <= 1.0 / 100000000.0 * b.abs().max(1.0)),
+                a.is_some_and(|a| (a - b).abs() <= 1.0 / 100_000_000.0 * b.abs().max(1.0)),
                 "{a:?} {b}"
             );
         };
@@ -116,7 +116,7 @@ mod tests {
         );
         near(slope(&|x| Some(x * x), 0.0, 1.0 / 2.0), 0.0);
         near(
-            slope(&|x| Some(libm::exp(x)), 5.0, 1.0 / 1000000000.0),
+            slope(&|x| Some(libm::exp(x)), 5.0, 1.0 / 1_000_000_000.0),
             libm::exp(5.0),
         );
         near(
@@ -136,11 +136,11 @@ mod tests {
     fn domain_edges_use_one_side() {
         assert!(
             slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 1.0 / 10.0)
-                .is_some_and(|s| (s - 1.0).abs() < 1.0 / 10000000.0)
+                .is_some_and(|s| (s - 1.0).abs() < 1.0 / 10_000_000.0)
         );
         assert!(
             slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 1.0 / 10.0)
-                .is_some_and(|s| (s - 4.0).abs() < 1.0 / 10000000.0)
+                .is_some_and(|s| (s - 4.0).abs() < 1.0 / 10_000_000.0)
         );
     }
     #[test]
