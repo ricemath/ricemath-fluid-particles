@@ -49,7 +49,7 @@ def outputs() -> dict[Path, str]:
             rf"^    (?:law|callback) {name},", source, re.MULTILINE
         )
         if present and row["f32"] != "-":
-            metadata.append(f"  ['{member}', '{name}', 'f32'],")
+            metadata.append(f"  ['{member}', '{name}', 'f32', false],")
         ratio = row["ratio"]
         if (
             name not in signatures
@@ -59,15 +59,15 @@ def outputs() -> dict[Path, str]:
             continue
         args = [s.strip() for s in signatures[name].split(",")]
         supported.append((name, args, ratio == "exact"))
-        metadata.append(f"  ['{member}', '{name}', '{ratio}'],")
+        integer = row["integer"] != "-"
+        metadata.append(f"  ['{member}', '{name}', '{ratio}', {str(integer).lower()}],")
         params = ", ".join(f"{arg}: ExactInput" for arg in args)
         result = "Ratio" if ratio == "exact" else "number"
-        declarations.extend(
-            (
-                f"  {member}Ratio({params}): {result};",
-                f"  {member}I64({params.replace('ExactInput', 'bigint')}): {result};",
+        declarations.append(f"  {member}Ratio({params}): {result};")
+        if integer:
+            declarations.append(
+                f"  {member}I64({params.replace('ExactInput', 'bigint')}): {result};"
             )
-        )
     plain = dict(
         re.findall(
             r"^  (\w+)\((.*)\): number;$", DTS.read_text(encoding="utf-8"), re.MULTILINE
@@ -128,7 +128,7 @@ def outputs() -> dict[Path, str]:
             rust.append("    out.push(result);")
         rust.extend(("    Ok(())", "}", ""))
     js = (
-        "/** @type {[string, string, string][]} */\nconst NUMBER_FORMS = [\n"
+        "/** @type {[string, string, string, boolean][]} */\nconst NUMBER_FORMS = [\n"
         + "\n".join(metadata)
         + "\n];\n"
     )

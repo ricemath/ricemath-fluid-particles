@@ -15,7 +15,10 @@ test('Given listed forms, when coverage runs, then each exists or has a document
   for (const row of table) {
     const name = row.function;
     for (const [column, suffix] of [['f32', 'F32'], ['ratio', 'Ratio'], ['integer', 'I64']]) {
-      if (row[column] === '-') continue;
+      if (row[column] === '-') {
+        assert.equal(Object.hasOwn(module.f64, camel(name) + suffix), false, `${name}${suffix}: absent in table`);
+        continue;
+      }
       if (!module.functionNames.includes(name) || (suffix !== 'F32' && ['drag_coefficient', 'settling_velocity'].includes(name))) {
         assert.ok(page.includes(`\`${name}\``), `${name}: undocumented ${column} exception`);
       } else {
