@@ -218,6 +218,9 @@ def test_live_callback_no_convergence(suffix: str, name: str) -> None:
     with pytest.raises(fp.NoConvergenceError) as caught:
         getattr(fp, name + suffix)(fail, *args)
     assert caught.value is error
+    assert isinstance(error, fp.FluidParticlesError)
+    assert isinstance(error, ArithmeticError)
+    assert getattr(fp, "stokes_drag_coefficient" + suffix)(0.5) == 48.0
     assert (error.kind, error.position, error.name, error.reason) == (4, -1, "", reason)
 
 

@@ -1472,10 +1472,7 @@ fn fluid_sphere_terminal_boundary_neighbors() {
             assert!(call(below).unwrap() <= 1.0);
             assert!(matches!(
                 call(above),
-                Err(Error::OutOfRange {
-                    name: "diameter",
-                    ..
-                })
+                Err(Error::OutOfRange { name: "re", .. })
             ));
         }};
     }
