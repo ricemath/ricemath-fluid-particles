@@ -92,6 +92,8 @@ The usual order of calls goes from the properties of the fluid and the particle 
 
 ## Dimensionless numbers
 
+The plain `name` form takes `f64`; `name_f32` takes `f32` and rounds once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. An exact ratio result stays exact; other ratio results round once. A 64-bit integer that `f64` cannot hold returns an error instead of rounding. The full list is in `docs/number-forms.tsv`. For example, `stokes_drag_coefficient(0.5_f64)` gives `Ok(48.0)`, `stokes_drag_coefficient_f32(0.5_f32)` gives `Ok(48.0)`, `stokes_drag_coefficient_u(Measured::new(0.5_f64, 0.001))` gives a measured result near `48.0`, and `stokes_drag_coefficient_ratio((1, 2))` gives `48/1`.
+
 A dimensionless number has no unit. These three numbers help you judge the flow around a particle.
 
 ### `particle_reynolds_number`

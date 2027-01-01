@@ -1,0 +1,85 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	stokes_drag_coefficient_batch	yes	native	-	-	-		&[0.5_f64, 0.0], &mut out	no ratio form for output slices
+batch	oseen_drag_coefficient_batch	yes	native	-	-	-		&[0.5_f64], &mut out	no ratio form for output slices
+batch	rouse_drag_coefficient_batch	yes	native	-	-	-		&[1.0_f64], &mut out	no ratio form for output slices
+drag_basic	stokes_drag_coefficient	yes	native	yes	exact	yes	24 / re	0.5_f64	
+drag_basic	oseen_drag_coefficient	yes	native	yes	exact	yes	24 / re + 9 / 2	4.0_f64	
+drag_basic	schiller_naumann_drag_coefficient	yes	native	yes	rounded	yes		100.0_f64	
+drag_curve	clift_gauvin_drag_coefficient	yes	native	yes	rounded	yes		1000.0_f64	
+drag_curve	haider_levenspiel_drag_coefficient	yes	native	yes	rounded	yes		1000.0_f64	
+drag_curve	morrison_drag_coefficient	yes	native	yes	rounded	yes		1000.0_f64	
+drag_curve	almedeij_drag_coefficient	yes	native	yes	rounded	yes		1e-6_f64	
+drag_curve	ceylan_drag_coefficient	yes	native	yes	rounded	yes		0.1_f64	
+drag_shape	hadamard_rybczynski_factor	yes	native	yes	exact	yes	(2 / 3 + viscosity_ratio) / (1 + viscosity_ratio)	0.0_f64	
+drag_shape	hadamard_rybczynski_drag_coefficient	yes	native	yes	exact	yes	24 / re * (2 / 3 + viscosity_ratio) / (1 + viscosity_ratio)	0.5_f64, 0.0	
+drag_shape	hadamard_rybczynski_terminal_velocity	yes	native	yes	rounded	yes		1e-4_f64, 1000.01, 1000.0, 1e-3, 0.0, 9.81	
+drag_shape	haider_levenspiel_shape_drag_coefficient	yes	native	yes	rounded	yes		1.0, 0.7	
+drag_shape	ganser_drag_coefficient	yes	native	yes	rounded	yes		1.0, 0.7	
+drag_shape	holzer_sommerfeld_drag_coefficient	yes	native	yes	rounded	yes		100.0_f64, 0.7, 0.6	
+drag_shape	tran_cong_drag_coefficient	yes	native	yes	rounded	yes		100.0_f64, 1.0, 1.0	
+drag_simple	cheng_drag_coefficient	yes	native	yes	rounded	yes		1.0	
+drag_simple	khan_richardson_drag_coefficient	yes	native	yes	rounded	yes		1.0	
+drag_simple	swamee_ojha_drag_coefficient	yes	native	yes	rounded	yes		1.0	
+drag_simple	rouse_drag_coefficient	yes	native	yes	rounded	yes		1.0	
+drag_simple	engelund_hansen_drag_coefficient	yes	native	yes	rounded	yes		1e-6_f64	
+drag_simple	graf_drag_coefficient	yes	native	yes	rounded	yes		1e-6_f64	
+drag_simple	mikhailov_freire_drag_coefficient	yes	native	yes	rounded	yes		1.0_f64	
+fluid_particle	eotvos_number	yes	native	yes	rounded	yes		0.5_f64, 1.0, 9.0, 4.0, 2.0	
+fluid_particle	morton_number	yes	native	yes	rounded	yes		1.0_f64, 3.0, 1.0, 1.0, 9.0	
+fluid_particle	mendelson_bubble_velocity	yes	native	yes	rounded	yes		2.0_f64, 1.0, 3.0, 1.0	
+fluid_particle	davies_taylor_bubble_velocity	yes	native	yes	rounded	yes		1.0_f64, 9.0	
+fluid_particle	bubble_drag_coefficient_tomiyama_clean	yes	native	yes	rounded	yes		1e4_f64, 4.0	
+fluid_particle	bubble_drag_coefficient_tomiyama_contaminated	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+fluid_particle	distorted_drag_coefficient_ishii_zuber	yes	native	yes	rounded	yes		9.0_f64	
+fluid_particle	grace_terminal_velocity	yes	native	yes	rounded	yes		5e-3_f64, 1.2, 998.0, 1e-3, 0.072, 9.81	
+fluidization	wen_yu_voidage_inertial	yes	native	yes	rounded	yes		1.0_f64	
+fluidization	wen_yu_voidage_viscous	yes	native	yes	rounded	yes		1.0_f64	
+fluidization	fluidized_bed_pressure_drop	yes	native	yes	exact	yes	height * (1 - voidage) * (rho_particle - rho_fluid) * g	1.0_f64, 0.5, 2000.0, 1000.0, 10.0	
+fluidization	bed_height_at_voidage	yes	native	yes	exact	yes	height0 * (1 - voidage0) / (1 - voidage)	2.0_f64, 0.4, 0.4	
+fluidization	ergun_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0, 0.4, 1.0	
+fluidization	wen_yu_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0	
+fluidization	chitester_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0	
+fluidization	grace_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0	
+fluidization	richardson_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0_f64	
+fluidization	saxena_vogel_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0_f64	
+fluidization	babu_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0_f64	
+fluidization	thonglimp_minimum_fluidization_reynolds	yes	native	yes	rounded	yes		1.0_f64	
+hindered	richardson_zaki_exponent	yes	native	yes	rounded	yes		1.0, 0.0	
+hindered	garside_al_dibouni_exponent	yes	native	yes	rounded	yes		1.0	
+hindered	rowe_exponent	yes	native	yes	rounded	yes		1.0	
+hindered	hindered_settling_velocity	yes	native	yes	rounded	yes		1.0, 0.5, 4.0	
+hindered	expanded_bed_voidage	yes	native	yes	rounded	yes		0.5, 1.0, 4.0	
+hindered	francis_wall_factor	yes	native	yes	rounded	yes		0.0_f64	
+hindered	haberman_sayre_wall_factor	yes	native	yes	rounded	yes		0.0_f64	
+hindered	munroe_wall_factor	yes	native	yes	rounded	yes		0.0_f64	
+hindered	di_felice_wall_factor	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+law	drag_coefficient	yes	native	-	rounded	yes		DragLaw::Stokes, 0.5	uncertain: to do
+law	settling_velocity	yes	native	-	rounded	yes		DragLaw::Stokes, 0.5, 3.0, 1.0, 0.5, 18.0	uncertain: to do
+non_newtonian	power_law_particle_reynolds_number	yes	native	yes	rounded	yes		0.1, 0.001, 1000.0, 1.0, 0.8	
+non_newtonian	power_law_drag_coefficient_amu	yes	native	yes	rounded	yes		0.5_f64, 1.0	
+non_newtonian	power_law_drag_coefficient_kmy	yes	native	yes	rounded	yes		0.5_f64, 1.0	
+non_newtonian	power_law_terminal_velocity_amu	yes	native	yes	rounded	yes		1e-3_f64, 2500.0, 1000.0, 1.0, 0.8, 9.81	
+non_newtonian	power_law_terminal_velocity_kmy	yes	native	yes	rounded	yes		1e-3_f64, 2500.0, 1000.0, 1.0, 0.8, 9.81	
+non_newtonian	gravity_yield_number	yes	native	yes	rounded	yes		5.0_f64, 0.5, 2000.0, 1000.0, 10.0	
+numbers	particle_reynolds_number	yes	native	yes	rounded	yes		0.1_f64, 1e-3, 1000.0, 1e-3	
+numbers	packed_bed_reynolds_number	yes	native	yes	rounded	yes		0.01_f64, 2e-3, 1000.0, 1e-3, 0.5	
+numbers	archimedes_number	yes	native	yes	rounded	yes		1e-4_f64, 2650.0, 1000.0, 1e-3, 9.80665	
+numbers	dimensionless_diameter	yes	native	yes	rounded	yes		1e-3_f64, 2650.0, 1000.0, 1e-3, 9.81	
+numbers	dimensionless_velocity	yes	native	yes	rounded	yes		-0.1_f64, 2650.0, 1000.0, 1e-3, 9.81	
+numbers	stokes_number	yes	native	yes	rounded	yes		0.1_f64, 1e-3, 2650.0, 1e-3, 0.01	
+numbers	ferguson_church_dimensionless_velocity	yes	native	yes	rounded	yes		1.0_f64, 18.0, 1.0	
+packed_bed	ergun_pressure_gradient	yes	native	yes	rounded	yes		1.0 / 512.0, 0.5, 1.0 / 64.0, 1024.0, 1.0 / 1024.0	
+packed_bed	kta_pressure_gradient	yes	native	yes	rounded	yes		1.0_f64 / 512.0, 0.375, 5.0 / 16_384.0, 1024.0, 1.0 / 1024.0	
+packed_bed	kozeny_carman_pressure_gradient	yes	native	yes	rounded	yes		1.0 / 512.0, 0.5, 1.0 / 512.0, 1024.0, 1.0 / 1024.0	
+packed_bed	ergun_superficial_velocity	yes	native	yes	rounded	yes		1.0_f64 / 512.0, 0.5, 2096.0, 1024.0, 1.0 / 1024.0	
+particle_motion	basset_history_force	yes	native	-	rounded	yes		&[0.0, 1.0], 0.1, 0.001, 1000.0, 0.001	uncertain: to do
+particle_motion	particle_trajectory_step	yes	native	-	-	-		[0.0; 4], crate::particle_motion::SphereInFluid { diameter: 0.001, rho_particle: 2650.0, rho_fluid: 1000.0, mu: 0.001, g: 9.81, fluid_velocity: [0.0; 2] }, 0.001, crate::drag_basic::stokes_drag_coefficient	ratio/integer: generator cannot preserve the callback type; uncertain: to do
+random_bed	random_bed_voidage_jeschar	yes	native	yes	rounded	yes		0.1_f64	
+random_bed	random_bed_voidage_dixon	yes	native	yes	rounded	yes		0.5_f64	
+terminal	terminal_reynolds_number	yes	native	-	-	-		9.0_f64, 1.0, crate::drag_basic::stokes_drag_coefficient::<f64>	ratio/integer: generator cannot preserve the callback type; uncertain: to do
+terminal	terminal_velocity	yes	native	-	-	-		1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0, 1.0, crate::drag_basic::stokes_drag_coefficient::<f64>	ratio/integer: generator cannot preserve the callback type; uncertain: to do
+terminal	stokes_terminal_velocity	yes	native	yes	rounded	yes		1.0_f64 / 2048.0, 2048.0, 1024.0, 1.0 / 64.0, 9.0	
+transient	stokes_relaxation_time	yes	native	yes	exact	yes	rho_particle * diameter**2 / (18 * mu)	1e-4_f64, 2650.0, 1e-3	
+transient	stokes_transient_velocity	yes	native	yes	rounded	yes		0.0_f64, 0.01, -0.5, 0.02	
+transient	stokes_transient_distance	yes	native	yes	rounded	yes		0.0_f64, 0.01, -0.5, 0.02	
