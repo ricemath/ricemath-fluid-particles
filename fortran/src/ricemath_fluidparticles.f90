@@ -2,7 +2,7 @@
 ! Do not edit by hand. The module calls the C library. It holds no error state.
 module ricemath_fluidparticles
   use, intrinsic :: iso_c_binding, only: c_int32_t, c_int64_t, c_double, c_float, &
-    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer, c_loc
+    c_char, c_ptr, c_funptr, c_null_char, c_null_ptr, c_associated, c_f_pointer, c_loc, c_size_t
   implicit none
   private
   public :: rm_result, rm_result32, rm_measured, rm_measured_result, note_text
@@ -270,6 +270,18 @@ module ricemath_fluidparticles
     character(len=128) :: reason = ""
   end type rm_result32
 
+  public :: basset_history_force, particle_trajectory_step, rm_trajectory_result
+  type :: rm_trajectory_result
+    type(rm_result) :: error
+    real(c_double) :: state(4) = 0
+  end type
+
+  public :: basset_history_force_f32, particle_trajectory_step_f32, rm_trajectory_result_f32
+  type :: rm_trajectory_result_f32
+    type(rm_result32) :: error
+    real(c_float) :: state(4) = 0
+  end type
+
   abstract interface
     function rm_drag_fn(re, ctx) bind(C) result(cd)
       import c_double, c_ptr
@@ -304,6 +316,50 @@ module ricemath_fluidparticles
       implicit none
       type(c_ptr) :: ptr
     end function c_version
+    function c_basset_history_force(history, n, dt, diameter, rho_fluid, mu, out, detail) &
+        bind(C, name="rm_fluidparticles_basset_history_force") result(status)
+      import c_int32_t, c_size_t, c_double, rm_c_detail
+      real(c_double), intent(in) :: history(*)
+      integer(c_size_t), value :: n
+      real(c_double), value :: dt, diameter, rho_fluid, mu
+      real(c_double), intent(out) :: out
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_particle_trajectory_step(drag, ctx, state, diameter, rho_particle, rho_fluid, mu, g, &
+        fluid_velocity, dt, out, detail) bind(C, name="rm_fluidparticles_particle_trajectory_step") result(status)
+      import c_int32_t, c_funptr, c_ptr, c_double, rm_c_detail
+      type(c_funptr), value :: drag
+      type(c_ptr), value :: ctx
+      real(c_double), intent(in) :: state(4), fluid_velocity(2)
+      real(c_double), value :: diameter, rho_particle, rho_fluid, mu, g, dt
+      real(c_double), intent(out) :: out(4)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
+    function c_basset_history_force_f32(history, n, dt, diameter, rho_fluid, mu, out, detail) &
+        bind(C, name="rm_fluidparticles_basset_history_force_f32") result(status)
+      import c_int32_t, c_size_t, c_float, rm_c_detail
+      real(c_float), intent(in) :: history(*)
+      integer(c_size_t), value :: n
+      real(c_float), value :: dt, diameter, rho_fluid, mu
+      real(c_float), intent(out) :: out
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_particle_trajectory_step_f32(drag, ctx, state, diameter, rho_particle, rho_fluid, mu, g, &
+        fluid_velocity, dt, out, detail) bind(C, name="rm_fluidparticles_particle_trajectory_step_f32") result(status)
+      import c_int32_t, c_funptr, c_ptr, c_float, rm_c_detail
+      type(c_funptr), value :: drag
+      type(c_ptr), value :: ctx
+      real(c_float), intent(in) :: state(4), fluid_velocity(2)
+      real(c_float), value :: diameter, rho_particle, rho_fluid, mu, g, dt
+      real(c_float), intent(out) :: out(4)
+      type(rm_c_detail), intent(out) :: detail
+      integer(c_int32_t) :: status
+    end function
+
     function c_particle_reynolds_number(velocity, diameter, rho_fluid, mu, out, detail) &
         bind(C, name="rm_fluidparticles_particle_reynolds_number") result(status)
       import c_int32_t, rm_c_detail, c_double
@@ -3423,6 +3479,68 @@ contains
     character(len=32) :: text
     text = text_from_ptr(c_version(), 32)
   end function version
+
+  function basset_history_force(history, dt, diameter, rho_fluid, mu) result(res)
+    real(c_double), intent(in) :: history(:), dt, diameter, rho_fluid, mu
+    type(rm_result) :: res
+    type(rm_c_detail) :: detail
+    real(c_double) :: out
+    integer(c_int32_t) :: status
+    out = 0
+    call clear_detail(detail)
+    status = c_basset_history_force(history, size(history, kind=c_size_t), dt, diameter, rho_fluid, mu, out, detail)
+    res = pack64(status, out, detail)
+  end function
+
+  function particle_trajectory_step(drag, state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt, ctx) result(res)
+    type(c_funptr), intent(in) :: drag
+    real(c_double), intent(in) :: state(4), diameter, rho_particle, rho_fluid, mu, g, fluid_velocity(2), dt
+    type(c_ptr), intent(in), optional :: ctx
+    type(rm_trajectory_result) :: res
+    type(rm_c_detail) :: detail
+    type(c_ptr) :: context
+    real(c_double) :: out(4)
+    integer(c_int32_t) :: status
+    context = c_null_ptr
+    if (present(ctx)) context = ctx
+    out = 0
+    call clear_detail(detail)
+    status = c_particle_trajectory_step(drag, context, state, diameter, rho_particle, rho_fluid, mu, g, &
+        fluid_velocity, dt, out, detail)
+    res%error = pack64(status, out(1), detail)
+    if (status == 0) res%state = out
+  end function
+
+  function basset_history_force_f32(history, dt, diameter, rho_fluid, mu) result(res)
+    real(c_float), intent(in) :: history(:), dt, diameter, rho_fluid, mu
+    type(rm_result32) :: res
+    type(rm_c_detail) :: detail
+    real(c_float) :: out
+    integer(c_int32_t) :: status
+    out = 0
+    call clear_detail(detail)
+    status = c_basset_history_force_f32(history, size(history, kind=c_size_t), dt, diameter, rho_fluid, mu, out, detail)
+    res = pack32(status, out, detail)
+  end function
+
+  function particle_trajectory_step_f32(drag, state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt, ctx) result(res)
+    type(c_funptr), intent(in) :: drag
+    real(c_float), intent(in) :: state(4), diameter, rho_particle, rho_fluid, mu, g, fluid_velocity(2), dt
+    type(c_ptr), intent(in), optional :: ctx
+    type(rm_trajectory_result_f32) :: res
+    type(rm_c_detail) :: detail
+    type(c_ptr) :: context
+    real(c_float) :: out(4)
+    integer(c_int32_t) :: status
+    context = c_null_ptr
+    if (present(ctx)) context = ctx
+    out = 0
+    call clear_detail(detail)
+    status = c_particle_trajectory_step_f32(drag, context, state, diameter, rho_particle, rho_fluid, mu, g, &
+        fluid_velocity, dt, out, detail)
+    res%error = pack32(status, out(1), detail)
+    if (status == 0) res%state = out
+  end function
 
 function particle_reynolds_number(velocity, diameter, rho_fluid, mu) result(res)
   real(c_double), intent(in) :: velocity

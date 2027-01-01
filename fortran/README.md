@@ -4,7 +4,7 @@
 
 This library tells you how small solid particles move through a [fluid](https://en.wikipedia.org/wiki/Fluid), such as a sand grain that sinks in water. It also tells you how a fluid flows through a tube that is full of grains.
 
-![A particle falls at a steady speed when the pull of gravity equals the push of buoyancy and drag together.](../docs/images/forces-on-a-falling-particle.svg)
+![A particle falls at a steady speed when the pull of gravity equals the push of buoyancy and drag together.](../images/forces-on-a-falling-particle.svg)
 
 **What you can do with it:**
 - Find how fast a sand grain sinks in water: [`stokes_terminal_velocity`](#stokes_terminal_velocity) for slow flow, or [`terminal_velocity`](#terminal_velocity) with any drag law.
