@@ -12,6 +12,7 @@ the shell reports an error.
 import asyncio
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -63,25 +64,21 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if (
-        name.startswith(NEUTRAL)
-        or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}
-        or (name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}
-            and not any(name.startswith(f"docs/{stem}") for _, _, stems in LANGUAGES.values()
-                        for stem in stems))
-    ):
+    if name.startswith(NEUTRAL) or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}:
         return ""
     if name.startswith("tests/"):
         return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
-        if name.startswith(folders):
+        patterns = (
+            rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            for stem in stems
+        )
+        if name.startswith(folders) or any(re.fullmatch(pattern, name) for pattern in patterns):
             return lang
-        for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            if re.fullmatch(own, name):
-                return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
         return tool_owner(name)
+    if name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}:
+        return ""
     return None
 
 
@@ -93,10 +90,13 @@ def tool_owner(name: str) -> str | None:
         reverse=True,
     )
     relative = name.removeprefix("tools/")
+    found = set()
     for stem, lang in stems:
-        if re.search(rf"(?<![A-Za-z0-9]){re.escape(stem)}(?![A-Za-z0-9])", relative):
-            return lang
-    return None
+        pattern = rf"(?<![A-Za-z0-9]){re.escape(stem)}(?![A-Za-z0-9])"
+        if re.search(pattern, relative):
+            found.add(lang)
+            relative = re.sub(pattern, "", relative)
+    return found.pop() if len(found) == 1 else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -208,7 +208,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if tool_owner(str(part.relative_to(ROOT))) not in {None, *langs}
     ]
     if omitted:
-        skip = "|".join(omitted)
+        skip = "|".join(shlex.quote(name) for name in omitted)
         short = short.replace(
             "for part in tools/gate.d/[0-9][0-9]-*.sh; do\n",
             "for part in tools/gate.d/[0-9][0-9]-*.sh; do\n"
