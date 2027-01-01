@@ -122,13 +122,13 @@ def call_ratio(name: str, pairs: list[tuple[int, int]], *, integer: bool = False
         if not exact and (abs(num) > _EXACT_INT or den > _EXACT_INT):
             text = f"{num}/{den} is not held exactly by a float (limit 2**53)"
             raise OverflowError(text)
-    out = _Ratio() if exact else ct.c_double()
+    ratio, number = _Ratio(), ct.c_double()
     detail = native.ERROR_DETAIL()
     arguments = [n for n, _ in pairs] if integer else [_Ratio(n, d) for n, d in pairs]
-    status = function(*arguments, ct.byref(out), ct.byref(detail))
+    status = int(function(*arguments, ct.byref(ratio if exact else number), ct.byref(detail)))  # type: ignore[call-overload]
     if status:
         _raise(status, detail)
-    return Fraction(out.num, out.den) if exact else out.value
+    return Fraction(ratio.num, ratio.den) if exact else number.value
 
 
 def wrap(table: dict[str, Function]) -> dict[str, Function]:
