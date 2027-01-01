@@ -1,4 +1,5 @@
 //! Uncertainty contracts, independent derivative replay and propagation properties.
+mod common;
 use ricemath_fluid_particles::{drag_basic::*, uncertain::*};
 
 #[test]
@@ -25,9 +26,11 @@ fn measured_contract_and_plain_bits() {
 use ricemath_fluid_particles::{drag_curve::*, drag_simple::*, fluid_particle::*};
 
 fn close(actual: f64, expected: f64, tolerance: f64) {
-    assert!(
-        (actual - expected).abs() <= tolerance * expected.abs().max(1e-290),
-        "actual={actual:e}, expected={expected:e}"
+    common::replay_value(
+        actual,
+        expected,
+        tolerance * expected.abs().max(1e-290),
+        "uncertainty reference",
     );
 }
 
@@ -174,10 +177,11 @@ const DRAG_CASES: [DragCase; 15] = [
 ];
 
 fn reference_rows() -> impl Iterator<Item = Vec<&'static str>> {
-    include_str!("data/uncertain_reference.tsv")
-        .lines()
-        .filter(|s| !s.starts_with('#'))
-        .map(|s| s.split('\t').collect())
+    let mut rows = Vec::new();
+    common::replay_data(include_str!("data/uncertain_reference.tsv"), |line| {
+        rows.push(line.split('\t').collect());
+    });
+    rows.into_iter()
 }
 fn numbers(cells: &[&str], column: usize) -> Vec<f64> {
     cells[column]

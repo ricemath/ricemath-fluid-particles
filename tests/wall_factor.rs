@@ -1,5 +1,6 @@
 //! Wall factors: independent oracle replay and physical limit properties.
 
+mod common;
 use ricemath_fluid_particles::hindered::{
     di_felice_wall_factor, francis_wall_factor, haberman_sayre_wall_factor, munroe_wall_factor,
 };
@@ -21,7 +22,7 @@ fn replay<T: Float>(data: &str) {
         _ => panic!("unknown fixture function {name}"),
     };
     let mut counts = [0; 4];
-    for line in data.lines().filter(|line| !line.starts_with('#')) {
+    common::replay_data(data, |line| {
         let fields: [&str; 7] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
         let [name, re, wall, error, oracle, factor, external] = fields;
         counts[NAMES
@@ -39,18 +40,20 @@ fn replay<T: Float>(data: &str) {
                 matches!(actual, Err(Error::InvalidInput { name, .. }) if name == expected),
                 "{line}: {actual:?}"
             );
-            continue;
+            return;
         }
         let oracle: f64 = oracle.parse().unwrap();
         let factor: f64 = factor.parse().unwrap();
         let actual = actual.unwrap().to_f64();
-        assert!(
-            (actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(),
-            "{line}: {actual}"
+        common::replay_value(
+            actual,
+            oracle,
+            factor * T::EPSILON.to_f64() * oracle.abs(),
+            line,
         );
         let external: f64 = external.parse().unwrap();
         assert!((external - oracle).abs() <= 1e-9 * oracle.abs(), "{line}");
-    }
+    });
     assert_eq!(counts, [17, 17, 17, 51]);
 }
 

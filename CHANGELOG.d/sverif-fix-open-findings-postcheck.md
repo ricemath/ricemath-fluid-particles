@@ -1,0 +1,1 @@
+- Fix edge-oracle result annotations and group paired cases to pass pyright and refurb; all 78 generated numerical rows remain unchanged.

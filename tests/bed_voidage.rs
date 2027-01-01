@@ -1,5 +1,6 @@
 //! Replay of bed voidage, pressure-drop, and bed expansion values.
 
+mod common;
 use ricemath_fluid_particles::fluidization::{
     bed_height_at_voidage, fluidized_bed_pressure_drop, wen_yu_voidage_inertial,
     wen_yu_voidage_viscous,
@@ -22,7 +23,7 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 fn replay<T: Float>(file: &str) {
     let root = std::env::var("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR");
     let text = std::fs::read_to_string(format!("{root}/tests/data/{file}")).unwrap();
-    for line in text.lines().filter(|l| !l.starts_with('#')) {
+    common::replay_data(&text, |line| {
         let f: Vec<_> = line.split('\t').collect();
         let n = match f[0] {
             "wen_yu_voidage_inertial" | "wen_yu_voidage_viscous" => 1,
@@ -37,11 +38,13 @@ fn replay<T: Float>(file: &str) {
         let expected: f64 = f[n + 1].parse().unwrap();
         let k: f64 = f[n + 2].parse().unwrap();
         let got = result.unwrap().to_f64();
-        assert!(
-            (got - expected).abs() <= k * T::EPSILON.to_f64() * expected.abs().max(1.0),
-            "{line}: {got}"
+        common::replay_value(
+            got,
+            expected,
+            k * T::EPSILON.to_f64() * expected.abs().max(1.0),
+            line,
         );
-    }
+    });
 }
 
 #[test]

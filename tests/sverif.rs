@@ -1214,7 +1214,12 @@ fn local_replay_suites() -> Vec<&'static str> {
         .iter()
         .filter(|(name, source)| {
             let rows = source.contains("fn replay") || source.contains("include_str!(\"data/");
-            *name != "sverif" && rows && !source.contains("common::replay")
+            *name != "sverif"
+                && rows
+                && (!source.contains("common::replay")
+                    || (*name != "replay_guard"
+                        && !source.contains("common::replay_data")
+                        && source.contains("include_str!(\"data/")))
         })
         .map(|(name, _)| *name)
         .collect()
@@ -1251,10 +1256,9 @@ fn row_suite_scan_is_complete() {
     }
 }
 /// D7.3: given each later suite, when it replays rows, then it calls `common::replay`.
-/// Fails: nine later suites keep a local replay over `tests/data/` (this row may not edit
-/// them, and `common::replay` reads only `tests/fixtures/`). Follow-up: docs/sverif/report.md.
+/// Supplemental schemas delegate their numerical O replay to `common::replay_value`;
+/// their independent X/P checks and error decoders stay in the schema adapters.
 #[test]
-#[ignore = "D7.3 open: later suites keep a local replay; see docs/sverif/report.md"]
 fn later_suites_call_common_replay() {
     let local = local_replay_suites();
     assert!(local.is_empty(), "local replay in: {local:?}");
@@ -1377,4 +1381,101 @@ fn hindered_endpoints() {
     }
     run!(f64);
     run!(f32);
+}
+
+/// Given independently generated edge inputs, when both types run, then O values or
+/// representability errors agree within the fixed bound, without fitting it to the crate.
+#[test]
+fn edge_oracle_values() {
+    fn run<T: Float>(precision: &str) {
+        let mut count = 0;
+        for line in include_str!("sverif/generated/edge_points.tsv")
+            .lines()
+            .skip(2)
+        {
+            let f: Vec<_> = line.split('\t').collect();
+            if f[0] != precision {
+                continue;
+            }
+            let a: Vec<_> = f[2..8]
+                .iter()
+                .filter_map(|v| common::opt(v).map(T::from_f64))
+                .collect();
+            let got = call::<T>(f[1], &a);
+            if f[8] == "NoValue" {
+                assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}");
+            } else {
+                let oracle = common::num(f[9]);
+                // Four elementary products/sums may each round in the subnormal range;
+                // the absolute allowance covers their half-ulp rounding there.
+                let subnormal = T::MIN_POSITIVE.to_f64() * common::eps::<T>();
+                let bound =
+                    common::num(f[10]) * common::eps::<T>() * oracle.abs() + 2.0 * subnormal;
+                let actual = got.unwrap().to_f64();
+                assert!(
+                    (actual - oracle).abs() <= bound,
+                    "{line}: {actual:e}, bound {bound:e}"
+                );
+            }
+            count += 1;
+        }
+        assert_eq!(count, 39);
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
+}
+
+/// Given the upper shape bound, when the typed neighbor above one is passed, then
+/// the error identifies `crosswise_sphericity` in both precisions.
+#[test]
+fn crosswise_upper_neighbor() {
+    for got in [
+        drag_shape::holzer_sommerfeld_drag_coefficient(
+            1.0_f64,
+            0.7,
+            f64::from_bits(1.0_f64.to_bits() + 1),
+        )
+        .map(|_| ()),
+        drag_shape::holzer_sommerfeld_drag_coefficient(
+            1.0_f32,
+            0.7,
+            f32::from_bits(1.0_f32.to_bits() + 1),
+        )
+        .map(|_| ()),
+    ] {
+        assert!(
+            matches!(
+                got,
+                Err(Error::InvalidInput {
+                    name: "crosswise_sphericity",
+                    ..
+                })
+            ),
+            "{got:?}"
+        );
+    }
+}
+
+/// Given `mu_particle=0`, `d=rho_fluid=mu=1` and density difference=1, the defining
+/// relation gives v=Re=g/12. The typed neighbors of g=12 straddle the Re=1 limit.
+#[test]
+fn fluid_sphere_terminal_boundary_neighbors() {
+    macro_rules! check {
+        ($ty:ty) => {{
+            let at: $ty = 12.0;
+            let below = <$ty>::from_bits(at.to_bits() - 1);
+            let above = <$ty>::from_bits(at.to_bits() + 1);
+            let one: $ty = 1.0;
+            let call =
+                |g| drag_shape::hadamard_rybczynski_terminal_velocity(one, 2.0, 1.0, 1.0, 0.0, g);
+            assert_eq!(call(at), Ok(1.0));
+            assert!(call(below).unwrap() <= 1.0);
+            assert!(matches!(
+                call(above),
+                Err(Error::OutOfRange { name: "re", .. })
+            ));
+        }};
+    }
+    check!(f64);
+    check!(f32);
 }

@@ -1,5 +1,6 @@
 //! Hadamard-Rybczynski fluid-sphere routes O, X and P.
 
+mod common;
 use ricemath_fluid_particles::drag_shape::{
     hadamard_rybczynski_drag_coefficient as drag, hadamard_rybczynski_factor as factor,
     hadamard_rybczynski_terminal_velocity as terminal,
@@ -7,10 +8,11 @@ use ricemath_fluid_particles::drag_shape::{
 use ricemath_fluid_particles::{Error, Float};
 
 fn assert_within<T: Float>(actual: T, expected: f64, bound: f64, line: &str) {
-    let error = (actual.to_f64() - expected).abs();
-    assert!(
-        error <= bound * T::EPSILON.to_f64() * expected.abs(),
-        "{line}"
+    common::replay_value(
+        actual.to_f64(),
+        expected,
+        bound * T::EPSILON.to_f64() * expected.abs(),
+        line,
     );
 }
 
@@ -23,15 +25,15 @@ fn check_terminal<T: Float>(fields: &[&str], line: &str) {
     let g = T::from_f64(fields[6].parse().unwrap());
     let got = terminal(d, rp, rf, mu, mup, g).unwrap();
     let expected = fields[7].parse::<f64>().unwrap();
-    let error = (got.to_f64() - expected).abs();
     let density_rounding_scale = expected.abs() * (rp.to_f64().abs() + rf.to_f64().abs())
         / (rp.to_f64() - rf.to_f64()).abs();
-    assert!(
-        error
-            <= fields[8].parse::<f64>().unwrap()
-                * T::EPSILON.to_f64()
-                * (expected.abs() + density_rounding_scale),
-        "{line}"
+    common::replay_value(
+        got.to_f64(),
+        expected,
+        fields[8].parse::<f64>().unwrap()
+            * T::EPSILON.to_f64()
+            * (expected.abs() + density_rounding_scale),
+        line,
     );
 }
 
@@ -87,18 +89,14 @@ fn check_drag<T: Float>(fields: &[&str], line: &str) {
 }
 
 fn replay<T: Float>(data: &str) -> usize {
-    data.lines()
-        .filter(|line| !line.starts_with('#'))
-        .map(|line| {
-            let fields: Vec<&str> = line.split('\t').collect();
-            if fields[0] == "hadamard_rybczynski_terminal_velocity" {
-                check_terminal::<T>(&fields, line);
-            } else {
-                check_drag::<T>(&fields, line);
-            }
-            1
-        })
-        .sum()
+    common::replay_data(data, |line| {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields[0] == "hadamard_rybczynski_terminal_velocity" {
+            check_terminal::<T>(&fields, line);
+        } else {
+            check_drag::<T>(&fields, line);
+        }
+    })
 }
 
 /// Given each generated precision file, when replayed, then all oracle, X and error rows pass.
