@@ -1298,6 +1298,58 @@ static SEXP w_random_bed_voidage_dixon_f32(SEXP a_diameter_ratio) {
   return rm_r_result(status, (double)out, &detail);
 }
 
+static SEXP w_basset_history_force(SEXP a_relative_velocity, SEXP a_dt, SEXP a_diameter, SEXP a_rho_fluid, SEXP a_mu) {
+  double out = 0;
+  const R_xlen_t n = Rf_xlength(a_relative_velocity);
+  double *samples = (double *)R_alloc((size_t)(n > 0 ? n : 1), sizeof(double));
+  for (R_xlen_t i = 0; i < n; i++) samples[i] = (double)REAL(a_relative_velocity)[i];
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_basset_history_force(samples, (size_t)n, (double)Rf_asReal(a_dt), (double)Rf_asReal(a_diameter), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_mu), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_particle_trajectory_step(SEXP a_drag, SEXP a_state, SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_mu, SEXP a_g, SEXP a_fluid_velocity, SEXP a_dt) {
+  double state[4], flow[2], out[4] = {0, 0, 0, 0};
+  if (Rf_xlength(a_state) != 4 || Rf_xlength(a_fluid_velocity) != 2) Rf_error("bad vector length");
+  for (int i = 0; i < 4; i++) state[i] = (double)REAL(a_state)[i];
+  for (int i = 0; i < 2; i++) flow[i] = (double)REAL(a_fluid_velocity)[i];
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_particle_trajectory_step(rm_r_drag, (void *)a_drag, state, (double)Rf_asReal(a_diameter), (double)Rf_asReal(a_rho_particle), (double)Rf_asReal(a_rho_fluid), (double)Rf_asReal(a_mu), (double)Rf_asReal(a_g), flow, (double)Rf_asReal(a_dt), out, &detail);
+  if (status != 0) return rm_r_result(status, 0.0, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 4));
+  for (int i = 0; i < 4; i++) REAL(result)[i] = (double)out[i];
+  UNPROTECT(1);
+  return result;
+}
+
+static SEXP w_basset_history_force_f32(SEXP a_relative_velocity, SEXP a_dt, SEXP a_diameter, SEXP a_rho_fluid, SEXP a_mu) {
+  float out = 0;
+  const R_xlen_t n = Rf_xlength(a_relative_velocity);
+  float *samples = (float *)R_alloc((size_t)(n > 0 ? n : 1), sizeof(float));
+  for (R_xlen_t i = 0; i < n; i++) samples[i] = (float)REAL(a_relative_velocity)[i];
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_basset_history_force_f32(samples, (size_t)n, (float)Rf_asReal(a_dt), (float)Rf_asReal(a_diameter), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_mu), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}
+
+static SEXP w_particle_trajectory_step_f32(SEXP a_drag, SEXP a_state, SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_mu, SEXP a_g, SEXP a_fluid_velocity, SEXP a_dt) {
+  float state[4], flow[2], out[4] = {0, 0, 0, 0};
+  if (Rf_xlength(a_state) != 4 || Rf_xlength(a_fluid_velocity) != 2) Rf_error("bad vector length");
+  for (int i = 0; i < 4; i++) state[i] = (float)REAL(a_state)[i];
+  for (int i = 0; i < 2; i++) flow[i] = (float)REAL(a_fluid_velocity)[i];
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = rm_fluidparticles_particle_trajectory_step_f32(rm_r_drag_f32, (void *)a_drag, state, (float)Rf_asReal(a_diameter), (float)Rf_asReal(a_rho_particle), (float)Rf_asReal(a_rho_fluid), (float)Rf_asReal(a_mu), (float)Rf_asReal(a_g), flow, (float)Rf_asReal(a_dt), out, &detail);
+  if (status != 0) return rm_r_result(status, 0.0, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 4));
+  for (int i = 0; i < 4; i++) REAL(result)[i] = (double)out[i];
+  UNPROTECT(1);
+  return result;
+}
+
 typedef struct {
   const char *name;
   int32_t (*wide)(const double *, const double *, const double *, rm_measured_out *, double *,
@@ -1592,6 +1644,10 @@ static const R_CallMethodDef calls[] = {
     {"w_random_bed_voidage_jeschar_f32", (DL_FUNC)&w_random_bed_voidage_jeschar_f32, 1},
     {"w_random_bed_voidage_dixon", (DL_FUNC)&w_random_bed_voidage_dixon, 1},
     {"w_random_bed_voidage_dixon_f32", (DL_FUNC)&w_random_bed_voidage_dixon_f32, 1},
+    {"w_basset_history_force", (DL_FUNC)&w_basset_history_force, 5},
+    {"w_particle_trajectory_step", (DL_FUNC)&w_particle_trajectory_step, 9},
+    {"w_basset_history_force_f32", (DL_FUNC)&w_basset_history_force_f32, 5},
+    {"w_particle_trajectory_step_f32", (DL_FUNC)&w_particle_trajectory_step_f32, 9},
     {NULL, NULL, 0}};
 
 void R_init_ricemathfluidparticles(DllInfo *dll) {

@@ -1,0 +1,2 @@
+- R: `basset_history_force` and `particle_trajectory_step` (and the `_f32` forms) are now in the R package, replayed from tests/data/x34.tsv.
+- R: remove compiled shared-library and object files from the package source tree; tests build in target/.
