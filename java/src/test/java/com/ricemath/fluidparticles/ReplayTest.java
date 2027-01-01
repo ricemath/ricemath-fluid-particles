@@ -92,6 +92,8 @@ public final class ReplayTest {
         while (matcher.find()) {
             String name = matcher.group(1), params = matcher.group(2);
             if (!params.endsWith("*detail") || params.contains("drag_fn") || params.contains("const double *") || params.contains("const float *")) continue;
+            // The forms of this language come with its own task: skip the ratio and integer forms.
+            if (name.endsWith("_ratio") || name.endsWith("_i64") || params.contains("rm_ratio") || params.contains("int64_t")) continue;
             boolean single = name.endsWith("_f32");
             String base = name.replaceFirst("_f32$", "");
             var layouts = new ArrayList<MemoryLayout>();
