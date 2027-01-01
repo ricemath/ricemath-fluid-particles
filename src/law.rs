@@ -293,7 +293,10 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 ///
 /// # See also
 /// [`settling_velocity_u`] propagates physical and shape measurements.
-pub fn drag_coefficient_u<T: Float>(law: DragLaw<Measured<T>>, re: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn drag_coefficient_u<T: Float>(
+    law: DragLaw<Measured<T>>,
+    re: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     match law {
         DragLaw::Stokes => drag_basic::stokes_drag_coefficient_u(re),
         DragLaw::Oseen => drag_basic::oseen_drag_coefficient_u(re),
@@ -309,9 +312,17 @@ pub fn drag_coefficient_u<T: Float>(law: DragLaw<Measured<T>>, re: Measured<T>) 
         DragLaw::Graf => drag_simple::graf_drag_coefficient_u(re),
         DragLaw::MikhailovFreire => drag_simple::mikhailov_freire_drag_coefficient_u(re),
         DragLaw::Almedeij => drag_curve::almedeij_drag_coefficient_u(re),
-        DragLaw::HolzerSommerfeld { sphericity, crosswise_sphericity } => drag_shape::holzer_sommerfeld_drag_coefficient_u(re, sphericity, crosswise_sphericity),
-        DragLaw::TranCong { diameter_ratio, circularity } => drag_shape::tran_cong_drag_coefficient_u(re, diameter_ratio, circularity),
-        DragLaw::HaiderLevenspielShape { sphericity } => drag_shape::haider_levenspiel_shape_drag_coefficient_u(re, sphericity),
+        DragLaw::HolzerSommerfeld {
+            sphericity,
+            crosswise_sphericity,
+        } => drag_shape::holzer_sommerfeld_drag_coefficient_u(re, sphericity, crosswise_sphericity),
+        DragLaw::TranCong {
+            diameter_ratio,
+            circularity,
+        } => drag_shape::tran_cong_drag_coefficient_u(re, diameter_ratio, circularity),
+        DragLaw::HaiderLevenspielShape { sphericity } => {
+            drag_shape::haider_levenspiel_shape_drag_coefficient_u(re, sphericity)
+        }
         DragLaw::Ganser { sphericity } => drag_shape::ganser_drag_coefficient_u(re, sphericity),
     }
 }
@@ -332,10 +343,26 @@ fn map_law<T, U>(law: DragLaw<T>, mut f: impl FnMut(T) -> U) -> DragLaw<U> {
         DragLaw::Graf => DragLaw::Graf,
         DragLaw::MikhailovFreire => DragLaw::MikhailovFreire,
         DragLaw::Almedeij => DragLaw::Almedeij,
-        DragLaw::HolzerSommerfeld { sphericity, crosswise_sphericity } => DragLaw::HolzerSommerfeld { sphericity: f(sphericity), crosswise_sphericity: f(crosswise_sphericity) },
-        DragLaw::TranCong { diameter_ratio, circularity } => DragLaw::TranCong { diameter_ratio: f(diameter_ratio), circularity: f(circularity) },
-        DragLaw::HaiderLevenspielShape { sphericity } => DragLaw::HaiderLevenspielShape { sphericity: f(sphericity) },
-        DragLaw::Ganser { sphericity } => DragLaw::Ganser { sphericity: f(sphericity) },
+        DragLaw::HolzerSommerfeld {
+            sphericity,
+            crosswise_sphericity,
+        } => DragLaw::HolzerSommerfeld {
+            sphericity: f(sphericity),
+            crosswise_sphericity: f(crosswise_sphericity),
+        },
+        DragLaw::TranCong {
+            diameter_ratio,
+            circularity,
+        } => DragLaw::TranCong {
+            diameter_ratio: f(diameter_ratio),
+            circularity: f(circularity),
+        },
+        DragLaw::HaiderLevenspielShape { sphericity } => DragLaw::HaiderLevenspielShape {
+            sphericity: f(sphericity),
+        },
+        DragLaw::Ganser { sphericity } => DragLaw::Ganser {
+            sphericity: f(sphericity),
+        },
     }
 }
 
@@ -363,14 +390,29 @@ fn map_law<T, U>(law: DragLaw<T>, mut f: impl FnMut(T) -> U) -> DragLaw<U> {
 /// # See also
 /// [`drag_coefficient_u`] uses analytic propagation for the selected law.
 pub fn settling_velocity_u<T: Float>(
-    law: DragLaw<Measured<T>>, diameter: Measured<T>, rho_particle: Measured<T>,
-    rho_fluid: Measured<T>, mu: Measured<T>, g: Measured<T>,
+    law: DragLaw<Measured<T>>,
+    diameter: Measured<T>,
+    rho_particle: Measured<T>,
+    rho_fluid: Measured<T>,
+    mu: Measured<T>,
+    g: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let nominal_law = map_law(law, |m| m.value());
-    let value = settling_velocity(nominal_law, diameter.value(), rho_particle.value(), rho_fluid.value(), mu.value(), g.value())?;
+    let value = settling_velocity(
+        nominal_law,
+        diameter.value(),
+        rho_particle.value(),
+        rho_fluid.value(),
+        mu.value(),
+        g.value(),
+    )?;
     let mut shape = [Measured::exact(T::ZERO); 2];
     let mut slots = shape.iter_mut();
-    map_law(law, |m| { if let Some(slot) = slots.next() { *slot = m; } });
+    map_law(law, |m| {
+        if let Some(slot) = slots.next() {
+            *slot = m;
+        }
+    });
     let [a, b] = shape;
     let inputs = [diameter, rho_particle, rho_fluid, mu, g, a, b];
     let x = inputs.map(|m| m.value().to_f64());
@@ -386,10 +428,23 @@ pub fn settling_velocity_u<T: Float>(
         _ => ["sphericity", "crosswise_sphericity"],
     };
     let [a, b] = shape_names;
-    let ([sd], warning) = crate::numeric_slope::std_devs(f, &["diameter", "rho_particle", "rho_fluid", "mu", "g", a, b], &x, &u)?;
+    let ([sd], warning) = crate::numeric_slope::std_devs(
+        f,
+        &["diameter", "rho_particle", "rho_fluid", "mu", "g", a, b],
+        &x,
+        &u,
+    )?;
     let std_dev = T::from_f64(sd);
-    if !std_dev.is_finite() { return Err(crate::uncertain::unavailable("propagated std_dev overflows")); }
-    Ok(Uncertain { value, std_dev, warning })
+    if !std_dev.is_finite() {
+        return Err(crate::uncertain::unavailable(
+            "propagated std_dev overflows",
+        ));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 #[rustfmt::skip]

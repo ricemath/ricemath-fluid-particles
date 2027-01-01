@@ -109,13 +109,13 @@ pub mod hindered;
 pub mod law;
 pub mod non_newtonian;
 pub mod numbers;
+mod numeric_slope;
 pub mod packed_bed;
 pub mod particle_motion;
 pub mod random_bed;
 pub mod terminal;
 pub mod transient;
 pub mod uncertain;
-mod numeric_slope;
 
 pub use batch::{
     BatchError, batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch,

@@ -91,6 +91,117 @@ pub fn basset_history_force<T: Float>(
     value(-(factor * integral))
 }
 
+/// Basset force with independent measured history samples and physical inputs.
+///
+/// # Usage
+/// `work` must have the same length as `relative_velocity`; it receives nominal
+/// samples for the plain call. SI units and input limits match [`basset_history_force`].
+/// The method allocates nothing and takes linear time in the history length.
+///
+/// # Errors
+/// A wrong work length or a plain input error is returned as `UncertainError::Plain`.
+/// Nonfinite uncertainty returns `UncertainError::Unavailable`.
+///
+/// # Examples
+/// ```
+/// use ricemath_fluid_particles::{particle_motion::basset_history_force_u, uncertain::Measured};
+/// let e = Measured::<f64>::exact;
+/// let history = [e(0.0), Measured::new(1.0, 0.01)?];
+/// let force = basset_history_force_u(&history, &mut [0.0; 2], e(0.1), e(0.001), e(1000.0), e(0.001))?;
+/// assert!(force.std_dev > 0.0);
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+/// Precision: the value is the plain `T` result bit for bit; analytic derivatives
+/// and the independent-input root sum of squares use f64, then round to `T`.
+///
+/// # See also
+/// [`basset_history_force`] defines the piecewise-linear history integral.
+pub fn basset_history_force_u<T: Float>(
+    relative_velocity: &[crate::uncertain::Measured<T>],
+    work: &mut [T],
+    dt: crate::uncertain::Measured<T>,
+    diameter: crate::uncertain::Measured<T>,
+    rho_fluid: crate::uncertain::Measured<T>,
+    mu: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    use crate::uncertain::{Uncertain, near, unavailable};
+    if work.len() != relative_velocity.len() {
+        return Err(Error::InvalidInput {
+            name: "work",
+            reason: "must match relative_velocity length",
+        }
+        .into());
+    }
+    for (out, sample) in work.iter_mut().zip(relative_velocity) {
+        *out = sample.value();
+    }
+    let value = basset_history_force(
+        work,
+        dt.value(),
+        diameter.value(),
+        rho_fluid.value(),
+        mu.value(),
+    )?;
+    let [t, d, rho, viscosity] = [dt, diameter, rho_fluid, mu].map(|m| m.value().to_f64());
+    let factor = 1.5 * d * d * libm::sqrt(core::f64::consts::PI * rho * viscosity) / libm::sqrt(t);
+    let mut age = 0.0_f64;
+    let mut root = 0.0_f64;
+    let mut previous = 0.0;
+    let mut sd = 0.0;
+    let mut samples = relative_velocity.iter().rev().peekable();
+    while let Some(sample) = samples.next() {
+        let coefficient = if samples.peek().is_none() {
+            1.0 / root - 2.0 * previous
+        } else {
+            age += 1.0;
+            let next = libm::sqrt(age);
+            let weight = 1.0 / (next + root);
+            let coefficient = 2.0 * (weight - previous);
+            previous = weight;
+            root = next;
+            coefficient
+        };
+        if sample.std_dev() > T::ZERO {
+            sd = libm::hypot(sd, factor * coefficient * sample.std_dev().to_f64());
+        }
+    }
+    let v = value.to_f64();
+    let derivatives = [
+        -0.5 * v / t,
+        2.0 * v / d,
+        0.5 * v / rho,
+        0.5 * v / viscosity,
+    ];
+    let mut warning = None;
+    for ((m, derivative), name) in [dt, diameter, rho_fluid, mu]
+        .into_iter()
+        .zip(derivatives)
+        .zip(["dt", "diameter", "rho_fluid", "mu"])
+    {
+        if m.std_dev() > T::ZERO {
+            sd = libm::hypot(sd, derivative * m.std_dev().to_f64());
+        }
+        warning = warning.or_else(|| {
+            near(
+                m.value().to_f64(),
+                m.std_dev().to_f64(),
+                0.0,
+                f64::INFINITY,
+                name,
+            )
+        });
+    }
+    let std_dev = T::from_f64(sd);
+    if !std_dev.is_finite() {
+        return Err(unavailable("propagated std_dev overflows"));
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
+}
+
 /// The sphere, the fluid and gravity for [`particle_trajectory_step`]. SI units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SphereInFluid<T: Float> {
