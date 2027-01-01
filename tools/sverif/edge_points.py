@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 shape = importlib.import_module("gen_drag_more_shape")
 
 
-def value(name: str, a: list[float]) -> object:
+def value(name: str, a: list[float]) -> mp.mpf:
     """Evaluate the defining relation at 180 digits, including cancellation cases."""
     v = list(map(mp.mpf, a))
     c = mp.mpf
@@ -36,7 +36,7 @@ def value(name: str, a: list[float]) -> object:
     return physical_value(name, v)
 
 
-def drag_value(name: str, a: list[float]) -> object:
+def drag_value(name: str, a: list[float]) -> mp.mpf:
     """Evaluate small-Re drag at arbitrary precision without stable library rewrites."""
     c = mp.mpf
     r = c(a[0])
@@ -61,7 +61,7 @@ def drag_value(name: str, a: list[float]) -> object:
     raise ValueError(name)
 
 
-def physical_value(name: str, v: list) -> object:
+def physical_value(name: str, v: list[mp.mpf]) -> mp.mpf:
     """Evaluate transient, fluid-sphere and settling-number relations."""
     c = mp.mpf
     r = v[0]
@@ -114,12 +114,21 @@ def cases(dtype: type) -> list[tuple[str, list[float]]]:
         )
     )
     for shape in (1.137e-12, 0.99997):
-        rows.append(("holzer_sommerfeld_drag_coefficient", [0.371, shape, shape]))
-        rows.append(("tran_cong_drag_coefficient", [0.371, shape, shape]))
+        rows.extend(
+            (
+                ("holzer_sommerfeld_drag_coefficient", [0.371, shape, shape]),
+                ("tran_cong_drag_coefficient", [0.371, shape, shape]),
+            )
+        )
     for contrast in (0, float(np.finfo(dtype).tiny), float(np.finfo(dtype).max)):
-        rows.append(("hadamard_rybczynski_factor", [contrast]))
-        rows.append(
-            ("hadamard_rybczynski_terminal_velocity", [1.137e-5, 2500, 1000, 0.001, contrast, 9.81])
+        rows.extend(
+            (
+                ("hadamard_rybczynski_factor", [contrast]),
+                (
+                    "hadamard_rybczynski_terminal_velocity",
+                    [1.137e-5, 2500, 1000, 0.001, contrast, 9.81],
+                ),
+            )
         )
     rp = float(np.nextafter(dtype(1000), dtype(np.inf)))
     rows.extend(
