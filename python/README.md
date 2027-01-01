@@ -3356,11 +3356,50 @@ must be at least 0
 
 ## Number types
 
-The functions accept `float` and `int` inputs.
-They also accept other numbers that convert to `float`, for example `Fraction`.
-They return a Python `float`.
-A name without a suffix calculates in f64.
-An `_f32` name rounds the inputs to f32 and calculates in f32.
+One name serves each kind of number. The name looks at the types of the values that you give it.
+
+- All values are `float`: the plain form, in f64. The result is a `float`.
+- An `int` or a `fractions.Fraction` (no `float`): the ratio form. It has no rounding of the input.
+  A formula that only adds, subtracts, multiplies and divides gives an exact `fractions.Fraction`.
+  The other functions round each input once to `float` and give a `float`.
+- A `float` beside an `int` or a `Fraction`: the plain form. An `int` above 2^53 is an error
+  (`OverflowError`), because a `float` cannot hold it. In the ratio form the same limit holds for a
+  function that rounds (2^53 + 1 is an error) and a value of more than 64 bits is an error.
+- All values are `numpy.float32`: the f32 form. The package does not import numpy.
+  The `_f32` names are still there for plain floats.
+- A `bool` is refused with `TypeError`.
+
+```python
+import pyrmathfluidparticles as fp
+from fractions import Fraction
+
+print(repr(fp.stokes_drag_coefficient(0.25)))
+print(repr(fp.stokes_drag_coefficient(Fraction(1, 4))))
+print(fp.schiller_naumann_drag_coefficient(100))
+```
+
+```text
+96.0
+Fraction(96, 1)
+1.091731091094873
+```
+
+The f32 form works the same way with `numpy.float32` values (`fp.stokes_drag_coefficient(np.float32(0.5))`
+gives `48.0`, calculated in f32).
+
+These functions have no ratio or integer form in Python, because the C library has none: an
+argument is a law code, a list or a callback (`capi/README.md`, `docs/c-api.md`).
+
+- `drag_coefficient`, `settling_velocity` and `basset_history_force`: not in the C library.
+- `terminal_reynolds_number`, `terminal_velocity` and `particle_trajectory_step`: a callback.
+- The `_batch` functions and `batch_kernel`: a list in, a list out.
+- These 13 functions have no plain Python name yet, so they have no other form here either:
+  `almedeij_drag_coefficient`, `babu_minimum_fluidization_reynolds`, `bed_height_at_voidage`,
+  `ceylan_drag_coefficient`, `engelund_hansen_drag_coefficient`, `fluidized_bed_pressure_drop`,
+  `graf_drag_coefficient`, `mikhailov_freire_drag_coefficient`,
+  `richardson_minimum_fluidization_reynolds`, `saxena_vogel_minimum_fluidization_reynolds`,
+  `thonglimp_minimum_fluidization_reynolds`, `wen_yu_voidage_inertial` and
+  `wen_yu_voidage_viscous`.
 
 ## Accuracy
 

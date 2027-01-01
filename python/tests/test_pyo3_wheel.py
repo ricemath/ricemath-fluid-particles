@@ -2,6 +2,7 @@
 
 import importlib
 import os
+import struct
 import tomllib
 import zipfile
 from pathlib import Path
@@ -36,7 +37,13 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert native_file is not None
     assert Path(native_file).parent == package
     assert is_abi3_module_name(Path(native_file).name)
-    assert fp.particle_reynolds_number is native.particle_reynolds_number
+    # A public name that looks at its types is a Python function; the compiled one does the work.
+    assert native_file is not None
+    assert "site-packages" in Path(native_file).resolve().parts
+    assert vars(fp)["_TABLE_FUNCTIONS"]["particle_reynolds_number"] is not None
+    args = (1.0, 0.001, 1000.0, 0.001)
+    same = struct.pack("<d", fp.particle_reynolds_number(*args))
+    assert same == struct.pack("<d", native.particle_reynolds_number(*args))
     assert fp.FluidParticlesError is native.FluidParticlesError
 
 
@@ -46,7 +53,15 @@ def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
     names = set(zipfile.ZipFile(WHEEL).namelist())
     assert "-cp311-abi3-" in Path(WHEEL).name
     assert any(is_abi3_module_name(n) and n.startswith("pyrmathfluidparticles/") for n in names)
-    for module in ("__init__", "_native", "_functions", "_laws", "_errors"):
+    for module in (
+        "__init__",
+        "_native",
+        "_functions",
+        "_laws",
+        "_errors",
+        "_forms",
+        "_forms_table",
+    ):
         assert f"pyrmathfluidparticles/{module}.py" in names
     assert any(n.startswith("pyrmathfluidparticles/_lib/") and "capi" in n for n in names)
 

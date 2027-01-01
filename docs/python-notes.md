@@ -2,8 +2,11 @@
 
 ## Number types
 
-A function accepts `float`, `int` and other numbers that convert to `float`.
-It returns a Python `float`.
+A name looks at the types of its values. All `float`: the plain form, and the result is a `float`.
+Only `int` or `Fraction`: the ratio form. A formula with exact arithmetic gives a `Fraction`; the
+other functions round each input once to `float` and give a `float`. A `float` beside an `int` or a
+`Fraction`: the plain form, and an `int` above 2**53 is an error. All `numpy.float32`: the f32 form.
+A `bool` is refused. See the section `Number types` of the package page.
 
 ```python
 from fractions import Fraction
@@ -11,7 +14,8 @@ from fractions import Fraction
 import pyrmathfluidparticles as fp
 
 assert fp.stokes_drag_coefficient(Fraction(1, 2)) == 48.0
-assert type(fp.stokes_drag_coefficient(1)) is float
+assert type(fp.stokes_drag_coefficient(Fraction(1, 2))) is Fraction
+assert type(fp.stokes_drag_coefficient(0.5)) is float
 ```
 
 ## Single precision

@@ -54,6 +54,10 @@ else:
         FUNCTIONS | SETTLING_FUNCTIONS | LAW_FUNCTIONS | X34_FUNCTIONS | MISSING_FUNCTIONS
     )
 
+from ._forms import wrap as _wrap_forms
+
+_TABLE_FUNCTIONS = _wrap_forms(_TABLE_FUNCTIONS)
+
 __all__ = [
     "BadCorrelationError",
     "BadStdDevError",
