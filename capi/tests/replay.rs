@@ -755,12 +755,8 @@ fn error_kind_matrix_and_clearing() {
                 assert_eq!(status, code);
                 assert_eq!(c::rm_fluidparticles_error_kind(status), kind);
                 let mut expected = detail(code);
-                for (target, byte) in expected.field.iter_mut().zip(field.bytes()) {
-                    *target = core::ffi::c_char::try_from(byte).unwrap();
-                }
-                for (target, byte) in expected.reason.iter_mut().zip(reason.bytes()) {
-                    *target = core::ffi::c_char::try_from(byte).unwrap();
-                }
+                copy_detail_text(&mut expected.field, field);
+                copy_detail_text(&mut expected.reason, reason);
                 assert_eq!(actual, expected);
                 assert_eq!(out, 19.0);
                 // SAFETY: the same live storage may be reused; success clears every detail field.
@@ -788,9 +784,13 @@ fn error_kind_matrix_and_clearing() {
         (7, c"unknown_error"),
     ] {
         // SAFETY: every kind name is a static NUL-terminated C string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(c::rm_fluidparticles_error_kind_name(kind)) },
-            name
-        );
+        let actual = unsafe { CStr::from_ptr(c::rm_fluidparticles_error_kind_name(kind)) };
+        assert_eq!(actual, name);
+    }
+}
+
+fn copy_detail_text(target: &mut [core::ffi::c_char], source: &str) {
+    for (target, byte) in target.iter_mut().zip(source.bytes()) {
+        *target = core::ffi::c_char::try_from(byte).unwrap();
     }
 }

@@ -1426,7 +1426,7 @@ fn edge_oracle_values() {
 }
 
 /// Given the upper shape bound, when the typed neighbor above one is passed, then
-/// the error identifies crosswise_sphericity in both precisions.
+/// the error identifies `crosswise_sphericity` in both precisions.
 #[test]
 fn crosswise_upper_neighbor() {
     for got in [
@@ -1456,7 +1456,7 @@ fn crosswise_upper_neighbor() {
     }
 }
 
-/// Given mu_particle=0, d=rho_fluid=mu=1 and density difference=1, the defining
+/// Given `mu_particle=0`, `d=rho_fluid=mu=1` and density difference=1, the defining
 /// relation gives v=Re=g/12. The typed neighbors of g=12 straddle the Re=1 limit.
 #[test]
 fn fluid_sphere_terminal_boundary_neighbors() {

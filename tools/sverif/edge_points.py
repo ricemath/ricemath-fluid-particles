@@ -2,6 +2,7 @@
 
 import datetime as dt
 import importlib
+import platform
 import sys
 from pathlib import Path
 
@@ -133,7 +134,9 @@ def main() -> None:
     rows = [
         (
             f"# tools/sverif/edge_points.py v1; {dt.datetime.now(dt.UTC).date()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; O 180 digits"
+            f"Python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {shape.scipy.__version__}; "
+            "fluids not used; O 180 digits"
         ),
         "type\tfunction\ta1\ta2\ta3\ta4\ta5\ta6\terror\to\tk",
     ]
