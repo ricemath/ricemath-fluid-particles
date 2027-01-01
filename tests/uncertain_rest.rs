@@ -168,47 +168,7 @@ fn every_law_variant_preserves_nominal_bits_in_both_precisions() {
             ];
             let e = Measured::<$t>::exact;
             for law in laws {
-                let measured = match law {
-                    DragLaw::HolzerSommerfeld {
-                        sphericity,
-                        crosswise_sphericity,
-                    } => DragLaw::HolzerSommerfeld {
-                        sphericity: e(sphericity),
-                        crosswise_sphericity: e(crosswise_sphericity),
-                    },
-                    DragLaw::TranCong {
-                        diameter_ratio,
-                        circularity,
-                    } => DragLaw::TranCong {
-                        diameter_ratio: e(diameter_ratio),
-                        circularity: e(circularity),
-                    },
-                    DragLaw::HaiderLevenspielShape { sphericity } => {
-                        DragLaw::HaiderLevenspielShape {
-                            sphericity: e(sphericity),
-                        }
-                    }
-                    DragLaw::Ganser { sphericity } => DragLaw::Ganser {
-                        sphericity: e(sphericity),
-                    },
-                    _ => match law {
-                        DragLaw::Stokes => DragLaw::Stokes,
-                        DragLaw::Oseen => DragLaw::Oseen,
-                        DragLaw::SchillerNaumann => DragLaw::SchillerNaumann,
-                        DragLaw::CliftGauvin => DragLaw::CliftGauvin,
-                        DragLaw::HaiderLevenspiel => DragLaw::HaiderLevenspiel,
-                        DragLaw::Morrison => DragLaw::Morrison,
-                        DragLaw::Cheng => DragLaw::Cheng,
-                        DragLaw::KhanRichardson => DragLaw::KhanRichardson,
-                        DragLaw::SwameeOjha => DragLaw::SwameeOjha,
-                        DragLaw::Rouse => DragLaw::Rouse,
-                        DragLaw::EngelundHansen => DragLaw::EngelundHansen,
-                        DragLaw::Graf => DragLaw::Graf,
-                        DragLaw::MikhailovFreire => DragLaw::MikhailovFreire,
-                        DragLaw::Almedeij => DragLaw::Almedeij,
-                        _ => unreachable!(),
-                    },
-                };
+                let measured = exact_law(law);
                 let drag = drag_coefficient_u(measured, e(0.5)).unwrap();
                 assert_eq!(
                     drag.value.to_bits(),
@@ -348,5 +308,48 @@ fn positive_domain_crossings_warn_and_invalid_histories_fail() {
             basset_history_force_u(samples, &mut work, e(0.1), e(0.001), e(1000.0), e(0.001))
                 .is_err()
         );
+    }
+}
+
+fn exact_law<T: ricemath_fluid_particles::Float>(law: DragLaw<T>) -> DragLaw<Measured<T>> {
+    let e = Measured::<T>::exact;
+    match law {
+        DragLaw::HolzerSommerfeld {
+            sphericity,
+            crosswise_sphericity,
+        } => DragLaw::HolzerSommerfeld {
+            sphericity: e(sphericity),
+            crosswise_sphericity: e(crosswise_sphericity),
+        },
+        DragLaw::TranCong {
+            diameter_ratio,
+            circularity,
+        } => DragLaw::TranCong {
+            diameter_ratio: e(diameter_ratio),
+            circularity: e(circularity),
+        },
+        DragLaw::HaiderLevenspielShape { sphericity } => DragLaw::HaiderLevenspielShape {
+            sphericity: e(sphericity),
+        },
+        DragLaw::Ganser { sphericity } => DragLaw::Ganser {
+            sphericity: e(sphericity),
+        },
+        _ => match law {
+            DragLaw::Stokes => DragLaw::Stokes,
+            DragLaw::Oseen => DragLaw::Oseen,
+            DragLaw::SchillerNaumann => DragLaw::SchillerNaumann,
+            DragLaw::CliftGauvin => DragLaw::CliftGauvin,
+            DragLaw::HaiderLevenspiel => DragLaw::HaiderLevenspiel,
+            DragLaw::Morrison => DragLaw::Morrison,
+            DragLaw::Cheng => DragLaw::Cheng,
+            DragLaw::KhanRichardson => DragLaw::KhanRichardson,
+            DragLaw::SwameeOjha => DragLaw::SwameeOjha,
+            DragLaw::Rouse => DragLaw::Rouse,
+            DragLaw::EngelundHansen => DragLaw::EngelundHansen,
+            DragLaw::Graf => DragLaw::Graf,
+            DragLaw::MikhailovFreire => DragLaw::MikhailovFreire,
+            DragLaw::Almedeij => DragLaw::Almedeij,
+            _ => unreachable!(),
+        },
     }
 }
