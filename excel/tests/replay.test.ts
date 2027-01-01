@@ -22,7 +22,9 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
     // Number forms use bigint or choose precision; Office numeric cells use the plain functions.
     if (/(F32|Ratio|I64)$/.test(member)) {
       assert.ok(bound_members.has(member.replace(/(F32|Ratio|I64)$/, "")), member);
-    } else if (member !== "call") assert.ok(bound_members.has(member), `no custom function for ${member}`);
+    } else if (member !== "call") {
+      assert.ok(bound_members.has(member), `no custom function for ${member}`);
+    }
   }
   const bound: Record<string, (...args: number[]) => number> = functions;
   const seen = new Set<string>();
