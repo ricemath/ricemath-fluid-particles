@@ -12,7 +12,7 @@ The COBOL files are not released yet. Use them from a checkout of the repository
 
 1. Install GnuCOBOL 3 or later. Check it with `cobc --version`.
 2. Build the C library: `cargo build --release -p ricemath-fluid-particles-capi`. This makes `libricemath_fluid_particles_capi` in the folder `target/release`.
-3. Copy the three copybooks of the folder `cobol/copy` next to your program, or give their folder to `cobc` with `-I`.
+3. Copy the copybooks of the folder `cobol/copy` next to your program, or give their folder to `cobc` with `-I`.
 4. Compile your program and link the C library:
 
 ```sh
@@ -24,6 +24,8 @@ The copybooks are:
 
 - `RMSTATUS`: the status codes (`RM-STATUS-OK` and the error kinds).
 - `RMLAW`: the codes of the drag laws, for `drag_coefficient` and `settling_velocity`.
+- `RMBASSET`: the array history force entry.
+- `RMUNCERTAIN`: the optional uncertainty entries and result record.
 - `RMDETAIL`: the record `RM-ERROR-DETAIL` and the flags of its `RM-DETAIL-SET` field.
 
 ## How a call looks
@@ -717,6 +719,216 @@ Each function takes SI units: metres, kilograms, seconds, pascals. The names bel
 **Method:** The speed moves from `v0` to `v_terminal` with an exponential decay.
 
 **COBOL call:** `CALL "rm_fluidparticles_stokes_transient_velocity"`. Pass each number `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` (`COMP-2`) and the detail record `BY REFERENCE` (`RM-ERROR-DETAIL`, or `NULL`). The status is the `RETURNING` value (`BINARY-LONG`).
+
+### `almedeij_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a sphere with the Almedeij fit.
+
+**Inputs:** `re`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_almedeij_drag_coefficient"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-ALMEDEIJ-DRAG-COEFFICIENT-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 1 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `babu_minimum_fluidization_reynolds`
+
+**In plain words:** Gives the Reynolds number at which a particle bed starts to fluidize with the Babu fit.
+
+**Inputs:** `ar`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_babu_minimum_fluidization_reynolds"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-BABU-MINIMUM-FLUIDIZATION-REYNOLDS-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 1 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `bed_height_at_voidage`
+
+**In plain words:** Gives the height of a bed after its voidage changes, with the same amount of solids.
+
+**Inputs:** `height0`, `voidage0`, `voidage`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_bed_height_at_voidage"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-BED-HEIGHT-AT-VOIDAGE-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 3 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `bubble_drag_coefficient_tomiyama_clean`
+
+**In plain words:** Gives the drag coefficient of a clean bubble with the Tomiyama fit.
+
+**Inputs:** `re`, `eotvos`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-BUBBLE-DRAG-COEFFICIENT-TOMIYAMA-CLEAN-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 2 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `bubble_drag_coefficient_tomiyama_contaminated`
+
+**In plain words:** Gives the drag coefficient of a contaminated bubble with the Tomiyama fit.
+
+**Inputs:** `re`, `eotvos`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-BUBBLE-DRAG-COEFFICIENT-TOMIYAMA-CONTAMINATED-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 2 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `ceylan_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a sphere with the Ceylan fit.
+
+**Inputs:** `re`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_ceylan_drag_coefficient"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-CEYLAN-DRAG-COEFFICIENT-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 1 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `davies_taylor_bubble_velocity`
+
+**In plain words:** Gives the rise speed of a bubble with the Davies and Taylor relation.
+
+**Inputs:** `curvature_radius`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_davies_taylor_bubble_velocity"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-DAVIES-TAYLOR-BUBBLE-VELOCITY-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 2 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `di_felice_wall_factor`
+
+**In plain words:** Gives the correction for a tube wall with the Di Felice relation.
+
+**Inputs:** `re`, `wall_ratio`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_di_felice_wall_factor"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-DI-FELICE-WALL-FACTOR-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 2 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `dimensionless_diameter`
+
+**In plain words:** Turns a particle diameter into the dimensionless diameter `d*` that settling laws use.
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `mu`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_dimensionless_diameter"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-DIMENSIONLESS-DIAMETER-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 5 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `dimensionless_velocity`
+
+**In plain words:** Turns a particle speed into the dimensionless velocity `v*` that settling laws use. The sign of the speed does not matter.
+
+**Inputs:** `velocity`, `rho_particle`, `rho_fluid`, `mu`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_dimensionless_velocity"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-DIMENSIONLESS-VELOCITY-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 5 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `distorted_drag_coefficient_ishii_zuber`
+
+**In plain words:** Gives the drag coefficient of a distorted fluid particle with the Ishii and Zuber relation.
+
+**Inputs:** `eotvos`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_distorted_drag_coefficient_ishii_zuber"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-DISTORTED-DRAG-COEFFICIENT-ISHII-ZUBER-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 1 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `engelund_hansen_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a sphere with the Engelund and Hansen fit.
+
+**Inputs:** `re`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_engelund_hansen_drag_coefficient"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-ENGELUND-HANSEN-DRAG-COEFFICIENT-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 1 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `ferguson_church_dimensionless_velocity`
+
+**In plain words:** Gives the dimensionless settling velocity of a grain from its dimensionless diameter, with the law of Ferguson and Church.
+
+**Inputs:** `d_star`, `c1`, `c2`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_ferguson_church_dimensionless_velocity"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-FERGUSON-CHURCH-DIMENSIONLESS-VELOCITY-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 3 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `fluidized_bed_pressure_drop`
+
+**In plain words:** Gives the pressure drop across a fluidized bed from the buoyant weight of its solids.
+
+**Inputs:** `height`, `voidage`, `rho_particle`, `rho_fluid`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_fluidized_bed_pressure_drop"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-FLUIDIZED-BED-PRESSURE-DROP-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 5 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `francis_wall_factor`
+
+**In plain words:** Gives the correction for a tube wall with the Francis relation.
+
+**Inputs:** `wall_ratio`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_francis_wall_factor"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-FRANCIS-WALL-FACTOR-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 1 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `grace_terminal_velocity`
+
+**In plain words:** Gives the terminal speed of a fluid particle with the Grace relation.
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `mu`, `surface_tension`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_grace_terminal_velocity"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-GRACE-TERMINAL-VELOCITY-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 6 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `graf_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a sphere with the Graf fit.
+
+**Inputs:** `re`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_graf_drag_coefficient"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-GRAF-DRAG-COEFFICIENT-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 1 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `gravity_yield_number`
+
+**In plain words:** Compares the yield stress of the fluid with the buoyant weight of a particle.
+
+**Inputs:** `yield_stress`, `diameter`, `rho_particle`, `rho_fluid`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_gravity_yield_number"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-GRAVITY-YIELD-NUMBER-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 5 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `haberman_sayre_wall_factor`
+
+**In plain words:** Gives the correction for a tube wall with the Haberman and Sayre relation.
+
+**Inputs:** `wall_ratio`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_haberman_sayre_wall_factor"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+**With uncertainty:** `CALL RM-HABERMAN-SAYRE-WALL-FACTOR-U` from `RMUNCERTAIN`. Pass the value table, standard deviation table and correlation table `BY REFERENCE`, then `RM-MEASURED-OUT`, the gradient table and `RM-ERROR-DETAIL` `BY REFERENCE`. For independent inputs pass a null correlation pointer `BY VALUE`. The tables have 1 input entries in the order above. Read the returned status and `RM-OUT-NOTE` as described in Optional uncertainty.
+
+### `basset_history_force`
+
+**In plain words:** Gives the force caused by the past changes in a particle's speed relative to the fluid.
+
+**Inputs:** A table of at least two relative velocities (`COMP-2`, m/s), the sample count (`size_t`), and `dt`, `diameter`, `rho_fluid`, `mu` (`COMP-2`, in seconds, metres, kg/m^3 and Pa s). The samples are equally spaced in time. Each scalar must be finite and positive; velocities must be finite.
+
+**Result:** The signed history force in newtons, opposing the relative motion.
+
+**COBOL call:** Copy `RMBASSET` and use `CALL RM-BASSET-HISTORY-FORCE`, whose C name is `rm_fluidparticles_basset_history_force`:
+
+```cobol
+CALL RM-BASSET-HISTORY-FORCE
+    USING BY REFERENCE WS-HISTORY BY VALUE WS-COUNT
+          BY VALUE WS-DT BY VALUE WS-DIAMETER BY VALUE WS-RHO-FLUID BY VALUE WS-MU
+          BY REFERENCE WS-FORCE BY REFERENCE RM-ERROR-DETAIL
+    RETURNING WS-STATUS
+```
+
+Declare `WS-COUNT` as `BINARY-DOUBLE UNSIGNED` on a 64-bit ABI or `BINARY-LONG UNSIGNED` on a 32-bit ABI, to match C `size_t`. The history table and result use `COMP-2`. A missing history or result pointer returns `NullPointer`. Fewer than two samples or an invalid scalar returns `InvalidInput`. The output stays unchanged on failure. There is no scalar uncertainty entry for an array history.
 
 ## Not in this language
 

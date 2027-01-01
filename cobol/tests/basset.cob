@@ -86,7 +86,7 @@ replay-row.
         move 1 to return-code
         stop run
     end-if
-    if function abs(result-value - expected-value) > function abs(expected-value) * 1e-12
+    if function abs(result-value - expected-value) > function abs(expected-value) * 1.0E-12
         display "FAIL Basset reference result " result-value " expected " expected-value
         move 1 to return-code
         stop run
