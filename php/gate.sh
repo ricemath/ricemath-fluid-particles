@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate of the PHP package. A missing php is the only reason to skip; every other fault is an error.
 set -euo pipefail
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 fail() { echo "PHP gate failed: $*" >&2; exit 1; }

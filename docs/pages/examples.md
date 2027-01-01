@@ -25,7 +25,7 @@ fn example_1(out: &mut Vec<u8>) -> std::io::Result<()> {
 ```python
 from pyrmathfluidparticles import DragLaw, settling_velocity
 
-speed = settling_velocity(DragLaw.SchillerNaumann, 1e-4, 2650.0, 1000.0, 1e-3, 9.80665)
+speed = settling_velocity(DragLaw.SCHILLER_NAUMANN, 1.0, 1e-4, 2650.0, 1000.0, 1e-3, 9.80665)
 print(f"Terminal speed = {speed} m/s")
 ```
 
@@ -50,10 +50,12 @@ fn example_2(out: &mut Vec<u8>) -> std::io::Result<()> {
 ```
 
 ```python
+from decimal import Decimal
+
 from pyrmathfluidparticles import stokes_relaxation_time
 
 tau = stokes_relaxation_time(1e-5, 2650.0, 1e-3)
-print(f"Relaxation time = {tau} s")
+print(f"Relaxation time = {format(Decimal(repr(tau)), 'f')} s")
 ```
 
 Printed result:
