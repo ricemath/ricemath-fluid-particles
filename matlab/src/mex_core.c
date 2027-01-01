@@ -269,10 +269,12 @@ static mxArray *input_names(const rm_pentry *e)
 static mxArray *function_names(void)
 {
   const size_t count = sizeof rm_table / sizeof rm_table[0];
-  mxArray *cells = mxCreateCellMatrix((mwSize)1, (mwSize)count);
+  mxArray *cells = mxCreateCellMatrix((mwSize)1, (mwSize)(count + 2U));
   for (size_t i = 0U; i < count; i++) {
     mxSetCell(cells, (mwIndex)i, mxCreateString(rm_table[i].name));
   }
+  mxSetCell(cells, (mwIndex)count, mxCreateString("basset_history_force"));
+  mxSetCell(cells, (mwIndex)(count + 1U), mxCreateString("particle_trajectory_step"));
   return cells;
 }
 

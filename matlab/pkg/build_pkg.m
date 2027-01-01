@@ -41,7 +41,9 @@ function archive = build_pkg(out_dir, mex_file)
     for entry = strsplit(strtrim(names), sprintf('\n'))
         index = [index sprintf(' ricemath.fluidparticles.%s\n', entry{1})];
     end
-    index = [index sprintf(' ricemath.fluidparticles.version\n')];
+    index = [index sprintf([' ricemath.fluidparticles.basset_history_force\n' ...
+                            ' ricemath.fluidparticles.particle_trajectory_step\n' ...
+                            ' ricemath.fluidparticles.version\n'])];
     file = fopen(fullfile(package, 'INDEX'), 'w');
     assert(file >= 0, 'cannot write INDEX');
     close_file = onCleanup(@() fclose(file));
