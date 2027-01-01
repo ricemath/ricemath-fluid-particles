@@ -10,6 +10,7 @@ use ricemath_fluid_particles::{DragLaw, Error, Float};
 
 #[rustfmt::skip]
 pub mod forms;
+pub use forms::*;
 pub mod uncertain;
 
 /// An exact ratio `num / den` for the `_ratio` and `_i64` forms of the C library.

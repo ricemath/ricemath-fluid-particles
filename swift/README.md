@@ -108,233 +108,85 @@ form with the name that ends in `Propagate`.
 | Function | Inputs (unit) | Result (unit) |
 | --- | --- | --- |
 | `almedeijDragCoefficient` | see the C header | see the C header |
-| `almedeijDragCoefficientI64` | see the C header | see the C header |
-| `almedeijDragCoefficientRatio` | see the C header | see the C header |
 | `archimedesNumber` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | no unit |
-| `archimedesNumberI64` | see the C header | see the C header |
-| `archimedesNumberRatio` | see the C header | see the C header |
 | `babuMinimumFluidizationReynolds` | see the C header | see the C header |
-| `babuMinimumFluidizationReynoldsI64` | see the C header | see the C header |
-| `babuMinimumFluidizationReynoldsRatio` | see the C header | see the C header |
 | `bassetHistoryForce` | see the C header | see the C header |
 | `bedHeightAtVoidage` | see the C header | see the C header |
-| `bedHeightAtVoidageI64` | see the C header | see the C header |
-| `bedHeightAtVoidageRatio` | see the C header | see the C header |
 | `bubbleDragCoefficientTomiyamaClean` | see the C header | see the C header |
-| `bubbleDragCoefficientTomiyamaCleanI64` | see the C header | see the C header |
-| `bubbleDragCoefficientTomiyamaCleanRatio` | see the C header | see the C header |
 | `bubbleDragCoefficientTomiyamaContaminated` | see the C header | see the C header |
-| `bubbleDragCoefficientTomiyamaContaminatedI64` | see the C header | see the C header |
-| `bubbleDragCoefficientTomiyamaContaminatedRatio` | see the C header | see the C header |
 | `ceylanDragCoefficient` | see the C header | see the C header |
-| `ceylanDragCoefficientI64` | see the C header | see the C header |
-| `ceylanDragCoefficientRatio` | see the C header | see the C header |
 | `chengDragCoefficient` | `re` (no unit) | no unit |
-| `chengDragCoefficientI64` | see the C header | see the C header |
-| `chengDragCoefficientRatio` | see the C header | see the C header |
 | `chitesterMinimumFluidizationReynolds` | `ar` (no unit) | no unit |
-| `chitesterMinimumFluidizationReynoldsI64` | see the C header | see the C header |
-| `chitesterMinimumFluidizationReynoldsRatio` | see the C header | see the C header |
 | `cliftGauvinDragCoefficient` | `re` (no unit) | no unit |
-| `cliftGauvinDragCoefficientI64` | see the C header | see the C header |
-| `cliftGauvinDragCoefficientRatio` | see the C header | see the C header |
 | `daviesTaylorBubbleVelocity` | see the C header | see the C header |
-| `daviesTaylorBubbleVelocityI64` | see the C header | see the C header |
-| `daviesTaylorBubbleVelocityRatio` | see the C header | see the C header |
 | `diFeliceWallFactor` | see the C header | see the C header |
-| `diFeliceWallFactorI64` | see the C header | see the C header |
-| `diFeliceWallFactorRatio` | see the C header | see the C header |
 | `dimensionlessDiameter` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | no unit |
-| `dimensionlessDiameterI64` | see the C header | see the C header |
-| `dimensionlessDiameterRatio` | see the C header | see the C header |
 | `dimensionlessVelocity` | `velocity` (m/s), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | no unit |
-| `dimensionlessVelocityI64` | see the C header | see the C header |
-| `dimensionlessVelocityRatio` | see the C header | see the C header |
 | `distortedDragCoefficientIshiiZuber` | see the C header | see the C header |
-| `distortedDragCoefficientIshiiZuberI64` | see the C header | see the C header |
-| `distortedDragCoefficientIshiiZuberRatio` | see the C header | see the C header |
 | `dragCoefficient` | `law` (no unit), `re` (no unit) | no unit |
 | `engelundHansenDragCoefficient` | see the C header | see the C header |
-| `engelundHansenDragCoefficientI64` | see the C header | see the C header |
-| `engelundHansenDragCoefficientRatio` | see the C header | see the C header |
 | `eotvosNumber` | see the C header | see the C header |
-| `eotvosNumberI64` | see the C header | see the C header |
-| `eotvosNumberRatio` | see the C header | see the C header |
 | `ergunMinimumFluidizationReynolds` | `ar` (no unit), `voidage` (no unit), `sphericity` (no unit) | no unit |
-| `ergunMinimumFluidizationReynoldsI64` | see the C header | see the C header |
-| `ergunMinimumFluidizationReynoldsRatio` | see the C header | see the C header |
 | `ergunPressureGradient` | `diameter` (m), `voidage` (no unit), `velocity` (m/s), `rhoFluid` (kg/m^3), `mu` (Pa s) | Pa/m |
-| `ergunPressureGradientI64` | see the C header | see the C header |
-| `ergunPressureGradientRatio` | see the C header | see the C header |
 | `ergunSuperficialVelocity` | `diameter` (m), `voidage` (no unit), `gradient` (Pa/m), `rhoFluid` (kg/m^3), `mu` (Pa s) | m/s |
-| `ergunSuperficialVelocityI64` | see the C header | see the C header |
-| `ergunSuperficialVelocityRatio` | see the C header | see the C header |
 | `expandedBedVoidage` | `velocity` (m/s), `vTerminal` (m/s), `n` (no unit) | no unit |
-| `expandedBedVoidageI64` | see the C header | see the C header |
-| `expandedBedVoidageRatio` | see the C header | see the C header |
 | `fergusonChurchDimensionlessVelocity` | `dStar` (no unit), `c1` (no unit), `c2` (no unit) | no unit |
-| `fergusonChurchDimensionlessVelocityI64` | see the C header | see the C header |
-| `fergusonChurchDimensionlessVelocityRatio` | see the C header | see the C header |
 | `fluidizedBedPressureDrop` | see the C header | see the C header |
-| `fluidizedBedPressureDropI64` | see the C header | see the C header |
-| `fluidizedBedPressureDropRatio` | see the C header | see the C header |
 | `francisWallFactor` | see the C header | see the C header |
-| `francisWallFactorI64` | see the C header | see the C header |
-| `francisWallFactorRatio` | see the C header | see the C header |
 | `ganserDragCoefficient` | `re` (no unit), `sphericity` (no unit) | no unit |
-| `ganserDragCoefficientI64` | see the C header | see the C header |
-| `ganserDragCoefficientRatio` | see the C header | see the C header |
 | `garsideAlDibouniExponent` | `re` (no unit) | no unit |
-| `garsideAlDibouniExponentI64` | see the C header | see the C header |
-| `garsideAlDibouniExponentRatio` | see the C header | see the C header |
 | `graceMinimumFluidizationReynolds` | `ar` (no unit) | no unit |
-| `graceMinimumFluidizationReynoldsI64` | see the C header | see the C header |
-| `graceMinimumFluidizationReynoldsRatio` | see the C header | see the C header |
 | `graceTerminalVelocity` | see the C header | see the C header |
-| `graceTerminalVelocityI64` | see the C header | see the C header |
-| `graceTerminalVelocityRatio` | see the C header | see the C header |
 | `grafDragCoefficient` | see the C header | see the C header |
-| `grafDragCoefficientI64` | see the C header | see the C header |
-| `grafDragCoefficientRatio` | see the C header | see the C header |
 | `gravityYieldNumber` | see the C header | see the C header |
-| `gravityYieldNumberI64` | see the C header | see the C header |
-| `gravityYieldNumberRatio` | see the C header | see the C header |
 | `habermanSayreWallFactor` | see the C header | see the C header |
-| `habermanSayreWallFactorI64` | see the C header | see the C header |
-| `habermanSayreWallFactorRatio` | see the C header | see the C header |
 | `hadamardRybczynskiDragCoefficient` | `re` (no unit), `viscosityRatio` (no unit) | no unit |
-| `hadamardRybczynskiDragCoefficientI64` | see the C header | see the C header |
-| `hadamardRybczynskiDragCoefficientRatio` | see the C header | see the C header |
 | `hadamardRybczynskiFactor` | `viscosityRatio` (no unit) | no unit |
-| `hadamardRybczynskiFactorI64` | see the C header | see the C header |
-| `hadamardRybczynskiFactorRatio` | see the C header | see the C header |
 | `hadamardRybczynskiTerminalVelocity` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `muParticle` (Pa s), `g` (m/s^2) | m/s |
-| `hadamardRybczynskiTerminalVelocityI64` | see the C header | see the C header |
-| `hadamardRybczynskiTerminalVelocityRatio` | see the C header | see the C header |
 | `haiderLevenspielDragCoefficient` | `re` (no unit) | no unit |
-| `haiderLevenspielDragCoefficientI64` | see the C header | see the C header |
-| `haiderLevenspielDragCoefficientRatio` | see the C header | see the C header |
 | `haiderLevenspielShapeDragCoefficient` | `re` (no unit), `sphericity` (no unit) | no unit |
-| `haiderLevenspielShapeDragCoefficientI64` | see the C header | see the C header |
-| `haiderLevenspielShapeDragCoefficientRatio` | see the C header | see the C header |
 | `hinderedSettlingVelocity` | `vTerminal` (m/s), `voidage` (no unit), `n` (no unit) | m/s |
-| `hinderedSettlingVelocityI64` | see the C header | see the C header |
-| `hinderedSettlingVelocityRatio` | see the C header | see the C header |
 | `holzerSommerfeldDragCoefficient` | see the C header | see the C header |
-| `holzerSommerfeldDragCoefficientI64` | see the C header | see the C header |
-| `holzerSommerfeldDragCoefficientRatio` | see the C header | see the C header |
 | `khanRichardsonDragCoefficient` | `re` (no unit) | no unit |
-| `khanRichardsonDragCoefficientI64` | see the C header | see the C header |
-| `khanRichardsonDragCoefficientRatio` | see the C header | see the C header |
 | `kozenyCarmanPressureGradient` | `diameter` (m), `voidage` (no unit), `velocity` (m/s), `rhoFluid` (kg/m^3), `mu` (Pa s) | Pa/m |
-| `kozenyCarmanPressureGradientI64` | see the C header | see the C header |
-| `kozenyCarmanPressureGradientRatio` | see the C header | see the C header |
 | `ktaPressureGradient` | `diameter` (m), `voidage` (no unit), `velocity` (m/s), `rhoFluid` (kg/m^3), `mu` (Pa s) | Pa/m |
-| `ktaPressureGradientI64` | see the C header | see the C header |
-| `ktaPressureGradientRatio` | see the C header | see the C header |
 | `mendelsonBubbleVelocity` | see the C header | see the C header |
-| `mendelsonBubbleVelocityI64` | see the C header | see the C header |
-| `mendelsonBubbleVelocityRatio` | see the C header | see the C header |
 | `mikhailovFreireDragCoefficient` | see the C header | see the C header |
-| `mikhailovFreireDragCoefficientI64` | see the C header | see the C header |
-| `mikhailovFreireDragCoefficientRatio` | see the C header | see the C header |
 | `morrisonDragCoefficient` | `re` (no unit) | no unit |
-| `morrisonDragCoefficientI64` | see the C header | see the C header |
-| `morrisonDragCoefficientRatio` | see the C header | see the C header |
 | `mortonNumber` | see the C header | see the C header |
-| `mortonNumberI64` | see the C header | see the C header |
-| `mortonNumberRatio` | see the C header | see the C header |
 | `munroeWallFactor` | see the C header | see the C header |
-| `munroeWallFactorI64` | see the C header | see the C header |
-| `munroeWallFactorRatio` | see the C header | see the C header |
 | `oseenDragCoefficient` | `re` (no unit) | no unit |
-| `oseenDragCoefficientI64` | see the C header | see the C header |
-| `oseenDragCoefficientRatio` | see the C header | see the C header |
 | `packedBedReynoldsNumber` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s), `voidage` (no unit) | no unit |
-| `packedBedReynoldsNumberI64` | see the C header | see the C header |
-| `packedBedReynoldsNumberRatio` | see the C header | see the C header |
 | `particleReynoldsNumber` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s) | no unit |
-| `particleReynoldsNumberI64` | see the C header | see the C header |
-| `particleReynoldsNumberRatio` | see the C header | see the C header |
 | `particleTrajectoryStep` | see the C header | see the C header |
 | `powerLawDragCoefficientAmu` | see the C header | see the C header |
-| `powerLawDragCoefficientAmuI64` | see the C header | see the C header |
-| `powerLawDragCoefficientAmuRatio` | see the C header | see the C header |
 | `powerLawDragCoefficientKmy` | see the C header | see the C header |
-| `powerLawDragCoefficientKmyI64` | see the C header | see the C header |
-| `powerLawDragCoefficientKmyRatio` | see the C header | see the C header |
 | `powerLawParticleReynoldsNumber` | see the C header | see the C header |
-| `powerLawParticleReynoldsNumberI64` | see the C header | see the C header |
-| `powerLawParticleReynoldsNumberRatio` | see the C header | see the C header |
 | `powerLawTerminalVelocityAmu` | see the C header | see the C header |
-| `powerLawTerminalVelocityAmuI64` | see the C header | see the C header |
-| `powerLawTerminalVelocityAmuRatio` | see the C header | see the C header |
 | `powerLawTerminalVelocityKmy` | see the C header | see the C header |
-| `powerLawTerminalVelocityKmyI64` | see the C header | see the C header |
-| `powerLawTerminalVelocityKmyRatio` | see the C header | see the C header |
 | `randomBedVoidageDixon` | see the C header | see the C header |
-| `randomBedVoidageDixonI64` | see the C header | see the C header |
-| `randomBedVoidageDixonRatio` | see the C header | see the C header |
 | `randomBedVoidageJeschar` | see the C header | see the C header |
-| `randomBedVoidageJescharI64` | see the C header | see the C header |
-| `randomBedVoidageJescharRatio` | see the C header | see the C header |
 | `richardsonMinimumFluidizationReynolds` | see the C header | see the C header |
-| `richardsonMinimumFluidizationReynoldsI64` | see the C header | see the C header |
-| `richardsonMinimumFluidizationReynoldsRatio` | see the C header | see the C header |
 | `richardsonZakiExponent` | `re` (no unit), `wallRatio` (no unit) | no unit |
-| `richardsonZakiExponentI64` | see the C header | see the C header |
-| `richardsonZakiExponentRatio` | see the C header | see the C header |
 | `rouseDragCoefficient` | `re` (no unit) | no unit |
-| `rouseDragCoefficientI64` | see the C header | see the C header |
-| `rouseDragCoefficientRatio` | see the C header | see the C header |
 | `roweExponent` | `re` (no unit) | no unit |
-| `roweExponentI64` | see the C header | see the C header |
-| `roweExponentRatio` | see the C header | see the C header |
 | `saxenaVogelMinimumFluidizationReynolds` | see the C header | see the C header |
-| `saxenaVogelMinimumFluidizationReynoldsI64` | see the C header | see the C header |
-| `saxenaVogelMinimumFluidizationReynoldsRatio` | see the C header | see the C header |
 | `schillerNaumannDragCoefficient` | `re` (no unit) | no unit |
-| `schillerNaumannDragCoefficientI64` | see the C header | see the C header |
-| `schillerNaumannDragCoefficientRatio` | see the C header | see the C header |
 | `settlingVelocity` | `law` (no unit), `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | m/s |
 | `stokesDragCoefficient` | `re` (no unit) | no unit |
-| `stokesDragCoefficientI64` | see the C header | see the C header |
-| `stokesDragCoefficientRatio` | see the C header | see the C header |
 | `stokesNumber` | `velocity` (m/s), `diameter` (m), `rhoParticle` (kg/m^3), `mu` (Pa s), `length` (m) | no unit |
-| `stokesNumberI64` | see the C header | see the C header |
-| `stokesNumberRatio` | see the C header | see the C header |
 | `stokesRelaxationTime` | `diameter` (m), `rhoParticle` (kg/m^3), `mu` (Pa s) | s |
-| `stokesRelaxationTimeI64` | see the C header | see the C header |
-| `stokesRelaxationTimeRatio` | see the C header | see the C header |
 | `stokesTerminalVelocity` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | m/s |
-| `stokesTerminalVelocityI64` | see the C header | see the C header |
-| `stokesTerminalVelocityRatio` | see the C header | see the C header |
 | `stokesTransientDistance` | `time` (s), `tau` (s), `v0` (m/s), `vTerminal` (m/s) | m |
-| `stokesTransientDistanceI64` | see the C header | see the C header |
-| `stokesTransientDistanceRatio` | see the C header | see the C header |
 | `stokesTransientVelocity` | `time` (s), `tau` (s), `v0` (m/s), `vTerminal` (m/s) | m/s |
-| `stokesTransientVelocityI64` | see the C header | see the C header |
-| `stokesTransientVelocityRatio` | see the C header | see the C header |
 | `swameeOjhaDragCoefficient` | `re` (no unit) | no unit |
-| `swameeOjhaDragCoefficientI64` | see the C header | see the C header |
-| `swameeOjhaDragCoefficientRatio` | see the C header | see the C header |
 | `terminalReynoldsNumber` | `ar` (no unit), `reMax` (no unit), `drag` (no unit) | no unit |
 | `terminalVelocity` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2), `reMax` (no unit), `drag` (no unit) | m/s |
 | `thonglimpMinimumFluidizationReynolds` | see the C header | see the C header |
-| `thonglimpMinimumFluidizationReynoldsI64` | see the C header | see the C header |
-| `thonglimpMinimumFluidizationReynoldsRatio` | see the C header | see the C header |
 | `tranCongDragCoefficient` | see the C header | see the C header |
-| `tranCongDragCoefficientI64` | see the C header | see the C header |
-| `tranCongDragCoefficientRatio` | see the C header | see the C header |
 | `wenYuMinimumFluidizationReynolds` | `ar` (no unit) | no unit |
-| `wenYuMinimumFluidizationReynoldsI64` | see the C header | see the C header |
-| `wenYuMinimumFluidizationReynoldsRatio` | see the C header | see the C header |
 | `wenYuVoidageInertial` | see the C header | see the C header |
-| `wenYuVoidageInertialI64` | see the C header | see the C header |
-| `wenYuVoidageInertialRatio` | see the C header | see the C header |
 | `wenYuVoidageViscous` | see the C header | see the C header |
-| `wenYuVoidageViscousI64` | see the C header | see the C header |
-| `wenYuVoidageViscousRatio` | see the C header | see the C header |
 | `batchKernel` | not in this package | not in this package |
 | `stokesDragCoefficientBatch` | not in this package | not in this package |
 | `oseenDragCoefficientBatch` | not in this package | not in this package |
