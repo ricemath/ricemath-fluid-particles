@@ -70,6 +70,9 @@ __all__ = [
     "drag_law",
     "drag_law_f32",
 ]
+from ._number_dispatch import _install
+
+_TABLE_FUNCTIONS = _install(_TABLE_FUNCTIONS)
 globals().update(_TABLE_FUNCTIONS)
 # The table names exist only at import time; __init__.pyi is the static surface.
 globals()["__all__"] = [*__all__, *_TABLE_FUNCTIONS]
