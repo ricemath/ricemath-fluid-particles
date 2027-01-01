@@ -916,7 +916,7 @@ Each function takes SI units: metres, kilograms, seconds, pascals. The names bel
 
 **Inputs:** A table of at least two relative velocities (`COMP-2`, m/s), the sample count (`size_t`), and `dt`, `diameter`, `rho_fluid`, `mu` (`COMP-2`, in seconds, metres, kg/m^3 and Pa s). The samples are equally spaced in time. Each scalar must be finite and positive; velocities must be finite.
 
-**Result:** The signed history force in newtons, opposing the relative motion.
+**Result:** The signed history force in newtons along the velocity axis.
 
 **COBOL call:** Copy `RMBASSET` and use `CALL RM-BASSET-HISTORY-FORCE`, whose C name is `rm_fluidparticles_basset_history_force`:
 
