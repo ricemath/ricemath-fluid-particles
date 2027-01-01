@@ -33,11 +33,11 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### wen_yu_voidage_inertial
 
-**In plain words:** Estimates how much of a particle bed is open space when flow first supports the particles and fluid inertia dominates. Use it for a bed of grains in that flow limit; it rejects a prediction that leaves no room for solids.
+**In plain words:** Estimates how much of a particle bed is open space when flow first supports the particles and the fluid's tendency to keep moving dominates. Use it for a bed of grains in that flow limit; it rejects a prediction that leaves no room for solids.
 
 ### wen_yu_voidage_viscous
 
-**In plain words:** Estimates the share of open space in a particle bed when flow first supports the particles and the fluid's internal friction dominates. Use it for grains in this slow-flow limit, rather than the limit where fluid inertia dominates.
+**In plain words:** Estimates the share of open space in a particle bed when flow first supports the particles and the fluid's internal friction dominates. Use it for grains in this slow-flow limit, rather than faster flow where the fluid more strongly resists changes in motion.
 
 ### fluidized_bed_pressure_drop
 
