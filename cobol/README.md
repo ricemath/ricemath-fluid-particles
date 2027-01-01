@@ -1023,6 +1023,14 @@ Each function takes SI units: metres, kilograms, seconds, pascals. The names bel
 
 **COBOL call:** `CALL "rm_fluidparticles_wen_yu_voidage_inertial"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
 
+### `wen_yu_voidage_viscous`
+
+**In plain words:** Gives the voidage function of a suspension in the viscous range with the Wen and Yu relation.
+
+**Inputs:** `sphericity`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_wen_yu_voidage_viscous"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
 ### `basset_history_force`
 
 **In plain words:** Gives the force caused by the past changes in a particle's speed relative to the fluid.
@@ -1128,6 +1136,7 @@ Use the same array call form above for these entries in `RMUNCERTAIN`. Each tabl
 | `graf_drag_coefficient` | `CALL RM-GRAF-DRAG-COEFFICIENT-U` | 1 |
 | `gravity_yield_number` | `CALL RM-GRAVITY-YIELD-NUMBER-U` | 5 |
 | `haberman_sayre_wall_factor` | `CALL RM-HABERMAN-SAYRE-WALL-FACTOR-U` | 1 |
+| `wen_yu_voidage_viscous` | `CALL RM-WEN-YU-VOIDAGE-VISCOUS-U` | 1 |
 
 ### More functions with an uncertainty entry (part 1)
 
