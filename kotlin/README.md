@@ -181,6 +181,8 @@ that the Kotlin package does not have are in the file `kotlin/not-in-this-packag
 | `graceTerminalVelocity` | `Double`, `Float`, `Measured` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `surfaceTension` (N/m), `g` (m/s^2) | A single or double precision value in m/s. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`. |
 | `randomBedVoidageJeschar` | `Double`, `Float`, `Measured` | `diameterRatio` (no unit) | A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`. |
 | `randomBedVoidageDixon` | `Double`, `Float`, `Measured` | `diameterRatio` (no unit) | A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`. |
+| `bassetHistoryForce` | `Double`, `Float` | none | `bassetHistoryForce(relativeVelocity, dt, diameter, rhoFluid, mu)` returns the history |
+| `particleTrajectoryStep` | `Double`, `Float` | none | `particleTrajectoryStep(drag, state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt)` |
 | `particleReynoldsNumberPropagate` | `DoubleArray` | arrays `values` and `stdDevs` in this order: `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s) | an `UncertainResult` with the unit of the plain result |
 | `packedBedReynoldsNumberPropagate` | `DoubleArray` | arrays `values` and `stdDevs` in this order: `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s), `voidage` (no unit) | an `UncertainResult` with the unit of the plain result |
 | `archimedesNumberPropagate` | `DoubleArray` | arrays `values` and `stdDevs` in this order: `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | an `UncertainResult` with the unit of the plain result |
@@ -1109,6 +1111,21 @@ that the Kotlin package does not have are in the file `kotlin/not-in-this-packag
 **Inputs:** `diameterRatio` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+
+### `bassetHistoryForce`
+
+`bassetHistoryForce(relativeVelocity, dt, diameter, rhoFluid, mu)` returns the history
+force in newtons. The array holds uniformly spaced relative velocities in m/s;
+`dt` is the positive sample interval in seconds. At least two samples are needed.
+Use `double[]` and doubles, or `float[]` and floats. Inputs are unchanged.
+
+### `particleTrajectoryStep`
+
+`particleTrajectoryStep(drag, state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt)`
+returns a new four-entry array `[x, y, vx, vy]` after one RK4 step. `state` has four
+entries and `fluidVelocity` has two, in SI units. Diameter, densities, viscosity and `dt` must be positive; gravity may have either sign. Both precisions are supported. Wrong array lengths raise
+`IllegalArgumentException`; native errors raise `FluidParticlesException`.
+Callback exceptions return to Java after the native call, as for terminal velocity.
 
 ### `version`
 
