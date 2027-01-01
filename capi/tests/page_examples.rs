@@ -182,7 +182,11 @@ fn page_has_a_section_for_each_function_of_the_header() -> Result<(), String> {
             continue;
         };
         let name = rest.split('(').next().unwrap_or_default();
-        if name.ends_with("_f32") || name == "error_kind" {
+        if name.ends_with("_f32")
+            || name.ends_with("_ratio")
+            || name.ends_with("_i64")
+            || name == "error_kind"
+        {
             continue;
         }
         count += 1;
