@@ -19,7 +19,10 @@ await test("every bound fixture row preserves bits or Excel error", async (): Pr
     name.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
   const bound_members = new Set(Object.keys(functions).map(camel));
   for (const member of Object.keys(wasm_f64)) {
-    if (member !== "call") assert.ok(bound_members.has(member), `no custom function for ${member}`);
+    // Number forms use bigint or choose precision; Office numeric cells use the plain functions.
+    if (/(F32|Ratio|I64)$/.test(member)) {
+      assert.ok(bound_members.has(member.replace(/(F32|Ratio|I64)$/, "")), member);
+    } else if (member !== "call") assert.ok(bound_members.has(member), `no custom function for ${member}`);
   }
   const bound: Record<string, (...args: number[]) => number> = functions;
   const seen = new Set<string>();

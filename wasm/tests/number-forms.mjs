@@ -35,3 +35,60 @@ test('Given unsafe integers and invalid ratios, when rounded forms run, then the
   assert.throws(() => module.f64.stokesDragCoefficientF32(2 ** 128));
   assert.deepEqual(module.f64.stokesDragCoefficientRatio({ num: 1n, den: 2n }), { num: 48n, den: 1n });
 });
+
+// Read numeric expressions from the table, never from hand-entered reference values.
+function fraction(expression) {
+  const parts = expression.trim().replace(/_f64/g, '').replaceAll('_', '').split('/');
+  function decimal(text) {
+    const [mantissa, exponent = '0'] = text.trim().toLowerCase().split('e');
+    const digits = mantissa.replace('.', '');
+    const power = Number(exponent) - (mantissa.split('.')[1]?.length ?? 0);
+    return power >= 0 ? [BigInt(digits) * 10n ** BigInt(power), 1n]
+      : [BigInt(digits), 10n ** BigInt(-power)];
+  }
+  const [a, b] = decimal(parts[0]);
+  const [c, d] = parts.length === 1 ? [1n, 1n] : decimal(parts[1]);
+  return { num: a * d, den: b * c };
+}
+function compare(call, plain, context) {
+  let wanted;
+  try { wanted = plain(); }
+  catch { assert.throws(call, undefined, context); return; }
+  const result = call();
+  const value = typeof result === 'number' ? result : Number(result.num) / Number(result.den);
+  assert.ok(Math.abs(value - wanted) <= 8 * Number.EPSILON * Math.max(1, Math.abs(wanted)), context);
+}
+for (const row of table) {
+  const name = row.function;
+  if (!module.functionNames.includes(name)) continue;
+  const member = camel(name);
+  const callback = name === 'terminal_reynolds_number' || name === 'terminal_velocity';
+  const law = name === 'drag_coefficient' || name === 'settling_velocity';
+  let expressions = row.example.split(',').map(s => s.trim());
+  if (law) expressions = expressions.slice(1);
+  if (callback) expressions = expressions.slice(0, -1);
+  const pairs = expressions.map(fraction);
+  const values = pairs.map(({ num, den }) => Number(num) / Number(den));
+  if (law || callback) values.unshift(0, NaN);
+  test(`Given ${name} table example, when F32 runs, then it matches single precision`, () => {
+    assert.equal(module.f64[member + 'F32'](...values), module.f32[member](...values.map(Math.fround)));
+    assert.equal(module.f32[member + 'F32'](...values), module.f64[member + 'F32'](...values));
+  });
+  if (row.ratio === '-' || law) continue;
+  test(`Given ${name} table example, when Ratio runs, then it matches the plain result`, () => {
+    for (const precision of [module.f64, module.f32]) {
+      compare(() => precision[member + 'Ratio'](...pairs), () => module.f64[member](...values), name);
+      const mixed = pairs.map(p => p.den === 1n ? p.num : p);
+      assert.deepEqual(precision[member + 'Ratio'](...mixed), precision[member + 'Ratio'](...pairs));
+    }
+  });
+  test(`Given ${name} integer inputs from the example, when I64 runs, then it matches Ratio`, () => {
+    const integers = pairs.map(({ num, den }) => num / den);
+    for (const precision of [module.f64, module.f32]) {
+      let result;
+      try { result = precision[member + 'Ratio'](...integers); }
+      catch { assert.throws(() => precision[member + 'I64'](...integers)); continue; }
+      assert.deepEqual(precision[member + 'I64'](...integers), result);
+    }
+  });
+}
