@@ -1188,6 +1188,26 @@ A function that takes `drag` accepts your own R function of the Reynolds number.
 
 **Result:** One number.
 
+### `basset_history_force`
+
+`basset_history_force(relative_velocity, dt, diameter, rho_fluid, mu)`
+
+**In plain words:** Gives the Basset history force (N) on a sphere from a vector of past relative velocities, oldest first.
+
+**Inputs:** `relative_velocity` (a numeric vector, m/s), `dt` (s), `diameter` (m), `rho_fluid` (kg/m3), `mu` (Pa s).
+
+**Result:** One number. The form `basset_history_force_f32` computes in single precision.
+
+### `particle_trajectory_step`
+
+`particle_trajectory_step(drag, state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt)`
+
+**In plain words:** Moves a sphere one time step in a plane. `drag` is your own R function of the Reynolds number.
+
+**Inputs:** `state` (a vector `c(x, y, vx, vy)`), `fluid_velocity` (a vector `c(vx, vy)`, m/s), and the scalars in SI units.
+
+**Result:** A numeric vector of 4 numbers: x, y, vx, vy. The form `particle_trajectory_step_f32` computes in single precision.
+
 Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch
 
 ## Release notes

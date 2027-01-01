@@ -155,6 +155,124 @@ def c_wrapper(name: str, inputs: list[tuple[str, str]]) -> str:
     ])
 
 
+MOTION = ("basset_history_force", "particle_trajectory_step")
+BASSET_ARGS = ["relative_velocity", "dt", "diameter", "rho_fluid", "mu"]
+STEP_ARGS = ["drag", "state", "diameter", "rho_particle", "rho_fluid", "mu", "g",
+             "fluid_velocity", "dt"]
+
+
+def c_motion() -> str:
+    """Return the .Call wrappers of the two functions that take an array."""
+    out = []
+    for suffix, real in (("", "double"), ("_f32", "float")):
+        out.extend((f"""static SEXP w_basset_history_force{suffix}(SEXP a_relative_velocity, SEXP a_dt, SEXP a_diameter, SEXP a_rho_fluid, SEXP a_mu) {{
+  {real} out = 0;
+  const R_xlen_t n = Rf_xlength(a_relative_velocity);
+  {real} *samples = ({real} *)R_alloc((size_t)(n > 0 ? n : 1), sizeof({real}));
+  for (R_xlen_t i = 0; i < n; i++) samples[i] = ({real})REAL(a_relative_velocity)[i];
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = {PREFIX}basset_history_force{suffix}(samples, (size_t)n, ({real})Rf_asReal(a_dt), ({real})Rf_asReal(a_diameter), ({real})Rf_asReal(a_rho_fluid), ({real})Rf_asReal(a_mu), &out, &detail);
+  return rm_r_result(status, (double)out, &detail);
+}}""",
+        f"""static SEXP w_particle_trajectory_step{suffix}(SEXP a_drag, SEXP a_state, SEXP a_diameter, SEXP a_rho_particle, SEXP a_rho_fluid, SEXP a_mu, SEXP a_g, SEXP a_fluid_velocity, SEXP a_dt) {{
+  {real} state[4], flow[2], out[4] = {{0, 0, 0, 0}};
+  if (Rf_xlength(a_state) != 4 || Rf_xlength(a_fluid_velocity) != 2) Rf_error("bad vector length");
+  for (int i = 0; i < 4; i++) state[i] = ({real})REAL(a_state)[i];
+  for (int i = 0; i < 2; i++) flow[i] = ({real})REAL(a_fluid_velocity)[i];
+  rm_fluidparticles_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t status = {PREFIX}particle_trajectory_step{suffix}(rm_r_drag{suffix}, (void *)a_drag, state, ({real})Rf_asReal(a_diameter), ({real})Rf_asReal(a_rho_particle), ({real})Rf_asReal(a_rho_fluid), ({real})Rf_asReal(a_mu), ({real})Rf_asReal(a_g), flow, ({real})Rf_asReal(a_dt), out, &detail);
+  if (status != 0) return rm_r_result(status, 0.0, &detail);
+  SEXP result = PROTECT(Rf_allocVector(REALSXP, 4));
+  for (int i = 0; i < 4; i++) REAL(result)[i] = (double)out[i];
+  UNPROTECT(1);
+  return result;
+}}"""))
+    return "\n\n".join(out)
+
+
+def r_motion() -> str:
+    """Return the R functions of the two functions that take an array."""
+    out = []
+    for suffix in ("", "_f32"):
+        out.extend((f"""basset_history_force{suffix} <- function({", ".join(BASSET_ARGS)}) {{
+  rm_check(.Call(w_basset_history_force{suffix},
+    rm_vector(relative_velocity, "relative_velocity", NA),
+    rm_number(dt, "dt"),
+    rm_number(diameter, "diameter"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu")))
+}}
+""",
+        f"""particle_trajectory_step{suffix} <- function({", ".join(STEP_ARGS)}) {{
+  state <- rm_vector(state, "state", 4L)
+  fluid_velocity <- rm_vector(fluid_velocity, "fluid_velocity", 2L)
+  rm_callback(drag, function(safe) .Call(w_particle_trajectory_step{suffix},
+    safe,
+    state,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu"),
+    rm_number(g, "g"),
+    fluid_velocity,
+    rm_number(dt, "dt")))
+}}
+"""))
+    return "\n".join(out)
+
+
+def rd_motion() -> dict[str, str]:
+    """Return the man pages of the two functions that take an array."""
+    pages = {}
+    for name, args, says, items in (
+        ("basset_history_force", BASSET_ARGS, "Computes the Basset history force (N) from past relative velocities.",
+         {"relative_velocity": "relative velocity samples, in m/s, oldest first",
+          "dt": "time between samples, in s", "diameter": "diameter, in m",
+          "rho_fluid": "fluid density, in kg/m3", "mu": "fluid viscosity, in Pa s"}),
+        ("particle_trajectory_step", STEP_ARGS, "Advances the state [x, y, vx, vy] of a sphere by one step.",
+         {"drag": "function of the Reynolds number that gives the drag coefficient",
+          "state": "four numbers: x, y, vx, vy, in SI units",
+          "diameter": "diameter, in m", "rho_particle": "particle density, in kg/m3",
+          "rho_fluid": "fluid density, in kg/m3", "mu": "fluid viscosity, in Pa s",
+          "g": "gravity, in m/s2", "fluid_velocity": "two numbers: fluid vx, vy, in m/s",
+          "dt": "time step, in s"}),
+    ):
+        text = ", ".join(args)
+        listed = "\n".join(f"\\item{{{a}}}{{{items[a]}.}}" for a in args)
+        value = ("One number." if name.startswith("basset") else "A vector of 4 numbers: x, y, vx, vy.")
+        pages[f"r/man/{name}.Rd"] = (
+            f"% {NOTE}\n\\name{{{name}}}\n\\alias{{{name}}}\n\\alias{{{name}_f32}}\n"
+            f"\\title{{{says.rstrip('.')}}}\n\\description{{{says} The form that ends in _f32 "
+            f"computes in single precision.}}\n\\usage{{\n{name}({text})\n\n{name}_f32({text})\n}}\n"
+            f"\\arguments{{\n{listed}\n}}\n\\value{{{value} An input that the library rejects "
+            "raises an error of class ricemath_error.}\n")
+    return pages
+
+
+MOTION_README = """### `basset_history_force`
+
+`basset_history_force(relative_velocity, dt, diameter, rho_fluid, mu)`
+
+**In plain words:** Gives the Basset history force (N) on a sphere from a vector of past relative velocities, oldest first.
+
+**Inputs:** `relative_velocity` (a numeric vector, m/s), `dt` (s), `diameter` (m), `rho_fluid` (kg/m3), `mu` (Pa s).
+
+**Result:** One number. The form `basset_history_force_f32` computes in single precision.
+
+### `particle_trajectory_step`
+
+`particle_trajectory_step(drag, state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt)`
+
+**In plain words:** Moves a sphere one time step in a plane. `drag` is your own R function of the Reynolds number.
+
+**Inputs:** `state` (a vector `c(x, y, vx, vy)`), `fluid_velocity` (a vector `c(vx, vy)`, m/s), and the scalars in SI units.
+
+**Result:** A numeric vector of 4 numbers: x, y, vx, vy. The form `particle_trajectory_step_f32` computes in single precision.
+"""
+
+
 C_HEAD = """/* NOTE */
 #include <string.h>
 #define R_NO_REMAP
@@ -212,10 +330,14 @@ def wrappers(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
     """Return r/src/wrappers.c."""
     parts = [C_HEAD.replace("NOTE", NOTE)]
     parts += [c_wrapper(n, i) for n, i in funcs]
-    parts.append(c_propagate(propagating()))
+    parts.extend((c_motion(), c_propagate(propagating())))
     rows = ['    {"w_version", (DL_FUNC)&w_version, 0},',
             '    {"w_propagate", (DL_FUNC)&w_propagate, 5},']
     rows += [f'    {{"w_{n}", (DL_FUNC)&w_{n}, {len(i)}}},' for n, i in funcs]
+    for suffix in ("", "_f32"):
+        rows.extend((
+            f'    {{"w_basset_history_force{suffix}", (DL_FUNC)&w_basset_history_force{suffix}, 5}},',
+            f'    {{"w_particle_trajectory_step{suffix}", (DL_FUNC)&w_particle_trajectory_step{suffix}, 9}},'))
     parts.append("static const R_CallMethodDef calls[] = {\n" + "\n".join(rows)
                  + "\n    {NULL, NULL, 0}};")
     parts.append(f"void R_init_{PKG}(DllInfo *dll) {{\n"
@@ -232,6 +354,15 @@ drag_law <- c(LAWS)
 rm_number <- function(x, name) {
   if (!(is.numeric(x) || (is.logical(x) && all(is.na(x)))) || length(x) != 1L) {
     stop(sprintf("`%s` must be one number", name), call. = FALSE)
+  }
+  as.double(x)
+}
+
+# A numeric vector: `size` is its length, or NA for any length.
+rm_vector <- function(x, name, size) {
+  if (!is.numeric(x) || anyNA(x) || (!is.na(size) && length(x) != size)) {
+    stop(sprintf("`%s` must be a numeric vector%s", name,
+      if (is.na(size)) "" else sprintf(" of length %d", size)), call. = FALSE)
   }
   as.double(x)
 }
@@ -574,6 +705,7 @@ def readme(funcs: list[tuple[str, list[tuple[str, str]]]]) -> str:
             + ", ".join(f"`{a}`" for _, a in inputs)
             + " (SI units).\n\n**Result:** One number.")
         text.append(f"### `{name}`\n\n{usage}\n\n{body}\n")
+    text.append(MOTION_README)
     lib = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
     absent = [n for n in pages.public_functions(lib) if n not in dict(funcs)]
     if absent:
@@ -593,7 +725,7 @@ def version() -> str:
 def outputs() -> dict[str, str]:
     """Map each generated path to its text."""
     funcs = functions()
-    names = ["version", "drag_law"] + [n for n, _ in funcs]
+    names = ["version", "drag_law"] + [n for n, _ in funcs] + [m + x for m in MOTION for x in ("", "_f32")]
     says = comments()
     found = {
         "r/DESCRIPTION": (
@@ -608,7 +740,7 @@ def outputs() -> dict[str, str]:
         "r/NAMESPACE": (f"# {NOTE}\nuseDynLib({PKG}, .registration = TRUE)\n"
                         + "".join(f"export({n})\n" for n in names)),
         "r/R/functions.R": (R_HEAD.replace("NOTE", NOTE).replace("LAWS", laws()) + "\n"
-                            + "\n".join(r_function(n, i) for n, i in funcs)),
+                            + "\n".join(r_function(n, i) for n, i in funcs) + "\n" + r_motion()),
         "r/src/wrappers.c": wrappers(funcs),
         "r/tools/c_results.c": c_results(funcs),
         "r/README.md": readme(funcs),
@@ -618,6 +750,7 @@ def outputs() -> dict[str, str]:
             "version of the C library. drag_law holds the codes of the drag laws.}\n"
             "\\usage{\nversion()\n\ndrag_law\n}\n"),
     }
+    found.update(rd_motion())
     for name, inputs in funcs:
         if not name.endswith("_f32"):
             found[f"r/man/{name}.Rd"] = rd(name, inputs, says[name])

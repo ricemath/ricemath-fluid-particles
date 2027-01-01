@@ -327,3 +327,46 @@ func freshAgreement[T fp.Float](t *testing.T, precision string, offset int, epsi
 		t.Fatalf("covered %d functions", len(seen))
 	}
 }
+
+// Given native C failures, when called in each precision and followed by success, then
+// Go preserves errors.Is/As, field and reason and carries no stale detail.
+func TestNativeErrorMatrixAndSuccess(t *testing.T) {
+	for _, call := range []func(float64) (float64, error){
+		StokesDragCoefficient,
+		func(re float64) (float64, error) {
+			y, err := StokesDragCoefficientF32(float32(re))
+			return float64(y), err
+		},
+	} {
+		for _, input := range []float64{-1, 2, 1e-40} {
+			if input == 1e-40 {
+				input = math.SmallestNonzeroFloat64
+			}
+			_, err := call(input)
+			var invalid *fp.InvalidInputError
+			var out *fp.OutOfRangeError
+			var noValue *fp.NoValueError
+			switch input {
+			case -1:
+				if !errors.Is(err, fp.ErrInvalidInput) || !errors.As(err, &invalid) || invalid.Name != "re" || invalid.Reason != "must be at least 0" {
+					t.Fatalf("%v", err)
+				}
+			case 2:
+				if !errors.Is(err, fp.ErrOutOfRange) || !errors.As(err, &out) || out.Name != "re" || out.Reason != "above the upper end of the stated range of the correlation" {
+					t.Fatalf("%v", err)
+				}
+			default:
+				// f32 conversion of the f64 smallest value is zero: use its own subnormal.
+				if errors.As(err, &invalid) {
+					_, err = call(float64(math.SmallestNonzeroFloat32))
+				}
+				if !errors.Is(err, fp.ErrNoValue) || !errors.As(err, &noValue) || noValue.Reason != "the result is not a finite value of the type" {
+					t.Fatalf("%v", err)
+				}
+			}
+			if y, good := call(0.5); good != nil || y != 48 {
+				t.Fatalf("success after error: %g %v", y, good)
+			}
+		}
+	}
+}

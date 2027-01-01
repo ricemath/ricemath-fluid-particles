@@ -21,6 +21,15 @@ rm_number <- function(x, name) {
   as.double(x)
 }
 
+# A numeric vector: `size` is its length, or NA for any length.
+rm_vector <- function(x, name, size) {
+  if (!is.numeric(x) || anyNA(x) || (!is.na(size) && length(x) != size)) {
+    stop(sprintf("`%s` must be a numeric vector%s", name,
+      if (is.na(size)) "" else sprintf(" of length %d", size)), call. = FALSE)
+  }
+  as.double(x)
+}
+
 rm_law <- function(x) {
   if (is.character(x) && length(x) == 1L) {
     x <- unname(drag_law[toupper(x)])
@@ -1946,4 +1955,52 @@ random_bed_voidage_dixon_f32 <- function(diameter_ratio) {
   }
   rm_check(.Call(w_random_bed_voidage_dixon_f32,
     rm_number(diameter_ratio, "diameter_ratio")))
+}
+
+basset_history_force <- function(relative_velocity, dt, diameter, rho_fluid, mu) {
+  rm_check(.Call(w_basset_history_force,
+    rm_vector(relative_velocity, "relative_velocity", NA),
+    rm_number(dt, "dt"),
+    rm_number(diameter, "diameter"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu")))
+}
+
+particle_trajectory_step <- function(drag, state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt) {
+  state <- rm_vector(state, "state", 4L)
+  fluid_velocity <- rm_vector(fluid_velocity, "fluid_velocity", 2L)
+  rm_callback(drag, function(safe) .Call(w_particle_trajectory_step,
+    safe,
+    state,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu"),
+    rm_number(g, "g"),
+    fluid_velocity,
+    rm_number(dt, "dt")))
+}
+
+basset_history_force_f32 <- function(relative_velocity, dt, diameter, rho_fluid, mu) {
+  rm_check(.Call(w_basset_history_force_f32,
+    rm_vector(relative_velocity, "relative_velocity", NA),
+    rm_number(dt, "dt"),
+    rm_number(diameter, "diameter"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu")))
+}
+
+particle_trajectory_step_f32 <- function(drag, state, diameter, rho_particle, rho_fluid, mu, g, fluid_velocity, dt) {
+  state <- rm_vector(state, "state", 4L)
+  fluid_velocity <- rm_vector(fluid_velocity, "fluid_velocity", 2L)
+  rm_callback(drag, function(safe) .Call(w_particle_trajectory_step_f32,
+    safe,
+    state,
+    rm_number(diameter, "diameter"),
+    rm_number(rho_particle, "rho_particle"),
+    rm_number(rho_fluid, "rho_fluid"),
+    rm_number(mu, "mu"),
+    rm_number(g, "g"),
+    fluid_velocity,
+    rm_number(dt, "dt")))
 }
