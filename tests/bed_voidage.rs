@@ -38,7 +38,12 @@ fn replay<T: Float>(file: &str) {
         let expected: f64 = f[n + 1].parse().unwrap();
         let k: f64 = f[n + 2].parse().unwrap();
         let got = result.unwrap().to_f64();
-        common::replay_value(got, expected, k * T::EPSILON.to_f64() * expected.abs().max(1.0), line);
+        common::replay_value(
+            got,
+            expected,
+            k * T::EPSILON.to_f64() * expected.abs().max(1.0),
+            line,
+        );
     }
 }
 

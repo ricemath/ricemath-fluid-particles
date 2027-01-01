@@ -303,6 +303,9 @@ fn helpers_are_used() {
 /// Shared O-bound replay for supplemental schemas. Adapters keep their column layouts,
 /// error decoding and independent X/P checks; the caller supplies the unchanged absolute
 /// bound from that schema (including its input-rounding scale).
- pub(crate) fn replay_value(actual: f64, oracle: f64, bound: f64, line: &str) {
-    assert!(within((actual - oracle).abs(), bound), "{line}: {actual:e}, O={oracle:e}, bound={bound:e}");
+pub(crate) fn replay_value(actual: f64, oracle: f64, bound: f64, line: &str) {
+    assert!(
+        within((actual - oracle).abs(), bound),
+        "{line}: {actual:e}, O={oracle:e}, bound={bound:e}"
+    );
 }

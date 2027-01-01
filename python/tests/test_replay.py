@@ -226,13 +226,35 @@ def test_live_callback_no_convergence(suffix: str, name: str) -> None:
     ("value", "kind", "position", "field", "reason", "exception", "base"),
     [
         (-1.0, 1, 0, "re", "must be at least 0", fp.InvalidInputError, ValueError),
-        (2.0, 2, 0, "re", "above the upper end of the stated range of the correlation", fp.OutOfRangeError, ValueError),
-        (1e-40, 3, -1, "", "the result is not finite", fp.NoValueError, ArithmeticError),
+        (
+            2.0,
+            2,
+            0,
+            "re",
+            "above the upper end of the stated range of the correlation",
+            fp.OutOfRangeError,
+            ValueError,
+        ),
+        (
+            1e-40,
+            3,
+            -1,
+            "",
+            "the result is not a finite value of the type",
+            fp.NoValueError,
+            ArithmeticError,
+        ),
     ],
 )
 def test_native_error_matrix_and_success(
-    suffix: str, value: float, kind: int, position: int, field: str, reason: str,
-    exception: type[fp.FluidParticlesError], base: type[Exception],
+    suffix: str,
+    value: float,
+    kind: int,
+    position: int,
+    field: str,
+    reason: str,
+    exception: type[fp.FluidParticlesError],
+    base: type[Exception],
 ) -> None:
     """Given native failures, when followed by success, then typed details survive and clear."""
     if kind == 3 and not suffix:

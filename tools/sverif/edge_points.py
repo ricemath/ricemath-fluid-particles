@@ -1,6 +1,7 @@
 """Generate target-rounded edge values from the spec relations, without the crate."""
 
 import datetime as dt
+import importlib
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 
-from gen_drag_more_shape import law  # generator equations, not library code
+shape = importlib.import_module("gen_drag_more_shape")
 
 
 def value(name: str, a: list[float]) -> object:
@@ -19,7 +20,7 @@ def value(name: str, a: list[float]) -> object:
     c = mp.mpf
     r = v[0]
     if name in ("holzer_sommerfeld_drag_coefficient", "tran_cong_drag_coefficient"):
-        return law(name, (mp, c), a)
+        return shape.law(name, (mp, c), a)
     if name == "stokes_drag_coefficient":
         return 24 / r
     if name == "morrison_drag_coefficient":

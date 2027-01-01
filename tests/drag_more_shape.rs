@@ -30,7 +30,12 @@ fn replay<T: Float>(data: &str) -> usize {
         let oracle: f64 = fields[5].parse().unwrap();
         let factor: f64 = fields[6].parse().unwrap();
         let actual = actual.unwrap().to_f64();
-        common::replay_value(actual, oracle, factor * T::EPSILON.to_f64() * oracle.abs(), line);
+        common::replay_value(
+            actual,
+            oracle,
+            factor * T::EPSILON.to_f64() * oracle.abs(),
+            line,
+        );
         let external: f64 = fields[7].parse().unwrap();
         assert!((external - oracle).abs() <= 1e-5 * oracle.abs(), "{line}");
     })

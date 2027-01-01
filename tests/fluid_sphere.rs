@@ -8,7 +8,12 @@ use ricemath_fluid_particles::drag_shape::{
 use ricemath_fluid_particles::{Error, Float};
 
 fn assert_within<T: Float>(actual: T, expected: f64, bound: f64, line: &str) {
-    common::replay_value(actual.to_f64(), expected, bound * T::EPSILON.to_f64() * expected.abs(), line);
+    common::replay_value(
+        actual.to_f64(),
+        expected,
+        bound * T::EPSILON.to_f64() * expected.abs(),
+        line,
+    );
 }
 
 fn check_terminal<T: Float>(fields: &[&str], line: &str) {
@@ -22,9 +27,14 @@ fn check_terminal<T: Float>(fields: &[&str], line: &str) {
     let expected = fields[7].parse::<f64>().unwrap();
     let density_rounding_scale = expected.abs() * (rp.to_f64().abs() + rf.to_f64().abs())
         / (rp.to_f64() - rf.to_f64()).abs();
-    common::replay_value(got.to_f64(), expected,
-        fields[8].parse::<f64>().unwrap() * T::EPSILON.to_f64()
-            * (expected.abs() + density_rounding_scale), line);
+    common::replay_value(
+        got.to_f64(),
+        expected,
+        fields[8].parse::<f64>().unwrap()
+            * T::EPSILON.to_f64()
+            * (expected.abs() + density_rounding_scale),
+        line,
+    );
 }
 
 fn check_drag<T: Float>(fields: &[&str], line: &str) {

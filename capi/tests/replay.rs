@@ -736,8 +736,18 @@ fn error_kind_matrix_and_clearing() {
             let mut actual = dirty_detail();
             for (input, kind, field, reason) in [
                 (-1.0, 1, "re", "must be at least 0"),
-                (2.0, 2, "re", "above the upper end of the stated range of the correlation"),
-                (<$ty>::MIN_POSITIVE * <$ty>::EPSILON, 3, "", "the result is not finite"),
+                (
+                    2.0,
+                    2,
+                    "re",
+                    "above the upper end of the stated range of the correlation",
+                ),
+                (
+                    <$ty>::MIN_POSITIVE * <$ty>::EPSILON,
+                    3,
+                    "",
+                    "the result is not a finite value of the type",
+                ),
             ] {
                 // SAFETY: both pointers own aligned exclusive storage for the entire call.
                 let status = unsafe { c::$stokes(input, &raw mut out, &raw mut actual) };
@@ -763,10 +773,20 @@ fn error_kind_matrix_and_clearing() {
     }
     run!(f64, rm_fluidparticles_stokes_drag_coefficient);
     run!(f32, rm_fluidparticles_stokes_drag_coefficient_f32);
-    for (kind, name) in [(0, c"ok"), (1, c"invalid_input"), (2, c"out_of_range"),
-        (3, c"no_value"), (4, c"no_convergence"), (5, c"null_pointer"),
-        (6, c"panic"), (7, c"unknown_error")] {
+    for (kind, name) in [
+        (0, c"ok"),
+        (1, c"invalid_input"),
+        (2, c"out_of_range"),
+        (3, c"no_value"),
+        (4, c"no_convergence"),
+        (5, c"null_pointer"),
+        (6, c"panic"),
+        (7, c"unknown_error"),
+    ] {
         // SAFETY: every kind name is a static NUL-terminated C string.
-        assert_eq!(unsafe { CStr::from_ptr(c::rm_fluidparticles_error_kind_name(kind)) }, name);
+        assert_eq!(
+            unsafe { CStr::from_ptr(c::rm_fluidparticles_error_kind_name(kind)) },
+            name
+        );
     }
 }

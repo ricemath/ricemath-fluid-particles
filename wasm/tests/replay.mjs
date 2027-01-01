@@ -100,7 +100,7 @@ try {
     for (const [input, kind, field, reason] of [
       [-1, STATUS.INVALID_INPUT, 're', 'must be at least 0'],
       [2, STATUS.OUT_OF_RANGE, 're', 'above the upper end of the stated range of the correlation'],
-      [type === 'f32' ? 1e-40 : 1e-310, STATUS.NO_VALUE, '', 'the result is not finite'],
+      [type === 'f32' ? 1e-40 : 1e-310, STATUS.NO_VALUE, '', 'the result is not a finite value of the type'],
     ]) {
       assert.throws(() => m[type].stokesDragCoefficient(input), error => {
         assert.ok(error instanceof FluidParticlesError);

@@ -360,7 +360,7 @@ func TestNativeErrorMatrixAndSuccess(t *testing.T) {
 				if errors.As(err, &invalid) {
 					_, err = call(float64(math.SmallestNonzeroFloat32))
 				}
-				if !errors.Is(err, fp.ErrNoValue) || !errors.As(err, &noValue) || noValue.Reason != "the result is not finite" {
+				if !errors.Is(err, fp.ErrNoValue) || !errors.As(err, &noValue) || noValue.Reason != "the result is not a finite value of the type" {
 					t.Fatalf("%v", err)
 				}
 			}

@@ -1384,10 +1384,18 @@ fn hindered_endpoints() {
 fn edge_oracle_values() {
     fn run<T: Float>(precision: &str) {
         let mut count = 0;
-        for line in include_str!("sverif/generated/edge_points.tsv").lines().skip(2) {
+        for line in include_str!("sverif/generated/edge_points.tsv")
+            .lines()
+            .skip(2)
+        {
             let f: Vec<_> = line.split('\t').collect();
-            if f[0] != precision { continue; }
-            let a: Vec<_> = f[2..8].iter().filter_map(|v| common::opt(v).map(T::from_f64)).collect();
+            if f[0] != precision {
+                continue;
+            }
+            let a: Vec<_> = f[2..8]
+                .iter()
+                .filter_map(|v| common::opt(v).map(T::from_f64))
+                .collect();
             let got = call::<T>(f[1], &a);
             if f[8] == "NoValue" {
                 assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}");
@@ -1396,9 +1404,13 @@ fn edge_oracle_values() {
                 // Four elementary products/sums may each round in the subnormal range;
                 // the absolute allowance covers their half-ulp rounding there.
                 let subnormal = T::MIN_POSITIVE.to_f64() * common::eps::<T>();
-                let bound = common::num(f[10]) * common::eps::<T>() * oracle.abs() + 2.0 * subnormal;
+                let bound =
+                    common::num(f[10]) * common::eps::<T>() * oracle.abs() + 2.0 * subnormal;
                 let actual = got.unwrap().to_f64();
-                assert!((actual - oracle).abs() <= bound, "{line}: {actual:e}, bound {bound:e}");
+                assert!(
+                    (actual - oracle).abs() <= bound,
+                    "{line}: {actual:e}, bound {bound:e}"
+                );
             }
             count += 1;
         }
@@ -1413,9 +1425,28 @@ fn edge_oracle_values() {
 #[test]
 fn crosswise_upper_neighbor() {
     for got in [
-        drag_shape::holzer_sommerfeld_drag_coefficient(1.0_f64, 0.7, f64::from_bits(1.0_f64.to_bits() + 1)).map(|_| ()),
-        drag_shape::holzer_sommerfeld_drag_coefficient(1.0_f32, 0.7, f32::from_bits(1.0_f32.to_bits() + 1)).map(|_| ()),
+        drag_shape::holzer_sommerfeld_drag_coefficient(
+            1.0_f64,
+            0.7,
+            f64::from_bits(1.0_f64.to_bits() + 1),
+        )
+        .map(|_| ()),
+        drag_shape::holzer_sommerfeld_drag_coefficient(
+            1.0_f32,
+            0.7,
+            f32::from_bits(1.0_f32.to_bits() + 1),
+        )
+        .map(|_| ()),
     ] {
-        assert!(matches!(got, Err(Error::InvalidInput { name: "crosswise_sphericity", .. })), "{got:?}");
+        assert!(
+            matches!(
+                got,
+                Err(Error::InvalidInput {
+                    name: "crosswise_sphericity",
+                    ..
+                })
+            ),
+            "{got:?}"
+        );
     }
 }

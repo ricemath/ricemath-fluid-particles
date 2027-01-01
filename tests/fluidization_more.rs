@@ -48,7 +48,12 @@ fn replay<T: Float>(data: &str) {
         let factor: f64 = factor.parse().unwrap();
         let actual = actual.unwrap().to_f64();
         // A zero oracle gives a zero bound, requiring an exactly zero result.
-        common::replay_value(actual, oracle, factor * T::EPSILON.to_f64() * oracle.abs(), line);
+        common::replay_value(
+            actual,
+            oracle,
+            factor * T::EPSILON.to_f64() * oracle.abs(),
+            line,
+        );
         if external != "-" {
             let external: f64 = external.parse().unwrap();
             assert!((external - oracle).abs() <= 1e-6 * oracle.abs(), "{line}");
