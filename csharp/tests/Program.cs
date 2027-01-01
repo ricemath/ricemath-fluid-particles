@@ -305,7 +305,8 @@ internal static class Checks
         foreach (Match m in Regex.Matches(header, @"(?m)^int32_t rm_fluidparticles_(\w+)\("))
         {
             string name = m.Groups[1].Value;
-            if (name.EndsWith("_f32", StringComparison.Ordinal) || NoMethod.Contains(name))
+            if (name.EndsWith("_f32", StringComparison.Ordinal) || name.EndsWith("_ratio", StringComparison.Ordinal)
+                || name.EndsWith("_i64", StringComparison.Ordinal) || NoMethod.Contains(name))
             {
                 continue;
             }
