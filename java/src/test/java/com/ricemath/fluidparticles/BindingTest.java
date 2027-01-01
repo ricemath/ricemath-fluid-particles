@@ -34,8 +34,19 @@ public final class BindingTest {
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(1);
-            // The array and callback exports of the particle motion are not in Java yet: see docs/pages/java.md.
-            if (name.startsWith("basset_history_force") || name.startsWith("particle_trajectory_step")) continue;
+            if (name.startsWith("basset_history_force") || name.startsWith("particle_trajectory_step")) {
+                boolean singleMotion = name.endsWith("_f32");
+                Class<?> number = singleMotion ? float.class : double.class;
+                Class<?> array = singleMotion ? float[].class : double[].class;
+                Class<?>[] motionTypes = name.startsWith("basset")
+                    ? new Class<?>[]{array, number, number, number, number}
+                    : new Class<?>[]{singleMotion ? FluidParticles.DragFunctionF32.class : FluidParticles.DragFunction.class,
+                        array, number, number, number, number, number, array, number};
+                Method motion = FluidParticles.class.getMethod(camel(name.replace("_f32", "")), motionTypes);
+                check(motion.getReturnType() == (name.startsWith("basset") ? number : array), name);
+                count++;
+                continue;
+            }
             boolean single = name.endsWith("_f32");
             String base = single ? name.substring(0, name.length() - 4) : name;
             var types = new java.util.ArrayList<Class<?>>();
