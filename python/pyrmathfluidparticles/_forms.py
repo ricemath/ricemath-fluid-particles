@@ -74,9 +74,7 @@ def _as_float(x: object, kind: str) -> Any:
     if kind == "i":
         assert isinstance(x, int)
         if abs(x) > _EXACT_INT:
-            raise OverflowError(
-                f"the integer {x} is not held exactly by a float (limit 2**53)"
-            )
+            raise OverflowError(f"the integer {x} is not held exactly by a float (limit 2**53)")
         return float(x)
     if kind in ("q", "s"):
         return float(x)  # type: ignore[arg-type]
@@ -114,9 +112,7 @@ def _raise(status: int, detail: Any) -> None:
     raise classes.get(status & 255, package.FluidParticlesError)(status, detail)
 
 
-def call_ratio(
-    name: str, pairs: list[tuple[int, int]], *, integer: bool = False
-) -> Any:
+def call_ratio(name: str, pairs: list[tuple[int, int]], *, integer: bool = False) -> Any:
     """Call the C ratio form (or the integer form) with (numerator, denominator) pairs.
 
     A denominator of 0 gives the native InvalidInputError; a value outside 64 bits gives
@@ -131,9 +127,7 @@ def call_ratio(
         if not (-_INT64 <= num < _INT64 and 0 <= den < _INT64):
             raise OverflowError(f"{num}/{den} does not fit in 64 bits")
         if not exact and (abs(num) > _EXACT_INT or den > _EXACT_INT):
-            raise OverflowError(
-                f"{num}/{den} is not held exactly by a float (limit 2**53)"
-            )
+            raise OverflowError(f"{num}/{den} is not held exactly by a float (limit 2**53)")
     out = _Ratio() if exact else ct.c_double()
     detail = ERROR_DETAIL()
     arguments = [n for n, _ in pairs] if integer else [_Ratio(n, d) for n, d in pairs]
@@ -180,8 +174,7 @@ def _make(
             return f32(*[float(x) for x in args])
         if not ({"f", "s"} & set(kinds)):
             pairs = [
-                (x, 1) if k == "i" else (x.numerator, x.denominator)
-                for x, k in zip(args, kinds)
+                (x, 1) if k == "i" else (x.numerator, x.denominator) for x, k in zip(args, kinds)
             ]
             integer = has_integer and set(kinds) == {"i"}
             if not integer and ratio_kind == "-":

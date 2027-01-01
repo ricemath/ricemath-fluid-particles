@@ -19,9 +19,7 @@ PAGE = README.split("## Number types")[1].split("## Accuracy")[0]
 def _rows() -> list[dict[str, str]]:
     lines = (ROOT / "docs/number-forms.tsv").read_text(encoding="utf-8").splitlines()
     head = lines[0].split("\t")
-    return [
-        dict(zip(head, line.split("\t"), strict=False)) for line in lines[1:] if line
-    ]
+    return [dict(zip(head, line.split("\t"), strict=False)) for line in lines[1:] if line]
 
 
 def _number(text: str) -> Fraction:
@@ -36,9 +34,7 @@ def _example(row: dict[str, str]) -> list[Fraction]:
 
 
 ROWS = [r for r in _rows() if r["ratio"] != "-" or r["integer"] != "-"]
-HAS_C_FORM = [
-    r for r in ROWS if r["function"] in _forms.FORMS and hasattr(fp, r["function"])
-]
+HAS_C_FORM = [r for r in ROWS if r["function"] in _forms.FORMS and hasattr(fp, r["function"])]
 
 
 def _plain(name: str, values: list[Fraction]) -> float | Exception:
@@ -64,9 +60,9 @@ def test_coverage_every_form_of_the_list_is_here_or_named_on_the_page() -> None:
             assert f"`{name}`" in PAGE, name
     for row in _rows():
         if row["f32"] != "-" and hasattr(fp, row["function"]):
-            assert callable(getattr(fp, row["function"] + "_f32", None)) or row[
-                "module"
-            ] in {"batch"}, row["function"]
+            assert callable(getattr(fp, row["function"] + "_f32", None)) or row["module"] in {
+                "batch"
+            }, row["function"]
     for name in _forms.FORMS:
         assert name + "_ratio" not in fp.__all__ and name + "_i64" not in fp.__all__
 
@@ -140,9 +136,7 @@ def test_two_to_the_53_plus_one_is_an_error() -> None:
         fp.schiller_naumann_drag_coefficient(big)
     with pytest.raises(OverflowError):
         fp.schiller_naumann_drag_coefficient(Fraction(big, 2))
-    with pytest.raises(
-        OverflowError
-    ):  # a float beside the int: the plain form checks the int
+    with pytest.raises(OverflowError):  # a float beside the int: the plain form checks the int
         fp.archimedes_number(1.0, 1.0, 1.0, big, 1.0)
 
 

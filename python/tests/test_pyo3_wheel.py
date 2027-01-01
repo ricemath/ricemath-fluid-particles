@@ -53,7 +53,15 @@ def test_wheel_holds_pyo3_module_and_ctypes_layer() -> None:
     names = set(zipfile.ZipFile(WHEEL).namelist())
     assert "-cp311-abi3-" in Path(WHEEL).name
     assert any(is_abi3_module_name(n) and n.startswith("pyrmathfluidparticles/") for n in names)
-    for module in ("__init__", "_native", "_functions", "_laws", "_errors", "_forms", "_forms_table"):
+    for module in (
+        "__init__",
+        "_native",
+        "_functions",
+        "_laws",
+        "_errors",
+        "_forms",
+        "_forms_table",
+    ):
         assert f"pyrmathfluidparticles/{module}.py" in names
     assert any(n.startswith("pyrmathfluidparticles/_lib/") and "capi" in n for n in names)
 
