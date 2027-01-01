@@ -1,0 +1,3 @@
+- Add independent high-precision edge comparisons, explicit subnormal rounding limits, and the missing shape and fluid-sphere boundary probes.
+- Share supplemental row replay and O-bound checks without changing fixture tolerances; enable the previously ignored shared-replay regression.
+- Cover all 62 scoped functions with Go fresh O/X points and extend C, wasm, Go, cgo and ctypes error/detail and success-after-error tests. Document unreachable categories and unavailable catalog/task-state evidence without assigning a verification grade.

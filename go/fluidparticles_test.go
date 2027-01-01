@@ -136,3 +136,41 @@ func TestFixtureNumbers(t *testing.T) {
 		}
 	}
 }
+
+// Given every deferred law constructor, when invalid Reynolds inputs run, then kind, field
+// and reason match its direct correlation in both precisions.
+func TestEveryLawErrorDetails(t *testing.T) {
+	lawErrorDetails[float64](t)
+	lawErrorDetails[float32](t)
+}
+
+func lawErrorDetails[T Float](t *testing.T) {
+	t.Helper()
+	for _, c := range lawCases[T]() {
+		for _, input := range []T{-1, 0, T(math.NaN()), c.maximum * 2} {
+			_, got := DragCoefficient(c.law, input)
+			_, want := c.direct(input)
+			if got == nil || want == nil || got.Error() != want.Error() {
+				t.Fatalf("%s input %v: %v versus %v", c.name, input, got, want)
+			}
+			var invalid *InvalidInputError
+			var out *OutOfRangeError
+			if input > c.maximum {
+				if !errors.Is(got, ErrOutOfRange) || !errors.As(got, &out) || out.Name != "re" || out.Reason != "above the upper end of the stated range of the correlation" {
+					t.Fatalf("%s: %v", c.name, got)
+				}
+			} else {
+				reason := "must be at least 0"
+				if input == 0 {
+					reason = "must be greater than 0"
+				}
+				if math.IsNaN(float64(input)) {
+					reason = "must be finite"
+				}
+				if !errors.Is(got, ErrInvalidInput) || !errors.As(got, &invalid) || invalid.Name != "re" || invalid.Reason != reason {
+					t.Fatalf("%s: %v", c.name, got)
+				}
+			}
+		}
+	}
+}

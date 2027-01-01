@@ -1,5 +1,6 @@
 //! Additional minimum-fluidization fits: independent replay and limit properties.
 
+mod common;
 use ricemath_fluid_particles::fluidization::{
     babu_minimum_fluidization_reynolds, richardson_minimum_fluidization_reynolds,
     saxena_vogel_minimum_fluidization_reynolds, thonglimp_minimum_fluidization_reynolds,
@@ -24,7 +25,7 @@ fn evaluate<T: Float>(name: &str, ar: T) -> Result<T, Error> {
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 4];
     let names = ["richardson", "saxena_vogel", "babu", "thonglimp"];
-    for line in data.lines().filter(|line| !line.starts_with('#')) {
+    common::replay_data(data, |line| {
         let fields: [&str; 6] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
         let [name, ar, error, oracle, factor, external] = fields;
         let ar = T::from_f64(ar.parse().unwrap());
@@ -41,21 +42,23 @@ fn replay<T: Float>(data: &str) {
                 matches!(actual, Err(Error::InvalidInput { name: "ar", .. })),
                 "{line}"
             );
-            continue;
+            return;
         }
         let oracle: f64 = oracle.parse().unwrap();
         let factor: f64 = factor.parse().unwrap();
         let actual = actual.unwrap().to_f64();
         // A zero oracle gives a zero bound, requiring an exactly zero result.
-        assert!(
-            (actual - oracle).abs() <= factor * T::EPSILON.to_f64() * oracle.abs(),
-            "{line}: {actual}"
+        common::replay_value(
+            actual,
+            oracle,
+            factor * T::EPSILON.to_f64() * oracle.abs(),
+            line,
         );
         if external != "-" {
             let external: f64 = external.parse().unwrap();
             assert!((external - oracle).abs() <= 1e-6 * oracle.abs(), "{line}");
         }
-    }
+    });
     assert_eq!(counts, [12; 4]);
     for (name, c1, c2) in [
         ("richardson", 25.7, 0.0365),

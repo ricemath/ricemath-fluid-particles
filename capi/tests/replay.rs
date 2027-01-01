@@ -724,3 +724,86 @@ fn independent_all_exports() {
     run::<f64>("f64");
     run::<f32>("f32");
 }
+
+/// Native failures preserve details and output; success clears the same storage.
+macro_rules! native_error_matrix {
+    ($test:ident, $ty:ty, $stokes:ident) => {
+        #[test]
+        fn $test() {
+            let mut out: $ty = 19.0;
+            let mut actual = dirty_detail();
+            for (input, kind, field, reason) in [
+                (-1.0, 1, "re", "must be at least 0"),
+                (
+                    2.0,
+                    2,
+                    "re",
+                    "above the upper end of the stated range of the correlation",
+                ),
+                (
+                    <$ty>::MIN_POSITIVE * <$ty>::EPSILON,
+                    3,
+                    "",
+                    "the result is not a finite value of the type",
+                ),
+            ] {
+                // SAFETY: both pointers own aligned exclusive storage for the entire call.
+                let status = unsafe { c::$stokes(input, &raw mut out, &raw mut actual) };
+                let code = if field.is_empty() { kind } else { kind + 256 };
+                assert_eq!(status, code);
+                assert_eq!(c::rm_fluidparticles_error_kind(status), kind);
+                let mut expected = detail(code);
+                copy_detail_text(&mut expected.field, field);
+                copy_detail_text(&mut expected.reason, reason);
+                assert_eq!(actual, expected);
+                assert_eq!(out, 19.0);
+                // SAFETY: the same live storage may be reused; success clears every detail field.
+                assert_eq!(unsafe { c::$stokes(0.5, &raw mut out, &raw mut actual) }, 0);
+                assert_eq!(actual, detail(0));
+                assert_eq!(out, 48.0);
+                out = 19.0;
+            }
+            // SAFETY: null output is rejected before dereferencing it; detail is valid.
+            let status = unsafe { c::$stokes(0.5, core::ptr::null_mut(), &raw mut actual) };
+            assert_eq!(c::rm_fluidparticles_error_kind(status), 5);
+            assert_eq!(actual.code, status);
+        }
+    };
+}
+
+native_error_matrix!(
+    error_kind_matrix_and_clearing,
+    f64,
+    rm_fluidparticles_stokes_drag_coefficient
+);
+native_error_matrix!(
+    error_kind_matrix_and_clearing_f32,
+    f32,
+    rm_fluidparticles_stokes_drag_coefficient_f32
+);
+
+/// Given every public kind, when named, then its stable ABI name is returned.
+#[test]
+fn error_kind_names() {
+    use core::ffi::CStr;
+    for (kind, name) in [
+        (0, c"ok"),
+        (1, c"invalid_input"),
+        (2, c"out_of_range"),
+        (3, c"no_value"),
+        (4, c"no_convergence"),
+        (5, c"null_pointer"),
+        (6, c"panic"),
+        (7, c"unknown_error"),
+    ] {
+        // SAFETY: every kind name is a static NUL-terminated C string.
+        let actual = unsafe { CStr::from_ptr(c::rm_fluidparticles_error_kind_name(kind)) };
+        assert_eq!(actual, name);
+    }
+}
+
+fn copy_detail_text(target: &mut [core::ffi::c_char], source: &str) {
+    for (target, byte) in target.iter_mut().zip(source.bytes()) {
+        *target = core::ffi::c_char::try_from(byte).unwrap();
+    }
+}
