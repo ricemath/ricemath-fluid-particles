@@ -32,3 +32,16 @@ nominal bits, limits, invalid and singular correlations, density singularity, an
 fixed-seed Monte Carlo comparisons including correlated Eotvos. No jump exists in this part.
 
 Citations: plain correlation specs; source text read: none; locator: missing.
+
+## Remaining dispatch and history forms
+
+`law::drag_coefficient_u` accepts `DragLaw<Measured<T>>` and a measured
+Reynolds number. `law::settling_velocity_u` accepts the same measured law and
+measured diameter, particle density, fluid density, viscosity and gravity.
+`particle_motion::basset_history_force_u` accepts a slice of measured velocities,
+a caller-owned work slice of equal length and measured dt, diameter, fluid density
+and viscosity. All return `Result<Uncertain<T>, UncertainError>`.
+The nominal value is the plain result bit for bit. Independent input standard
+deviations follow first-order propagation. Tests: `tests/uncertain_rest.rs`;
+analytic derivatives (O), unchanged plain independent-reference replay (X, in
+`tests/plain_api_unchanged.rs`) and domain/precision properties (P).
