@@ -276,6 +276,7 @@ pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
 /// dead-code warning; and checks the small helpers.
 #[test]
 fn helpers_are_used() {
+    replay_value(1.0, 1.0, 0.0, "exact helper probe");
     assert!(within(1.0, 1.0) && !within(f64::NAN, 1.0));
     assert!(opt("-").is_none() && opt("0.5").is_some_and(|v| within((v - 0.5).abs(), 0.0)));
     assert!(close(1.0_f64, 1.0 + f64::EPSILON, 1.0));

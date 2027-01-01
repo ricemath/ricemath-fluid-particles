@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
-import { load, LAW, FluidParticlesError } from '../js/fluid-particles.js';
+import { load, LAW, STATUS, FluidParticlesError } from '../js/fluid-particles.js';
 
 // Given native fixture results, when replayed through wasm, then statuses and bits agree.
 try {
@@ -95,6 +95,30 @@ try {
   }
   assert.equal(m.f64.stokesDragCoefficient(0.5), 48);
   assert.throws(() => m.f64.stokesDragCoefficient(2), error => error instanceof FluidParticlesError && error.status === 258 && error.field === 're');
+  // Given reachable native failures, when followed by success, then category and full details survive.
+  for (const type of ['f64', 'f32']) {
+    for (const [input, kind, field, reason] of [
+      [-1, STATUS.INVALID_INPUT, 're', 'must be greater than 0'],
+      [2, STATUS.OUT_OF_RANGE, 're', 'above the range of the drag law'],
+      [type === 'f32' ? 1e-40 : 1e-310, STATUS.NO_VALUE, '', 'the result is not finite'],
+    ]) {
+      assert.throws(() => m[type].stokesDragCoefficient(input), error => {
+        assert.ok(error instanceof FluidParticlesError);
+        assert.deepEqual([error.kind, error.field, error.reason], [kind, field, reason]);
+        assert.equal(error.status, kind === STATUS.NO_VALUE ? kind : kind + 256);
+        return true;
+      });
+      assert.equal(m[type].stokesDragCoefficient(0.5), 48);
+      assert.equal(raw(type, 'stokes_drag_coefficient', [0.5]).status, STATUS.OK);
+    }
+  }
+  // Non-convergence, null-pointer and panic are not reachable from the JS law-only calls.
+  // Their public exception representation is still checked separately from live core calls.
+  for (const [code, kind] of Object.entries(STATUS)) {
+    const error = new FluidParticlesError(kind, code.toLowerCase(), 'probe', 'detail');
+    assert.deepEqual([error.status, error.kind, error.field, error.reason], [kind, kind & 255, 'probe', 'detail']);
+  }
+  await assert.rejects(load(new Uint8Array([0])), WebAssembly.CompileError);
   const cargo = await readFile(new URL('../../Cargo.toml', import.meta.url), 'utf8');
   assert.equal(m.version, cargo.match(/^version\s*=\s*"([^"]+)"/m)[1]);
   checks += 3;
