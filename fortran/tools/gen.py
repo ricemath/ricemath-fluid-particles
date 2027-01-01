@@ -126,6 +126,8 @@ def parse_header(text: str) -> tuple[list[tuple[str, int]], list[dict[str, Any]]
             continue
         ret, c_name, args = match.group(1), match.group(2), match.group(3)
         name = c_name[len("rm_fluidparticles_") :]
+        if name.endswith(("_ratio", "_i64")):
+            continue  # the forms of this language come with its own task
         pieces = [piece.strip() for piece in args.split(",")]
         parsed = [classify_arg(piece) for piece in pieces if piece != "void"]
         functions.append(

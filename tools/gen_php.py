@@ -99,9 +99,11 @@ def read_headers() -> tuple[list[str], list[Func]]:
     for rel in HEADERS:
         doc = ""
         for line in (ROOT / rel).read_text().splitlines():
-            if line.startswith("typedef ") and line not in typedefs:
+            if line.startswith("typedef ") and line not in typedefs and "rm_ratio" not in line:
                 typedefs.append(line)
             found = PROTO.match(line)
+            if found and found.group(2).endswith(("_ratio", "_i64")):
+                continue
             if found:
                 params = [split_param(p) for p in found.group(3).split(", ") if p != "void"]
                 funcs.append(Func(found.group(2)[len(PREFIX) :], found.group(1), params, doc))

@@ -65,6 +65,8 @@ BATCH = (
 )
 NOT_JAVA = "the Java package has no method for this function"
 REASONS = {
+    "_ratio": "the forms of this language come with its own task",
+    "_i64": "the forms of this language come with its own task",
     "_propagate_f32": "the Java package has only the double precision propagate call",
     "_f32_u": "the Java package calls the propagate function for a Measured input",
     "_u": "the Java package calls the propagate function for a Measured input",
