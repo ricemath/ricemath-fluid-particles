@@ -39,7 +39,12 @@ def _parse() -> dict[str, tuple[str, bool, bool, tuple[str, ...]]]:
     table = {}
     for line in FORMS_TEXT.splitlines():
         name, ratio, integer, f32, parameters = line.split()
-        table[name] = (ratio, integer == "i64", f32 == "f32", tuple(parameters.split(",")))
+        table[name] = (
+            ratio,
+            integer == "i64",
+            f32 == "f32",
+            tuple(parameters.split(",")),
+        )
     return table
 
 
@@ -69,7 +74,9 @@ def _as_float(x: object, kind: str) -> Any:
     if kind == "i":
         assert isinstance(x, int)
         if abs(x) > _EXACT_INT:
-            raise OverflowError(f"the integer {x} is not held exactly by a float (limit 2**53)")
+            raise OverflowError(
+                f"the integer {x} is not held exactly by a float (limit 2**53)"
+            )
         return float(x)
     if kind in ("q", "s"):
         return float(x)  # type: ignore[arg-type]
@@ -77,7 +84,7 @@ def _as_float(x: object, kind: str) -> Any:
 
 
 def _native(name: str, integer: bool, exact: bool) -> Any:
-    from ._native import ERROR_DETAIL, LIB  # noqa: PLC0415 (loaded when a ratio form is used)
+    from ._native import ERROR_DETAIL, LIB
 
     suffix = "_i64" if integer else "_ratio"
     key = name + suffix
@@ -86,14 +93,17 @@ def _native(name: str, integer: bool, exact: bool) -> Any:
         count = len(FORMS[name][3])
         scalar = ct.c_int64 if integer else _Ratio
         out = _Ratio if exact else ct.c_double
-        function.argtypes = [scalar] * count + [ct.POINTER(out), ct.POINTER(ERROR_DETAIL)]
+        function.argtypes = [scalar] * count + [
+            ct.POINTER(out),
+            ct.POINTER(ERROR_DETAIL),
+        ]
         function.restype = ct.c_int32
         _PROTOTYPED[key] = function
     return _PROTOTYPED[key]
 
 
 def _raise(status: int, detail: Any) -> None:
-    import pyrmathfluidparticles as package  # noqa: PLC0415 (the classes of the used layer)
+    import pyrmathfluidparticles as package
 
     classes = {
         1: package.InvalidInputError,
@@ -104,13 +114,15 @@ def _raise(status: int, detail: Any) -> None:
     raise classes.get(status & 255, package.FluidParticlesError)(status, detail)
 
 
-def call_ratio(name: str, pairs: list[tuple[int, int]], *, integer: bool = False) -> Any:
+def call_ratio(
+    name: str, pairs: list[tuple[int, int]], *, integer: bool = False
+) -> Any:
     """Call the C ratio form (or the integer form) with (numerator, denominator) pairs.
 
     A denominator of 0 gives the native InvalidInputError; a value outside 64 bits gives
     OverflowError. A rounded form accepts only values that a float holds exactly (up to 2**53).
     """
-    from ._native import ERROR_DETAIL  # noqa: PLC0415
+    from ._native import ERROR_DETAIL
 
     kind = FORMS[name][0]
     exact = kind == "exact"
@@ -119,7 +131,9 @@ def call_ratio(name: str, pairs: list[tuple[int, int]], *, integer: bool = False
         if not (-_INT64 <= num < _INT64 and 0 <= den < _INT64):
             raise OverflowError(f"{num}/{den} does not fit in 64 bits")
         if not exact and (abs(num) > _EXACT_INT or den > _EXACT_INT):
-            raise OverflowError(f"{num}/{den} is not held exactly by a float (limit 2**53)")
+            raise OverflowError(
+                f"{num}/{den} is not held exactly by a float (limit 2**53)"
+            )
     out = _Ratio() if exact else ct.c_double()
     detail = ERROR_DETAIL()
     arguments = [n for n, _ in pairs] if integer else [_Ratio(n, d) for n, d in pairs]
@@ -142,7 +156,10 @@ def wrap(table: dict[str, Callable[..., Any]]) -> dict[str, Callable[..., Any]]:
 
 
 def _make(
-    name: str, plain: Callable[..., Any], f32: Callable[..., Any] | None, has_integer: bool
+    name: str,
+    plain: Callable[..., Any],
+    f32: Callable[..., Any] | None,
+    has_integer: bool,
 ) -> Callable[..., Any]:
     signature = inspect.signature(plain)
     ratio_kind = FORMS[name][0]
@@ -162,7 +179,10 @@ def _make(
         if set(kinds) == {"s"} and f32 is not None:
             return f32(*[float(x) for x in args])
         if not ({"f", "s"} & set(kinds)):
-            pairs = [(x, 1) if k == "i" else (x.numerator, x.denominator) for x, k in zip(args, kinds)]
+            pairs = [
+                (x, 1) if k == "i" else (x.numerator, x.denominator)
+                for x, k in zip(args, kinds)
+            ]
             integer = has_integer and set(kinds) == {"i"}
             if not integer and ratio_kind == "-":
                 raise TypeError(f"{name} has no ratio form; use floats")

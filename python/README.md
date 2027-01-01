@@ -3393,6 +3393,13 @@ argument is a law code, a list or a callback (`capi/README.md`, `docs/c-api.md`)
 - `drag_coefficient`, `settling_velocity` and `basset_history_force`: not in the C library.
 - `terminal_reynolds_number`, `terminal_velocity` and `particle_trajectory_step`: a callback.
 - The `_batch` functions and `batch_kernel`: a list in, a list out.
+- These 13 functions have no plain Python name yet, so they have no other form here either:
+  `almedeij_drag_coefficient`, `babu_minimum_fluidization_reynolds`, `bed_height_at_voidage`,
+  `ceylan_drag_coefficient`, `engelund_hansen_drag_coefficient`, `fluidized_bed_pressure_drop`,
+  `graf_drag_coefficient`, `mikhailov_freire_drag_coefficient`,
+  `richardson_minimum_fluidization_reynolds`, `saxena_vogel_minimum_fluidization_reynolds`,
+  `thonglimp_minimum_fluidization_reynolds`, `wen_yu_voidage_inertial` and
+  `wen_yu_voidage_viscous`.
 
 ## Accuracy
 
