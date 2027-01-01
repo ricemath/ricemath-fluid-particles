@@ -101,7 +101,12 @@ end
 %! assert(numel(names) > 0);
 %! folder = fullfile(repo_root(), 'matlab', 'generated', '+ricemath', '+fluidparticles');
 %! for i = 1:numel(names)
-%!   assert(exist(fullfile(folder, [names{i} '.m']), 'file'), 2, names{i});
+%!   wrapper = fullfile(folder, [names{i} '.m']);
+%!   if ~exist(wrapper, 'file')
+%!     wrapper = fullfile(repo_root(), 'matlab', 'src', '+ricemath', ...
+%!                        '+fluidparticles', [names{i} '.m']);
+%!   end
+%!   assert(exist(wrapper, 'file'), 2, names{i});
 %! end
 
 % Given an unknown gateway function, when called, then its identifier is thrown.

@@ -34,6 +34,9 @@ private fun javaTypes(params: String, name: String): List<Class<*>>? {
         val part = raw.trim()
         if (part == "void" || part.isEmpty() || "*out" in part || "*detail" in part || "*ctx" in part) continue
         when {
+            part.startsWith("size_t") -> check("basset_history_force" in name, "unexpected array length in $name")
+            part.startsWith("const double *") -> types.add(DoubleArray::class.java)
+            part.startsWith("const float *") -> types.add(FloatArray::class.java)
             part.startsWith("int32_t") -> types.add(Int::class.javaPrimitiveType!!)
             part.startsWith("double") -> types.add(Double::class.javaPrimitiveType!!)
             part.startsWith("float") -> types.add(Float::class.javaPrimitiveType!!)
@@ -146,8 +149,56 @@ fun replay(file: Path) {
         seen.add(row[1] + ":" + row[2])
     }
     check(count > 0 && count == end, "incomplete reference replay")
+    seen.addAll(motionReplay())
     noReplayData(seen)
     println("replay: $count rows, identical bits and error fields, in double and float")
+}
+
+// Given generated x34 rows, when the new array wrappers run, then both precisions match.
+private fun motionReplay(): Set<String> {
+    var histories = 0
+    var paths = 0
+    val seen = HashSet<String>()
+    for (line in Files.readAllLines(Path.of("tests/data/x34.tsv"))) {
+        val row = line.split('\t')
+        if (row[0] !in listOf("basset", "path")) continue
+        val a = row[1].split(',').map(String::toDouble).toDoubleArray()
+        val f = a.map(Double::toFloat).toFloatArray()
+        val want = row.drop(2).map(String::toDouble)
+        val name: String
+        val wide: DoubleArray
+        val small: FloatArray
+        if (row[0] == "basset") {
+            name = "basset_history_force"
+            wide = doubleArrayOf(bassetHistoryForce(a.copyOfRange(4, a.size), a[0], a[1], a[2], a[3]))
+            small = floatArrayOf(bassetHistoryForce(f.copyOfRange(4, f.size), f[0], f[1], f[2], f[3]))
+            histories++
+        } else {
+            name = "particle_trajectory_step"
+            var state = DoubleArray(4)
+            var narrow = FloatArray(4)
+            repeat(2000) {
+                state = particleTrajectoryStep({ r: Double -> schillerNaumannDragCoefficient(r) },
+                    state, a[0], a[1], a[2], a[3], a[4], doubleArrayOf(a[5], a[6]), a[7] / 2000)
+                narrow = particleTrajectoryStep({ r: Float -> schillerNaumannDragCoefficient(r) },
+                    narrow, f[0], f[1], f[2], f[3], f[4], floatArrayOf(f[5], f[6]), f[7] / 2000)
+            }
+            wide = state
+            small = narrow
+            paths++
+        }
+        for (i in want.indices) {
+            val scale = maxOf(kotlin.math.abs(want[i]), 1e-12)
+            check(kotlin.math.abs(wide[i] - want[i]) <= (if (row[0] == "basset") 1e-13 else 1e-8) * scale,
+                "motion double: $line")
+            check(kotlin.math.abs(small[i].toDouble() - want[i]) <= (if (row[0] == "basset") 3e-5 else 2e-3) * scale,
+                "motion float: $line")
+        }
+        seen.addAll(listOf("f64:$name", "f32:$name"))
+    }
+    check(histories == 3 && paths == 2, "motion replay inventory")
+    println("motion: $histories histories, $paths trajectories, both precisions")
+    return seen
 }
 
 private inline fun <reified T : Throwable> expectFailure(label: String, action: () -> Unit): T {

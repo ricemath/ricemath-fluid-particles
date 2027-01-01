@@ -157,7 +157,7 @@ number type raises `NO_VALUE`. Additional failures are listed with each function
 The parameter lists below give argument order; each numeric argument uses the
 precision selected for the call.
 All functions in the C header have Java methods. There are no excluded functions.
-The header has no slice inputs or numerical struct results in this version.
+Motion methods accept arrays for the velocity history, state and fluid velocity.
 
 Not in this language: batch_kernel, stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch.
 
@@ -1008,6 +1008,21 @@ These four Rust batch helpers have no C entry point. Call the scalar Java method
 **Inputs:** `diameterRatio` (no unit).
 
 **Result:** A single or double precision value with no unit. Invalid inputs, out-of-range inputs and non-finite results raise `FluidParticlesException`.
+
+### `bassetHistoryForce`
+
+`bassetHistoryForce(relativeVelocity, dt, diameter, rhoFluid, mu)` returns the history
+force in newtons. The array holds uniformly spaced relative velocities in m/s;
+`dt` is the positive sample interval in seconds. At least two samples are needed.
+Use `double[]` and doubles, or `float[]` and floats. Inputs are unchanged.
+
+### `particleTrajectoryStep`
+
+`particleTrajectoryStep(drag, state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt)`
+returns a new four-entry array `[x, y, vx, vy]` after one RK4 step. `state` has four
+entries and `fluidVelocity` has two, in SI units. Diameter, densities, viscosity and `dt` must be positive; gravity may have either sign. Both precisions are supported. Wrong array lengths raise
+`IllegalArgumentException`; native errors raise `FluidParticlesException`.
+Callback exceptions return to Java after the native call, as for terminal velocity.
 
 ### `version`
 

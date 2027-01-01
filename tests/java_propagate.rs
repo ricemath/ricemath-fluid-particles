@@ -61,6 +61,7 @@ fn java_propagation_checks_pass() {
             [
                 "BindingTest",
                 "MeasuredTest",
+                "MotionTest",
                 "PropagationTest",
                 "OverloadTest",
             ]

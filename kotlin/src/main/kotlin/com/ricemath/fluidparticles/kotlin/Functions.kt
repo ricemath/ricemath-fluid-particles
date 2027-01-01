@@ -2491,6 +2491,67 @@ fun randomBedVoidageDixon(diameterRatio: Measured): UncertainResult =
     FluidParticles.randomBedVoidageDixon(diameterRatio).toKotlin()
 
 /**
+ * History force from uniformly spaced relative velocities.
+ * C function: `rm_fluidparticles_basset_history_force`.
+ * @param relativeVelocity history in m/s
+ * @param dt time interval in seconds
+ * @param diameter particle diameter
+ * @param rhoFluid fluid density
+ * @param mu dynamic viscosity
+ * @return force in newtons
+ */
+fun bassetHistoryForce(relativeVelocity: DoubleArray, dt: Double, diameter: Double, rhoFluid: Double, mu: Double): Double =
+    FluidParticles.bassetHistoryForce(relativeVelocity, dt, diameter, rhoFluid, mu)
+
+/**
+ * Advance a two-dimensional particle state by one RK4 step.
+ * C function: `rm_fluidparticles_particle_trajectory_step`.
+ * @param drag drag coefficient callback
+ * @param state four entries: x, y, vx, vy
+ * @param diameter particle diameter
+ * @param rhoParticle particle density
+ * @param rhoFluid fluid density
+ * @param mu dynamic viscosity
+ * @param g gravity
+ * @param fluidVelocity two velocity components
+ * @param dt time step
+ * @return new four-entry state; input arrays are unchanged
+ */
+fun particleTrajectoryStep(drag: (Double) -> Double, state: DoubleArray, diameter: Double, rhoParticle: Double, rhoFluid: Double, mu: Double, g: Double, fluidVelocity: DoubleArray, dt: Double): DoubleArray =
+    FluidParticles.particleTrajectoryStep(FluidParticles.DragFunction { drag(it) }, state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt)
+
+/**
+ * History force from uniformly spaced relative velocities.
+ * C function: `rm_fluidparticles_basset_history_force_f32`.
+ * @param relativeVelocity history in m/s
+ * @param dt time interval in seconds
+ * @param diameter particle diameter
+ * @param rhoFluid fluid density
+ * @param mu dynamic viscosity
+ * @return force in newtons
+ */
+fun bassetHistoryForce(relativeVelocity: FloatArray, dt: Float, diameter: Float, rhoFluid: Float, mu: Float): Float =
+    FluidParticles.bassetHistoryForce(relativeVelocity, dt, diameter, rhoFluid, mu)
+
+/**
+ * Advance a two-dimensional particle state by one RK4 step.
+ * C function: `rm_fluidparticles_particle_trajectory_step_f32`.
+ * @param drag drag coefficient callback
+ * @param state four entries: x, y, vx, vy
+ * @param diameter particle diameter
+ * @param rhoParticle particle density
+ * @param rhoFluid fluid density
+ * @param mu dynamic viscosity
+ * @param g gravity
+ * @param fluidVelocity two velocity components
+ * @param dt time step
+ * @return new four-entry state; input arrays are unchanged
+ */
+@JvmName("particleTrajectoryStepF32")
+fun particleTrajectoryStep(drag: (Float) -> Float, state: FloatArray, diameter: Float, rhoParticle: Float, rhoFluid: Float, mu: Float, g: Float, fluidVelocity: FloatArray, dt: Float): FloatArray =
+    FluidParticles.particleTrajectoryStep(FluidParticles.DragFunctionF32 { drag(it) }, state, diameter, rhoParticle, rhoFluid, mu, g, fluidVelocity, dt)
+
+/**
  * Propagate uncertainty through particle_reynolds_number. Inputs, in order: velocity, diameter, rho_fluid, mu.
  * C function: `rm_fluidparticles_particle_reynolds_number_propagate`.
  * @param values nominal values

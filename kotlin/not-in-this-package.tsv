@@ -1,7 +1,3 @@
-basset_history_force	the Java package has no method for this function
-basset_history_force_f32	the Java package has no method for this function
-particle_trajectory_step	the Java package has no method for this function
-particle_trajectory_step_f32	the Java package has no method for this function
 note_text	the Java package reads the note in the propagate result
 particle_reynolds_number_propagate_f32	the Java package has only the double precision propagate call
 packed_bed_reynolds_number_propagate_f32	the Java package has only the double precision propagate call

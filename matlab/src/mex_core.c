@@ -269,10 +269,12 @@ static mxArray *input_names(const rm_pentry *e)
 static mxArray *function_names(void)
 {
   const size_t count = sizeof rm_table / sizeof rm_table[0];
-  mxArray *cells = mxCreateCellMatrix((mwSize)1, (mwSize)count);
+  mxArray *cells = mxCreateCellMatrix((mwSize)1, (mwSize)(count + 2U));
   for (size_t i = 0U; i < count; i++) {
     mxSetCell(cells, (mwIndex)i, mxCreateString(rm_table[i].name));
   }
+  mxSetCell(cells, (mwIndex)count, mxCreateString("basset_history_force"));
+  mxSetCell(cells, (mwIndex)(count + 1U), mxCreateString("particle_trajectory_step"));
   return cells;
 }
 
@@ -305,6 +307,8 @@ static int measured_dispatch(const char *name, int nlhs, mxArray *plhs[], int nr
   return 0;
 }
 
+#include "motion.h"
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char name[96];
@@ -320,6 +324,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   }
   if (strcmp(name, "functions") == 0) {
     plhs[0] = function_names();
+    return;
+  }
+  if (strcmp(name, "basset_history_force") == 0 || strcmp(name, "particle_trajectory_step") == 0) {
+    run_motion(name, nlhs, plhs, nrhs, prhs);
     return;
   }
   const rm_entry *e = find_entry(name);

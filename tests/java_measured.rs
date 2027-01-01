@@ -48,6 +48,7 @@ fn java_measured_checks_pass() {
     javac
         .arg(format!("{t}/BindingTest.java"))
         .arg(format!("{t}/MeasuredTest.java"))
+        .arg(format!("{t}/MotionTest.java"))
         .arg(format!("{t}/PropagationTest.java"));
     match javac.status() {
         Ok(s) => assert!(s.success(), "javac failed"),

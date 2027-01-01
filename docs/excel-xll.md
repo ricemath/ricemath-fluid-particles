@@ -58,6 +58,10 @@ Excel at a time to avoid duplicate function names.
 
 ## Functions
 
+`=FLUIDPARTICLES.VERSION()` returns the native C library version as text and takes no inputs.
+The motion functions require buffers or a native callback outside this XLL's numeric
+worksheet argument ABI; see [language coverage](language-coverage.md).
+
 Each function takes scalar numeric arguments in the order below and returns a
 scalar double or an Excel error. Use one consistent unit system per call. The
 units shown are SI; `1` means dimensionless. See [the C API](c-api.md) and
