@@ -92,7 +92,7 @@ fn basset_sum_matches_each_analytic_derivative() {
         m(0.001, 1e-5),
     )
     .unwrap();
-    let plain = basset_history_force(&[0.4, 0.9], 0.1, 0.001, 1000.0, 0.001).unwrap();
+    let plain = basset_history_force(&[0.4_f64, 0.9], 0.1, 0.001, 1000.0, 0.001).unwrap();
     assert_eq!(out.value.to_bits(), plain.to_bits());
     let factor = 1.5 * 1e-6 * core::f64::consts::PI.sqrt() / 0.1_f64.sqrt();
     let sd = [

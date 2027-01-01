@@ -143,7 +143,7 @@ pub fn basset_history_force_u<T: Float>(
         mu.value(),
     )?;
     let [t, d, rho, viscosity] = [dt, diameter, rho_fluid, mu].map(|m| m.value().to_f64());
-    let factor = 1.5 * d * d * libm::sqrt(core::f64::consts::PI * rho * viscosity) / libm::sqrt(t);
+    let factor = (3.0 / 2.0) * d * d * libm::sqrt(core::f64::consts::PI * rho * viscosity) / libm::sqrt(t);
     let mut age = 0.0_f64;
     let mut root = 0.0_f64;
     let mut previous = 0.0;
@@ -167,10 +167,10 @@ pub fn basset_history_force_u<T: Float>(
     }
     let v = value.to_f64();
     let derivatives = [
-        -0.5 * v / t,
+        -(1.0 / 2.0) * v / t,
         2.0 * v / d,
-        0.5 * v / rho,
-        0.5 * v / viscosity,
+        (1.0 / 2.0) * v / rho,
+        (1.0 / 2.0) * v / viscosity,
     ];
     let mut warning = None;
     for ((m, derivative), name) in [dt, diameter, rho_fluid, mu]
