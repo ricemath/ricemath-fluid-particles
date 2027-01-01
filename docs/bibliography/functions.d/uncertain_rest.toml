@@ -10,4 +10,3 @@ of = "settling_velocity"
 kind = "derived"
 method = "docs/methods/particle_motion.md#basset_history_force_u"
 refs = []
-

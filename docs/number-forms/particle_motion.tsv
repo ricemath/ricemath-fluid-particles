@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 basset_history_force	yes	native	yes	rounded	yes		&[0.0, 1.0], 0.1, 0.001, 1000.0, 0.001	
-particle_trajectory_step	yes	native	-	-	-		[0.0; 4], crate::particle_motion::SphereInFluid { diameter: 0.001, rho_particle: 2650.0, rho_fluid: 1000.0, mu: 0.001, g: 9.81, fluid_velocity: [0.0; 2] }, 0.001, crate::drag_basic::stokes_drag_coefficient	ratio/integer: generator cannot preserve the callback type; 
+particle_trajectory_step	yes	native	-	-	-		[0.0; 4], crate::particle_motion::SphereInFluid { diameter: 0.001, rho_particle: 2650.0, rho_fluid: 1000.0, mu: 0.001, g: 9.81, fluid_velocity: [0.0; 2] }, 0.001, crate::drag_basic::stokes_drag_coe <<cut 85 chars by kit>>
