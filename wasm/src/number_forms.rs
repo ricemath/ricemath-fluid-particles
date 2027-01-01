@@ -9,7 +9,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = c::RmRatio { num: 0, den: 1 };
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_stokes_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.extend([f64::from_ne_bytes(result.num.to_ne_bytes()), f64::from_ne_bytes(result.den.to_ne_bytes())]); }
             status
@@ -18,7 +18,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = c::RmRatio { num: 0, den: 1 };
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_oseen_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.extend([f64::from_ne_bytes(result.num.to_ne_bytes()), f64::from_ne_bytes(result.den.to_ne_bytes())]); }
             status
@@ -27,7 +27,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_schiller_naumann_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -36,7 +36,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_clift_gauvin_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -45,7 +45,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_haider_levenspiel_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -54,7 +54,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_morrison_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -63,7 +63,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_almedeij_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -72,7 +72,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_ceylan_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -81,7 +81,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let viscosity_ratio = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = c::RmRatio { num: 0, den: 1 };
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_hadamard_rybczynski_factor_ratio(viscosity_ratio, &raw mut result, &raw mut d) };
             if status == 0 { out.extend([f64::from_ne_bytes(result.num.to_ne_bytes()), f64::from_ne_bytes(result.den.to_ne_bytes())]); }
             status
@@ -91,7 +91,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let viscosity_ratio = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = c::RmRatio { num: 0, den: 1 };
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_hadamard_rybczynski_drag_coefficient_ratio(re, viscosity_ratio, &raw mut result, &raw mut d) };
             if status == 0 { out.extend([f64::from_ne_bytes(result.num.to_ne_bytes()), f64::from_ne_bytes(result.den.to_ne_bytes())]); }
             status
@@ -105,7 +105,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let mu_particle = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[10].to_ne_bytes()), den: i64::from_ne_bytes(args[11].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_hadamard_rybczynski_terminal_velocity_ratio(diameter, rho_particle, rho_fluid, mu, mu_particle, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -115,7 +115,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let sphericity = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_ratio(re, sphericity, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -125,7 +125,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let sphericity = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_ganser_drag_coefficient_ratio(re, sphericity, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -136,7 +136,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let sphericity = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let crosswise_sphericity = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_holzer_sommerfeld_drag_coefficient_ratio(re, sphericity, crosswise_sphericity, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -147,7 +147,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let circularity = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_tran_cong_drag_coefficient_ratio(re, diameter_ratio, circularity, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -156,7 +156,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_cheng_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -165,7 +165,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_khan_richardson_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -174,7 +174,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_swamee_ojha_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -183,7 +183,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_rouse_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -192,7 +192,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_engelund_hansen_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -201,7 +201,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_graf_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -210,7 +210,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_mikhailov_freire_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -223,7 +223,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let surface_tension = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_eotvos_number_ratio(diameter, rho_particle, rho_fluid, surface_tension, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -236,7 +236,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let surface_tension = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_morton_number_ratio(rho_particle, rho_fluid, mu, surface_tension, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -248,7 +248,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let surface_tension = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_mendelson_bubble_velocity_ratio(diameter, rho_fluid, surface_tension, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -258,7 +258,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let curvature_radius = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_davies_taylor_bubble_velocity_ratio(curvature_radius, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -268,7 +268,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let eotvos = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_ratio(re, eotvos, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -278,7 +278,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let eotvos = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_ratio(re, eotvos, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -287,7 +287,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let eotvos = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_ratio(eotvos, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -301,7 +301,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let surface_tension = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[10].to_ne_bytes()), den: i64::from_ne_bytes(args[11].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_grace_terminal_velocity_ratio(diameter, rho_particle, rho_fluid, mu, surface_tension, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -310,7 +310,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let sphericity = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_wen_yu_voidage_inertial_ratio(sphericity, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -319,7 +319,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let sphericity = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_wen_yu_voidage_viscous_ratio(sphericity, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -332,7 +332,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = c::RmRatio { num: 0, den: 1 };
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_fluidized_bed_pressure_drop_ratio(height, voidage, rho_particle, rho_fluid, g, &raw mut result, &raw mut d) };
             if status == 0 { out.extend([f64::from_ne_bytes(result.num.to_ne_bytes()), f64::from_ne_bytes(result.den.to_ne_bytes())]); }
             status
@@ -343,7 +343,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let voidage0 = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let voidage = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let mut result = c::RmRatio { num: 0, den: 1 };
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_bed_height_at_voidage_ratio(height0, voidage0, voidage, &raw mut result, &raw mut d) };
             if status == 0 { out.extend([f64::from_ne_bytes(result.num.to_ne_bytes()), f64::from_ne_bytes(result.den.to_ne_bytes())]); }
             status
@@ -354,7 +354,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let voidage = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let sphericity = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_ergun_minimum_fluidization_reynolds_ratio(ar, voidage, sphericity, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -363,7 +363,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let ar = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -372,7 +372,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let ar = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_chitester_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -381,7 +381,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let ar = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_grace_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -390,7 +390,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let ar = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_richardson_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -399,7 +399,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let ar = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -408,7 +408,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let ar = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_babu_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -417,7 +417,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let ar = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -427,7 +427,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_richardson_zaki_exponent_ratio(re, wall_ratio, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -436,7 +436,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_garside_al_dibouni_exponent_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -445,7 +445,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_rowe_exponent_ratio(re, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -456,7 +456,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let voidage = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let n = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_hindered_settling_velocity_ratio(v_terminal, voidage, n, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -467,7 +467,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let v_terminal = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let n = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_expanded_bed_voidage_ratio(velocity, v_terminal, n, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -476,7 +476,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_francis_wall_factor_ratio(wall_ratio, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -485,7 +485,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_haberman_sayre_wall_factor_ratio(wall_ratio, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -494,7 +494,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_munroe_wall_factor_ratio(wall_ratio, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -504,7 +504,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_di_felice_wall_factor_ratio(re, wall_ratio, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -517,7 +517,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let consistency = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let flow_index = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_power_law_particle_reynolds_number_ratio(velocity, diameter, rho_fluid, consistency, flow_index, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -527,7 +527,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let flow_index = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_power_law_drag_coefficient_amu_ratio(re, flow_index, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -537,7 +537,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let re = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let flow_index = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_power_law_drag_coefficient_kmy_ratio(re, flow_index, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -551,7 +551,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let flow_index = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[10].to_ne_bytes()), den: i64::from_ne_bytes(args[11].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_power_law_terminal_velocity_amu_ratio(diameter, rho_particle, rho_fluid, consistency, flow_index, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -565,7 +565,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let flow_index = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[10].to_ne_bytes()), den: i64::from_ne_bytes(args[11].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_power_law_terminal_velocity_kmy_ratio(diameter, rho_particle, rho_fluid, consistency, flow_index, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -578,7 +578,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_gravity_yield_number_ratio(yield_stress, diameter, rho_particle, rho_fluid, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -590,7 +590,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_particle_reynolds_number_ratio(velocity, diameter, rho_fluid, mu, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -603,7 +603,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let voidage = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_packed_bed_reynolds_number_ratio(velocity, diameter, rho_fluid, mu, voidage, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -616,7 +616,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_archimedes_number_ratio(diameter, rho_particle, rho_fluid, mu, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -629,7 +629,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_dimensionless_diameter_ratio(diameter, rho_particle, rho_fluid, mu, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -642,7 +642,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_dimensionless_velocity_ratio(velocity, rho_particle, rho_fluid, mu, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -655,7 +655,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let length = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_stokes_number_ratio(velocity, diameter, rho_particle, mu, length, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -666,7 +666,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let c1 = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let c2 = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_ferguson_church_dimensionless_velocity_ratio(d_star, c1, c2, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -679,7 +679,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_ergun_pressure_gradient_ratio(diameter, voidage, velocity, rho_fluid, mu, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -692,7 +692,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_kta_pressure_gradient_ratio(diameter, voidage, velocity, rho_fluid, mu, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -705,7 +705,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_kozeny_carman_pressure_gradient_ratio(diameter, voidage, velocity, rho_fluid, mu, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -718,7 +718,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_ergun_superficial_velocity_ratio(diameter, voidage, gradient, rho_fluid, mu, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -727,7 +727,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_random_bed_voidage_jeschar_ratio(diameter_ratio, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -736,7 +736,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             if args.len() != 2 { return Err(Fault::BadCall("wrong argument count")); }
             let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(args[0].to_ne_bytes()), den: i64::from_ne_bytes(args[1].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_random_bed_voidage_dixon_ratio(diameter_ratio, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -749,7 +749,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let g = c::RmRatio { num: i64::from_ne_bytes(args[8].to_ne_bytes()), den: i64::from_ne_bytes(args[9].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_stokes_terminal_velocity_ratio(diameter, rho_particle, rho_fluid, mu, g, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -760,7 +760,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let rho_particle = c::RmRatio { num: i64::from_ne_bytes(args[2].to_ne_bytes()), den: i64::from_ne_bytes(args[3].to_ne_bytes()) };
             let mu = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let mut result = c::RmRatio { num: 0, den: 1 };
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_stokes_relaxation_time_ratio(diameter, rho_particle, mu, &raw mut result, &raw mut d) };
             if status == 0 { out.extend([f64::from_ne_bytes(result.num.to_ne_bytes()), f64::from_ne_bytes(result.den.to_ne_bytes())]); }
             status
@@ -772,7 +772,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let v0 = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let v_terminal = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_stokes_transient_velocity_ratio(time, tau, v0, v_terminal, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
@@ -784,7 +784,7 @@ fn call_ratio(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
             let v0 = c::RmRatio { num: i64::from_ne_bytes(args[4].to_ne_bytes()), den: i64::from_ne_bytes(args[5].to_ne_bytes()) };
             let v_terminal = c::RmRatio { num: i64::from_ne_bytes(args[6].to_ne_bytes()), den: i64::from_ne_bytes(args[7].to_ne_bytes()) };
             let mut result = 0.0_f64;
-            // SAFETY: result and detail are separate live, aligned, writable locals.
+            // SAFETY: result and detail are separate writable locals.
             let status = unsafe { c::forms::rm_fluidparticles_stokes_transient_distance_ratio(time, tau, v0, v_terminal, &raw mut result, &raw mut d) };
             if status == 0 { out.push(result); }
             status
