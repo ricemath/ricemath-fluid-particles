@@ -13,7 +13,15 @@ foreach (['Maven Central', 'Packagist', 'NuGet'] as $word) {
     check(!preg_match('/(is|on|in) (the )?' . $word . '/i', $page), "the page claims a package index: $word");
 }
 $missing = [];
-foreach (array_unique(array_map('base_name', header_functions())) as $base) {
+$names = header_functions();
+$wrapper = (string) file_get_contents(dirname(__DIR__) . '/src/FluidParticles.php');
+foreach (array_unique(array_map('base_name', $names)) as $base) {
+    // The number forms of this language come with their own task.
+    if (preg_match('/^(.*)_(ratio|i64)$/', $base, $form) === 1
+        && in_array($form[1], $names, true)
+        && str_contains($wrapper, "'{$form[1]}'")) {
+        continue;
+    }
     if (!str_contains($page, '`' . camel($base) . '`')) {
         $missing[] = $base;
     }
