@@ -217,40 +217,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for _, name := range pendingGo {
 		pending[name] = true
 	}
-	// Only uncertainty forms of an existing plain port may have a page exception.
-	page, err := fs.ReadFile(repoDir(t, "docs"), "go.md")
-	require(t, err == nil, err)
-	_, section, _ := strings.Cut(string(page), "## Forms with uncertainty that are not in this language yet\n")
-	section, _, _ = strings.Cut(section, "\n## ")
-	exceptions := make(map[string]bool)
-	goNames := make(map[string]bool)
-	files, err := fs.Glob(repoDir(t, "go"), "*.go")
-	require(t, err == nil, err)
-	goPattern := regexp.MustCompile(`(?m)^func ([A-Za-z0-9_]+)[\[(]`)
-	for _, file := range files {
-		if strings.HasSuffix(file, "_test.go") {
-			continue
-		}
-		data, readErr := fs.ReadFile(repoDir(t, "go"), file)
-		require(t, readErr == nil, readErr)
-		for _, match := range goPattern.FindAllStringSubmatch(string(data), -1) {
-			goNames[strings.ToLower(match[1])] = true
-		}
-	}
-	for _, row := range strings.Split(section, "\n") {
-		if !strings.HasPrefix(row, "| `") {
-			continue
-		}
-		cells := strings.Split(row, "|")
-		require(t, len(cells) == 4, row)
-		name := strings.Trim(strings.TrimSpace(cells[1]), "`")
-		base := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
-		require(t, base != name && ports[base] != nil, "exception needs an uncertainty form of a plain Go function", name)
-		require(t, strings.TrimSpace(cells[2]) != "", "exception needs a reason", name)
-		require(t, !goNames[strings.ReplaceAll(name, "_", "")], "exception has a Go function", name)
-		require(t, !exceptions[name], "duplicate exception", name)
-		exceptions[name] = true
-	}
+	exceptions := goUncertaintyExceptions(t, ports)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range strings.Fields("drag_basic drag_curve drag_shape drag_simple fluidization hindered law numbers packed_bed terminal transient") {
 		data, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
@@ -278,4 +245,51 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range pending {
 		require(t, found[name], "pendingGo name is no longer in Rust", name)
 	}
+}
+
+// goUncertaintyExceptions validates documented omissions against the plain Go ports.
+func goUncertaintyExceptions(t *testing.T, ports map[string]any) map[string]bool {
+	t.Helper()
+	// Only uncertainty forms of an existing plain port may have a page exception.
+	page, err := fs.ReadFile(repoDir(t, "docs"), "go.md")
+	require(t, err == nil, err)
+	_, section, _ := strings.Cut(string(page), "## Forms with uncertainty that are not in this language yet\n")
+	section, _, _ = strings.Cut(section, "\n## ")
+	exceptions := make(map[string]bool)
+	goNames := publicGoFunctionNames(t)
+	for _, row := range strings.Split(section, "\n") {
+		if !strings.HasPrefix(row, "| `") {
+			continue
+		}
+		cells := strings.Split(row, "|")
+		require(t, len(cells) == 4, row)
+		name := strings.Trim(strings.TrimSpace(cells[1]), "`")
+		base := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
+		require(t, base != name && ports[base] != nil, "exception needs an uncertainty form of a plain Go function", name)
+		require(t, strings.TrimSpace(cells[2]) != "", "exception needs a reason", name)
+		require(t, !goNames[strings.ReplaceAll(name, "_", "")], "exception has a Go function", name)
+		require(t, !exceptions[name], "duplicate exception", name)
+		exceptions[name] = true
+	}
+	return exceptions
+}
+
+// publicGoFunctionNames returns case-folded names from non-test Go source files.
+func publicGoFunctionNames(t *testing.T) map[string]bool {
+	t.Helper()
+	goNames := make(map[string]bool)
+	files, err := fs.Glob(repoDir(t, "go"), "*.go")
+	require(t, err == nil, err)
+	goPattern := regexp.MustCompile(`(?m)^func ([A-Za-z0-9_]+)[\[(]`)
+	for _, file := range files {
+		if strings.HasSuffix(file, "_test.go") {
+			continue
+		}
+		data, readErr := fs.ReadFile(repoDir(t, "go"), file)
+		require(t, readErr == nil, readErr)
+		for _, match := range goPattern.FindAllStringSubmatch(string(data), -1) {
+			goNames[strings.ToLower(match[1])] = true
+		}
+	}
+	return goNames
 }
