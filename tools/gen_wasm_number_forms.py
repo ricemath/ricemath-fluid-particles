@@ -25,8 +25,9 @@ def camel(name: str) -> str:
 
 def replace(text: str, block: str, marker: str) -> str:
     """Replace only the generated region, adding it at the supplied marker."""
-    text = re.sub(re.escape(BEGIN) + r"[\s\S]*?" + re.escape(END), "", text)
-    return text.replace(marker, BEGIN + block + END + marker)
+    return re.sub(re.escape(BEGIN) + r"[\s\S]*?" + re.escape(END), "", text).replace(
+        marker, BEGIN + block + END + marker
+    )
 
 
 def outputs() -> dict[Path, str]:
@@ -102,8 +103,10 @@ def outputs() -> dict[Path, str]:
              "out: &mut Vec<f64>) -> Result<(), Fault> {"),
         ))
         patterns = ", ".join(f"n{i}, d{i}" for i in range(len(args)))
-        rust.append(f"    let [{patterns}] = args else {{")
-        rust.append('        return Err(Fault::BadCall("wrong argument count")); };')
+        rust.extend((
+            f"    let [{patterns}] = args else {{",
+            '        return Err(Fault::BadCall("wrong argument count")); };',
+        ))
         rust.extend(
             f"    let {arg} = c::RmRatio {{ "
             f"num: i64::from_ne_bytes(n{i}.to_ne_bytes()), "
