@@ -40,9 +40,7 @@ def rows() -> list[dict[str, str]]:
     """Return the rows of the list as dictionaries."""
     lines = LIST.read_text(encoding="utf-8").splitlines()
     head = lines[0].split("\t")
-    return [
-        dict(zip(head, line.split("\t"), strict=False)) for line in lines[1:] if line
-    ]
+    return [dict(zip(head, line.split("\t"), strict=False)) for line in lines[1:] if line]
 
 
 def render() -> str:
@@ -89,9 +87,7 @@ def main() -> int:
     text = render()
     if arguments.check:
         if not OUT.is_file() or OUT.read_text(encoding="utf-8") != text:
-            print(
-                f"{OUT.relative_to(ROOT)} is out of date: run tools/gen_python_forms.py"
-            )
+            print(f"{OUT.relative_to(ROOT)} is out of date: run tools/gen_python_forms.py")
             return 1
         return 0
     OUT.write_text(text, encoding="utf-8")
