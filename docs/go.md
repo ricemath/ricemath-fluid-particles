@@ -321,6 +321,14 @@ Plain call and uncertainty call for each function; `Propagate` takes `[]T` value
 
 <!-- go-uncertain:end -->
 
+## Forms with uncertainty that are not in this language yet
+
+| Rust form | Reason |
+|---|---|
+| `drag_coefficient_u` | The Rust form carries measured shape fields in its law; this interface has no measured law type. |
+| `settling_velocity_u` | The Rust form carries measured shape fields in its law; this interface has no measured law type. |
+
+
 ## cgo package
 
 Import `ricemath.com/fluid-particles/cgo` as

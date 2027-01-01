@@ -1,0 +1,1 @@
+- Added `law::drag_coefficient_u` and `law::settling_velocity_u`, including measured shape fields, and analytic `particle_motion::basset_history_force_u` with caller-owned work storage.

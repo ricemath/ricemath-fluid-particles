@@ -123,3 +123,24 @@ D1.25 still needs the unavailable permitted upstream catalog. D5.12 still needs
 task-service state, which this session is forbidden to read. Neither is counted
 as passing. A full gate result is left to the factory, as required by this
 session; the focused checks are recorded in the follow-up document.
+
+## Recheck 4
+
+Base 9c51f5b42300c3c11a6b3bc169f6bfe7f445cf1b. Commands run here, offline, with the results seen:
+
+| Statements | Outcome | Evidence |
+| --- | --- | --- |
+| D3.1, D3.5, D3.10, D3.11, D3.12, D3.14, D3.17, D3.18, D7.3 (F3, Rust) | yes | `cargo test --offline --locked -j 2 --test sverif` -> 33 passed, 0 failed, 0 ignored (includes edge_oracle_values, crosswise_upper_neighbor, fluid_sphere_terminal_boundary_neighbors, later_suites_call_common_replay). Closed. |
+| D3.16, D3.15 | yes | `cargo test --offline --locked -j 2 --test wall_factor --test hindered` -> 7 and 2 passed. |
+| D5.2 (C) | yes | `cargo test --offline --locked -j 2 --manifest-path capi/Cargo.toml --test replay` -> 8 passed. Closed. |
+| D5.5, D5.6 (pure Go) | yes | `go test -run 'PureGoFreshPointsOX|InverseIteration|TestEveryLawErrorDetails' .` in go/ -> ok. Closed. |
+| D5.4, D5.8, D5.10 (wasm, cgo, ctypes) | SKIPPED | wasm replay needs a built package (`node tests/replay.mjs` gets no module path), ctypes needs the built `pyrmathfluidparticles` module, and go/cgo has no runnable test without the built C library here. The repair claims are not confirmed in this recheck and are not counted as a pass. |
+| D6.1, D6.2, D6.4, D6.5 | no | New finding F4: `cargo test --offline --locked -j 2 --test doc_examples` -> 15 passed, 1 failed: readme_and_guide_links_resolve_to_repository_files, `README.md: broken link .../docs/pages/bibliography.md`. The file docs/pages/bibliography.md does not exist (docs/pages holds examples.md, functions.md, under-construction.md). |
+| D1.25 | SKIPPED | `python3 -I -c 'import mpmath'` works; `import fluids` fails with ModuleNotFoundError. Limit: the permitted pinned catalog is not available and may not be replaced by a guess. It keeps its grade. |
+| D5.12 | SKIPPED | Needs task-service state that this row may not read. Limit: unconfirmed, no pass claimed. |
+
+F3: closed for Rust, C and pure Go. The wasm, cgo and ctypes parts are unconfirmed (not re-run here), so they stay open at grade B until a run with the built packages confirms them.
+
+F4 (B, OPEN): README link to a missing bibliography page; `doc_examples` fails. No code is corrected in this row; see docs/sverif/followups.md.
+
+SVERIF: B 2027-01-01 9c51f5b42300c3c11a6b3bc169f6bfe7f445cf1b
