@@ -725,13 +725,11 @@ fn independent_all_exports() {
     run::<f32>("f32");
 }
 
-/// Given native failures followed by success, when the same detail storage is reused,
-/// then status, whole detail, kind name and unchanged output agree with the C contract.
-#[test]
-fn error_kind_matrix_and_clearing() {
-    use core::ffi::CStr;
-    macro_rules! run {
-        ($ty:ty, $stokes:ident) => {{
+/// Native failures preserve details and output; success clears the same storage.
+macro_rules! native_error_matrix {
+    ($test:ident, $ty:ty, $stokes:ident) => {
+        #[test]
+        fn $test() {
             let mut out: $ty = 19.0;
             let mut actual = dirty_detail();
             for (input, kind, field, reason) in [
@@ -769,10 +767,25 @@ fn error_kind_matrix_and_clearing() {
             let status = unsafe { c::$stokes(0.5, core::ptr::null_mut(), &raw mut actual) };
             assert_eq!(c::rm_fluidparticles_error_kind(status), 5);
             assert_eq!(actual.code, status);
-        }};
-    }
-    run!(f64, rm_fluidparticles_stokes_drag_coefficient);
-    run!(f32, rm_fluidparticles_stokes_drag_coefficient_f32);
+        }
+    };
+}
+
+native_error_matrix!(
+    error_kind_matrix_and_clearing,
+    f64,
+    rm_fluidparticles_stokes_drag_coefficient
+);
+native_error_matrix!(
+    error_kind_matrix_and_clearing_f32,
+    f32,
+    rm_fluidparticles_stokes_drag_coefficient_f32
+);
+
+/// Given every public kind, when named, then its stable ABI name is returned.
+#[test]
+fn error_kind_names() {
+    use core::ffi::CStr;
     for (kind, name) in [
         (0, c"ok"),
         (1, c"invalid_input"),

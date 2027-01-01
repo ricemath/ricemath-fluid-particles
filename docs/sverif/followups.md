@@ -44,7 +44,7 @@ to the rigid-sphere limit of one; it is not a bare finiteness assertion.
 ## Focused validation
 
 - Rust SVERIF and all eleven adapted supplemental suites: passing; no ignored SVERIF test.
-- C replay: six tests passing, including the new native error matrix.
+- C replay: eight tests passing, including the new native error matrix.
 - Go scoped fresh points, exhaustion and all-law errors: passing.
 - cgo native matrix, callback recovery, live NoConvergence, fresh points and fixture replay: passing.
 - wasm replay: 4822 fixture rows and 904 independent oracle rows passing.
