@@ -57,6 +57,8 @@ def drag_value(name: str, a: list[float]) -> object:
             + ((40000 / r) ** 2 + 1) ** c("-0.25")
         ) ** c("0.25")
 
+    raise ValueError(name)
+
 
 def physical_value(name: str, v: list) -> object:
     """Evaluate transient, fluid-sphere and settling-number relations."""
@@ -129,7 +131,10 @@ def cases(dtype: type) -> list[tuple[str, list[float]]]:
 def main() -> None:
     """Write independently evaluated rows with a fixed 64-epsilon relative bound."""
     rows = [
-        f"# tools/sverif/edge_points.py v1; {dt.datetime.now(dt.UTC).date()}; mpmath {mp.__version__}; numpy {np.__version__}; O 180 digits",
+        (
+            f"# tools/sverif/edge_points.py v1; {dt.datetime.now(dt.UTC).date()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; O 180 digits"
+        ),
         "type\tfunction\ta1\ta2\ta3\ta4\ta5\ta6\terror\to\tk",
     ]
     with mp.workdps(180):

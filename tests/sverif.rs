@@ -1450,3 +1450,30 @@ fn crosswise_upper_neighbor() {
         );
     }
 }
+
+/// Given mu_particle=0, d=rho_fluid=mu=1 and density difference=1, the defining
+/// relation gives v=Re=g/12. The typed neighbors of g=12 straddle the Re=1 limit.
+#[test]
+fn fluid_sphere_terminal_boundary_neighbors() {
+    macro_rules! check {
+        ($ty:ty) => {{
+            let at: $ty = 12.0;
+            let below = <$ty>::from_bits(at.to_bits() - 1);
+            let above = <$ty>::from_bits(at.to_bits() + 1);
+            let call = |g| {
+                drag_shape::hadamard_rybczynski_terminal_velocity(1.0 as $ty, 2.0, 1.0, 1.0, 0.0, g)
+            };
+            assert_eq!(call(at), Ok(1.0));
+            assert!(call(below).unwrap() <= 1.0);
+            assert!(matches!(
+                call(above),
+                Err(Error::OutOfRange {
+                    name: "diameter",
+                    ..
+                })
+            ));
+        }};
+    }
+    check!(f64);
+    check!(f32);
+}
