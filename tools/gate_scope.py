@@ -47,6 +47,7 @@ NEEDS = {
     "sheets": ("wasm",),
     "xll": ("excel",),
     "kotlin": ("java",),
+    "csharp": ("java",),  # Its replay reads target/java/fixture_results.tsv.
     "vb": ("csharp",),
 }
 # Slow steps that a change of languages only does not need.
@@ -282,7 +283,8 @@ def self_test() -> int:
             (["AGENTS.md", "README.md", "docs/precision-policy.md"], set()),
             (["docs/worker-notes/review.txt"], set()),
             (["excel/src/functions.ts"], {"excel", "wasm", "xll"}),
-            (["vb/src/Library.vb"], {"vb", "csharp"}),
+            (["vb/src/Library.vb"], {"vb", "csharp", "java"}),
+            (["csharp/src/Library.cs"], {"csharp", "vb", "java"}),
             (["kotlin/src/Library.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
