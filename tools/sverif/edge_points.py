@@ -5,10 +5,10 @@ import importlib
 import platform
 import sys
 from pathlib import Path
+from typing import Protocol, Self, SupportsFloat
 
 import mpmath as mp
 import numpy as np
-from mpmath.ctx_mp_python import mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
@@ -16,7 +16,15 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 shape = importlib.import_module("gen_drag_more_shape")
 
 
-def value(name: str, a: list[float]) -> mpf:
+class OracleValue(SupportsFloat, Protocol):
+    """Numeric operations required when classifying and serializing an oracle value."""
+
+    def __abs__(self) -> Self: ...
+
+    def __gt__(self, other: float, /) -> bool: ...
+
+
+def value(name: str, a: list[float]) -> OracleValue:
     """Evaluate the defining relation at 180 digits, including cancellation cases."""
     v = list(map(mp.mpf, a))
     c = mp.mpf
@@ -37,7 +45,7 @@ def value(name: str, a: list[float]) -> mpf:
     return physical_value(name, v)
 
 
-def drag_value(name: str, a: list[float]) -> mpf:
+def drag_value(name: str, a: list[float]) -> OracleValue:
     """Evaluate small-Re drag at arbitrary precision without stable library rewrites."""
     c = mp.mpf
     r = c(a[0])
@@ -62,7 +70,7 @@ def drag_value(name: str, a: list[float]) -> mpf:
     raise ValueError(name)
 
 
-def physical_value(name: str, v: list[mpf]) -> mpf:
+def physical_value(name: str, v: list) -> OracleValue:
     """Evaluate transient, fluid-sphere and settling-number relations."""
     c = mp.mpf
     r = v[0]
