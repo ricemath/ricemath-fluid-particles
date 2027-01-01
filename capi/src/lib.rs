@@ -8,6 +8,7 @@
 use core::ffi::{c_char, c_void};
 use ricemath_fluid_particles::{DragLaw, Error, Float};
 
+#[rustfmt::skip]
 pub mod forms;
 pub mod uncertain;
 
