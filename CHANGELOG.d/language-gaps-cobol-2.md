@@ -1,0 +1,1 @@
+- COBOL: 19 functions now have their part on cobol/README.md and 19 uncertain names are in the language table; `particle_trajectory_step` is named as not callable from COBOL (C callback).

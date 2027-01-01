@@ -871,6 +871,158 @@ Each function takes SI units: metres, kilograms, seconds, pascals. The names bel
 
 **COBOL call:** `CALL "rm_fluidparticles_haberman_sayre_wall_factor"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
 
+### `hadamard_rybczynski_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a drop or bubble in slow flow.
+
+**Inputs:** `re`, `viscosity_ratio`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_hadamard_rybczynski_drag_coefficient"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `hadamard_rybczynski_factor`
+
+**In plain words:** Tells how much a drop or bubble with a fluid inside drags less than a solid sphere of the same size.
+
+**Inputs:** `viscosity_ratio`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_hadamard_rybczynski_factor"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `hadamard_rybczynski_terminal_velocity`
+
+**In plain words:** Tells you how fast a drop or bubble rises or falls at its steady speed in slow flow.
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `mu`, `mu_particle`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_hadamard_rybczynski_terminal_velocity"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `holzer_sommerfeld_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a non-spherical particle with the Holzer and Sommerfeld fit.
+
+**Inputs:** `re`, `sphericity`, `crosswise_sphericity`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_holzer_sommerfeld_drag_coefficient"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `mendelson_bubble_velocity`
+
+**In plain words:** Gives the rise speed of a large bubble with the Mendelson relation.
+
+**Inputs:** `diameter`, `rho_fluid`, `surface_tension`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_mendelson_bubble_velocity"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `mikhailov_freire_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a sphere with the Mikhailov and Freire fit.
+
+**Inputs:** `re`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_mikhailov_freire_drag_coefficient"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `munroe_wall_factor`
+
+**In plain words:** Gives the correction for a tube wall with the Munroe relation.
+
+**Inputs:** `wall_ratio`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_munroe_wall_factor"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `power_law_drag_coefficient_amu`
+
+**In plain words:** Gives the drag coefficient of a sphere in a power-law fluid, in the AMU form.
+
+**Inputs:** `re`, `flow_index`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_power_law_drag_coefficient_amu"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `power_law_drag_coefficient_kmy`
+
+**In plain words:** Gives the drag coefficient of a sphere in a power-law fluid, in the KMY form.
+
+**Inputs:** `re`, `flow_index`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_power_law_drag_coefficient_kmy"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `power_law_particle_reynolds_number`
+
+**In plain words:** Gives the particle Reynolds number in a power-law fluid.
+
+**Inputs:** `velocity`, `diameter`, `rho_fluid`, `consistency`, `flow_index`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_power_law_particle_reynolds_number"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `power_law_terminal_velocity_amu`
+
+**In plain words:** Gives the terminal speed of a sphere in a power-law fluid, in the AMU form.
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `consistency`, `flow_index`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_power_law_terminal_velocity_amu"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `power_law_terminal_velocity_kmy`
+
+**In plain words:** Gives the terminal speed of a sphere in a power-law fluid, in the KMY form.
+
+**Inputs:** `diameter`, `rho_particle`, `rho_fluid`, `consistency`, `flow_index`, `g`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_power_law_terminal_velocity_kmy"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `random_bed_voidage_dixon`
+
+**In plain words:** Gives the void fraction of a random bed of spheres with the Dixon relation.
+
+**Inputs:** `diameter_ratio`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_random_bed_voidage_dixon"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `random_bed_voidage_jeschar`
+
+**In plain words:** Gives the void fraction of a random bed of spheres with the Jeschar relation.
+
+**Inputs:** `diameter_ratio`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_random_bed_voidage_jeschar"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `richardson_minimum_fluidization_reynolds`
+
+**In plain words:** Gives the Reynolds number at which a particle bed starts to fluidize with the Richardson fit.
+
+**Inputs:** `ar`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_richardson_minimum_fluidization_reynolds"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `saxena_vogel_minimum_fluidization_reynolds`
+
+**In plain words:** Gives the Reynolds number at which a particle bed starts to fluidize with the Saxena and Vogel fit.
+
+**Inputs:** `ar`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `thonglimp_minimum_fluidization_reynolds`
+
+**In plain words:** Gives the Reynolds number at which a particle bed starts to fluidize with the Thonglimp fit.
+
+**Inputs:** `ar`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_thonglimp_minimum_fluidization_reynolds"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `tran_cong_drag_coefficient`
+
+**In plain words:** Gives the drag coefficient of a non-spherical particle with the Tran-Cong fit.
+
+**Inputs:** `re`, `diameter_ratio`, `circularity`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_tran_cong_drag_coefficient"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
+### `wen_yu_voidage_inertial`
+
+**In plain words:** Gives the voidage function of a suspension in the inertial range with the Wen and Yu relation.
+
+**Inputs:** `sphericity`, in that order. Use SI units for physical quantities.
+
+**COBOL call:** `CALL "rm_fluidparticles_wen_yu_voidage_inertial"`. Pass each input `BY VALUE` as `COMP-2`, then the result `BY REFERENCE` as `COMP-2` and `RM-ERROR-DETAIL` `BY REFERENCE`. The status is the `RETURNING` field (`BINARY-LONG`).
+
 ### `basset_history_force`
 
 **In plain words:** Gives the force caused by the past changes in a particle's speed relative to the fluid.
@@ -896,10 +1048,11 @@ Declare `WS-COUNT` as `BINARY-DOUBLE UNSIGNED` on a 64-bit ABI or `BINARY-LONG U
 These functions cannot be called from COBOL in this release.
 
 - `terminal_reynolds_number` and `terminal_velocity` need a callback that gets a `double` by value and gives a `double` back. A COBOL program cannot take a `double` by value or return one, so a `PROCEDURE-POINTER` to a COBOL program does not fit the C callback.
+- `particle_trajectory_step` needs the same kind of callback for its `drag` argument, so it cannot be called from COBOL either.
 - The batch functions and `batch_kernel` are not part of the C library.
 - The `_f32` functions of the C library (single precision) are not bound. Use the `COMP-2` functions.
 
-Not in this language: batch_kernel, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch, terminal_reynolds_number, terminal_velocity
+Not in this language: batch_kernel, oseen_drag_coefficient_batch, particle_trajectory_step, rouse_drag_coefficient_batch, stokes_drag_coefficient_batch, terminal_reynolds_number, terminal_velocity
 
 ## Release notes
 
