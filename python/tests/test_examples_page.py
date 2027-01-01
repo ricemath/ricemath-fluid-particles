@@ -1,4 +1,4 @@
-"""The worked examples page (docs/pages/examples.md) runs in Python and prints its documented result."""
+"""The worked examples page runs its Python blocks and prints the documented result."""
 
 import contextlib
 import io
@@ -41,10 +41,8 @@ def _result(section: str) -> str | None:
     return _block(after[1], "text")
 
 
-def test_examples_page_python_blocks_print_the_documented_result(
-    tmp_path: Path,
-) -> None:
-    """Given docs/pages/examples.md, when run, then each Python block prints its result text."""
+def test_examples_python_blocks_print_the_documented_result(tmp_path: Path) -> None:
+    """Given the examples page, when run, then each Python block prints its documented result."""
     if not DOCS.is_dir():
         print("docs/ is not in this copy of the repository; the examples page is not checked")
         return
@@ -52,31 +50,22 @@ def test_examples_page_python_blocks_print_the_documented_result(
     examples = _examples(PAGE.read_text(encoding="utf-8"))
     assert examples, "the examples page has no example (no '## ' heading)"
     for number, (heading, section) in enumerate(examples):
-        if _block(section, "python") is None:
-            assert _block(section, "rust") is None, (
-                f"example '{heading}' has a Rust block and no Python block"
-            )
-            raise AssertionError(f"example '{heading}' has no Python block")
         code = _block(section, "python")
+        if code is None:
+            if _block(section, "rust") is not None:
+                msg = f"example '{heading}' has a Rust block and no Python block"
+            else:
+                msg = f"example '{heading}' has no Python block"
+            raise AssertionError(msg)
         expected = _result(section)
-        assert expected is not None, f"example '{heading}' has no printed result block"
+        if expected is None:
+            msg = f"example '{heading}' has no printed result block"
+            raise AssertionError(msg)
         script = tmp_path / f"example_{number}.py"
         script.write_text(_dedent(code), encoding="utf-8")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             runpy.run_path(str(script))
-        assert out.getvalue() == _dedent(expected), (
-            f"example '{heading}': printed text differs from the page result"
-        )
-
-
-def test_every_example_has_a_python_block() -> None:
-    """Given the examples page, when read, then every heading has a Python block and a result."""
-    if not DOCS.is_dir():
-        print("docs/ is not in this copy of the repository; the examples page is not checked")
-        return
-    assert PAGE.is_file(), f"{PAGE} is missing"
-    for heading, section in _examples(PAGE.read_text(encoding="utf-8")):
-        assert _block(section, "python") is not None, f"example '{heading}' has no Python block"
-        assert _result(section) is not None, f"example '{heading}' has no result block"
-
+        if out.getvalue() != _dedent(expected):
+            msg = f"example '{heading}': printed text differs from the page result"
+            raise AssertionError(msg)
