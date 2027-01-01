@@ -3668,6 +3668,13 @@ double gradient[1];
 rm_fluidparticles_stokes_drag_coefficient_propagate(values, std_devs, NULL, &out, gradient, NULL);
 ```
 
+## Rust uncertainty forms
+
+`drag_coefficient_u`, `settling_velocity_u` and `basset_history_force_u`:
+not exported, the C form comes with its own task. These Rust forms accept
+measured shape fields or a measured history with caller-owned work storage.
+The language bindings expose the C forms listed on their own pages.
+
 ## Technical notes
 
 These notes are for people who build and maintain the C library.

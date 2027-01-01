@@ -47,6 +47,7 @@ reason. The gate runs `tools/check_language_functions.py` to keep this page and 
 | cobol | thonglimp_minimum_fluidization_reynolds_u | the name is RM-THONGLIMP-MINIMUM-FLUIDIZATION-REYNOLDS-U (the array uncertainty call in RMUNCERTAIN) |
 | cobol | tran_cong_drag_coefficient_u | the name is RM-TRAN-CONG-DRAG-COEFFICIENT-U (the array uncertainty call in RMUNCERTAIN) |
 | cobol | wen_yu_voidage_inertial_u | the name is RM-WEN-YU-VOIDAGE-INERTIAL-U (the array uncertainty call in RMUNCERTAIN) |
+| cobol | wen_yu_voidage_viscous_u | the name is RM-WEN-YU-VOIDAGE-VISCOUS-U (the array uncertainty call in RMUNCERTAIN) |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

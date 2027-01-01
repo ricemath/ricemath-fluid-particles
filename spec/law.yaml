@@ -29,3 +29,6 @@ validation:
     what: "drag_coefficient(law, re) equals the function of the law bit for bit; settling_velocity equals terminal_velocity with the law; every variant of DragLaw is in the fixture; f32 agrees with f64; tests/law_more.rs replays tests/data/law_more.tsv and its _f32 twin"
     test: tests/law.rs
 types: [f32, f64]
+
+uncertainty_forms: [drag_coefficient_u, settling_velocity_u]
+uncertainty_validation: "tests/uncertain_rest.rs: independent analytic derivatives, nominal bits in both precisions, shape measurements and invalid inputs"

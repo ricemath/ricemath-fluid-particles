@@ -136,6 +136,9 @@ Each section shows SI units. The validation report gives the errors of each func
 | [`rowe_exponent`](#rowe_exponent) | Gives the exponent for the slowdown of a crowd of particles, with the method of Rowe. |
 | [`drag_coefficient`](#drag_coefficient) | Gives the drag coefficient with the law that you choose. |
 | [`settling_velocity`](#settling_velocity) | Tells you how fast a particle falls at a steady speed, with the drag law that you choose. |
+| [`drag_coefficient_u`](#measured-dispatch-and-history) | Drag coefficient with measured Reynolds number and shape fields (dimensionless). |
+| [`settling_velocity_u`](#measured-dispatch-and-history) | Settling speed with measured physical inputs and shape fields (m/s). |
+| [`basset_history_force_u`](#measured-dispatch-and-history) | History force with measured velocity samples and physical inputs (N). |
 | [`archimedes_number`](#archimedes_number) | Tells you how strongly gravity drives a particle through a fluid, compared with the drag of the fluid. |
 | [`packed_bed_reynolds_number`](#packed_bed_reynolds_number) | Tells you if the flow between the grains of a packed bed is smooth or turbulent. |
 | [`particle_reynolds_number`](#particle_reynolds_number) | Tells you if the flow around a moving particle is smooth or turbulent. |
@@ -1711,6 +1714,13 @@ The crate root also exports the enum `DragLaw` (see `drag_coefficient`), the tra
   ```
 
 - **Method:** The speed moves from `v0` to `v_terminal` with an exponential decay.
+
+### Measured dispatch and history
+
+The Rust modules also provide `law::drag_coefficient_u` (dimensionless),
+`law::settling_velocity_u` (m/s) and `particle_motion::basset_history_force_u`
+(N) for independent measured inputs, including shape fields and history samples.
+Examples and input rules are in their Rust API documentation.
 
 ## Errors
 

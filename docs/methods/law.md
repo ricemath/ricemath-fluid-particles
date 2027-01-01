@@ -39,3 +39,16 @@ Cd(re) re^2 = 4 Ar / 3 ,  v = re mu / (rho_fluid d)     (see terminal_velocity)
 2. Return its result.
 **Valid range and errors.** Those of `terminal_velocity` and of the law; a Reynolds number above `re_max` gives `OutOfRange`.
 **Definition.** `settling_velocity` is defined as the terminal velocity under the chosen law; the derivation of the balance is in the section of `terminal_velocity`.
+
+## drag_coefficient_u
+Calls the existing analytic uncertainty form for the selected law. The variant
+is an exact setting; all real fields carry `Measured<T>`. The nominal value and
+uncertainty policy are inherited unchanged from that form.
+
+## settling_velocity_u
+The nominal value is the unchanged plain call in `T`. Physical inputs and real
+shape fields are independent measurements. Central differences of the f64 plain
+solver give each partial derivative; left and right estimates and two widths
+must agree. The variance is `sum((partial_i * std_dev_i)^2)`. Exact inputs are
+not varied. A domain edge uses a converged one-sided estimate. A missing finite
+slope returns unavailable; a two-standard-deviation domain crossing warns.
