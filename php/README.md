@@ -216,6 +216,154 @@ return `float` values; the table gives one line for each function, and each line
 | `graceTerminalVelocity` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `surfaceTension` (N/m), `g` (m/s^2) | 1 | `graceTerminalVelocity`, `graceTerminalVelocityF32`, `graceTerminalVelocityPropagate`, `graceTerminalVelocityF32Propagate`, `graceTerminalVelocityMeasured`, `graceTerminalVelocityF32Measured` |
 | `randomBedVoidageJeschar` | `diameterRatio` (1) | 1 | `randomBedVoidageJeschar`, `randomBedVoidageJescharF32`, `randomBedVoidageJescharPropagate`, `randomBedVoidageJescharF32Propagate`, `randomBedVoidageJescharMeasured`, `randomBedVoidageJescharF32Measured` |
 | `randomBedVoidageDixon` | `diameterRatio` (1) | 1 | `randomBedVoidageDixon`, `randomBedVoidageDixonF32`, `randomBedVoidageDixonPropagate`, `randomBedVoidageDixonF32Propagate`, `randomBedVoidageDixonMeasured`, `randomBedVoidageDixonF32Measured` |
+| `particleReynoldsNumberRatio` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `particleReynoldsNumberRatio` |
+| `particleReynoldsNumberI64` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `particleReynoldsNumberI64` |
+| `packedBedReynoldsNumberRatio` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s), `voidage` (1) | 1 | `packedBedReynoldsNumberRatio` |
+| `packedBedReynoldsNumberI64` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `mu` (Pa s), `voidage` (1) | 1 | `packedBedReynoldsNumberI64` |
+| `archimedesNumberRatio` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | 1 | `archimedesNumberRatio` |
+| `archimedesNumberI64` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | 1 | `archimedesNumberI64` |
+| `stokesDragCoefficientRatio` | `re` (1) | 1 | `stokesDragCoefficientRatio` |
+| `stokesDragCoefficientI64` | `re` (1) | 1 | `stokesDragCoefficientI64` |
+| `oseenDragCoefficientRatio` | `re` (1) | 1 | `oseenDragCoefficientRatio` |
+| `oseenDragCoefficientI64` | `re` (1) | 1 | `oseenDragCoefficientI64` |
+| `schillerNaumannDragCoefficientRatio` | `re` (1) | 1 | `schillerNaumannDragCoefficientRatio` |
+| `schillerNaumannDragCoefficientI64` | `re` (1) | 1 | `schillerNaumannDragCoefficientI64` |
+| `cliftGauvinDragCoefficientRatio` | `re` (1) | 1 | `cliftGauvinDragCoefficientRatio` |
+| `cliftGauvinDragCoefficientI64` | `re` (1) | 1 | `cliftGauvinDragCoefficientI64` |
+| `haiderLevenspielDragCoefficientRatio` | `re` (1) | 1 | `haiderLevenspielDragCoefficientRatio` |
+| `haiderLevenspielDragCoefficientI64` | `re` (1) | 1 | `haiderLevenspielDragCoefficientI64` |
+| `morrisonDragCoefficientRatio` | `re` (1) | 1 | `morrisonDragCoefficientRatio` |
+| `morrisonDragCoefficientI64` | `re` (1) | 1 | `morrisonDragCoefficientI64` |
+| `almedeijDragCoefficientRatio` | `re` (1) | 1 | `almedeijDragCoefficientRatio` |
+| `almedeijDragCoefficientI64` | `re` (1) | 1 | `almedeijDragCoefficientI64` |
+| `ceylanDragCoefficientRatio` | `re` (1) | 1 | `ceylanDragCoefficientRatio` |
+| `ceylanDragCoefficientI64` | `re` (1) | 1 | `ceylanDragCoefficientI64` |
+| `chengDragCoefficientRatio` | `re` (1) | 1 | `chengDragCoefficientRatio` |
+| `chengDragCoefficientI64` | `re` (1) | 1 | `chengDragCoefficientI64` |
+| `khanRichardsonDragCoefficientRatio` | `re` (1) | 1 | `khanRichardsonDragCoefficientRatio` |
+| `khanRichardsonDragCoefficientI64` | `re` (1) | 1 | `khanRichardsonDragCoefficientI64` |
+| `swameeOjhaDragCoefficientRatio` | `re` (1) | 1 | `swameeOjhaDragCoefficientRatio` |
+| `swameeOjhaDragCoefficientI64` | `re` (1) | 1 | `swameeOjhaDragCoefficientI64` |
+| `rouseDragCoefficientRatio` | `re` (1) | 1 | `rouseDragCoefficientRatio` |
+| `rouseDragCoefficientI64` | `re` (1) | 1 | `rouseDragCoefficientI64` |
+| `engelundHansenDragCoefficientRatio` | `re` (1) | 1 | `engelundHansenDragCoefficientRatio` |
+| `engelundHansenDragCoefficientI64` | `re` (1) | 1 | `engelundHansenDragCoefficientI64` |
+| `grafDragCoefficientRatio` | `re` (1) | 1 | `grafDragCoefficientRatio` |
+| `grafDragCoefficientI64` | `re` (1) | 1 | `grafDragCoefficientI64` |
+| `mikhailovFreireDragCoefficientRatio` | `re` (1) | 1 | `mikhailovFreireDragCoefficientRatio` |
+| `mikhailovFreireDragCoefficientI64` | `re` (1) | 1 | `mikhailovFreireDragCoefficientI64` |
+| `haiderLevenspielShapeDragCoefficientRatio` | `re` (1), `sphericity` (1) | 1 | `haiderLevenspielShapeDragCoefficientRatio` |
+| `haiderLevenspielShapeDragCoefficientI64` | `re` (1), `sphericity` (1) | 1 | `haiderLevenspielShapeDragCoefficientI64` |
+| `ganserDragCoefficientRatio` | `re` (1), `sphericity` (1) | 1 | `ganserDragCoefficientRatio` |
+| `ganserDragCoefficientI64` | `re` (1), `sphericity` (1) | 1 | `ganserDragCoefficientI64` |
+| `ergunMinimumFluidizationReynoldsRatio` | `ar` (1), `voidage` (1), `sphericity` (1) | 1 | `ergunMinimumFluidizationReynoldsRatio` |
+| `ergunMinimumFluidizationReynoldsI64` | `ar` (1), `voidage` (1), `sphericity` (1) | 1 | `ergunMinimumFluidizationReynoldsI64` |
+| `wenYuMinimumFluidizationReynoldsRatio` | `ar` (1) | 1 | `wenYuMinimumFluidizationReynoldsRatio` |
+| `wenYuMinimumFluidizationReynoldsI64` | `ar` (1) | 1 | `wenYuMinimumFluidizationReynoldsI64` |
+| `chitesterMinimumFluidizationReynoldsRatio` | `ar` (1) | 1 | `chitesterMinimumFluidizationReynoldsRatio` |
+| `chitesterMinimumFluidizationReynoldsI64` | `ar` (1) | 1 | `chitesterMinimumFluidizationReynoldsI64` |
+| `graceMinimumFluidizationReynoldsRatio` | `ar` (1) | 1 | `graceMinimumFluidizationReynoldsRatio` |
+| `graceMinimumFluidizationReynoldsI64` | `ar` (1) | 1 | `graceMinimumFluidizationReynoldsI64` |
+| `wenYuVoidageInertialRatio` | `sphericity` (1) | 1 | `wenYuVoidageInertialRatio` |
+| `wenYuVoidageInertialI64` | `sphericity` (1) | 1 | `wenYuVoidageInertialI64` |
+| `wenYuVoidageViscousRatio` | `sphericity` (1) | 1 | `wenYuVoidageViscousRatio` |
+| `wenYuVoidageViscousI64` | `sphericity` (1) | 1 | `wenYuVoidageViscousI64` |
+| `richardsonZakiExponentRatio` | `re` (1), `wallRatio` (1) | 1 | `richardsonZakiExponentRatio` |
+| `richardsonZakiExponentI64` | `re` (1), `wallRatio` (1) | 1 | `richardsonZakiExponentI64` |
+| `garsideAlDibouniExponentRatio` | `re` (1) | 1 | `garsideAlDibouniExponentRatio` |
+| `garsideAlDibouniExponentI64` | `re` (1) | 1 | `garsideAlDibouniExponentI64` |
+| `roweExponentRatio` | `re` (1) | 1 | `roweExponentRatio` |
+| `roweExponentI64` | `re` (1) | 1 | `roweExponentI64` |
+| `hinderedSettlingVelocityRatio` | `vTerminal` (m/s), `voidage` (1), `n` (1) | 1 | `hinderedSettlingVelocityRatio` |
+| `hinderedSettlingVelocityI64` | `vTerminal` (m/s), `voidage` (1), `n` (1) | 1 | `hinderedSettlingVelocityI64` |
+| `expandedBedVoidageRatio` | `velocity` (m/s), `vTerminal` (m/s), `n` (1) | 1 | `expandedBedVoidageRatio` |
+| `expandedBedVoidageI64` | `velocity` (m/s), `vTerminal` (m/s), `n` (1) | 1 | `expandedBedVoidageI64` |
+| `ergunPressureGradientRatio` | `diameter` (m), `voidage` (1), `velocity` (m/s), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `ergunPressureGradientRatio` |
+| `ergunPressureGradientI64` | `diameter` (m), `voidage` (1), `velocity` (m/s), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `ergunPressureGradientI64` |
+| `ktaPressureGradientRatio` | `diameter` (m), `voidage` (1), `velocity` (m/s), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `ktaPressureGradientRatio` |
+| `ktaPressureGradientI64` | `diameter` (m), `voidage` (1), `velocity` (m/s), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `ktaPressureGradientI64` |
+| `kozenyCarmanPressureGradientRatio` | `diameter` (m), `voidage` (1), `velocity` (m/s), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `kozenyCarmanPressureGradientRatio` |
+| `kozenyCarmanPressureGradientI64` | `diameter` (m), `voidage` (1), `velocity` (m/s), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `kozenyCarmanPressureGradientI64` |
+| `ergunSuperficialVelocityRatio` | `diameter` (m), `voidage` (1), `gradient` (Pa/m), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `ergunSuperficialVelocityRatio` |
+| `ergunSuperficialVelocityI64` | `diameter` (m), `voidage` (1), `gradient` (Pa/m), `rhoFluid` (kg/m^3), `mu` (Pa s) | 1 | `ergunSuperficialVelocityI64` |
+| `stokesRelaxationTimeRatio` | `diameter` (m), `rhoParticle` (kg/m^3), `mu` (Pa s) | 1 | `stokesRelaxationTimeRatio` |
+| `stokesRelaxationTimeI64` | `diameter` (m), `rhoParticle` (kg/m^3), `mu` (Pa s) | 1 | `stokesRelaxationTimeI64` |
+| `stokesTransientVelocityRatio` | `time` (s), `tau` (s), `v0` (m/s), `vTerminal` (m/s) | 1 | `stokesTransientVelocityRatio` |
+| `stokesTransientVelocityI64` | `time` (s), `tau` (s), `v0` (m/s), `vTerminal` (m/s) | 1 | `stokesTransientVelocityI64` |
+| `stokesTransientDistanceRatio` | `time` (s), `tau` (s), `v0` (m/s), `vTerminal` (m/s) | 1 | `stokesTransientDistanceRatio` |
+| `stokesTransientDistanceI64` | `time` (s), `tau` (s), `v0` (m/s), `vTerminal` (m/s) | 1 | `stokesTransientDistanceI64` |
+| `stokesTerminalVelocityRatio` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | 1 | `stokesTerminalVelocityRatio` |
+| `stokesTerminalVelocityI64` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | 1 | `stokesTerminalVelocityI64` |
+| `fluidizedBedPressureDropRatio` | `height` (m), `voidage` (1), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `g` (m/s^2) | 1 | `fluidizedBedPressureDropRatio` |
+| `fluidizedBedPressureDropI64` | `height` (m), `voidage` (1), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `g` (m/s^2) | 1 | `fluidizedBedPressureDropI64` |
+| `bedHeightAtVoidageRatio` | `height0` (m), `voidage0` (1), `voidage` (1) | 1 | `bedHeightAtVoidageRatio` |
+| `bedHeightAtVoidageI64` | `height0` (m), `voidage0` (1), `voidage` (1) | 1 | `bedHeightAtVoidageI64` |
+| `richardsonMinimumFluidizationReynoldsRatio` | `ar` (1) | 1 | `richardsonMinimumFluidizationReynoldsRatio` |
+| `richardsonMinimumFluidizationReynoldsI64` | `ar` (1) | 1 | `richardsonMinimumFluidizationReynoldsI64` |
+| `saxenaVogelMinimumFluidizationReynoldsRatio` | `ar` (1) | 1 | `saxenaVogelMinimumFluidizationReynoldsRatio` |
+| `saxenaVogelMinimumFluidizationReynoldsI64` | `ar` (1) | 1 | `saxenaVogelMinimumFluidizationReynoldsI64` |
+| `babuMinimumFluidizationReynoldsRatio` | `ar` (1) | 1 | `babuMinimumFluidizationReynoldsRatio` |
+| `babuMinimumFluidizationReynoldsI64` | `ar` (1) | 1 | `babuMinimumFluidizationReynoldsI64` |
+| `thonglimpMinimumFluidizationReynoldsRatio` | `ar` (1) | 1 | `thonglimpMinimumFluidizationReynoldsRatio` |
+| `thonglimpMinimumFluidizationReynoldsI64` | `ar` (1) | 1 | `thonglimpMinimumFluidizationReynoldsI64` |
+| `francisWallFactorRatio` | `wallRatio` (1) | 1 | `francisWallFactorRatio` |
+| `francisWallFactorI64` | `wallRatio` (1) | 1 | `francisWallFactorI64` |
+| `habermanSayreWallFactorRatio` | `wallRatio` (1) | 1 | `habermanSayreWallFactorRatio` |
+| `habermanSayreWallFactorI64` | `wallRatio` (1) | 1 | `habermanSayreWallFactorI64` |
+| `munroeWallFactorRatio` | `wallRatio` (1) | 1 | `munroeWallFactorRatio` |
+| `munroeWallFactorI64` | `wallRatio` (1) | 1 | `munroeWallFactorI64` |
+| `diFeliceWallFactorRatio` | `re` (1), `wallRatio` (1) | 1 | `diFeliceWallFactorRatio` |
+| `diFeliceWallFactorI64` | `re` (1), `wallRatio` (1) | 1 | `diFeliceWallFactorI64` |
+| `dimensionlessDiameterRatio` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | 1 | `dimensionlessDiameterRatio` |
+| `dimensionlessDiameterI64` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | 1 | `dimensionlessDiameterI64` |
+| `dimensionlessVelocityRatio` | `velocity` (m/s), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | 1 | `dimensionlessVelocityRatio` |
+| `dimensionlessVelocityI64` | `velocity` (m/s), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `g` (m/s^2) | 1 | `dimensionlessVelocityI64` |
+| `stokesNumberRatio` | `velocity` (m/s), `diameter` (m), `rhoParticle` (kg/m^3), `mu` (Pa s), `length` (m) | 1 | `stokesNumberRatio` |
+| `stokesNumberI64` | `velocity` (m/s), `diameter` (m), `rhoParticle` (kg/m^3), `mu` (Pa s), `length` (m) | 1 | `stokesNumberI64` |
+| `fergusonChurchDimensionlessVelocityRatio` | `dStar` (1), `c1` (1), `c2` (1) | 1 | `fergusonChurchDimensionlessVelocityRatio` |
+| `fergusonChurchDimensionlessVelocityI64` | `dStar` (1), `c1` (1), `c2` (1) | 1 | `fergusonChurchDimensionlessVelocityI64` |
+| `hadamardRybczynskiFactorRatio` | `viscosityRatio` (1) | 1 | `hadamardRybczynskiFactorRatio` |
+| `hadamardRybczynskiFactorI64` | `viscosityRatio` (1) | 1 | `hadamardRybczynskiFactorI64` |
+| `hadamardRybczynskiDragCoefficientRatio` | `re` (1), `viscosityRatio` (1) | 1 | `hadamardRybczynskiDragCoefficientRatio` |
+| `hadamardRybczynskiDragCoefficientI64` | `re` (1), `viscosityRatio` (1) | 1 | `hadamardRybczynskiDragCoefficientI64` |
+| `hadamardRybczynskiTerminalVelocityRatio` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `muParticle` (Pa s), `g` (m/s^2) | 1 | `hadamardRybczynskiTerminalVelocityRatio` |
+| `hadamardRybczynskiTerminalVelocityI64` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `muParticle` (Pa s), `g` (m/s^2) | 1 | `hadamardRybczynskiTerminalVelocityI64` |
+| `holzerSommerfeldDragCoefficientRatio` | `re` (1), `sphericity` (1), `crosswiseSphericity` (1) | 1 | `holzerSommerfeldDragCoefficientRatio` |
+| `holzerSommerfeldDragCoefficientI64` | `re` (1), `sphericity` (1), `crosswiseSphericity` (1) | 1 | `holzerSommerfeldDragCoefficientI64` |
+| `tranCongDragCoefficientRatio` | `re` (1), `diameterRatio` (1), `circularity` (1) | 1 | `tranCongDragCoefficientRatio` |
+| `tranCongDragCoefficientI64` | `re` (1), `diameterRatio` (1), `circularity` (1) | 1 | `tranCongDragCoefficientI64` |
+| `powerLawParticleReynoldsNumberRatio` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `consistency` (Pa s^n), `flowIndex` (1) | 1 | `powerLawParticleReynoldsNumberRatio` |
+| `powerLawParticleReynoldsNumberI64` | `velocity` (m/s), `diameter` (m), `rhoFluid` (kg/m^3), `consistency` (Pa s^n), `flowIndex` (1) | 1 | `powerLawParticleReynoldsNumberI64` |
+| `powerLawDragCoefficientAmuRatio` | `re` (1), `flowIndex` (1) | 1 | `powerLawDragCoefficientAmuRatio` |
+| `powerLawDragCoefficientAmuI64` | `re` (1), `flowIndex` (1) | 1 | `powerLawDragCoefficientAmuI64` |
+| `powerLawDragCoefficientKmyRatio` | `re` (1), `flowIndex` (1) | 1 | `powerLawDragCoefficientKmyRatio` |
+| `powerLawDragCoefficientKmyI64` | `re` (1), `flowIndex` (1) | 1 | `powerLawDragCoefficientKmyI64` |
+| `powerLawTerminalVelocityAmuRatio` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `consistency` (Pa s^n), `flowIndex` (1), `g` (m/s^2) | 1 | `powerLawTerminalVelocityAmuRatio` |
+| `powerLawTerminalVelocityAmuI64` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `consistency` (Pa s^n), `flowIndex` (1), `g` (m/s^2) | 1 | `powerLawTerminalVelocityAmuI64` |
+| `powerLawTerminalVelocityKmyRatio` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `consistency` (Pa s^n), `flowIndex` (1), `g` (m/s^2) | 1 | `powerLawTerminalVelocityKmyRatio` |
+| `powerLawTerminalVelocityKmyI64` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `consistency` (Pa s^n), `flowIndex` (1), `g` (m/s^2) | 1 | `powerLawTerminalVelocityKmyI64` |
+| `gravityYieldNumberRatio` | `yieldStress` (Pa), `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `g` (m/s^2) | 1 | `gravityYieldNumberRatio` |
+| `gravityYieldNumberI64` | `yieldStress` (Pa), `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `g` (m/s^2) | 1 | `gravityYieldNumberI64` |
+| `eotvosNumberRatio` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `surfaceTension` (N/m), `g` (m/s^2) | 1 | `eotvosNumberRatio` |
+| `eotvosNumberI64` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `surfaceTension` (N/m), `g` (m/s^2) | 1 | `eotvosNumberI64` |
+| `mortonNumberRatio` | `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `surfaceTension` (N/m), `g` (m/s^2) | 1 | `mortonNumberRatio` |
+| `mortonNumberI64` | `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `surfaceTension` (N/m), `g` (m/s^2) | 1 | `mortonNumberI64` |
+| `mendelsonBubbleVelocityRatio` | `diameter` (m), `rhoFluid` (kg/m^3), `surfaceTension` (N/m), `g` (m/s^2) | 1 | `mendelsonBubbleVelocityRatio` |
+| `mendelsonBubbleVelocityI64` | `diameter` (m), `rhoFluid` (kg/m^3), `surfaceTension` (N/m), `g` (m/s^2) | 1 | `mendelsonBubbleVelocityI64` |
+| `daviesTaylorBubbleVelocityRatio` | `curvatureRadius` (m), `g` (m/s^2) | 1 | `daviesTaylorBubbleVelocityRatio` |
+| `daviesTaylorBubbleVelocityI64` | `curvatureRadius` (m), `g` (m/s^2) | 1 | `daviesTaylorBubbleVelocityI64` |
+| `bubbleDragCoefficientTomiyamaCleanRatio` | `re` (1), `eotvos` (1) | 1 | `bubbleDragCoefficientTomiyamaCleanRatio` |
+| `bubbleDragCoefficientTomiyamaCleanI64` | `re` (1), `eotvos` (1) | 1 | `bubbleDragCoefficientTomiyamaCleanI64` |
+| `bubbleDragCoefficientTomiyamaContaminatedRatio` | `re` (1), `eotvos` (1) | 1 | `bubbleDragCoefficientTomiyamaContaminatedRatio` |
+| `bubbleDragCoefficientTomiyamaContaminatedI64` | `re` (1), `eotvos` (1) | 1 | `bubbleDragCoefficientTomiyamaContaminatedI64` |
+| `distortedDragCoefficientIshiiZuberRatio` | `eotvos` (1) | 1 | `distortedDragCoefficientIshiiZuberRatio` |
+| `distortedDragCoefficientIshiiZuberI64` | `eotvos` (1) | 1 | `distortedDragCoefficientIshiiZuberI64` |
+| `graceTerminalVelocityRatio` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `surfaceTension` (N/m), `g` (m/s^2) | 1 | `graceTerminalVelocityRatio` |
+| `graceTerminalVelocityI64` | `diameter` (m), `rhoParticle` (kg/m^3), `rhoFluid` (kg/m^3), `mu` (Pa s), `surfaceTension` (N/m), `g` (m/s^2) | 1 | `graceTerminalVelocityI64` |
+| `randomBedVoidageJescharRatio` | `diameterRatio` (1) | 1 | `randomBedVoidageJescharRatio` |
+| `randomBedVoidageJescharI64` | `diameterRatio` (1) | 1 | `randomBedVoidageJescharI64` |
+| `randomBedVoidageDixonRatio` | `diameterRatio` (1) | 1 | `randomBedVoidageDixonRatio` |
+| `randomBedVoidageDixonI64` | `diameterRatio` (1) | 1 | `randomBedVoidageDixonI64` |
 | `noteText` | `note` | text | one form |
 
 Not in this language: stokes_drag_coefficient_batch, oseen_drag_coefficient_batch, rouse_drag_coefficient_batch, batch_kernel.
@@ -1271,6 +1419,1870 @@ These Rust helpers have no C entry point. Call the scalar methods in a loop.
 **Result:** 1.
 
 **Methods:** `randomBedVoidageDixon`, `randomBedVoidageDixonF32`, `randomBedVoidageDixonPropagate`, `randomBedVoidageDixonF32Propagate`, `randomBedVoidageDixonMeasured`, `randomBedVoidageDixonF32Measured`.
+
+### `particleReynoldsNumberRatio`
+
+**In plain words:** The forms for integers and exact ratios.
+
+**Inputs:**
+- `velocity`: m/s
+- `diameter`: m
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `particleReynoldsNumberRatio`.
+
+### `particleReynoldsNumberI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `diameter`: m
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `particleReynoldsNumberI64`.
+
+### `packedBedReynoldsNumberRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `diameter`: m
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `voidage`: 1
+
+**Result:** 1.
+
+**Methods:** `packedBedReynoldsNumberRatio`.
+
+### `packedBedReynoldsNumberI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `diameter`: m
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `voidage`: 1
+
+**Result:** 1.
+
+**Methods:** `packedBedReynoldsNumberI64`.
+
+### `archimedesNumberRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `archimedesNumberRatio`.
+
+### `archimedesNumberI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `archimedesNumberI64`.
+
+### `stokesDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `stokesDragCoefficientRatio`.
+
+### `stokesDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `stokesDragCoefficientI64`.
+
+### `oseenDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `oseenDragCoefficientRatio`.
+
+### `oseenDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `oseenDragCoefficientI64`.
+
+### `schillerNaumannDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `schillerNaumannDragCoefficientRatio`.
+
+### `schillerNaumannDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `schillerNaumannDragCoefficientI64`.
+
+### `cliftGauvinDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `cliftGauvinDragCoefficientRatio`.
+
+### `cliftGauvinDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `cliftGauvinDragCoefficientI64`.
+
+### `haiderLevenspielDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `haiderLevenspielDragCoefficientRatio`.
+
+### `haiderLevenspielDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `haiderLevenspielDragCoefficientI64`.
+
+### `morrisonDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `morrisonDragCoefficientRatio`.
+
+### `morrisonDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `morrisonDragCoefficientI64`.
+
+### `almedeijDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `almedeijDragCoefficientRatio`.
+
+### `almedeijDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `almedeijDragCoefficientI64`.
+
+### `ceylanDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `ceylanDragCoefficientRatio`.
+
+### `ceylanDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `ceylanDragCoefficientI64`.
+
+### `chengDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `chengDragCoefficientRatio`.
+
+### `chengDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `chengDragCoefficientI64`.
+
+### `khanRichardsonDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `khanRichardsonDragCoefficientRatio`.
+
+### `khanRichardsonDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `khanRichardsonDragCoefficientI64`.
+
+### `swameeOjhaDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `swameeOjhaDragCoefficientRatio`.
+
+### `swameeOjhaDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `swameeOjhaDragCoefficientI64`.
+
+### `rouseDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `rouseDragCoefficientRatio`.
+
+### `rouseDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `rouseDragCoefficientI64`.
+
+### `engelundHansenDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `engelundHansenDragCoefficientRatio`.
+
+### `engelundHansenDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `engelundHansenDragCoefficientI64`.
+
+### `grafDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `grafDragCoefficientRatio`.
+
+### `grafDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `grafDragCoefficientI64`.
+
+### `mikhailovFreireDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `mikhailovFreireDragCoefficientRatio`.
+
+### `mikhailovFreireDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `mikhailovFreireDragCoefficientI64`.
+
+### `haiderLevenspielShapeDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `haiderLevenspielShapeDragCoefficientRatio`.
+
+### `haiderLevenspielShapeDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `haiderLevenspielShapeDragCoefficientI64`.
+
+### `ganserDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `ganserDragCoefficientRatio`.
+
+### `ganserDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `ganserDragCoefficientI64`.
+
+### `ergunMinimumFluidizationReynoldsRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+- `voidage`: 1
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `ergunMinimumFluidizationReynoldsRatio`.
+
+### `ergunMinimumFluidizationReynoldsI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+- `voidage`: 1
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `ergunMinimumFluidizationReynoldsI64`.
+
+### `wenYuMinimumFluidizationReynoldsRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `wenYuMinimumFluidizationReynoldsRatio`.
+
+### `wenYuMinimumFluidizationReynoldsI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `wenYuMinimumFluidizationReynoldsI64`.
+
+### `chitesterMinimumFluidizationReynoldsRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `chitesterMinimumFluidizationReynoldsRatio`.
+
+### `chitesterMinimumFluidizationReynoldsI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `chitesterMinimumFluidizationReynoldsI64`.
+
+### `graceMinimumFluidizationReynoldsRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `graceMinimumFluidizationReynoldsRatio`.
+
+### `graceMinimumFluidizationReynoldsI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `graceMinimumFluidizationReynoldsI64`.
+
+### `wenYuVoidageInertialRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `wenYuVoidageInertialRatio`.
+
+### `wenYuVoidageInertialI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `wenYuVoidageInertialI64`.
+
+### `wenYuVoidageViscousRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `wenYuVoidageViscousRatio`.
+
+### `wenYuVoidageViscousI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `sphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `wenYuVoidageViscousI64`.
+
+### `richardsonZakiExponentRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `richardsonZakiExponentRatio`.
+
+### `richardsonZakiExponentI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `richardsonZakiExponentI64`.
+
+### `garsideAlDibouniExponentRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `garsideAlDibouniExponentRatio`.
+
+### `garsideAlDibouniExponentI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `garsideAlDibouniExponentI64`.
+
+### `roweExponentRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `roweExponentRatio`.
+
+### `roweExponentI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+
+**Result:** 1.
+
+**Methods:** `roweExponentI64`.
+
+### `hinderedSettlingVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `vTerminal`: m/s
+- `voidage`: 1
+- `n`: 1
+
+**Result:** 1.
+
+**Methods:** `hinderedSettlingVelocityRatio`.
+
+### `hinderedSettlingVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `vTerminal`: m/s
+- `voidage`: 1
+- `n`: 1
+
+**Result:** 1.
+
+**Methods:** `hinderedSettlingVelocityI64`.
+
+### `expandedBedVoidageRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `vTerminal`: m/s
+- `n`: 1
+
+**Result:** 1.
+
+**Methods:** `expandedBedVoidageRatio`.
+
+### `expandedBedVoidageI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `vTerminal`: m/s
+- `n`: 1
+
+**Result:** 1.
+
+**Methods:** `expandedBedVoidageI64`.
+
+### `ergunPressureGradientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `voidage`: 1
+- `velocity`: m/s
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `ergunPressureGradientRatio`.
+
+### `ergunPressureGradientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `voidage`: 1
+- `velocity`: m/s
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `ergunPressureGradientI64`.
+
+### `ktaPressureGradientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `voidage`: 1
+- `velocity`: m/s
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `ktaPressureGradientRatio`.
+
+### `ktaPressureGradientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `voidage`: 1
+- `velocity`: m/s
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `ktaPressureGradientI64`.
+
+### `kozenyCarmanPressureGradientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `voidage`: 1
+- `velocity`: m/s
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `kozenyCarmanPressureGradientRatio`.
+
+### `kozenyCarmanPressureGradientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `voidage`: 1
+- `velocity`: m/s
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `kozenyCarmanPressureGradientI64`.
+
+### `ergunSuperficialVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `voidage`: 1
+- `gradient`: Pa/m
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `ergunSuperficialVelocityRatio`.
+
+### `ergunSuperficialVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `voidage`: 1
+- `gradient`: Pa/m
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `ergunSuperficialVelocityI64`.
+
+### `stokesRelaxationTimeRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `stokesRelaxationTimeRatio`.
+
+### `stokesRelaxationTimeI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `mu`: Pa s
+
+**Result:** 1.
+
+**Methods:** `stokesRelaxationTimeI64`.
+
+### `stokesTransientVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `time`: s
+- `tau`: s
+- `v0`: m/s
+- `vTerminal`: m/s
+
+**Result:** 1.
+
+**Methods:** `stokesTransientVelocityRatio`.
+
+### `stokesTransientVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `time`: s
+- `tau`: s
+- `v0`: m/s
+- `vTerminal`: m/s
+
+**Result:** 1.
+
+**Methods:** `stokesTransientVelocityI64`.
+
+### `stokesTransientDistanceRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `time`: s
+- `tau`: s
+- `v0`: m/s
+- `vTerminal`: m/s
+
+**Result:** 1.
+
+**Methods:** `stokesTransientDistanceRatio`.
+
+### `stokesTransientDistanceI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `time`: s
+- `tau`: s
+- `v0`: m/s
+- `vTerminal`: m/s
+
+**Result:** 1.
+
+**Methods:** `stokesTransientDistanceI64`.
+
+### `stokesTerminalVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `stokesTerminalVelocityRatio`.
+
+### `stokesTerminalVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `stokesTerminalVelocityI64`.
+
+### `fluidizedBedPressureDropRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `height`: m
+- `voidage`: 1
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `fluidizedBedPressureDropRatio`.
+
+### `fluidizedBedPressureDropI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `height`: m
+- `voidage`: 1
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `fluidizedBedPressureDropI64`.
+
+### `bedHeightAtVoidageRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `height0`: m
+- `voidage0`: 1
+- `voidage`: 1
+
+**Result:** 1.
+
+**Methods:** `bedHeightAtVoidageRatio`.
+
+### `bedHeightAtVoidageI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `height0`: m
+- `voidage0`: 1
+- `voidage`: 1
+
+**Result:** 1.
+
+**Methods:** `bedHeightAtVoidageI64`.
+
+### `richardsonMinimumFluidizationReynoldsRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `richardsonMinimumFluidizationReynoldsRatio`.
+
+### `richardsonMinimumFluidizationReynoldsI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `richardsonMinimumFluidizationReynoldsI64`.
+
+### `saxenaVogelMinimumFluidizationReynoldsRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `saxenaVogelMinimumFluidizationReynoldsRatio`.
+
+### `saxenaVogelMinimumFluidizationReynoldsI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `saxenaVogelMinimumFluidizationReynoldsI64`.
+
+### `babuMinimumFluidizationReynoldsRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `babuMinimumFluidizationReynoldsRatio`.
+
+### `babuMinimumFluidizationReynoldsI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `babuMinimumFluidizationReynoldsI64`.
+
+### `thonglimpMinimumFluidizationReynoldsRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `thonglimpMinimumFluidizationReynoldsRatio`.
+
+### `thonglimpMinimumFluidizationReynoldsI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `ar`: 1
+
+**Result:** 1.
+
+**Methods:** `thonglimpMinimumFluidizationReynoldsI64`.
+
+### `francisWallFactorRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `francisWallFactorRatio`.
+
+### `francisWallFactorI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `francisWallFactorI64`.
+
+### `habermanSayreWallFactorRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `habermanSayreWallFactorRatio`.
+
+### `habermanSayreWallFactorI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `habermanSayreWallFactorI64`.
+
+### `munroeWallFactorRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `munroeWallFactorRatio`.
+
+### `munroeWallFactorI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `munroeWallFactorI64`.
+
+### `diFeliceWallFactorRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `diFeliceWallFactorRatio`.
+
+### `diFeliceWallFactorI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `wallRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `diFeliceWallFactorI64`.
+
+### `dimensionlessDiameterRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `dimensionlessDiameterRatio`.
+
+### `dimensionlessDiameterI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `dimensionlessDiameterI64`.
+
+### `dimensionlessVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `dimensionlessVelocityRatio`.
+
+### `dimensionlessVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `dimensionlessVelocityI64`.
+
+### `stokesNumberRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `mu`: Pa s
+- `length`: m
+
+**Result:** 1.
+
+**Methods:** `stokesNumberRatio`.
+
+### `stokesNumberI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `mu`: Pa s
+- `length`: m
+
+**Result:** 1.
+
+**Methods:** `stokesNumberI64`.
+
+### `fergusonChurchDimensionlessVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `dStar`: 1
+- `c1`: 1
+- `c2`: 1
+
+**Result:** 1.
+
+**Methods:** `fergusonChurchDimensionlessVelocityRatio`.
+
+### `fergusonChurchDimensionlessVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `dStar`: 1
+- `c1`: 1
+- `c2`: 1
+
+**Result:** 1.
+
+**Methods:** `fergusonChurchDimensionlessVelocityI64`.
+
+### `hadamardRybczynskiFactorRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `viscosityRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `hadamardRybczynskiFactorRatio`.
+
+### `hadamardRybczynskiFactorI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `viscosityRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `hadamardRybczynskiFactorI64`.
+
+### `hadamardRybczynskiDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `viscosityRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `hadamardRybczynskiDragCoefficientRatio`.
+
+### `hadamardRybczynskiDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `viscosityRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `hadamardRybczynskiDragCoefficientI64`.
+
+### `hadamardRybczynskiTerminalVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `muParticle`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `hadamardRybczynskiTerminalVelocityRatio`.
+
+### `hadamardRybczynskiTerminalVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `muParticle`: Pa s
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `hadamardRybczynskiTerminalVelocityI64`.
+
+### `holzerSommerfeldDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `sphericity`: 1
+- `crosswiseSphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `holzerSommerfeldDragCoefficientRatio`.
+
+### `holzerSommerfeldDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `sphericity`: 1
+- `crosswiseSphericity`: 1
+
+**Result:** 1.
+
+**Methods:** `holzerSommerfeldDragCoefficientI64`.
+
+### `tranCongDragCoefficientRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `diameterRatio`: 1
+- `circularity`: 1
+
+**Result:** 1.
+
+**Methods:** `tranCongDragCoefficientRatio`.
+
+### `tranCongDragCoefficientI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `diameterRatio`: 1
+- `circularity`: 1
+
+**Result:** 1.
+
+**Methods:** `tranCongDragCoefficientI64`.
+
+### `powerLawParticleReynoldsNumberRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `diameter`: m
+- `rhoFluid`: kg/m^3
+- `consistency`: Pa s^n
+- `flowIndex`: 1
+
+**Result:** 1.
+
+**Methods:** `powerLawParticleReynoldsNumberRatio`.
+
+### `powerLawParticleReynoldsNumberI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `velocity`: m/s
+- `diameter`: m
+- `rhoFluid`: kg/m^3
+- `consistency`: Pa s^n
+- `flowIndex`: 1
+
+**Result:** 1.
+
+**Methods:** `powerLawParticleReynoldsNumberI64`.
+
+### `powerLawDragCoefficientAmuRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `flowIndex`: 1
+
+**Result:** 1.
+
+**Methods:** `powerLawDragCoefficientAmuRatio`.
+
+### `powerLawDragCoefficientAmuI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `flowIndex`: 1
+
+**Result:** 1.
+
+**Methods:** `powerLawDragCoefficientAmuI64`.
+
+### `powerLawDragCoefficientKmyRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `flowIndex`: 1
+
+**Result:** 1.
+
+**Methods:** `powerLawDragCoefficientKmyRatio`.
+
+### `powerLawDragCoefficientKmyI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `flowIndex`: 1
+
+**Result:** 1.
+
+**Methods:** `powerLawDragCoefficientKmyI64`.
+
+### `powerLawTerminalVelocityAmuRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `consistency`: Pa s^n
+- `flowIndex`: 1
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `powerLawTerminalVelocityAmuRatio`.
+
+### `powerLawTerminalVelocityAmuI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `consistency`: Pa s^n
+- `flowIndex`: 1
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `powerLawTerminalVelocityAmuI64`.
+
+### `powerLawTerminalVelocityKmyRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `consistency`: Pa s^n
+- `flowIndex`: 1
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `powerLawTerminalVelocityKmyRatio`.
+
+### `powerLawTerminalVelocityKmyI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `consistency`: Pa s^n
+- `flowIndex`: 1
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `powerLawTerminalVelocityKmyI64`.
+
+### `gravityYieldNumberRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `yieldStress`: Pa
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `gravityYieldNumberRatio`.
+
+### `gravityYieldNumberI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `yieldStress`: Pa
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `gravityYieldNumberI64`.
+
+### `eotvosNumberRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `surfaceTension`: N/m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `eotvosNumberRatio`.
+
+### `eotvosNumberI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `surfaceTension`: N/m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `eotvosNumberI64`.
+
+### `mortonNumberRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `surfaceTension`: N/m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `mortonNumberRatio`.
+
+### `mortonNumberI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `surfaceTension`: N/m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `mortonNumberI64`.
+
+### `mendelsonBubbleVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoFluid`: kg/m^3
+- `surfaceTension`: N/m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `mendelsonBubbleVelocityRatio`.
+
+### `mendelsonBubbleVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoFluid`: kg/m^3
+- `surfaceTension`: N/m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `mendelsonBubbleVelocityI64`.
+
+### `daviesTaylorBubbleVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `curvatureRadius`: m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `daviesTaylorBubbleVelocityRatio`.
+
+### `daviesTaylorBubbleVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `curvatureRadius`: m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `daviesTaylorBubbleVelocityI64`.
+
+### `bubbleDragCoefficientTomiyamaCleanRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `eotvos`: 1
+
+**Result:** 1.
+
+**Methods:** `bubbleDragCoefficientTomiyamaCleanRatio`.
+
+### `bubbleDragCoefficientTomiyamaCleanI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `eotvos`: 1
+
+**Result:** 1.
+
+**Methods:** `bubbleDragCoefficientTomiyamaCleanI64`.
+
+### `bubbleDragCoefficientTomiyamaContaminatedRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `eotvos`: 1
+
+**Result:** 1.
+
+**Methods:** `bubbleDragCoefficientTomiyamaContaminatedRatio`.
+
+### `bubbleDragCoefficientTomiyamaContaminatedI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `re`: 1
+- `eotvos`: 1
+
+**Result:** 1.
+
+**Methods:** `bubbleDragCoefficientTomiyamaContaminatedI64`.
+
+### `distortedDragCoefficientIshiiZuberRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `eotvos`: 1
+
+**Result:** 1.
+
+**Methods:** `distortedDragCoefficientIshiiZuberRatio`.
+
+### `distortedDragCoefficientIshiiZuberI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `eotvos`: 1
+
+**Result:** 1.
+
+**Methods:** `distortedDragCoefficientIshiiZuberI64`.
+
+### `graceTerminalVelocityRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `surfaceTension`: N/m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `graceTerminalVelocityRatio`.
+
+### `graceTerminalVelocityI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameter`: m
+- `rhoParticle`: kg/m^3
+- `rhoFluid`: kg/m^3
+- `mu`: Pa s
+- `surfaceTension`: N/m
+- `g`: m/s^2
+
+**Result:** 1.
+
+**Methods:** `graceTerminalVelocityI64`.
+
+### `randomBedVoidageJescharRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameterRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `randomBedVoidageJescharRatio`.
+
+### `randomBedVoidageJescharI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameterRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `randomBedVoidageJescharI64`.
+
+### `randomBedVoidageDixonRatio`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameterRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `randomBedVoidageDixonRatio`.
+
+### `randomBedVoidageDixonI64`
+
+**In plain words:** Returns text.
+
+**Inputs:**
+- `diameterRatio`: 1
+
+**Result:** 1.
+
+**Methods:** `randomBedVoidageDixonI64`.
 
 ### `noteText`
 
