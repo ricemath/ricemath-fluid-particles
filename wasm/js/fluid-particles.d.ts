@@ -1,3 +1,4 @@
+// @generated overloads by tools/gen_wasm_dts.py and tools/gen_wasm_number_forms.py.
 export declare const STATUS: Readonly<{
   OK: 0; INVALID_INPUT: 1; OUT_OF_RANGE: 2; NO_VALUE: 3; NO_CONVERGENCE: 4;
   NULL_POINTER: 5; PANIC: 6; UNKNOWN_ERROR: 7; BAD_STD_DEV: 8; BAD_CORRELATION: 9;
