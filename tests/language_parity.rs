@@ -41,8 +41,9 @@ fn last_motion_and_version_gaps_are_resolved() {
     let coverage = std::fs::read_to_string(root.join("docs/language-coverage.md"))
         .expect("language coverage table");
     for language in ["excel", "excel-xll", "fortran", "java", "matlab"] {
-        let gaps = std::fs::read_to_string(root.join(format!("tools/language_gaps/{language}.txt")))
-            .unwrap_or_default();
+        let gaps =
+            std::fs::read_to_string(root.join(format!("tools/language_gaps/{language}.txt")))
+                .unwrap_or_default();
         for name in ["basset_history_force", "particle_trajectory_step"] {
             assert!(
                 !gaps.split_whitespace().any(|gap| gap == name),
