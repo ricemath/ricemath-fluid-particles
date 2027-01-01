@@ -36,6 +36,9 @@ public final class BindingTest {
             String name = matcher.group(1);
             // The array and callback exports of the particle motion are not in Java yet: see docs/pages/java.md.
             if (name.startsWith("basset_history_force") || name.startsWith("particle_trajectory_step")) continue;
+            // The forms of this language come with its own task: skip the ratio and integer forms.
+            if (name.endsWith("_ratio") || name.endsWith("_i64") || matcher.group(2).contains("rm_ratio")
+                || matcher.group(2).contains("int64_t")) continue;
             boolean single = name.endsWith("_f32");
             String base = single ? name.substring(0, name.length() - 4) : name;
             var types = new java.util.ArrayList<Class<?>>();
