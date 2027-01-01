@@ -245,13 +245,27 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/gate_scope.rs"], {"rust"}),
+            (["tests/fixtures/values.tsv"], {"rust"}),
+            (["capi/src/lib.rs"], None),
+            (["tools/gate.d/10-basics.sh"], None),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["unknown.file"], None),
+            (["tools/lint/ruff.toml"], None),
+            (["AGENTS.md", "README.md", "docs/precision-policy.md"], set()),
+            (["docs/worker-notes/review.txt"], set()),
+            (["excel/src/functions.ts"], {"excel", "wasm", "xll"}),
+            (["vb/src/Library.vb"], {"vb", "csharp"}),
+            (["kotlin/src/Library.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
     ]
+    errors.extend(tool_tests())
+    errors.extend(selection_tests())
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
@@ -262,6 +276,67 @@ def self_test() -> int:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
+
+
+def tool_tests() -> list[str]:
+    """Check ownership of every language's folders, pages and tooling names."""
+    return [
+        f"{path}: wrong owner"
+        for lang, (_, directories, stems) in LANGUAGES.items()
+        for path in (
+            directories[0] + "example.txt",
+            f"docs/{stems[0]}.md",
+            f"tools/gen_{stems[0]}.py",
+            f"tools/gate.d/25-{stems[0]}-coverage.sh",
+            f"tools/language_gaps/{stems[0]}.txt",
+            f"tools/lint/ruff-{stems[0]}.toml",
+        )
+        if owner(path) != lang
+    ]
+
+
+def selection_tests() -> list[str]:
+    """Check repository checks, Rust scope, dependencies and sourced gate parts."""
+    text = '''#!/usr/bin/env bash
+step "cargo test"
+true
+step "PHP package tests"
+true
+step "Go: tests"
+true
+step "WebAssembly: module builds"
+true
+step "Excel: custom functions"
+true
+step "Python lint v1"
+true
+step "Python: package name prefix is pyrmath"
+true
+step "user pages: all bindings"
+true
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+printf '\\nGATE GREEN\\n'
+'''
+    errors = []
+    for changed in (["php/a.php"], ["tests/a.rs"], ["README.md"], ["excel/a.ts"]):
+        langs = kept(changed)
+        assert langs is not None
+        short, left_out = shorten(text, langs)
+        for title, _ in sections(text):
+            lang = language(title)
+            expected = lang not in {None, *langs} or (
+                bool(CORE.match(title)) and "rust" not in langs
+            )
+            if title and (title in left_out) != expected:
+                errors.append(f"{changed}: wrong selection for {title}")
+        if not valid(short):
+            errors.append(f"{changed}: invalid shell")
+        if "21-cobol-history.sh) continue" not in short:
+            errors.append(f"{changed}: COBOL gate part not filtered")
+    return errors
 
 
 def main() -> int:
