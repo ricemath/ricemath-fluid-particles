@@ -42,7 +42,7 @@ fn gate_scope_change_rules() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import runpy
 scope = runpy.run_path('tools/gate_scope.py')
 kept = scope['kept']
@@ -58,7 +58,7 @@ for paths, want in (
     (['unknown.file'], None),
 ):
     assert kept(paths) == want, (paths, kept(paths), want)
-"#,
+",
         ])
         .current_dir(root)
         .output()
