@@ -89,18 +89,14 @@ fn check_drag<T: Float>(fields: &[&str], line: &str) {
 }
 
 fn replay<T: Float>(data: &str) -> usize {
-    data.lines()
-        .filter(|line| !line.starts_with('#'))
-        .map(|line| {
-            let fields: Vec<&str> = line.split('\t').collect();
-            if fields[0] == "hadamard_rybczynski_terminal_velocity" {
-                check_terminal::<T>(&fields, line);
-            } else {
-                check_drag::<T>(&fields, line);
-            }
-            1
-        })
-        .sum()
+    common::replay_data(data, |line| {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields[0] == "hadamard_rybczynski_terminal_velocity" {
+            check_terminal::<T>(&fields, line);
+        } else {
+            check_drag::<T>(&fields, line);
+        }
+    })
 }
 
 /// Given each generated precision file, when replayed, then all oracle, X and error rows pass.

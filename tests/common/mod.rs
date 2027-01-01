@@ -277,6 +277,9 @@ pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
 #[test]
 fn helpers_are_used() {
     replay_value(1.0, 1.0, 0.0, "exact helper probe");
+    let mut count = 0;
+    assert_eq!(replay_data("# comment\n\nrow\n", |_| count += 1), 1);
+    assert_eq!(count, 1);
     assert!(within(1.0, 1.0) && !within(f64::NAN, 1.0));
     assert!(opt("-").is_none() && opt("0.5").is_some_and(|v| within((v - 0.5).abs(), 0.0)));
     assert!(close(1.0_f64, 1.0 + f64::EPSILON, 1.0));
@@ -308,4 +311,13 @@ pub(crate) fn replay_value(actual: f64, oracle: f64, bound: f64, line: &str) {
         within((actual - oracle).abs(), bound),
         "{line}: {actual:e}, O={oracle:e}, bound={bound:e}"
     );
+}
+
+/// Replay every non-comment supplemental row through its schema adapter, returning the
+/// count. O bounds use `replay_value`; adapters retain the original X/P and error checks.
+pub(crate) fn replay_data<'a>(data: &'a str, mut check: impl FnMut(&'a str)) -> usize {
+    data.lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+        .inspect(|line| check(line))
+        .count()
 }

@@ -59,9 +59,9 @@ fn trajectory<T: Float>(a: &[f64]) -> [T; 4] {
 
 fn replay<T: Float>(tolerance: f64, path_tolerance: f64) {
     let mut count = 0;
-    for line in include_str!("data/x34.tsv").lines() {
+    common::replay_data(include_str!("data/x34.tsv"), |line| {
         if line.starts_with('#') {
-            continue;
+            return;
         }
         let mut fields = line.split('\t');
         let name = fields.next().unwrap();
@@ -81,7 +81,7 @@ fn replay<T: Float>(tolerance: f64, path_tolerance: f64) {
             close(scalar(name, &args).unwrap(), want[0], tolerance, line);
         }
         count += 1;
-    }
+    });
     assert_eq!(count, 85);
 }
 

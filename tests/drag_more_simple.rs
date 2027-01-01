@@ -17,10 +17,7 @@ fn drag<T: Float>(name: &str, re: T) -> Result<T, Error> {
 fn replay<T: Float>(data: &str, errors: usize) {
     let mut counts = [0; 3];
     let mut error_count = 0;
-    let rows = data
-        .lines()
-        .filter(|s| !s.starts_with('#') && !s.is_empty());
-    for line in rows {
+    common::replay_data(data, |line| {
         let fields: Vec<_> = line.split('\t').collect();
         let [name, input, error, oracle, factor, external] = fields[..] else {
             panic!("invalid row {line}");
@@ -50,7 +47,7 @@ fn replay<T: Float>(data: &str, errors: usize) {
                 "{line}: {result:?}"
             );
         }
-    }
+    });
     assert_eq!(counts, [20; 3]);
     assert_eq!(error_count, errors);
 }

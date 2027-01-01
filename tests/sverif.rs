@@ -1214,7 +1214,12 @@ fn local_replay_suites() -> Vec<&'static str> {
         .iter()
         .filter(|(name, source)| {
             let rows = source.contains("fn replay") || source.contains("include_str!(\"data/");
-            *name != "sverif" && rows && !source.contains("common::replay")
+            *name != "sverif"
+                && rows
+                && (!source.contains("common::replay")
+                    || (*name != "replay_guard"
+                        && !source.contains("common::replay_data")
+                        && source.contains("include_str!(\"data/")))
         })
         .map(|(name, _)| *name)
         .collect()

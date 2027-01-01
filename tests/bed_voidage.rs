@@ -23,7 +23,7 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 fn replay<T: Float>(file: &str) {
     let root = std::env::var("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR");
     let text = std::fs::read_to_string(format!("{root}/tests/data/{file}")).unwrap();
-    for line in text.lines().filter(|l| !l.starts_with('#')) {
+    common::replay_data(&text, |line| {
         let f: Vec<_> = line.split('\t').collect();
         let n = match f[0] {
             "wen_yu_voidage_inertial" | "wen_yu_voidage_viscous" => 1,
@@ -44,7 +44,7 @@ fn replay<T: Float>(file: &str) {
             k * T::EPSILON.to_f64() * expected.abs().max(1.0),
             line,
         );
-    }
+    });
 }
 
 #[test]

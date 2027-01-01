@@ -25,7 +25,7 @@ fn evaluate<T: Float>(name: &str, ar: T) -> Result<T, Error> {
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 4];
     let names = ["richardson", "saxena_vogel", "babu", "thonglimp"];
-    for line in data.lines().filter(|line| !line.starts_with('#')) {
+    common::replay_data(data, |line| {
         let fields: [&str; 6] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
         let [name, ar, error, oracle, factor, external] = fields;
         let ar = T::from_f64(ar.parse().unwrap());
@@ -42,7 +42,7 @@ fn replay<T: Float>(data: &str) {
                 matches!(actual, Err(Error::InvalidInput { name: "ar", .. })),
                 "{line}"
             );
-            continue;
+            return;
         }
         let oracle: f64 = oracle.parse().unwrap();
         let factor: f64 = factor.parse().unwrap();
@@ -58,7 +58,7 @@ fn replay<T: Float>(data: &str) {
             let external: f64 = external.parse().unwrap();
             assert!((external - oracle).abs() <= 1e-6 * oracle.abs(), "{line}");
         }
-    }
+    });
     assert_eq!(counts, [12; 4]);
     for (name, c1, c2) in [
         ("richardson", 25.7, 0.0365),

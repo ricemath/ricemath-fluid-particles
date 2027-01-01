@@ -7,10 +7,7 @@ use ricemath_fluid_particles::numbers::{
 };
 use ricemath_fluid_particles::{Error, Float};
 fn replay<T: Float>(data: &str) {
-    for line in data
-        .lines()
-        .filter(|s| !s.starts_with('#') && !s.is_empty())
-    {
+    common::replay_data(data, |line| {
         let fields: Vec<_> = line.split('\t').collect();
         let [name, a, b, c, d, e, error, oracle, factor, external] = fields[..] else {
             panic!("invalid row {line}");
@@ -43,7 +40,7 @@ fn replay<T: Float>(data: &str) {
                 "{line}: {result:?}"
             );
         }
-    }
+    });
 }
 // Given generated data and valid inputs, when both types run, then O/X bounds,
 // named errors, Ar=d*^3 and both settling limits hold.

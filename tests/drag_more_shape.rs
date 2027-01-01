@@ -9,8 +9,7 @@ use ricemath_fluid_particles::{Error, Float};
 
 /// Checks every row of one data file and returns the row count.
 fn replay<T: Float>(data: &str) -> usize {
-    let rows = data.lines().filter(|line| !line.starts_with('#'));
-    rows.map(|line| {
+    common::replay_data(data, |line| {
         let fields: Vec<&str> = line.split('\t').collect();
         let arg = |n: usize| T::from_f64(fields[n].parse().unwrap());
         let actual = match fields[0] {
@@ -39,7 +38,6 @@ fn replay<T: Float>(data: &str) -> usize {
         let external: f64 = fields[7].parse().unwrap();
         assert!((external - oracle).abs() <= 1e-5 * oracle.abs(), "{line}");
     })
-    .count()
 }
 
 /// Given the generated rows of both types, when replayed, then each meets its bound or error.

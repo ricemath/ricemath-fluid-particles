@@ -177,10 +177,11 @@ const DRAG_CASES: [DragCase; 15] = [
 ];
 
 fn reference_rows() -> impl Iterator<Item = Vec<&'static str>> {
-    include_str!("data/uncertain_reference.tsv")
-        .lines()
-        .filter(|s| !s.starts_with('#'))
-        .map(|s| s.split('\t').collect())
+    let mut rows = Vec::new();
+    common::replay_data(include_str!("data/uncertain_reference.tsv"), |line| {
+        rows.push(line.split('\t').collect());
+    });
+    rows.into_iter()
 }
 fn numbers(cells: &[&str], column: usize) -> Vec<f64> {
     cells[column]
