@@ -44,7 +44,7 @@ include = [
     "!/tests/plain_api_unchanged.rs",
     "!/tests/settling_doc.rs",
     "!/tests/bibliography/**", "!/tests/c-archives/**", "!/tests/sverif/**",
-    "!/tests/tool_present/**", "!/tests/data/plain_api.txt",
+    "!/tests/data/plain_api.txt",
 ]
 
 [lib]

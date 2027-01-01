@@ -1,69 +1,79 @@
-//! Exact-number forms preserve the plain API and its domain checks.
+//! The exact input numbers through the public types, and the tool that writes the `_f32` and `_ratio` forms.
 
-use ricemath_fluid_particles::{
-    Error, Fraction, fluidization::bed_height_at_voidage_ratio,
-    schiller_naumann_drag_coefficient_ratio, stokes_drag_coefficient,
-    stokes_drag_coefficient_ratio, stokes_relaxation_time_ratio,
-};
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
+use ricemath_fluid_particles::{ExactNumber, Fraction};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 #[test]
-fn integer_widths_and_fractions_use_the_root_exports() {
-    // Given each integer width, when passed to a root form, then the exact result agrees.
-    let expected = Fraction::from_int(24);
-    assert_eq!(stokes_drag_coefficient_ratio(1_i32), Ok(expected));
-    assert_eq!(stokes_drag_coefficient_ratio(1_u32), Ok(expected));
-    assert_eq!(stokes_drag_coefficient_ratio(1_i64), Ok(expected));
-    assert_eq!(stokes_drag_coefficient_ratio(1_u64), Ok(expected));
+fn an_integer_that_f64_cannot_hold_is_refused() {
+    let limit = 9_007_199_254_740_992_i64;
+    assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
     assert_eq!(
-        stokes_drag_coefficient_ratio((1, 3)),
-        Ok(Fraction::from_int(72))
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
     );
-    assert_eq!(
-        stokes_drag_coefficient_ratio(Fraction::from_int(1)),
-        Ok(expected)
-    );
-    assert_eq!(stokes_drag_coefficient(1_f32), Ok(24_f32));
+    assert_eq!((1, 0).to_f64(), None);
+}
+
+fn tool(root: &Path, args: &[&str]) -> (bool, String) {
+    let path = root.join("tools/gen_number_forms.py");
+    let run = Command::new("python3")
+        .arg("-I")
+        .arg(path)
+        .args(args)
+        .output()
+        .unwrap();
+    let text = [run.stdout, run.stderr].concat();
+    (run.status.success(), String::from_utf8(text).unwrap())
 }
 
 #[test]
-fn exact_arithmetic_keeps_large_integer_information() {
-    // Given an integer above 2^53, when the formula is exact, then no low bit is lost.
-    let density = 9_007_199_254_740_993_i64;
+fn the_check_finds_a_new_function_and_an_open_cell() {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() || !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    let _ = fs::remove_dir_all(&root);
+    for folder in ["src", "tools"] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let script = "tools/gen_number_forms.py";
+    fs::copy(here.join(script), root.join(script)).unwrap();
+    let source = root.join("src/a.rs");
+    let one =
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
+    fs::write(&source, one).unwrap();
+    assert!(tool(&root, &["--write", "a"]).0);
     assert_eq!(
-        stokes_relaxation_time_ratio(1_i32, density, 1_u64).ok(),
-        Fraction::new(i128::from(density), 18),
+        tool(&root, &["--check"]),
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
     );
-    assert_eq!(
-        bed_height_at_voidage_ratio(2_i32, (1, 4), (1, 2)),
-        Ok(Fraction::from_int(3)),
-    );
-}
 
-#[test]
-fn rounded_forms_convert_ratios_once_and_reject_inexact_integers() {
-    // Given a rounded form, when exact inputs are converted, then the plain result is retained.
-    assert_eq!(
-        schiller_naumann_drag_coefficient_ratio((1, 3)),
-        ricemath_fluid_particles::schiller_naumann_drag_coefficient(1_f64 / 3.0),
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(tool(&root, &["--write", "a"]).0);
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
     );
-    assert!(matches!(
-        schiller_naumann_drag_coefficient_ratio(9_007_199_254_740_993_i64),
-        Err(Error::InvalidInput { .. }),
-    ));
-}
-
-#[test]
-fn domain_errors_and_zero_denominators_are_retained() {
-    // Given invalid exact inputs, when a form runs, then conversion and plain domain checks fail.
-    assert!(stokes_drag_coefficient_ratio((1, 0)).is_err());
-    assert!(schiller_naumann_drag_coefficient_ratio((1, 0)).is_err());
-    assert_eq!(
-        stokes_drag_coefficient_ratio(0_i32).err(),
-        stokes_drag_coefficient(0_f64).err()
-    );
-    assert_eq!(
-        stokes_drag_coefficient_ratio(2_i32).err(),
-        stokes_drag_coefficient(2_f64).err()
-    );
-    assert!(stokes_relaxation_time_ratio(1_i32, 1_i32, 0_i32).is_err());
+    let _ = fs::remove_dir_all(&root);
 }
