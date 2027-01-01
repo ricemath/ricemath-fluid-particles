@@ -110,7 +110,7 @@ def outputs() -> dict[Path, str]:
             f"den: i64::from_ne_bytes(d{i}.to_ne_bytes()) }};"
             for i, arg in enumerate(args)
         )
-        init = "c::RmRatio { num: 0, den: 1 }" if exact else "0.0_f64"
+        init = "c::RmRatio { num: 0, den: 1 }" if exact else "f64::from(0)"
         rust.extend((
             "    let mut d = detail(0);",
             f"    let mut result = {init};",

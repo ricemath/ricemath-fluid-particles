@@ -117,7 +117,7 @@ fn ratio_schiller_naumann_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> 
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_schiller_naumann_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -131,7 +131,7 @@ fn ratio_clift_gauvin_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Resu
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_clift_gauvin_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -145,7 +145,7 @@ fn ratio_haider_levenspiel_drag_coefficient(args: &[f64], out: &mut Vec<f64>) ->
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_haider_levenspiel_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -159,7 +159,7 @@ fn ratio_morrison_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_morrison_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -173,7 +173,7 @@ fn ratio_almedeij_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_almedeij_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -187,7 +187,7 @@ fn ratio_ceylan_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(),
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_ceylan_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -235,7 +235,7 @@ fn ratio_hadamard_rybczynski_terminal_velocity(args: &[f64], out: &mut Vec<f64>)
     let mu_particle = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n5.to_ne_bytes()), den: i64::from_ne_bytes(d5.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_hadamard_rybczynski_terminal_velocity_ratio(diameter, rho_particle, rho_fluid, mu, mu_particle, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -250,7 +250,7 @@ fn ratio_haider_levenspiel_shape_drag_coefficient(args: &[f64], out: &mut Vec<f6
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let sphericity = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_haider_levenspiel_shape_drag_coefficient_ratio(re, sphericity, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -265,7 +265,7 @@ fn ratio_ganser_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(),
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let sphericity = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_ganser_drag_coefficient_ratio(re, sphericity, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -281,7 +281,7 @@ fn ratio_holzer_sommerfeld_drag_coefficient(args: &[f64], out: &mut Vec<f64>) ->
     let sphericity = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let crosswise_sphericity = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_holzer_sommerfeld_drag_coefficient_ratio(re, sphericity, crosswise_sphericity, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -297,7 +297,7 @@ fn ratio_tran_cong_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<
     let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let circularity = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_tran_cong_drag_coefficient_ratio(re, diameter_ratio, circularity, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -311,7 +311,7 @@ fn ratio_cheng_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_cheng_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -325,7 +325,7 @@ fn ratio_khan_richardson_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> R
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_khan_richardson_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -339,7 +339,7 @@ fn ratio_swamee_ojha_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Resul
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_swamee_ojha_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -353,7 +353,7 @@ fn ratio_rouse_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_rouse_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -367,7 +367,7 @@ fn ratio_engelund_hansen_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> R
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_engelund_hansen_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -381,7 +381,7 @@ fn ratio_graf_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), F
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_graf_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -395,7 +395,7 @@ fn ratio_mikhailov_freire_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> 
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_mikhailov_freire_drag_coefficient_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -413,7 +413,7 @@ fn ratio_eotvos_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let surface_tension = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_eotvos_number_ratio(diameter, rho_particle, rho_fluid, surface_tension, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -431,7 +431,7 @@ fn ratio_morton_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let surface_tension = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_morton_number_ratio(rho_particle, rho_fluid, mu, surface_tension, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -448,7 +448,7 @@ fn ratio_mendelson_bubble_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(
     let surface_tension = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_mendelson_bubble_velocity_ratio(diameter, rho_fluid, surface_tension, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -463,7 +463,7 @@ fn ratio_davies_taylor_bubble_velocity(args: &[f64], out: &mut Vec<f64>) -> Resu
     let curvature_radius = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_davies_taylor_bubble_velocity_ratio(curvature_radius, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -478,7 +478,7 @@ fn ratio_bubble_drag_coefficient_tomiyama_clean(args: &[f64], out: &mut Vec<f64>
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let eotvos = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_bubble_drag_coefficient_tomiyama_clean_ratio(re, eotvos, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -493,7 +493,7 @@ fn ratio_bubble_drag_coefficient_tomiyama_contaminated(args: &[f64], out: &mut V
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let eotvos = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_bubble_drag_coefficient_tomiyama_contaminated_ratio(re, eotvos, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -507,7 +507,7 @@ fn ratio_distorted_drag_coefficient_ishii_zuber(args: &[f64], out: &mut Vec<f64>
         return Err(Fault::BadCall("wrong argument count")); };
     let eotvos = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_distorted_drag_coefficient_ishii_zuber_ratio(eotvos, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -526,7 +526,7 @@ fn ratio_grace_terminal_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(),
     let surface_tension = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n5.to_ne_bytes()), den: i64::from_ne_bytes(d5.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_grace_terminal_velocity_ratio(diameter, rho_particle, rho_fluid, mu, surface_tension, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -540,7 +540,7 @@ fn ratio_wen_yu_voidage_inertial(args: &[f64], out: &mut Vec<f64>) -> Result<(),
         return Err(Fault::BadCall("wrong argument count")); };
     let sphericity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_wen_yu_voidage_inertial_ratio(sphericity, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -554,7 +554,7 @@ fn ratio_wen_yu_voidage_viscous(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
         return Err(Fault::BadCall("wrong argument count")); };
     let sphericity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_wen_yu_voidage_viscous_ratio(sphericity, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -604,7 +604,7 @@ fn ratio_ergun_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -
     let voidage = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let sphericity = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_ergun_minimum_fluidization_reynolds_ratio(ar, voidage, sphericity, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -618,7 +618,7 @@ fn ratio_wen_yu_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) 
         return Err(Fault::BadCall("wrong argument count")); };
     let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_wen_yu_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -632,7 +632,7 @@ fn ratio_chitester_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64
         return Err(Fault::BadCall("wrong argument count")); };
     let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_chitester_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -646,7 +646,7 @@ fn ratio_grace_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -
         return Err(Fault::BadCall("wrong argument count")); };
     let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_grace_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -660,7 +660,7 @@ fn ratio_richardson_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f6
         return Err(Fault::BadCall("wrong argument count")); };
     let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_richardson_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -674,7 +674,7 @@ fn ratio_saxena_vogel_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<
         return Err(Fault::BadCall("wrong argument count")); };
     let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_saxena_vogel_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -688,7 +688,7 @@ fn ratio_babu_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) ->
         return Err(Fault::BadCall("wrong argument count")); };
     let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_babu_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -702,7 +702,7 @@ fn ratio_thonglimp_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64
         return Err(Fault::BadCall("wrong argument count")); };
     let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_thonglimp_minimum_fluidization_reynolds_ratio(ar, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -717,7 +717,7 @@ fn ratio_richardson_zaki_exponent(args: &[f64], out: &mut Vec<f64>) -> Result<()
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_richardson_zaki_exponent_ratio(re, wall_ratio, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -731,7 +731,7 @@ fn ratio_garside_al_dibouni_exponent(args: &[f64], out: &mut Vec<f64>) -> Result
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_garside_al_dibouni_exponent_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -745,7 +745,7 @@ fn ratio_rowe_exponent(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
         return Err(Fault::BadCall("wrong argument count")); };
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_rowe_exponent_ratio(re, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -761,7 +761,7 @@ fn ratio_hindered_settling_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<
     let voidage = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let n = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_hindered_settling_velocity_ratio(v_terminal, voidage, n, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -777,7 +777,7 @@ fn ratio_expanded_bed_voidage(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
     let v_terminal = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let n = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_expanded_bed_voidage_ratio(velocity, v_terminal, n, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -791,7 +791,7 @@ fn ratio_francis_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
         return Err(Fault::BadCall("wrong argument count")); };
     let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_francis_wall_factor_ratio(wall_ratio, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -805,7 +805,7 @@ fn ratio_haberman_sayre_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<
         return Err(Fault::BadCall("wrong argument count")); };
     let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_haberman_sayre_wall_factor_ratio(wall_ratio, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -819,7 +819,7 @@ fn ratio_munroe_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), Faul
         return Err(Fault::BadCall("wrong argument count")); };
     let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_munroe_wall_factor_ratio(wall_ratio, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -834,7 +834,7 @@ fn ratio_di_felice_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), F
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_di_felice_wall_factor_ratio(re, wall_ratio, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -852,7 +852,7 @@ fn ratio_power_law_particle_reynolds_number(args: &[f64], out: &mut Vec<f64>) ->
     let consistency = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let flow_index = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_power_law_particle_reynolds_number_ratio(velocity, diameter, rho_fluid, consistency, flow_index, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -867,7 +867,7 @@ fn ratio_power_law_drag_coefficient_amu(args: &[f64], out: &mut Vec<f64>) -> Res
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let flow_index = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_power_law_drag_coefficient_amu_ratio(re, flow_index, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -882,7 +882,7 @@ fn ratio_power_law_drag_coefficient_kmy(args: &[f64], out: &mut Vec<f64>) -> Res
     let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let flow_index = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_power_law_drag_coefficient_kmy_ratio(re, flow_index, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -901,7 +901,7 @@ fn ratio_power_law_terminal_velocity_amu(args: &[f64], out: &mut Vec<f64>) -> Re
     let flow_index = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n5.to_ne_bytes()), den: i64::from_ne_bytes(d5.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_power_law_terminal_velocity_amu_ratio(diameter, rho_particle, rho_fluid, consistency, flow_index, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -920,7 +920,7 @@ fn ratio_power_law_terminal_velocity_kmy(args: &[f64], out: &mut Vec<f64>) -> Re
     let flow_index = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n5.to_ne_bytes()), den: i64::from_ne_bytes(d5.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_power_law_terminal_velocity_kmy_ratio(diameter, rho_particle, rho_fluid, consistency, flow_index, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -938,7 +938,7 @@ fn ratio_gravity_yield_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
     let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_gravity_yield_number_ratio(yield_stress, diameter, rho_particle, rho_fluid, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -955,7 +955,7 @@ fn ratio_particle_reynolds_number(args: &[f64], out: &mut Vec<f64>) -> Result<()
     let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_particle_reynolds_number_ratio(velocity, diameter, rho_fluid, mu, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -973,7 +973,7 @@ fn ratio_packed_bed_reynolds_number(args: &[f64], out: &mut Vec<f64>) -> Result<
     let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let voidage = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_packed_bed_reynolds_number_ratio(velocity, diameter, rho_fluid, mu, voidage, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -991,7 +991,7 @@ fn ratio_archimedes_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_archimedes_number_ratio(diameter, rho_particle, rho_fluid, mu, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1009,7 +1009,7 @@ fn ratio_dimensionless_diameter(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
     let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_dimensionless_diameter_ratio(diameter, rho_particle, rho_fluid, mu, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1027,7 +1027,7 @@ fn ratio_dimensionless_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
     let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_dimensionless_velocity_ratio(velocity, rho_particle, rho_fluid, mu, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1045,7 +1045,7 @@ fn ratio_stokes_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let length = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_stokes_number_ratio(velocity, diameter, rho_particle, mu, length, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1061,7 +1061,7 @@ fn ratio_ferguson_church_dimensionless_velocity(args: &[f64], out: &mut Vec<f64>
     let c1 = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let c2 = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_ferguson_church_dimensionless_velocity_ratio(d_star, c1, c2, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1079,7 +1079,7 @@ fn ratio_ergun_pressure_gradient(args: &[f64], out: &mut Vec<f64>) -> Result<(),
     let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mu = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_ergun_pressure_gradient_ratio(diameter, voidage, velocity, rho_fluid, mu, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1097,7 +1097,7 @@ fn ratio_kta_pressure_gradient(args: &[f64], out: &mut Vec<f64>) -> Result<(), F
     let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mu = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_kta_pressure_gradient_ratio(diameter, voidage, velocity, rho_fluid, mu, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1115,7 +1115,7 @@ fn ratio_kozeny_carman_pressure_gradient(args: &[f64], out: &mut Vec<f64>) -> Re
     let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mu = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_kozeny_carman_pressure_gradient_ratio(diameter, voidage, velocity, rho_fluid, mu, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1133,7 +1133,7 @@ fn ratio_ergun_superficial_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<
     let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mu = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_ergun_superficial_velocity_ratio(diameter, voidage, gradient, rho_fluid, mu, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1147,7 +1147,7 @@ fn ratio_random_bed_voidage_jeschar(args: &[f64], out: &mut Vec<f64>) -> Result<
         return Err(Fault::BadCall("wrong argument count")); };
     let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_random_bed_voidage_jeschar_ratio(diameter_ratio, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1161,7 +1161,7 @@ fn ratio_random_bed_voidage_dixon(args: &[f64], out: &mut Vec<f64>) -> Result<()
         return Err(Fault::BadCall("wrong argument count")); };
     let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_random_bed_voidage_dixon_ratio(diameter_ratio, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1179,7 +1179,7 @@ fn ratio_stokes_terminal_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<()
     let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_stokes_terminal_velocity_ratio(diameter, rho_particle, rho_fluid, mu, g, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1212,7 +1212,7 @@ fn ratio_stokes_transient_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(
     let v0 = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let v_terminal = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_stokes_transient_velocity_ratio(time, tau, v0, v_terminal, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }
@@ -1229,7 +1229,7 @@ fn ratio_stokes_transient_distance(args: &[f64], out: &mut Vec<f64>) -> Result<(
     let v0 = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let v_terminal = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mut d = detail(0);
-    let mut result = 0.0_f64;
+    let mut result = f64::from(0);
     // SAFETY: result and detail are separate live, aligned, writable locals.
     let status = unsafe { c::forms::rm_fluidparticles_stokes_transient_distance_ratio(time, tau, v0, v_terminal, &raw mut result, &raw mut d) };
     if status != 0 { return Err(Fault::C(Box::new(d))); }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { load } from '../js/fluid-particles.js';
+const { load } = await import(process.env.FLUID_PARTICLES_WRAPPER ?? '../js/fluid-particles.js');
 
 const module = await load(await readFile(process.env.FLUID_PARTICLES_WASM
   ?? 'target/wasm/ricemath_fluid_particles_wasm.wasm'));
@@ -33,6 +33,11 @@ test('Given unsafe integers and invalid ratios, when rounded forms run, then the
   assert.throws(() => module.f64.stokesDragCoefficientRatio({ num: 1n, den: 0n }));
   assert.throws(() => module.f64.stokesDragCoefficientRatio(2n ** 63n));
   assert.throws(() => module.f64.stokesDragCoefficientF32(2 ** 128));
+  assert.throws(() => module.f64.stokesDragCoefficientRatio(1n << 63n));
+  assert.throws(() => module.f64.stokesDragCoefficientRatio({ num: 1n, den: 1n << 63n }));
+  assert.throws(() => module.f64.stokesDragCoefficientRatio({ num: 1, den: 2 }));
+  assert.throws(() => module.f64.stokesDragCoefficientRatio());
+  assert.throws(() => module.f64.stokesDragCoefficientI64(1));
   assert.deepEqual(module.f64.stokesDragCoefficientRatio({ num: 1n, den: 2n }), { num: 48n, den: 1n });
 });
 
@@ -92,3 +97,10 @@ for (const row of table) {
     }
   });
 }
+
+test('Given exact integers above 2^53, when an exact form runs, then no bits are lost', () => {
+  const big = 2n ** 53n + 1n;
+  assert.deepEqual(module.f64.bedHeightAtVoidageRatio(big, { num: 1n, den: 2n }, { num: 1n, den: 2n }),
+    { num: big, den: 1n });
+  assert.deepEqual(module.f64.stokesDragCoefficientRatio({ num: -1n, den: -2n }), { num: 48n, den: 1n });
+});
