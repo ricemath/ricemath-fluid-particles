@@ -1725,6 +1725,10 @@ Each function returns `Result<T, Error>`. All inputs must be finite.
 
 All functions are generic over `f32` and `f64` (the trait `Float`). The same call gives the same answer in both types, with the precision of the type:
 
+The plain `name` form takes `f64`; `name_f32` takes `f32` and rounds once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. An exact ratio result stays exact; other ratio results round once. A 64-bit integer that `f64` cannot hold returns an error instead of rounding. The full list is in `docs/number-forms.tsv`.
+
+For example, `stokes_drag_coefficient(0.5_f64)` gives `Ok(48.0)`, `stokes_drag_coefficient_f32(0.5_f32)` gives `Ok(48.0)`, `stokes_drag_coefficient_u(Measured::new(0.5_f64, 0.001))` gives a measured result near `48.0`, and `stokes_drag_coefficient_ratio((1, 2))` gives `48/1`.
+
 ```rust
 use ricemath_fluid_particles::stokes_drag_coefficient;
 
@@ -1740,10 +1744,6 @@ Ok(96.0) Ok(96.0)
 ```
 
 ## Accuracy
-
-The plain `name` form takes `f64`; `name_f32` takes `f32` and rounds once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. An exact ratio result stays exact; other ratio results round once. A 64-bit integer that `f64` cannot hold returns an error instead of rounding. The full list is in `docs/number-forms.tsv`.
-
-For example, `stokes_drag_coefficient(0.5_f64)` gives `Ok(48.0)`, `stokes_drag_coefficient_f32(0.5_f32)` gives `Ok(48.0)`, `drag_basic::stokes_drag_coefficient_u(Measured::new(0.5_f64, 0.001)?)` gives a measured result near `48.0`, and `stokes_drag_coefficient_ratio((1, 2))` gives the exact ratio `48/1`.
 
 The file [docs/validation-report.json](https://github.com/ricemath/ricemath-fluid-particles/blob/main/docs/validation-report.json) has 86 rows: 43 functions, each for `f64` and `f32`.
 It checks 4684 test rows. Of these, 1351 rows are error cases.
