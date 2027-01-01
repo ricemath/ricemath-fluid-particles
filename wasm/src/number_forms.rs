@@ -85,9 +85,9 @@ const RATIO_CALLS: &[(&CStr, RatioCaller)] = &[
 ];
 #[rustfmt::skip]
 fn ratio_stokes_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = c::RmRatio { num: 0, den: 1 };
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -99,9 +99,9 @@ fn ratio_stokes_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(),
 
 #[rustfmt::skip]
 fn ratio_oseen_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = c::RmRatio { num: 0, den: 1 };
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -113,9 +113,9 @@ fn ratio_oseen_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
 
 #[rustfmt::skip]
 fn ratio_schiller_naumann_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -127,9 +127,9 @@ fn ratio_schiller_naumann_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> 
 
 #[rustfmt::skip]
 fn ratio_clift_gauvin_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -141,9 +141,9 @@ fn ratio_clift_gauvin_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Resu
 
 #[rustfmt::skip]
 fn ratio_haider_levenspiel_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -155,9 +155,9 @@ fn ratio_haider_levenspiel_drag_coefficient(args: &[f64], out: &mut Vec<f64>) ->
 
 #[rustfmt::skip]
 fn ratio_morrison_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -169,9 +169,9 @@ fn ratio_morrison_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(
 
 #[rustfmt::skip]
 fn ratio_almedeij_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -183,9 +183,9 @@ fn ratio_almedeij_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(
 
 #[rustfmt::skip]
 fn ratio_ceylan_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -197,9 +197,9 @@ fn ratio_ceylan_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(),
 
 #[rustfmt::skip]
 fn ratio_hadamard_rybczynski_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [viscosity_ratio_num, viscosity_ratio_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let viscosity_ratio = c::RmRatio { num: i64::from_ne_bytes(viscosity_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(viscosity_ratio_den.to_ne_bytes()) };
+    let viscosity_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = c::RmRatio { num: 0, den: 1 };
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -211,10 +211,10 @@ fn ratio_hadamard_rybczynski_factor(args: &[f64], out: &mut Vec<f64>) -> Result<
 
 #[rustfmt::skip]
 fn ratio_hadamard_rybczynski_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, viscosity_ratio_num, viscosity_ratio_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let viscosity_ratio = c::RmRatio { num: i64::from_ne_bytes(viscosity_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(viscosity_ratio_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let viscosity_ratio = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = c::RmRatio { num: 0, den: 1 };
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -226,14 +226,14 @@ fn ratio_hadamard_rybczynski_drag_coefficient(args: &[f64], out: &mut Vec<f64>) 
 
 #[rustfmt::skip]
 fn ratio_hadamard_rybczynski_terminal_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den, mu_particle_num, mu_particle_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4, n5, d5] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
-    let mu_particle = c::RmRatio { num: i64::from_ne_bytes(mu_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_particle_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let mu_particle = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n5.to_ne_bytes()), den: i64::from_ne_bytes(d5.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -245,10 +245,10 @@ fn ratio_hadamard_rybczynski_terminal_velocity(args: &[f64], out: &mut Vec<f64>)
 
 #[rustfmt::skip]
 fn ratio_haider_levenspiel_shape_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, sphericity_num, sphericity_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let sphericity = c::RmRatio { num: i64::from_ne_bytes(sphericity_num.to_ne_bytes()), den: i64::from_ne_bytes(sphericity_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let sphericity = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -260,10 +260,10 @@ fn ratio_haider_levenspiel_shape_drag_coefficient(args: &[f64], out: &mut Vec<f6
 
 #[rustfmt::skip]
 fn ratio_ganser_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, sphericity_num, sphericity_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let sphericity = c::RmRatio { num: i64::from_ne_bytes(sphericity_num.to_ne_bytes()), den: i64::from_ne_bytes(sphericity_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let sphericity = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -275,11 +275,11 @@ fn ratio_ganser_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(),
 
 #[rustfmt::skip]
 fn ratio_holzer_sommerfeld_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, sphericity_num, sphericity_den, crosswise_sphericity_num, crosswise_sphericity_den] = args else {
+    let [n0, d0, n1, d1, n2, d2] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let sphericity = c::RmRatio { num: i64::from_ne_bytes(sphericity_num.to_ne_bytes()), den: i64::from_ne_bytes(sphericity_den.to_ne_bytes()) };
-    let crosswise_sphericity = c::RmRatio { num: i64::from_ne_bytes(crosswise_sphericity_num.to_ne_bytes()), den: i64::from_ne_bytes(crosswise_sphericity_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let sphericity = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let crosswise_sphericity = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -291,11 +291,11 @@ fn ratio_holzer_sommerfeld_drag_coefficient(args: &[f64], out: &mut Vec<f64>) ->
 
 #[rustfmt::skip]
 fn ratio_tran_cong_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, diameter_ratio_num, diameter_ratio_den, circularity_num, circularity_den] = args else {
+    let [n0, d0, n1, d1, n2, d2] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(diameter_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_ratio_den.to_ne_bytes()) };
-    let circularity = c::RmRatio { num: i64::from_ne_bytes(circularity_num.to_ne_bytes()), den: i64::from_ne_bytes(circularity_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let circularity = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -307,9 +307,9 @@ fn ratio_tran_cong_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<
 
 #[rustfmt::skip]
 fn ratio_cheng_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -321,9 +321,9 @@ fn ratio_cheng_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
 
 #[rustfmt::skip]
 fn ratio_khan_richardson_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -335,9 +335,9 @@ fn ratio_khan_richardson_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> R
 
 #[rustfmt::skip]
 fn ratio_swamee_ojha_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -349,9 +349,9 @@ fn ratio_swamee_ojha_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Resul
 
 #[rustfmt::skip]
 fn ratio_rouse_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -363,9 +363,9 @@ fn ratio_rouse_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
 
 #[rustfmt::skip]
 fn ratio_engelund_hansen_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -377,9 +377,9 @@ fn ratio_engelund_hansen_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> R
 
 #[rustfmt::skip]
 fn ratio_graf_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -391,9 +391,9 @@ fn ratio_graf_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), F
 
 #[rustfmt::skip]
 fn ratio_mikhailov_freire_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -405,13 +405,13 @@ fn ratio_mikhailov_freire_drag_coefficient(args: &[f64], out: &mut Vec<f64>) -> 
 
 #[rustfmt::skip]
 fn ratio_eotvos_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, surface_tension_num, surface_tension_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let surface_tension = c::RmRatio { num: i64::from_ne_bytes(surface_tension_num.to_ne_bytes()), den: i64::from_ne_bytes(surface_tension_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let surface_tension = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -423,13 +423,13 @@ fn ratio_eotvos_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
 
 #[rustfmt::skip]
 fn ratio_morton_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den, surface_tension_num, surface_tension_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
-    let surface_tension = c::RmRatio { num: i64::from_ne_bytes(surface_tension_num.to_ne_bytes()), den: i64::from_ne_bytes(surface_tension_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let surface_tension = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -441,12 +441,12 @@ fn ratio_morton_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
 
 #[rustfmt::skip]
 fn ratio_mendelson_bubble_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_fluid_num, rho_fluid_den, surface_tension_num, surface_tension_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let surface_tension = c::RmRatio { num: i64::from_ne_bytes(surface_tension_num.to_ne_bytes()), den: i64::from_ne_bytes(surface_tension_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let surface_tension = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -458,10 +458,10 @@ fn ratio_mendelson_bubble_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(
 
 #[rustfmt::skip]
 fn ratio_davies_taylor_bubble_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [curvature_radius_num, curvature_radius_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let curvature_radius = c::RmRatio { num: i64::from_ne_bytes(curvature_radius_num.to_ne_bytes()), den: i64::from_ne_bytes(curvature_radius_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let curvature_radius = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -473,10 +473,10 @@ fn ratio_davies_taylor_bubble_velocity(args: &[f64], out: &mut Vec<f64>) -> Resu
 
 #[rustfmt::skip]
 fn ratio_bubble_drag_coefficient_tomiyama_clean(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, eotvos_num, eotvos_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let eotvos = c::RmRatio { num: i64::from_ne_bytes(eotvos_num.to_ne_bytes()), den: i64::from_ne_bytes(eotvos_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let eotvos = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -488,10 +488,10 @@ fn ratio_bubble_drag_coefficient_tomiyama_clean(args: &[f64], out: &mut Vec<f64>
 
 #[rustfmt::skip]
 fn ratio_bubble_drag_coefficient_tomiyama_contaminated(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, eotvos_num, eotvos_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let eotvos = c::RmRatio { num: i64::from_ne_bytes(eotvos_num.to_ne_bytes()), den: i64::from_ne_bytes(eotvos_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let eotvos = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -503,9 +503,9 @@ fn ratio_bubble_drag_coefficient_tomiyama_contaminated(args: &[f64], out: &mut V
 
 #[rustfmt::skip]
 fn ratio_distorted_drag_coefficient_ishii_zuber(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [eotvos_num, eotvos_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let eotvos = c::RmRatio { num: i64::from_ne_bytes(eotvos_num.to_ne_bytes()), den: i64::from_ne_bytes(eotvos_den.to_ne_bytes()) };
+    let eotvos = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -517,14 +517,14 @@ fn ratio_distorted_drag_coefficient_ishii_zuber(args: &[f64], out: &mut Vec<f64>
 
 #[rustfmt::skip]
 fn ratio_grace_terminal_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den, surface_tension_num, surface_tension_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4, n5, d5] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
-    let surface_tension = c::RmRatio { num: i64::from_ne_bytes(surface_tension_num.to_ne_bytes()), den: i64::from_ne_bytes(surface_tension_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let surface_tension = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n5.to_ne_bytes()), den: i64::from_ne_bytes(d5.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -536,9 +536,9 @@ fn ratio_grace_terminal_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(),
 
 #[rustfmt::skip]
 fn ratio_wen_yu_voidage_inertial(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [sphericity_num, sphericity_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let sphericity = c::RmRatio { num: i64::from_ne_bytes(sphericity_num.to_ne_bytes()), den: i64::from_ne_bytes(sphericity_den.to_ne_bytes()) };
+    let sphericity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -550,9 +550,9 @@ fn ratio_wen_yu_voidage_inertial(args: &[f64], out: &mut Vec<f64>) -> Result<(),
 
 #[rustfmt::skip]
 fn ratio_wen_yu_voidage_viscous(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [sphericity_num, sphericity_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let sphericity = c::RmRatio { num: i64::from_ne_bytes(sphericity_num.to_ne_bytes()), den: i64::from_ne_bytes(sphericity_den.to_ne_bytes()) };
+    let sphericity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -564,13 +564,13 @@ fn ratio_wen_yu_voidage_viscous(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
 
 #[rustfmt::skip]
 fn ratio_fluidized_bed_pressure_drop(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [height_num, height_den, voidage_num, voidage_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let height = c::RmRatio { num: i64::from_ne_bytes(height_num.to_ne_bytes()), den: i64::from_ne_bytes(height_den.to_ne_bytes()) };
-    let voidage = c::RmRatio { num: i64::from_ne_bytes(voidage_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let height = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let voidage = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = c::RmRatio { num: 0, den: 1 };
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -582,11 +582,11 @@ fn ratio_fluidized_bed_pressure_drop(args: &[f64], out: &mut Vec<f64>) -> Result
 
 #[rustfmt::skip]
 fn ratio_bed_height_at_voidage(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [height0_num, height0_den, voidage0_num, voidage0_den, voidage_num, voidage_den] = args else {
+    let [n0, d0, n1, d1, n2, d2] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let height0 = c::RmRatio { num: i64::from_ne_bytes(height0_num.to_ne_bytes()), den: i64::from_ne_bytes(height0_den.to_ne_bytes()) };
-    let voidage0 = c::RmRatio { num: i64::from_ne_bytes(voidage0_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage0_den.to_ne_bytes()) };
-    let voidage = c::RmRatio { num: i64::from_ne_bytes(voidage_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage_den.to_ne_bytes()) };
+    let height0 = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let voidage0 = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let voidage = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = c::RmRatio { num: 0, den: 1 };
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -598,11 +598,11 @@ fn ratio_bed_height_at_voidage(args: &[f64], out: &mut Vec<f64>) -> Result<(), F
 
 #[rustfmt::skip]
 fn ratio_ergun_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [ar_num, ar_den, voidage_num, voidage_den, sphericity_num, sphericity_den] = args else {
+    let [n0, d0, n1, d1, n2, d2] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let ar = c::RmRatio { num: i64::from_ne_bytes(ar_num.to_ne_bytes()), den: i64::from_ne_bytes(ar_den.to_ne_bytes()) };
-    let voidage = c::RmRatio { num: i64::from_ne_bytes(voidage_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage_den.to_ne_bytes()) };
-    let sphericity = c::RmRatio { num: i64::from_ne_bytes(sphericity_num.to_ne_bytes()), den: i64::from_ne_bytes(sphericity_den.to_ne_bytes()) };
+    let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let voidage = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let sphericity = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -614,9 +614,9 @@ fn ratio_ergun_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -
 
 #[rustfmt::skip]
 fn ratio_wen_yu_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [ar_num, ar_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let ar = c::RmRatio { num: i64::from_ne_bytes(ar_num.to_ne_bytes()), den: i64::from_ne_bytes(ar_den.to_ne_bytes()) };
+    let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -628,9 +628,9 @@ fn ratio_wen_yu_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) 
 
 #[rustfmt::skip]
 fn ratio_chitester_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [ar_num, ar_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let ar = c::RmRatio { num: i64::from_ne_bytes(ar_num.to_ne_bytes()), den: i64::from_ne_bytes(ar_den.to_ne_bytes()) };
+    let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -642,9 +642,9 @@ fn ratio_chitester_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64
 
 #[rustfmt::skip]
 fn ratio_grace_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [ar_num, ar_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let ar = c::RmRatio { num: i64::from_ne_bytes(ar_num.to_ne_bytes()), den: i64::from_ne_bytes(ar_den.to_ne_bytes()) };
+    let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -656,9 +656,9 @@ fn ratio_grace_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -
 
 #[rustfmt::skip]
 fn ratio_richardson_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [ar_num, ar_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let ar = c::RmRatio { num: i64::from_ne_bytes(ar_num.to_ne_bytes()), den: i64::from_ne_bytes(ar_den.to_ne_bytes()) };
+    let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -670,9 +670,9 @@ fn ratio_richardson_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f6
 
 #[rustfmt::skip]
 fn ratio_saxena_vogel_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [ar_num, ar_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let ar = c::RmRatio { num: i64::from_ne_bytes(ar_num.to_ne_bytes()), den: i64::from_ne_bytes(ar_den.to_ne_bytes()) };
+    let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -684,9 +684,9 @@ fn ratio_saxena_vogel_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<
 
 #[rustfmt::skip]
 fn ratio_babu_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [ar_num, ar_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let ar = c::RmRatio { num: i64::from_ne_bytes(ar_num.to_ne_bytes()), den: i64::from_ne_bytes(ar_den.to_ne_bytes()) };
+    let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -698,9 +698,9 @@ fn ratio_babu_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) ->
 
 #[rustfmt::skip]
 fn ratio_thonglimp_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [ar_num, ar_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let ar = c::RmRatio { num: i64::from_ne_bytes(ar_num.to_ne_bytes()), den: i64::from_ne_bytes(ar_den.to_ne_bytes()) };
+    let ar = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -712,10 +712,10 @@ fn ratio_thonglimp_minimum_fluidization_reynolds(args: &[f64], out: &mut Vec<f64
 
 #[rustfmt::skip]
 fn ratio_richardson_zaki_exponent(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, wall_ratio_num, wall_ratio_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(wall_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(wall_ratio_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -727,9 +727,9 @@ fn ratio_richardson_zaki_exponent(args: &[f64], out: &mut Vec<f64>) -> Result<()
 
 #[rustfmt::skip]
 fn ratio_garside_al_dibouni_exponent(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -741,9 +741,9 @@ fn ratio_garside_al_dibouni_exponent(args: &[f64], out: &mut Vec<f64>) -> Result
 
 #[rustfmt::skip]
 fn ratio_rowe_exponent(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -755,11 +755,11 @@ fn ratio_rowe_exponent(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
 
 #[rustfmt::skip]
 fn ratio_hindered_settling_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [v_terminal_num, v_terminal_den, voidage_num, voidage_den, n_num, n_den] = args else {
+    let [n0, d0, n1, d1, n2, d2] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let v_terminal = c::RmRatio { num: i64::from_ne_bytes(v_terminal_num.to_ne_bytes()), den: i64::from_ne_bytes(v_terminal_den.to_ne_bytes()) };
-    let voidage = c::RmRatio { num: i64::from_ne_bytes(voidage_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage_den.to_ne_bytes()) };
-    let n = c::RmRatio { num: i64::from_ne_bytes(n_num.to_ne_bytes()), den: i64::from_ne_bytes(n_den.to_ne_bytes()) };
+    let v_terminal = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let voidage = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let n = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -771,11 +771,11 @@ fn ratio_hindered_settling_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<
 
 #[rustfmt::skip]
 fn ratio_expanded_bed_voidage(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [velocity_num, velocity_den, v_terminal_num, v_terminal_den, n_num, n_den] = args else {
+    let [n0, d0, n1, d1, n2, d2] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let velocity = c::RmRatio { num: i64::from_ne_bytes(velocity_num.to_ne_bytes()), den: i64::from_ne_bytes(velocity_den.to_ne_bytes()) };
-    let v_terminal = c::RmRatio { num: i64::from_ne_bytes(v_terminal_num.to_ne_bytes()), den: i64::from_ne_bytes(v_terminal_den.to_ne_bytes()) };
-    let n = c::RmRatio { num: i64::from_ne_bytes(n_num.to_ne_bytes()), den: i64::from_ne_bytes(n_den.to_ne_bytes()) };
+    let velocity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let v_terminal = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let n = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -787,9 +787,9 @@ fn ratio_expanded_bed_voidage(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
 
 #[rustfmt::skip]
 fn ratio_francis_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [wall_ratio_num, wall_ratio_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(wall_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(wall_ratio_den.to_ne_bytes()) };
+    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -801,9 +801,9 @@ fn ratio_francis_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
 
 #[rustfmt::skip]
 fn ratio_haberman_sayre_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [wall_ratio_num, wall_ratio_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(wall_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(wall_ratio_den.to_ne_bytes()) };
+    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -815,9 +815,9 @@ fn ratio_haberman_sayre_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<
 
 #[rustfmt::skip]
 fn ratio_munroe_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [wall_ratio_num, wall_ratio_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(wall_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(wall_ratio_den.to_ne_bytes()) };
+    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -829,10 +829,10 @@ fn ratio_munroe_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), Faul
 
 #[rustfmt::skip]
 fn ratio_di_felice_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, wall_ratio_num, wall_ratio_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(wall_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(wall_ratio_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let wall_ratio = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -844,13 +844,13 @@ fn ratio_di_felice_wall_factor(args: &[f64], out: &mut Vec<f64>) -> Result<(), F
 
 #[rustfmt::skip]
 fn ratio_power_law_particle_reynolds_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [velocity_num, velocity_den, diameter_num, diameter_den, rho_fluid_num, rho_fluid_den, consistency_num, consistency_den, flow_index_num, flow_index_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let velocity = c::RmRatio { num: i64::from_ne_bytes(velocity_num.to_ne_bytes()), den: i64::from_ne_bytes(velocity_den.to_ne_bytes()) };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let consistency = c::RmRatio { num: i64::from_ne_bytes(consistency_num.to_ne_bytes()), den: i64::from_ne_bytes(consistency_den.to_ne_bytes()) };
-    let flow_index = c::RmRatio { num: i64::from_ne_bytes(flow_index_num.to_ne_bytes()), den: i64::from_ne_bytes(flow_index_den.to_ne_bytes()) };
+    let velocity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let consistency = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let flow_index = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -862,10 +862,10 @@ fn ratio_power_law_particle_reynolds_number(args: &[f64], out: &mut Vec<f64>) ->
 
 #[rustfmt::skip]
 fn ratio_power_law_drag_coefficient_amu(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, flow_index_num, flow_index_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let flow_index = c::RmRatio { num: i64::from_ne_bytes(flow_index_num.to_ne_bytes()), den: i64::from_ne_bytes(flow_index_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let flow_index = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -877,10 +877,10 @@ fn ratio_power_law_drag_coefficient_amu(args: &[f64], out: &mut Vec<f64>) -> Res
 
 #[rustfmt::skip]
 fn ratio_power_law_drag_coefficient_kmy(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [re_num, re_den, flow_index_num, flow_index_den] = args else {
+    let [n0, d0, n1, d1] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let re = c::RmRatio { num: i64::from_ne_bytes(re_num.to_ne_bytes()), den: i64::from_ne_bytes(re_den.to_ne_bytes()) };
-    let flow_index = c::RmRatio { num: i64::from_ne_bytes(flow_index_num.to_ne_bytes()), den: i64::from_ne_bytes(flow_index_den.to_ne_bytes()) };
+    let re = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let flow_index = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -892,14 +892,14 @@ fn ratio_power_law_drag_coefficient_kmy(args: &[f64], out: &mut Vec<f64>) -> Res
 
 #[rustfmt::skip]
 fn ratio_power_law_terminal_velocity_amu(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, consistency_num, consistency_den, flow_index_num, flow_index_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4, n5, d5] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let consistency = c::RmRatio { num: i64::from_ne_bytes(consistency_num.to_ne_bytes()), den: i64::from_ne_bytes(consistency_den.to_ne_bytes()) };
-    let flow_index = c::RmRatio { num: i64::from_ne_bytes(flow_index_num.to_ne_bytes()), den: i64::from_ne_bytes(flow_index_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let consistency = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let flow_index = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n5.to_ne_bytes()), den: i64::from_ne_bytes(d5.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -911,14 +911,14 @@ fn ratio_power_law_terminal_velocity_amu(args: &[f64], out: &mut Vec<f64>) -> Re
 
 #[rustfmt::skip]
 fn ratio_power_law_terminal_velocity_kmy(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, consistency_num, consistency_den, flow_index_num, flow_index_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4, n5, d5] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let consistency = c::RmRatio { num: i64::from_ne_bytes(consistency_num.to_ne_bytes()), den: i64::from_ne_bytes(consistency_den.to_ne_bytes()) };
-    let flow_index = c::RmRatio { num: i64::from_ne_bytes(flow_index_num.to_ne_bytes()), den: i64::from_ne_bytes(flow_index_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let consistency = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let flow_index = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n5.to_ne_bytes()), den: i64::from_ne_bytes(d5.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -930,13 +930,13 @@ fn ratio_power_law_terminal_velocity_kmy(args: &[f64], out: &mut Vec<f64>) -> Re
 
 #[rustfmt::skip]
 fn ratio_gravity_yield_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [yield_stress_num, yield_stress_den, diameter_num, diameter_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let yield_stress = c::RmRatio { num: i64::from_ne_bytes(yield_stress_num.to_ne_bytes()), den: i64::from_ne_bytes(yield_stress_den.to_ne_bytes()) };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let yield_stress = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -948,12 +948,12 @@ fn ratio_gravity_yield_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
 
 #[rustfmt::skip]
 fn ratio_particle_reynolds_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [velocity_num, velocity_den, diameter_num, diameter_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let velocity = c::RmRatio { num: i64::from_ne_bytes(velocity_num.to_ne_bytes()), den: i64::from_ne_bytes(velocity_den.to_ne_bytes()) };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
+    let velocity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -965,13 +965,13 @@ fn ratio_particle_reynolds_number(args: &[f64], out: &mut Vec<f64>) -> Result<()
 
 #[rustfmt::skip]
 fn ratio_packed_bed_reynolds_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [velocity_num, velocity_den, diameter_num, diameter_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den, voidage_num, voidage_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let velocity = c::RmRatio { num: i64::from_ne_bytes(velocity_num.to_ne_bytes()), den: i64::from_ne_bytes(velocity_den.to_ne_bytes()) };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
-    let voidage = c::RmRatio { num: i64::from_ne_bytes(voidage_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage_den.to_ne_bytes()) };
+    let velocity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let voidage = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -983,13 +983,13 @@ fn ratio_packed_bed_reynolds_number(args: &[f64], out: &mut Vec<f64>) -> Result<
 
 #[rustfmt::skip]
 fn ratio_archimedes_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1001,13 +1001,13 @@ fn ratio_archimedes_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
 
 #[rustfmt::skip]
 fn ratio_dimensionless_diameter(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1019,13 +1019,13 @@ fn ratio_dimensionless_diameter(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
 
 #[rustfmt::skip]
 fn ratio_dimensionless_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [velocity_num, velocity_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let velocity = c::RmRatio { num: i64::from_ne_bytes(velocity_num.to_ne_bytes()), den: i64::from_ne_bytes(velocity_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let velocity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1037,13 +1037,13 @@ fn ratio_dimensionless_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
 
 #[rustfmt::skip]
 fn ratio_stokes_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [velocity_num, velocity_den, diameter_num, diameter_den, rho_particle_num, rho_particle_den, mu_num, mu_den, length_num, length_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let velocity = c::RmRatio { num: i64::from_ne_bytes(velocity_num.to_ne_bytes()), den: i64::from_ne_bytes(velocity_den.to_ne_bytes()) };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
-    let length = c::RmRatio { num: i64::from_ne_bytes(length_num.to_ne_bytes()), den: i64::from_ne_bytes(length_den.to_ne_bytes()) };
+    let velocity = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let length = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1055,11 +1055,11 @@ fn ratio_stokes_number(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
 
 #[rustfmt::skip]
 fn ratio_ferguson_church_dimensionless_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [d_star_num, d_star_den, c1_num, c1_den, c2_num, c2_den] = args else {
+    let [n0, d0, n1, d1, n2, d2] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let d_star = c::RmRatio { num: i64::from_ne_bytes(d_star_num.to_ne_bytes()), den: i64::from_ne_bytes(d_star_den.to_ne_bytes()) };
-    let c1 = c::RmRatio { num: i64::from_ne_bytes(c1_num.to_ne_bytes()), den: i64::from_ne_bytes(c1_den.to_ne_bytes()) };
-    let c2 = c::RmRatio { num: i64::from_ne_bytes(c2_num.to_ne_bytes()), den: i64::from_ne_bytes(c2_den.to_ne_bytes()) };
+    let d_star = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let c1 = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let c2 = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1071,13 +1071,13 @@ fn ratio_ferguson_church_dimensionless_velocity(args: &[f64], out: &mut Vec<f64>
 
 #[rustfmt::skip]
 fn ratio_ergun_pressure_gradient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, voidage_num, voidage_den, velocity_num, velocity_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let voidage = c::RmRatio { num: i64::from_ne_bytes(voidage_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage_den.to_ne_bytes()) };
-    let velocity = c::RmRatio { num: i64::from_ne_bytes(velocity_num.to_ne_bytes()), den: i64::from_ne_bytes(velocity_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let voidage = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let velocity = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1089,13 +1089,13 @@ fn ratio_ergun_pressure_gradient(args: &[f64], out: &mut Vec<f64>) -> Result<(),
 
 #[rustfmt::skip]
 fn ratio_kta_pressure_gradient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, voidage_num, voidage_den, velocity_num, velocity_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let voidage = c::RmRatio { num: i64::from_ne_bytes(voidage_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage_den.to_ne_bytes()) };
-    let velocity = c::RmRatio { num: i64::from_ne_bytes(velocity_num.to_ne_bytes()), den: i64::from_ne_bytes(velocity_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let voidage = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let velocity = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1107,13 +1107,13 @@ fn ratio_kta_pressure_gradient(args: &[f64], out: &mut Vec<f64>) -> Result<(), F
 
 #[rustfmt::skip]
 fn ratio_kozeny_carman_pressure_gradient(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, voidage_num, voidage_den, velocity_num, velocity_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let voidage = c::RmRatio { num: i64::from_ne_bytes(voidage_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage_den.to_ne_bytes()) };
-    let velocity = c::RmRatio { num: i64::from_ne_bytes(velocity_num.to_ne_bytes()), den: i64::from_ne_bytes(velocity_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let voidage = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let velocity = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1125,13 +1125,13 @@ fn ratio_kozeny_carman_pressure_gradient(args: &[f64], out: &mut Vec<f64>) -> Re
 
 #[rustfmt::skip]
 fn ratio_ergun_superficial_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, voidage_num, voidage_den, gradient_num, gradient_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let voidage = c::RmRatio { num: i64::from_ne_bytes(voidage_num.to_ne_bytes()), den: i64::from_ne_bytes(voidage_den.to_ne_bytes()) };
-    let gradient = c::RmRatio { num: i64::from_ne_bytes(gradient_num.to_ne_bytes()), den: i64::from_ne_bytes(gradient_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let voidage = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let gradient = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1143,9 +1143,9 @@ fn ratio_ergun_superficial_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<
 
 #[rustfmt::skip]
 fn ratio_random_bed_voidage_jeschar(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_ratio_num, diameter_ratio_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(diameter_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_ratio_den.to_ne_bytes()) };
+    let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1157,9 +1157,9 @@ fn ratio_random_bed_voidage_jeschar(args: &[f64], out: &mut Vec<f64>) -> Result<
 
 #[rustfmt::skip]
 fn ratio_random_bed_voidage_dixon(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_ratio_num, diameter_ratio_den] = args else {
+    let [n0, d0] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(diameter_ratio_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_ratio_den.to_ne_bytes()) };
+    let diameter_ratio = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1171,13 +1171,13 @@ fn ratio_random_bed_voidage_dixon(args: &[f64], out: &mut Vec<f64>) -> Result<()
 
 #[rustfmt::skip]
 fn ratio_stokes_terminal_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_particle_num, rho_particle_den, rho_fluid_num, rho_fluid_den, mu_num, mu_den, g_num, g_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3, n4, d4] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(rho_fluid_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_fluid_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
-    let g = c::RmRatio { num: i64::from_ne_bytes(g_num.to_ne_bytes()), den: i64::from_ne_bytes(g_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let rho_fluid = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
+    let g = c::RmRatio { num: i64::from_ne_bytes(n4.to_ne_bytes()), den: i64::from_ne_bytes(d4.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1189,11 +1189,11 @@ fn ratio_stokes_terminal_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<()
 
 #[rustfmt::skip]
 fn ratio_stokes_relaxation_time(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [diameter_num, diameter_den, rho_particle_num, rho_particle_den, mu_num, mu_den] = args else {
+    let [n0, d0, n1, d1, n2, d2] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let diameter = c::RmRatio { num: i64::from_ne_bytes(diameter_num.to_ne_bytes()), den: i64::from_ne_bytes(diameter_den.to_ne_bytes()) };
-    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(rho_particle_num.to_ne_bytes()), den: i64::from_ne_bytes(rho_particle_den.to_ne_bytes()) };
-    let mu = c::RmRatio { num: i64::from_ne_bytes(mu_num.to_ne_bytes()), den: i64::from_ne_bytes(mu_den.to_ne_bytes()) };
+    let diameter = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let rho_particle = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let mu = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = c::RmRatio { num: 0, den: 1 };
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1205,12 +1205,12 @@ fn ratio_stokes_relaxation_time(args: &[f64], out: &mut Vec<f64>) -> Result<(), 
 
 #[rustfmt::skip]
 fn ratio_stokes_transient_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [time_num, time_den, tau_num, tau_den, v0_num, v0_den, v_terminal_num, v_terminal_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let time = c::RmRatio { num: i64::from_ne_bytes(time_num.to_ne_bytes()), den: i64::from_ne_bytes(time_den.to_ne_bytes()) };
-    let tau = c::RmRatio { num: i64::from_ne_bytes(tau_num.to_ne_bytes()), den: i64::from_ne_bytes(tau_den.to_ne_bytes()) };
-    let v0 = c::RmRatio { num: i64::from_ne_bytes(v0_num.to_ne_bytes()), den: i64::from_ne_bytes(v0_den.to_ne_bytes()) };
-    let v_terminal = c::RmRatio { num: i64::from_ne_bytes(v_terminal_num.to_ne_bytes()), den: i64::from_ne_bytes(v_terminal_den.to_ne_bytes()) };
+    let time = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let tau = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let v0 = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let v_terminal = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.
@@ -1222,12 +1222,12 @@ fn ratio_stokes_transient_velocity(args: &[f64], out: &mut Vec<f64>) -> Result<(
 
 #[rustfmt::skip]
 fn ratio_stokes_transient_distance(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let [time_num, time_den, tau_num, tau_den, v0_num, v0_den, v_terminal_num, v_terminal_den] = args else {
+    let [n0, d0, n1, d1, n2, d2, n3, d3] = args else {
         return Err(Fault::BadCall("wrong argument count")); };
-    let time = c::RmRatio { num: i64::from_ne_bytes(time_num.to_ne_bytes()), den: i64::from_ne_bytes(time_den.to_ne_bytes()) };
-    let tau = c::RmRatio { num: i64::from_ne_bytes(tau_num.to_ne_bytes()), den: i64::from_ne_bytes(tau_den.to_ne_bytes()) };
-    let v0 = c::RmRatio { num: i64::from_ne_bytes(v0_num.to_ne_bytes()), den: i64::from_ne_bytes(v0_den.to_ne_bytes()) };
-    let v_terminal = c::RmRatio { num: i64::from_ne_bytes(v_terminal_num.to_ne_bytes()), den: i64::from_ne_bytes(v_terminal_den.to_ne_bytes()) };
+    let time = c::RmRatio { num: i64::from_ne_bytes(n0.to_ne_bytes()), den: i64::from_ne_bytes(d0.to_ne_bytes()) };
+    let tau = c::RmRatio { num: i64::from_ne_bytes(n1.to_ne_bytes()), den: i64::from_ne_bytes(d1.to_ne_bytes()) };
+    let v0 = c::RmRatio { num: i64::from_ne_bytes(n2.to_ne_bytes()), den: i64::from_ne_bytes(d2.to_ne_bytes()) };
+    let v_terminal = c::RmRatio { num: i64::from_ne_bytes(n3.to_ne_bytes()), den: i64::from_ne_bytes(d3.to_ne_bytes()) };
     let mut d = detail(0);
     let mut result = 0.0_f64;
     // SAFETY: result and detail are separate live, aligned, writable locals.

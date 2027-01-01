@@ -1132,7 +1132,7 @@ console.log(f64.stokesDragCoefficient(0.5)); // 48
 console.log(f64.stokesDragCoefficientF32(0.5)); // 48
 console.log(f64.stokesDragCoefficientI64(1n)); // { num: 24n, den: 1n }
 console.log(f64.stokesDragCoefficientRatio({ num: 1n, den: 2n })); // { num: 48n, den: 1n }
-console.log(f64.schillerNaumannDragCoefficientRatio(100n)); // 1.0917310910948732
+console.log(f64.schillerNaumannDragCoefficientRatio(100n)); // 1.091731091094873
 ```
 
 The number-form table decides which endings exist. These are the exceptions:

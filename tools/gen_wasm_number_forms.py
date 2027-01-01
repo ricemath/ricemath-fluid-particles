@@ -101,15 +101,15 @@ def outputs() -> dict[Path, str]:
             (f"fn ratio_{name}(args: &[f64], "
              "out: &mut Vec<f64>) -> Result<(), Fault> {"),
         ))
-        patterns = ", ".join(f"{arg}_num, {arg}_den" for arg in args)
+        patterns = ", ".join(f"n{i}, d{i}" for i in range(len(args)))
         rust.append(f"    let [{patterns}] = args else {{")
         rust.append('        return Err(Fault::BadCall("wrong argument count")); };')
-        for arg in args:
-            rust.append(
-                f"    let {arg} = c::RmRatio {{ "
-                f"num: i64::from_ne_bytes({arg}_num.to_ne_bytes()), "
-                f"den: i64::from_ne_bytes({arg}_den.to_ne_bytes()) }};"
-            )
+        rust.extend(
+            f"    let {arg} = c::RmRatio {{ "
+            f"num: i64::from_ne_bytes(n{i}.to_ne_bytes()), "
+            f"den: i64::from_ne_bytes(d{i}.to_ne_bytes()) }};"
+            for i, arg in enumerate(args)
+        )
         init = "c::RmRatio { num: 0, den: 1 }" if exact else "0.0_f64"
         rust.extend((
             "    let mut d = detail(0);",
