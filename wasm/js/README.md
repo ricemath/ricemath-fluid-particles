@@ -1112,12 +1112,46 @@ A standard deviation that is negative, infinite or not a number throws an error 
 
 ## Number types
 
-- Every function takes and returns JavaScript numbers (64-bit floats).
-- `f64` computes in double precision.
-- `f32` rounds each input to single precision, computes in single precision and returns the f32 value as a JavaScript number. For that reason an `f32` result can show more digits than f32 holds.
-- Law codes are integers from the `LAW` object.
-- Use one consistent set of units for each call, for example SI: m, kg/m³, Pa s, m/s², m/s, s and Pa/m. Other inputs have no unit.
-- Use one `load()` result in one thread.
+Plain functions take JavaScript `number` values and return a `number`. The `f64`
+object computes with 64-bit floats. The `f32` object rounds inputs and computes
+with 32-bit floats. A name ending in `F32` does the same single precision call
+on either object: each input and the result pass through `Math.fround`.
+A value above the range of single precision throws `FluidParticlesError`.
+
+A name ending in `Ratio` takes a `bigint` or `{ num, den }` for each real input;
+you can mix them. Both parts must be bigints in the signed 64-bit range, and
+`den` must not be zero. A name ending in `I64` takes only signed 64-bit bigints.
+For an exact formula these calls return `{ num, den }` with bigint parts.
+Other formulas round each ratio once to double precision and return a `number`,
+on either precision object. A bigint that double precision cannot hold exactly,
+such as `2n ** 53n + 1n`, is an error in those rounded calls. Inputs and exact
+results outside the signed 64-bit range are errors; no integer is silently wrapped.
+
+```js
+console.log(f64.stokesDragCoefficient(0.5)); // 48
+console.log(f64.stokesDragCoefficientF32(0.5)); // 48
+console.log(f64.stokesDragCoefficientI64(1n)); // { num: 24n, den: 1n }
+console.log(f64.stokesDragCoefficientRatio({ num: 1n, den: 2n })); // { num: 48n, den: 1n }
+console.log(f64.schillerNaumannDragCoefficientRatio(100n)); // 1.091731091094873
+```
+
+The number-form table decides which endings exist. These are the exceptions:
+
+- `drag_coefficient` and `settling_velocity` have `F32`, but no `Ratio` or `I64`:
+  their C bindings take a law code and leave out these forms.
+- `basset_history_force` has no forms in this wrapper. The C function needs a
+  velocity history list, which the fixed scalar call interface cannot pass;
+  its ratio and integer forms are not in the C library.
+- `particle_trajectory_step` has no forms in this wrapper. The C function needs
+  state and fluid structures and a callback; the scalar interface cannot carry them.
+- `stokes_drag_coefficient_batch`, `oseen_drag_coefficient_batch` and
+  `rouse_drag_coefficient_batch` have no forms here. Their C calls need input and
+  output slices; the scalar interface cannot carry them without another buffer API.
+- `terminal_reynolds_number` and `terminal_velocity` have `F32`, but the table
+  has no ratio or integer form because those functions take a callback.
+
+Law codes are integers from `LAW`. Use one consistent set of units for a call,
+for example SI. Use one `load()` result in one thread.
 
 ## Accuracy
 

@@ -221,6 +221,7 @@ macro_rules! propagate_rows {
     };
 }
 include!("propagate_table.rs");
+include!("number_forms.rs");
 /// Propagates uncertainty through one numbered function; replaces results on success and clears them on failure.
 /// # Errors
 /// Returns `BadCall` for invalid call structure, or the unchanged C error detail.
@@ -290,6 +291,7 @@ macro_rules! exports {
 #[rustfmt::skip]
 exports! {
     "Resets arguments to count zeros and returns their address.", rm_fluidparticles_wasm_args(count: u32) -> u32, address(args_ptr(count));
+    "Runs a ratio form: arguments are pairs of signed i64 bit patterns; exact results use the same format.", rm_fluidparticles_wasm_call_ratio(function: u32) -> i32, run_with(function, call_ratio);
     "Runs the numbered function in f64 precision.", rm_fluidparticles_wasm_call(function: u32) -> i32, run::<f64>(function);
     "Runs the numbered function in f32 precision with f64 input and result storage.", rm_fluidparticles_wasm_call_f32(function: u32) -> i32, run::<f32>(function);
     "Propagates uncertainty in f64 precision: args are values, standard deviations, then an optional correlation matrix; the result is value, deviation, note and the gradient.", rm_fluidparticles_wasm_propagate(function: u32) -> i32, run_with(function, call_propagate::<f64>);

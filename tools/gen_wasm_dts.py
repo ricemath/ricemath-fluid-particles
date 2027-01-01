@@ -62,7 +62,9 @@ def render(text: str) -> str:
     ]
     out = []
     for line in lines:
-        if line == "export interface Functions {":
+        if line == "export interface Ratio {" or (
+            line == "export interface Functions {" and "export interface Ratio {" not in text
+        ):
             out.extend((TYPES.rstrip("\n"), ""))
         out.append(line)
         match = PLAIN.match(line)

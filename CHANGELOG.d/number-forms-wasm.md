@@ -1,0 +1,1 @@
+- JavaScript: generated F32, Ratio and I64 methods, bigint ratio results, checked integer inputs and number-form coverage.
