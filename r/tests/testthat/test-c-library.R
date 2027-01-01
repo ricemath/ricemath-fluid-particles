@@ -5,7 +5,10 @@ test_that("every function of the header agrees with the C library", {
   expect_true(nzchar(path))
   rows <- read.delim(path, header = FALSE, colClasses = "character")
   names(rows) <- c("name", "inputs", "status", "value")
-  exported <- setdiff(getNamespaceExports("ricemathfluidparticles"), c("version", "drag_law"))
+  exported <- setdiff(getNamespaceExports("ricemathfluidparticles"), c("version", "drag_law",
+    # These take vectors; test-motion.R replays them from tests/data/x34.tsv.
+    "basset_history_force", "basset_history_force_f32", "particle_trajectory_step",
+    "particle_trajectory_step_f32"))
   expect_setequal(rows$name, exported)
   for (i in seq_len(nrow(rows))) {
     name <- rows$name[i]
